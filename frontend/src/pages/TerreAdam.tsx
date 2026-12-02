@@ -643,7 +643,7 @@ export default function TerreAdam() {
                 >
                   ‹
                 </button>
-                <h1 style={{ flex: 1, color: 'white', fontWeight: 800, fontSize: 15, letterSpacing: '-0.2px', margin: 0, lineHeight: 1.1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                <h1 style={{ flex: 1, color: 'white', fontWeight: 800, fontSize: 18, letterSpacing: '-0.2px', margin: 0, lineHeight: 1.1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                   {`${page.icone} ${page.nom}`}
                 </h1>
                 {/* ☰ : trois lignes blanches, ouvre la liste des autres pages */}
