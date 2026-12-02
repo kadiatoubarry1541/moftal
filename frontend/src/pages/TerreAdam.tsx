@@ -673,7 +673,7 @@ export default function TerreAdam() {
                       className="text-white text-2xl leading-none font-bold">×</button>
                   </div>
                   <div className="flex-1 overflow-y-auto py-2">
-                    {/* Une seule liste : le logo et le nom de chaque lieu, rien d'autre */}
+                    {/* Une seule liste, sans titres de groupe : logo, nom et niveau de chaque lieu */}
                     {bandesGrille.flatMap(bande => bande.tuiles).map(tuile => {
                       const actif = tuile.id === idActif;
                       return (
@@ -686,7 +686,10 @@ export default function TerreAdam() {
                           <span className="w-10 h-10 rounded-xl bg-gray-100 flex items-center justify-center overflow-hidden flex-shrink-0 text-xl">
                             {tuile.logo ? <img src={tuile.logo} alt="" className="w-full h-full object-contain" /> : tuile.icone}
                           </span>
-                          <span className={`min-w-0 truncate text-[15px] ${actif ? 'font-bold text-blue-800' : 'font-semibold text-gray-800'}`}>{tuile.nom}</span>
+                          <span className="min-w-0">
+                            <span className={`block truncate text-[15px] ${actif ? 'font-bold text-blue-800' : 'font-semibold text-gray-800'}`}>{tuile.nom}</span>
+                            <span className="block truncate text-[11px] text-gray-500">{tuile.niveau}</span>
+                          </span>
                         </button>
                       );
                     })}
