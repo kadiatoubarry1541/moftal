@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
-import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { WORLD_GEOGRAPHY, findLocationByCode, getLocationGroupTitle } from '../utils/worldGeography';
 import { getCountryFlag, getContinentIcon, getRegionIcon } from '../utils/countryFlags';
 import { getCountryGeoLabels } from '../utils/countryGeoStructure';
@@ -15,7 +15,6 @@ import { useI18n } from '../i18n/useI18n';
 import { PAGE_MAJ_PROFIL } from '../utils/profilPage';
 import { useMarquerVu } from '../utils/nouveautes';
 import DemandeResponsable from '../components/DemandeResponsable';
-import IconeApp from '../components/IconeApp';
 
 const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:5002';
 
@@ -107,26 +106,21 @@ export default function TerreAdam() {
   useMarquerVu('terreAdam');
   const [userData, setUserData] = useState<UserData | null>(null);
   const navigate = useNavigate();
-  const location = useLocation();
-  // La page ouverte est dans l'adresse (?lieu=quartier-1, ?lieu=pays…) :
-  // sans « lieu », c'est la grille d'icônes. Le bouton Retour du téléphone
-  // ramène ainsi d'une page de lieu à la grille.
+  // La page ouverte est dans l'adresse (?lieu=quartier-1, ?lieu=pays…).
+  // Sans « lieu », c'est la page du Quartier qui s'ouvre ; les autres pages
+  // se choisissent dans la liste du bouton ☰ de l'en-tête.
   const [searchParams, setSearchParams] = useSearchParams();
   const lieuParam = searchParams.get('lieu') || '';
-  const activeTab: 'accueil' | 'lieux' | Niveau =
-    lieuParam.startsWith('quartier-') ? 'lieux'
-      : (NIVEAUX as readonly string[]).includes(lieuParam) ? lieuParam as Niveau
-        : 'accueil';
+  const activeTab: 'lieux' | Niveau =
+    (NIVEAUX as readonly string[]).includes(lieuParam) ? lieuParam as Niveau : 'lieux';
   const activeLieuTab: LieuTabId = ['quartier-1', 'quartier-2', 'quartier-3'].includes(lieuParam) ? lieuParam as LieuTabId : 'quartier-1';
+  const [menuOuvert, setMenuOuvert] = useState(false);
   const ouvrirLieu = (lieu: string) => {
-    setSearchParams({ lieu }, { state: { depuisGrille: true } });
+    setSearchParams({ lieu }, { replace: true });
+    setMenuOuvert(false);
     window.scrollTo(0, 0);
   };
-  const retour = () => {
-    if (activeTab === 'accueil') navigate('/compte');
-    else if ((location.state as { depuisGrille?: boolean } | null)?.depuisGrille) navigate(-1);
-    else setSearchParams({}, { replace: true });
-  };
+  const retour = () => navigate('/compte');
   const [loading, setLoading] = useState(true);
   // Salle vide : on renseigne le lieu dans la page unique « Mettre à jour mon profil »
   const boutonRenseigner = (
@@ -631,54 +625,86 @@ export default function TerreAdam() {
 
   return (
     <div className="min-h-screen bg-gray-50">
-      {/* En-tête : Retour + nom de la page ouverte (Terre ADAM sur la grille) */}
+      {/* En-tête : Retour + nom de la page ouverte + ☰ (liste des autres pages) */}
       {(() => {
-        const page = activeTab === 'accueil' ? null
-          : activeTab === 'lieux' ? { icone: '🏠', nom: activeQuartierName || `Résidence ${activeQuartierSlotNum}` }
-            : { icone: niveauxInfo[activeTab].icone, nom: niveauxInfo[activeTab].nom };
+        const page = activeTab === 'lieux'
+          ? { icone: '🏠', nom: activeQuartierName || `Résidence ${activeQuartierSlotNum}` }
+          : { icone: niveauxInfo[activeTab].icone, nom: niveauxInfo[activeTab].nom };
+        const idActif = activeTab === 'lieux' ? activeLieuTab : activeTab;
         return (
-          <header style={{ background: '#0f172a', position: 'sticky', top: 0, zIndex: 40, borderBottom: '2px solid #1e293b', boxShadow: '0 2px 12px rgba(0,0,0,0.3)' }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 4, padding: '0 12px', minHeight: 44 }}>
-              <button
-                type="button"
-                onClick={retour}
-                aria-label={t('services.back_aria')}
-                style={{ background: 'none', color: 'white', border: 'none', padding: 0, cursor: 'pointer', fontSize: 34, fontWeight: 700, lineHeight: 1, opacity: 1 }}
-              >
-                ‹
-              </button>
-              <h1 style={{ color: 'white', fontWeight: 800, fontSize: page ? 15 : 12, letterSpacing: '-0.2px', margin: 0, lineHeight: 1.1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                {page ? `${page.icone} ${page.nom}` : `🌍 ${t('terre_adam.title')}`}
-              </h1>
-            </div>
-          </header>
+          <>
+            <header style={{ background: '#0f172a', position: 'sticky', top: 0, zIndex: 40, borderBottom: '2px solid #1e293b', boxShadow: '0 2px 12px rgba(0,0,0,0.3)' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 4, padding: '0 12px', minHeight: 44 }}>
+                <button
+                  type="button"
+                  onClick={retour}
+                  aria-label={t('services.back_aria')}
+                  style={{ background: 'none', color: 'white', border: 'none', padding: 0, cursor: 'pointer', fontSize: 34, fontWeight: 700, lineHeight: 1, opacity: 1 }}
+                >
+                  ‹
+                </button>
+                <h1 style={{ flex: 1, color: 'white', fontWeight: 800, fontSize: 15, letterSpacing: '-0.2px', margin: 0, lineHeight: 1.1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                  {`${page.icone} ${page.nom}`}
+                </h1>
+                {/* ☰ : trois lignes blanches, ouvre la liste des autres pages */}
+                <button
+                  type="button"
+                  onClick={() => setMenuOuvert(true)}
+                  aria-label="Autres pages"
+                  style={{ background: 'none', border: 'none', padding: 8, marginRight: -8, cursor: 'pointer', display: 'flex', flexDirection: 'column', gap: 4 }}
+                >
+                  <span style={{ display: 'block', width: 22, height: 2.5, borderRadius: 2, background: 'white' }} />
+                  <span style={{ display: 'block', width: 22, height: 2.5, borderRadius: 2, background: 'white' }} />
+                  <span style={{ display: 'block', width: 22, height: 2.5, borderRadius: 2, background: 'white' }} />
+                </button>
+              </div>
+            </header>
+
+            {/* Liste des pages : s'ouvre depuis la droite, la page ouverte est marquée */}
+            {menuOuvert && (
+              <div className="fixed inset-0 z-50 bg-black/50" onClick={() => setMenuOuvert(false)}>
+                <nav
+                  className="absolute top-0 right-0 h-full w-72 max-w-[85vw] bg-white shadow-xl flex flex-col"
+                  onClick={e => e.stopPropagation()}
+                >
+                  <div style={{ background: '#0f172a' }} className="px-4 py-3 flex items-center justify-between flex-shrink-0">
+                    <span className="text-white font-extrabold text-sm">🌍 {t('terre_adam.title')}</span>
+                    <button type="button" onClick={() => setMenuOuvert(false)} aria-label={t('btn.close')}
+                      className="text-white text-2xl leading-none font-bold">×</button>
+                  </div>
+                  <div className="flex-1 overflow-y-auto py-2">
+                    {bandesGrille.map(bande => (
+                      <section key={bande.id} className="mb-1">
+                        <h2 className="px-4 pt-2 pb-1 text-[11px] font-bold uppercase tracking-wide text-gray-400">{bande.titre}</h2>
+                        {bande.tuiles.map(tuile => {
+                          const actif = tuile.id === idActif;
+                          return (
+                            <button
+                              key={tuile.id}
+                              type="button"
+                              onClick={() => ouvrirLieu(tuile.id)}
+                              className={`w-full flex items-center gap-3 px-4 py-2.5 text-left ${actif ? 'bg-blue-50 border-l-4 border-blue-600' : 'border-l-4 border-transparent hover:bg-gray-50'}`}
+                            >
+                              <span className="w-9 h-9 rounded-xl bg-gray-100 flex items-center justify-center overflow-hidden flex-shrink-0 text-lg">
+                                {tuile.logo ? <img src={tuile.logo} alt="" className="w-full h-full object-contain" /> : tuile.icone}
+                              </span>
+                              <span className="min-w-0">
+                                <span className={`block text-sm truncate ${actif ? 'font-bold text-blue-800' : 'font-semibold text-gray-800'}`}>{tuile.nom}</span>
+                                <span className="block text-[11px] text-gray-500 truncate">{tuile.niveau}</span>
+                              </span>
+                            </button>
+                          );
+                        })}
+                      </section>
+                    ))}
+                  </div>
+                </nav>
+              </div>
+            )}
+          </>
         );
       })()}
 
-      {/* Grille : chaque lieu a son icône (son logo), exactement comme les
-          icônes de la page Services. Du plus proche au plus loin ; chaque
-          icône ouvre la page de ce lieu seulement, sans rien mélanger. */}
-      {activeTab === 'accueil' && (
-        <div className="max-w-lg mx-auto px-2 pt-3 pb-4 space-y-5">
-          {bandesGrille.map(bande => (
-            <section key={bande.id}>
-              <h2 className="px-1 pb-2 text-xs font-bold uppercase tracking-wide text-gray-500">{bande.titre}</h2>
-              <div className="grid grid-cols-4 gap-x-2 gap-y-4">
-                {bande.tuiles.map(tuile => (
-                  <IconeApp
-                    key={tuile.id}
-                    nom={tuile.nom}
-                    image={tuile.logo}
-                    emoji={tuile.icone}
-                    description={`${tuile.nom}, ${tuile.niveau}`}
-                    onClick={() => ouvrirLieu(tuile.id)}
-                  />
-                ))}
-              </div>
-            </section>
-          ))}
-        </div>
-      )}
       {/* Content */}
       <div key={exemplesCle} className="max-w-7xl mx-auto px-2 sm:px-4 py-2 sm:py-4">
         {isAdmin && (
