@@ -85,11 +85,11 @@ export default function Famille() {
               ‹
             </button>
             {activeTab && current ? (
-              <h1 style={{ color: 'white', fontWeight: 800, fontSize: 16, letterSpacing: '-0.2px', margin: 0 }}>
+              <h1 style={{ color: 'white', fontWeight: 800, fontSize: 19, letterSpacing: '-0.2px', margin: 0 }}>
                 {current.emoji} {t(current.labelKey)}
               </h1>
             ) : (
-              <h1 style={{ color: 'white', fontWeight: 800, fontSize: 16, letterSpacing: '-0.2px', margin: 0 }}>👨‍👩‍👧‍👦 {t('nav.famille')}</h1>
+              <h1 style={{ color: 'white', fontWeight: 800, fontSize: 19, letterSpacing: '-0.2px', margin: 0 }}>👨‍👩‍👧‍👦 {t('nav.famille')}</h1>
             )}
           </div>
 
