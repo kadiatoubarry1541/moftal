@@ -673,30 +673,23 @@ export default function TerreAdam() {
                       className="text-white text-2xl leading-none font-bold">×</button>
                   </div>
                   <div className="flex-1 overflow-y-auto py-2">
-                    {bandesGrille.map(bande => (
-                      <section key={bande.id} className="mb-1">
-                        <h2 className="px-4 pt-2 pb-1 text-[11px] font-bold uppercase tracking-wide text-gray-400">{bande.titre}</h2>
-                        {bande.tuiles.map(tuile => {
-                          const actif = tuile.id === idActif;
-                          return (
-                            <button
-                              key={tuile.id}
-                              type="button"
-                              onClick={() => ouvrirLieu(tuile.id)}
-                              className={`w-full flex items-center gap-3 px-4 py-2.5 text-left ${actif ? 'bg-blue-50 border-l-4 border-blue-600' : 'border-l-4 border-transparent hover:bg-gray-50'}`}
-                            >
-                              <span className="w-9 h-9 rounded-xl bg-gray-100 flex items-center justify-center overflow-hidden flex-shrink-0 text-lg">
-                                {tuile.logo ? <img src={tuile.logo} alt="" className="w-full h-full object-contain" /> : tuile.icone}
-                              </span>
-                              <span className="min-w-0">
-                                <span className={`block text-sm truncate ${actif ? 'font-bold text-blue-800' : 'font-semibold text-gray-800'}`}>{tuile.nom}</span>
-                                <span className="block text-[11px] text-gray-500 truncate">{tuile.niveau}</span>
-                              </span>
-                            </button>
-                          );
-                        })}
-                      </section>
-                    ))}
+                    {/* Une seule liste : le logo et le nom de chaque lieu, rien d'autre */}
+                    {bandesGrille.flatMap(bande => bande.tuiles).map(tuile => {
+                      const actif = tuile.id === idActif;
+                      return (
+                        <button
+                          key={tuile.id}
+                          type="button"
+                          onClick={() => ouvrirLieu(tuile.id)}
+                          className={`w-full flex items-center gap-3 px-4 py-3 text-left ${actif ? 'bg-blue-50 border-l-4 border-blue-600' : 'border-l-4 border-transparent hover:bg-gray-50 active:bg-gray-100'}`}
+                        >
+                          <span className="w-10 h-10 rounded-xl bg-gray-100 flex items-center justify-center overflow-hidden flex-shrink-0 text-xl">
+                            {tuile.logo ? <img src={tuile.logo} alt="" className="w-full h-full object-contain" /> : tuile.icone}
+                          </span>
+                          <span className={`min-w-0 truncate text-[15px] ${actif ? 'font-bold text-blue-800' : 'font-semibold text-gray-800'}`}>{tuile.nom}</span>
+                        </button>
+                      );
+                    })}
                   </div>
                 </nav>
               </div>
