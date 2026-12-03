@@ -679,7 +679,7 @@ function App() {
                     <img src="/logo-moftal.svg" alt="Moftal" style={{ height: 24, width: 24, objectFit: "contain", display: "block" }} />
                   </div>
                 )}
-                <span style={{ color: "white", fontWeight: 800, fontSize: 14, letterSpacing: "-0.2px", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", minWidth: 0 }}>{t('header.pro_mode')}</span>
+                <span style={{ color: "white", fontWeight: 800, fontSize: 17, letterSpacing: "-0.2px", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", minWidth: 0 }}>{t('header.pro_mode')}</span>
               </div>
             </div>
             {/* Droite : profil + Espace Pro */}
