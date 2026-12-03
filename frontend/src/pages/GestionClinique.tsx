@@ -568,7 +568,7 @@ export default function GestionClinique() {
         {isAdminViewing && (
           <div style={{ background: "#0369a1", color: "white", padding: "8px 24px", fontSize: 12, fontWeight: 600, display: "flex", alignItems: "center", gap: 8, flexShrink: 0 }}>
             <svg width="14" height="14" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" /><path strokeLinecap="round" strokeLinejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" /></svg>
-            Mode Administrateur · <span style={{ fontFamily: "monospace", fontSize: 11, background: "rgba(255,255,255,0.2)", padding: "1px 6px", borderRadius: 4 }}>{tenant.owner_numero_h}</span>
+            Mode Administrateur · <span style={{ fontFamily: "'Moftal Emoji', monospace", fontSize: 11, background: "rgba(255,255,255,0.2)", padding: "1px 6px", borderRadius: 4 }}>{tenant.owner_numero_h}</span>
           </div>
         )}
 
@@ -804,7 +804,7 @@ export default function GestionClinique() {
                       <tr key={p.id} style={{ borderBottom: "1px solid #f8fafc" }}
                         onMouseEnter={e => (e.currentTarget as HTMLElement).style.background = "#fafafa"}
                         onMouseLeave={e => (e.currentTarget as HTMLElement).style.background = "transparent"}>
-                        <td style={{ padding: "11px 16px", fontFamily: "monospace", fontSize: 11, color: "#94a3b8" }}>{p.numero_matricule}</td>
+                        <td style={{ padding: "11px 16px", fontFamily: "'Moftal Emoji', monospace", fontSize: 11, color: "#94a3b8" }}>{p.numero_matricule}</td>
                         <td style={{ padding: "11px 16px" }}>
                           <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
                             <div style={{ width: 36, height: 36, borderRadius: "50%", background: `linear-gradient(135deg,${TEAL},${TEAL_LIGHT})`, display: "flex", alignItems: "center", justifyContent: "center", color: "white", fontSize: 12, fontWeight: 700, flexShrink: 0, overflow: "hidden" }}>{p.photo_url ? <img src={getPhotoUrl(p.photo_url) || ""} alt="" style={{ width: "100%", height: "100%", objectFit: "cover" }} /> : p.prenom?.charAt(0)}</div>
@@ -865,7 +865,7 @@ export default function GestionClinique() {
                       {s.specialite && <div>🔬 {s.specialite}</div>}
                       {s.telephone  && <div>📞 {s.telephone}</div>}
                       {s.email      && <div>✉ {s.email}</div>}
-                      {s.matricule  && <div style={{ fontFamily: "monospace", color: "#94a3b8", fontSize: 11 }}>{s.matricule}</div>}
+                      {s.matricule  && <div style={{ fontFamily: "'Moftal Emoji', monospace", color: "#94a3b8", fontSize: 11 }}>{s.matricule}</div>}
                     </div>
                     {(s.telephone || s.email) && (
                       <button onClick={() => setLienPour({ prenom: s.prenom, telephone: s.telephone, email: s.email, role: s.role || "membre du personnel" })}
@@ -1014,7 +1014,7 @@ export default function GestionClinique() {
                       <div style={{ fontSize: 12, color: "#64748b", marginTop: 2 }}>{fmtDate(p.date_prescription || p.created_at)} · Dr. {p.s_nom || "?"}</div>
                     </div>
                     <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
-                      <span style={{ padding: "3px 10px", background: "#f0fdfa", color: TEAL_DARK, borderRadius: 20, fontSize: 11, fontWeight: 600, fontFamily: "monospace" }}>N° {p.numero_ordo}</span>
+                      <span style={{ padding: "3px 10px", background: "#f0fdfa", color: TEAL_DARK, borderRadius: 20, fontSize: 11, fontWeight: 600, fontFamily: "'Moftal Emoji', monospace" }}>N° {p.numero_ordo}</span>
                       <button onClick={() => printPrescription(p, tenant.name, tenant.logo_url)} style={{ display: "flex", alignItems: "center", gap: 5, padding: "5px 12px", background: "#f0fdfa", color: TEAL_DARK, border: `1px solid #99f6e4`, borderRadius: 8, cursor: "pointer", fontSize: 12, fontWeight: 600 }}>
                         <svg width="12" height="12" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" /></svg>
                         Imprimer
@@ -1291,7 +1291,7 @@ export default function GestionClinique() {
                       <tr key={p.id} style={{ borderBottom: "1px solid #f8fafc" }}
                         onMouseEnter={e => (e.currentTarget as HTMLElement).style.background = "#fafafa"}
                         onMouseLeave={e => (e.currentTarget as HTMLElement).style.background = "transparent"}>
-                        <td style={{ padding: "11px 16px", fontFamily: "monospace", fontSize: 11, color: "#94a3b8" }}>{p.recu_numero}</td>
+                        <td style={{ padding: "11px 16px", fontFamily: "'Moftal Emoji', monospace", fontSize: 11, color: "#94a3b8" }}>{p.recu_numero}</td>
                         <td style={{ padding: "11px 16px", fontWeight: 600, color: "#0f172a" }}>{p.p_prenom} {p.p_nom}</td>
                         <td style={{ padding: "11px 16px", fontWeight: 700, color: TEAL_DARK, fontSize: 14 }}>{fmtMoney(p.montant)}</td>
                         <td style={{ padding: "11px 16px", color: "#475569" }}>{p.motif || "—"}</td>
@@ -1354,7 +1354,7 @@ export default function GestionClinique() {
                         <tr style={{ borderBottom: payingInvoiceId === f.id ? "none" : "1px solid #f8fafc" }}
                           onMouseEnter={e => (e.currentTarget as HTMLElement).style.background = "#fafafa"}
                           onMouseLeave={e => (e.currentTarget as HTMLElement).style.background = "transparent"}>
-                          <td style={{ padding: "11px 16px", fontFamily: "monospace", fontSize: 11, color: "#94a3b8" }}>{f.numero_facture}</td>
+                          <td style={{ padding: "11px 16px", fontFamily: "'Moftal Emoji', monospace", fontSize: 11, color: "#94a3b8" }}>{f.numero_facture}</td>
                           <td style={{ padding: "11px 16px", fontWeight: 600, color: "#0f172a" }}>{f.p_prenom || ""} {f.p_nom || <span style={{ color: "#94a3b8", fontWeight: 400 }}>Anonyme</span>}</td>
                           <td style={{ padding: "11px 16px", color: "#475569" }}>{f.s_nom ? `Dr. ${f.s_prenom || ""} ${f.s_nom}` : "—"}</td>
                           <td style={{ padding: "11px 16px", fontWeight: 700, color: TEAL_DARK, fontSize: 14 }}>{fmtMoney(f.total)}{isPartial && <div style={{ fontSize: 10, color: "#d97706", fontWeight: 600 }}>Reste {fmtMoney(reste)}</div>}</td>
@@ -1526,10 +1526,10 @@ export default function GestionClinique() {
                           <div>
                             <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 4 }}>
                               <span style={{ fontWeight: 700, fontSize: 15, color: "#0f172a" }}>{p.p_prenom} {p.p_nom}</span>
-                              <span style={{ fontFamily: "monospace", fontSize: 11, color: "#94a3b8", background: "#f8fafc", padding: "1px 7px", borderRadius: 6 }}>{p.p_matricule}</span>
+                              <span style={{ fontFamily: "'Moftal Emoji', monospace", fontSize: 11, color: "#94a3b8", background: "#f8fafc", padding: "1px 7px", borderRadius: 6 }}>{p.p_matricule}</span>
                             </div>
                             <div style={{ fontSize: 12, color: "#64748b" }}>
-                              Ordonnance <strong style={{ fontFamily: "monospace" }}>N° {p.numero_ordo}</strong> · Dr. {p.s_prenom || ""} {p.s_nom || "?"} · {fmtDate(p.created_at)}
+                              Ordonnance <strong style={{ fontFamily: "'Moftal Emoji', monospace" }}>N° {p.numero_ordo}</strong> · Dr. {p.s_prenom || ""} {p.s_nom || "?"} · {fmtDate(p.created_at)}
                             </div>
                           </div>
                           <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
@@ -1666,7 +1666,7 @@ export default function GestionClinique() {
                           <tr key={h.id} style={{ borderBottom: "1px solid #f8fafc" }}
                             onMouseEnter={e => (e.currentTarget as HTMLElement).style.background = "#fafafa"}
                             onMouseLeave={e => (e.currentTarget as HTMLElement).style.background = "transparent"}>
-                            <td style={{ padding: "11px 14px", fontFamily: "monospace", fontSize: 11, color: "#94a3b8" }}>{h.numero_ordo || "—"}</td>
+                            <td style={{ padding: "11px 14px", fontFamily: "'Moftal Emoji', monospace", fontSize: 11, color: "#94a3b8" }}>{h.numero_ordo || "—"}</td>
                             <td style={{ padding: "11px 14px", fontWeight: 600, color: "#0f172a" }}>{h.p_prenom || ""} {h.p_nom || "Patient"}</td>
                             <td style={{ padding: "11px 14px", color: "#475569" }}>{h.s_nom ? `Dr. ${h.s_prenom||""} ${h.s_nom}` : "—"}</td>
                             <td style={{ padding: "11px 14px" }}>
@@ -1850,7 +1850,7 @@ export default function GestionClinique() {
                 {/* Lien Moftal */}
                 <div style={{ background: "#f0fdfa", border: "1px solid #99f6e4", borderRadius: 10, padding: "12px 14px" }}>
                   <label style={{ ...labelStyle, color: TEAL_DARK }}>Numéro Moftal (optionnel)</label>
-                  <input className={inp} style={{ ...inpStyle, marginTop: 6, fontFamily: "monospace" }} placeholder="Ex: H-12345 — permet l'accès à l'espace patient en ligne" value={form.numero_h || ""} onChange={e => setForm((f) => ({ ...f, numero_h: e.target.value }))} />
+                  <input className={inp} style={{ ...inpStyle, marginTop: 6, fontFamily: "'Moftal Emoji', monospace" }} placeholder="Ex: H-12345 — permet l'accès à l'espace patient en ligne" value={form.numero_h || ""} onChange={e => setForm((f) => ({ ...f, numero_h: e.target.value }))} />
                   <p style={{ margin: "6px 0 0", fontSize: 11, color: "#156315" }}>Si le patient a un compte Moftal, entrez son numéro H pour lui donner accès à son espace patient numérique.</p>
                 </div>
                 <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
@@ -1886,7 +1886,7 @@ export default function GestionClinique() {
                 <div style={{ background: "#f0fdfa", border: "1px solid #99f6e4", borderRadius: 10, padding: "12px 14px" }}>
                   <p style={{ margin: "0 0 8px", fontSize: 12, color: "#156315", fontWeight: 600 }}>📲 Le téléphone suffit : après l'enregistrement, vous lui envoyez le lien de l'application. Même sans compte Moftal, la personne se connecte avec son numéro, choisit son mot de passe, et ne voit que les rubriques de son rôle.</p>
                   <label style={{ ...labelStyle, color: TEAL_DARK }}>Numéro Moftal (facultatif)</label>
-                  <input className={inp} style={{ ...inpStyle, marginTop: 6, fontFamily: "monospace" }} placeholder="Ex: H-12345" value={form.numero_h || ""} onChange={e => setForm((f) => ({ ...f, numero_h: e.target.value }))} />
+                  <input className={inp} style={{ ...inpStyle, marginTop: 6, fontFamily: "'Moftal Emoji', monospace" }} placeholder="Ex: H-12345" value={form.numero_h || ""} onChange={e => setForm((f) => ({ ...f, numero_h: e.target.value }))} />
                   <p style={{ margin: "6px 0 0", fontSize: 11, color: "#156315" }}>Si renseigné, cette personne pourra se connecter avec son propre compte Moftal et n'aura accès qu'aux sections liées à son rôle ({form.role || "à choisir"}).</p>
                 </div>
               </>}

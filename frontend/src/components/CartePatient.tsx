@@ -47,7 +47,7 @@ export default function CartePatient({ patient, clinique, couleur = "#0d9488" }:
     <div className="carte-patient" style={{
       width: 340, maxWidth: "100%", aspectRatio: "85.6 / 54", borderRadius: 16, overflow: "hidden", background: "white",
       boxShadow: "0 10px 30px rgba(15,23,42,0.18)", border: "1px solid #e2e8f0", display: "flex", flexDirection: "column",
-      fontFamily: "Inter, Arial, sans-serif", printColorAdjust: "exact", WebkitPrintColorAdjust: "exact",
+      fontFamily: "'Moftal Emoji', Inter, Arial, sans-serif", printColorAdjust: "exact", WebkitPrintColorAdjust: "exact",
     }}>
       <div style={{ background: `linear-gradient(135deg, ${couleur}, ${couleur}cc)`, color: "white", padding: "7px 12px", display: "flex", alignItems: "center", gap: 8 }}>
         {logo && <img src={logo} alt="" style={{ width: 26, height: 26, borderRadius: 6, background: "white", objectFit: "contain" }} />}
@@ -75,7 +75,7 @@ export default function CartePatient({ patient, clinique, couleur = "#0d9488" }:
         )}
       </div>
       <div style={{ background: "#f8fafc", borderTop: "1px solid #e2e8f0", padding: "4px 12px", display: "flex", justifyContent: "space-between", fontSize: 10, color: "#475569" }}>
-        <span style={{ fontFamily: "monospace", fontWeight: 700, color: "#0f172a" }}>{patient.numero_matricule || ""}</span>
+        <span style={{ fontFamily: "'Moftal Emoji', monospace", fontWeight: 700, color: "#0f172a" }}>{patient.numero_matricule || ""}</span>
         <span>{clinique.phone || ""}</span>
       </div>
     </div>

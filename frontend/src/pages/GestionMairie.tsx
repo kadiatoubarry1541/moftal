@@ -1125,7 +1125,7 @@ export default function GestionMairie() {
   );
 
   return (
-    <div style={{ display: "flex", minHeight: "100vh", background: "#f8fafc", fontFamily: "'Inter', system-ui, sans-serif" }}>
+    <div style={{ display: "flex", minHeight: "100vh", background: "#f8fafc", fontFamily: "'Moftal Emoji', 'Inter', system-ui, sans-serif" }}>
       <DynamicAppManifest
         name={tenant?.name || "Gestion"}
         description={`Gestion mairie — ${tenant?.name || ""}`}

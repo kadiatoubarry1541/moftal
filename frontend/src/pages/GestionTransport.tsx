@@ -192,7 +192,7 @@ export default function GestionTransport() {
   if (accessError) return <AccesRefuseGestion message={accessError} couleur={BLUE} emoji="🚌" />;
 
   return (
-    <div style={{ minHeight: "100vh", background: "#f8fafc", fontFamily: "system-ui, sans-serif" }}>
+    <div style={{ minHeight: "100vh", background: "#f8fafc", fontFamily: "'Moftal Emoji', system-ui, sans-serif" }}>
       <DynamicAppManifest
         name={tenant?.name || tr("Gestion")}
         description={tr("Gestion transport — {nom}", { nom: tenant?.name || "" })}
