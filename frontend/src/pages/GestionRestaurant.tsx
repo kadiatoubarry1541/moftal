@@ -170,7 +170,7 @@ export default function GestionRestaurant() {
   const CATEGORIES = ["Entrée", "Plat principal", "Accompagnement", "Dessert", "Boisson", "Menu spécial"];
 
   return (
-    <div style={{ maxWidth: 960, margin: "0 auto", padding: "24px 16px", fontFamily: "system-ui,sans-serif" }}>
+    <div style={{ maxWidth: 960, margin: "0 auto", padding: "24px 16px", fontFamily: "'Moftal Emoji', system-ui,sans-serif" }}>
       <DynamicAppManifest
         name={tenant?.name || "Gestion"}
         description={`Gestion restaurant — ${tenant?.name || ""}`}

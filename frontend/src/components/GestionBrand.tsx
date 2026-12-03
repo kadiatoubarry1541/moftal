@@ -53,7 +53,7 @@ export function TenantCodeCard({ code }: { code?: string }) {
   return (
     <div style={{ background: "white", borderRadius: 12, border: "1px solid #e2e8f0", padding: "16px 20px", boxShadow: "0 1px 3px rgba(0,0,0,0.06)" }}>
       <div style={{ fontSize: 13, fontWeight: 700, color: "#0f172a", marginBottom: 6 }}>{tr("Code identifiant de l'établissement")}</div>
-      <div style={{ fontFamily: "monospace", fontSize: 13, color: "#475569", wordBreak: "break-all" }}>{code}</div>
+      <div style={{ fontFamily: "'Moftal Emoji', monospace", fontSize: 13, color: "#475569", wordBreak: "break-all" }}>{code}</div>
     </div>
   );
 }
