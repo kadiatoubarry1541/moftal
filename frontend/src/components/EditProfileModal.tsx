@@ -366,7 +366,9 @@ export default function EditProfileModal({
         tel1: formData.telephone || formData.tel1,
         genre: formData.genre,
         dateNaissance: formData.dateNaissance,
-        generation: formData.generation,
+        // Compte provisoire : la génération vient d'être calculée par le serveur
+        // depuis la date de naissance — jamais la valeur d'attente « G1 » du compte TMP-…
+        generation: completedUser?.generation || formData.generation,
         ethnie: formData.ethnie,
         region: formData.region,
         pays: formData.pays,
