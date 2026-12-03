@@ -516,7 +516,14 @@ router.post('/complete-profile', authenticate, [
 ], async (req, res) => {
   const oldNumeroH = req.user.numeroH;
   if (!isProvisionalNumeroH(oldNumeroH)) {
-    return res.status(400).json({ success: false, message: 'Votre profil a déjà son NuméroH.' });
+    // Déjà fait (second appui, page restée ouverte…) : c'est une réussite,
+    // on renvoie le profil enregistré — jamais une erreur qui fait croire à un échec.
+    const dejaFait = await User.findByNumeroH(oldNumeroH);
+    if (!dejaFait) return res.status(404).json({ success: false, message: 'Compte introuvable.' });
+    const user = { ...dejaFait.dataValues };
+    delete user.password;
+    const token = req.sessionId ? signerJeton(oldNumeroH, req.sessionId) : await ouvrirSession(req, oldNumeroH);
+    return res.json({ success: true, dejaComplet: true, message: 'Profil à jour', user, token });
   }
   const errors = validationResult(req);
   if (!errors.isEmpty()) {

@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef, useMemo } from "react";
+import { useNavigate } from "react-router-dom";
 import RecadrerPhoto from "./RecadrerPhoto";
 import { config } from "../config/api";
 import { getPhotoUrl } from "../utils/auth";
@@ -125,7 +126,13 @@ export default function EditProfileModal({
   // Changer d'e-mail demande le mot de passe (sinon une session volée suffisait
   // pour mettre son propre e-mail puis récupérer le compte)
   const [motDePasseEmail, setMotDePasseEmail] = useState("");
-  const [success, setSuccess] = useState(false);
+  // Message vert de réussite (null = rien à afficher)
+  const [success, setSuccess] = useState<string | null>(null);
+  // Enregistré, mais un détail n'a pas pu l'être : message orange, jamais rouge
+  const [avertissement, setAvertissement] = useState<string | null>(null);
+  // NuméroH déjà attribué pendant cette ouverture : un nouvel essai ne le redemande pas
+  const profilAttribue = useRef<UserData | null>(null);
+  const navigate = useNavigate();
   const fileInputRef = useRef<HTMLInputElement>(null);
   const preuveInputRef = useRef<HTMLInputElement>(null);
   const vitrinePhoto1InputRef = useRef<HTMLInputElement>(null);
@@ -135,8 +142,13 @@ export default function EditProfileModal({
   const allSousPrefectures = useMemo(() => getAllLocationsForGroups('sous_prefecture'), []);
   const allPrefectures = useMemo(() => getAllLocationsForGroups('prefecture'), []);
 
+  // Le formulaire se remplit à l'ouverture seulement : la mise à jour du profil
+  // pendant l'enregistrement ne doit pas effacer le message de réussite.
+  const initialise = useRef(false);
   useEffect(() => {
-    if (open && userData) {
+    if (!open) { initialise.current = false; return; }
+    if (userData && !initialise.current) {
+      initialise.current = true;
       // Valeurs de remplissage de l'inscription rapide : on présente des champs vides
       const brut = userData.numeroH?.startsWith("TMP-");
       setFormData({
@@ -159,7 +171,9 @@ export default function EditProfileModal({
       setVitrineVideoPreview(null);
       setVitrineVideoError(null);
       setError(null);
-      setSuccess(false);
+      setSuccess(null);
+      setAvertissement(null);
+      profilAttribue.current = null;
     }
   }, [open, userData]);
 
@@ -234,6 +248,10 @@ export default function EditProfileModal({
 
     setLoading(true);
     setError(null);
+    setAvertissement(null);
+    // Profil enregistré avant une éventuelle erreur sur une étape secondaire
+    let completedUser: UserData | null = profilAttribue.current;
+    let numeroH = completedUser?.numeroH || formData.numeroH;
 
     try {
       // Récupérer le token (stocké séparément OU dans session_user)
@@ -247,9 +265,10 @@ export default function EditProfileModal({
 
       // 0. Compte provisoire : attribuer d'abord le vrai NuméroH (enregistré en base),
       // puis la suite (photo, vitrine…) se fait avec ce NuméroH.
-      let numeroH = formData.numeroH;
-      let completedUser: UserData | null = null;
-      if (provisoire) {
+      if (provisoire && completedUser) {
+        // Déjà fait au premier essai : on reprend avec le vrai NuméroH
+        token = localStorage.getItem("token") || token;
+      } else if (provisoire) {
         const manque = [
           !formData.prenom?.trim() && "Prénom",
           !formData.nomFamille?.trim() && "Nom de famille",
@@ -294,6 +313,7 @@ export default function EditProfileModal({
         numeroH = result.user.numeroH;
         token = result.token;
         completedUser = result.user;
+        profilAttribue.current = result.user;
         localStorage.setItem("token", result.token);
         localStorage.setItem("session_user", JSON.stringify({ numeroH, userData: result.user, token: result.token, type: "vivant", source: "profile_completed" }));
       }
@@ -471,19 +491,22 @@ export default function EditProfileModal({
 
       if (champsIgnores.length) {
         // Le reste est enregistré, mais on ne cache pas ce qui ne l'a pas été
-        setError(`Profil enregistré, sauf : ${champsIgnores.join(", ")} (ne peut pas encore être enregistré).`);
-        modalRef.current?.scrollTo({ top: 0, behavior: "smooth" });
-        return;
+        setAvertissement(`Non enregistré pour l'instant : ${champsIgnores.join(", ")}.`);
       }
-      setSuccess(true);
-      if (completedUser) {
-        alert(`✅ Profil mis à jour !\n\nVotre NuméroH : ${numeroH}\n\nVous pouvez toujours vous connecter avec votre numéro de téléphone.`);
-        onClose();
-      } else {
-        setTimeout(() => onClose(), 1500);
-      }
+      terminer(Boolean(completedUser), numeroH);
     } catch (err) {
       const msg = (err as Error).message || "";
+      if (completedUser) {
+        // Le NuméroH et l'identité sont enregistrés : c'est une réussite.
+        // Seul un détail (photo, vitrine…) a échoué : on le dit en orange.
+        const profil: UserData = { ...completedUser, region: completedUser.regionOrigine ?? completedUser.region,
+          telephone: completedUser.tel1 ?? completedUser.telephone };
+        onUpdate(profil);
+        window.dispatchEvent(new Event("session-updated"));
+        setAvertissement(`${msg || "Un élément n'a pas pu être enregistré."} Vous pourrez le refaire depuis votre profil.`);
+        terminer(true, completedUser.numeroH || numeroH);
+        return;
+      }
       if (msg.includes("Failed to fetch") || msg.includes("NetworkError") || msg.includes("Load failed")) {
         setError("La connexion a été coupée pendant l'envoi. Vérifiez votre connexion internet puis réessayez.");
       } else {
@@ -494,6 +517,20 @@ export default function EditProfileModal({
       setLoading(false);
     }
   };
+
+  // Réussite : message vert, puis retour à l'accueil (NuméroH tout juste reçu)
+  // ou fermeture de la fenêtre (simple modification du profil)
+  function terminer(nouveauNumeroH: boolean, numero?: string) {
+    setError(null);
+    setSuccess(nouveauNumeroH && numero
+      ? `Félicitations, votre profil est à jour ! Votre NuméroH : ${numero}`
+      : "Profil à jour !");
+    modalRef.current?.scrollTo({ top: 0, behavior: "smooth" });
+    setTimeout(() => {
+      onClose();
+      if (nouveauNumeroH) navigate("/compte");
+    }, nouveauNumeroH ? 2500 : 1500);
+  }
 
   if (!open || !formData) return null;
 
@@ -525,12 +562,18 @@ export default function EditProfileModal({
 
         {success && (
           <div className="mb-4 p-3 bg-green-100 border border-green-400 text-green-700 rounded-lg font-medium text-center">
-            ✅ Profil mis à jour avec succès !
+            ✅ {success}
+          </div>
+        )}
+
+        {avertissement && (
+          <div className="mb-4 p-3 bg-amber-50 border border-amber-300 text-amber-800 rounded-lg text-sm">
+            {avertissement}
           </div>
         )}
 
         <form onSubmit={handleSubmit} className="space-y-4">
-          {provisoire && (
+          {provisoire && !success && (
             <div className="p-4 rounded-xl border-2 border-amber-300 bg-amber-50">
               <p className="text-sm font-bold text-amber-900">Complétez votre profil pour recevoir votre NuméroH</p>
               <p className="text-xs text-amber-800 mt-1">
@@ -1094,7 +1137,7 @@ export default function EditProfileModal({
             </button>
             <button
               type="submit"
-              disabled={loading}
+              disabled={loading || Boolean(success)}
               className="flex-1 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
             >
               {loading ? "Enregistrement..." : provisoire ? "✅ Enregistrer et recevoir mon NuméroH" : "Enregistrer"}
