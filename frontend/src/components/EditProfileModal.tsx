@@ -518,18 +518,18 @@ export default function EditProfileModal({
     }
   };
 
-  // Réussite : message vert, puis retour à l'accueil (NuméroH tout juste reçu)
-  // ou fermeture de la fenêtre (simple modification du profil)
+  // Réussite : message vert, puis retour à l'accueil
   function terminer(nouveauNumeroH: boolean, numero?: string) {
     setError(null);
     setSuccess(nouveauNumeroH && numero
       ? `Félicitations, votre profil est à jour ! Votre NuméroH : ${numero}`
-      : "Profil à jour !");
+      : "Félicitations, votre profil est à jour !");
     modalRef.current?.scrollTo({ top: 0, behavior: "smooth" });
+    // Après chaque enregistrement réussi : le message vert, puis on sort vers l'accueil
     setTimeout(() => {
       onClose();
-      if (nouveauNumeroH) navigate("/compte");
-    }, nouveauNumeroH ? 2500 : 1500);
+      navigate("/compte");
+    }, 2500);
   }
 
   if (!open || !formData) return null;
