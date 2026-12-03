@@ -196,8 +196,8 @@ export function EchangesProfessionnel() {
               ‹
             </button>
             <div>
-              <h1 style={{ color: 'white', fontWeight: 800, fontSize: 12, letterSpacing: '-0.2px', margin: 0, lineHeight: 1 }}>🔄 {t('nav.echanges')}</h1>
-              <p style={{ color: '#94a3b8', fontSize: 6, margin: 0, lineHeight: 1 }}>{t('echange.subtitle_scroll')}</p>
+              <h1 style={{ color: 'white', fontWeight: 800, fontSize: 18, letterSpacing: '-0.2px', margin: 0, lineHeight: 1 }}>🔄 {t('nav.echanges')}</h1>
+              <p style={{ color: '#94a3b8', fontSize: 10, margin: '2px 0 0', lineHeight: 1.1 }}>{t('echange.subtitle_scroll')}</p>
             </div>
           </div>
           {canPublish ? (
