@@ -631,6 +631,12 @@ export default function TerreAdam() {
           ? { icone: '🏠', nom: activeQuartierName || `Résidence ${activeQuartierSlotNum}` }
           : { icone: niveauxInfo[activeTab].icone, nom: niveauxInfo[activeTab].nom };
         const idActif = activeTab === 'lieux' ? activeLieuTab : activeTab;
+        // Page Quartier : le groupe (logo, nom, membres) est dans cette seule barre
+        const groupeEntete = activeTab === 'lieux' ? selectedGroup : null;
+        const logoEntete = groupeEntete?.logoUrl
+          ? (groupeEntete.logoUrl.startsWith('http') ? groupeEntete.logoUrl : `${API_BASE}${groupeEntete.logoUrl}`)
+          : null;
+        const canEditLogoEntete = !!groupeEntete && (isAdmin || !!groupeEntete.estResponsable);
         return (
           <>
             <header style={{ background: '#0f172a', position: 'sticky', top: 0, zIndex: 40, borderBottom: '2px solid #1e293b', boxShadow: '0 2px 12px rgba(0,0,0,0.3)' }}>
@@ -643,9 +649,53 @@ export default function TerreAdam() {
                 >
                   ‹
                 </button>
-                <h1 style={{ flex: 1, color: 'white', fontWeight: 800, fontSize: 18, letterSpacing: '-0.2px', margin: 0, lineHeight: 1.1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                  {`${page.icone} ${page.nom}`}
-                </h1>
+                {groupeEntete ? (
+                  <>
+                    {/* Logo du quartier : ouvre ses infos (liste, caisse, règles…) */}
+                    <button
+                      type="button"
+                      onClick={() => setShowQuartierMenu(true)}
+                      title={t('terre_adam.view_group_info')}
+                      className="relative w-9 h-9 rounded-full bg-emerald-500 flex items-center justify-center text-white font-bold text-base flex-shrink-0 overflow-hidden"
+                    >
+                      {logoEntete ? (
+                        <img src={logoEntete} alt="Logo du quartier" className="w-full h-full object-cover" />
+                      ) : (
+                        (groupeEntete.title || groupeEntete.name || '?').charAt(0).toUpperCase()
+                      )}
+                      {uploadingLogo && (
+                        <span className="absolute inset-0 bg-black/40 flex items-center justify-center text-[10px] leading-none">…</span>
+                      )}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setShowQuartierMenu(true)}
+                      style={{ flex: 1, minWidth: 0, background: 'none', border: 'none', padding: '0 0 0 6px', textAlign: 'left', cursor: 'pointer', color: 'white' }}
+                    >
+                      <span style={{ display: 'block', fontWeight: 800, fontSize: 16, lineHeight: 1.15, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                        {groupeEntete.title || groupeEntete.name}
+                      </span>
+                      <span style={{ display: 'block', fontSize: 11, color: '#94a3b8', lineHeight: 1.2 }}>
+                        {nbMembres(groupeEntete)} membre{nbMembres(groupeEntete) > 1 ? 's' : ''}
+                      </span>
+                    </button>
+                  </>
+                ) : (
+                  <h1 style={{ flex: 1, color: 'white', fontWeight: 800, fontSize: 18, letterSpacing: '-0.2px', margin: 0, lineHeight: 1.1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                    {`${page.icone} ${page.nom}`}
+                  </h1>
+                )}
+                {activeTab === 'lieux' && (
+                  <button
+                    type="button"
+                    onClick={() => navigate('/quartier')}
+                    aria-label="Responsables du quartier"
+                    title="Responsables du quartier"
+                    style={{ background: 'rgba(255,255,255,0.1)', border: 'none', borderRadius: 9999, padding: '4px 8px', cursor: 'pointer', fontSize: 16, lineHeight: 1, flexShrink: 0 }}
+                  >
+                    👑
+                  </button>
+                )}
                 {/* ☰ : trois lignes blanches, ouvre la liste des autres pages */}
                 <button
                   type="button"
@@ -658,6 +708,37 @@ export default function TerreAdam() {
                   <span style={{ display: 'block', width: 22, height: 2.5, borderRadius: 2, background: 'white' }} />
                 </button>
               </div>
+              {canEditLogoEntete && (
+                <input
+                  ref={quartierLogoInputRef}
+                  type="file"
+                  accept="image/*"
+                  className="hidden"
+                  disabled={uploadingLogo}
+                  onChange={(e) => {
+                    const file = e.target.files?.[0];
+                    if (file) handleLogoUpload(file);
+                    e.target.value = '';
+                  }}
+                />
+              )}
+              {/* Admin : choisir un autre groupe, dans la même barre */}
+              {groupeEntete && isAdmin && groups.length > 1 && (
+                <div className="flex gap-2 overflow-x-auto px-3 pb-2">
+                  {groups.map(g => (
+                    <button
+                      key={g.id}
+                      type="button"
+                      onClick={() => setSelectedGroup(g)}
+                      className={`flex-shrink-0 px-3 py-1 rounded-full text-[11px] font-semibold ${
+                        groupeEntete.id === g.id ? 'bg-white text-gray-900' : 'bg-slate-700 text-slate-300 hover:bg-slate-600'
+                      }`}
+                    >
+                      {g.title || g.name}
+                    </button>
+                  ))}
+                </div>
+              )}
             </header>
 
             {/* Liste des pages : s'ouvre depuis la droite, la page ouverte est marquée */}
@@ -724,13 +805,6 @@ export default function TerreAdam() {
         {activeTab === 'lieux' && (
           <div className="space-y-2.5">
             <div className="bg-white p-2.5 sm:p-3.5">
-              {/* Responsables du quartier (chef, gestionnaire de caisse) et signalement */}
-              <div className="flex justify-end mb-2">
-                <button type="button" onClick={() => navigate("/quartier")}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-blue-50 border border-blue-200 text-blue-800 text-xs font-semibold hover:bg-blue-100">
-                  👑 Responsables du quartier
-                </button>
-              </div>
               {(userQuartierCodes.some(Boolean) || (userData?.continentCode && userData?.paysCode && userData?.regionCode && userData?.prefectureCode && userData?.sousPrefectureCode) || isAdmin) ? (
                 <div className="space-y-2.5">
                   {/* Page Quartier : une page indépendante par résidence (1, 2 ou 3) */}
@@ -798,104 +872,11 @@ export default function TerreAdam() {
                              La messagerie elle-même vit dans le bouton flottant. ── */
                         <div className="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden flex flex-col">
 
-                          {/* En-tête : nom du quartier + membres + sélecteur admin */}
-                          <div className="bg-gray-800 text-white flex-shrink-0">
-                            <div className="px-4 py-[4px] flex items-center gap-3 relative">
-                              {(() => {
-                                const canEditLogo = isAdmin || !!selectedGroup.estResponsable;
-                                const logoSrc = selectedGroup.logoUrl
-                                  ? (selectedGroup.logoUrl.startsWith('http') ? selectedGroup.logoUrl : `${API_BASE}${selectedGroup.logoUrl}`)
-                                  : null;
-                                return (
-                                  <>
-                                    <button
-                                      type="button"
-                                      onClick={() => setShowQuartierMenu(true)}
-                                      className="relative w-12 h-12 rounded-full bg-emerald-500 flex items-center justify-center text-white font-bold text-lg flex-shrink-0 overflow-hidden cursor-pointer"
-                                      title={t('terre_adam.view_group_info')}
-                                    >
-                                      {logoSrc ? (
-                                        <img src={logoSrc} alt="Logo du quartier" className="w-full h-full object-cover" />
-                                      ) : (
-                                        (selectedGroup.title || selectedGroup.name || '?').charAt(0).toUpperCase()
-                                      )}
-                                      {uploadingLogo && (
-                                        <div className="absolute inset-0 bg-black/40 flex items-center justify-center text-[10px] leading-none">…</div>
-                                      )}
-                                    </button>
-                                    {canEditLogo && (
-                                      <input
-                                        ref={quartierLogoInputRef}
-                                        type="file"
-                                        accept="image/*"
-                                        className="hidden"
-                                        disabled={uploadingLogo}
-                                        onChange={(e) => {
-                                          const file = e.target.files?.[0];
-                                          if (file) handleLogoUpload(file);
-                                          e.target.value = '';
-                                        }}
-                                      />
-                                    )}
-                                  </>
-                                );
-                              })()}
-                              <div className="flex-1 min-w-0">
-                                <h3 className="font-bold text-sm truncate">{selectedGroup.title || selectedGroup.name}</h3>
-                                <p className="text-xs text-gray-400 mt-0.5">
-                                  {nbMembres(selectedGroup)} membre{nbMembres(selectedGroup) > 1 ? 's' : ''}
-                                </p>
-                              </div>
-                              {Array.isArray(selectedGroup.members) && selectedGroup.members.length > 0 && (
-                                <div className="flex -space-x-2 flex-shrink-0">
-                                  {selectedGroup.members.slice(0, 4).map((member, index) => {
-                                    const isObject = member && typeof member === 'object';
-                                    const prenom = isObject ? (member.prenom as string | undefined) : undefined;
-                                    const photo = isObject ? (member.photo as string | undefined) : undefined;
-                                    const initiale = (prenom || '?').charAt(0).toUpperCase();
-                                    return (
-                                      <div key={index} title={prenom || `Membre ${index + 1}`} className="w-8 h-8 rounded-full bg-emerald-200 border-2 border-gray-700 overflow-hidden flex items-center justify-center text-xs font-bold text-emerald-800 flex-shrink-0">
-                                        {photo ? <img src={photo} alt={initiale} className="w-full h-full object-cover" /> : initiale}
-                                      </div>
-                                    );
-                                  })}
-                                  {selectedGroup.members.length > 4 && (
-                                    <div className="w-8 h-8 rounded-full bg-gray-600 border-2 border-gray-700 flex items-center justify-center text-[10px] font-bold text-gray-300 flex-shrink-0">
-                                      +{selectedGroup.members.length - 4}
-                                    </div>
-                                  )}
-                                </div>
-                              )}
-                            </div>
-                            {isAdmin && groups.length > 1 && (
-                              <div className="flex gap-2 overflow-x-auto px-3 pb-2">
-                                {groups.map((g, idx) => {
-                                  const avatarColors = ['bg-emerald-500','bg-blue-500','bg-violet-500','bg-amber-500','bg-rose-500','bg-teal-500'];
-                                  const bg = avatarColors[idx % avatarColors.length];
-                                  return (
-                                    <button
-                                      key={g.id}
-                                      onClick={() => setSelectedGroup(g)}
-                                      className={`flex-shrink-0 flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[11px] font-semibold transition-all ${
-                                        selectedGroup?.id === g.id ? 'bg-white text-gray-900' : 'bg-gray-700 text-gray-300 hover:bg-gray-600'
-                                      }`}
-                                    >
-                                      <span className={`w-4 h-4 rounded-full ${bg} flex items-center justify-center text-[9px] font-bold text-white`}>
-                                        {(g.title || g.name || '?').charAt(0).toUpperCase()}
-                                      </span>
-                                      {g.title || g.name}
-                                    </button>
-                                  );
-                                })}
-                              </div>
-                            )}
-                          </div>
-
                           {/* Actualités du quartier — directement visibles sous le
                               logo, sans bouton à part, comme au niveau commune :
                               annonces, sensibilisation et alertes sécurité (mises
                               en avant automatiquement dedans). */}
-                          <div className="border-t border-gray-100 p-3">
+                          <div className="p-3">
                             <QuartierActualites
                               scope="quartier"
                               location={activeQuartierCode || `quartier-${activeQuartierSlotNum}`}
