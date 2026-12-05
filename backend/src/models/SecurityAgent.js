@@ -41,13 +41,31 @@ class SecurityAgent extends Model {
     });
   }
 
-  static async getNearbyAgents(latitude, longitude, radius = 10) {
-    // Cette méthode nécessiterait une extension PostGIS pour les calculs de distance
-    // Pour l'instant, on retourne tous les agents actifs
-    return await this.findAll({
-      where: { isActive: true },
-      order: [['name', 'ASC']]
-    });
+  /**
+   * Agents actifs les plus proches d'un point (distance en km, à vol d'oiseau),
+   * seulement ceux dont la position est connue. Calcul en JavaScript : pas besoin
+   * d'extension de base de données pour quelques centaines d'agents.
+   */
+  static async getNearbyAgents(latitude, longitude, { limite = 3, rayonKm = 50, country } = {}) {
+    const agents = await this.findAll({ where: { isActive: true, ...(country ? { country } : {}) } });
+    const rad = (d) => (Number(d) * Math.PI) / 180;
+    const distance = (lat, lng) => {
+      const dLat = rad(lat) - rad(latitude);
+      const dLon = rad(lng) - rad(longitude);
+      const h = Math.sin(dLat / 2) ** 2 + Math.cos(rad(latitude)) * Math.cos(rad(lat)) * Math.sin(dLon / 2) ** 2;
+      return 6371 * 2 * Math.asin(Math.sqrt(h));
+    };
+    return agents
+      .map((a) => {
+        const c = a.coordinates || {};
+        const lat = Number(c.lat ?? c.latitude);
+        const lng = Number(c.lng ?? c.longitude);
+        if (!Number.isFinite(lat) || !Number.isFinite(lng)) return null;
+        return { agent: a, distanceKm: Math.round(distance(lat, lng) * 10) / 10 };
+      })
+      .filter((x) => x && x.distanceKm <= rayonKm)
+      .sort((a, b) => a.distanceKm - b.distanceKm)
+      .slice(0, limite);
   }
 }
 

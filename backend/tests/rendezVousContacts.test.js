@@ -54,7 +54,11 @@ test('rendez-vous : contacts du pro seulement après acceptation', { skip: !proc
 
   // Le pro accepte → le client voit téléphone, e-mail et adresse
   moi = pro;
-  assert.equal((await appel('POST', `/accept/${id}`, {})).status, 200);
+  const acceptation = await appel('POST', `/accept/${id}`, {});
+  assert.equal(acceptation.status, 200);
+  // Pas de position d'établissement : le pro est prévenu (notification en base)
+  assert.equal(acceptation.d.positionManquante, true);
+  assert.ok(await Notification.findOne({ where: { recipientNumeroH: pro.numeroH, type: 'position_manquante' } }), 'pro prévenu');
   moi = client;
   r = await appel('GET', '/my-appointments');
   rdv = r.d.appointments.find((a) => a.id === id);

@@ -30,20 +30,6 @@ function lireFichier(file: File): Promise<string> {
   });
 }
 
-/** Quartier du point, d'après la carte OpenStreetMap (vide si introuvable). */
-async function quartierDuPoint(lat: number, lng: number): Promise<string> {
-  try {
-    const r = await fetch(`https://nominatim.openstreetmap.org/reverse?lat=${lat}&lon=${lng}&format=json&addressdetails=1&zoom=16`, {
-      headers: { "Accept-Language": "fr" },
-    });
-    const d = await r.json();
-    const a = d.address || {};
-    return a.neighbourhood || a.suburb || a.quarter || a.city_district || a.village || a.town || "";
-  } catch {
-    return "";
-  }
-}
-
 export default function PositionEtablissement({ compte, onEnregistre }: { compte: ComptePosition; onEnregistre?: (c: ComptePosition) => void }) {
   const [point, setPoint] = useState<{ latitude: number; longitude: number } | null>(
     compte.latitude != null && compte.longitude != null ? { latitude: Number(compte.latitude), longitude: Number(compte.longitude) } : null,
@@ -130,11 +116,11 @@ export default function PositionEtablissement({ compte, onEnregistre }: { compte
     if (repere.trim().length < 5) return setMessage({ ok: false, texte: "Écrivez un repère pour vos clients (ex : portail bleu en face de la mosquée)." });
     setEnvoi(true);
     try {
-      const quartierGps = await quartierDuPoint(point.latitude, point.longitude);
       const res = await fetch(`${API_BASE}/api/professionals/${compte.id}/position`, {
         method: "PUT",
         headers: { "Content-Type": "application/json", Authorization: `Bearer ${localStorage.getItem("token")}` },
-        body: JSON.stringify({ ...point, repere: repere.trim(), quartierGps, ...(photo ? { photoFacade: photo } : {}) }),
+        // Le quartier du point est trouvé par le serveur (comparé à l'adresse déclarée)
+        body: JSON.stringify({ ...point, repere: repere.trim(), ...(photo ? { photoFacade: photo } : {}) }),
       });
       const d = await res.json().catch(() => ({}));
       if (!res.ok || !d.success) throw new Error(d.message || "La position n'a pas pu être enregistrée. Réessayez.");
