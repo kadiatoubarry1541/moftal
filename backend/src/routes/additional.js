@@ -1,4 +1,5 @@
 import express from 'express';
+import { adresseDuPoint } from '../utils/geocodage.js';
 import { authenticateToken, requireAdmin, requireMuslimOrAdmin } from '../middleware/auth.js';
 import {
   HistorySection,
@@ -243,23 +244,40 @@ router.post('/security/location-checks', authenticateToken, async (req, res) => 
   try {
     // Aucune source vérifiée sur la sécurité d'un lieu : on ne l'invente jamais
     // (un niveau « Sûr » tiré au hasard pouvait mettre quelqu'un en danger).
+    // On donne ce qui est vrai : le quartier du point et les agents de sécurité
+    // enregistrés les plus proches, à appeler en cas de doute.
     const safetyLevel = 'inconnu';
+    const b = req.body || {};
+    const lat = Number(b.coordinates?.lat);
+    const lng = Number(b.coordinates?.lng);
+    const pointValide = Number.isFinite(lat) && Number.isFinite(lng) && Math.abs(lat) <= 90 && Math.abs(lng) <= 180;
+    const [lieu, proches] = pointValide
+      ? await Promise.all([
+        adresseDuPoint(lat, lng),
+        SecurityAgent.getNearbyAgents(lat, lng, { limite: 3, rayonKm: 50 }).catch(() => []),
+      ])
+      : [null, []];
+    const agentsProches = proches.map(({ agent, distanceKm }) => ({
+      id: agent.id, name: agent.name, agency: agent.agency, city: agent.city,
+      phone: agent.phone, emergencyPhone: agent.emergencyPhone || null, distanceKm,
+    }));
     const recommendations = [
       "Moftal n'a pas encore d'information de sécurité vérifiée pour ce lieu.",
-      'En cas de doute ou de danger, appelez un agent de sécurité de votre pays (liste ci-dessous).',
+      agentsProches.length
+        ? 'En cas de doute ou de danger, appelez un des agents de sécurité les plus proches ci-dessous.'
+        : 'Aucun agent de sécurité enregistré près de ce lieu : en cas de danger, appelez un agent de votre pays (liste ci-dessous).',
     ];
-    const b = req.body || {};
     // L'historique est un plus : s'il ne s'enregistre pas, la réponse reste la même
     const check = await LocationCheck.create({
       user: req.user.numeroH,
       userName: [req.user.prenom, req.user.nomFamille].filter(Boolean).join(' ') || req.user.numeroH,
-      destination: b.destination,
+      destination: lieu?.adresse || b.destination,
       coordinates: b.coordinates,
       safetyLevel,
       recommendations
     }).catch((e) => { console.warn('location-checks:', e.message); return null; });
-    
-    res.status(201).json({ check, safetyLevel, recommendations });
+
+    res.status(201).json({ check, safetyLevel, recommendations, lieu: lieu?.adresse || null, quartier: lieu?.quartier || null, agentsProches });
   } catch (error) {
     console.error('Erreur lors de la vérification:', error);
     res.status(500).json({ error: 'Erreur serveur' });
