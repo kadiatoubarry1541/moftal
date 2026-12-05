@@ -58,3 +58,24 @@ export function coordonneesValides(lat, lng) {
   const o = Number(lng);
   return Number.isFinite(a) && Number.isFinite(o) && a >= -90 && a <= 90 && o >= -180 && o <= 180 && !(a === 0 && o === 0);
 }
+
+/** Distance à vol d'oiseau entre deux points, en mètres. */
+export function distanceMetres(lat1, lng1, lat2, lng2) {
+  const R = 6371000;
+  const rad = (d) => (Number(d) * Math.PI) / 180;
+  const dLat = rad(lat2 - lat1);
+  const dLng = rad(lng2 - lng1);
+  const h = Math.sin(dLat / 2) ** 2 + Math.cos(rad(lat1)) * Math.cos(rad(lat2)) * Math.sin(dLng / 2) ** 2;
+  return 2 * R * Math.asin(Math.sqrt(h));
+}
+
+/**
+ * Distance montrée au public (« Autour de moi ») : arrondie vers le haut,
+ * par 200 m sous 1 km, puis par 500 m. Assez précise pour choisir, trop
+ * grossière pour retrouver le point exact de l'établissement (règle 5).
+ */
+export function distancePublique(metres) {
+  const m = Math.max(0, Number(metres) || 0);
+  if (m < 1000) return Math.max(200, Math.ceil(m / 200) * 200);
+  return Math.ceil(m / 500) * 500;
+}
