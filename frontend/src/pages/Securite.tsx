@@ -292,7 +292,7 @@ export default function Securite() {
                           <span className="min-w-0">
                             <strong>{a.name}</strong>{a.agency ? ` · ${a.agency}` : ''}
                             <span className="block text-xs text-gray-500 dark:text-gray-400">
-                              {a.distanceKm < 1 ? tr('à moins de 1 km') : a.approchee ? tr('à moins de {km} km', { km: String(a.distanceKm) }) : tr('à {km} km', { km: String(a.distanceKm).replace('.', ',') })}{a.city ? ` · ${a.city}` : ''}
+                              {a.distanceKm < 1 ? tr('à moins de 1 km') : a.approchee ? tr('à moins de {km} km', { km: String(a.distanceKm).replace('.', ',') }) : tr('à {km} km', { km: String(a.distanceKm).replace('.', ',') })}{a.city ? ` · ${a.city}` : ''}
                             </span>
                           </span>
                           <button type="button" onClick={() => handleCall(a.emergencyPhone || a.phone)}

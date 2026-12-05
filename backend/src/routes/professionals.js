@@ -1,7 +1,7 @@
 import express from 'express';
 import { sansContacts, estUrgence } from '../utils/contactsPro.js';
 import { refusContact } from '../utils/filtreContacts.js';
-import { sansPosition, quartierCorrespond, coordonneesValides, distanceKm, distanceApprochee } from '../utils/positionPro.js';
+import { sansPosition, quartierCorrespond, coordonneesValides, distanceMetres, distancePublique } from '../utils/positionPro.js';
 import { adresseDuPoint } from '../utils/geocodage.js';
 import rateLimit from 'express-rate-limit';
 import { cleLimite, validationLimite } from '../utils/cleLimite.js';
@@ -330,35 +330,42 @@ router.get('/approved', async (req, res) => {
   }
 });
 
-// GET /api/professionals/distances?lat=..&lng=.. — « près de vous » par GPS.
-// Distance approchée (paliers) seulement : le point exact reste privé (règle 5).
-// Limité pour qu'on ne puisse pas deviner un point en multipliant les positions.
-const limiteDistances = rateLimit({
+// « Autour de moi » limité : on ne peut pas deviner le point d'un établissement
+// en multipliant les positions de départ (règle 5).
+const limiteAutour = rateLimit({
   windowMs: 15 * 60 * 1000,
   max: 60,
   message: { success: false, message: 'Trop de demandes, réessayez plus tard.' },
   keyGenerator: cleLimite,
   validate: validationLimite,
 });
-router.get('/distances', limiteDistances, async (req, res) => {
+// GET /api/professionals/autour?lat=..&lng=..&type=clinic&rayonKm=20 — « Autour de moi »
+// Les établissements dont la position est posée (et non en attente de vérification),
+// du plus proche au plus loin. La position du visiteur sert au calcul puis est oubliée :
+// elle n'est ni enregistrée ni journalisée. Le point exact du pro ne sort pas : seulement
+// une distance arrondie (distancePublique).
+router.get('/autour', limiteAutour, async (req, res) => {
   try {
-    const { lat, lng } = req.query;
-    if (!coordonneesValides(lat, lng)) return res.status(400).json({ success: false, message: 'Position invalide.' });
-    const moi = { latitude: Number(lat), longitude: Number(lng) };
-    const comptes = await ProfessionalAccount.findAll({
-      attributes: ['id', 'latitude', 'longitude'],
-      where: {
-        status: 'approved', isActive: true, subscriptionStatus: { [Op.in]: STATUTS_VISIBLES },
-        latitude: { [Op.ne]: null }, longitude: { [Op.ne]: null },
-      },
-    });
-    const distances = {};
-    for (const c of comptes) {
-      distances[c.id] = distanceApprochee(distanceKm(moi, { latitude: c.latitude, longitude: c.longitude }));
+    const { lat, lng, type } = req.query;
+    if (!coordonneesValides(lat, lng)) {
+      return res.status(400).json({ success: false, message: 'Position introuvable. Autorisez la localisation puis réessayez.' });
     }
-    res.json({ success: true, distances });
+    const rayonKm = Math.min(Math.max(Number(req.query.rayonKm) || 20, 1), 100);
+    const where = {
+      status: 'approved', isActive: true, subscriptionStatus: { [Op.in]: STATUTS_VISIBLES },
+      latitude: { [Op.ne]: null }, longitude: { [Op.ne]: null }, positionAVerifier: { [Op.not]: true },
+    };
+    if (type) where.type = String(type);
+    const comptes = await ProfessionalAccount.findAll({ where });
+    const proches = comptes
+      .map((c) => ({ c, m: distanceMetres(Number(lat), Number(lng), c.latitude, c.longitude) }))
+      .filter(({ m }) => m <= rayonKm * 1000)
+      .sort((a, b) => a.m - b.m)
+      .slice(0, 100)
+      .map(({ c, m }) => ({ ...sanitizeAccountForPublic(c), distanceM: distancePublique(m) }));
+    res.json({ success: true, rayonKm, accounts: proches });
   } catch (error) {
-    console.error('Erreur distances:', error);
+    console.error('Erreur autour de moi:', error);
     res.status(500).json({ success: false, message: 'Erreur serveur' });
   }
 });
