@@ -2,6 +2,9 @@ import express from 'express';
 import { sansContacts, estUrgence } from '../utils/contactsPro.js';
 import { refusContact } from '../utils/filtreContacts.js';
 import { sansPosition, quartierCorrespond, coordonneesValides, distanceMetres, distancePublique } from '../utils/positionPro.js';
+import { adresseDuPoint } from '../utils/geocodage.js';
+import rateLimit from 'express-rate-limit';
+import { cleLimite, validationLimite } from '../utils/cleLimite.js';
 import { uploadToImageKit } from '../services/imagekitStorage.js';
 import { Op } from 'sequelize';
 import jwt from 'jsonwebtoken';
@@ -327,12 +330,21 @@ router.get('/approved', async (req, res) => {
   }
 });
 
+// « Autour de moi » limité : on ne peut pas deviner le point d'un établissement
+// en multipliant les positions de départ (règle 5).
+const limiteAutour = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 60,
+  message: { success: false, message: 'Trop de demandes, réessayez plus tard.' },
+  keyGenerator: cleLimite,
+  validate: validationLimite,
+});
 // GET /api/professionals/autour?lat=..&lng=..&type=clinic&rayonKm=20 — « Autour de moi »
 // Les établissements dont la position est posée (et non en attente de vérification),
 // du plus proche au plus loin. La position du visiteur sert au calcul puis est oubliée :
 // elle n'est ni enregistrée ni journalisée. Le point exact du pro ne sort pas : seulement
 // une distance arrondie (distancePublique).
-router.get('/autour', async (req, res) => {
+router.get('/autour', limiteAutour, async (req, res) => {
   try {
     const { lat, lng, type } = req.query;
     if (!coordonneesValides(lat, lng)) {
@@ -963,7 +975,10 @@ router.put('/:id/position', authenticate, async (req, res) => {
     if (repere.length < 5) {
       return res.status(400).json({ success: false, message: 'Écrivez un repère pour aider vos clients (ex : portail bleu en face de la mosquée).' });
     }
-    const quartierGps = String(req.body.quartierGps || '').trim().slice(0, 255) || null;
+    // Quartier trouvé par le serveur (le téléphone pouvait l'inventer ou l'omettre) ;
+    // celui du téléphone ne sert que si le service de carte ne répond pas.
+    const trouve = await adresseDuPoint(latitude, longitude);
+    const quartierGps = String(trouve?.quartier || req.body.quartierGps || '').trim().slice(0, 255) || null;
     const photoFacade = req.body.photoFacade ? await enregistrerPhotoFacade(req.body.photoFacade) : account.photoFacade;
     // Le quartier du GPS est comparé à l'adresse déclarée ; un admin qui pose la
     // position la vérifie lui-même.

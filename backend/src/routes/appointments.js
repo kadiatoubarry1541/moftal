@@ -199,7 +199,20 @@ router.post('/accept/:id', authenticate, async (req, res) => {
       }).catch(() => {});
     }
 
-    res.json({ success: true, message: 'Rendez-vous accepté', appointment });
+    // Sans position de l'établissement, le client ne peut pas être guidé : on le rappelle au pro
+    const positionManquante = !positionDe(proAccount);
+    if (positionManquante) {
+      await Notification.createNotification({
+        recipientNumeroH: proAccount.ownerNumeroH,
+        type: 'position_manquante',
+        title: '📍 Indiquez la position de votre établissement',
+        message: `Votre client ne peut pas être guidé jusqu'à ${proAccount.name}. Ouvrez « Paramètres » dans votre espace pro et touchez « Je suis dans mon établissement ».`,
+        relatedId: proAccount.id,
+        url: `/espace-pro/${proAccount.id}`,
+      }).catch(() => {});
+    }
+
+    res.json({ success: true, message: 'Rendez-vous accepté', appointment, positionManquante });
   } catch (error) {
     res.status(500).json({ success: false, message: 'Erreur serveur' });
   }

@@ -6,6 +6,8 @@ import express from 'express';
 
 test('position de l’établissement : pro, public, client, admin', { skip: !process.env.TEST_DB && 'TEST_DB non défini (pas de base de test)' }, async (t) => {
   process.env.JWT_SECRET ||= 'secret-de-test-uniquement';
+  // Quartier : celui envoyé par le test (pas d'appel au vrai service de carte)
+  process.env.NOMINATIM_URL = 'off';
   const { default: authRouter } = await import('../src/routes/auth.js');
   const { default: proRouter } = await import('../src/routes/professionals.js');
   const { default: rdvRouter } = await import('../src/routes/appointments.js');
@@ -118,4 +120,21 @@ test('position de l’établissement : pro, public, client, admin', { skip: !pro
   r = await appel('GET', '/professionals/autour?lat=11.3&lng=-12.28&type=beauty&rayonKm=5');
   assert.ok(!r.d.accounts.some((a) => a.id === salon.id), 'hors du rayon');
   assert.equal((await appel('GET', '/professionals/autour?lat=x&lng=1')).status, 400);
+
+  // Le quartier est trouvé par le serveur : un téléphone qui annonce un faux
+  // quartier (« Kipé ») ne peut plus éviter la vérification
+  const fauxService = express();
+  fauxService.get('/reverse', (req, res) => res.json({ address: { suburb: 'Matoto', city: 'Conakry' } }));
+  const carte = fauxService.listen(0);
+  process.env.NOMINATIM_URL = `http://127.0.0.1:${carte.address().port}`;
+  try {
+    r = await appel('PUT', `/professionals/${salon.id}/position`, { jeton: jetons.pro, corps: { ...position, latitude: 9.6711, quartierGps: 'Kipé' } });
+    assert.equal(r.status, 200, r.d.message);
+    assert.equal(r.d.aVerifier, true, 'quartier du serveur (Matoto) ≠ adresse (Kipé)');
+    await salon.reload();
+    assert.equal(salon.quartierGps, 'Matoto');
+  } finally {
+    carte.close();
+    process.env.NOMINATIM_URL = 'off';
+  }
 });

@@ -10,7 +10,8 @@ import { positionDe, coordonneesValides } from '../utils/positionPro.js';
  * Calcul fait par OSRM (logiciel libre, carte OpenStreetMap) :
  *  - sur notre serveur Oracle : variables OSRM_URL_PIED et OSRM_URL_VOITURE
  *    (ex. http://osrm-pied:5000 et http://osrm-voiture:5000) ;
- *  - en attendant : le serveur public gratuit de FOSSGIS (usage raisonnable).
+ *  - en attendant, ou si le nôtre ne répond pas : le serveur public gratuit de FOSSGIS
+ *    (usage raisonnable ; OSRM_SECOURS=off pour ne jamais l'utiliser).
  *
  * Le point exact du pro ne quitte jamais le serveur autrement que pour le client
  * dont le rendez-vous est accepté (règle 5 du projet).
@@ -18,10 +19,16 @@ import { positionDe, coordonneesValides } from '../utils/positionPro.js';
 const router = express.Router();
 router.use(authenticate);
 
-const OSRM = {
-  pied: process.env.OSRM_URL_PIED || 'https://routing.openstreetmap.de/routed-foot',
-  voiture: process.env.OSRM_URL_VOITURE || 'https://routing.openstreetmap.de/routed-car',
+const OSRM_PUBLIC = {
+  pied: 'https://routing.openstreetmap.de/routed-foot',
+  voiture: 'https://routing.openstreetmap.de/routed-car',
 };
+/** Serveurs à essayer, dans l'ordre : le nôtre (s'il est réglé), puis le public. */
+function serveursOsrm(mode) {
+  const propre = mode === 'voiture' ? process.env.OSRM_URL_VOITURE : process.env.OSRM_URL_PIED;
+  const secours = process.env.OSRM_SECOURS === 'off' ? [] : [OSRM_PUBLIC[mode]];
+  return [...new Set([propre, ...secours].filter(Boolean))];
+}
 
 const DIRECTIONS = {
   left: 'à gauche', right: 'à droite', 'slight left': 'légèrement à gauche', 'slight right': 'légèrement à droite',
@@ -89,17 +96,26 @@ router.get('/rendez-vous/:id', async (req, res) => {
     const arrivee = positionDe(pro);
     if (!arrivee) return res.status(404).json({ success: false, message: 'Ce professionnel n\'a pas encore indiqué la position de son établissement.' });
 
-    const url = `${OSRM[mode]}/route/v1/${mode === 'voiture' ? 'driving' : 'foot'}/`
+    const chemin = `/route/v1/${mode === 'voiture' ? 'driving' : 'foot'}/`
       + `${Number(lng)},${Number(lat)};${arrivee.longitude},${arrivee.latitude}`
       + '?overview=full&geometries=geojson&steps=true';
-    let reponse;
-    try {
-      reponse = await fetch(url, { headers: { 'User-Agent': 'Moftal/1.0 (guidage rendez-vous)' }, signal: AbortSignal.timeout(12000) });
-    } catch {
+    // Notre serveur d'abord ; s'il ne répond pas, le serveur public prend le relais
+    let joint = false;
+    let itineraire = null;
+    for (const base of serveursOsrm(mode)) {
+      try {
+        const reponse = await fetch(`${base}${chemin}`, { headers: { 'User-Agent': 'Moftal/1.0 (guidage rendez-vous)' }, signal: AbortSignal.timeout(12000) });
+        joint = true;
+        const donnees = await reponse.json().catch(() => null);
+        itineraire = donnees?.code === 'Ok' ? versItineraire(donnees) : null;
+        if (itineraire) break;
+      } catch (e) {
+        console.warn(`Itinéraire : ${base} injoignable (${e.message})`);
+      }
+    }
+    if (!joint) {
       return res.status(503).json({ success: false, message: 'Le calcul du chemin est indisponible pour le moment. Suivez le point vert sur la carte et le repère.' });
     }
-    const donnees = await reponse.json().catch(() => null);
-    const itineraire = donnees?.code === 'Ok' ? versItineraire(donnees) : null;
     if (!itineraire) {
       return res.status(502).json({ success: false, message: 'Aucun chemin trouvé sur la carte jusqu\'à ce lieu. Suivez le point vert et le repère.' });
     }
