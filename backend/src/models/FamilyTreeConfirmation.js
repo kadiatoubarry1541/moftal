@@ -122,6 +122,9 @@ FamilyTreeConfirmation.init({
       fields: ['status']
     },
     {
+      // Nom fixé (63 caractères max. dans PostgreSQL) : le nom automatique était
+      // tronqué en base, et à chaque démarrage la création échouait (« already exists »).
+      name: 'family_tree_confirmations_child_numero_h_parent_numero_h_parent',
       unique: true,
       fields: ['childNumeroH', 'parentNumeroH', 'parentType']
     }

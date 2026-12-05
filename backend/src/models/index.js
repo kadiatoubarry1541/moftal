@@ -14,7 +14,6 @@ export { default as HealthProduct } from './HealthProduct.js';
 export { default as Supplier } from './Supplier.js';
 export { default as ExchangeProduct } from './ExchangeProduct.js';
 export { default as Order } from './Order.js';
-export { default as PlatformCommission } from './PlatformCommission.js';
 export { default as FaithContent } from './FaithContent.js';
 export { default as FaithCommunity } from './FaithCommunity.js';
 export { default as HolyBook } from './HolyBook.js';

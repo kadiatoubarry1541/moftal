@@ -133,7 +133,7 @@ router.get('/family/tree', authenticateToken, async (req, res) => {
   try {
     const tree = await FamilyTree.findOne({
       where: { rootMember: req.user.numeroH },
-      include: [{ model: FamilyMember, as: 'members' }]
+      include: [{ model: FamilyMember, as: 'familyMembers' }]
     });
     res.json({ tree });
   } catch (error) {

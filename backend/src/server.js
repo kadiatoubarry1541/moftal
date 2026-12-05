@@ -185,7 +185,8 @@ const startIaServer = () => {
         iaProcess = null;
       });
 
-      console.log('✅ Professeur IA lancé automatiquement (port 5000).');
+      // Annoncé seulement une fois le programme réellement démarré
+      iaProcess.on('spawn', () => console.log('✅ Professeur IA lancé automatiquement (port 5000).'));
     } catch (e) {
       console.error(`❌ Exception lors du démarrage de l\'IA avec "${cmd}":`, e.message);
       iaProcess = null;
@@ -450,8 +451,6 @@ app.use('/api/auth', authRoutes);
 app.use('/api/admin/badges', badgeRoutes);
 app.use('/api/admin', adminRoutes);
 app.use('/api/badges', badgeRoutes);
-// Adresse utilisée par la gestion des badges de l'admin (BadgeManager)
-app.use('/api/admin/badges', badgeRoutes);
 app.use('/api/logos', logoRoutes);
 app.use('/api/page-admins', pageAdminRoutes);
 app.use('/api/activities', activityRoutes);

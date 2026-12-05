@@ -2,7 +2,7 @@ import express from 'express';
 import { fillTenantsFromAccounts } from '../utils/tenantSync.js';
 import { authenticate } from '../middleware/auth.js';
 import { sequelize } from '../config/database.js';
-import { ensurePharmacyTable, ensureAppointmentRequestsTable, ensureTenantExtraColumns, ensureReviewsTable, preparerEnvoisPatient } from './clinic-management.js';
+import { ensurePharmacyTable, ensureAppointmentRequestsTable, ensureTenantExtraColumns, ensureReviewsTable, preparerEnvoisPatient, ensureExamsTable } from './clinic-management.js';
 
 const router = express.Router();
 
@@ -170,6 +170,7 @@ router.get('/:tenantCode/my-portal', authenticate, async (req, res) => {
 // GET /api/clinic-public/:tenantCode/my-portal/exams/:id/fichier — le fichier d'un de SES examens
 router.get('/:tenantCode/my-portal/exams/:id/fichier', authenticate, async (req, res) => {
   try {
+    await ensureExamsTable();
     const [x] = await sequelize.query(
       `SELECT x.fichier FROM clinic_exams x JOIN clinic_patients p ON p.id = x.patient_id AND p.tenant_code = x.tenant_code
         WHERE x.id = :id AND x.tenant_code = :code AND LOWER(TRIM(p.numero_h)) = LOWER(TRIM(:nh)) LIMIT 1`,
