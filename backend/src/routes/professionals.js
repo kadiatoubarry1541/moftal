@@ -1,7 +1,7 @@
 import express from 'express';
 import { sansContacts, estUrgence } from '../utils/contactsPro.js';
 import { refusContact } from '../utils/filtreContacts.js';
-import { sansPosition, quartierCorrespond, coordonneesValides } from '../utils/positionPro.js';
+import { sansPosition, quartierCorrespond, coordonneesValides, distanceMetres, distancePublique } from '../utils/positionPro.js';
 import { uploadToImageKit } from '../services/imagekitStorage.js';
 import { Op } from 'sequelize';
 import jwt from 'jsonwebtoken';
@@ -323,6 +323,37 @@ router.get('/approved', async (req, res) => {
     res.json({ success: true, accounts: sanitized });
   } catch (error) {
     console.error('Erreur liste approuvés:', error);
+    res.status(500).json({ success: false, message: 'Erreur serveur' });
+  }
+});
+
+// GET /api/professionals/autour?lat=..&lng=..&type=clinic&rayonKm=20 — « Autour de moi »
+// Les établissements dont la position est posée (et non en attente de vérification),
+// du plus proche au plus loin. La position du visiteur sert au calcul puis est oubliée :
+// elle n'est ni enregistrée ni journalisée. Le point exact du pro ne sort pas : seulement
+// une distance arrondie (distancePublique).
+router.get('/autour', async (req, res) => {
+  try {
+    const { lat, lng, type } = req.query;
+    if (!coordonneesValides(lat, lng)) {
+      return res.status(400).json({ success: false, message: 'Position introuvable. Autorisez la localisation puis réessayez.' });
+    }
+    const rayonKm = Math.min(Math.max(Number(req.query.rayonKm) || 20, 1), 100);
+    const where = {
+      status: 'approved', isActive: true, subscriptionStatus: { [Op.in]: STATUTS_VISIBLES },
+      latitude: { [Op.ne]: null }, longitude: { [Op.ne]: null }, positionAVerifier: { [Op.not]: true },
+    };
+    if (type) where.type = String(type);
+    const comptes = await ProfessionalAccount.findAll({ where });
+    const proches = comptes
+      .map((c) => ({ c, m: distanceMetres(Number(lat), Number(lng), c.latitude, c.longitude) }))
+      .filter(({ m }) => m <= rayonKm * 1000)
+      .sort((a, b) => a.m - b.m)
+      .slice(0, 100)
+      .map(({ c, m }) => ({ ...sanitizeAccountForPublic(c), distanceM: distancePublique(m) }));
+    res.json({ success: true, rayonKm, accounts: proches });
+  } catch (error) {
+    console.error('Erreur autour de moi:', error);
     res.status(500).json({ success: false, message: 'Erreur serveur' });
   }
 });
