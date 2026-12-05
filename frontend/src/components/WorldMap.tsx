@@ -1,4 +1,4 @@
-import { lazy, Suspense, useCallback, useMemo, useState } from 'react';
+import { lazy, Suspense, useCallback, useMemo, useRef, useState } from 'react';
 
 const CarteLibre = lazy(() => import('./CarteLibre'));
 const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:5002';
@@ -47,13 +47,18 @@ export default function WorldMap({
   const [geoLoading, setGeoLoading] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [searchLoading, setSearchLoading] = useState(false);
+  // Seule l'adresse du dernier lieu choisi s'affiche (touchers rapides)
+  const dernierChoix = useRef(0);
 
   const choisir = useCallback(async (lat: number, lng: number, adresseConnue?: string) => {
     setLieu({ lat, lng });
     setErreur(null);
     onLocationSelect?.(lat, lng);
+    const numero = ++dernierChoix.current;
     setAdresse(adresseConnue || 'Recherche de l\'adresse…');
-    if (!adresseConnue) setAdresse(await adresseDuPoint(lat, lng));
+    if (adresseConnue) return;
+    const trouvee = await adresseDuPoint(lat, lng);
+    if (numero === dernierChoix.current) setAdresse(trouvee);
   }, [onLocationSelect]);
 
   const askForMyPosition = useCallback(() => {
