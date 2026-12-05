@@ -1,7 +1,7 @@
 import { useState, useEffect, useMemo } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { getSessionUser, isAdmin } from "../utils/auth";
-import { sortByProximity, proximityScore, getUserGeoContext, proximityLabel, requestGPS, type UserGeoContext } from "../utils/proximity";
+import { sortByProximity, proximityScore, getUserGeoContext, proximityLabel, requestGPS, chargerDistancesPros, avecDistances, type UserGeoContext } from "../utils/proximity";
 import LogoEtablissement from "../components/LogoEtablissement";
 import ErreurChargement from "../components/ErreurChargement";
 import { avecLibellesServices } from "../utils/libellesServices";
@@ -63,6 +63,7 @@ export default function ListeProfessionnels() {
   const userIsAdmin = isAdmin(currentUser);
   const [userGeo, setUserGeo] = useState<UserGeoContext>(getUserGeoContext());
   const [gpsActive, setGpsActive] = useState(false);
+  const [distances, setDistances] = useState<Record<string, number>>({});
 
   // Quand type=mairie et city fournie, on filtre strictement par commune
   const accountsFiltered = useMemo(() => {
@@ -78,8 +79,8 @@ export default function ListeProfessionnels() {
 
   // Tri réactif : se recalcule quand GPS arrive ou liste change
   const accounts = useMemo(
-    () => sortByProximity(accountsFiltered, userGeo),
-    [accountsFiltered, userGeo]
+    () => sortByProximity(avecDistances(accountsFiltered, distances), userGeo),
+    [accountsFiltered, distances, userGeo]
   );
 
   // Groupes géographiques : même zone (score ≤ 150) vs reste du monde
@@ -107,6 +108,8 @@ export default function ListeProfessionnels() {
       if (coords) {
         setUserGeo(prev => ({ ...prev, coords }));
         setGpsActive(true);
+        // Distances approchées des établissements (le point exact reste privé)
+        void chargerDistancesPros(coords).then(setDistances);
       }
     });
   }, []);

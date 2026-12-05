@@ -6,6 +6,8 @@ import express from 'express';
 
 test('position de l’établissement : pro, public, client, admin', { skip: !process.env.TEST_DB && 'TEST_DB non défini (pas de base de test)' }, async (t) => {
   process.env.JWT_SECRET ||= 'secret-de-test-uniquement';
+  // Quartier : celui envoyé par le test (pas d'appel au vrai service de carte)
+  process.env.NOMINATIM_URL = 'off';
   const { default: authRouter } = await import('../src/routes/auth.js');
   const { default: proRouter } = await import('../src/routes/professionals.js');
   const { default: rdvRouter } = await import('../src/routes/appointments.js');
@@ -106,4 +108,28 @@ test('position de l’établissement : pro, public, client, admin', { skip: !pro
   assert.equal(r.status, 200, r.d.message);
   await salon.reload();
   assert.equal(salon.positionAVerifier, false);
+
+  // « Près de vous » : distance approchée (palier), jamais le point exact
+  r = await appel('GET', '/professionals/distances?lat=9.6800&lng=-13.6061'); // ~1,05 km au nord
+  assert.equal(r.status, 200, r.d.message);
+  assert.equal(r.d.distances[salon.id], 2, 'palier « moins de 2 km »');
+  assert.equal(JSON.stringify(r.d).includes(String(position.latitude)), false, 'point exact jamais envoyé');
+  assert.equal((await appel('GET', '/professionals/distances?lat=x&lng=1')).status, 400);
+
+  // Le quartier est trouvé par le serveur : un téléphone qui annonce un faux
+  // quartier (« Kipé ») ne peut plus éviter la vérification
+  const fauxService = express();
+  fauxService.get('/reverse', (req, res) => res.json({ address: { suburb: 'Matoto', city: 'Conakry' } }));
+  const carte = fauxService.listen(0);
+  process.env.NOMINATIM_URL = `http://127.0.0.1:${carte.address().port}`;
+  try {
+    r = await appel('PUT', `/professionals/${salon.id}/position`, { jeton: jetons.pro, corps: { ...position, latitude: 9.6711, quartierGps: 'Kipé' } });
+    assert.equal(r.status, 200, r.d.message);
+    assert.equal(r.d.aVerifier, true, 'quartier du serveur (Matoto) ≠ adresse (Kipé)');
+    await salon.reload();
+    assert.equal(salon.quartierGps, 'Matoto');
+  } finally {
+    carte.close();
+    process.env.NOMINATIM_URL = 'off';
+  }
 });

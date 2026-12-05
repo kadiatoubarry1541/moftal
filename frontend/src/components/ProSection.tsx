@@ -1,6 +1,6 @@
 import { useState, useEffect, useMemo } from "react";
 import { useNavigate } from "react-router-dom";
-import { sortByProximity, getUserGeoContext, proximityLabel, requestGPS, type UserGeoContext } from "../utils/proximity";
+import { sortByProximity, getUserGeoContext, proximityLabel, requestGPS, chargerDistancesPros, avecDistances, type UserGeoContext } from "../utils/proximity";
 import { GESTION_VITRINE_PATHS } from "../utils/gestionVitrines";
 import LogoEtablissement from "./LogoEtablissement";
 import { useTraduction } from "../i18n/traduction";
@@ -56,8 +56,9 @@ export default function ProSection({ type, title, icon, description, hideEmptyMe
   const [expandedId, setExpandedId] = useState<string | null>(null);
   const [userGeo, setUserGeo] = useState<UserGeoContext>(getUserGeoContext());
   const [gpsActive, setGpsActive] = useState(false);
+  const [distances, setDistances] = useState<Record<string, number>>({});
 
-  const accounts = useMemo(() => sortByProximity(rawAccounts, userGeo), [rawAccounts, userGeo]);
+  const accounts = useMemo(() => sortByProximity(avecDistances(rawAccounts, distances), userGeo), [rawAccounts, distances, userGeo]);
   const vitrinePath = GESTION_VITRINE_PATHS[type];
 
   // eslint-disable-next-line react-hooks/exhaustive-deps -- relancé seulement quand ces valeurs changent (voulu)
@@ -68,6 +69,8 @@ export default function ProSection({ type, title, icon, description, hideEmptyMe
       if (coords) {
         setUserGeo(prev => ({ ...prev, coords }));
         setGpsActive(true);
+        // Distances approchées des établissements (le point exact reste privé)
+        void chargerDistancesPros(coords).then(setDistances);
       }
     });
   }, []);

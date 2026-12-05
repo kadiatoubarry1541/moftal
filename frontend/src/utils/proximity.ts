@@ -130,15 +130,39 @@ export function getUserGeoContext(): UserGeoContext {
   }
 }
 
+// Une fiche peut porter sa distance : coordonnées GPS (agents, hôpitaux) ou
+// distance approchée donnée par le serveur (pros : « moins de X km »).
+type FicheProche = { city?: string; country?: string; coordinates?: GeoCoords; distanceKm?: number | null };
+
+/** Distance (km) d'une fiche à l'utilisateur, si on la connaît. */
+export function distanceFiche(item: FicheProche, user: UserGeoContext): number | null {
+  if (!user.coords) return null;
+  if (typeof item.distanceKm === 'number' && Number.isFinite(item.distanceKm)) return item.distanceKm;
+  const c = item.coordinates;
+  if (c && Number.isFinite(Number(c.lat)) && Number.isFinite(Number(c.lng))) {
+    return haversineKm(user.coords, { lat: Number(c.lat), lng: Number(c.lng) });
+  }
+  return null;
+}
+
+/** Distance → même échelle que le tri par ville / région / pays :
+ *  ≤ 5 km « près de vous » (0–1), ≤ 50 km « votre région » (1–10),
+ *  ≤ 500 km « même pays » (10–150), au-delà : loin. */
+function scoreDistance(km: number): number {
+  if (km <= 5) return km / 5;
+  if (km <= 50) return 1 + ((km - 5) / 45) * 9;
+  if (km <= 500) return 10 + ((km - 50) / 450) * 140;
+  return 999;
+}
+
 // ─── Score de proximité (0 = très proche, 999 = très loin) ──────
 export function proximityScore(
-  item: { city?: string; country?: string; coordinates?: GeoCoords },
+  item: FicheProche,
   user: UserGeoContext
 ): number {
   // Priorité GPS si disponible
-  if (user.coords && item.coordinates) {
-    return haversineKm(user.coords, item.coordinates);
-  }
+  const km = distanceFiche(item, user);
+  if (km != null) return scoreDistance(km);
 
   const itemCity    = (item.city    || "").toLowerCase().trim();
   const itemCountry = (item.country || "").toLowerCase().trim();
@@ -169,7 +193,7 @@ export function proximityScore(
 }
 
 // ─── Tri d'un tableau par proximité ─────────────────────────────
-export function sortByProximity<T extends { city?: string; country?: string; coordinates?: GeoCoords }>(
+export function sortByProximity<T extends FicheProche>(
   items: T[],
   user: UserGeoContext
 ): T[] {
@@ -197,6 +221,7 @@ export function sortAnyByProximity<T extends object>(
       city:    texte(f, 'city', 'location', 'ville', 'localisation'),
       country: texte(f, 'country', 'pays'),
       coordinates: coords || undefined,
+      distanceKm: typeof f.distanceKm === 'number' ? f.distanceKm : undefined,
     };
   };
   return [...items].sort(
@@ -213,6 +238,8 @@ export function anyProximityLabel(
     {
       city:    texte(item, 'city', 'location', 'ville'),
       country: texte(item, 'country', 'pays'),
+      coordinates: (item.coordinates || item.coords) as GeoCoords | undefined,
+      distanceKm: typeof item.distanceKm === 'number' ? item.distanceKm : undefined,
     },
     user
   );
@@ -225,19 +252,49 @@ export function requestGPS(): Promise<GeoCoords | null> {
     navigator.geolocation.getCurrentPosition(
       (pos) => resolve({ lat: pos.coords.latitude, lng: pos.coords.longitude }),
       () => resolve(null),
-      { timeout: 5000 }
+      // Position récente acceptée (10 min) : réponse rapide, pas de GPS allumé à chaque page
+      { timeout: 10000, maximumAge: 10 * 60 * 1000 }
     );
   });
 }
 
 // ─── Badge de proximité affiché sur chaque carte ────────────────
 export function proximityLabel(
-  item: { city?: string; country?: string },
+  item: FicheProche,
   user: UserGeoContext
 ): { text: string; color: string } | null {
+  const km = distanceFiche(item, user);
+  if (km != null && km <= 50) {
+    // Distance du serveur = palier (« moins de 2 km ») ; sinon distance calculée
+    const texteKm = typeof item.distanceKm === 'number'
+      ? `moins de ${item.distanceKm} km`
+      : km < 1 ? `${Math.max(100, Math.round(km * 10) * 100)} m` : `${km.toFixed(km < 10 ? 1 : 0).replace('.', ',')} km`;
+    return { text: `📍 À ${texteKm}`, color: km <= 5 ? "#1a8f1a" : "#2563eb" };
+  }
   const score = proximityScore(item, user);
   if (score <= 1)   return { text: "📍 Près de vous",      color: "#1a8f1a" };
   if (score <= 10)  return { text: "🗺️ Dans votre région", color: "#2563eb" };
   if (score <= 150) return { text: "🌍 Même pays",         color: "#d97706" };
   return null;
+}
+
+// ─── Distances des professionnels (« près de vous » par GPS) ────
+// Le point exact d'un établissement reste privé : le serveur ne donne qu'une
+// distance approchée (« moins de 2 km »). Les pros sans position gardent le tri
+// par ville / région / pays.
+const API_DISTANCES = import.meta.env.VITE_API_URL || "http://localhost:5002";
+export async function chargerDistancesPros(coords: GeoCoords): Promise<Record<string, number>> {
+  try {
+    const r = await fetch(`${API_DISTANCES}/api/professionals/distances?lat=${coords.lat}&lng=${coords.lng}`);
+    const d = await r.json().catch(() => ({}));
+    return r.ok && d.success && d.distances ? d.distances : {};
+  } catch {
+    return {};
+  }
+}
+
+/** Ajoute la distance approchée à chaque fiche pro qui en a une. */
+export function avecDistances<T extends { id: string }>(liste: T[], distances: Record<string, number>): (T & { distanceKm?: number })[] {
+  if (!Object.keys(distances).length) return liste;
+  return liste.map((p) => (distances[p.id] != null ? { ...p, distanceKm: distances[p.id] } : p));
 }
