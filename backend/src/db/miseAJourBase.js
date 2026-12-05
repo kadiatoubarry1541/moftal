@@ -368,6 +368,38 @@ async function initAllTables() {
         `CREATE INDEX IF NOT EXISTS idx_pc_created_at  ON "platform_commissions" ("created_at");`
       ],
       alters: [
+        // Un ancien modèle (commissions Échanges, jamais utilisé) créait cette table
+        // avec d'autres colonnes : les commissions Moftal Pay n'étaient alors jamais
+        // enregistrées et le bilan financier de l'admin plantait. On ajoute les
+        // colonnes attendues et on reprend les anciennes lignes, sans rien supprimer.
+        `ALTER TABLE "platform_commissions" ADD COLUMN IF NOT EXISTS "source_type" VARCHAR(50);`,
+        `ALTER TABLE "platform_commissions" ADD COLUMN IF NOT EXISTS "source_ref" VARCHAR(255);`,
+        `ALTER TABLE "platform_commissions" ADD COLUMN IF NOT EXISTS "montant_brut" BIGINT;`,
+        `ALTER TABLE "platform_commissions" ADD COLUMN IF NOT EXISTS "taux" DECIMAL(5,2) DEFAULT 1.00;`,
+        `ALTER TABLE "platform_commissions" ADD COLUMN IF NOT EXISTS "commission" BIGINT;`,
+        `ALTER TABLE "platform_commissions" ADD COLUMN IF NOT EXISTS "payeur_numero_h" VARCHAR(255);`,
+        `ALTER TABLE "platform_commissions" ALTER COLUMN "id" SET DEFAULT gen_random_uuid();`,
+        `ALTER TABLE "platform_commissions" ALTER COLUMN "created_at" SET DEFAULT NOW();`,
+        `DO $$
+         DECLARE c TEXT;
+         BEGIN
+           FOR c IN SELECT column_name FROM information_schema.columns
+                    WHERE table_schema = current_schema() AND table_name = 'platform_commissions' AND is_nullable = 'NO'
+                      AND column_name NOT IN ('id', 'created_at', 'source_type', 'source_ref', 'montant_brut', 'taux', 'commission')
+           LOOP
+             EXECUTE format('ALTER TABLE "platform_commissions" ALTER COLUMN %I DROP NOT NULL', c);
+           END LOOP;
+           IF EXISTS (SELECT 1 FROM information_schema.columns WHERE table_schema = current_schema()
+                      AND table_name = 'platform_commissions' AND column_name = 'order_id') THEN
+             UPDATE "platform_commissions" SET
+               source_type = 'echange', source_ref = order_id::text,
+               montant_brut = ROUND(transaction_amount)::BIGINT, taux = COALESCE(commission_rate, 0),
+               commission = ROUND(amount)::BIGINT, payeur_numero_h = buyer_numero_h
+             WHERE source_type IS NULL;
+           END IF;
+         END $$;`,
+        `CREATE INDEX IF NOT EXISTS idx_pc_source_ref  ON "platform_commissions" ("source_ref");`,
+        `CREATE INDEX IF NOT EXISTS idx_pc_source_type ON "platform_commissions" ("source_type");`,
         `ALTER TABLE "exchange_products" ADD COLUMN IF NOT EXISTS "is_moftal_exclusive" BOOLEAN NOT NULL DEFAULT false;`,
         `ALTER TABLE "exchange_products" ADD COLUMN IF NOT EXISTS "moftal_vendeur" VARCHAR(255);`
       ]

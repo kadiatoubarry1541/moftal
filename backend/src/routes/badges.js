@@ -133,7 +133,7 @@ router.put('/:id', async (req, res) => {
 // @route   DELETE /api/admin/badges/:id
 // @desc    Supprimer un badge
 // @access  Admin
-router.delete('/:id', async (req, res) => {
+router.delete('/:id(\d+)', async (req, res) => {
   try {
     const { id } = req.params;
     
