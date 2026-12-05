@@ -106,4 +106,16 @@ test('position de l’établissement : pro, public, client, admin', { skip: !pro
   assert.equal(r.status, 200, r.d.message);
   await salon.reload();
   assert.equal(salon.positionAVerifier, false);
+
+  // « Autour de moi » : distance arrondie, jamais le point exact
+  r = await appel('GET', '/professionals/autour?lat=9.6745&lng=-13.6061&type=beauty');
+  assert.equal(r.status, 200, r.d.message);
+  const proche = r.d.accounts.find((a) => a.id === salon.id);
+  assert.ok(proche, 'salon trouvé autour de moi');
+  assert.equal(proche.distanceM, 600); // ≈ 445 m, arrondi par 200 m
+  assert.equal(proche.latitude, undefined);
+  assert.equal(proche.repere, undefined);
+  r = await appel('GET', '/professionals/autour?lat=11.3&lng=-12.28&type=beauty&rayonKm=5');
+  assert.ok(!r.d.accounts.some((a) => a.id === salon.id), 'hors du rayon');
+  assert.equal((await appel('GET', '/professionals/autour?lat=x&lng=1')).status, 400);
 });
