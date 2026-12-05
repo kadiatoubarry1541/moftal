@@ -109,12 +109,17 @@ test('position de l’établissement : pro, public, client, admin', { skip: !pro
   await salon.reload();
   assert.equal(salon.positionAVerifier, false);
 
-  // « Près de vous » : distance approchée (palier), jamais le point exact
-  r = await appel('GET', '/professionals/distances?lat=9.6800&lng=-13.6061'); // ~1,05 km au nord
+  // « Autour de moi » : distance arrondie, jamais le point exact
+  r = await appel('GET', '/professionals/autour?lat=9.6745&lng=-13.6061&type=beauty');
   assert.equal(r.status, 200, r.d.message);
-  assert.equal(r.d.distances[salon.id], 2, 'palier « moins de 2 km »');
-  assert.equal(JSON.stringify(r.d).includes(String(position.latitude)), false, 'point exact jamais envoyé');
-  assert.equal((await appel('GET', '/professionals/distances?lat=x&lng=1')).status, 400);
+  const proche = r.d.accounts.find((a) => a.id === salon.id);
+  assert.ok(proche, 'salon trouvé autour de moi');
+  assert.equal(proche.distanceM, 600); // ≈ 445 m, arrondi par 200 m
+  assert.equal(proche.latitude, undefined);
+  assert.equal(proche.repere, undefined);
+  r = await appel('GET', '/professionals/autour?lat=11.3&lng=-12.28&type=beauty&rayonKm=5');
+  assert.ok(!r.d.accounts.some((a) => a.id === salon.id), 'hors du rayon');
+  assert.equal((await appel('GET', '/professionals/autour?lat=x&lng=1')).status, 400);
 
   // Le quartier est trouvé par le serveur : un téléphone qui annonce un faux
   // quartier (« Kipé ») ne peut plus éviter la vérification

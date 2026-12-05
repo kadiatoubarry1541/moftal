@@ -2,7 +2,7 @@ import express from 'express';
 import { adresseDuPoint } from '../utils/geocodage.js';
 import { Op } from 'sequelize';
 import ProfessionalAccount, { STATUTS_VISIBLES } from '../models/ProfessionalAccount.js';
-import { distanceKm as distanceEntre, distanceApprochee } from '../utils/positionPro.js';
+import { distanceMetres, distancePublique } from '../utils/positionPro.js';
 import { authenticateToken, requireAdmin, requireMuslimOrAdmin } from '../middleware/auth.js';
 import {
   HistorySection,
@@ -246,7 +246,7 @@ router.get('/security/location-checks', authenticateToken, async (req, res) => {
 /**
  * Sociétés de sécurité inscrites sur Moftal (comptes pros approuvés) proches d'un
  * point. Urgence : leur numéro reste visible ; leur point exact non (règle 5) :
- * distance approchée seulement (« moins de 2 km »).
+ * distance arrondie seulement (« moins de 1,5 km »).
  */
 async function societesSecuriteProches(lat, lng) {
   const comptes = await ProfessionalAccount.findAll({
@@ -258,11 +258,12 @@ async function societesSecuriteProches(lat, lng) {
     },
   });
   return comptes
-    .map((c) => ({ c, km: distanceEntre({ latitude: lat, longitude: lng }, { latitude: c.latitude, longitude: c.longitude }) }))
-    .filter(({ km }) => km <= 50)
-    .map(({ c, km }) => ({
+    .map((c) => ({ c, m: distanceMetres(lat, lng, c.latitude, c.longitude) }))
+    .filter(({ m }) => m <= 50000)
+    .map(({ c, m }) => ({
       id: c.id, name: c.name, agency: null, city: c.city || null,
-      phone: c.phone || null, emergencyPhone: null, distanceKm: distanceApprochee(km), approchee: true,
+      // Distance arrondie vers le haut (« moins de 1,5 km »), comme « Autour de moi »
+      phone: c.phone || null, emergencyPhone: null, distanceKm: distancePublique(m) / 1000, approchee: true,
     }))
     .filter((x) => x.phone);
 }

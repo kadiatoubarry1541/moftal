@@ -270,9 +270,10 @@ export function proximityLabel(
   const km = distanceFiche(item, user);
   if (km != null && km <= 50) {
     // Distance du serveur = palier (« moins de 2 km ») ; sinon distance calculée
-    const texteKm = typeof item.distanceKm === 'number'
-      ? `moins de ${item.distanceKm} km`
-      : km < 1 ? `${Math.max(100, Math.round(km * 10) * 100)} m` : `${km.toFixed(km < 10 ? 1 : 0).replace('.', ',')} km`;
+    // Distance du serveur déjà arrondie (« 600 m », « 1,5 km ») ; sinon arrondie ici
+    const texteKm = km < 1
+      ? `${Math.max(100, Math.round(km * 10) * 100)} m`
+      : `${(Math.round(km * 10) / 10).toFixed(km < 10 ? 1 : 0).replace('.', ',').replace(',0', '')} km`;
     return { text: `📍 À ${texteKm}`, color: km <= 5 ? "#1a8f1a" : "#2563eb" };
   }
   const score = proximityScore(item, user);
@@ -283,21 +284,26 @@ export function proximityLabel(
 }
 
 // ─── Distances des professionnels (« près de vous » par GPS) ────
-// Le point exact d'un établissement reste privé : le serveur ne donne qu'une
-// distance approchée (« moins de 2 km »). Les pros sans position gardent le tri
-// par ville / région / pays.
+// Le point exact d'un établissement reste privé : le serveur (« Autour de moi »)
+// ne donne qu'une distance arrondie (« 600 m », « 1,5 km »). Les pros sans
+// position gardent le tri par ville / région / pays.
 const API_DISTANCES = import.meta.env.VITE_API_URL || "http://localhost:5002";
-export async function chargerDistancesPros(coords: GeoCoords): Promise<Record<string, number>> {
+export async function chargerDistancesPros(coords: GeoCoords, type?: string): Promise<Record<string, number>> {
   try {
-    const r = await fetch(`${API_DISTANCES}/api/professionals/distances?lat=${coords.lat}&lng=${coords.lng}`);
+    const params = new URLSearchParams({ lat: String(coords.lat), lng: String(coords.lng), rayonKm: '100' });
+    if (type) params.set('type', type);
+    const r = await fetch(`${API_DISTANCES}/api/professionals/autour?${params}`);
     const d = await r.json().catch(() => ({}));
-    return r.ok && d.success && d.distances ? d.distances : {};
+    if (!r.ok || !d.success || !Array.isArray(d.accounts)) return {};
+    const distances: Record<string, number> = {};
+    for (const a of d.accounts as { id: string; distanceM: number }[]) distances[a.id] = a.distanceM / 1000;
+    return distances;
   } catch {
     return {};
   }
 }
 
-/** Ajoute la distance approchée à chaque fiche pro qui en a une. */
+/** Ajoute la distance (km, arrondie par le serveur) à chaque fiche pro qui en a une. */
 export function avecDistances<T extends { id: string }>(liste: T[], distances: Record<string, number>): (T & { distanceKm?: number })[] {
   if (!Object.keys(distances).length) return liste;
   return liste.map((p) => (distances[p.id] != null ? { ...p, distanceKm: distances[p.id] } : p));

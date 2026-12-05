@@ -70,10 +70,10 @@ export default function ProSection({ type, title, icon, description, hideEmptyMe
         setUserGeo(prev => ({ ...prev, coords }));
         setGpsActive(true);
         // Distances approchées des établissements (le point exact reste privé)
-        void chargerDistancesPros(coords).then(setDistances);
+        void chargerDistancesPros(coords, type).then(setDistances);
       }
     });
-  }, []);
+  }, [type]);
 
   const loadAccounts = async () => {
     setLoading(true);

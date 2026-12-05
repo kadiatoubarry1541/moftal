@@ -59,22 +59,23 @@ export function coordonneesValides(lat, lng) {
   return Number.isFinite(a) && Number.isFinite(o) && a >= -90 && a <= 90 && o >= -180 && o <= 180 && !(a === 0 && o === 0);
 }
 
-/** Distance à vol d'oiseau, en km. */
-export function distanceKm(a, b) {
+/** Distance à vol d'oiseau entre deux points, en mètres. */
+export function distanceMetres(lat1, lng1, lat2, lng2) {
+  const R = 6371000;
   const rad = (d) => (Number(d) * Math.PI) / 180;
-  const dLat = rad(b.latitude) - rad(a.latitude);
-  const dLon = rad(b.longitude) - rad(a.longitude);
-  const h = Math.sin(dLat / 2) ** 2 + Math.cos(rad(a.latitude)) * Math.cos(rad(b.latitude)) * Math.sin(dLon / 2) ** 2;
-  return 6371 * 2 * Math.asin(Math.sqrt(h));
+  const dLat = rad(lat2 - lat1);
+  const dLng = rad(lng2 - lng1);
+  const h = Math.sin(dLat / 2) ** 2 + Math.cos(rad(lat1)) * Math.cos(rad(lat2)) * Math.sin(dLng / 2) ** 2;
+  return 2 * R * Math.asin(Math.sqrt(h));
 }
 
 /**
- * Distance donnée au public : « moins de 1 km », « moins de 2 km »…
- * Jamais la distance exacte, qui permettrait de retrouver le point de
- * l'établissement en comparant plusieurs positions (règle 5 du projet).
+ * Distance montrée au public (« Autour de moi ») : arrondie vers le haut,
+ * par 200 m sous 1 km, puis par 500 m. Assez précise pour choisir, trop
+ * grossière pour retrouver le point exact de l'établissement (règle 5).
  */
-const PALIERS_KM = [1, 2, 5, 10, 20, 50, 100, 200, 500];
-export function distanceApprochee(km) {
-  for (const p of PALIERS_KM) if (km <= p) return p;
-  return Math.ceil(km / 1000) * 1000;
+export function distancePublique(metres) {
+  const m = Math.max(0, Number(metres) || 0);
+  if (m < 1000) return Math.max(200, Math.ceil(m / 200) * 200);
+  return Math.ceil(m / 500) * 500;
 }
