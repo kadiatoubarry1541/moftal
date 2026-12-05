@@ -4,6 +4,7 @@ import { Toaster } from "react-hot-toast";
 import { useI18n } from "./i18n/useI18n";
 import { LANG_LABELS } from "./i18n/strings";
 import { getSessionUser, isAdmin, isMasterAdmin, getPhotoUrl, getNumeroHForDisplay } from "./utils/auth";
+import { Connecte, AdminSeulement } from "./components/GardeAcces";
 import { config } from "./config/api";
 import { recupererPhotosAnciennes } from "./utils/recuperationPhoto";
 import DefaultAvatar from "./assets/default-avatar.svg";
@@ -784,8 +785,8 @@ function App() {
           <Route path="/zaka" element={<ZakaMuslimOnly />} />
           <Route path="/admin" element={<AdminDashboard />} />
           <Route path="/admin/badges" element={<AdminBadges />} />
-          <Route path="/admin/moderation" element={<AdminModeration />} />
-          <Route path="/admin/amitie-messages" element={<AdminAmitieMessages />} />
+          <Route path="/admin/moderation" element={<AdminSeulement><AdminModeration /></AdminSeulement>} />
+          <Route path="/admin/amitie-messages" element={<AdminSeulement><AdminAmitieMessages /></AdminSeulement>} />
           <Route path="/admin/logos" element={<Navigate to="/admin/badges?tab=logos" replace />} />
           <Route path="/admin/governments" element={<AdminGovernments />} />
           <Route path="/admin/points" element={<AdminPoints />} />
@@ -793,22 +794,22 @@ function App() {
           <Route path="/admin/verification" element={<AdminVerification />} />
           <Route path="/acheter-points" element={<AcheterPoints />} />
           <Route path="/famille" element={<Famille />} />
-          <Route path="/famille/parents" element={<Parents />} />
-          <Route path="/famille/femmes" element={<Partenaire />} />
-          <Route path="/famille/mari" element={<Partenaire />} />
-          <Route path="/famille/enfants" element={<Enfants />} />
-          <Route path="/famille/moi" element={<Moi />}>
+          <Route path="/famille/parents" element={<Connecte><Parents /></Connecte>} />
+          <Route path="/famille/femmes" element={<Connecte><Partenaire /></Connecte>} />
+          <Route path="/famille/mari" element={<Connecte><Partenaire /></Connecte>} />
+          <Route path="/famille/enfants" element={<Connecte><Enfants /></Connecte>} />
+          <Route path="/famille/moi" element={<Connecte><Moi /></Connecte>}>
             <Route index element={<Navigate to="/famille/moi/arbre" replace />} />
             <Route path="arbre" element={<Arbre />} />
             <Route path="arbre/membres" element={<Membres />} />
           </Route>
           <Route path="/famille/arbre" element={<Navigate to="/famille/moi/arbre" replace />} />
           <Route path="/famille/arbre/membres" element={<Navigate to="/famille/moi/arbre/membres" replace />} />
-          <Route path="/famille/mes-amours" element={<MesAmours />} />
+          <Route path="/famille/mes-amours" element={<Connecte><MesAmours /></Connecte>} />
           <Route path="/famille/admin" element={<FamilleAdmin />} />
           <Route path="/famille/admin/arbres" element={<FamilleAdminArbres />} />
           <Route path="/famille/inspir" element={<Inspir />} />
-          <Route path="/famille/noyau" element={<Noyau />} />
+          <Route path="/famille/noyau" element={<Connecte><Noyau /></Connecte>} />
           {/* Foyer fusionné dans le Noyau */}
           <Route path="/famille/foyer" element={<Navigate to="/famille/noyau" replace />} />
           <Route path="/lieux-residence" element={<Navigate to="/terre-adam" replace />} />
@@ -832,7 +833,7 @@ function App() {
           <Route path="/inscription-pro" element={<InscriptionPro />} />
           <Route path="/professionnels" element={<ListeProfessionnels />} />
           <Route path="/liste-professionnels" element={<ListeProfessionnels />} />
-          <Route path="/mes-comptes-pro" element={<MesComptesPro />} />
+          <Route path="/mes-comptes-pro" element={<Connecte><MesComptesPro /></Connecte>} />
           <Route path="/espace-pro/:id" element={<EspacePro />} />
           <Route path="/mon-espace-pro" element={<MonEspacePro />} />
           <Route path="/rendez-vous/:id" element={<PrendreRendezVous />} />
@@ -841,12 +842,12 @@ function App() {
           <Route path="/mes-cours" element={<MesCours />} />
           <Route path="/galerie-famille" element={<GalerieFamily />} />
           <Route path="/moftal-pay" element={<MoftalPay />} />
-          <Route path="/compte-famille" element={<CompteFamille />} />
+          <Route path="/compte-famille" element={<Connecte><CompteFamille /></Connecte>} />
           <Route path="/moftal-pay-pro" element={<MoftalPayPro />} />
           <Route path="/publier-formation" element={<PublierFormation />} />
           <Route path="/publicite" element={<Publicite />} />
-          <Route path="/admin/publicites" element={<AdminPublicites />} />
-          <Route path="/admin/diagnostic" element={<AdminDiagnostic />} />
+          <Route path="/admin/publicites" element={<AdminSeulement><AdminPublicites /></AdminSeulement>} />
+          <Route path="/admin/diagnostic" element={<AdminSeulement><AdminDiagnostic /></AdminSeulement>} />
           <Route path="/info-wallou" element={<InfoWallou />} />
           <Route path="/conditions-utilisation" element={<ConditionsUtilisation />} />
           <Route path="/politique-confidentialite" element={<PolitiqueConfidentialite />} />
