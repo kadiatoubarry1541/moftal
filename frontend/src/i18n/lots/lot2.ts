@@ -332,6 +332,7 @@ const lot: Lot = {
   "🛡️ Agents de sécurité les plus proches": ["🛡️ Nearest security agents", "🛡️ أقرب أعوان الأمن", "🛡️ Lakanabaga minnu ka surun", "🛡️ Kisalanteeɓe ɓadiiɓe ɓee"],
   "à moins de 1 km": ["less than 1 km away", "على بعد أقل من 1 كم", "a tɛ se kilomɛtiri 1 ma", "ina ɓuri 1 km ɓadaade"],
   "à {km} km": ["{km} km away", "على بعد {km} كم", "kilomɛtiri {km}", "ina woɗɗi {km} km"],
+  "à moins de {km} km": ["less than {km} km away", "على بعد أقل من {km} كم", "a tɛ se kilomɛtiri {km} ma", "ina ɓuri {km} km ɓadaade"],
   "Appeler": ["Call", "اتصل", "A wele", "Noddu"],
   "Moftal n'a pas encore d'information de sécurité vérifiée pour ce lieu.": ["Moftal does not yet have verified safety information for this place.", "لا تملك Moftal بعد معلومات أمنية موثّقة عن هذا المكان.", "Moftal ma lakana kunnafoni lajɛlen sɔrɔ yɔrɔ in kan fɔlɔ.", "Moftal alaa tawo kabaruuji kisal ƴeewtaaɗi e ndee nokku."],
   "En cas de doute ou de danger, appelez un des agents de sécurité les plus proches ci-dessous.": ["If in doubt or in danger, call one of the nearest security agents below.", "عند الشك أو الخطر، اتصل بأحد أقرب أعوان الأمن أدناه.", "Ni sigasiga walima farati bɛ yen, lakanabaga surun minnu bɛ duguma, aw ka u dɔ wele.", "So a sikkii walla bone woodi, noddu go'o e kisalanteeɓe ɓadiiɓe ɗo les."],

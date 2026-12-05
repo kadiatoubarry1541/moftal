@@ -1,5 +1,8 @@
 import express from 'express';
 import { adresseDuPoint } from '../utils/geocodage.js';
+import { Op } from 'sequelize';
+import ProfessionalAccount, { STATUTS_VISIBLES } from '../models/ProfessionalAccount.js';
+import { distanceKm as distanceEntre, distanceApprochee } from '../utils/positionPro.js';
 import { authenticateToken, requireAdmin, requireMuslimOrAdmin } from '../middleware/auth.js';
 import {
   HistorySection,
@@ -240,6 +243,30 @@ router.get('/security/location-checks', authenticateToken, async (req, res) => {
   }
 });
 
+/**
+ * Sociétés de sécurité inscrites sur Moftal (comptes pros approuvés) proches d'un
+ * point. Urgence : leur numéro reste visible ; leur point exact non (règle 5) :
+ * distance approchée seulement (« moins de 2 km »).
+ */
+async function societesSecuriteProches(lat, lng) {
+  const comptes = await ProfessionalAccount.findAll({
+    attributes: ['id', 'name', 'city', 'phone', 'latitude', 'longitude'],
+    where: {
+      type: 'security_agency', status: 'approved', isActive: true,
+      subscriptionStatus: { [Op.in]: STATUTS_VISIBLES },
+      latitude: { [Op.ne]: null }, longitude: { [Op.ne]: null },
+    },
+  });
+  return comptes
+    .map((c) => ({ c, km: distanceEntre({ latitude: lat, longitude: lng }, { latitude: c.latitude, longitude: c.longitude }) }))
+    .filter(({ km }) => km <= 50)
+    .map(({ c, km }) => ({
+      id: c.id, name: c.name, agency: null, city: c.city || null,
+      phone: c.phone || null, emergencyPhone: null, distanceKm: distanceApprochee(km), approchee: true,
+    }))
+    .filter((x) => x.phone);
+}
+
 router.post('/security/location-checks', authenticateToken, async (req, res) => {
   try {
     // Aucune source vérifiée sur la sécurité d'un lieu : on ne l'invente jamais
@@ -251,16 +278,20 @@ router.post('/security/location-checks', authenticateToken, async (req, res) => 
     const lat = Number(b.coordinates?.lat);
     const lng = Number(b.coordinates?.lng);
     const pointValide = Number.isFinite(lat) && Number.isFinite(lng) && Math.abs(lat) <= 90 && Math.abs(lng) <= 180;
-    const [lieu, proches] = pointValide
+    const [lieu, proches, societes] = pointValide
       ? await Promise.all([
         adresseDuPoint(lat, lng),
         SecurityAgent.getNearbyAgents(lat, lng, { limite: 3, rayonKm: 50 }).catch(() => []),
+        societesSecuriteProches(lat, lng).catch(() => []),
       ])
-      : [null, []];
-    const agentsProches = proches.map(({ agent, distanceKm }) => ({
-      id: agent.id, name: agent.name, agency: agent.agency, city: agent.city,
-      phone: agent.phone, emergencyPhone: agent.emergencyPhone || null, distanceKm,
-    }));
+      : [null, [], []];
+    const agentsProches = [
+      ...proches.map(({ agent, distanceKm }) => ({
+        id: agent.id, name: agent.name, agency: agent.agency, city: agent.city,
+        phone: agent.phone, emergencyPhone: agent.emergencyPhone || null, distanceKm,
+      })),
+      ...societes,
+    ].sort((a, b2) => a.distanceKm - b2.distanceKm).slice(0, 3);
     const recommendations = [
       "Moftal n'a pas encore d'information de sécurité vérifiée pour ce lieu.",
       agentsProches.length
