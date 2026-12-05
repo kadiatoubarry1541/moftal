@@ -271,7 +271,7 @@ router.post('/security/location-checks', authenticateToken, async (req, res) => 
     const check = await LocationCheck.create({
       user: req.user.numeroH,
       userName: [req.user.prenom, req.user.nomFamille].filter(Boolean).join(' ') || req.user.numeroH,
-      destination: lieu?.adresse || b.destination,
+      destination: lieu?.adresse || b.destination || (pointValide ? `Position (${lat.toFixed(5)}, ${lng.toFixed(5)})` : 'Lieu non précisé'),
       coordinates: b.coordinates,
       safetyLevel,
       recommendations

@@ -184,10 +184,14 @@ export function proximityScore(
     itemCountry.includes(user.country) || user.country.includes(itemCountry)
   )) return 100;
 
-  // Même pays via ville (ex: "Conakry" → Guinée)
-  if (user.country && itemCity && (
-    itemCity.includes(user.country) || user.country.includes(itemCity)
-  )) return 150;
+  // Même pays via ville (ex: "Conakry" → Guinée), d'après la liste des lieux de chaque pays
+  if (user.country && itemCity) {
+    if (itemCity.includes(user.country) || user.country.includes(itemCity)) return 150;
+    const cityNorm = normalizeText(itemCity);
+    const morceaux = cityNorm.split(/[^a-z0-9'-]+/).filter((m) => m.length >= 3);
+    const lieux = placeNamesForCountry(user.country);
+    if (morceaux.some((m) => lieux.has(m)) || lieux.has(cityNorm)) return 150;
+  }
 
   return 999;
 }
