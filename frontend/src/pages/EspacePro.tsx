@@ -1101,6 +1101,9 @@ export default function EspacePro() {
       if (res.ok && data.success) {
         if (account) await loadAppointments(account.id);
         setTab("history");
+        if (data.positionManquante) {
+          alert("Rendez-vous accepté.\n\n📍 Votre client ne peut pas encore être guidé jusqu'à vous : indiquez la position de votre établissement dans « Paramètres » (bouton « Je suis dans mon établissement »).");
+        }
         return true;
       }
       alert(data.message || "Le rendez-vous n'a pas pu être accepté. Réessayez.");

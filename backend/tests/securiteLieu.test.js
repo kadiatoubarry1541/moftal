@@ -22,8 +22,10 @@ test('vérifier un lieu : adresse et agents de sécurité les plus proches', { s
   const { default: router } = await import('../src/routes/additional.js');
   const { SecurityAgent, LocationCheck } = await import('../src/models/index.js');
   const { sequelize } = await import('../src/config/database.js');
+  const { default: ProfessionalAccount } = await import('../src/models/ProfessionalAccount.js');
   await SecurityAgent.sync();
   await LocationCheck.sync();
+  await ProfessionalAccount.sync();
 
   const app = express(); app.use(express.json()); app.use('/api', router);
   const serveur = app.listen(0);
@@ -32,6 +34,7 @@ test('vérifier un lieu : adresse et agents de sécurité les plus proches', { s
     carte.close();
     process.env.NOMINATIM_URL = 'off';
     await sequelize.query("DELETE FROM security_agents WHERE name LIKE 'TEST LIEU %'").catch(() => {});
+    await sequelize.query("DELETE FROM professional_accounts WHERE owner_numero_h = 'TEST-LIEU-SOCIETE'").catch(() => {});
     await sequelize.query("DELETE FROM location_checks WHERE \"user\" = 'TEST-LIEU-MEMBRE'").catch(() => {});
     await sequelize.close();
   });
@@ -45,6 +48,11 @@ test('vérifier un lieu : adresse et agents de sécurité les plus proches', { s
   await agent('Loin', 10.5, -13.6061);           // ~90 km : hors rayon
   await agent('Sans position', null, null);
   await agent('Inactif', 9.6705, -13.6061, { isActive: false });
+  // Société de sécurité inscrite sur Moftal, ~1,5 km : numéro visible (urgence), point privé
+  await ProfessionalAccount.create({
+    type: 'security_agency', name: 'TEST LIEU Société', status: 'approved', isActive: true, subscriptionStatus: 'active',
+    ownerNumeroH: 'TEST-LIEU-SOCIETE', phone: '620000222', city: 'Conakry', latitude: 9.6838, longitude: -13.6061,
+  });
 
   const r = await fetch(`http://127.0.0.1:${serveur.address().port}/api/security/location-checks`, {
     method: 'POST',
@@ -57,6 +65,11 @@ test('vérifier un lieu : adresse et agents de sécurité les plus proches', { s
   assert.equal(d.quartier, 'Kipé');
   assert.match(d.lieu, /Kipé/);
   const noms = d.agentsProches.map((a) => a.name);
-  assert.deepEqual(noms, ['TEST LIEU Proche', 'TEST LIEU Moyen'], 'du plus proche au plus loin, rayon 50 km, actifs avec position');
+  assert.deepEqual(noms, ['TEST LIEU Proche', 'TEST LIEU Société', 'TEST LIEU Moyen'], 'du plus proche au plus loin, rayon 50 km, actifs avec position');
+  const societe = d.agentsProches[1];
+  assert.equal(societe.approchee, true);
+  assert.equal(societe.distanceKm, 2, 'palier « moins de 2 km »');
+  assert.equal(societe.phone, '620000222', 'urgence : numéro visible');
+  assert.equal(JSON.stringify(d).includes('9.6838'), false, 'point exact de la société jamais envoyé');
   assert.ok(d.agentsProches[0].distanceKm < 1);
 });
