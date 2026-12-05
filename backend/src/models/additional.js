@@ -187,84 +187,6 @@ export const FamilyTree = sequelize.define('FamilyTree', {
   underscored: false
 });
 
-// Modèle pour les documents
-export const Document = sequelize.define('Document', {
-  id: {
-    type: DataTypes.UUID,
-    defaultValue: DataTypes.UUIDV4,
-    primaryKey: true
-  },
-  title: {
-    type: DataTypes.STRING,
-    allowNull: false
-  },
-  type: {
-    type: DataTypes.STRING, // ENUM converti en STRING ('birth_certificate', 'marriage_certificate', 'death_certificate', 'identity_card', 'passport', 'other')
-    allowNull: false
-  },
-  description: {
-    type: DataTypes.TEXT,
-    allowNull: false
-  },
-  fileUrl: {
-    type: DataTypes.STRING,
-    allowNull: false,
-    field: 'file_url'
-  },
-  fileName: {
-    type: DataTypes.STRING,
-    allowNull: false,
-    field: 'file_name'
-  },
-  fileSize: {
-    type: DataTypes.INTEGER,
-    allowNull: false,
-    field: 'file_size'
-  },
-  uploadedBy: {
-    type: DataTypes.STRING,
-    allowNull: false,
-    field: 'uploaded_by'
-  },
-  uploadedByName: {
-    type: DataTypes.STRING,
-    allowNull: false,
-    field: 'uploaded_by_name'
-  },
-  recipient: {
-    type: DataTypes.STRING,
-    field: 'recipient'
-  },
-  recipientName: {
-    type: DataTypes.STRING,
-    field: 'recipient_name'
-  },
-  status: {
-    type: DataTypes.STRING, // ENUM converti en STRING ('pending', 'approved', 'rejected')
-    defaultValue: 'pending',
-    field: 'status'
-  },
-  isPublic: {
-    type: DataTypes.BOOLEAN,
-    defaultValue: false,
-    field: 'is_public'
-  },
-  category: {
-    type: DataTypes.STRING, // ENUM converti en STRING ('civil', 'administrative', 'legal', 'other')
-    allowNull: false,
-    field: 'category'
-  },
-  tags: {
-    type: DataTypes.JSON,
-    defaultValue: [],
-    field: 'tags'
-  }
-}, {
-  tableName: 'documents',
-  timestamps: true,
-  underscored: false
-});
-
 // Modèle pour les appels d'urgence
 export const EmergencyCall = sequelize.define('EmergencyCall', {
   id: {
@@ -462,7 +384,6 @@ export default {
   HistorySection,
   FamilyMember,
   FamilyTree,
-  Document,
   EmergencyCall,
   LocationCheck,
   Donation,
