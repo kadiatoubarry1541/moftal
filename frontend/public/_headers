@@ -16,8 +16,8 @@
 /*.webp
   Cache-Control: public, max-age=31536000, immutable
 
-# Police des icônes (emojis) : change rarement, cache 30 jours
-/fonts/*
+# Icônes du projet (public/icones) : changent rarement, cache 30 jours
+/icones/*
   Cache-Control: public, max-age=2592000
 
 # SVG (logos/icônes) : cache court — une correction de logo doit apparaître

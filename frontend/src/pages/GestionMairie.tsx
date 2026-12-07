@@ -916,8 +916,8 @@ export default function GestionMairie() {
               <div>
                 <label style={labelStyle}>Décision</label>
                 <select className={inp} style={{ ...inpStyle, marginTop: 4 }} value={chefValidationForm.valide ? "oui" : "non"} onChange={e => setChefValidationForm((f) => ({ ...f, valide: e.target.value === "oui" }))}>
-                  <option value="oui">✓ Le chef confirme la résidence</option>
-                  <option value="non">✗ Le chef infirme / annule</option>
+                  <option value="oui">Le chef confirme la résidence</option>
+                  <option value="non">Le chef infirme / annule</option>
                 </select>
               </div>
             </div>
@@ -1125,7 +1125,7 @@ export default function GestionMairie() {
   );
 
   return (
-    <div style={{ display: "flex", minHeight: "100vh", background: "#f8fafc", fontFamily: "'Moftal Emoji', 'Inter', system-ui, sans-serif" }}>
+    <div style={{ display: "flex", minHeight: "100vh", background: "#f8fafc", fontFamily: "'Moftal Icones', 'Inter', system-ui, sans-serif" }}>
       <DynamicAppManifest
         name={tenant?.name || "Gestion"}
         description={`Gestion mairie — ${tenant?.name || ""}`}

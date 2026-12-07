@@ -80,3 +80,11 @@ On montre uniquement ce que le modèle montre, rien de plus.
   page « Mes rendez-vous »). Commande Échanges acceptée → l'acheteur reçoit ceux du vendeur.
 - Jamais de lien qui envoie le client vers une autre application de cartes : le guidage
   jusqu'au lieu du rendez-vous se fait dans Moftal.
+
+## 6. Icônes : uniquement celles du projet
+
+- Toutes les icônes sont enregistrées dans le projet, dossier `frontend/public/icones/`
+  (voir `LISEZMOI.md`) : mêmes dessins sur tous les appareils. Jamais celles de l'appareil.
+- Toute nouvelle police du site garde « Moftal Icones » en tête (`index.css`, `fontFamily` en ligne).
+- Ce que l'appareil dessine lui-même (options d'un `<select>`, alert/confirm/prompt,
+  notifications du téléphone) ne contient pas d'icône (`sansIcones`, `frontend/src/utils/sansIcones.ts`).

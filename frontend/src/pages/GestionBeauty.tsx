@@ -204,7 +204,7 @@ export default function GestionBeauty() {
   const btn = (bg: string, color = "white"): React.CSSProperties => ({ padding: "8px 16px", background: bg, color, border: "none", borderRadius: 6, cursor: "pointer", fontWeight: 600, fontSize: 14 });
 
   return (
-    <div style={{ maxWidth: 1100, margin: "0 auto", padding: "16px", fontFamily: "'Moftal Emoji', system-ui,sans-serif" }}>
+    <div style={{ maxWidth: 1100, margin: "0 auto", padding: "16px", fontFamily: "'Moftal Icones', system-ui,sans-serif" }}>
       <DynamicAppManifest
         name={tenant?.name || "Gestion"}
         description={`Gestion beauté — ${tenant?.name || ""}`}

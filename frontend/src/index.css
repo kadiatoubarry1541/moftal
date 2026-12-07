@@ -6,15 +6,28 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 /* ===== Icônes : les mêmes sur tous les appareils =====
-   Les icônes du site sont des emojis. Sans police à nous, chaque appareil les
-   dessine avec ses propres images (ordinateur, téléphone, tablette : dessins
-   différents). La police « Moftal Emoji » est enregistrée dans le projet
-   (public/fonts/moftal-emoji.woff2) : toutes les pages l'utilisent, sur tous
-   les appareils. Elle ne sert qu'aux emojis (unicode-range) : chiffres, lettres,
-   ✓ ✕ ★ • et flèches de texte (▶ ↔) gardent la police normale. */
+   Toutes les icônes de Moftal sont enregistrées dans le projet, dossier
+   public/icones/ (voir LISEZMOI.md) :
+   - moftal-icones.woff2  : les icônes en couleur (🏥 🛡️ ⚖️ 🎓 …) ;
+   - moftal-symboles.woff2 : les petits symboles (✓ ✕ ★ ☆ ➤ ☰ ▶ ← → …).
+   Sans elles, chaque appareil dessinait ces icônes avec ses propres images
+   (ordinateur, téléphone : dessins différents). La famille « Moftal Icones »
+   est en tête de toutes les polices du site : chaque page prend ses icônes
+   dans ce dossier, sur tous les appareils. Elle ne sert qu'aux icônes
+   (unicode-range) : lettres et chiffres gardent la police du texte.
+   Ordre : les symboles d'abord, les icônes en couleur ensuite — pour un même
+   caractère, le navigateur prend la dernière déclarée (la couleur). */
 @font-face {
-  font-family: "Moftal Emoji";
-  src: url("/fonts/moftal-emoji.woff2") format("woff2");
+  font-family: "Moftal Icones";
+  src: url("/icones/moftal-symboles.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: block;
+  unicode-range: U+2190-21FF, U+2300-23FF, U+25A0-25FF, U+2600-27BF, U+2B00-2BFF;
+}
+@font-face {
+  font-family: "Moftal Icones";
+  src: url("/icones/moftal-icones.woff2") format("woff2");
+  font-weight: 100 900;
   font-display: block;
   unicode-range:
     U+200D, U+203C, U+2049, U+20E3, U+2139, U+21A9-21AA, U+231A-231B, U+2328, U+23CF,
@@ -39,9 +52,9 @@
     U+1FACE-1FADB, U+1FAE0-1FAE8, U+1FAF0-1FAF8, U+E0020-E007F;
 }
 @theme {
-  --font-sans: "Moftal Emoji", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
-  --font-serif: "Moftal Emoji", ui-serif, Georgia, Cambria, "Times New Roman", serif;
-  --font-mono: "Moftal Emoji", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --font-sans: "Moftal Icones", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  --font-serif: "Moftal Icones", ui-serif, Georgia, Cambria, "Times New Roman", serif;
+  --font-mono: "Moftal Icones", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 }
 html, body { font-family: var(--font-sans); }
 
@@ -917,5 +930,5 @@ html[data-langue="ar"] :is(p, h1, h2, h3, h4, h5, h6, li, dt, dd, label, td, th,
 /* Noms des langues écrits en N'Ko et en Adlam (sélecteur de langue) */
 :root { --polices-ecritures: "Noto Sans NKo", "Noto Sans Adlam"; }
 [lang="man"], [lang="ff"], .ecriture-locale {
-  font-family: "Moftal Emoji", system-ui, -apple-system, "Segoe UI", Roboto, Arial, var(--polices-ecritures), sans-serif;
+  font-family: "Moftal Icones", system-ui, -apple-system, "Segoe UI", Roboto, Arial, var(--polices-ecritures), sans-serif;
 }

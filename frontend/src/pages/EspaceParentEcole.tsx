@@ -140,7 +140,7 @@ export default function EspaceParentEcole({ mode }: Props) {
   ];
 
   return (
-    <div style={{ minHeight: "100vh", background: "#f8fafc", fontFamily: "'Moftal Emoji', 'Segoe UI', system-ui, sans-serif" }}>
+    <div style={{ minHeight: "100vh", background: "#f8fafc", fontFamily: "'Moftal Icones', 'Segoe UI', system-ui, sans-serif" }}>
       <style>{`@keyframes fadeIn{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:translateY(0)}}`}</style>
       {toast && (
         <div style={{ position: "fixed", top: 20, insetInlineEnd: 20, zIndex: 9999, padding: "12px 20px", borderRadius: 10, background: toast.ok ? color : "#ef4444", color: "white", fontSize: 13, fontWeight: 600, boxShadow: "0 4px 20px rgba(0,0,0,0.15)", animation: "fadeIn 0.2s ease" }}>

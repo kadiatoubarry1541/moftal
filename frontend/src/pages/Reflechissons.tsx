@@ -291,9 +291,9 @@ export default function Reflechissons() {
                 className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
               >
                 <option value="all">Tous les types</option>
-                <option value="video">🎥 Vidéo</option>
-                <option value="audio">🎵 Audio</option>
-                <option value="message">📝 Message</option>
+                <option value="video">Vidéo</option>
+                <option value="audio">Audio</option>
+                <option value="message">Message</option>
               </select>
             </div>
             <div>
@@ -450,9 +450,9 @@ export default function Reflechissons() {
                     onChange={(e) => setNewReflection({...newReflection, type: e.target.value as typeof newReflection.type})}
                     className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
                   >
-                    <option value="message">📝 Message</option>
-                    <option value="video">🎥 Vidéo</option>
-                    <option value="audio">🎵 Audio</option>
+                    <option value="message">Message</option>
+                    <option value="video">Vidéo</option>
+                    <option value="audio">Audio</option>
                   </select>
                 </div>
                 <div>

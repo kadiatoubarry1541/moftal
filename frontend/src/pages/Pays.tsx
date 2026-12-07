@@ -1118,10 +1118,10 @@ export default function Pays() {
                             }}
                             className="pl-10 pr-8 py-2.5 bg-white border border-gray-300 rounded-lg text-sm font-medium text-gray-700 appearance-none cursor-pointer hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 min-w-[80px]"
                         >
-                            <option value="text">📝</option>
-                            <option value="image">🖼️</option>
-                            <option value="video">🎥</option>
-                            <option value="audio">🎵</option>
+                            <option value="text"></option>
+                            <option value="image"></option>
+                            <option value="video"></option>
+                            <option value="audio"></option>
                         </select>
                           {/* Icône document/crayon à gauche */}
                           <div className="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none">
@@ -1351,10 +1351,10 @@ export default function Pays() {
                           }}
                           className="pl-10 pr-8 py-2.5 bg-white border border-gray-300 rounded-lg text-sm font-medium text-gray-700 appearance-none cursor-pointer hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 min-w-[80px]"
                       >
-                          <option value="text">📝</option>
-                          <option value="image">🖼️</option>
-                          <option value="video">🎥</option>
-                          <option value="audio">🎵</option>
+                          <option value="text"></option>
+                          <option value="image"></option>
+                          <option value="video"></option>
+                          <option value="audio"></option>
                         </select>
                         {/* Icône document/crayon à gauche */}
                         <div className="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none">

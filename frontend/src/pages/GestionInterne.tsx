@@ -625,8 +625,8 @@ export default function GestionInterne() {
                             <div style={{ fontWeight:700, color:"#0f172a", fontSize:14, overflow:"hidden", textOverflow:"ellipsis", whiteSpace:"nowrap" }}>{t.name}</div>
                             <div style={{ display:"flex", gap:6, marginTop:2, flexWrap:"wrap" }}>
                               <span style={{ padding:"1px 8px", background:info.bg, color:info.color, borderRadius:20, fontSize:11, fontWeight:600 }}>{info.label}</span>
-                              {t.tenant_code && <span style={{ fontFamily:"'Moftal Emoji', monospace", fontSize:11, color:"#94a3b8" }}>{t.tenant_code}</span>}
-                              {t.owner_numero_h && <span style={{ fontFamily:"'Moftal Emoji', monospace", fontSize:10, background:"#f1f5f9", color:"#64748b", padding:"1px 6px", borderRadius:4 }}>{t.owner_numero_h}</span>}
+                              {t.tenant_code && <span style={{ fontFamily:"'Moftal Icones', monospace", fontSize:11, color:"#94a3b8" }}>{t.tenant_code}</span>}
+                              {t.owner_numero_h && <span style={{ fontFamily:"'Moftal Icones', monospace", fontSize:10, background:"#f1f5f9", color:"#64748b", padding:"1px 6px", borderRadius:4 }}>{t.owner_numero_h}</span>}
                             </div>
                           </div>
                           <div style={{ display:"flex", gap:8, alignItems:"center", flexShrink:0 }}>

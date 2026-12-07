@@ -136,7 +136,7 @@ export default function CliniqueVitrine() {
   const doctors = staff.filter(s => s.role === "Médecin" || s.role === "Spécialiste");
 
   return (
-    <div style={{ fontFamily: "'Moftal Emoji', 'Segoe UI', system-ui, sans-serif", color: "#0f172a", minHeight: "100vh" }}>
+    <div style={{ fontFamily: "'Moftal Icones', 'Segoe UI', system-ui, sans-serif", color: "#0f172a", minHeight: "100vh" }}>
       <style>{`
         @keyframes spin { to { transform: rotate(360deg) } }
         @keyframes fadeUp { from { opacity: 0; transform: translateY(24px) } to { opacity: 1; transform: translateY(0) } }
@@ -196,7 +196,7 @@ export default function CliniqueVitrine() {
             </div>
             <div>
               <div style={{ fontWeight: 800, fontSize: 17, color: "#0f172a", lineHeight: 1.1 }}>{clinic.name}</div>
-              <div style={{ fontSize: 10, color: "#64748b", fontFamily: "'Moftal Emoji', monospace" }}>{tr("Centre Médical")}</div>
+              <div style={{ fontSize: 10, color: "#64748b", fontFamily: "'Moftal Icones', monospace" }}>{tr("Centre Médical")}</div>
             </div>
           </div>
 

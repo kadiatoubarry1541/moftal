@@ -7,6 +7,7 @@ import { NetworkFirst, CacheFirst, StaleWhileRevalidate } from 'workbox-strategi
 import { ExpirationPlugin } from 'workbox-expiration'
 import { CacheableResponsePlugin } from 'workbox-cacheable-response'
 import { clientsClaim, skipWaiting } from 'workbox-core'
+import { sansIcones } from './utils/sansIcones'
 
 declare const self: ServiceWorkerGlobalScope
 
@@ -143,9 +144,10 @@ async function majBadgeIcone(nombre: unknown) {
 self.addEventListener('push', (event: PushEvent) => {
   if (!event.data) return
   const data = event.data.json()
-  const title = data.title || 'Moftal'
+  // Notification dessinée par le téléphone : sans icônes (seules celles de Moftal existent)
+  const title = sansIcones(data.title) || 'Moftal'
   const options: NotificationOptions & { renotify?: boolean; vibrate?: number[] } = {
-    body: data.message || '',
+    body: sansIcones(data.message),
     // Android n'affiche pas les SVG : photo de l'expéditeur (photo de profil),
     // sinon l'icône Moftal ; petite icône blanche dans la barre d'état.
     icon: data.icon || '/icon-moftal-192.png',
