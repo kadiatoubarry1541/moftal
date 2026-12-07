@@ -1,7 +1,8 @@
 import { useState, useEffect, useMemo } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { getSessionUser, isAdmin } from "../utils/auth";
-import { sortByProximity, proximityScore, getUserGeoContext, proximityLabel, requestGPS, type UserGeoContext } from "../utils/proximity";
+import { sortByProximity, proximityScore, getUserGeoContext, proximityLabel, type UserGeoContext } from "../utils/proximity";
+import { libelleDistance } from "../utils/distance";
 import LogoEtablissement from "../components/LogoEtablissement";
 import ErreurChargement from "../components/ErreurChargement";
 import { avecLibellesServices } from "../utils/libellesServices";
@@ -21,6 +22,27 @@ interface ProAccount {
   services: string[];
   specialties: string[];
   photo?: string;
+  /** « Autour de moi » : distance arrondie donnée par le serveur (mètres). */
+  distanceM?: number;
+}
+
+type EtatAutour =
+  | { etape: "recherche" }
+  | { etape: "ok"; lat: number; lng: number; rayonKm: number; accounts: ProAccount[] }
+  | { etape: "erreur"; message: string };
+
+/** Position du visiteur, demandée seulement quand il touche « Autour de moi ». */
+function maPosition(): Promise<{ lat: number; lng: number }> {
+  return new Promise((resolve, reject) => {
+    if (!navigator.geolocation) { reject(new Error("Votre appareil ne donne pas sa position.")); return; }
+    navigator.geolocation.getCurrentPosition(
+      (p) => resolve({ lat: p.coords.latitude, lng: p.coords.longitude }),
+      (e) => reject(new Error(e.code === 1
+        ? "Localisation refusée. Autorisez-la dans les réglages du navigateur pour voir ce qui est autour de vous."
+        : "Position introuvable pour le moment. Sortez à découvert ou réessayez.")),
+      { enableHighAccuracy: true, timeout: 15000, maximumAge: 60000 }
+    );
+  });
 }
 
 const TYPES = [
@@ -61,8 +83,9 @@ export default function ListeProfessionnels() {
 
   const currentUser = getSessionUser();
   const userIsAdmin = isAdmin(currentUser);
-  const [userGeo, setUserGeo] = useState<UserGeoContext>(getUserGeoContext());
-  const [gpsActive, setGpsActive] = useState(false);
+  const [userGeo] = useState<UserGeoContext>(getUserGeoContext());
+  const [autour, setAutour] = useState<EtatAutour | null>(null);
+  const autourOk = autour?.etape === "ok" ? autour : null;
 
   // Quand type=mairie et city fournie, on filtre strictement par commune
   const accountsFiltered = useMemo(() => {
@@ -77,13 +100,14 @@ export default function ListeProfessionnels() {
   }, [rawAccounts, isMairie, filterCity]);
 
   // Tri réactif : se recalcule quand GPS arrive ou liste change
+  // « Autour de moi » : la liste du serveur, déjà classée du plus proche au plus loin
   const accounts = useMemo(
-    () => sortByProximity(accountsFiltered, userGeo),
-    [accountsFiltered, userGeo]
+    () => autourOk ? autourOk.accounts : sortByProximity(accountsFiltered, userGeo),
+    [accountsFiltered, userGeo, autourOk]
   );
 
   // Groupes géographiques : même zone (score ≤ 150) vs reste du monde
-  const hasGeoContext = !!(userGeo.city || userGeo.region || userGeo.country || userGeo.coords);
+  const hasGeoContext = !autourOk && !!(userGeo.city || userGeo.region || userGeo.country);
   const { localAccounts, otherAccounts } = useMemo(() => {
     if (isMairie && filterCity) return { localAccounts: accounts, otherAccounts: [] as ProAccount[] };
     if (!hasGeoContext) return { localAccounts: [] as ProAccount[], otherAccounts: accounts };
@@ -98,18 +122,31 @@ export default function ListeProfessionnels() {
 
   useEffect(() => {
     loadAccounts();
+    // En mode « Autour de moi », le changement de type relance la recherche à la même position
+    if (autourOk) chercherAutour({ lat: autourOk.lat, lng: autourOk.lng });
   // eslint-disable-next-line react-hooks/exhaustive-deps -- relancé seulement quand ces valeurs changent (voulu)
   }, [filterType]);
 
-  // Demande GPS silencieuse au chargement
-  useEffect(() => {
-    requestGPS().then(coords => {
-      if (coords) {
-        setUserGeo(prev => ({ ...prev, coords }));
-        setGpsActive(true);
-      }
-    });
-  }, []);
+  /** Établissements autour du visiteur. Sa position sert au calcul et n'est pas enregistrée. */
+  const chercherAutour = async (position?: { lat: number; lng: number }) => {
+    setAutour({ etape: "recherche" });
+    setExpandedId(null);
+    try {
+      const { lat, lng } = position || await maPosition();
+      const params = new URLSearchParams({ lat: String(lat), lng: String(lng) });
+      if (filterType) params.set("type", filterType);
+      const res = await fetch(`${API_BASE}/api/professionals/autour?${params}`);
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data.success) throw new Error(data.message || "Recherche impossible pour le moment. Réessayez.");
+      setAutour({ etape: "ok", lat, lng, rayonKm: data.rayonKm, accounts: (data.accounts || []).map(avecLibellesServices) });
+    } catch (e) {
+      setAutour({ etape: "erreur", message: e instanceof Error && e.message !== "Failed to fetch" ? e.message : "Connexion impossible. Vérifiez votre internet et réessayez." });
+    }
+  };
+
+  /** Badge en haut à droite de la carte : distance réelle, sinon proximité par la ville. */
+  const badgeDe = (pro: ProAccount) =>
+    pro.distanceM != null ? { text: `📍 à ${libelleDistance(pro.distanceM)}`, color: "#047857" } : proximityLabel(pro, userGeo);
 
   const loadAccounts = async () => {
     setLoading(true);
@@ -130,6 +167,7 @@ export default function ListeProfessionnels() {
   };
 
   const handleSearch = async () => {
+    setAutour(null);
     if (!search.trim()) { loadAccounts(); return; }
     setLoading(true);
     try {
@@ -210,23 +248,53 @@ export default function ListeProfessionnels() {
           ))}
         </div>
 
-        {/* Indicateur proximité active */}
-        {(userGeo.city || userGeo.country || gpsActive) && (
-          <div className="flex items-center gap-2 text-xs text-green-700 bg-green-50 border border-green-200 rounded-lg px-3 py-2 mb-4">
-            <span>{gpsActive ? "📡" : "📍"}</span>
-            <span>
-              {gpsActive
-                ? "Résultats triés par distance GPS — les plus proches de vous apparaissent en premier"
-                : `Résultats triés par proximité (${userGeo.city || userGeo.country}) — les plus proches de vous apparaissent en premier`
-              }
-            </span>
+        {/* Autour de moi */}
+        {!(isMairie && filterCity) && (
+          <div className="mb-4 flex flex-wrap items-center gap-2">
+            {autourOk ? (
+              <>
+                <div className="flex-1 min-w-[200px] flex items-center gap-2 text-sm text-emerald-800 bg-emerald-50 border border-emerald-200 rounded-lg px-3 py-2">
+                  <span>📍</span>
+                  <span>Autour de vous, dans un rayon de {autourOk.rayonKm} km — du plus proche au plus loin</span>
+                </div>
+                <button onClick={() => setAutour(null)} className="min-h-[44px] px-4 py-2 bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-200 rounded-lg text-sm font-medium">
+                  ✕ Toute la liste
+                </button>
+              </>
+            ) : (
+              <button
+                onClick={() => chercherAutour()}
+                disabled={autour?.etape === "recherche"}
+                className="min-h-[44px] px-4 py-2 bg-emerald-600 hover:bg-emerald-700 disabled:opacity-60 text-white rounded-lg text-sm font-semibold transition-colors"
+              >
+                {autour?.etape === "recherche" ? "⏳ Recherche de votre position…" : "📍 Autour de moi"}
+              </button>
+            )}
+            {!autour && (userGeo.city || userGeo.country) && (
+              <span className="text-xs text-gray-500 dark:text-gray-400">
+                Liste triée selon votre lieu de résidence ({userGeo.city || userGeo.country})
+              </span>
+            )}
           </div>
+        )}
+        {autour?.etape === "erreur" && (
+          <div className="mb-4 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-800">{autour.message}</div>
         )}
 
         {/* Liste */}
         <ErreurChargement visible={erreurChargement && !loading} onRetry={handleSearch} />
         {loading ? (
           <div className="text-center py-12 text-gray-500">Chargement...</div>
+        ) : autourOk && accounts.length === 0 ? (
+          <div className="py-12 px-6 text-center bg-white dark:bg-gray-800 rounded-2xl border border-dashed border-gray-200 dark:border-gray-700">
+            <div className="text-5xl mb-3">📍</div>
+            <p className="text-sm text-gray-600 dark:text-gray-300 mb-4">
+              Aucun établissement n'a encore indiqué sa position dans un rayon de {autourOk.rayonKm} km autour de vous.
+            </p>
+            <button onClick={() => setAutour(null)} className="min-h-[44px] px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-sm font-semibold">
+              Voir toute la liste
+            </button>
+          </div>
         ) : accounts.length === 0 ? (
           <div className="flex flex-col items-center justify-center py-16 px-6 text-center bg-gray-50 rounded-2xl border border-dashed border-gray-200">
             <div className="text-6xl mb-4">
@@ -255,8 +323,8 @@ export default function ListeProfessionnels() {
               <section className="mb-8">
                 <div className="flex items-center gap-3 mb-4">
                   <div className="flex items-center gap-2 bg-emerald-600 text-white px-4 py-1.5 rounded-full text-sm font-semibold shadow-sm">
-                    <span>{gpsActive ? "📡" : "📍"}</span>
-                    <span>{gpsActive ? `Près de vous (${localAccounts.length})` : `Dans votre pays (${localAccounts.length})`}</span>
+                    <span>📍</span>
+                    <span>Dans votre pays ({localAccounts.length})</span>
                   </div>
                   <div className="flex-1 h-px bg-emerald-200 dark:bg-emerald-800" />
                 </div>
@@ -277,7 +345,7 @@ export default function ListeProfessionnels() {
                     </span>
                     {/* Badge proximité */}
                     {(() => {
-                      const prox = proximityLabel(pro, userGeo);
+                      const prox = badgeDe(pro);
                       return prox ? (
                         <span className="absolute top-2 right-2 px-2 py-0.5 text-white text-xs font-semibold rounded-full shadow-sm"
                           style={{ backgroundColor: prox.color }}>
@@ -434,7 +502,7 @@ export default function ListeProfessionnels() {
                   {otherAccounts.map((pro) => {
                     const isExpanded = expandedId === pro.id;
                     const location = buildLocation(pro);
-                    const prox = proximityLabel(pro, userGeo);
+                    const prox = badgeDe(pro);
                     return (
                       <div key={pro.id} className="bg-white dark:bg-gray-800 rounded-2xl shadow-sm ring-1 ring-gray-200 dark:ring-gray-700 overflow-hidden hover:shadow-lg transition-shadow flex flex-col">
                         <div className="relative w-full h-44 bg-gray-100 dark:bg-gray-700 flex-shrink-0">
@@ -479,7 +547,7 @@ export default function ListeProfessionnels() {
             {accounts.map((pro) => {
               const isExpanded = expandedId === pro.id;
               const location = buildLocation(pro);
-              const prox = proximityLabel(pro, userGeo);
+              const prox = badgeDe(pro);
               return (
                 <div key={pro.id} className="bg-white dark:bg-gray-800 rounded-2xl shadow-sm ring-1 ring-gray-200 dark:ring-gray-700 overflow-hidden hover:shadow-lg transition-shadow flex flex-col">
                   <div className="relative w-full h-44 bg-gray-100 dark:bg-gray-700 flex-shrink-0">

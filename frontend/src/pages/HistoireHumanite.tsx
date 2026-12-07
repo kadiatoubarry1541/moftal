@@ -694,20 +694,20 @@ export default function HistoireHumanite({ estAbonne = true }: { estAbonne?: boo
   return (
     <div className="min-h-screen bg-gray-50">
       {/* ── Header ── */}
-      <div className="bg-gradient-to-r from-indigo-700 via-blue-700 to-indigo-800 shadow-xl">
+      <div className="bg-black shadow-xl">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex justify-between items-center py-6 flex-wrap gap-4">
             <div>
               <h1 className="text-4xl font-bold text-white mb-1">{t('recit.page_title')}</h1>
-              <p className="text-blue-100 text-base">{t('recit.subtitle')}</p>
+              <p className="text-gray-300 text-base">{t('recit.subtitle')}</p>
             </div>
             <div className="flex gap-3 flex-wrap">
               <button onClick={() => navigate('/a-retenir')}
-                className="bg-white text-indigo-700 px-5 py-2.5 rounded-lg font-semibold hover:bg-blue-50 transition-colors shadow-lg text-sm">
+                className="bg-white text-black px-5 py-2.5 rounded-lg font-semibold hover:bg-gray-100 transition-colors shadow-lg text-sm">
                 ✍️ {t('recit.write_my_story')} (G96)
               </button>
               <button onClick={() => navigate(-1)}
-                className="bg-white text-indigo-700 px-5 py-2.5 rounded-lg font-semibold hover:bg-blue-50 transition-colors shadow-md text-sm border-2 border-white">
+                className="bg-white text-black px-5 py-2.5 rounded-lg font-semibold hover:bg-gray-100 transition-colors shadow-md text-sm border-2 border-white">
                 {t('btn.back_arrow')}
               </button>
             </div>
@@ -722,7 +722,7 @@ export default function HistoireHumanite({ estAbonne = true }: { estAbonne?: boo
             <label className="block text-xs font-semibold text-gray-600 mb-1">🔍 {t('recit.search_label')}</label>
             <input type="text" value={searchTerm} onChange={e => setSearchTerm(e.target.value)}
               placeholder={t('recit.search_placeholder')}
-              className="w-full px-3 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 text-sm pr-9" />
+              className="w-full px-3 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-black text-sm pr-9" />
             {searchTerm && (
               <button onClick={() => setSearchTerm('')} aria-label={t('recit.clear_search')}
                 className="absolute right-2 top-[30px] text-gray-400 hover:text-gray-700 text-lg leading-none">✕</button>
@@ -731,7 +731,7 @@ export default function HistoireHumanite({ estAbonne = true }: { estAbonne?: boo
           {(parsedSearch.generation || parsedSearch.sectionId) ? (
             <div className="mt-2 flex items-center gap-2 text-xs">
               <span className="text-gray-500">{t('recit.filter_active')}</span>
-              <span className="bg-indigo-100 text-indigo-700 px-2 py-0.5 rounded-full font-semibold">
+              <span className="bg-gray-100 text-black px-2 py-0.5 rounded-full font-semibold">
                 {parsedSearch.generation
                   ? `${t('recit.generation_n')} ${parsedSearch.generation}`
                   : sections.find(s => s.id === parsedSearch.sectionId)?.title}
@@ -750,16 +750,16 @@ export default function HistoireHumanite({ estAbonne = true }: { estAbonne?: boo
         {filteredHistorical.length > 0 && (
           <section>
             <div className="flex items-center gap-3 mb-2">
-              <div className="flex-1 h-px bg-amber-300"></div>
-              <h2 className="text-lg font-bold text-amber-800 flex items-center gap-2 whitespace-nowrap">
+              <div className="flex-1 h-px bg-gray-300"></div>
+              <h2 className="text-lg font-bold text-gray-800 flex items-center gap-2 whitespace-nowrap">
                 📜 {t('recit.historical_heritage_title')}
-                <span className="text-sm font-normal bg-amber-100 text-amber-700 px-2 py-0.5 rounded-full">
+                <span className="text-sm font-normal bg-gray-100 text-gray-700 px-2 py-0.5 rounded-full">
                   {filteredHistorical.length} {t('recit.generation_word')}{filteredHistorical.length > 1 ? 's' : ''}
                 </span>
               </h2>
-              <div className="flex-1 h-px bg-amber-300"></div>
+              <div className="flex-1 h-px bg-gray-300"></div>
             </div>
-            <p className="text-xs text-amber-700 mb-5 bg-amber-50 border border-amber-200 rounded-lg px-4 py-2">
+            <p className="text-xs text-gray-700 mb-5 bg-gray-50 border border-gray-200 rounded-lg px-4 py-2">
               {t('recit.historical_desc')}
             </p>
 
@@ -769,12 +769,12 @@ export default function HistoireHumanite({ estAbonne = true }: { estAbonne?: boo
                   key={entry.generation}
                   ref={el => { genRefs.current[entry.generation] = el; }}
                   onClick={() => setSelectedHistorical(entry)}
-                  className={`bg-white rounded-xl border-l-4 border-amber-500 shadow-sm hover:shadow-md transition-all duration-200 cursor-pointer p-5 flex flex-col ${highlightedGen === entry.generation ? 'ring-2 ring-amber-500 ring-offset-2 shadow-lg scale-[1.02]' : ''}`}
+                  className={`bg-white rounded-xl border-l-4 border-black shadow-sm hover:shadow-md transition-all duration-200 cursor-pointer p-5 flex flex-col ${highlightedGen === entry.generation ? 'ring-2 ring-black ring-offset-2 shadow-lg scale-[1.02]' : ''}`}
                 >
                   {/* Top row */}
                   <div className="flex items-start justify-between mb-3">
                     <div className="flex items-center gap-2 flex-wrap">
-                      <span className="text-xs font-bold bg-amber-100 text-amber-800 px-2 py-0.5 rounded-full">G{entry.generation}</span>
+                      <span className="text-xs font-bold bg-gray-100 text-gray-800 px-2 py-0.5 rounded-full">G{entry.generation}</span>
                       <span className="text-xs text-gray-500 bg-gray-100 px-2 py-0.5 rounded-full">{entry.era}</span>
                     </div>
                     <span className="text-2xl">{entry.icon}</span>
@@ -795,13 +795,13 @@ export default function HistoireHumanite({ estAbonne = true }: { estAbonne?: boo
                       </p>
                     ))}
                     {(expandedGens.has(entry.generation) ? entry.figures : entry.figures.slice(0, 1)).map((fig, i) => (
-                      <p key={i} className="text-xs text-amber-700 flex items-start gap-1.5">
+                      <p key={i} className="text-xs text-gray-700 flex items-start gap-1.5">
                         <span>👑</span><span className={expandedGens.has(entry.generation) ? '' : 'line-clamp-1'}>{fig}</span>
                       </p>
                     ))}
                     <button
                       onClick={e => toggleGen(entry.generation, e)}
-                      className="mt-2 text-xs text-amber-600 hover:text-amber-800 font-semibold flex items-center gap-1"
+                      className="mt-2 text-xs text-gray-600 hover:text-gray-800 font-semibold flex items-center gap-1"
                     >
                       {expandedGens.has(entry.generation) ? t('recit.see_less') : t('recit.see_more')}
                     </button>
@@ -815,48 +815,48 @@ export default function HistoireHumanite({ estAbonne = true }: { estAbonne?: boo
         {/* ══ SECTION RÉCITS PERSONNELS ══ */}
         <section>
           <div className="flex items-center gap-3 mb-2">
-            <div className="flex-1 h-px bg-indigo-300"></div>
-            <h2 className="text-lg font-bold text-indigo-800 flex items-center gap-2 whitespace-nowrap">
+            <div className="flex-1 h-px bg-gray-300"></div>
+            <h2 className="text-lg font-bold text-black flex items-center gap-2 whitespace-nowrap">
               📖 {t('recit.personal_stories_title')}
-              {!estAbonne && <span className="text-xs bg-amber-100 text-amber-700 px-2 py-0.5 rounded-full font-semibold">🔒 {t('recit.subscription_required')}</span>}
+              {!estAbonne && <span className="text-xs bg-gray-100 text-gray-700 px-2 py-0.5 rounded-full font-semibold">🔒 {t('recit.subscription_required')}</span>}
               {!loading && (
-                <span className="text-sm font-normal bg-indigo-100 text-indigo-700 px-2 py-0.5 rounded-full">
+                <span className="text-sm font-normal bg-gray-100 text-black px-2 py-0.5 rounded-full">
                   {filteredStories.length} {t('recit.story_word')}{filteredStories.length > 1 ? 's' : ''}
                 </span>
               )}
             </h2>
-            <div className="flex-1 h-px bg-indigo-300"></div>
+            <div className="flex-1 h-px bg-gray-300"></div>
           </div>
-          <p className="text-xs text-indigo-700 mb-5 bg-indigo-50 border border-indigo-200 rounded-lg px-4 py-2">
+          <p className="text-xs text-black mb-5 bg-gray-50 border border-gray-200 rounded-lg px-4 py-2">
             {t('recit.personal_stories_desc')}
           </p>
 
           {!estAbonne ? (
             /* ── Paywall récits ── */
-            <div className="rounded-2xl border-2 border-amber-200 bg-amber-50 p-8 text-center">
+            <div className="rounded-2xl border-2 border-gray-200 bg-gray-50 p-8 text-center">
               <div className="text-5xl mb-3">🔒</div>
-              <h3 className="font-black text-lg text-amber-900 mb-2">{t('recit.paywall_title')}</h3>
-              <p className="text-sm text-amber-700 mb-5 leading-relaxed">
+              <h3 className="font-black text-lg text-gray-900 mb-2">{t('recit.paywall_title')}</h3>
+              <p className="text-sm text-gray-700 mb-5 leading-relaxed">
                 {t('recit.paywall_desc')}
               </p>
-              <div className="rounded-xl bg-white border border-amber-200 px-4 py-3 mb-5 inline-block">
-                <p className="font-black text-xl text-amber-900">{stats?.totalStories || 0} {t('recit.stories_available')}</p>
-                <p className="text-xs text-amber-600">{t('recit.annual_access')}</p>
+              <div className="rounded-xl bg-white border border-gray-200 px-4 py-3 mb-5 inline-block">
+                <p className="font-black text-xl text-gray-900">{stats?.totalStories || 0} {t('recit.stories_available')}</p>
+                <p className="text-xs text-gray-600">{t('recit.annual_access')}</p>
               </div>
               <br />
               <button
                 onClick={() => window.location.reload()}
                 className="px-6 py-3 rounded-xl font-black text-white text-sm"
-                style={{ background: 'linear-gradient(135deg,#4f46e5,#7c3aed)' }}
+                style={{ background: '#000000' }}
               >
                 {t('recit.subscribe_btn')}
               </button>
-              <p className="text-xs text-amber-500 mt-3">{t('recit.paywall_free_publish_note')}</p>
+              <p className="text-xs text-gray-500 mt-3">{t('recit.paywall_free_publish_note')}</p>
             </div>
           ) : loading ? (
             <div className="text-center py-12 text-gray-500">{t('recit.loading_stories')}</div>
           ) : filteredStories.length === 0 ? (
-            <div className="text-center py-12 bg-white rounded-xl shadow-sm border border-indigo-100">
+            <div className="text-center py-12 bg-white rounded-xl shadow-sm border border-gray-100">
               <div className="text-5xl mb-3">✍️</div>
               <h3 className="text-lg font-bold text-gray-900 mb-2">
                 {parsedSearch.generation
@@ -865,24 +865,24 @@ export default function HistoireHumanite({ estAbonne = true }: { estAbonne?: boo
               </h3>
               <p className="text-gray-500 mb-5 text-sm">{t('recit.be_first')}</p>
               <button onClick={() => navigate('/a-retenir')}
-                className="px-5 py-2.5 bg-indigo-600 text-white rounded-lg font-semibold hover:bg-indigo-700">
+                className="px-5 py-2.5 bg-black text-white rounded-lg font-semibold hover:bg-gray-800">
                 ✍️ {t('recit.write_my_story')}
               </button>
             </div>
           ) : (
             <div className="space-y-8">
               {storiesByAuthor.map(author => (
-                <div key={author.numeroH} className="bg-white rounded-2xl shadow-md border border-indigo-100 overflow-hidden">
+                <div key={author.numeroH} className="bg-white rounded-2xl shadow-md border border-gray-100 overflow-hidden">
 
                   {/* ── En-tête du livre (photo + nom + NumeroH) ── */}
-                  <div className="bg-gradient-to-r from-indigo-700 to-blue-600 p-5 flex items-center gap-4">
+                  <div className="bg-black p-5 flex items-center gap-4">
                     {author.authorPhoto
                       ? <img src={author.authorPhoto} alt={author.authorName} className="w-14 h-14 rounded-full object-cover border-2 border-white/60 flex-shrink-0 shadow" />
                       : <div className="w-14 h-14 rounded-full bg-white/20 border-2 border-white/40 flex items-center justify-center text-white text-xl font-bold flex-shrink-0">{getInitials(author.authorName)}</div>
                     }
                     <div className="flex-1 min-w-0">
                       <p className="text-white font-bold text-lg leading-tight truncate">{author.authorName}</p>
-                      <p className="text-indigo-200 text-sm font-mono mt-0.5">{hideIncrement(author.numeroH)}</p>
+                      <p className="text-gray-200 text-sm font-mono mt-0.5">{hideIncrement(author.numeroH)}</p>
                     </div>
                     <div className="text-right flex-shrink-0">
                       <span className="text-xs bg-white/20 text-white px-2 py-1 rounded-full">
@@ -909,7 +909,7 @@ export default function HistoireHumanite({ estAbonne = true }: { estAbonne?: boo
                               <span className="text-lg">{sectionIcons[sid] || '📖'}</span>
                               <span className="font-semibold text-gray-800 text-sm">{firstStory.sectionTitle}</span>
                               {firstStory.generation && (
-                                <span className="text-xs bg-indigo-100 text-indigo-700 px-2 py-0.5 rounded-full">{firstStory.generation}</span>
+                                <span className="text-xs bg-gray-100 text-black px-2 py-0.5 rounded-full">{firstStory.generation}</span>
                               )}
                             </div>
                             <div className="flex items-center gap-2 flex-shrink-0">
@@ -918,10 +918,10 @@ export default function HistoireHumanite({ estAbonne = true }: { estAbonne?: boo
                                 onClick={() => toggleWitnesses(bookKey)}
                                 className={`flex items-center gap-1 text-xs px-2.5 py-1 rounded-full border font-semibold transition-colors ${
                                   witnessesVisible.has(bookKey)
-                                    ? 'bg-indigo-600 text-white border-indigo-600'
+                                    ? 'bg-black text-white border-black'
                                     : (firstStory.witnesses?.length || 0) >= 4
                                       ? 'bg-green-50 text-green-700 border-green-300 hover:bg-green-100'
-                                      : 'bg-indigo-50 text-indigo-700 border-indigo-200 hover:bg-indigo-100'
+                                      : 'bg-gray-50 text-black border-gray-200 hover:bg-gray-100'
                                 }`}
                               >
                                 🤝 {firstStory.witnesses?.length || 0}/4
@@ -932,16 +932,16 @@ export default function HistoireHumanite({ estAbonne = true }: { estAbonne?: boo
 
                           {/* Mini-panel témoins — s'affiche au clic sans avoir besoin d'étendre */}
                           {witnessesVisible.has(bookKey) && (
-                            <div className="mb-3 p-3 bg-indigo-50 rounded-xl border border-indigo-100">
+                            <div className="mb-3 p-3 bg-gray-50 rounded-xl border border-gray-100">
                               <div className="flex items-center justify-between mb-2">
-                                <span className="text-xs font-bold text-indigo-700 uppercase tracking-wide">🤝 {t('recit.witnesses_word')} ({firstStory.witnesses?.length || 0}/4)</span>
+                                <span className="text-xs font-bold text-black uppercase tracking-wide">🤝 {t('recit.witnesses_word')} ({firstStory.witnesses?.length || 0}/4)</span>
                                 {currentUserNumeroH && currentUserNumeroH !== firstStory.numeroH &&
                                   !(firstStory.witnesses || []).some(w => w.numeroH === currentUserNumeroH) &&
                                   (firstStory.witnesses?.length || 0) < 4 && (
                                     <button
                                       onClick={() => handleTestify(firstStory.id)}
                                       disabled={testifyingId === firstStory.id}
-                                      className="px-2.5 py-1 bg-indigo-600 text-white text-xs rounded-full disabled:opacity-50 font-semibold hover:bg-indigo-700"
+                                      className="px-2.5 py-1 bg-black text-white text-xs rounded-full disabled:opacity-50 font-semibold hover:bg-gray-800"
                                     >
                                       {testifyingId === firstStory.id ? '⏳' : t('recit.testify_btn')}
                                     </button>
@@ -955,14 +955,14 @@ export default function HistoireHumanite({ estAbonne = true }: { estAbonne?: boo
                                 {Array.from({ length: 4 }, (_, i) => {
                                   const w = (firstStory.witnesses || [])[i];
                                   return (
-                                    <div key={i} className={`rounded-lg px-2 py-1.5 border text-xs flex items-center gap-1.5 ${w ? 'bg-white border-indigo-200' : 'bg-gray-50 border-dashed border-gray-200'}`}>
+                                    <div key={i} className={`rounded-lg px-2 py-1.5 border text-xs flex items-center gap-1.5 ${w ? 'bg-white border-gray-200' : 'bg-gray-50 border-dashed border-gray-200'}`}>
                                       {w ? (
                                         <>
-                                          <div className="w-6 h-6 rounded-full bg-indigo-600 text-white flex items-center justify-center font-bold text-xs flex-shrink-0">
+                                          <div className="w-6 h-6 rounded-full bg-black text-white flex items-center justify-center font-bold text-xs flex-shrink-0">
                                             {w.name.split(' ').map((n: string) => n[0]).join('').substring(0, 2).toUpperCase()}
                                           </div>
                                           <div className="min-w-0">
-                                            <p className="font-semibold text-indigo-900 truncate">{w.name}</p>
+                                            <p className="font-semibold text-black truncate">{w.name}</p>
                                             {w.age && <p className="text-gray-400">{w.age} {t('recit.age_years')}</p>}
                                           </div>
                                         </>
@@ -1006,7 +1006,7 @@ export default function HistoireHumanite({ estAbonne = true }: { estAbonne?: boo
                           {/* Bouton Lire Plus */}
                           <button
                             onClick={() => toggleBookSection(bookKey)}
-                            className="mt-3 text-sm font-semibold text-indigo-600 hover:text-indigo-800 flex items-center gap-1"
+                            className="mt-3 text-sm font-semibold text-gray-600 hover:text-black flex items-center gap-1"
                           >
                             {isExpanded ? t('recit.reduce_btn') : t('recit.read_more_btn')}
                           </button>
@@ -1026,14 +1026,14 @@ export default function HistoireHumanite({ estAbonne = true }: { estAbonne?: boo
         <div className="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4"
           onClick={e => { if (e.target === e.currentTarget) setSelectedHistorical(null); }}>
           <div className="bg-white rounded-2xl shadow-2xl w-full max-w-2xl max-h-[90vh] overflow-hidden flex flex-col">
-            <div className="bg-gradient-to-r from-amber-600 to-yellow-600 p-5 flex items-start justify-between flex-shrink-0">
+            <div className="bg-black p-5 flex items-start justify-between flex-shrink-0">
               <div className="flex items-center gap-3">
                 <span className="text-4xl">{selectedHistorical.icon}</span>
                 <div>
                   <div className="flex items-center gap-2 mb-1 flex-wrap">
                     <span className="text-xs font-bold bg-white/25 text-white px-2 py-0.5 rounded-full">G{selectedHistorical.generation}</span>
                     <span className="text-xs bg-white/20 text-white/90 px-2 py-0.5 rounded-full">{selectedHistorical.era}</span>
-                    <span className="text-xs font-semibold bg-amber-100 text-amber-800 px-2 py-0.5 rounded-full">📜 {t('recit.heritage_short')}</span>
+                    <span className="text-xs font-semibold bg-gray-100 text-gray-800 px-2 py-0.5 rounded-full">📜 {t('recit.heritage_short')}</span>
                   </div>
                   <h2 className="text-xl font-bold text-white">{selectedHistorical.title}</h2>
                   <p className="text-white/80 text-sm">{getGenPeriod(selectedHistorical.generation, t('recit.bc'), t('recit.ad'))}</p>
@@ -1043,18 +1043,18 @@ export default function HistoireHumanite({ estAbonne = true }: { estAbonne?: boo
             </div>
             <div className="overflow-y-auto flex-1 p-6 space-y-5">
               <p className="text-gray-800 leading-relaxed text-base">{selectedHistorical.content}</p>
-              <div className="border-t border-amber-100 pt-4 space-y-2">
-                <p className="text-xs font-semibold text-amber-800 uppercase tracking-wide mb-2">📅 {t('recit.key_events')}</p>
+              <div className="border-t border-gray-100 pt-4 space-y-2">
+                <p className="text-xs font-semibold text-gray-800 uppercase tracking-wide mb-2">📅 {t('recit.key_events')}</p>
                 {selectedHistorical.keyEvents.map((ev, i) => <p key={i} className="text-sm text-gray-700 flex gap-2"><span>•</span>{ev}</p>)}
               </div>
-              <div className="border-t border-amber-100 pt-4 space-y-2">
-                <p className="text-xs font-semibold text-amber-800 uppercase tracking-wide mb-2">👑 {t('recit.important_figures')}</p>
+              <div className="border-t border-gray-100 pt-4 space-y-2">
+                <p className="text-xs font-semibold text-gray-800 uppercase tracking-wide mb-2">👑 {t('recit.important_figures')}</p>
                 {selectedHistorical.figures.map((fig, i) => <p key={i} className="text-sm text-gray-700 flex gap-2"><span>•</span>{fig}</p>)}
               </div>
             </div>
-            <div className="flex items-center justify-between px-6 py-3 border-t border-amber-100 bg-amber-50 flex-shrink-0">
-              <span className="text-sm text-amber-700 font-medium">{t('recit.footer_brand')}</span>
-              <button onClick={() => setSelectedHistorical(null)} className="px-4 py-2 bg-amber-600 text-white rounded-lg text-sm font-semibold hover:bg-amber-700">{t('btn.close')}</button>
+            <div className="flex items-center justify-between px-6 py-3 border-t border-gray-100 bg-gray-50 flex-shrink-0">
+              <span className="text-sm text-gray-700 font-medium">{t('recit.footer_brand')}</span>
+              <button onClick={() => setSelectedHistorical(null)} className="px-4 py-2 bg-black text-white rounded-lg text-sm font-semibold hover:bg-gray-800">{t('btn.close')}</button>
             </div>
           </div>
         </div>
@@ -1065,12 +1065,12 @@ export default function HistoireHumanite({ estAbonne = true }: { estAbonne?: boo
         <div className="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4"
           onClick={e => { if (e.target === e.currentTarget) setSelectedStory(null); }}>
           <div className="bg-white rounded-2xl shadow-2xl w-full max-w-2xl max-h-[90vh] overflow-hidden flex flex-col">
-            <div className="bg-gradient-to-r from-indigo-600 to-blue-600 p-5 flex items-start justify-between flex-shrink-0">
+            <div className="bg-black p-5 flex items-start justify-between flex-shrink-0">
               <div className="flex items-center gap-3">
                 <span className="text-3xl">{sectionIcons[selectedStory.sectionId] || '📖'}</span>
                 <div>
                   <h2 className="text-lg font-bold text-white">{selectedStory.sectionTitle}</h2>
-                  <p className="text-indigo-100 text-sm">📖 {selectedStory.authorName} {t('recit.author_tells_story')}{selectedStory.generation && ` • ${selectedStory.generation}`}</p>
+                  <p className="text-gray-100 text-sm">📖 {selectedStory.authorName} {t('recit.author_tells_story')}{selectedStory.generation && ` • ${selectedStory.generation}`}</p>
                 </div>
               </div>
               <button onClick={() => setSelectedStory(null)} className="text-white/70 hover:text-white text-2xl font-bold ml-4 flex-shrink-0">✕</button>
@@ -1091,7 +1091,7 @@ export default function HistoireHumanite({ estAbonne = true }: { estAbonne?: boo
             </div>
             <div className="flex items-center justify-between px-6 py-3 border-t bg-gray-50 flex-shrink-0">
               <span className="text-sm text-gray-500">{t('recit.published_on')} {new Date(selectedStory.publishedAt).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })}</span>
-              <button onClick={() => setSelectedStory(null)} className="px-4 py-2 bg-indigo-600 text-white rounded-lg text-sm font-semibold hover:bg-indigo-700">{t('btn.close')}</button>
+              <button onClick={() => setSelectedStory(null)} className="px-4 py-2 bg-black text-white rounded-lg text-sm font-semibold hover:bg-gray-800">{t('btn.close')}</button>
             </div>
           </div>
         </div>
