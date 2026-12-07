@@ -598,8 +598,8 @@ export default function Enfants({ focusNumeroH }: { inline?: boolean; focusNumer
                 onChange={(e) => setNewLink({ ...newLink, parentType: e.target.value as 'pere' | 'mere' })}
                 className="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-green-500"
               >
-                <option value="pere">👨 Père</option>
-                <option value="mere">👩 Mère</option>
+                <option value="pere">Père</option>
+                <option value="mere">Mère</option>
               </select>
             </div>
           </div>

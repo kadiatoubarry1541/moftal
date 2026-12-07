@@ -649,11 +649,11 @@ export default function MesCours() {
                     onChange={(e) => setNewCourse({...newCourse, type: e.target.value as typeof newCourse.type})}
                     className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                   >
-                    <option value="audio">🎧 Audio</option>
-                    <option value="video">🎥 Vidéo</option>
-                    <option value="written">📝 Écrit</option>
-                    <option value="library">📖 Bibliothèque</option>
-                    <option value="exercise">✏️ Exercice</option>
+                    <option value="audio">Audio</option>
+                    <option value="video">Vidéo</option>
+                    <option value="written">Écrit</option>
+                    <option value="library">Bibliothèque</option>
+                    <option value="exercise">Exercice</option>
                   </select>
                 </div>
                 <div>
@@ -890,11 +890,11 @@ export default function MesCours() {
                       onChange={(e) => setNewCourse({...newCourse, type: e.target.value as typeof newCourse.type})}
                       className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent"
                     >
-                      <option value="audio">🎧 Audio</option>
-                      <option value="video">🎥 Vidéo</option>
-                      <option value="written">📝 Écrit</option>
-                      <option value="library">📖 Bibliothèque</option>
-                      <option value="exercise">✏️ Exercice</option>
+                      <option value="audio">Audio</option>
+                      <option value="video">Vidéo</option>
+                      <option value="written">Écrit</option>
+                      <option value="library">Bibliothèque</option>
+                      <option value="exercise">Exercice</option>
                     </select>
                   </div>
                   <div>
@@ -988,11 +988,11 @@ export default function MesCours() {
                     onChange={(e) => setNewPermission({...newPermission, courseType: e.target.value as typeof newPermission.courseType})}
                     className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
                   >
-                    <option value="audio">🎧 Audio</option>
-                    <option value="video">🎥 Vidéo</option>
-                    <option value="written">📝 Écrit</option>
-                    <option value="library">📖 Bibliothèque</option>
-                    <option value="exercise">✏️ Exercice</option>
+                    <option value="audio">Audio</option>
+                    <option value="video">Vidéo</option>
+                    <option value="written">Écrit</option>
+                    <option value="library">Bibliothèque</option>
+                    <option value="exercise">Exercice</option>
                   </select>
                 </div>
                 <div>

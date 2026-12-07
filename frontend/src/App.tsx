@@ -700,7 +700,7 @@ function App() {
                     <div style={{ color: "rgba(255,255,255,0.95)", fontSize: 11, fontWeight: 700, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", maxWidth: 70 }}>
                       {currentUser.prenom || currentUser.nom || "Profil"}
                     </div>
-                    <div style={{ color: "#34d399", fontSize: 9, fontFamily: "monospace", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", maxWidth: 70 }}>
+                    <div style={{ color: "#34d399", fontSize: 9, fontFamily: "'Moftal Icones', monospace", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", maxWidth: 70 }}>
                       {getNumeroHForDisplay(currentUser.numeroH, true, false)}
                     </div>
                   </div>

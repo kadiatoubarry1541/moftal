@@ -263,7 +263,7 @@ export function DeceasedWrittenForm() {
                   onChange={(e) => setData(prev => ({ ...prev, ethnie: e.target.value }))}
                   className={data.ethnie ? 'border-green-500' : ''}
                 >
-                  <option value="">🌍 Sélectionner une ethnie</option>
+                  <option value="">Sélectionner une ethnie</option>
                   {ETHNIES.map(ethnie => (
                     <option key={ethnie} value={ethnie}>{ethnie}</option>
                   ))}
@@ -278,7 +278,7 @@ export function DeceasedWrittenForm() {
                   onChange={(e) => setData(prev => ({ ...prev, famille: e.target.value }))}
                   className={data.famille ? 'border-green-500' : ''}
                 >
-                  <option value="">👨‍👩‍👧‍👦 Sélectionner un nom de famille</option>
+                  <option value="">Sélectionner un nom de famille</option>
                   {FAMILLES.map(famille => (
                     <option key={famille} value={famille}>{famille}</option>
                   ))}

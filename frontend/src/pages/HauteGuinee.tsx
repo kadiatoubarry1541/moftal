@@ -823,10 +823,10 @@ export default function HauteGuinee() {
                       onChange={(e) => setNewMessage({...newMessage, messageType: e.target.value as typeof newMessage.messageType, mediaFile: null})}
                       className="px-2 py-2 border border-gray-300 rounded-lg bg-white text-sm"
                     >
-                      <option value="text">📝</option>
-                      <option value="image">🖼️</option>
-                      <option value="video">🎥</option>
-                      <option value="audio">🎵</option>
+                      <option value="text"></option>
+                      <option value="image"></option>
+                      <option value="video"></option>
+                      <option value="audio"></option>
                     </select>
                     {newMessage.messageType === 'text' ? (
                       <input

@@ -87,7 +87,7 @@ export default function MaireVitrine() {
   const autresAgents = agents.filter(a => a.role !== "Directeur" && a.role !== "Chef de service");
 
   return (
-    <div style={{ fontFamily: "'Segoe UI', system-ui, sans-serif", color: "#0f172a", minHeight: "100vh" }}>
+    <div style={{ fontFamily: "'Moftal Icones', 'Segoe UI', system-ui, sans-serif", color: "#0f172a", minHeight: "100vh" }}>
       <style>{`
         @keyframes spin    { to { transform: rotate(360deg) } }
         @keyframes fadeUp  { from { opacity: 0; transform: translateY(24px) } to { opacity: 1; transform: translateY(0) } }
@@ -133,7 +133,7 @@ export default function MaireVitrine() {
             </div>
             <div>
               <div style={{ fontWeight: 800, fontSize: 16, color: "#0f172a", lineHeight: 1.1 }}>{mairie.name}</div>
-              <div style={{ fontSize: 10, color: "#64748b", fontFamily: "monospace" }}>{tr("État Civil")}</div>
+              <div style={{ fontSize: 10, color: "#64748b", fontFamily: "'Moftal Icones', monospace" }}>{tr("État Civil")}</div>
             </div>
           </div>
 
