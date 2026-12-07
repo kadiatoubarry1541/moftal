@@ -98,7 +98,7 @@ export default function AdminCreerComptePro({ onClose, onCree }: { onClose: () =
             <div>
               <label className="block text-xs font-semibold text-gray-600 mb-1">{tr("Secteur *")}</label>
               <select value={type} onChange={e => { setType(e.target.value); setSubSector(""); }} className={champ}>
-                {ADMIN_SERVICES.map(s => <option key={s.type} value={s.type}>{s.emoji} {tr(s.label)}</option>)}
+                {ADMIN_SERVICES.map(s => <option key={s.type} value={s.type}>{tr(s.label)}</option>)}
               </select>
             </div>
             {echanges && (

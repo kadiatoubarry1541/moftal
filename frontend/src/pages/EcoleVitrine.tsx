@@ -110,7 +110,7 @@ export default function EcoleVitrine() {
   const feeTypes = data?.feeTypes || [];
 
   return (
-    <div style={{ fontFamily: "'Segoe UI', system-ui, sans-serif", color: "#0f172a", minHeight: "100vh" }}>
+    <div style={{ fontFamily: "'Moftal Icones', 'Segoe UI', system-ui, sans-serif", color: "#0f172a", minHeight: "100vh" }}>
       <style>{`
         @keyframes spin { to { transform: rotate(360deg) } }
         @keyframes fadeUp { from { opacity:0; transform:translateY(24px) } to { opacity:1; transform:translateY(0) } }
@@ -148,7 +148,7 @@ export default function EcoleVitrine() {
             </div>
             <div>
               <div style={{ fontWeight: 800, fontSize: 17, color: "#0f172a", lineHeight: 1.1 }}>{school.name}</div>
-              <div style={{ fontSize: 10, color: "#64748b", fontFamily: "monospace" }}>{tr("École")}</div>
+              <div style={{ fontSize: 10, color: "#64748b", fontFamily: "'Moftal Icones', monospace" }}>{tr("École")}</div>
             </div>
           </div>
           <div style={{ display: "flex", gap: 20, alignItems: "center" }}>

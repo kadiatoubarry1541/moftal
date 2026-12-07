@@ -537,9 +537,9 @@ export default function Developpement() {
                   }}
                   className="w-full border border-slate-300 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-green-500"
                 >
-                  <option value="general">🌍 Caisse Générale du Quartier</option>
+                  <option value="general">Caisse Générale du Quartier</option>
                   {DOMAINES.map(dom => (
-                    <option key={dom.id} value={dom.id}>{dom.emoji} {dom.label}</option>
+                    <option key={dom.id} value={dom.id}>{dom.label}</option>
                   ))}
                 </select>
               </div>
@@ -718,7 +718,7 @@ export default function Developpement() {
                   <label className="block text-sm font-medium text-slate-700 mb-1">Domaine</label>
                   <select value={propForm.domaine} onChange={e => setPropForm({ ...propForm, domaine: e.target.value })} className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm">
                     <option value="">— Choisir —</option>
-                    {DOMAINES.map(d => <option key={d.id} value={d.id}>{d.emoji} {d.label}</option>)}
+                    {DOMAINES.map(d => <option key={d.id} value={d.id}>{d.label}</option>)}
                   </select>
                 </div>
                 <div>

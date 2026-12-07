@@ -881,10 +881,10 @@ export default function FoutaDjallon() {
                       onChange={(e) => setNewMessage({...newMessage, category: e.target.value as typeof newMessage.category})}
                       className="px-3 py-2 border border-gray-300 rounded-lg bg-white text-sm"
                     >
-                      <option value="information">ℹ️ Information</option>
-                      <option value="rencontre">🤝 Rencontre</option>
-                      <option value="deces">🕯️ Décès</option>
-                      <option value="reunion">👥 Réunion</option>
+                      <option value="information">Information</option>
+                      <option value="rencontre">Rencontre</option>
+                      <option value="deces">Décès</option>
+                      <option value="reunion">Réunion</option>
                     </select>
                           </div>
                   {/* Zone de saisie */}
@@ -895,10 +895,10 @@ export default function FoutaDjallon() {
                         onChange={(e) => setNewMessage({...newMessage, messageType: e.target.value as typeof newMessage.messageType, mediaFile: null})}
                         className="px-2 py-2 border border-gray-300 rounded-lg bg-white text-sm"
                       >
-                        <option value="text">📝</option>
-                        <option value="image">🖼️</option>
-                        <option value="video">🎥</option>
-                        <option value="audio">🎵</option>
+                        <option value="text"></option>
+                        <option value="image"></option>
+                        <option value="video"></option>
+                        <option value="audio"></option>
                       </select>
                       {newMessage.messageType === 'text' ? (
                         <input

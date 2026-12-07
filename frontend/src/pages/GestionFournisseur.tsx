@@ -157,7 +157,7 @@ export default function GestionFournisseur() {
   const card: React.CSSProperties = { background: "white", border: `1px solid ${CYAN_BORDER}`, borderRadius: 12, padding: "16px 18px", marginBottom: 10 };
 
   return (
-    <div style={{ maxWidth: 900, margin: "0 auto", padding: "24px 16px", fontFamily: "system-ui,sans-serif" }}>
+    <div style={{ maxWidth: 900, margin: "0 auto", padding: "24px 16px", fontFamily: "'Moftal Icones', system-ui,sans-serif" }}>
       <DynamicAppManifest
         name={tenant?.name || "Gestion"}
         description={`Gestion fournisseur — ${tenant?.name || ""}`}

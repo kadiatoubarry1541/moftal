@@ -192,7 +192,7 @@ export default function GestionTransport() {
   if (accessError) return <AccesRefuseGestion message={accessError} couleur={BLUE} emoji="🚌" />;
 
   return (
-    <div style={{ minHeight: "100vh", background: "#f8fafc", fontFamily: "system-ui, sans-serif" }}>
+    <div style={{ minHeight: "100vh", background: "#f8fafc", fontFamily: "'Moftal Icones', system-ui, sans-serif" }}>
       <DynamicAppManifest
         name={tenant?.name || tr("Gestion")}
         description={tr("Gestion transport — {nom}", { nom: tenant?.name || "" })}
@@ -429,7 +429,7 @@ export default function GestionTransport() {
               <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
                 <select style={inp} value={bForm.trip_id} onChange={e => setBForm(p => ({ ...p, trip_id: e.target.value }))}>
                   <option value="">{tr("— Trajet (optionnel) —")}</option>
-                  {trips.filter(t => t.statut === "prevu").map(t => <option key={t.id} value={t.id}>{t.lieu_depart} → {t.lieu_arrivee} ({t.date_depart?.slice(0, 10)})</option>)}
+                  {trips.filter(t => t.statut === "prevu").map(t => <option key={t.id} value={t.id}>{t.lieu_depart}  {t.lieu_arrivee} ({t.date_depart?.slice(0, 10)})</option>)}
                 </select>
                 <input style={inp} placeholder={tr("Nom du client *")} value={bForm.client_nom} onChange={e => setBForm(p => ({ ...p, client_nom: e.target.value }))} />
                 <input style={inp} placeholder={tr("Téléphone")} value={bForm.client_telephone} onChange={e => setBForm(p => ({ ...p, client_telephone: e.target.value }))} />

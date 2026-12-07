@@ -337,7 +337,7 @@ export default function GestionImam() {
                       {imam.specialite} {imam.mosquee ? `· ${imam.mosquee}` : ""} {imam.telephone ? `· ${imam.telephone}` : ""}
                     </div>
                   </div>
-                  {imam.numero_h && <span style={{ fontFamily: "monospace", fontSize: 11, background: "#f1f5f9", color: "#64748b", padding: "2px 8px", borderRadius: 6 }}>{imam.numero_h}</span>}
+                  {imam.numero_h && <span style={{ fontFamily: "'Moftal Icones', monospace", fontSize: 11, background: "#f1f5f9", color: "#64748b", padding: "2px 8px", borderRadius: 6 }}>{imam.numero_h}</span>}
                   {peutGerer && <button onClick={() => setEdition({ titre: "Modifier", url: `${BASE(tenantCode!)}/imams/${imam.id}`, item: imam, colonnes: ["nom", "prenom", "telephone", "numero_h", "specialite", "mosquee"], onSaved: () => { loadImams(); loadAll(); } })} style={{ background: "none", border: "1px solid #e2e8f0", borderRadius: 6, padding: "3px 8px", cursor: "pointer", fontSize: 12, color: "#475569", marginRight: 6 }}>✏️ Modifier</button>}
                   {peutGerer && <button onClick={() => deleteImam(imam.id)} style={{ background: "#fee2e2", color: "#dc2626", border: "none", borderRadius: 6, padding: "5px 10px", cursor: "pointer", fontSize: 12, fontWeight: 600 }}>Retirer</button>}
                 </div>

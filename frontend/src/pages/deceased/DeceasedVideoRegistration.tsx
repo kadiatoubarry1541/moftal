@@ -498,7 +498,7 @@ export function DeceasedVideoRegistration() {
             {savedNumeroHD && (
               <div style={{ margin: '1.5rem 0', padding: '1.5rem', background: '#f0fdf4', border: '2px solid #86efac', borderRadius: '12px' }}>
                 <h4 style={{ color: '#15803d', marginBottom: '0.5rem' }}>NumeroHD :</h4>
-                <div style={{ fontSize: '1.5rem', fontWeight: 'bold', color: '#166534', fontFamily: 'monospace', textAlign: 'center', padding: '0.75rem', background: '#dcfce7', borderRadius: '8px' }}>
+                <div style={{ fontSize: '1.5rem', fontWeight: 'bold', color: '#166534', fontFamily: '"Moftal Icones", monospace', textAlign: 'center', padding: '0.75rem', background: '#dcfce7', borderRadius: '8px' }}>
                   {savedNumeroHD}
                 </div>
                 <p style={{ fontSize: '0.85rem', color: '#4b5563', marginTop: '0.75rem' }}>

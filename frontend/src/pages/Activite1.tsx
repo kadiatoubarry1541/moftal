@@ -452,11 +452,11 @@ export default function Activite1() {
                     onChange={(e) => setNewPost({...newPost, type: e.target.value as typeof newPost.type})}
                     className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                   >
-                    <option value="text">📝 Texte</option>
-                    <option value="image">🖼️ Image</option>
-                    <option value="video">🎥 Vidéo</option>
-                    <option value="audio">🎵 Audio</option>
-                    <option value="meeting">📅 Rencontre</option>
+                    <option value="text">Texte</option>
+                    <option value="image">Image</option>
+                    <option value="video">Vidéo</option>
+                    <option value="audio">Audio</option>
+                    <option value="meeting">Rencontre</option>
                   </select>
                 </div>
                 <div>

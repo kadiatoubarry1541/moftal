@@ -645,7 +645,7 @@ export default function GestionMosquee() {
                       {imam.numero_h && (
                         <div style={{ gridColumn: "1/-1" }}>
                           <span style={{ color: "#94a3b8" }}>{tr("Numéro H :")} </span>
-                          <span style={{ fontFamily: "monospace", background: bgs[rang], padding: "2px 8px", borderRadius: 6, color: colors[rang], fontWeight: 700 }}>{imam.numero_h}</span>
+                          <span style={{ fontFamily: "'Moftal Icones', monospace", background: bgs[rang], padding: "2px 8px", borderRadius: 6, color: colors[rang], fontWeight: 700 }}>{imam.numero_h}</span>
                           <span style={{ marginLeft: 6, fontSize: 11, color: "#1a8f1a" }}>✓ {tr("Accès gestionnaire activé")}</span>
                         </div>
                       )}
@@ -679,7 +679,7 @@ export default function GestionMosquee() {
                   </div>
                   <div>
                     <label style={{ fontSize: 12, fontWeight: 600, color: "#475569", display: "block", marginBottom: 4 }}>{tr("Numéro H (compte plateforme)")}</label>
-                    <input value={iForm.numero_h} onChange={e => setIForm({ ...iForm, numero_h: e.target.value })} placeholder={tr("Ex: G1C2P3R4E5F6 7")} style={{ width: "100%", border: "1px solid #e0f2fe", borderRadius: 10, padding: "10px 12px", fontSize: 14, outline: "none", background: "#f0f9ff", boxSizing: "border-box", fontFamily: "monospace" }} />
+                    <input value={iForm.numero_h} onChange={e => setIForm({ ...iForm, numero_h: e.target.value })} placeholder={tr("Ex: G1C2P3R4E5F6 7")} style={{ width: "100%", border: "1px solid #e0f2fe", borderRadius: 10, padding: "10px 12px", fontSize: 14, outline: "none", background: "#f0f9ff", boxSizing: "border-box", fontFamily: "'Moftal Icones', monospace" }} />
                     <p style={{ fontSize: 11, color: "#0891b2", marginTop: 4 }}>{tr("Si renseigné, l'imam peut gérer la mosquée depuis son compte")}</p>
                   </div>
                 </div>
