@@ -19,6 +19,24 @@ export function nomFichier(texte: string) {
 const sansScripts = (html: string) => html.replace(/<script[\s\S]*?<\/script>/gi, "");
 
 /**
+ * Les icônes du projet (public/icones) dans le document : le cadre ne reçoit
+ * pas les styles de l'application, on lui donne la même famille « Moftal Icones »
+ * et on la met en tête de chacune de ses polices. Mêmes icônes à l'écran,
+ * imprimées ou en PDF, sur tous les appareils.
+ */
+function avecIcones(html: string) {
+  const o = window.location.origin;
+  const faces = `<style>@font-face{font-family:"Moftal Icones";src:url("${o}/icones/moftal-symboles.woff2") format("woff2");font-weight:100 900;unicode-range:U+2190-21FF,U+2300-23FF,U+25A0-25FF,U+2600-27BF,U+2B00-2BFF}`
+    + [...document.styleSheets].flatMap(f => { try { return [...f.cssRules]; } catch { return []; } })
+        .filter(r => r instanceof CSSFontFaceRule && r.cssText.includes("moftal-icones.woff2"))
+        .map(r => r.cssText.replace(/url\((["']?)\//, `url($1${o}/`)).join("")
+    + `html{font-family:Moftal Icones,system-ui,sans-serif}</style>`;
+  const corps = html.replace(/font-family:\s*(?!Moftal Icones)/gi, "font-family:Moftal Icones,");
+  return /<head(\s[^>]*)?>/i.test(corps) ? corps.replace(/<head(\s[^>]*)?>/i, m => m + faces) : faces + corps;
+}
+const preparer = (html: string) => avecIcones(sansScripts(html));
+
+/**
  * PDF A4 du document : rendu dans un cadre caché à la largeur d'une page A4
  * (styles du document seuls, jamais ceux de l'application), photographié puis
  * découpé en pages.
@@ -30,10 +48,12 @@ async function telechargerPdf(html: string, fichier: string) {
   cadre.style.cssText = "position:fixed;left:-10000px;top:0;width:794px;height:1123px;border:none;background:#fff";
   document.body.appendChild(cadre);
   try {
-    await new Promise<void>((ok) => { cadre.onload = () => ok(); cadre.srcdoc = sansScripts(html); });
+    await new Promise<void>((ok) => { cadre.onload = () => ok(); cadre.srcdoc = preparer(html); });
     const doc = cadre.contentDocument!;
     // Attendre les images (logo, photo) avant la photo de la page
     await Promise.all([...doc.images].map(img => img.complete ? null : new Promise(r => { img.onload = img.onerror = r; })));
+    // … et les icônes du projet
+    await doc.fonts?.ready;
     await new Promise(r => setTimeout(r, 150));
     const toile = await html2canvas(doc.documentElement, {
       scale: 2, useCORS: true, backgroundColor: "#ffffff",
@@ -86,7 +106,7 @@ export function ouvrirDocument(html: string, fichier: string) {
   const iframe = document.createElement("iframe");
   iframe.title = fichier;
   iframe.style.cssText = "flex:1;width:100%;border:none;background:#fff";
-  iframe.srcdoc = sansScripts(html);
+  iframe.srcdoc = preparer(html);
 
   fond.append(barre, iframe);
   document.body.appendChild(fond);

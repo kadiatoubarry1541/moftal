@@ -741,7 +741,7 @@ export default function GestionEnseignement({ mode }: Props) {
                     <span style={{ width: 36, height: 36, borderRadius: "50%", overflow: "hidden", background: "#dcfce7", display: "flex", alignItems: "center", justifyContent: "center", fontWeight: 700, color: "#166534", flexShrink: 0 }}>
                       {st.photo_url ? <img src={getPhotoUrl(st.photo_url) || ""} alt="" style={{ width: "100%", height: "100%", objectFit: "cover" }} /> : st.prenom?.charAt(0)}
                     </span>
-                    <span style={{ fontSize: 13 }}><b>{st.prenom} {st.nom}</b>{st.classe ? ` — ${st.classe}` : ""}<br /><span style={{ fontFamily: "'Moftal Emoji', monospace", fontSize: 11, color: "#64748b" }}>{st.numero_matricule}</span></span>
+                    <span style={{ fontSize: 13 }}><b>{st.prenom} {st.nom}</b>{st.classe ? ` — ${st.classe}` : ""}<br /><span style={{ fontFamily: "'Moftal Icones', monospace", fontSize: 11, color: "#64748b" }}>{st.numero_matricule}</span></span>
                     <span style={{ marginInlineStart: "auto", color: "#16a34a", fontWeight: 800 }}>✓</span>
                   </div>
                 ))}
@@ -1134,7 +1134,7 @@ export default function GestionEnseignement({ mode }: Props) {
         {!isAdminViewing && <BandeauSauvegarde s={sauvegarde} couleur={V.color} ouvrir={() => loadSection("sauvegarde")} />}
         {isAdminViewing && (
           <div style={{ background: V.colorDark, color: "white", padding: "8px 24px", fontSize: 12, fontWeight: 600, display: "flex", alignItems: "center", gap: 8, flexShrink: 0 }}>
-            👁 {tr("Mode Administrateur")} · <span style={{ fontFamily: "'Moftal Emoji', monospace", fontSize: 11, background: "rgba(255,255,255,0.2)", padding: "1px 6px", borderRadius: 4 }}>{tenant.owner_numero_h}</span>
+            👁 {tr("Mode Administrateur")} · <span style={{ fontFamily: "'Moftal Icones', monospace", fontSize: 11, background: "rgba(255,255,255,0.2)", padding: "1px 6px", borderRadius: 4 }}>{tenant.owner_numero_h}</span>
           </div>
         )}
         <div style={{ background: "white", borderBottom: "1px solid #e2e8f0", padding: isMobile ? "12px 14px" : "16px 28px", display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: 8, flexShrink: 0 }}>
@@ -1264,7 +1264,7 @@ export default function GestionEnseignement({ mode }: Props) {
                             <div style={{ width:40,height:40,borderRadius:"50%",background:`linear-gradient(135deg,${V.color},${isMadrasa?"#22d3ee":"#4ade80"})`,display:"flex",alignItems:"center",justifyContent:"center",color:"white",fontSize:13,fontWeight:700,flexShrink:0,overflow:"hidden" }}>{s.photo_url ? <img src={getPhotoUrl(s.photo_url) || ""} alt="" style={{ width:"100%",height:"100%",objectFit:"cover" }} /> : s.prenom?.charAt(0)}</div>
                             <div>
                               <div style={{ fontWeight:600,color:"#0f172a" }}>{s.prenom} {s.nom}</div>
-                              {s.numero_matricule && <div style={{ fontFamily:"'Moftal Emoji', monospace",fontSize:11,color:"#64748b" }}>{s.numero_matricule}</div>}
+                              {s.numero_matricule && <div style={{ fontFamily:"'Moftal Icones', monospace",fontSize:11,color:"#64748b" }}>{s.numero_matricule}</div>}
                             </div>
                           </div>
                         </td>
@@ -1316,7 +1316,7 @@ export default function GestionEnseignement({ mode }: Props) {
                         <span style={{ width:30,height:30,borderRadius:"50%",overflow:"hidden",background:"#dcfce7",display:"inline-flex",alignItems:"center",justifyContent:"center",fontWeight:700,color:"#166534" }}>
                           {e.photo_url ? <img src={getPhotoUrl(e.photo_url) || ""} alt="" style={{ width:"100%",height:"100%",objectFit:"cover" }} /> : e.prenom?.charAt(0)}
                         </span>
-                        <span><b>{e.prenom} {e.nom}</b>{e.classe ? ` · ${e.classe}` : ""}{e.numero_matricule && <span style={{ display:"block",fontFamily:"'Moftal Emoji', monospace",fontSize:10,color:"#64748b" }}>{e.numero_matricule}</span>}</span>
+                        <span><b>{e.prenom} {e.nom}</b>{e.classe ? ` · ${e.classe}` : ""}{e.numero_matricule && <span style={{ display:"block",fontFamily:"'Moftal Icones', monospace",fontSize:10,color:"#64748b" }}>{e.numero_matricule}</span>}</span>
                       </span>
                     ))}
                     <button onClick={()=>{ setForm({ telephone: m.telephone_compte || m.numero_h }); setModal("add-parent"); }}
@@ -1346,7 +1346,7 @@ export default function GestionEnseignement({ mode }: Props) {
                       {s.specialite && <div style={{ marginBottom:10 }}><span style={{ padding:"2px 8px",background:"#f0fdf0",color:"#1a8f1a",borderRadius:4,fontSize:11,fontWeight:600 }}>📚 {tr(s.specialite)}</span></div>}
                       <div style={{ fontSize:12,color:"#64748b",lineHeight:1.8 }}>
                         {s.telephone && <div>📞 {s.telephone}</div>}
-                        {s.numero_h && !String(s.numero_h).startsWith("TMP-") && <div style={{ fontFamily:"'Moftal Emoji', monospace",color:"#94a3b8",fontSize:11 }}>H: {s.numero_h}</div>}
+                        {s.numero_h && !String(s.numero_h).startsWith("TMP-") && <div style={{ fontFamily:"'Moftal Icones', monospace",color:"#94a3b8",fontSize:11 }}>H: {s.numero_h}</div>}
                       </div>
                       <div style={{ marginTop:8, display:"flex", gap:6, flexWrap:"wrap" }}>
                         {s.sur_site === false

@@ -222,7 +222,7 @@ export default function EspacePatientClinique() {
   ];
 
   return (
-    <div style={{ minHeight: "100vh", background: "#f8fafc", fontFamily: "'Moftal Emoji', 'Segoe UI', system-ui, sans-serif" }}>
+    <div style={{ minHeight: "100vh", background: "#f8fafc", fontFamily: "'Moftal Icones', 'Segoe UI', system-ui, sans-serif" }}>
       <style>{`@keyframes spin{to{transform:rotate(360deg)}} @keyframes fadeIn{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:translateY(0)}}`}</style>
 
       {/* Toast */}
@@ -254,7 +254,7 @@ export default function EspacePatientClinique() {
           <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
             <div style={{ textAlign: "right" }}>
               <div style={{ fontWeight: 600, fontSize: 13, color: "white" }}>{patient?.prenom} {patient?.nom}</div>
-              <div style={{ fontSize: 11, color: "rgba(255,255,255,0.65)", fontFamily: "'Moftal Emoji', monospace" }}>{patient?.numero_matricule}</div>
+              <div style={{ fontSize: 11, color: "rgba(255,255,255,0.65)", fontFamily: "'Moftal Icones', monospace" }}>{patient?.numero_matricule}</div>
             </div>
             <div style={{ width: 36, height: 36, borderRadius: "50%", background: "rgba(255,255,255,0.2)", display: "flex", alignItems: "center", justifyContent: "center", color: "white", fontWeight: 700, fontSize: 14 }}>
               {patient?.prenom?.charAt(0)}{patient?.nom?.charAt(0)}
@@ -433,7 +433,7 @@ export default function EspacePatientClinique() {
                         ? <span style={{ background: "#f0fdf0", color: "#1a8f1a", padding: "3px 10px", borderRadius: 20, fontSize: 11, fontWeight: 700 }}>✓ Dispensée</span>
                         : <span style={{ background: "#fffbeb", color: "#d97706", padding: "3px 10px", borderRadius: 20, fontSize: 11, fontWeight: 700 }}>⏳ En attente pharmacie</span>
                       }
-                      <span style={{ background: "#f0fdfa", color: TEAL_DARK, padding: "3px 12px", borderRadius: 20, fontSize: 12, fontWeight: 600, fontFamily: "'Moftal Emoji', monospace" }}>N° {p.numero_ordo}</span>
+                      <span style={{ background: "#f0fdfa", color: TEAL_DARK, padding: "3px 12px", borderRadius: 20, fontSize: 12, fontWeight: 600, fontFamily: "'Moftal Icones', monospace" }}>N° {p.numero_ordo}</span>
                     </div>
                   </div>
                   {p.diagnostic && (
