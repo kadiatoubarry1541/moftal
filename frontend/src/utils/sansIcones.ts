@@ -8,7 +8,7 @@
  * n'affiche jamais d'autres icônes que les siennes, on retire les icônes de
  * ces textes-là (le texte reste).
  */
-const ICONES = /(?:\p{Extended_Pictographic}|[\u{1F1E6}-\u{1F1FF}\u{1F3FB}-\u{1F3FF}\u{E0020}-\u{E007F}←-⇿⌀-⏿■-◿☀-➿⬀-⯿⃣️‍])+/gu;
+const ICONES = /(?:\p{Extended_Pictographic}|\p{Emoji_Modifier}|\p{Regional_Indicator}|[\u{E0020}-\u{E007F}\u2190-\u21FF\u2300-\u23FF\u25A0-\u25FF\u2600-\u27BF\u2B00-\u2BFF]|\u20E3|\uFE0F|\u200D)+/gu;
 
 export function sansIcones(texte: unknown): string {
   return String(texte ?? '')
