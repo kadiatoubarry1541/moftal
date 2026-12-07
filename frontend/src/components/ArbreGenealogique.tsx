@@ -74,8 +74,8 @@ export function ArbreGenealogique({ userData, cercleCounts, treeHidden = [], onT
   const [pendingInvitations, setPendingInvitations] = useState<Invitation[]>([])
   const [newDoc, setNewDoc] = useState({ type: 'naissance', description: '', annee: '' })
   const [showAddDoc, setShowAddDoc] = useState(false)
-  // Taille par défaut : 50 % — les cases restent lisibles
-  const [zoom, setZoom] = useState(0.5)
+  // Taille par défaut : 45 % — l'arbre entier tient au centre de l'écran
+  const [zoom, setZoom] = useState(0.45)
   // Conteneur de l'arbre : l'arbre est toujours centré à l'écran
   const arbreScrollRef = useRef<HTMLDivElement>(null)
   const [showZoomMenu, setShowZoomMenu] = useState(false)
@@ -1062,13 +1062,13 @@ export function ArbreGenealogique({ userData, cercleCounts, treeHidden = [], onT
             <div className="inline-flex items-center rounded-full border border-gray-200 overflow-hidden shrink-0">
               <button
                 type="button"
-                onClick={() => setZoom(z => Math.max(0.25, +(z - 0.1).toFixed(1)))}
+                onClick={() => setZoom(z => Math.max(0.25, +(z - 0.1).toFixed(2)))}
                 className="w-9 h-9 shrink-0 flex items-center justify-center text-gray-600 font-bold text-lg leading-none active:bg-gray-100"
               >−</button>
               <span className="px-2 min-w-[44px] shrink-0 text-center text-xs font-bold text-gray-700">{Math.round(zoom * 100)}%</span>
               <button
                 type="button"
-                onClick={() => setZoom(z => Math.min(2.0, +(z + 0.1).toFixed(1)))}
+                onClick={() => setZoom(z => Math.min(2.0, +(z + 0.1).toFixed(2)))}
                 className="w-9 h-9 shrink-0 flex items-center justify-center text-emerald-600 font-bold text-lg leading-none active:bg-gray-100"
               >+</button>
             </div>
@@ -1079,7 +1079,7 @@ export function ArbreGenealogique({ userData, cercleCounts, treeHidden = [], onT
             >↺ Normal</button>
             <button
               type="button"
-              onClick={() => setZoom(0.5)}
+              onClick={() => setZoom(0.45)}
               className="shrink-0 h-9 px-3 rounded-full border border-blue-200 bg-blue-50 text-xs font-semibold text-blue-700 shadow-sm active:bg-blue-100"
             >🔍 Vue globale</button>
             {filtres && (

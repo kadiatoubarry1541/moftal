@@ -13,6 +13,8 @@ const EnfantsGallery    = lazy(() => import('./Enfants'))
 const PartenaireGallery = lazy(() => import('./Partenaire'))
 // Ma galerie personnelle 🔒 : visible uniquement par moi (carte « Moi »)
 const GaleriePersonnelle = lazy(() => import('../../components/GaleriePersonnelle'))
+// Mes notes personnelles 🔒 : à faire / à ne jamais faire, visibles uniquement par moi
+const NotesPersonnelles = lazy(() => import('../../components/NotesPersonnelles'))
 
 type GalleryKind = 'parent' | 'enfant' | 'conjoint'
 interface OpenGallery { kind: GalleryKind; member: Member | null }
@@ -428,6 +430,7 @@ export default function Noyau() {
   const [mySpouses, setMySpouses] = useState<Array<{ member: Member; status?: string }>>([])
   const [openGallery, setOpenGallery] = useState<OpenGallery | null>(null)
   const [galeriePerso, setGaleriePerso] = useState(false)
+  const [notesPerso, setNotesPerso] = useState(false)
   const [data, setData] = useState<Record<TabKey, NoyauData>>({ mine: EMPTY, pere: EMPTY, mere: EMPTY })
   const [activeTab, setActiveTab] = useState<TabKey | null>(null)
   const [showModal, setShowModal] = useState(false)
@@ -619,6 +622,18 @@ export default function Noyau() {
                     </div>
                     <span className="text-2xl text-emerald-500 flex-shrink-0">›</span>
                   </button>
+                  {!demo && (
+                    <button type="button" onClick={() => setNotesPerso(true)}
+                      className="mt-2 w-full flex items-center gap-3 rounded-xl border border-emerald-200 bg-white dark:bg-gray-800 dark:border-emerald-900/40 p-3 shadow-sm hover:border-emerald-300 hover:bg-emerald-50/50 active:scale-[0.99] transition-all">
+                      <span className="w-12 h-12 rounded-full bg-emerald-50 dark:bg-emerald-900/30 flex items-center justify-center text-2xl flex-shrink-0">📝</span>
+                      <div className="min-w-0 flex-1 text-left">
+                        <p className="text-xs font-semibold text-emerald-600">🔒 Mes notes personnelles</p>
+                        <p className="text-xs text-gray-500 dark:text-gray-400">À faire · À ne jamais faire</p>
+                        <p className="text-xs text-gray-400">Visible uniquement par vous</p>
+                      </div>
+                      <span className="text-2xl text-emerald-500 flex-shrink-0">›</span>
+                    </button>
+                  )}
                 </div>
                 <div>
                   <GroupHeader
@@ -727,6 +742,12 @@ export default function Noyau() {
                             🔒 Ma galerie personnelle ›
                           </button>
                         )}
+                        {isMyNoyau && (
+                          <button type="button" onClick={() => setNotesPerso(true)}
+                            className="mt-1 ml-3 text-xs font-semibold text-emerald-600 hover:underline">
+                            📝 Mes notes personnelles ›
+                          </button>
+                        )}
                         {!isMyNoyau && current.founder && myParents.some(p => p.member.numeroH === current.founder!.numeroH) && (
                           <button type="button" onClick={() => setOpenGallery({ kind: 'parent', member: current.founder! })}
                             className="mt-1 text-xs font-semibold text-emerald-600 hover:underline">
@@ -830,6 +851,12 @@ export default function Noyau() {
       {galeriePerso && (
         <Suspense fallback={<div className="fixed inset-0 z-50 bg-white flex items-center justify-center text-emerald-600">Chargement de la galerie…</div>}>
           <GaleriePersonnelle onClose={() => setGaleriePerso(false)} />
+        </Suspense>
+      )}
+
+      {notesPerso && (
+        <Suspense fallback={<div className="fixed inset-0 z-50 bg-white flex items-center justify-center text-emerald-600">Chargement de vos notes…</div>}>
+          <NotesPersonnelles genre={user?.genre} onClose={() => setNotesPerso(false)} />
         </Suspense>
       )}
 
