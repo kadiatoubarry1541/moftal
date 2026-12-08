@@ -87,27 +87,39 @@ central ≈ 980 M GNF · ambitieux (+50 %) ≈ 1,5 Md GNF.
 
 | Poste | Année 1 | Année 2 | Année 3 |
 |---|---|---|---|
-| Équipe (agents commerciaux terrain, support) | 48 | 120 | 240 |
-| Technique (serveurs, base de données, domaine, e-mails/SMS, IA) | 18 | 36 | 70 |
-| Marketing (cartes, affiches, démarchage, publicité) | 20 | 50 | 100 |
-| Frais des opérateurs de paiement (~2 % des encaissements) | 2 | 7 | 20 |
-| Administratif, juridique, comptabilité | 8 | 15 | 30 |
-| **Total charges** | **96** | **228** | **460** |
-| **Résultat** | **≈ 0** | **+143** | **+524** |
+| Équipement du bureau | 20 | 5 | 10 |
+| Loyer du bureau | 30 | 30 | 30 |
+| Agents sur le terrain (inscription des professionnels) | 50 | 80 | 160 |
+| Serveurs, base de données, sécurité | 50 | 50 | 80 |
+| Marketing et lancement officiel | 20 | 40 | 80 |
+| Juridique et administratif | 10 | 15 | 25 |
+| Formation et assistance des clients | 10 | 15 | 30 |
+| Réserve pour imprévus | 10 | 5 | 10 |
+| **Total charges** | **200** | **240** | **425** |
+| Chiffre d'affaires | 95 | 371 | 984 |
+| **Résultat** | **−105** | **+131** | **+559** |
 
-La rémunération de la fondatrice n'est pas incluse : à ajouter dès l'année 2.
-Point mort : environ **120 pros payants + 30 vendeurs** suffisent à couvrir la technique
-et le marketing de base de l'année 1.
+Moftal devient rentable dès l'année 2. Le résultat cumulé est de +26 M GNF à la fin de l'année 2 :
+le financement de l'année 1 est alors récupéré.
 
 ---
 
-## 5. Besoin de financement
+## 5. Besoin de financement : 200 000 000 GNF
 
-- **Lancement (12 mois)** : ≈ 100 M GNF (≈ 10 000 €) pour couvrir l'année 1 le temps que
-  les essais gratuits de 3 mois se transforment en abonnements payants.
-- Usage : 50 % équipe terrain, 20 % technique, 20 % marketing, 10 % administratif.
-- Pistes : concours et fonds listés dans `docs/EMAILS_CONCOURS_ET_FINANCEMENTS.md`
-  et `docs/PARTENAIRES_ET_APPUIS_GUINEE.md`.
+| Utilisation | Montant |
+|---|---|
+| Agents sur le terrain pour inscrire les professionnels | 50 M GNF |
+| Serveurs, base de données et sécurité | 50 M GNF |
+| Loyer du bureau (1 an) | 30 M GNF |
+| Équipement du bureau | 20 M GNF |
+| Marketing et lancement officiel (cartes, affiches, radio, événement) | 20 M GNF |
+| Juridique et administratif (création de la société, comptable, protection de la marque) | 10 M GNF |
+| Formation et assistance des clients (prise en main de la Gestion Interne) | 10 M GNF |
+| Réserve pour imprévus | 10 M GNF |
+| **Total** | **200 M GNF** |
+
+Ces 200 M GNF couvrent toute la première année, le temps que les essais gratuits de 3 mois
+se transforment en abonnements payants.
 
 ---
 
