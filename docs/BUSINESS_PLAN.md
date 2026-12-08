@@ -62,7 +62,7 @@
 | Accès Reci vendus | 400 | 1 500 | 4 000 |
 | Abonnements Bibliothèque | 200 | 800 | 2 000 |
 | Formations publiées | 80 | 300 | 800 |
-| Volume Moftal Pay par mois | 150 M GNF | 600 M GNF | 1,5 Md GNF |
+| Volume Moftal Pay par mois | 150 000 000 GNF | 600 000 000 GNF | 1 500 000 000 GNF |
 
 ---
 
@@ -76,10 +76,10 @@
 | Commission Moftal Pay (1 %) | 18,0 | 72,0 | 180,0 |
 | **Chiffre d'affaires total** | **95,2** | **370,6** | **983,6** |
 
-Repère : environ 9,5 M, 37 M et 98 M GNF ≈ 9 500 €, 37 000 € et 98 000 € (1 € ≈ 10 000 GNF).
+Repère : environ 9,5 M, 37 M et 98 000 000 GNF ≈ 9 500 €, 37 000 € et 98 000 € (1 € ≈ 10 000 GNF).
 
-**Trois scénarios (année 3)** : prudent (−50 % de clients) ≈ 490 M GNF ·
-central ≈ 980 M GNF · ambitieux (+50 %) ≈ 1,5 Md GNF.
+**Trois scénarios (année 3)** : prudent (−50 % de clients) ≈ 490 000 000 GNF ·
+central ≈ 980 000 000 GNF · ambitieux (+50 %) ≈ 1 500 000 000 GNF.
 
 ---
 
@@ -99,7 +99,7 @@ central ≈ 980 M GNF · ambitieux (+50 %) ≈ 1,5 Md GNF.
 | Chiffre d'affaires | 95 | 371 | 984 |
 | **Résultat** | **−105** | **+131** | **+559** |
 
-Moftal devient rentable dès l'année 2. Le résultat cumulé est de +26 M GNF à la fin de l'année 2 :
+Moftal devient rentable dès l'année 2. Le résultat cumulé est de +26 000 000 GNF à la fin de l'année 2 :
 le financement de l'année 1 est alors récupéré.
 
 ---
@@ -108,17 +108,17 @@ le financement de l'année 1 est alors récupéré.
 
 | Utilisation | Montant |
 |---|---|
-| Agents sur le terrain pour inscrire les professionnels | 50 M GNF |
-| Serveurs, base de données et sécurité | 50 M GNF |
-| Loyer du bureau (1 an) | 30 M GNF |
-| Équipement du bureau | 20 M GNF |
-| Marketing et lancement officiel (cartes, affiches, radio, événement) | 20 M GNF |
-| Juridique et administratif (création de la société, comptable, protection de la marque) | 10 M GNF |
-| Formation et assistance des clients (prise en main de la Gestion Interne) | 10 M GNF |
-| Réserve pour imprévus | 10 M GNF |
-| **Total** | **200 M GNF** |
+| Agents sur le terrain pour inscrire les professionnels | 50 000 000 GNF |
+| Serveurs, base de données et sécurité | 50 000 000 GNF |
+| Loyer du bureau (1 an) | 30 000 000 GNF |
+| Équipement du bureau | 20 000 000 GNF |
+| Marketing et lancement officiel (cartes, affiches, radio, événement) | 20 000 000 GNF |
+| Juridique et administratif (création de la société, comptable, protection de la marque) | 10 000 000 GNF |
+| Formation et assistance des clients (prise en main de la Gestion Interne) | 10 000 000 GNF |
+| Réserve pour imprévus | 10 000 000 GNF |
+| **Total** | **200 000 000 GNF** |
 
-Ces 200 M GNF couvrent toute la première année, le temps que les essais gratuits de 3 mois
+Ces 200 000 000 GNF couvrent toute la première année, le temps que les essais gratuits de 3 mois
 se transforment en abonnements payants.
 
 ---
