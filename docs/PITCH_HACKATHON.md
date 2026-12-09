@@ -6,7 +6,7 @@ Le texte à dire est aussi dans les notes de chaque page. Objectif : **4 min 30*
 ## Le texte à dire
 
 **1. L'accroche (15 à 20 s).** Ne commence pas par ton nom.
-« Une mère malade à Labé. Son fils à Paris, prêt à payer ses soins. Une clinique ouverte, à quelques rues de chez elle. Les trois existent. Mais aucun ne peut joindre les autres. C'est ce lien qui manque, et c'est ce que Moftal construit. »
+« Une mère malade à Labé. Son fils à Paris, prêt à payer ses soins. Une clinique ouverte, à quelques rues de chez elle. Les trois existent, mais aucun ne peut joindre les autres. Le fils appelle des cousins, attend, s'inquiète. La clinique, elle, ne sait même pas qu'il la cherche. Ce lien qui manque entre les familles et les services de Guinée, c'est ce que Moftal construit. »
 
 **2. Le problème (30 s)**
 « En Guinée, en 2026, les familles sont séparées entre le village, Conakry et l'étranger. Elles n'ont aucun outil commun pour rester liées, s'entraider, ou trouver un service fiable près de chez elles. En face, les cliniques, les écoles et les commerces sont invisibles : on les trouve par le bouche-à-oreille, et ils gèrent tout sur des cahiers. Sur les 20 professionnels qui ont testé Moftal, **[ton chiffre]** n'avaient aucun outil numérique. »
