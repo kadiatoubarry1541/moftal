@@ -6,38 +6,22 @@ Le texte à dire est aussi dans les notes de chaque page. Objectif : **4 min 30*
 ## Le texte à dire
 
 **1. L'accroche (15 à 20 s).** Ne commence pas par ton nom.
-« Une mère malade à Labé. Son fils à Paris, prêt à payer ses soins. Une clinique ouverte,
-tout près de chez elle. Aucun des trois ne peut joindre les autres. Moftal les relie. »
+« Une mère malade à Labé. Son fils à Paris, prêt à payer ses soins. Une clinique ouverte, à quelques rues de chez elle. Les trois existent. Mais aucun ne peut joindre les autres. C'est ce lien qui manque, et c'est ce que Moftal construit. »
 
 **2. Le problème (30 s)**
-« En Guinée, les familles sont séparées entre le village, Conakry et l'étranger. Elles n'ont
-aucun outil commun pour rester liées, s'entraider ou trouver un service fiable près de chez elles.
-En face, les cliniques, les écoles et les commerces restent invisibles et gèrent tout sur des cahiers.
-Sur nos 20 professionnels testeurs, **[ton chiffre]** travaillaient sans aucun outil numérique. »
+« En Guinée, en 2026, les familles sont séparées entre le village, Conakry et l'étranger. Elles n'ont aucun outil commun pour rester liées, s'entraider, ou trouver un service fiable près de chez elles. En face, les cliniques, les écoles et les commerces sont invisibles : on les trouve par le bouche-à-oreille, et ils gèrent tout sur des cahiers. Sur les 20 professionnels qui ont testé Moftal, **[ton chiffre]** n'avaient aucun outil numérique. »
 
 **3. La solution (45 s)**
-« Moftal, c'est une seule application. Pour la famille : un arbre familial, l'entraide, et l'envoi
-d'argent avec Moftal Pay. Pour trouver un service : on cherche un professionnel près de chez soi et
-on prend rendez-vous. Pour le professionnel : sa propre application pour gérer ses rendez-vous, ses
-élèves ou ses patients, et ses paiements. Aujourd'hui, tout cela passe par le bouche-à-oreille, des
-appels et des cahiers. Avec Moftal, c'est au même endroit, et le fils à Paris peut agir pour sa mère à Labé. »
+« Moftal, c'est une seule application, en trois parties. Pour la famille : l'arbre familial, l'entraide, et l'envoi d'argent avec Moftal Pay. Pour les services : on cherche un professionnel près de chez soi, et on prend rendez-vous. Pour le professionnel : sa propre application pour gérer ses rendez-vous, ses élèves ou ses patients, et ses paiements. Aujourd'hui, une famille passe par le bouche-à-oreille et des appels, et le professionnel tient un cahier. Avec Moftal, tout est au même endroit : le fils à Paris trouve la clinique, prend le rendez-vous et paie les soins de sa mère à Labé. »
 
 **4. La preuve (45 s)**
-« Moftal n'est pas une idée : l'application est en ligne, sur le site, sur le web et sur mobile, avec
-le paiement intégré. 80 personnes l'ont déjà testée, dont plus de 20 professionnels. Derrière, il y a
-une équipe de 10 personnes : moi, notre secrétaire générale Aminata Diallo, et 8 employés. »
+« Moftal n'est pas une idée : elle existe. Aujourd'hui, en décembre 2026, l'application est en ligne sur le site, sur le web et sur mobile, avec le paiement intégré. 80 personnes l'ont déjà testée, dont plus de 20 professionnels. Ces chiffres viennent de notre espace administrateur. Derrière, il y a une équipe de 10 personnes : moi, notre secrétaire générale Aminata Diallo, et 8 employés. Ce qui est fait, c'est le produit. Ce qu'il reste à faire, c'est le faire connaître. »
 
 **5. Le modèle (30 s)**
-« Ce sont surtout les professionnels qui paient : de 10 000 à 30 000 francs par mois, après 3 mois
-d'essai gratuit. Les vendeurs paient de 20 000 à 50 000 francs, et les familles 5 000 francs par mois
-pour les services en plus, avec 1 % sur les paiements. Ce sont des abonnements : ils reviennent chaque
-mois. Avec 123 professionnels payants la première année, Moftal devient rentable dès la deuxième année. »
+« Ce sont surtout les professionnels qui paient : de 10 000 à 30 000 francs par mois, après 3 mois d'essai gratuit. Ils paieront parce qu'un seul client gagné rapporte plus que l'abonnement. Les vendeurs paient de 20 000 à 50 000 francs par mois. Les familles paient 5 000 francs par mois pour des services en plus, et Moftal prend 1 % sur les paiements. Notre hypothèse : 123 professionnels payants en 2027. Avec cela, Moftal est rentable dès 2028. »
 
-**6. La demande (20 s)**
-« Nous demandons 200 000 000 de francs guinéens pour 12 mois, en 2027 : 50 millions pour les agents
-qui inscrivent les professionnels, 50 millions pour les serveurs et la sécurité, 50 millions pour le
-bureau, et 50 millions pour le lancement. Résultat : 123 professionnels payants fin 2027, et Moftal
-rentable en 2028. Merci. »
+**6. La demande (20 à 30 s)**
+« Nous demandons 200 000 000 de francs guinéens pour l'année 2027. 50 millions pour les agents qui inscrivent les professionnels, 50 millions pour les serveurs et la sécurité, 50 millions pour le bureau, 50 millions pour le lancement. En mars, les agents sont sur le terrain. En juin, c'est le lancement officiel. En décembre, 123 professionnels payants, et Moftal rentable en 2028. Merci. »
 
 ## D'où vient chaque chiffre (à dire en une phrase si le jury demande)
 
@@ -47,7 +31,8 @@ rentable en 2028. Merci. »
 | 10 000 à 50 000 GNF par mois | Prix réellement appliqués dans l'application |
 | 123 professionnels payants en année 1 | Hypothèse : 80 + 15 (Visibilité) et 20 + 8 (Gestion Interne) |
 | 95 000 000 / 371 000 000 / 984 000 000 GNF | Prix × nombre de clients prévu, détail dans `docs/BUSINESS_PLAN.md` |
-| Rentable en année 2 | 371 000 000 GNF de recettes pour 240 000 000 GNF de charges |
+| Rentable en 2028 (année 2) | 371 000 000 GNF de recettes pour 240 000 000 GNF de charges |
+| Mars, juin, décembre 2027 | Calendrier proposé, à confirmer par l'équipe |
 
 ## Les 5 questions du jury à préparer
 
