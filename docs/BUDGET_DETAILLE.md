@@ -66,9 +66,13 @@ Objectif : chaque agent inscrit au minimum 40 professionnels, et plus si possibl
 
 **Juridique et administratif — 10 000 000 GNF**
 
+La société est déjà enregistrée (RCCM et NIF).
+
 | Ce qu'on paie | Calcul | Montant |
 |---|---|---|
-| Création officielle de la société | 1 fois | 3 000 000 GNF |
+| Contrats des agents et sécurité sociale | 1 fois | 1 500 000 GNF |
+| Conditions d'utilisation et protection des données (juriste) | 1 fois | 1 000 000 GNF |
+| Assurance du bureau et du matériel | 1 an | 500 000 GNF |
 | Comptable | 400 000 GNF × 12 mois | 4 800 000 GNF |
 | Protection de la marque Moftal | 1 fois | 2 200 000 GNF |
 | **Total juridique** | | **10 000 000 GNF** |
