@@ -11,7 +11,7 @@ Montants estimés, à vérifier avec de vrais devis avant la finale.
 | Formation des agents, t-shirts et badges Moftal | 5 agents × 500 000 GNF | 2 500 000 GNF |
 | **Total** | | **50 000 000 GNF** |
 
-Objectif : chaque agent inscrit 40 professionnels, soit 200 professionnels payants en décembre 2027.
+Objectif : chaque agent inscrit au minimum 40 professionnels, et plus si possible. Avec 5 agents, cela fait au moins 200 professionnels payants en décembre 2027.
 
 ## 2. Serveurs, base de données et sécurité — 50 000 000 GNF (25 %)
 
