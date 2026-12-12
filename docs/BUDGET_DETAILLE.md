@@ -17,7 +17,7 @@
 
 | Ce qu'on paie | Où et quelle offre | Par mois | Durée | Pour l'année |
 |---|---|---|---|---|
-| Serveur de l'application | Railway Pro : 2 serveurs en parallèle. 80 $ par mois | 708 000 GNF | 12 mois | 8 496 000 GNF |
+| Serveur de l'application | Render : espace Pro 25 $ + 2 serveurs Standard (2 × 25 $) en parallèle. 75 $ par mois | 663 750 GNF | 12 mois | 7 965 000 GNF |
 | Base de données | Neon Scale : retour en arrière jusqu'à 30 jours. Environ 100 $ par mois | 885 000 GNF | 12 mois | 10 620 000 GNF |
 | Stockage des photos, vidéos et logos | Cloudinary Plus. 89 $ par mois | 787 650 GNF | 12 mois | 9 451 800 GNF |
 | E-mails | Brevo, 20 000 e-mails par mois. 25 $ par mois ★ | 221 250 GNF | 12 mois | 2 655 000 GNF |
@@ -26,8 +26,8 @@
 | Surveillance 24 h sur 24 | Better Stack, alerte par téléphone. 29 $ par mois | 256 650 GNF | 12 mois | 3 079 800 GNF |
 | Nom de domaine moftal.com | Renouvellement 1 an : 20 $ | | 1 an | 177 000 GNF |
 | Contrôle de sécurité par un expert ★ | Test d'intrusion, prix à confirmer par devis | | 1 fois | 8 000 000 GNF |
-| Marge de croissance | Facture selon l'utilisation et le cours du dollar | | | 4 334 400 GNF |
-| **Total partie 2** | Services : 3 124 050 GNF par mois | | | **50 000 000 GNF** |
+| Marge de croissance | Facture selon l'utilisation et le cours du dollar | | | 4 865 400 GNF |
+| **Total partie 2** | Services : 3 079 800 GNF par mois | | | **50 000 000 GNF** |
 
 ## Partie 3 : Bureau et équipement — 60 000 000 GNF
 
