@@ -2,7 +2,6 @@ import { useEffect, useState } from "react";
 import { ACTIVITES_PROFIL } from "../utils/activitesProfil";
 import { useTraduction } from "../i18n/traduction";
 
-import { sansIcones } from '../utils/sansIcones';
 const TOUTES = new Set(ACTIVITES_PROFIL.flatMap((g) => g.activites));
 const AUTRE = "__autre__";
 
@@ -42,7 +41,7 @@ export default function ActiviteChoix({
             {g.activites.map((a) => <option key={a} value={a}>{tr(a)}</option>)}
           </optgroup>
         ))}
-        <option value={AUTRE}>{sansIcones(tr("✏️ Autre (j'écris mon activité)"))}</option>
+        <option value={AUTRE}>{tr("✏️ Autre (j'écris mon activité)")}</option>
       </select>
       {autre && (
         <input
