@@ -607,7 +607,9 @@ function App() {
                     <Pastille className="absolute top-0 right-1" n={item.id === "terre-adam" ? nouveautes.terreAdam : 0} />
                     {item.id === "echanges"
                       ? <SalesIcon size={31} className="text-gray-500" />
-                      : <span className="text-[29px] leading-none">{item.icon}</span>
+                      : item.id === "famille"
+                        ? <img src="/icones/famille.svg" alt="" width={31} height={31} className="h-[31px] w-[31px] object-contain" />
+                        : <span className="text-[29px] leading-none">{item.icon}</span>
                     }
                     <span className="whitespace-nowrap text-[11px] font-medium text-gray-600">
                       {item.label}
@@ -633,7 +635,9 @@ function App() {
                         className="relative flex flex-col items-center gap-2 rounded-xl border border-gray-200 bg-white px-3 py-6 hover:bg-gray-50 active:bg-gray-100 transition-colors shadow-sm"
                       >
                         <Pastille className="absolute top-2 right-2" n={item.id === "heritage" ? nouveautes.galerie : item.id === "recit" ? nouveautes.recit : item.id === "amitie" ? nouveautes.amitie : 0} />
-                        <span className="text-3xl leading-none">{item.emoji}</span>
+                        {item.id === "heritage"
+                          ? <img src="/icones/logo-famille.webp" alt="" width={40} height={40} className="h-10 w-10 object-contain" />
+                          : <span className="text-3xl leading-none">{item.emoji}</span>}
                         <span className="text-sm font-bold text-gray-900 text-center">{t(item.labelKey)}</span>
                       </button>
                     ))}
