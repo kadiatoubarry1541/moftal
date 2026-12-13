@@ -55,13 +55,50 @@ const formatPostDate = (d: string) => {
 };
 
 
-// Vidéo du fil : cadre 16:9 sur toute la largeur, entièrement rempli par la
-// vidéo (aucune bande noire, même pour une vidéo filmée en hauteur).
-// En plein écran, la vidéo s'affiche en entier.
+// Vidéo du fil :
+// - le cadre prend la forme de la vidéo : 16:9 pour une vidéo en largeur, plus
+//   haut pour une vidéo filmée en hauteur (au plus 80 % de l'écran) ; la vidéo
+//   remplit toujours le cadre, sans bandes noires ;
+// - lecture automatique quand la vidéo est bien visible, pause quand on la quitte ;
+//   une seule vidéo joue à la fois. Le son est coupé au départ (exigé par les
+//   navigateurs) ; si la personne remet le son, les vidéos suivantes le gardent.
+let videoEnCours: HTMLVideoElement | null = null;
+let sonActive = false;
+
 function VideoInspir({ src }: { src: string }) {
+  const ref = useRef<HTMLVideoElement>(null);
+  const [ratio, setRatio] = useState(16 / 9);
+
+  useEffect(() => {
+    const v = ref.current;
+    if (!v || typeof IntersectionObserver === 'undefined') return;
+    const obs = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting && entry.intersectionRatio >= 0.6) {
+        v.muted = !sonActive;
+        v.play().catch(() => { v.muted = true; v.play().catch(() => {}); });
+      } else if (!v.paused) {
+        v.pause();
+      }
+    }, { threshold: [0, 0.6] });
+    obs.observe(v);
+    return () => { obs.disconnect(); if (videoEnCours === v) videoEnCours = null; };
+  }, []);
+
   return (
-    <div className="bg-black w-full aspect-video overflow-hidden">
-      <video src={src} controls playsInline preload="metadata"
+    <div className="bg-black w-full overflow-hidden" style={{ aspectRatio: String(ratio), maxHeight: '80vh' }}>
+      <video ref={ref} src={src} controls playsInline muted preload="metadata"
+        onLoadedMetadata={(e) => {
+          const v = e.currentTarget;
+          if (v.videoWidth && v.videoHeight) {
+            setRatio(Math.min(16 / 9, Math.max(9 / 16, v.videoWidth / v.videoHeight)));
+          }
+        }}
+        onPlay={(e) => {
+          const v = e.currentTarget;
+          if (videoEnCours && videoEnCours !== v) videoEnCours.pause();
+          videoEnCours = v;
+        }}
+        onVolumeChange={(e) => { sonActive = !e.currentTarget.muted; }}
         className="block w-full h-full object-cover bg-black [&:fullscreen]:object-contain" />
     </div>
   );
