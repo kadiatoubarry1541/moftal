@@ -454,10 +454,8 @@ function App() {
     {isLoggedIn && !isFullscreenPage && <InvitationNotifications />}
     {!isFullscreenPage && <AvertissementDoubleInstallation />}
     {/* Accueil connecté : une seule page, sans défiler, sur ordinateur comme sur
-        téléphone — même largeur que le téléphone (500 px, en style direct car la
-        règle globale « * { max-width: 100% } » de index.css écrase max-w-[500px]),
-        hauteur de l'écran, et les cartes Famille se resserrent si la place manque. */}
-    <div className={`flex flex-col bg-stone-50 dark:bg-gray-900${!isFullscreenPage ? ' max-w-[500px] mx-auto shadow-2xl min-h-dvh' : ''}${isHome ? ' h-dvh overflow-hidden' : ''}${isAccueilConnecte && !isFullscreenPage ? ' h-dvh' : ''}`} style={{ overflowX: isHome ? undefined : 'clip', ...(isAccueilConnecte && !isFullscreenPage ? { maxWidth: 500 } : {}) }}>
+        téléphone — hauteur de l'écran ; les cartes Famille se resserrent si la place manque. */}
+    <div className={`flex flex-col bg-stone-50 dark:bg-gray-900${!isFullscreenPage ? ' max-w-[500px] mx-auto shadow-2xl min-h-dvh' : ''}${isHome ? ' h-dvh overflow-hidden' : ''}${isAccueilConnecte && !isFullscreenPage ? ' h-dvh' : ''}`} style={{ overflowX: isHome ? undefined : 'clip' }}>
       {/* Header site principal — masqué en mode Espace Gestion ou Vitrine, et sur les
           pages qui n'ont rien à y afficher (Famille/Terre ADAM/Échanges/Services ont
           leur propre en-tête) : sinon la barre restait affichée vide, blanche. */}

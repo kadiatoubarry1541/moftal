@@ -123,8 +123,10 @@ export function AdCarousel({ fill = false, compact = false }: { fill?: boolean; 
   return (
     <div className={`max-w-2xl mx-auto px-4 pt-6 ${fill ? 'pb-0' : 'pb-4'} w-full${fill ? ' flex-1 flex flex-col' : ''}`}>
       <div
+        // Accueil : sur un grand écran, la bannière garde sa forme mais ne dépasse pas
+        // 22 % de la hauteur de l'écran, pour que toute la page tienne sans défiler.
         className="relative rounded-2xl overflow-hidden bg-gray-100"
-        style={fill ? { aspectRatio: '4 / 1', width: '100%', marginTop: 'auto', marginBottom: 12 } : { aspectRatio: '4 / 1' }}
+        style={fill ? { aspectRatio: '4 / 1', width: 'min(100%, 88dvh)', marginTop: 'auto', marginBottom: 12, marginLeft: 'auto', marginRight: 'auto' } : { aspectRatio: '4 / 1' }}
       >
         {pubs.map((pub, i) => (
           <div
