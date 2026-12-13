@@ -481,7 +481,9 @@ export default function GestionClinique() {
   if (!tenant) return <AccesRefuseGestion message={error} couleur={TEAL} emoji="🏥" />;
 
   const currentUser = getSessionUser();
-  const isAdminViewing = isAdmin(currentUser) && currentUser?.numeroH !== tenant.owner_numero_h;
+  // Espaces de référence (propriétaire « ADMIN-G7 ») : ce sont ceux de l'administrateur,
+  // il les utilise comme un pro (Paramètres, bouton « Installer l'application »…)
+  const isAdminViewing = isAdmin(currentUser) && tenant.owner_numero_h !== "ADMIN-G7" && currentUser?.numeroH !== tenant.owner_numero_h;
   const isMobile = window.innerWidth < 768;
   const filteredPatients = patients
     .filter(p => !search || `${p.nom} ${p.prenom} ${p.numero_matricule}`.toLowerCase().includes(search.toLowerCase()))
