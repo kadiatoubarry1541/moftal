@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+<defs>
+<radialGradient id="r" cx="40%" cy="35%" r="70%"><stop offset="0" stop-color="#ff6b6b"/><stop offset=".6" stop-color="#e01e2b"/><stop offset="1" stop-color="#a50f1c"/></radialGradient>
+<radialGradient id="w" cx="40%" cy="35%" r="70%"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#e6e1e1"/></radialGradient>
+<linearGradient id="dart" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7fd3ff"/><stop offset="1" stop-color="#1673d6"/></linearGradient>
+<linearGradient id="tige" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#9aa6b2"/><stop offset=".5" stop-color="#f1f4f7"/><stop offset="1" stop-color="#6b7785"/></linearGradient>
+<radialGradient id="sh" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#000" stop-opacity=".25"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
+<radialGradient id="gl" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#fff" stop-opacity=".9"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+</defs>
+<ellipse cx="60" cy="118" rx="38" ry="6" fill="url(#sh)"/>
+<circle cx="60" cy="68" r="48" fill="url(#r)"/>
+<circle cx="60" cy="68" r="38" fill="url(#w)"/>
+<circle cx="60" cy="68" r="28" fill="url(#r)"/>
+<circle cx="60" cy="68" r="18" fill="url(#w)"/>
+<circle cx="60" cy="68" r="9" fill="url(#r)"/>
+<path d="M60 20a48 48 0 0 1 48 48 48 48 0 0 1-48 48" fill="#5a0a12" opacity=".14"/>
+<ellipse cx="42" cy="38" rx="16" ry="9" transform="rotate(-35 42 38)" fill="url(#gl)" opacity=".8"/>
+<path d="M62 66 98 30" stroke="url(#tige)" stroke-width="5" stroke-linecap="round"/>
+<path d="M58 70l6-2-2 6z" fill="#5b6470"/>
+<path d="M95 33 99 8c1-3 5-3 6 0l5 16z" fill="url(#dart)"/>
+<path d="M95 33 120 29c3 0 3-4 0-6l-16-5z" fill="url(#dart)"/>
+<path d="M95 33l14-14" stroke="#0e4f9e" stroke-width="1.6" opacity=".55"/>
+<path d="M100 12l1.5 11" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".75"/>
+<path d="M104 30h12" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".6"/>
+</svg>

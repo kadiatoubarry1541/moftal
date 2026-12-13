@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+<defs>
+<linearGradient id="cuir" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d9894a"/><stop offset=".55" stop-color="#b8642a"/><stop offset="1" stop-color="#8a4519"/></linearGradient>
+<linearGradient id="rabat" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e79a5a"/><stop offset="1" stop-color="#c06c30"/></linearGradient>
+<linearGradient id="anse" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c47a40"/><stop offset="1" stop-color="#7a3c15"/></linearGradient>
+<linearGradient id="metal" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".5" stop-color="#c9d1da"/><stop offset="1" stop-color="#8592a0"/></linearGradient>
+<radialGradient id="sh" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#000" stop-opacity=".25"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
+</defs>
+<ellipse cx="64" cy="114" rx="50" ry="6" fill="url(#sh)"/>
+<path d="M46 34v-8c0-5 4-9 9-9h18c5 0 9 4 9 9v8" fill="none" stroke="url(#anse)" stroke-width="7" stroke-linecap="round"/>
+<path d="M49 30v-4c0-3 3-6 6-6h18c3 0 6 3 6 6v4" fill="none" stroke="#e9a872" stroke-width="1.6" opacity=".7"/>
+<rect x="12" y="32" width="104" height="76" rx="14" fill="url(#cuir)"/>
+<path d="M12 46c0-8 6-14 14-14h76c8 0 14 6 14 14v14c-18 8-34 10-52 10s-34-2-52-10z" fill="url(#rabat)"/>
+<rect x="18" y="38" width="92" height="64" rx="10" fill="none" stroke="#f4c08e" stroke-width="1.5" stroke-dasharray="4 3" opacity=".8"/>
+<path d="M14 58c18 8 32 10 50 10s32-2 50-10" fill="none" stroke="#7a3a12" stroke-width="1.5" opacity=".5"/>
+<rect x="53" y="60" width="22" height="18" rx="4" fill="url(#metal)" stroke="#6e7a88" stroke-width="1"/>
+<circle cx="64" cy="67" r="2.6" fill="#3d4652"/><path d="M63 68h2l1 6h-4z" fill="#3d4652"/>
+<path d="M22 38c10-4 30-5 46-5" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".35"/>
+</svg>
