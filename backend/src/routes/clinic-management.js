@@ -468,7 +468,7 @@ router.post('/:tenantCode/records', authenticate, verifyTenant, async (req, res)
 
 // ─── EXAMENS : LABORATOIRE & IMAGERIE MÉDICALE ─────────────────────────────
 
-async function ensureExamsTable() {
+export async function ensureExamsTable() {
   await sequelize.query(`
     CREATE TABLE IF NOT EXISTS clinic_exams (
       id SERIAL PRIMARY KEY,

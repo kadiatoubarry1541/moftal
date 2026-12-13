@@ -325,7 +325,7 @@ router.get('/admin/ma-balance', authenticate, async (req, res) => {
     `);
 
     // Total global
-    const commDepots   = parSource.filter(r => r.source_type.startsWith('depot')).reduce((s, r) => s + Number(r.total_commission), 0);
+    const commDepots   = parSource.filter(r => String(r.source_type || '').startsWith('depot')).reduce((s, r) => s + Number(r.total_commission), 0);
     const commRetraits = parSource.filter(r => r.source_type === 'retrait_pro').reduce((s, r) => s + Number(r.total_commission), 0);
     const totalGagne   = commDepots + commRetraits;
 
