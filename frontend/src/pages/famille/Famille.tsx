@@ -51,7 +51,7 @@ export default function Famille() {
     contentRef.current?.scrollTo({ top: 0 })
   }
 
-  // La mairie (mariages) est accessible depuis l'en-tête de l'onglet Héritage —
+  // La mairie (mariages) est accessible depuis l'en-tête de l'onglet Famille (arbre) —
   // même logique que dans Moi.tsx (qui enveloppe /famille/moi/arbre).
   const goToMairie = () => {
     const session = JSON.parse(localStorage.getItem('session_user') || '{}')
@@ -76,7 +76,7 @@ export default function Famille() {
           <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
             <button
               type="button"
-              // Depuis Héritage, Amitié, Récit, Solidarité ou les catégories :
+              // Depuis Famille, Amitié, Récit, Solidarité ou les catégories :
               // toujours retour direct à la page d'accueil.
               onClick={() => navigate('/compte')}
               aria-label="Retour à l'accueil"
