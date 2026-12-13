@@ -29,7 +29,7 @@
 | Marge de croissance | Facture selon l'utilisation et le cours du dollar | | | 4 865 400 GNF |
 | **Total partie 2** | Services : 3 079 800 GNF par mois | | | **50 000 000 GNF** |
 
-## Partie 3 : Bureau et équipement — 60 000 000 GNF
+## Partie 3 : Bureau, équipements et connexion — 70 000 000 GNF
 
 | Ce qu'on paie | Détail | Par mois | Durée | Pour l'année |
 |---|---|---|---|---|
@@ -50,7 +50,14 @@
 | Multiprises parafoudre et câbles ★ | | | | 310 000 GNF |
 | **Sous-total équipement** | | | | **20 000 000 GNF** |
 
-## Partie 4 : Lancement, connexion, formation, juridique et imprévus — 40 000 000 GNF
+| Ce qu'on paie | Détail | Par mois | Durée | Total |
+|---|---|---|---|---|
+| Forfait internet illimité | Orange Guinée, Flybox 4G | 490 000 GNF | 12 mois | 5 880 000 GNF |
+| Formation et assistance des professionnels ★ | Gestion interne, 3 mois d'essai | | | 4 120 000 GNF |
+| **Sous-total connexion et formation** | | | | **10 000 000 GNF** |
+| **Total partie 3** | | | | **70 000 000 GNF** |
+
+## Partie 4 : Lancement, juridique et imprévus — 30 000 000 GNF
 
 | Ce qu'on paie | Détail | Par mois | Durée | Total |
 |---|---|---|---|---|
@@ -60,8 +67,6 @@
 | Publicité en ligne ★ | | 250 000 GNF | 6 mois | 1 500 000 GNF |
 | Événement de lancement, juin 2027 ★ | Salle, son, boissons | | 1 fois | 2 500 000 GNF |
 | **Sous-total marketing** | | | | **10 000 000 GNF** |
-| Forfait internet illimité | Orange Guinée, Flybox 4G | 490 000 GNF | 12 mois | 5 880 000 GNF |
-| Formation et assistance des professionnels ★ | Gestion interne, 3 mois d'essai | | | 4 120 000 GNF |
 | Comptable ★ | | 400 000 GNF | 12 mois | 4 800 000 GNF |
 | Protection de la marque Moftal ★ | | | 1 fois | 2 200 000 GNF |
 | Contrats des agents et sécurité sociale ★ | | | 1 fois | 1 500 000 GNF |
@@ -69,7 +74,7 @@
 | Assurance du bureau et du matériel ★ | | | 1 an | 500 000 GNF |
 | **Sous-total juridique** (société déjà enregistrée : RCCM et NIF) | | | | **10 000 000 GNF** |
 | Réserve pour imprévus | Pannes, hausse des prix, réparations | | | 10 000 000 GNF |
-| **Total partie 4** | | | | **40 000 000 GNF** |
+| **Total partie 4** | | | | **30 000 000 GNF** |
 
 ## Résumé
 
@@ -77,6 +82,6 @@
 |---|---|---|
 | 1. Agents sur le terrain | 50 000 000 GNF | 25 % |
 | 2. Serveurs, base de données et sécurité | 50 000 000 GNF | 25 % |
-| 3. Bureau et équipement | 60 000 000 GNF | 30 % |
-| 4. Lancement, connexion, formation, juridique et imprévus | 40 000 000 GNF | 20 % |
+| 3. Bureau, équipements et connexion | 70 000 000 GNF | 35 % |
+| 4. Lancement, juridique et imprévus | 30 000 000 GNF | 15 % |
 | **Total** | **200 000 000 GNF** | **100 %** |
