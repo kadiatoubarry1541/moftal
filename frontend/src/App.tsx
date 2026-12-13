@@ -594,7 +594,7 @@ function App() {
               Pas de bouton « Famille » : ses cartes sont déjà affichées juste en dessous. */}
           {isAccueilConnecte && (
             <div className="border-t border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 min-h-0 flex flex-col">
-              <div className="grid grid-cols-4 gap-2 px-3 py-2.5 shrink-0">
+              <div className="grid grid-cols-4 gap-y-2 gap-x-[10px] px-[13px] py-2.5 shrink-0">
                 {([
                   { id: "terre-adam", label: t('nav.terre_adam')   || "Terre ADAM", icon: "🌍",  path: "/terre-adam" },
                   { id: "activite",   label: t('header.manage_pro') || "Activité",  icon: "🎯",  path: "/gestion-interne?tab=activite" },
@@ -626,7 +626,7 @@ function App() {
                 <div className="bg-white min-h-0 flex flex-col">
                   {/* Lignes minmax(0, auto) : taille normale (celle du téléphone) quand
                       la place suffit, plus basses quand l'écran est moins haut. */}
-                  <div className="grid grid-cols-2 gap-3 p-4 pt-3 max-w-md mx-auto w-full min-h-0 flex-1" style={{ gridTemplateRows: 'repeat(2, minmax(0, auto))' }}>
+                  <div className="grid grid-cols-2 gap-y-3 gap-x-[14px] p-4 px-[17px] pt-3 max-w-md mx-auto w-full min-h-0 flex-1" style={{ gridTemplateRows: 'repeat(2, minmax(0, auto))' }}>
                     {([
                       { id: "heritage",   emoji: "🌳", labelKey: "famille.menu.heritage"   },
                       { id: "amitie",     emoji: "💕", labelKey: "famille.menu.amitie"     },
