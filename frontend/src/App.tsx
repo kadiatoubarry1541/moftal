@@ -462,10 +462,11 @@ function App() {
         <div ref={mastheadRef} className={`sticky top-0 z-50 bg-white dark:bg-gray-900 safe-area-inset-top${familyMenuOpen ? '' : ' shadow-sm'}`}>
 
           {/* Ligne 1 : Logo + Carte profil (compacte) + Cloche */}
-          <div className="max-w-7xl mx-auto pl-1.5 pr-3 xs:pr-4 sm:pr-6 py-1">
+          <div className="max-w-7xl mx-auto pl-1.5 pr-3 xs:pr-4 sm:pr-6 pt-0 pb-1">
             <div className="flex items-center justify-between gap-2">
-              {/* Gauche : Logo */}
-              <div className="flex items-center gap-2 flex-shrink-0">
+              {/* Gauche : Logo — même taille et même place qu'avant (mt-1 compense
+                  le carreau profil agrandi vers le haut) */}
+              <div className="flex items-center gap-2 flex-shrink-0 mt-1">
                 {isAccueilConnecte && (
                   <Link to="/" className="flex-shrink-0 hover:opacity-80 transition-opacity" aria-label="Accueil">
                     <img src="/logo-moftal.svg" alt="Moftal" width="66" height="66" style={{ width: 66, height: 66, display: "block" }}/>
@@ -477,10 +478,10 @@ function App() {
               {isAccueilConnecte && currentUser && (
                 <button
                   onClick={() => navigate("/moi/profil")}
-                  className="flex-1 min-w-0 h-[90px] overflow-hidden flex items-center gap-2 px-2 py-1 rounded-2xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors text-left"
+                  className="flex-1 min-w-0 h-[96px] overflow-hidden flex items-center gap-2 pl-0 pr-2 py-0 rounded-2xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors text-left"
                 >
                   {/* Même carte pour tous les comptes (modèle = ce que voit l'admin) :
-                      photo ronde 78px, hauteur fixe, nom sur une ligne chacun en entier
+                      photo ronde 94px qui remplit toute la hauteur du carreau (96px avec la bordure), nom sur une ligne chacun en entier
                       (écrit plus petit s'il est long, jamais coupé) — un nom long ou des
                       logos attribués ne grandissent jamais la carte. */}
                   {(() => {
@@ -488,7 +489,7 @@ function App() {
                       currentUser.photo || currentUser.manPhoto || currentUser.familyPhoto
                     );
                     return (
-                      <span className="w-[78px] h-[78px] rounded-full overflow-hidden flex-shrink-0 block">
+                      <span className="w-[94px] h-[94px] rounded-full overflow-hidden flex-shrink-0 block">
                         <img
                           src={photoUrl || DefaultAvatar}
                           alt="Photo de profil"
@@ -587,12 +588,12 @@ function App() {
             </div>
           </div>
 
-          {/* Ligne 3 : Navigation (Famille / Terre ADAM / Activité / Échanges / Services) — visible uniquement sur la page d'accueil */}
+          {/* Ligne 3 : Navigation (Terre ADAM / Activité / Échanges / Services) — visible uniquement sur la page d'accueil.
+              Pas de bouton « Famille » : ses cartes sont déjà affichées juste en dessous. */}
           {isAccueilConnecte && (
             <div className="border-t border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900">
-              <div className="grid grid-cols-5 px-1 py-1">
+              <div className="grid grid-cols-4 px-1 py-1">
                 {([
-                  { id: "famille",    label: t('nav.famille')      || "Famille",    icon: "👨‍👩‍👧‍👦", path: "/famille" },
                   { id: "terre-adam", label: t('nav.terre_adam')   || "Terre ADAM", icon: "🌍",  path: "/terre-adam" },
                   { id: "activite",   label: t('header.manage_pro') || "Activité",  icon: "🎯",  path: "/gestion-interne?tab=activite" },
                   { id: "echanges",   label: t('nav.echanges')     || "Échanges",   icon: null,  path: "/echange" },
@@ -600,25 +601,23 @@ function App() {
                 ] as { id: string; label: string; icon: string | null; path: string }[]).map((item) => (
                   <button
                     key={item.id}
-                    onClick={() => item.id === "famille" ? setFamilyMenuOpen(true) : navigate(item.path)}
-                    className={`relative flex flex-col items-center justify-center gap-0.5 py-1.5 rounded-xl transition-all hover:bg-gray-50 ${item.id === "famille" && familyMenuOpen ? "bg-emerald-50" : ""}`}
+                    onClick={() => navigate(item.path)}
+                    className="relative flex flex-col items-center justify-center gap-0.5 py-1.5 rounded-xl transition-all hover:bg-gray-50"
                   >
-                    <Pastille className="absolute top-0 right-1" n={item.id === "terre-adam" ? nouveautes.terreAdam : item.id === "famille" ? nouveautes.recit + nouveautes.galerie + nouveautes.amitie : 0} />
+                    <Pastille className="absolute top-0 right-1" n={item.id === "terre-adam" ? nouveautes.terreAdam : 0} />
                     {item.id === "echanges"
                       ? <SalesIcon size={31} className="text-gray-500" />
                       : <span className="text-[29px] leading-none">{item.icon}</span>
                     }
-                    <span className={`whitespace-nowrap text-[11px] font-medium ${item.id === "famille" && familyMenuOpen ? "text-emerald-700 font-bold" : "text-gray-600"}`}>
+                    <span className="whitespace-nowrap text-[11px] font-medium text-gray-600">
                       {item.label}
                     </span>
                   </button>
                 ))}
               </div>
 
-              {/* Sous-menu Famille — s'ouvre directement ici, sans changer de page.
-                  Le bouton "Famille" ci-dessus passe déjà en vert (fond + texte) quand
-                  ce sous-menu est ouvert : pas besoin de répéter le mot "Famille" ici,
-                  la couleur suffit à montrer que c'est la page ouverte. */}
+              {/* Cartes Famille — toujours affichées sur l'Accueil : Famille (l'arbre,
+                  anciennement « Héritage »), Amitié, Récit, Solidarité. */}
               {familyMenuOpen && (
                 <div className="bg-white">
                   <div className="grid grid-cols-2 gap-3 p-4 pt-3 max-w-md mx-auto">

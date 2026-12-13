@@ -147,7 +147,7 @@ const man: Record<string, string> = {
   'header.language': 'Kan',
   'header.favorites': 'Mɛnɛ',
   'nav.famille': 'Denbaya',
-  'famille.menu.heritage': 'Jiri',
+  'famille.menu.heritage': 'Denbaya',
   'famille.menu.amitie': 'Teriya',
   'famille.menu.recit': 'Kɛlɛ',
   'famille.menu.solidarite': 'Sadaa',

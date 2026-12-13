@@ -147,7 +147,7 @@ const ar: Record<string, string> = {
   'header.language': 'اللغة',
   'header.favorites': 'المفضلة',
   'nav.famille': 'العائلة',
-  'famille.menu.heritage': 'التراث',
+  'famille.menu.heritage': 'العائلة',
   'famille.menu.amitie': 'الصداقة',
   'famille.menu.recit': 'القصة',
   'famille.menu.solidarite': 'التضامن',

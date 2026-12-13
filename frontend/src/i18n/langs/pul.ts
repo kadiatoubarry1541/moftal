@@ -147,7 +147,7 @@ const pul: Record<string, string> = {
   'header.language': 'Ɗemngal',
   'header.favorites': 'Ñalnde',
   'nav.famille': 'Galle',
-  'famille.menu.heritage': 'Jiri',
+  'famille.menu.heritage': 'Galle',
   'famille.menu.amitie': 'Sehilaaku',
   'famille.menu.recit': 'Tindol',
   'famille.menu.solidarite': 'Jokkaaji',
