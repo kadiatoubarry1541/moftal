@@ -897,7 +897,7 @@ export function ArbreGenealogique({ userData, cercleCounts, treeHidden = [], onT
       <div className="arbre-header">
         <div className="tree-progress">
           <div className="tree-progress-ligne">
-            <span className="tree-progress-titre">🌳 Arbre généalogique</span>
+            <span className="tree-progress-titre"><img src="/icones/famille-arbre.svg" alt="" width={27} height={28} className="tree-progress-logo" />Arbre généalogique</span>
             <span className="tree-progress-compte">
               {/* Toucher le nombre ouvre la fenêtre « Aperçu » : nombres + liste des membres */}
               <button
