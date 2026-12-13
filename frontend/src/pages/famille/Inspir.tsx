@@ -55,21 +55,13 @@ const formatPostDate = (d: string) => {
 };
 
 
-// Vidéo du fil : le cadre noir est entièrement rempli (pas de bandes noires).
-// Le cadre prend la forme de la vidéo, bornée entre 4:5 (verticale) et 16:9
-// (horizontale) ; la vidéo remplit le cadre (léger recadrage si besoin).
+// Vidéo du fil : cadre 16:9 sur toute la largeur, entièrement rempli par la
+// vidéo (aucune bande noire, même pour une vidéo filmée en hauteur).
 // En plein écran, la vidéo s'affiche en entier.
 function VideoInspir({ src }: { src: string }) {
-  const [ratio, setRatio] = useState(16 / 9);
   return (
-    <div className="bg-black w-full overflow-hidden" style={{ aspectRatio: String(ratio) }}>
+    <div className="bg-black w-full aspect-video overflow-hidden">
       <video src={src} controls playsInline preload="metadata"
-        onLoadedMetadata={(e) => {
-          const v = e.currentTarget;
-          if (v.videoWidth && v.videoHeight) {
-            setRatio(Math.min(16 / 9, Math.max(4 / 5, v.videoWidth / v.videoHeight)));
-          }
-        }}
         className="block w-full h-full object-cover bg-black [&:fullscreen]:object-contain" />
     </div>
   );
