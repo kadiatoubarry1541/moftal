@@ -1613,13 +1613,13 @@ export function ArbreGenealogique({ userData, cercleCounts, treeHidden = [], onT
                             onChange={e => setNewDoc(v => ({ ...v, type: e.target.value }))}
                             className="w-full rounded-lg border border-gray-200 px-2 py-1.5 text-xs outline-none focus:border-blue-400"
                           >
-                            <option value="naissance">🟢 Acte de naissance</option>
-                            <option value="mariage">💍 Acte de mariage</option>
-                            <option value="deces">🕯️ Acte de décès</option>
-                            <option value="militaire">🎖️ Dossier militaire</option>
-                            <option value="recensement">📋 Recensement</option>
-                            <option value="photo">📷 Photo ancienne</option>
-                            <option value="autre">📄 Autre document</option>
+                            <option value="naissance">Acte de naissance</option>
+                            <option value="mariage">Acte de mariage</option>
+                            <option value="deces">Acte de décès</option>
+                            <option value="militaire">Dossier militaire</option>
+                            <option value="recensement">Recensement</option>
+                            <option value="photo">Photo ancienne</option>
+                            <option value="autre">Autre document</option>
                           </select>
                           <input
                             type="text"

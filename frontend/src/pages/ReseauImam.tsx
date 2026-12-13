@@ -275,7 +275,7 @@ export default function ReseauImam() {
               <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>
                 <div><div style={{ fontSize: 11, fontWeight: 600, color: "#312e81", marginBottom: 4 }}>Date du vendredi *</div><input type="date" value={fForm.date_vendredi} onChange={e => setFForm(f => ({ ...f, date_vendredi: e.target.value }))} style={inp} /></div>
                 <div><div style={{ fontSize: 11, fontWeight: 600, color: "#312e81", marginBottom: 4 }}>Sourate (optionnel)</div><input value={fForm.sourate_nom} onChange={e => setFForm(f => ({ ...f, sourate_nom: e.target.value }))} placeholder="Ex: Al-Baqara" style={inp} /></div>
-                <div><div style={{ fontSize: 11, fontWeight: 600, color: "#312e81", marginBottom: 4 }}>Texte arabe (optionnel)</div><input value={fForm.texte_arabe} onChange={e => setFForm(f => ({ ...f, texte_arabe: e.target.value }))} dir="rtl" style={{ ...inp, fontFamily: "serif", fontSize: 15 }} /></div>
+                <div><div style={{ fontSize: 11, fontWeight: 600, color: "#312e81", marginBottom: 4 }}>Texte arabe (optionnel)</div><input value={fForm.texte_arabe} onChange={e => setFForm(f => ({ ...f, texte_arabe: e.target.value }))} dir="rtl" style={{ ...inp, fontFamily: "'Moftal Icones', serif", fontSize: 15 }} /></div>
                 <div><div style={{ fontSize: 11, fontWeight: 600, color: "#312e81", marginBottom: 4 }}>Traduction (optionnel)</div><input value={fForm.traduction} onChange={e => setFForm(f => ({ ...f, traduction: e.target.value }))} style={inp} /></div>
                 <div style={{ gridColumn: "1/-1" }}><div style={{ fontSize: 11, fontWeight: 600, color: "#312e81", marginBottom: 4 }}>Message de l'imam *</div><textarea value={fForm.message_imam} onChange={e => setFForm(f => ({ ...f, message_imam: e.target.value }))} rows={4} placeholder="Votre message aux fidèles..." style={{ ...inp, resize: "vertical" }} /></div>
               </div>
@@ -293,7 +293,7 @@ export default function ReseauImam() {
                   {a.is_sent ? <span style={{ padding: "2px 10px", background: CBG, color: C, borderRadius: 20, fontSize: 11, fontWeight: 600 }}>Envoyé · {a.nb_fideles_notifies || 0} fidèles</span> : <span style={{ padding: "2px 10px", background: "#f1f5f9", color: "#64748b", borderRadius: 20, fontSize: 11 }}>Brouillon</span>}
                 </div>
                 {a.sourate_nom && <div style={{ fontSize: 12, color: C, marginBottom: 6 }}>📖 {a.sourate_nom}</div>}
-                {a.texte_arabe && <div style={{ fontFamily: "serif", fontSize: 16, textAlign: "right", direction: "rtl", color: "#1e293b", marginBottom: 8, lineHeight: 2 }}>{a.texte_arabe}</div>}
+                {a.texte_arabe && <div style={{ fontFamily: "'Moftal Icones', serif", fontSize: 16, textAlign: "right", direction: "rtl", color: "#1e293b", marginBottom: 8, lineHeight: 2 }}>{a.texte_arabe}</div>}
                 {a.traduction && <div style={{ fontSize: 12, color: "#64748b", fontStyle: "italic", marginBottom: 8 }}>"{a.traduction}"</div>}
                 <div style={{ fontSize: 13, color: "#334155", lineHeight: 1.6 }}>{a.message_imam}</div>
               </div>

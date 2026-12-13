@@ -1101,6 +1101,9 @@ export default function EspacePro() {
       if (res.ok && data.success) {
         if (account) await loadAppointments(account.id);
         setTab("history");
+        if (data.positionManquante) {
+          alert("Rendez-vous accepté.\n\n📍 Votre client ne peut pas encore être guidé jusqu'à vous : indiquez la position de votre établissement dans « Paramètres » (bouton « Je suis dans mon établissement »).");
+        }
         return true;
       }
       alert(data.message || "Le rendez-vous n'a pas pu être accepté. Réessayez.");
@@ -1956,9 +1959,9 @@ export default function EspacePro() {
                   <div className="grid grid-cols-2 gap-3">
                     <select value={newCourseData.type} onChange={e => setNewCourseData(p => ({ ...p, type: e.target.value as typeof newCourseData.type }))}
                       className="w-full border border-gray-200 dark:border-gray-600 rounded-xl px-3 py-2.5 text-sm bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 focus:outline-none focus:ring-2 focus:ring-blue-400">
-                      <option value="audio">🎧 Audio</option>
-                      <option value="video">🎥 Vidéo</option>
-                      <option value="ecrit">📝 Écrit</option>
+                      <option value="audio">Audio</option>
+                      <option value="video">Vidéo</option>
+                      <option value="ecrit">Écrit</option>
                     </select>
                     <input type="text" placeholder="Catégorie (Maths, Histoire…)" value={newCourseData.category}
                       onChange={e => setNewCourseData(p => ({ ...p, category: e.target.value }))}
@@ -2448,12 +2451,12 @@ export default function EspacePro() {
                         onChange={e => setNewPub(prev => ({ ...prev, type: e.target.value }))}
                         className="w-full border border-gray-200 dark:border-gray-600 rounded-xl px-3 py-2 text-sm bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 focus:outline-none focus:ring-2"
                       >
-                        <option value="annonce">📢 Annonce</option>
-                        <option value="produit">📦 Produit</option>
-                        <option value="service">🛠️ Service</option>
-                        <option value="promotion">🎉 Promotion</option>
-                        <option value="evenement">📅 Événement</option>
-                        <option value="info">ℹ️ Information</option>
+                        <option value="annonce">Annonce</option>
+                        <option value="produit">Produit</option>
+                        <option value="service">Service</option>
+                        <option value="promotion">Promotion</option>
+                        <option value="evenement">Événement</option>
+                        <option value="info">Information</option>
                       </select>
                     </div>
 

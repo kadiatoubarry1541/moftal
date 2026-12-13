@@ -14,6 +14,49 @@ import { installerLimiteDureesMedias } from "./utils/dureesMedias";
 import { echangerCodeOuverture } from "./utils/codeOuverture";
 import { noterLancementApp, appPlayInstallee } from "./utils/appMoftalInstallee";
 import { signalerErreur, erreurSansImportance } from "./utils/signalerErreur";
+import { sansIcones } from "./utils/sansIcones";
+
+// Fenêtres alert / confirm / prompt : dessinées par l'appareil, avec ses
+// propres icônes. Moftal n'y met jamais d'icônes (le texte reste).
+{
+  const alerte = window.alert.bind(window);
+  const confirmer = window.confirm.bind(window);
+  const demander = window.prompt.bind(window);
+  window.alert = (m?: unknown) => alerte(sansIcones(m));
+  window.confirm = (m?: string) => confirmer(sansIcones(m));
+  window.prompt = (m?: string, d?: string) => demander(sansIcones(m), d);
+}
+
+// Listes déroulantes : la liste ouverte est dessinée par l'appareil (téléphone
+// surtout), avec ses propres icônes. Toute option affichée — écrite dans le
+// code ou venue du serveur — perd ses icônes. On change le texte sur place
+// (même nœud), pour que React puisse toujours le mettre à jour.
+{
+  const nettoyerTexte = (n: Node) => {
+    const avant = n.nodeValue || "";
+    const apres = sansIcones(avant);
+    if (apres !== avant) n.nodeValue = apres;
+  };
+  const nettoyer = (n: Node) => {
+    if (n.nodeType === Node.TEXT_NODE) {
+      if (n.parentElement?.tagName === "OPTION") nettoyerTexte(n);
+    } else if (n instanceof Element) {
+      if (n.tagName === "OPTION") n.childNodes.forEach(nettoyer);
+      else if (n.firstElementChild) n.querySelectorAll("option").forEach(o => o.childNodes.forEach(nettoyer));
+    }
+  };
+  const observateur = new MutationObserver(liste => {
+    for (const m of liste) {
+      if (m.type === "characterData") nettoyer(m.target);
+      else m.addedNodes.forEach(nettoyer);
+    }
+  });
+  const demarrer = () => {
+    nettoyer(document.body);
+    observateur.observe(document.body, { childList: true, subtree: true, characterData: true });
+  };
+  if (document.body) demarrer(); else document.addEventListener("DOMContentLoaded", demarrer);
+}
 
 // Supprimer les anciennes données de test qui stockaient des mots de passe en clair
 const keysToClean = [

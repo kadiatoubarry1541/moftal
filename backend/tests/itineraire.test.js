@@ -26,6 +26,7 @@ test('itinéraire : client d’un rendez-vous accepté, consignes en français',
   const faux = osrm.listen(0);
   process.env.OSRM_URL_PIED = `http://127.0.0.1:${faux.address().port}`;
   process.env.OSRM_URL_VOITURE = `http://127.0.0.1:${faux.address().port}`;
+  process.env.OSRM_SECOURS = 'off'; // jamais le vrai serveur public dans les tests
 
   const client = { numeroH: 'TEST-ITI-CLIENT' };
   let moi = client;

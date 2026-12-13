@@ -362,7 +362,7 @@ export default function GestionJournaliste() {
                       {r.specialite} {r.telephone ? `· ${r.telephone}` : ""}
                     </div>
                   </div>
-                  {r.numero_h && <span style={{ fontFamily: "monospace", fontSize: 11, background: "#f1f5f9", color: "#64748b", padding: "2px 8px", borderRadius: 6 }}>{r.numero_h}</span>}
+                  {r.numero_h && <span style={{ fontFamily: "'Moftal Icones', monospace", fontSize: 11, background: "#f1f5f9", color: "#64748b", padding: "2px 8px", borderRadius: 6 }}>{r.numero_h}</span>}
                   {peutGerer && <button onClick={() => setEdition({ titre: "Modifier", url: `${BASE(tenantCode!)}/reporters/${r.id}`, item: r, colonnes: ["nom", "prenom", "telephone", "numero_h", "specialite", "role"], onSaved: () => { loadReporters(); loadAll(); } })} style={{ background: "none", border: "1px solid #e2e8f0", borderRadius: 6, padding: "3px 8px", cursor: "pointer", fontSize: 12, color: "#475569", marginRight: 6 }}>✏️ Modifier</button>}
                   {peutGerer && <button onClick={() => deleteReporter(r.id)} style={{ background: "#fee2e2", color: "#dc2626", border: "none", borderRadius: 6, padding: "5px 10px", cursor: "pointer", fontSize: 12, fontWeight: 600 }}>Retirer</button>}
                 </div>

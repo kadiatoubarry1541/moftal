@@ -203,7 +203,7 @@ export default function GestionImmobilier() {
   const btn = (bg: string): React.CSSProperties => ({ padding: "10px 20px", background: bg, color: "white", border: "none", borderRadius: 8, cursor: "pointer", fontWeight: 600, fontSize: 13 });
 
   return (
-    <div style={{ maxWidth: 960, margin: "0 auto", padding: "24px 16px", fontFamily: "system-ui,sans-serif" }}>
+    <div style={{ maxWidth: 960, margin: "0 auto", padding: "24px 16px", fontFamily: "'Moftal Icones', system-ui,sans-serif" }}>
       <DynamicAppManifest
         name={tenant?.name || "Gestion"}
         description={`Gestion immobilier — ${tenant?.name || ""}`}

@@ -1719,7 +1719,7 @@ export default function AdminDashboard() {
                                 <option value={p.category || ""}>{p.category || "—"}</option>
                               )}
                               {SECTEURS_ECHANGE_ADMIN.map(sec => (
-                                <option key={sec.id} value={sec.id}>{sec.icone} {sec.label}</option>
+                                <option key={sec.id} value={sec.id}>{sec.label}</option>
                               ))}
                             </select>
                             {echangeDeplacement === p.id && <span className="text-xs text-gray-500">Enregistrement…</span>}
