@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { ReçuTransaction } from "../components/ReçuTransaction";
 import type { CompteFamille } from '../types/compteFamille';
 import type { DonneesReçu } from '../components/ReçuTransaction';
+import LogoArbreFamille from "../components/LogoArbreFamille";
 
 interface UserData {
   numeroH: string;
@@ -337,7 +338,8 @@ export default function Probleme() {
                 onClick={() => navigate("/famille/moi/arbre")}
                 className="inline-flex items-center px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold"
               >
-                🌳 {arbreCode.activationRequise ? "Activer mon arbre" : "Compléter mon arbre"}
+                <span className="mr-2 inline-flex rounded-md bg-white p-0.5"><LogoArbreFamille size={20} /></span>
+                {arbreCode.activationRequise ? "Activer mon arbre" : "Compléter mon arbre"}
               </button>
             </>
           )}
