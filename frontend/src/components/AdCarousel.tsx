@@ -149,13 +149,13 @@ export function AdCarousel({ fill = false, compact = false }: { fill?: boolean; 
             {(pub.titre || pub.description || pub.bouton_texte) && (
               <div className="absolute inset-0 flex flex-col items-center justify-center text-center bg-black/50 p-3 gap-1.5">
                 {pub.titre && (
-                  <p className="text-white font-extrabold leading-tight drop-shadow w-full break-words text-[clamp(16px,5.5vw,34px)]">{pub.titre}</p>
+                  <p className={`text-white font-extrabold leading-tight drop-shadow w-full break-words ${fill ? 'text-[clamp(16px,min(5.5vw,27.5px),34px)]' : 'text-[clamp(16px,5.5vw,34px)]'}`}>{pub.titre}</p>
                 )}
                 {pub.description && (
-                  <p className="text-white/90 leading-tight drop-shadow w-full break-words text-[clamp(12px,3.6vw,20px)]">{pub.description}</p>
+                  <p className={`text-white/90 leading-tight drop-shadow w-full break-words ${fill ? 'text-[clamp(12px,min(3.6vw,18px),20px)]' : 'text-[clamp(12px,3.6vw,20px)]'}`}>{pub.description}</p>
                 )}
                 {pub.bouton_texte && (
-                  <span className="inline-flex items-center gap-1 mt-1 px-3 py-1.5 rounded-full bg-white/90 text-gray-900 font-bold text-[clamp(12px,3.4vw,18px)]">
+                  <span className={`inline-flex items-center gap-1 mt-1 px-3 py-1.5 rounded-full bg-white/90 text-gray-900 font-bold ${fill ? 'text-[clamp(12px,min(3.4vw,17px),18px)]' : 'text-[clamp(12px,3.4vw,18px)]'}`}>
                     {pub.bouton_texte} →
                   </span>
                 )}
