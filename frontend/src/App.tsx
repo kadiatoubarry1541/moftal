@@ -587,12 +587,12 @@ function App() {
             </div>
           </div>
 
-          {/* Ligne 3 : Navigation (Famille / Terre ADAM / Activité / Échanges / Services) — visible uniquement sur la page d'accueil */}
+          {/* Ligne 3 : Navigation (Terre ADAM / Activité / Échanges / Services) — visible uniquement sur la page d'accueil.
+              Pas de bouton « Famille » : ses cartes sont déjà affichées juste en dessous. */}
           {isAccueilConnecte && (
             <div className="border-t border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900">
-              <div className="grid grid-cols-5 px-1 py-1">
+              <div className="grid grid-cols-4 px-1 py-1">
                 {([
-                  { id: "famille",    label: t('nav.famille')      || "Famille",    icon: "👨‍👩‍👧‍👦", path: "/famille" },
                   { id: "terre-adam", label: t('nav.terre_adam')   || "Terre ADAM", icon: "🌍",  path: "/terre-adam" },
                   { id: "activite",   label: t('header.manage_pro') || "Activité",  icon: "🎯",  path: "/gestion-interne?tab=activite" },
                   { id: "echanges",   label: t('nav.echanges')     || "Échanges",   icon: null,  path: "/echange" },
@@ -600,25 +600,23 @@ function App() {
                 ] as { id: string; label: string; icon: string | null; path: string }[]).map((item) => (
                   <button
                     key={item.id}
-                    onClick={() => item.id === "famille" ? setFamilyMenuOpen(true) : navigate(item.path)}
-                    className={`relative flex flex-col items-center justify-center gap-0.5 py-1.5 rounded-xl transition-all hover:bg-gray-50 ${item.id === "famille" && familyMenuOpen ? "bg-emerald-50" : ""}`}
+                    onClick={() => navigate(item.path)}
+                    className="relative flex flex-col items-center justify-center gap-0.5 py-1.5 rounded-xl transition-all hover:bg-gray-50"
                   >
-                    <Pastille className="absolute top-0 right-1" n={item.id === "terre-adam" ? nouveautes.terreAdam : item.id === "famille" ? nouveautes.recit + nouveautes.galerie + nouveautes.amitie : 0} />
+                    <Pastille className="absolute top-0 right-1" n={item.id === "terre-adam" ? nouveautes.terreAdam : 0} />
                     {item.id === "echanges"
                       ? <SalesIcon size={31} className="text-gray-500" />
                       : <span className="text-[29px] leading-none">{item.icon}</span>
                     }
-                    <span className={`whitespace-nowrap text-[11px] font-medium ${item.id === "famille" && familyMenuOpen ? "text-emerald-700 font-bold" : "text-gray-600"}`}>
+                    <span className="whitespace-nowrap text-[11px] font-medium text-gray-600">
                       {item.label}
                     </span>
                   </button>
                 ))}
               </div>
 
-              {/* Sous-menu Famille — s'ouvre directement ici, sans changer de page.
-                  Le bouton "Famille" ci-dessus passe déjà en vert (fond + texte) quand
-                  ce sous-menu est ouvert : pas besoin de répéter le mot "Famille" ici,
-                  la couleur suffit à montrer que c'est la page ouverte. */}
+              {/* Cartes Famille — toujours affichées sur l'Accueil : Famille (l'arbre,
+                  anciennement « Héritage »), Amitié, Récit, Solidarité. */}
               {familyMenuOpen && (
                 <div className="bg-white">
                   <div className="grid grid-cols-2 gap-3 p-4 pt-3 max-w-md mx-auto">

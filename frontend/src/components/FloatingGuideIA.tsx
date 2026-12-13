@@ -97,7 +97,7 @@ const SITE_KNOWLEDGE = [
       'famille', 'familial', 'page famille', 'espace famille', 'hub famille',
       'menu famille', 'section famille', 'onglet famille'
     ],
-    response: `**La Page Famille** 👨‍👩‍👧‍👦\n\nDepuis l'Accueil, en tapant sur "Famille", vous voyez **4 gros boutons** :\n\n🌳 **Héritage** — votre arbre généalogique et tout ce qui concerne votre lignée\n💕 **Amitié** — vos relations et échanges avec vos proches\n📜 **Récit** — l'histoire et les témoignages de votre famille\n🤝 **Solidarité** — entraide entre membres de la famille\n\n**Aucune section ne s'ouvre automatiquement** : vous appuyez sur celle que vous voulez.`,
+    response: `**La Page Famille** 👨‍👩‍👧‍👦\n\nSur l'Accueil, **4 grandes cartes** sont affichées directement :\n\n🌳 **Famille** — votre arbre généalogique et tout ce qui concerne votre lignée\n💕 **Amitié** — vos relations et échanges avec vos proches\n📜 **Récit** — l'histoire et les témoignages de votre famille\n🤝 **Solidarité** — entraide entre membres de la famille\n\n**Aucune section ne s'ouvre automatiquement** : vous appuyez sur celle que vous voulez.`,
     links: [{ label: 'Ma Famille', path: '/famille' }]
   },
 
@@ -110,7 +110,7 @@ const SITE_KNOWLEDGE = [
       'généalogie', 'construire arbre', 'creer arbre', 'voir arbre', 'afficher arbre',
       'visualiser famille', 'foyer', 'mairie', 'galerie famille', 'messages famille'
     ],
-    response: `**Héritage** 🌳\n\nEn ouvrant "Héritage" depuis la page Famille, vous arrivez directement sur **Messages**, et 6 boutons sont disponibles sur une seule ligne :\n\n💬 **Messages** — messagerie familiale (ouvert par défaut)\n🏠 **Foyer** — informations sur votre foyer\n💰 **Caisse** — l'argent de la famille pour aider un membre malade\n📷 **Galerie** — photos partagées de la famille\n🌳 **Arbre** — votre arbre généalogique (numéro de sang, chefs de lignée, membres)\n🏛️ **Mairie** — professionnels de mairie près de chez vous\n\n**Activation de l'arbre :**\n💰 100 000 GNF pour 5 ans (options : 5/10/15/20 ans)\n\n**Compte Famille automatique** dès 5 membres dans l'arbre, avec un **Numéro Sang** unique (ex : F2S1).`,
+    response: `**Famille** 🌳\n\nEn ouvrant la carte "Famille" depuis l'Accueil, vous arrivez directement sur **Messages**, et 6 boutons sont disponibles sur une seule ligne :\n\n💬 **Messages** — messagerie familiale (ouvert par défaut)\n🏠 **Foyer** — informations sur votre foyer\n💰 **Caisse** — l'argent de la famille pour aider un membre malade\n📷 **Galerie** — photos partagées de la famille\n🌳 **Arbre** — votre arbre généalogique (numéro de sang, chefs de lignée, membres)\n🏛️ **Mairie** — professionnels de mairie près de chez vous\n\n**Activation de l'arbre :**\n💰 100 000 GNF pour 5 ans (options : 5/10/15/20 ans)\n\n**Compte Famille automatique** dès 5 membres dans l'arbre, avec un **Numéro Sang** unique (ex : F2S1).`,
     links: [{ label: 'Ma Famille', path: '/famille' }]
   },
 
@@ -307,7 +307,7 @@ const SITE_KNOWLEDGE = [
       'ajouter photo', 'voir photos', 'album famille', 'photos partagees',
       'photos partagées'
     ],
-    response: `**La Galerie Famille** 📸\n\nPartagez et consultez vos photos de famille en privé :\n\n🖼️ Créez des **albums photos familiaux**\n📤 **Partagez des photos et vidéos** avec vos proches membres\n👨‍👩‍👧 Photos accessibles aux membres de votre famille\n🔒 Espace privé — accessible uniquement à votre famille\n\n**Comment ajouter des photos :**\n1️⃣ Accueil → Famille → Héritage → **Galerie**\n2️⃣ Cliquez sur "＋ Ajouter"\n3️⃣ Sélectionnez vos photos ou vidéos\n4️⃣ Publiez dans l'album`,
+    response: `**La Galerie Famille** 📸\n\nPartagez et consultez vos photos de famille en privé :\n\n🖼️ Créez des **albums photos familiaux**\n📤 **Partagez des photos et vidéos** avec vos proches membres\n👨‍👩‍👧 Photos accessibles aux membres de votre famille\n🔒 Espace privé — accessible uniquement à votre famille\n\n**Comment ajouter des photos :**\n1️⃣ Accueil → carte Famille → **Galerie**\n2️⃣ Cliquez sur "＋ Ajouter"\n3️⃣ Sélectionnez vos photos ou vidéos\n4️⃣ Publiez dans l'album`,
     links: [{ label: 'Galerie Famille', path: '/galerie-famille' }, { label: 'Ma Famille', path: '/famille' }]
   },
 
@@ -343,7 +343,7 @@ const SITE_KNOWLEDGE = [
       'ajouter soeur', 'frere', 'sœur', 'soeur', 'cousin', 'oncle', 'tante',
       'grand-parent', 'grandparent', 'grand parent'
     ],
-    response: `**Ajouter des membres dans votre Famille** 👪\n\n**Comment ajouter des proches :**\n\n1️⃣ Accueil → Famille → Héritage → **Arbre**\n2️⃣ Sur le schéma de l'arbre, appuyez sur le bouton **"＋"** à côté de la position voulue (Père, Mère, Conjoint(e), Enfant, Frère, Sœur...)\n3️⃣ Entrez le **Numéro H** de la personne (si elle a déjà un compte)\n→ Ou créez un profil sans compte Moftal si elle n'est pas encore inscrite\n\n**Important :**\n→ Dès **5 membres** dans l'arbre : Compte Famille créé automatiquement\n→ Les membres liés voient votre profil dans leur arbre\n→ Demandez leur Numéro H à vos proches pour les lier`,
+    response: `**Ajouter des membres dans votre Famille** 👪\n\n**Comment ajouter des proches :**\n\n1️⃣ Accueil → carte Famille → **Arbre**\n2️⃣ Sur le schéma de l'arbre, appuyez sur le bouton **"＋"** à côté de la position voulue (Père, Mère, Conjoint(e), Enfant, Frère, Sœur...)\n3️⃣ Entrez le **Numéro H** de la personne (si elle a déjà un compte)\n→ Ou créez un profil sans compte Moftal si elle n'est pas encore inscrite\n\n**Important :**\n→ Dès **5 membres** dans l'arbre : Compte Famille créé automatiquement\n→ Les membres liés voient votre profil dans leur arbre\n→ Demandez leur Numéro H à vos proches pour les lier`,
     links: [{ label: 'Ma Famille', path: '/famille' }, { label: 'Mon Arbre', path: '/famille/moi/arbre' }]
   },
 
@@ -366,7 +366,7 @@ const SITE_KNOWLEDGE = [
       'je commence', 'nouveau sur', 'premiere visite', 'première visite',
       'perdu', 'debutant', 'débutant', 'pas compris', 'comprend pas'
     ],
-    response: `**Bienvenue sur Moftal !** 🌟\n\nJe suis votre **Guide IA officiel** — posez-moi n'importe quelle question sur le site !\n\n**Pour bien démarrer :**\n\n1️⃣ **Créer votre compte** → Choisissez Vivant ou Défunt\n2️⃣ **Vous connecter** avec votre **Numéro H** (votre identifiant unique)\n3️⃣ **Compléter votre profil** → Page Identité\n4️⃣ **Ouvrir "Famille"** depuis l'Accueil → Héritage, Amitié, Récit, Solidarité\n5️⃣ **Découvrir les services** → Terre ADAM, Activité, Échanges, Services\n\n**Questions fréquentes que je peux répondre :**\n🆔 C'est quoi le Numéro H ?\n🌳 Comment construire mon arbre familial ?\n🏥 Comment prendre un rendez-vous médical ?\n💼 Comment créer un compte professionnel ?\n💰 Quels sont les tarifs de Moftal ?\n📧 Comment contacter le support ?\n\nPosez votre question ! 💬`,
+    response: `**Bienvenue sur Moftal !** 🌟\n\nJe suis votre **Guide IA officiel** — posez-moi n'importe quelle question sur le site !\n\n**Pour bien démarrer :**\n\n1️⃣ **Créer votre compte** → Choisissez Vivant ou Défunt\n2️⃣ **Vous connecter** avec votre **Numéro H** (votre identifiant unique)\n3️⃣ **Compléter votre profil** → Page Identité\n4️⃣ **Sur l'Accueil**, choisissez une carte → Famille, Amitié, Récit, Solidarité\n5️⃣ **Découvrir les services** → Terre ADAM, Activité, Échanges, Services\n\n**Questions fréquentes que je peux répondre :**\n🆔 C'est quoi le Numéro H ?\n🌳 Comment construire mon arbre familial ?\n🏥 Comment prendre un rendez-vous médical ?\n💼 Comment créer un compte professionnel ?\n💰 Quels sont les tarifs de Moftal ?\n📧 Comment contacter le support ?\n\nPosez votre question ! 💬`,
     links: [{ label: 'Créer un compte', path: '/choix' }, { label: 'Se connecter', path: '/login' }]
   },
 
