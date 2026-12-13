@@ -6,6 +6,7 @@ import PaymentModal from '../components/PaymentModal';
 import LogoEtablissement from "../components/LogoEtablissement";
 import type { CompteFamille, InfosRiz, SoldesFamille, TransactionFamille } from '../types/compteFamille';
 import type { CompteProfessionnel } from '../types/pro';
+import LogoArbreFamille from "../components/LogoArbreFamille";
 
 const API = import.meta.env.VITE_API_URL || 'http://localhost:5002';
 
@@ -310,7 +311,7 @@ export default function CompteFamille() {
         {!existe && !msgErreur && nbMembres < 3 && (
           <div className="bg-white rounded-2xl p-6 shadow-sm border border-blue-100">
             <div className="text-center mb-4">
-              <div className="text-5xl mb-3">🌳</div>
+              <div className="mb-3 flex justify-center"><LogoArbreFamille size={72} /></div>
               <h2 className="font-bold text-gray-900 text-lg mb-1">Moftal Pay s'ouvre à 3 membres</h2>
               <p className="text-gray-500 text-sm">
                 Votre arbre familial doit rassembler <strong>3 membres</strong> pour activer le Moftal Pay.

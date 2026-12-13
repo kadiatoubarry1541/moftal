@@ -6,6 +6,7 @@ import InstallAppButton from "./InstallAppButton";
 import { appPlayInstallee } from "../utils/appMoftalInstallee";
 import { chargerMessagesNonLus, EVENEMENT_MESSAGES_LUS } from "../utils/messagesNonLus";
 import { texteCompteur } from "../utils/compteur";
+import LogoArbreFamille from "./LogoArbreFamille";
 
 const API_BASE = import.meta.env.VITE_API_URL || "http://localhost:5002";
 
@@ -266,7 +267,7 @@ export default function NotificationBell() {
             const path = getNavigationPath(notif.type);
             if (path) navigate(path);
           }}>
-            <span className="text-2xl flex-shrink-0">{TYPE_ICONS[notif.type] || "🔔"}</span>
+            <span className="text-2xl flex-shrink-0">{notif.type === "tree_request" ? <LogoArbreFamille size={30} /> : (TYPE_ICONS[notif.type] || "🔔")}</span>
             <div>
               <p className="font-bold text-sm text-gray-900">{notif.title}</p>
               <p className="text-sm text-gray-700 mt-0.5 leading-relaxed">{notif.message}</p>
@@ -566,7 +567,7 @@ function NotifItem({ notif, onNavigate, navigate, setOpen, setNotifications, set
       {/* Icône ronde */}
       <div className="flex-shrink-0 relative mt-0.5">
         <div className={`w-12 h-12 rounded-full flex items-center justify-center text-2xl ${!notif.isRead ? "bg-blue-100" : "bg-gray-100"}`}>
-          {TYPE_ICONS[notif.type] || "🔔"}
+          {notif.type === "tree_request" ? <LogoArbreFamille size={36} /> : (TYPE_ICONS[notif.type] || "🔔")}
         </div>
         {!notif.isRead && (
           <div className="absolute -bottom-0.5 -right-0.5 w-3.5 h-3.5 bg-blue-500 rounded-full border-2 border-white" />

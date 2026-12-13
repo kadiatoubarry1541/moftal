@@ -34,6 +34,15 @@
   color: #2c5530;
   font-weight: 700;
   font-size: 1rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* Logo de la page Famille (arbre aux fiches de membres) */
+.tree-progress-logo {
+  height: 1.75em;
+  width: auto;
 }
 
 /* Le nombre et « + Ajouter » restent toujours collés */
