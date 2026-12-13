@@ -611,7 +611,7 @@ function App() {
                       ? <SalesIcon size={31} className="text-gray-500" />
                       : item.id === "terre-adam"
                         ? <img src="/icones/terre-adam.webp" alt="" width={31} height={31} className="h-[31px] w-[31px] object-contain" />
-                        : <span className="text-[29px] leading-none">{item.icon}</span>
+                        : <img src={`/icones/${item.id}.svg`} alt="" width={31} height={31} className="h-[31px] w-[31px] object-contain" />
                     }
                     <span className="whitespace-nowrap text-[11px] font-medium text-gray-600">
                       {item.label}
@@ -641,7 +641,7 @@ function App() {
                         <Pastille className="absolute top-2 right-2" n={item.id === "heritage" ? nouveautes.galerie : item.id === "recit" ? nouveautes.recit : item.id === "amitie" ? nouveautes.amitie : 0} />
                         {item.id === "heritage"
                           ? <img src="/icones/famille-arbre.svg" alt="" width={46} height={48} className="h-10 w-auto max-w-full -my-[8px]" />
-                          : <span className="text-2xl leading-none">{item.emoji}</span>}
+                          : <img src={`/icones/${item.id}.svg`} alt="" width={30} height={30} className="h-[30px] w-[30px] object-contain" />}
                         <span className="text-sm font-bold text-gray-900 text-center">{t(item.labelKey)}</span>
                       </button>
                     ))}
