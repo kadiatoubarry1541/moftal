@@ -462,10 +462,11 @@ function App() {
         <div ref={mastheadRef} className={`sticky top-0 z-50 bg-white dark:bg-gray-900 safe-area-inset-top${familyMenuOpen ? '' : ' shadow-sm'}`}>
 
           {/* Ligne 1 : Logo + Carte profil (compacte) + Cloche */}
-          <div className="max-w-7xl mx-auto pl-1.5 pr-3 xs:pr-4 sm:pr-6 py-1">
+          <div className="max-w-7xl mx-auto pl-1.5 pr-3 xs:pr-4 sm:pr-6 pt-0 pb-1">
             <div className="flex items-center justify-between gap-2">
-              {/* Gauche : Logo */}
-              <div className="flex items-center gap-2 flex-shrink-0">
+              {/* Gauche : Logo — même taille et même place qu'avant (mt-1 compense
+                  le carreau profil agrandi vers le haut) */}
+              <div className="flex items-center gap-2 flex-shrink-0 mt-1">
                 {isAccueilConnecte && (
                   <Link to="/" className="flex-shrink-0 hover:opacity-80 transition-opacity" aria-label="Accueil">
                     <img src="/logo-moftal.svg" alt="Moftal" width="66" height="66" style={{ width: 66, height: 66, display: "block" }}/>
@@ -477,10 +478,10 @@ function App() {
               {isAccueilConnecte && currentUser && (
                 <button
                   onClick={() => navigate("/moi/profil")}
-                  className="flex-1 min-w-0 h-[92px] overflow-hidden flex items-center gap-2 pl-[0.5px] pr-2 py-0 rounded-2xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors text-left"
+                  className="flex-1 min-w-0 h-[96px] overflow-hidden flex items-center gap-2 pl-0 pr-2 py-0 rounded-2xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors text-left"
                 >
                   {/* Même carte pour tous les comptes (modèle = ce que voit l'admin) :
-                      photo ronde 89px (à 0,5px du bord du carreau), hauteur fixe 92px, nom sur une ligne chacun en entier
+                      photo ronde 94px qui remplit toute la hauteur du carreau (96px avec la bordure), nom sur une ligne chacun en entier
                       (écrit plus petit s'il est long, jamais coupé) — un nom long ou des
                       logos attribués ne grandissent jamais la carte. */}
                   {(() => {
@@ -488,7 +489,7 @@ function App() {
                       currentUser.photo || currentUser.manPhoto || currentUser.familyPhoto
                     );
                     return (
-                      <span className="w-[89px] h-[89px] rounded-full overflow-hidden flex-shrink-0 block">
+                      <span className="w-[94px] h-[94px] rounded-full overflow-hidden flex-shrink-0 block">
                         <img
                           src={photoUrl || DefaultAvatar}
                           alt="Photo de profil"
