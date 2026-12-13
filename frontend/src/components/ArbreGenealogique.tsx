@@ -75,7 +75,7 @@ export function ArbreGenealogique({ userData, cercleCounts, treeHidden = [], onT
   const [newDoc, setNewDoc] = useState({ type: 'naissance', description: '', annee: '' })
   const [showAddDoc, setShowAddDoc] = useState(false)
   // Taille par défaut : 50 % — les cases restent lisibles
-  const [zoom, setZoom] = useState(0.5)
+  const [zoom, setZoom] = useState(0.4)
   // Conteneur de l'arbre : l'arbre est toujours centré à l'écran
   const arbreScrollRef = useRef<HTMLDivElement>(null)
   const [showZoomMenu, setShowZoomMenu] = useState(false)
@@ -1079,7 +1079,7 @@ export function ArbreGenealogique({ userData, cercleCounts, treeHidden = [], onT
             >↺ Normal</button>
             <button
               type="button"
-              onClick={() => setZoom(0.5)}
+              onClick={() => setZoom(0.4)}
               className="shrink-0 h-9 px-3 rounded-full border border-blue-200 bg-blue-50 text-xs font-semibold text-blue-700 shadow-sm active:bg-blue-100"
             >🔍 Vue globale</button>
             {filtres && (
