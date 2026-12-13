@@ -517,7 +517,9 @@ export default function GestionEnseignement({ mode }: Props) {
   if (!tenant) return <AccesRefuseGestion message={error} couleur={V.color} emoji={V.emoji} />;
 
   const currentUser = getSessionUser();
-  const isAdminViewing = isAdmin(currentUser) && currentUser?.numeroH !== tenant.owner_numero_h;
+  // Espaces de référence (propriétaire « ADMIN-G7 ») : ce sont ceux de l'administrateur,
+  // il les utilise comme un pro (Paramètres, bouton « Installer l'application »…)
+  const isAdminViewing = isAdmin(currentUser) && tenant.owner_numero_h !== "ADMIN-G7" && currentUser?.numeroH !== tenant.owner_numero_h;
   const isMobile = window.innerWidth < 768;
   const currentNav = NAV.find(n => n.id === section)!;
 
