@@ -636,7 +636,7 @@ function App() {
                       >
                         <Pastille className="absolute top-2 right-2" n={item.id === "heritage" ? nouveautes.galerie : item.id === "recit" ? nouveautes.recit : item.id === "amitie" ? nouveautes.amitie : 0} />
                         {item.id === "heritage"
-                          ? <img src="/icones/famille-arbre.svg" alt="" width={62} height={65} className="h-16 w-auto max-w-full" />
+                          ? <img src="/icones/famille-arbre.svg" alt="" width={46} height={48} className="h-12 w-auto max-w-full -my-[9px]" />
                           : <span className="text-3xl leading-none">{item.emoji}</span>}
                         <span className="text-sm font-bold text-gray-900 text-center">{t(item.labelKey)}</span>
                       </button>
