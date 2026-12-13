@@ -147,7 +147,7 @@ const en: Record<string, string> = {
   'header.language': 'Language',
   'header.favorites': 'Favorites',
   'nav.famille': 'Family',
-  'famille.menu.heritage': 'Heritage',
+  'famille.menu.heritage': 'Family',
   'famille.menu.amitie': 'Friendship',
   'famille.menu.recit': 'Story',
   'famille.menu.solidarite': 'Solidarity',

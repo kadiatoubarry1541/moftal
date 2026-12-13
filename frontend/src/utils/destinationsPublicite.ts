@@ -18,7 +18,7 @@ export const DESTINATIONS_PUBLICITE: DestinationPublicite[] = [
   },
   {
     chemin: '/famille?tab=heritage',
-    label: 'Famille — Héritage (argent de la famille)',
+    label: 'Famille — carte Famille (argent de la famille)',
     motsCles: [/heritage/, /\bfamill/, /\bargent\b/, /caisse/, /cotisation/],
   },
   {
