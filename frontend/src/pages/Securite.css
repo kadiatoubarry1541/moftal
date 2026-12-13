@@ -1,20 +1,8 @@
 ﻿/* Styles spécifiques pour la page Sécurité */
 
-/* Carte mondiale (Leaflet) */
+/* Carte de choix d'un lieu (WorldMap) */
 .securite-worldmap-block {
   width: 100%;
-}
-.securite-worldmap-wrapper {
-  width: 100%;
-  min-height: 400px;
-}
-.securite-worldmap {
-  min-height: 400px;
-  z-index: 0;
-}
-.securite-worldmap-wrapper .leaflet-container {
-  min-height: 400px;
-  font-family: inherit;
 }
 
 .securite-container {

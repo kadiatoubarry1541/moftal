@@ -300,7 +300,7 @@ export default function GestionScientifique() {
                     <div style={{ fontWeight:700, color:"#0f172a", fontSize:14 }}>{m.titre} {m.nom} {m.prenom}</div>
                     <div style={{ fontSize:12, color:"#64748b", marginTop:2 }}>{m.domaine} {m.institution ? `· ${m.institution}` : ""} {m.telephone ? `· ${m.telephone}` : ""}</div>
                   </div>
-                  {m.numero_h && <span style={{ fontFamily:"monospace", fontSize:11, background:"#f1f5f9", color:"#64748b", padding:"2px 8px", borderRadius:6 }}>{m.numero_h}</span>}
+                  {m.numero_h && <span style={{ fontFamily:"'Moftal Icones', monospace", fontSize:11, background:"#f1f5f9", color:"#64748b", padding:"2px 8px", borderRadius:6 }}>{m.numero_h}</span>}
                   {peutGerer && <button onClick={() => setEdition({ titre: "Modifier", url: `${BASE(tenantCode!)}/members/${m.id}`, item: m, colonnes: ["nom", "prenom", "telephone", "numero_h", "titre", "domaine", "institution"], onSaved: () => { loadMembers(); loadAll(); loadPublications(); loadAll(); } })} style={{ background: "none", border: "1px solid #e2e8f0", borderRadius: 6, padding: "3px 8px", cursor: "pointer", fontSize: 12, color: "#475569", marginRight: 6 }}>✏️ Modifier</button>}
                   {peutGerer && <button onClick={() => deleteMember(m.id)} style={{ background:"#fee2e2", color:"#dc2626", border:"none", borderRadius:6, padding:"5px 10px", cursor:"pointer", fontSize:12, fontWeight:600 }}>Retirer</button>}
                 </div>

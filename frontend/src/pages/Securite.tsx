@@ -54,7 +54,12 @@ export default function Securite() {
   const [userGeo, setUserGeo] = useState<UserGeoContext>(getUserGeoContext());
   const [gpsActive, setGpsActive] = useState(false);
   const [selectedMapPosition, setSelectedMapPosition] = useState<{ lat: number; lng: number } | null>(null);
-  const [locationCheckResult, setLocationCheckResult] = useState<{ safetyLevel?: string; recommendations?: string[] } | null>(null);
+  const [locationCheckResult, setLocationCheckResult] = useState<{
+    safetyLevel?: string;
+    recommendations?: string[];
+    lieu?: string | null;
+    agentsProches?: { id: string; name: string; agency?: string; city?: string; phone: string; emergencyPhone?: string | null; distanceKm: number; approchee?: boolean }[];
+  } | null>(null);
   const [locationCheckLoading, setLocationCheckLoading] = useState(false);
   const navigate = useNavigate();
   const { tr } = useTraduction();
@@ -182,6 +187,8 @@ export default function Securite() {
         setLocationCheckResult({
           safetyLevel: data.safetyLevel,
           recommendations: data.recommendations || [],
+          lieu: data.lieu || null,
+          agentsProches: data.agentsProches || [],
         });
       } else {
         setLocationCheckResult({ safetyLevel: 'error', recommendations: [tr('La vérification a échoué. Réessayez.')] });
@@ -267,12 +274,34 @@ export default function Securite() {
                     {locationCheckResult.safetyLevel === 'inconnu' && tr('❔ Non évalué')}
                     {locationCheckResult.safetyLevel === 'error' && tr('❌ Erreur')}
                   </p>
+                  {locationCheckResult.lieu && (
+                    <p className="text-sm text-gray-700 dark:text-gray-300 mt-1">📍 {locationCheckResult.lieu}</p>
+                  )}
                   {locationCheckResult.recommendations?.length ? (
                     <ul className="text-sm text-gray-600 dark:text-gray-400 mt-1 list-disc list-inside">
                       {locationCheckResult.recommendations.map((r, i) => (
                         <li key={i}>{tr(r)}</li>
                       ))}
                     </ul>
+                  ) : null}
+                  {locationCheckResult.agentsProches?.length ? (
+                    <div className="mt-2 space-y-1.5">
+                      <p className="text-sm font-semibold text-gray-800 dark:text-gray-200">{tr('🛡️ Agents de sécurité les plus proches')}</p>
+                      {locationCheckResult.agentsProches.map((a) => (
+                        <div key={a.id} className="flex items-center justify-between gap-2 text-sm bg-gray-50 dark:bg-gray-700/50 rounded px-2 py-1.5">
+                          <span className="min-w-0">
+                            <strong>{a.name}</strong>{a.agency ? ` · ${a.agency}` : ''}
+                            <span className="block text-xs text-gray-500 dark:text-gray-400">
+                              {a.distanceKm < 1 ? tr('à moins de 1 km') : a.approchee ? tr('à moins de {km} km', { km: String(a.distanceKm).replace('.', ',') }) : tr('à {km} km', { km: String(a.distanceKm).replace('.', ',') })}{a.city ? ` · ${a.city}` : ''}
+                            </span>
+                          </span>
+                          <button type="button" onClick={() => handleCall(a.emergencyPhone || a.phone)}
+                            className="shrink-0 px-3 py-1.5 rounded-lg bg-red-600 text-white text-xs font-semibold">
+                            📞 {tr('Appeler')}
+                          </button>
+                        </div>
+                      ))}
+                    </div>
                   ) : null}
                 </div>
               )}

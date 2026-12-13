@@ -97,7 +97,7 @@ export default function VitrineSimple({ tenantCode, modele: m }: { tenantCode: s
   const boutonClair = { background: "white", color: m.couleur, border: `2px solid ${m.couleur}`, borderRadius: 12, padding: "11px 22px", fontWeight: 700, fontSize: 15, cursor: "pointer", textDecoration: "none", display: "inline-flex", alignItems: "center", gap: 6 } as const;
 
   return (
-    <div style={{ fontFamily: "'Segoe UI', system-ui, sans-serif", color: "#0f172a", minHeight: "100vh", background: "#f8fafc" }}>
+    <div style={{ fontFamily: "'Moftal Icones', 'Segoe UI', system-ui, sans-serif", color: "#0f172a", minHeight: "100vh", background: "#f8fafc" }}>
       <style>{`
         @keyframes fadeUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
         .vs-carte{transition:transform .2s, box-shadow .2s} .vs-carte:hover{transform:translateY(-3px);box-shadow:0 12px 28px rgba(15,23,42,.10)}

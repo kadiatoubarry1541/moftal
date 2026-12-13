@@ -75,7 +75,7 @@ export default function JournalisteVitrine() {
   const filtered   = activeCategory === "Tous" ? articles : articles.filter((a) => a.categorie === activeCategory);
 
   return (
-    <div style={{ fontFamily: "'Georgia', serif", color: "#0f172a", minHeight: "100vh" }}>
+    <div style={{ fontFamily: "'Moftal Icones', 'Georgia', serif", color: "#0f172a", minHeight: "100vh" }}>
       <style>{`
         @keyframes spin{to{transform:rotate(360deg)}}
         @keyframes fadeUp{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}}
@@ -106,7 +106,7 @@ export default function JournalisteVitrine() {
             </div>
             <div>
               <div style={{ fontWeight: 800, fontSize: 17, color: "#0f172a", letterSpacing: "0.02em" }}>{media.name}</div>
-              <div style={{ fontSize: 10, color: "#64748b", fontFamily: "monospace" }}>{tr("Presse")}</div>
+              <div style={{ fontSize: 10, color: "#64748b", fontFamily: "'Moftal Icones', monospace" }}>{tr("Presse")}</div>
             </div>
           </div>
           <div style={{ display: "flex", gap: 20 }}>
@@ -126,8 +126,8 @@ export default function JournalisteVitrine() {
           <div style={{ width: 88, height: 88, borderRadius: 22, background: "white", margin: "0 auto 24px", display: "flex", alignItems: "center", justifyContent: "center", overflow: "hidden", border: "1px solid #e2e8f0" }}>
             <LogoEtablissement src={media.logo_url} name={media.name} fontSize={46} />
           </div>
-          <h1 className="hero-t" style={{ fontSize: 40, fontWeight: 800, color: "#0f172a", margin: "0 0 16px", fontFamily: "'Georgia', serif", letterSpacing: "-0.5px" }}>{media.name}</h1>
-          <p style={{ fontSize: 17, color: "#334155", marginBottom: 36, lineHeight: 1.65, maxWidth: 560, margin: "0 auto 36px", fontFamily: "system-ui" }}>
+          <h1 className="hero-t" style={{ fontSize: 40, fontWeight: 800, color: "#0f172a", margin: "0 0 16px", fontFamily: "'Moftal Icones', 'Georgia', serif", letterSpacing: "-0.5px" }}>{media.name}</h1>
+          <p style={{ fontSize: 17, color: "#334155", marginBottom: 36, lineHeight: 1.65, maxWidth: 560, margin: "0 auto 36px", fontFamily: "'Moftal Icones', system-ui" }}>
             {media.description || tr("L'information en temps réel. Des journalistes engagés pour vous informer avec rigueur et objectivité.")}
           </p>
           <div style={{ display: "flex", gap: 14, justifyContent: "center", flexWrap: "wrap" }}>
@@ -165,7 +165,7 @@ export default function JournalisteVitrine() {
       <section id="articles" style={{ background: "#f8fafc", padding: "60px 20px" }}>
         <div style={{ maxWidth: 1100, margin: "0 auto" }}>
           <div style={{ textAlign: "center", marginBottom: 36 }}>
-            <h2 style={{ fontSize: 32, fontWeight: 800, color: "#0f172a", fontFamily: "'Georgia', serif" }}>{tr("Nos Derniers Articles")}</h2>
+            <h2 style={{ fontSize: 32, fontWeight: 800, color: "#0f172a", fontFamily: "'Moftal Icones', 'Georgia', serif" }}>{tr("Nos Derniers Articles")}</h2>
           </div>
 
           {/* Filtres catégories */}
@@ -191,13 +191,13 @@ export default function JournalisteVitrine() {
                   )}
                   <div style={{ padding: "20px" }}>
                     {art.categorie && (
-                      <span style={{ display: "inline-block", background: `${CAT_COLORS[art.categorie] || SLATE_DARK}18`, color: CAT_COLORS[art.categorie] || SLATE_DARK, fontSize: 10, fontWeight: 700, padding: "2px 10px", borderRadius: 20, marginBottom: 10, textTransform: "uppercase", letterSpacing: "0.06em", fontFamily: "system-ui" }}>
+                      <span style={{ display: "inline-block", background: `${CAT_COLORS[art.categorie] || SLATE_DARK}18`, color: CAT_COLORS[art.categorie] || SLATE_DARK, fontSize: 10, fontWeight: 700, padding: "2px 10px", borderRadius: 20, marginBottom: 10, textTransform: "uppercase", letterSpacing: "0.06em", fontFamily: "'Moftal Icones', system-ui" }}>
                         {tr(art.categorie)}
                       </span>
                     )}
-                    <h3 style={{ fontSize: 15, fontWeight: 700, color: "#0f172a", margin: "0 0 8px", lineHeight: 1.4, fontFamily: "'Georgia', serif" }}>{art.titre}</h3>
-                    {art.resume && <p style={{ fontSize: 13, color: "#64748b", lineHeight: 1.6, margin: "0 0 12px", fontFamily: "system-ui" }}>{art.resume}</p>}
-                    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", fontSize: 11, color: "#94a3b8", fontFamily: "system-ui" }}>
+                    <h3 style={{ fontSize: 15, fontWeight: 700, color: "#0f172a", margin: "0 0 8px", lineHeight: 1.4, fontFamily: "'Moftal Icones', 'Georgia', serif" }}>{art.titre}</h3>
+                    {art.resume && <p style={{ fontSize: 13, color: "#64748b", lineHeight: 1.6, margin: "0 0 12px", fontFamily: "'Moftal Icones', system-ui" }}>{art.resume}</p>}
+                    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", fontSize: 11, color: "#94a3b8", fontFamily: "'Moftal Icones', system-ui" }}>
                       {art.auteur_nom && <span>✍️ {art.auteur_nom}</span>}
                       {art.date_pub && <span>{fmtDate(art.date_pub)}</span>}
                     </div>
@@ -214,7 +214,7 @@ export default function JournalisteVitrine() {
         <section id="reporters" style={{ background: "white", padding: "60px 20px" }}>
           <div style={{ maxWidth: 1100, margin: "0 auto" }}>
             <div style={{ textAlign: "center", marginBottom: 40 }}>
-              <h2 style={{ fontSize: 32, fontWeight: 800, color: "#0f172a", fontFamily: "'Georgia', serif" }}>{tr("Nos Journalistes")}</h2>
+              <h2 style={{ fontSize: 32, fontWeight: 800, color: "#0f172a", fontFamily: "'Moftal Icones', 'Georgia', serif" }}>{tr("Nos Journalistes")}</h2>
             </div>
             <div style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 20 }}>
               {reporters.map((r, i) => (
@@ -236,7 +236,7 @@ export default function JournalisteVitrine() {
       <section id="contact" style={{ background: "#f8fafc", padding: "60px 20px" }}>
         <div style={{ maxWidth: 780, margin: "0 auto" }}>
           <div style={{ textAlign: "center", marginBottom: 40 }}>
-            <h2 style={{ fontSize: 30, fontWeight: 800, color: "#0f172a", fontFamily: "'Georgia', serif" }}>{tr("Nous Contacter")}</h2>
+            <h2 style={{ fontSize: 30, fontWeight: 800, color: "#0f172a", fontFamily: "'Moftal Icones', 'Georgia', serif" }}>{tr("Nous Contacter")}</h2>
           </div>
           <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 24 }}>
             {[
@@ -260,7 +260,7 @@ export default function JournalisteVitrine() {
 
       {/* FOOTER */}
       <footer style={{ background: "#f8fafc", borderTop: "1px solid #e2e8f0", color: "#64748b", padding: "32px 20px", textAlign: "center" }}>
-        <div style={{ fontWeight: 800, fontSize: 18, color: "#0f172a", marginBottom: 8, fontFamily: "'Georgia', serif" }}>{media.name}</div>
+        <div style={{ fontWeight: 800, fontSize: 18, color: "#0f172a", marginBottom: 8, fontFamily: "'Moftal Icones', 'Georgia', serif" }}>{media.name}</div>
         <p style={{ fontSize: 12, margin: "0 0 8px" }}>{tr("Presse & Information")}</p>
         <div style={{ borderTop: "1px solid #e2e8f0", marginTop: 16, paddingTop: 16, fontSize: 11 }}>
           <button onClick={() => navigate("/")} style={{ marginLeft: 16, color: "#64748b", background: "none", border: "none", cursor: "pointer", fontSize: 11, textDecoration: "underline" }}><img src="/logo-moftal.svg" alt="" style={{ width: 14, height: 14, verticalAlign: "middle", marginRight: 5, background: "white", borderRadius: 4, padding: 1 }} />{tr("Retour à la plateforme")}</button>
