@@ -1266,7 +1266,7 @@ export default function AdminBadges() {
                   <option value="">Sélectionner un badge</option>
                   {badges.map((badge) => (
                     <option key={badge.id} value={badge.id}>
-                      {badge.name}
+                      {badge.icon} {badge.name}
                     </option>
                   ))}
                 </select>

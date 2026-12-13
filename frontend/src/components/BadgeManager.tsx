@@ -2,7 +2,6 @@ import React, { useState, useEffect } from 'react';
 import toast from 'react-hot-toast';
 import { useTraduction } from '../i18n/traduction';
 
-import { sansIcones } from '../utils/sansIcones';
 const API_BASE = (import.meta.env.VITE_API_URL || 'http://localhost:5002').replace(/\/api\/?$/, '');
 
 interface Badge {
@@ -316,13 +315,13 @@ export default function BadgeManager() {
                   onChange={(e) => setNewBadge({...newBadge, category: e.target.value})}
                   className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
                 >
-                  <option value="achievement">{sansIcones(tr("🏆 Réussite"))}</option>
-                  <option value="education">{sansIcones(tr("📚 Éducation"))}</option>
-                  <option value="faith">{sansIcones(tr("🙏 Foi"))}</option>
-                  <option value="family">{sansIcones(tr("👨‍👩‍👧‍👦 Famille"))}</option>
-                  <option value="health">{sansIcones(tr("🏥 Santé"))}</option>
-                  <option value="social">{sansIcones(tr("👥 Social"))}</option>
-                  <option value="special">{sansIcones(tr("⭐ Spécial"))}</option>
+                  <option value="achievement">{tr("🏆 Réussite")}</option>
+                  <option value="education">{tr("📚 Éducation")}</option>
+                  <option value="faith">{tr("🙏 Foi")}</option>
+                  <option value="family">{tr("👨‍👩‍👧‍👦 Famille")}</option>
+                  <option value="health">{tr("🏥 Santé")}</option>
+                  <option value="social">{tr("👥 Social")}</option>
+                  <option value="special">{tr("⭐ Spécial")}</option>
                 </select>
               </div>
 
@@ -412,7 +411,7 @@ export default function BadgeManager() {
                   <option value="">{tr("Sélectionner un badge")}</option>
                   {badges.map(badge => (
                     <option key={badge.id} value={badge.id}>
-                      {badge.name} ({badge.rarity})
+                      {badge.icon} {badge.name} ({badge.rarity})
                     </option>
                   ))}
                 </select>
