@@ -453,16 +453,18 @@ function App() {
     {isLoggedIn && !isFullscreenPage && <InvitationInstallerMoftal />}
     {isLoggedIn && !isFullscreenPage && <InvitationNotifications />}
     {!isFullscreenPage && <AvertissementDoubleInstallation />}
-    <div className={`flex flex-col bg-stone-50 dark:bg-gray-900${!isFullscreenPage ? ' max-w-[500px] mx-auto shadow-2xl min-h-dvh' : ''}${isHome ? ' h-dvh overflow-hidden' : ''}`} style={{ overflowX: isHome ? undefined : 'clip' }}>
+    {/* Accueil connecté : une seule page, sans défiler, sur ordinateur comme sur
+        téléphone — hauteur de l'écran ; les cartes Famille se resserrent si la place manque. */}
+    <div className={`flex flex-col bg-stone-50 dark:bg-gray-900${!isFullscreenPage ? ' max-w-[500px] mx-auto shadow-2xl min-h-dvh' : ''}${isHome ? ' h-dvh overflow-hidden' : ''}${isAccueilConnecte && !isFullscreenPage ? ' h-dvh' : ''}`} style={{ overflowX: isHome ? undefined : 'clip' }}>
       {/* Header site principal — masqué en mode Espace Gestion ou Vitrine, et sur les
           pages qui n'ont rien à y afficher (Famille/Terre ADAM/Échanges/Services ont
           leur propre en-tête) : sinon la barre restait affichée vide, blanche. */}
       {/* ══ MASTHEAD STICKY — Logo + Carte Profil + Navigation (reste collé en haut) ══ */}
       {!isFullscreenPage && (isAccueilConnecte || showFullHeader) && (
-        <div ref={mastheadRef} className={`sticky top-0 z-50 bg-white dark:bg-gray-900 safe-area-inset-top${familyMenuOpen ? '' : ' shadow-sm'}`}>
+        <div ref={mastheadRef} className={`sticky top-0 z-50 bg-white dark:bg-gray-900 safe-area-inset-top${familyMenuOpen ? '' : ' shadow-sm'}${isAccueilConnecte ? ' min-h-0 flex flex-col' : ''}`}>
 
           {/* Ligne 1 : Logo + Carte profil (compacte) + Cloche */}
-          <div className="max-w-7xl mx-auto pl-1.5 pr-3 xs:pr-4 sm:pr-6 pt-0 pb-1">
+          <div className="max-w-7xl mx-auto pl-1.5 shrink-0 w-full pr-3 xs:pr-4 sm:pr-6 pt-0 pb-1">
             <div className="flex items-center justify-between gap-2">
               {/* Gauche : Logo — même taille et même place qu'avant (mt-1 compense
                   le carreau profil agrandi vers le haut) */}
@@ -591,8 +593,8 @@ function App() {
           {/* Ligne 3 : Navigation (Terre ADAM / Activité / Échanges / Services) — visible uniquement sur la page d'accueil.
               Pas de bouton « Famille » : ses cartes sont déjà affichées juste en dessous. */}
           {isAccueilConnecte && (
-            <div className="border-t border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900">
-              <div className="grid grid-cols-4 px-1 py-1">
+            <div className="border-t border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 min-h-0 flex flex-col">
+              <div className="grid grid-cols-4 px-1 py-1 shrink-0">
                 {([
                   { id: "terre-adam", label: t('nav.terre_adam')   || "Terre ADAM", icon: "🌍",  path: "/terre-adam" },
                   { id: "activite",   label: t('header.manage_pro') || "Activité",  icon: "🎯",  path: "/gestion-interne?tab=activite" },
@@ -621,8 +623,10 @@ function App() {
               {/* Cartes Famille — toujours affichées sur l'Accueil : Famille (l'arbre,
                   anciennement « Héritage »), Amitié, Récit, Solidarité. */}
               {familyMenuOpen && (
-                <div className="bg-white">
-                  <div className="grid grid-cols-2 gap-3 p-4 pt-3 max-w-md mx-auto">
+                <div className="bg-white min-h-0 flex flex-col">
+                  {/* Lignes minmax(0, auto) : taille normale (celle du téléphone) quand
+                      la place suffit, plus basses quand l'écran est moins haut. */}
+                  <div className="grid grid-cols-2 gap-3 p-4 pt-3 max-w-md mx-auto w-full min-h-0 flex-1" style={{ gridTemplateRows: 'repeat(2, minmax(0, auto))' }}>
                     {([
                       { id: "heritage",   emoji: "🌳", labelKey: "famille.menu.heritage"   },
                       { id: "amitie",     emoji: "💕", labelKey: "famille.menu.amitie"     },
@@ -632,7 +636,7 @@ function App() {
                       <button
                         key={item.id}
                         onClick={() => { setFamilyMenuOpen(false); navigate("/famille", { state: { tab: item.id } }); }}
-                        className="relative flex flex-col items-center gap-2 rounded-xl border border-gray-200 bg-white px-3 py-6 hover:bg-gray-50 active:bg-gray-100 transition-colors shadow-sm"
+                        className="relative flex flex-col items-center justify-center gap-2 overflow-hidden rounded-xl border border-gray-200 bg-white px-3 py-1 h-[108px] max-h-full min-h-0 hover:bg-gray-50 active:bg-gray-100 transition-colors shadow-sm"
                       >
                         <Pastille className="absolute top-2 right-2" n={item.id === "heritage" ? nouveautes.galerie : item.id === "recit" ? nouveautes.recit : item.id === "amitie" ? nouveautes.amitie : 0} />
                         {item.id === "heritage"
