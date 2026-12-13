@@ -173,7 +173,8 @@ export default function GestionReseau() {
 
   if (error) return <AccesRefuseGestion message={error} couleur={BLUE} emoji="🌐" />;
 
-  const isAdminViewing = isAdmin(user) && user?.numeroH !== tenant?.owner_numero_h;
+  // Espace de référence (propriétaire « ADMIN-G7 ») : celui de l'administrateur
+  const isAdminViewing = isAdmin(user) && tenant?.owner_numero_h !== "ADMIN-G7" && user?.numeroH !== tenant?.owner_numero_h;
 
   const TABS: { id: Tab; label: string; icon: string }[] = [
     { id: "dashboard",   label: "Dashboard",    icon: "📊" },
