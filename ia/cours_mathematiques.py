@@ -92,7 +92,7 @@ Notation : f : x → f(x) ou y = f(x)
 
 **Domaine de définition :**
 - Ensemble des valeurs de x où f est définie
-- f(x) = 1/x → x ≠ 0 → D_f = ℝ \ {0}
+- f(x) = 1/x → x ≠ 0 → D_f = ℝ \\ {0}
 - f(x) = √x → x ≥ 0 → D_f = [0 ; +∞[
 
 **Fonctions de référence :**
@@ -108,7 +108,7 @@ Notation : f : x → f(x) ou y = f(x)
    - Minimum en x = 0 : f(0) = 0
 
 3. **Fonction inverse : f(x) = 1/x**
-   - Définie sur ℝ \ {0}
+   - Définie sur ℝ \\ {0}
    - Hyperbole, décroissante sur chaque intervalle
    - Asymptotes : x = 0 (verticale) et y = 0 (horizontale)
 

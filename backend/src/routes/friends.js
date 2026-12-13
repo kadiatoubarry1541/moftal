@@ -526,7 +526,9 @@ router.get('/suggestions', async (req, res) => {
       const v = val(me[attr]);
       if (v && !(attr === 'nomFamille' && v === 'membre')) parts.push(`CASE WHEN ${norm(attr)} = ${sequelize.escape(v)} THEN ${poids} ELSE 0 END`);
     }
-    const score = parts.length ? parts.join(' + ') : '0';
+    // Sans critère (profil encore vide) : pas de tri par score — un « ORDER BY 0 »
+    // est lu par PostgreSQL comme une position de colonne et la requête échoue.
+    const ordre = parts.length ? [[sequelize.literal(`(${parts.join(' + ')})`), 'DESC']] : [];
 
     const users = await User.findAll({
       where: {
@@ -535,7 +537,7 @@ router.get('/suggestions', async (req, res) => {
         [Op.and]: [sequelize.literal(sansComptesAdmin('"User".')), ...sansVoisins]
       },
       attributes: ['numeroH', 'prenom', 'nomFamille', 'photo', 'activite1', 'lieu1', 'lieu2', 'lieu3', 'treeVisibility'],
-      order: [[sequelize.literal(score), 'DESC'], ['created_at', 'DESC']],
+      order: [...ordre, ['created_at', 'DESC']],
       limit: limit + 1,
       offset
     });
