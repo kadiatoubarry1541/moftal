@@ -594,7 +594,7 @@ export function FloatingMessenger() {
         className="floating-messenger-btn fixed z-50 rounded-full bg-gradient-to-r from-emerald-500 to-sky-500 text-white shadow-lg hover:shadow-xl active:scale-95 transition-transform min-w-[56px] min-h-[56px] w-14 h-14 flex items-center justify-center text-2xl"
         style={{ right: 'max(1rem, env(safe-area-inset-right, 0px))' }}
       >
-        💬
+        <img src="/icones/message.svg" alt="" width={30} height={28} className="h-7 w-[30px] object-contain" />
         {nonLus.total > 0 && (
           <span
             aria-label={`${nonLus.total} message${nonLus.total > 1 ? 's' : ''} non lu${nonLus.total > 1 ? 's' : ''}`}

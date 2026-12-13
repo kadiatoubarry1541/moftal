@@ -1,0 +1,21 @@
+# Icônes de Moftal
+
+Les icônes des menus principaux sont des images enregistrées ici : elles
+s'affichent pareil sur tous les appareils (ordinateur, téléphone, tablette).
+
+| Fichier | Où |
+|---|---|
+| `terre-adam.webp` | Menu du haut : Terre ADAM |
+| `activite.svg` | Menu du haut : Activité |
+| `services.svg` | Menu du haut : Services |
+| `famille-arbre.svg`, `famille.svg` | Famille (carte, en-tête, arbre généalogique) |
+| `amitie.svg` | Famille : Amitié |
+| `recit.svg` | Famille : Récit |
+| `solidarite.svg` | Famille : Solidarité |
+| `message.svg` | Bouton rond de la messagerie |
+
+`activite`, `services`, `amitie`, `recit` et `message` ont été dessinés pour Moftal.
+`solidarite` part d'un dessin libre de poignée de main (licence Apache 2.0,
+https://www.apache.org/licenses/LICENSE-2.0), avec lumière et reflets ajoutés.
+
+Pour changer une icône : remplacer le fichier ici, sous le même nom.

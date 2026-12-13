@@ -94,7 +94,7 @@ export default defineConfig(({ mode }) => {
         },
         injectManifest: {
           // PNG exclus du précache : logo.png (227KB) + armoiries (325KB) = 552KB économisés
-          globPatterns: ["**/*.{js,css,html,ico,webp,woff2}"],
+          globPatterns: ["**/*.{js,css,html,ico,webp,woff2}", "icones/*.svg"],
           // La carte (≈1 Mo) n'est téléchargée que par ceux qui l'ouvrent
           globIgnores: ["**/carte-*"],
         },

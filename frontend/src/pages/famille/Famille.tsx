@@ -88,7 +88,7 @@ export default function Famille() {
               <h1 style={{ color: 'white', fontWeight: 800, fontSize: 19, letterSpacing: '-0.2px', margin: 0, display: 'flex', alignItems: 'center', gap: 8 }}>
                 {current.id === 'heritage'
                   ? <span style={{ background: 'white', borderRadius: 10, padding: 3, display: 'inline-flex' }}><img src="/icones/famille-arbre.svg" alt="" width={30} height={32} style={{ height: 32, width: 'auto' }} /></span>
-                  : current.emoji}
+                  : <img src={`/icones/${current.id}.svg`} alt="" width={30} height={30} style={{ height: 30, width: 30, objectFit: 'contain' }} />}
                 {t(current.labelKey)}
               </h1>
             ) : (
@@ -150,7 +150,7 @@ export default function Famille() {
                 <Pastille className="absolute top-2 right-2" n={item.id === 'heritage' ? nouveautes.galerie : item.id === 'recit' ? nouveautes.recit : item.id === 'amitie' ? nouveautes.amitie : 0} />
                 {item.id === 'heritage'
                   ? <img src="/icones/famille-arbre.svg" alt="" width={46} height={48} className="h-12 w-auto max-w-full -my-[9px]" />
-                  : <span className="text-3xl leading-none">{item.emoji}</span>}
+                  : <img src={`/icones/${item.id}.svg`} alt="" width={36} height={36} className="h-9 w-9 object-contain" />}
                 <span className="text-sm font-bold text-gray-900 text-center">{t(item.labelKey)}</span>
               </button>
             ))}
