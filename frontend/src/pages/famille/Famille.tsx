@@ -93,7 +93,7 @@ export default function Famille() {
               </h1>
             ) : (
               <h1 style={{ color: 'white', fontWeight: 800, fontSize: 19, letterSpacing: '-0.2px', margin: 0, display: 'flex', alignItems: 'center', gap: 8 }}>
-                <img src="/icones/logo-famille.webp" alt="" width={34} height={34} style={{ width: 34, height: 34, objectFit: 'contain' }} />
+                <img src="/icones/famille-clair.svg" alt="" width={34} height={34} style={{ width: 34, height: 34, objectFit: 'contain' }} />
                 {t('nav.famille')}
               </h1>
             )}

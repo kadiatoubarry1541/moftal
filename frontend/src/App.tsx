@@ -607,7 +607,7 @@ function App() {
                     {item.id === "echanges"
                       ? <SalesIcon size={31} className="text-gray-500" />
                       : item.id === "famille"
-                        ? <img src="/icones/logo-famille.webp" alt="" width={31} height={31} className="h-[31px] w-[31px] object-contain" />
+                        ? <img src="/icones/famille.svg" alt="" width={31} height={31} className="h-[31px] w-[31px] object-contain" />
                         : <span className="text-[29px] leading-none">{item.icon}</span>
                     }
                     <span className={`whitespace-nowrap text-[11px] font-medium ${item.id === "famille" && familyMenuOpen ? "text-emerald-700 font-bold" : "text-gray-600"}`}>
