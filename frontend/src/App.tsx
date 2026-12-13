@@ -594,7 +594,7 @@ function App() {
               Pas de bouton « Famille » : ses cartes sont déjà affichées juste en dessous. */}
           {isAccueilConnecte && (
             <div className="border-t border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 min-h-0 flex flex-col">
-              <div className="grid grid-cols-4 px-1 py-1 shrink-0">
+              <div className="grid grid-cols-4 gap-2 px-3 py-2.5 shrink-0">
                 {([
                   { id: "terre-adam", label: t('nav.terre_adam')   || "Terre ADAM", icon: "🌍",  path: "/terre-adam" },
                   { id: "activite",   label: t('header.manage_pro') || "Activité",  icon: "🎯",  path: "/gestion-interne?tab=activite" },
@@ -604,7 +604,7 @@ function App() {
                   <button
                     key={item.id}
                     onClick={() => navigate(item.path)}
-                    className="relative flex flex-col items-center justify-center gap-0.5 py-1.5 rounded-xl transition-all hover:bg-gray-50"
+                    className="relative flex flex-col items-center justify-center gap-1 py-2.5 rounded-xl border border-gray-200 bg-white shadow-sm transition-all hover:bg-gray-50 active:bg-gray-100 dark:border-gray-700 dark:bg-gray-800"
                   >
                     <Pastille className="absolute top-0 right-1" n={item.id === "terre-adam" ? nouveautes.terreAdam : 0} />
                     {item.id === "echanges"
@@ -636,12 +636,12 @@ function App() {
                       <button
                         key={item.id}
                         onClick={() => { setFamilyMenuOpen(false); navigate("/famille", { state: { tab: item.id } }); }}
-                        className="relative flex flex-col items-center justify-center gap-2 overflow-hidden rounded-xl border border-gray-200 bg-white px-3 py-1 h-[108px] max-h-full min-h-0 hover:bg-gray-50 active:bg-gray-100 transition-colors shadow-sm"
+                        className="relative flex flex-col items-center justify-center gap-1.5 overflow-hidden rounded-xl border border-gray-200 bg-white px-3 py-1 h-[84px] max-h-full min-h-0 hover:bg-gray-50 active:bg-gray-100 transition-colors shadow-sm"
                       >
                         <Pastille className="absolute top-2 right-2" n={item.id === "heritage" ? nouveautes.galerie : item.id === "recit" ? nouveautes.recit : item.id === "amitie" ? nouveautes.amitie : 0} />
                         {item.id === "heritage"
-                          ? <img src="/icones/famille-arbre.svg" alt="" width={46} height={48} className="h-12 w-auto max-w-full -my-[9px]" />
-                          : <span className="text-3xl leading-none">{item.emoji}</span>}
+                          ? <img src="/icones/famille-arbre.svg" alt="" width={46} height={48} className="h-10 w-auto max-w-full -my-[8px]" />
+                          : <span className="text-2xl leading-none">{item.emoji}</span>}
                         <span className="text-sm font-bold text-gray-900 text-center">{t(item.labelKey)}</span>
                       </button>
                     ))}
