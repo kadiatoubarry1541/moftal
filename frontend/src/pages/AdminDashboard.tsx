@@ -20,6 +20,7 @@ import type { UserData } from "../utils/auth";
 import type { ResponsablePage } from "../utils/adminApi";
 import AdminResponsables from "../components/AdminResponsables";
 import AdminActivitesBloquees from "../components/AdminActivitesBloquees";
+import LogoArbreFamille from "../components/LogoArbreFamille";
 
 interface ProfessionalAccount {
   id: string;
@@ -2595,7 +2596,7 @@ export default function AdminDashboard() {
                   <div className="text-xs text-indigo-700">Créer et gérer les gouvernements et leurs membres</div>
                 </button>
                 <button onClick={() => navigate("/famille")} className="bg-green-50 hover:bg-green-100 border border-green-200 rounded-xl p-5 text-left transition-colors">
-                  <div className="text-2xl mb-2">🌳</div>
+                  <div className="mb-2"><LogoArbreFamille size={36} /></div>
                   <div className="font-semibold text-green-900">Arbre Généalogique</div>
                   <div className="text-xs text-green-700">Voir et gérer les arbres familiaux</div>
                 </button>

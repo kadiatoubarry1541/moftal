@@ -2,6 +2,7 @@ import type { ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { isAdmin } from '../utils/auth'
 import { useTraduction } from '../i18n/traduction'
+import LogoArbreFamille from "./LogoArbreFamille";
 
 type Genre = 'HOMME' | 'FEMME' | 'AUTRE'
 
@@ -123,7 +124,7 @@ export function FamilleQuickNav({
         className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white text-2xl shadow-sm ring-1 ring-emerald-200/80 dark:bg-gray-800 dark:ring-emerald-700 sm:h-11 sm:w-11 sm:text-[1.65rem]"
         aria-hidden
       >
-        {primaryItems[0].emoji}
+        <LogoArbreFamille size={34} />
       </span>
       <span className="min-w-0 flex-1 text-left">
         <span className="block text-sm font-bold leading-tight text-gray-900 dark:text-white sm:text-base">
@@ -166,7 +167,7 @@ export function FamilleQuickNav({
     )
   }
 
-  function SectionHeader({ icon, title, subtitle }: { icon: string; title: string; subtitle?: string }) {
+  function SectionHeader({ icon, title, subtitle }: { icon: ReactNode; title: string; subtitle?: string }) {
     return (
       <div className="mb-2 flex items-start gap-2.5 sm:mb-3">
         <span
@@ -210,7 +211,7 @@ export function FamilleQuickNav({
     return (
       <div className="space-y-6">
         <div>
-          <SectionHeader icon="🌳" title={tr("Mon arbre")} subtitle={tr("Galerie, messages, généalogie")} />
+          <SectionHeader icon={<LogoArbreFamille size={30} />} title={tr("Mon arbre")} subtitle={tr("Galerie, messages, généalogie")} />
           {renderTreeRow()}
         </div>
         <div>

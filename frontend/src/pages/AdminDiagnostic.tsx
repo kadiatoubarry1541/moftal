@@ -2,6 +2,7 @@ import { useState, useEffect, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
 import { config } from "../config/api";
 import { useTraduction } from "../i18n/traduction";
+import LogoArbreFamille from "../components/LogoArbreFamille";
 
 interface Donnees {
   utilisateurs: number | null;
@@ -243,7 +244,7 @@ export default function AdminDiagnostic() {
             </div>
 
             <div className="bg-white rounded-2xl border border-gray-200 shadow-sm p-5">
-              <p className="text-sm font-bold text-gray-500 mb-1">{tr("🌳 Groupes familiaux (Résidence)")}</p>
+              <p className="text-sm font-bold text-gray-500 mb-1 flex items-center gap-1.5"><LogoArbreFamille size={20} />{tr("🌳 Groupes familiaux (Résidence)").replace(/^🌳\s*/, "")}</p>
               <Chiffre valeur={donnees.residenceGroupes} />
             </div>
 

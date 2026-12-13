@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { isAdmin, getNumeroHForDisplay } from '../../utils/auth'
 import { useTraduction } from '../../i18n/traduction'
+import LogoArbreFamille from "../../components/LogoArbreFamille";
 
 const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:5002'
 
@@ -101,7 +102,7 @@ export default function FamilleAdminArbres() {
           {tr("Retour à la vue Admin")}
         </Link>
         <h1 className="text-2xl font-bold text-gray-800 flex items-center gap-2">
-          <span className="text-3xl">🌳</span>
+          <LogoArbreFamille size={40} />
           {tr("Toutes les familles")}
         </h1>
       </div>

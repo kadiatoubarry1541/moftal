@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom'
 import { isAdmin, getNumeroHForDisplay } from '../../utils/auth'
 import { useTraduction } from '../../i18n/traduction'
 import PlacerDansArbreAdmin from '../../components/PlacerDansArbreAdmin'
+import LogoArbreFamille from "../../components/LogoArbreFamille";
 
 const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:5002'
 
@@ -198,7 +199,8 @@ export default function FamilleAdmin() {
           to="/famille/admin/arbres"
           className="inline-flex items-center gap-2 px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-medium rounded-lg transition-colors shadow-sm"
         >
-          {tr('🌳 Toutes les familles')}
+          <span className="inline-flex rounded-md bg-white p-0.5"><LogoArbreFamille size={22} /></span>
+          {tr('Toutes les familles')}
         </Link>
       </div>
 
