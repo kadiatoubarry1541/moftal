@@ -199,9 +199,6 @@ export default function ProSection({ type, title, icon, description, hideEmptyMe
                   <h3 className="font-bold text-sm sm:text-base text-gray-900 dark:text-gray-100 leading-snug break-words">
                     {t.name}
                   </h3>
-                  <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded-full flex-shrink-0 text-indigo-700 bg-indigo-50 border border-indigo-200 dark:text-indigo-300 dark:bg-indigo-900/30 dark:border-indigo-800">
-                    {tr("Espace Gestion")}
-                  </span>
                 </div>
                 {t.description && (
                   <p className="text-[11px] text-gray-600 dark:text-gray-300 mb-2 line-clamp-2">{t.description}</p>
@@ -259,11 +256,6 @@ export default function ProSection({ type, title, icon, description, hideEmptyMe
                     <h3 className="font-bold text-sm sm:text-base text-gray-900 dark:text-gray-100 leading-snug break-words">
                       {pro.name}
                     </h3>
-                    {site && vitrinePath && (
-                      <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded-full flex-shrink-0 text-indigo-700 bg-indigo-50 border border-indigo-200 dark:text-indigo-300 dark:bg-indigo-900/30 dark:border-indigo-800">
-                        {tr("Espace Gestion")}
-                      </span>
-                    )}
                     {prox && (
                       <span
                         className="text-[10px] font-semibold px-1.5 py-0.5 rounded-full flex-shrink-0"
