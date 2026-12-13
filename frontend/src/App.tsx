@@ -606,7 +606,9 @@ function App() {
                     <Pastille className="absolute top-0 right-1" n={item.id === "terre-adam" ? nouveautes.terreAdam : item.id === "famille" ? nouveautes.recit + nouveautes.galerie + nouveautes.amitie : 0} />
                     {item.id === "echanges"
                       ? <SalesIcon size={31} className="text-gray-500" />
-                      : <span className="text-[29px] leading-none">{item.icon}</span>
+                      : item.id === "famille"
+                        ? <img src="/icones/logo-famille.webp" alt="" width={31} height={31} className="h-[31px] w-[31px] object-contain" />
+                        : <span className="text-[29px] leading-none">{item.icon}</span>
                     }
                     <span className={`whitespace-nowrap text-[11px] font-medium ${item.id === "famille" && familyMenuOpen ? "text-emerald-700 font-bold" : "text-gray-600"}`}>
                       {item.label}
