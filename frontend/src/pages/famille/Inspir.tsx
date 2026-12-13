@@ -55,6 +55,26 @@ const formatPostDate = (d: string) => {
 };
 
 
+// Vidéo du fil : le cadre noir est entièrement rempli (pas de bandes noires).
+// Le cadre prend la forme de la vidéo, bornée entre 4:5 (verticale) et 16:9
+// (horizontale) ; la vidéo remplit le cadre (léger recadrage si besoin).
+// En plein écran, la vidéo s'affiche en entier.
+function VideoInspir({ src }: { src: string }) {
+  const [ratio, setRatio] = useState(16 / 9);
+  return (
+    <div className="bg-black w-full overflow-hidden" style={{ aspectRatio: String(ratio) }}>
+      <video src={src} controls playsInline preload="metadata"
+        onLoadedMetadata={(e) => {
+          const v = e.currentTarget;
+          if (v.videoWidth && v.videoHeight) {
+            setRatio(Math.min(16 / 9, Math.max(4 / 5, v.videoWidth / v.videoHeight)));
+          }
+        }}
+        className="block w-full h-full object-cover bg-black [&:fullscreen]:object-contain" />
+    </div>
+  );
+}
+
 function calculateAge(dateNaissance?: string): number | null {
   if (!dateNaissance) return null;
   const b = new Date(dateNaissance);
@@ -570,10 +590,7 @@ export default function Inspir() {
 
                       {/* Média en grand */}
                       {post.messageType === 'video' && mediaUrl && (
-                        <div className="bg-black">
-                          <video src={mediaUrl} controls playsInline preload="metadata"
-                            className="block w-full aspect-video object-contain bg-black" style={{ maxHeight: '80vh' }} />
-                        </div>
+                        <VideoInspir src={mediaUrl} />
                       )}
                       {post.messageType === 'image' && mediaUrl && (
                         <div className="bg-gray-100">
