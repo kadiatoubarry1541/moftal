@@ -477,10 +477,10 @@ function App() {
               {isAccueilConnecte && currentUser && (
                 <button
                   onClick={() => navigate("/moi/profil")}
-                  className="flex-1 min-w-0 h-[92px] overflow-hidden flex items-center gap-2 px-2 py-1 rounded-2xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors text-left"
+                  className="flex-1 min-w-0 h-[92px] overflow-hidden flex items-center gap-2 pl-[0.5px] pr-2 py-0 rounded-2xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors text-left"
                 >
                   {/* Même carte pour tous les comptes (modèle = ce que voit l'admin) :
-                      photo ronde 81px, hauteur fixe 92px, nom sur une ligne chacun en entier
+                      photo ronde 89px (à 0,5px du bord du carreau), hauteur fixe 92px, nom sur une ligne chacun en entier
                       (écrit plus petit s'il est long, jamais coupé) — un nom long ou des
                       logos attribués ne grandissent jamais la carte. */}
                   {(() => {
@@ -488,7 +488,7 @@ function App() {
                       currentUser.photo || currentUser.manPhoto || currentUser.familyPhoto
                     );
                     return (
-                      <span className="w-[81px] h-[81px] rounded-full overflow-hidden flex-shrink-0 block">
+                      <span className="w-[89px] h-[89px] rounded-full overflow-hidden flex-shrink-0 block">
                         <img
                           src={photoUrl || DefaultAvatar}
                           alt="Photo de profil"
