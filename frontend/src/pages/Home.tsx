@@ -1,25 +1,33 @@
-import { useEffect } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, Navigate } from 'react-router-dom'
 import { useI18n } from '../i18n/useI18n'
+import { getSessionUser } from '../utils/auth'
+
+/**
+ * Déjà connecté ? On va directement à l'accueil connecté (/compte).
+ * Même règle que l'en-tête de l'application (getSessionUser) : avant, l'en-tête
+ * affichait le profil connecté mais cette page exigeait en plus la clé « token »,
+ * et montrait « Connexion / Créer un compte » sous le profil (application installée
+ * qui s'ouvre sur « / »).
+ */
+function utilisateurConnecte(): boolean {
+  const user = getSessionUser()
+  if (!user) return false
+  // Jeton gardé seulement dans la session : on le remet à sa place habituelle
+  try {
+    if (!localStorage.getItem('token')) {
+      const parsed = JSON.parse(localStorage.getItem('session_user') || '{}')
+      if (parsed?.token) localStorage.setItem('token', parsed.token)
+    }
+  } catch { /* session illisible : getSessionUser l'a déjà validée */ }
+  return true
+}
 
 export function Home() {
   const { t } = useI18n()
-  const navigate = useNavigate()
 
-  // Auto-redirect si déjà connecté — on ouvre directement le fil
-  useEffect(() => {
-    try {
-      const session = localStorage.getItem('session_user')
-      const token   = localStorage.getItem('token')
-      if (session && token) {
-        const parsed = JSON.parse(session)
-        const user   = parsed.userData || parsed
-        if (user?.numeroH) {
-          navigate('/compte', { replace: true })
-        }
-      }
-    } catch {}
-  }, [navigate])
+  // Redirection immédiate (pas d'effet après affichage) : la page de bienvenue
+  // n'apparaît jamais, même un instant, pour un utilisateur connecté.
+  if (utilisateurConnecte()) return <Navigate to="/compte" replace />
 
   return (
     <div className="flex-1 flex flex-col">
