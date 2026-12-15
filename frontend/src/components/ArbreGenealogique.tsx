@@ -20,7 +20,16 @@ const API_BASE = (import.meta.env.VITE_API_URL || 'http://localhost:5002').repla
  *  site — jamais un lien « javascript: » ou autre venu d'une donnée saisie. */
 function photoSure(url?: string | null): string | undefined {
   const u = String(url || '').trim()
-  return /^(https?:\/\/|data:image\/|blob:|\/(?!\/))/i.test(u) ? u : undefined
+  if (!u) return undefined
+  // Image intégrée (photo envoyée depuis le téléphone)
+  if (/^data:image\/(png|jpe?g|gif|webp);base64,[a-z0-9+/=\s]+$/i.test(u)) return u
+  try {
+    const adresse = new URL(u, window.location.origin)
+    // Adresse reconstruite : seuls http(s) et blob passent, jamais « javascript: »
+    return ['http:', 'https:', 'blob:'].includes(adresse.protocol) ? adresse.href : undefined
+  } catch {
+    return undefined
+  }
 }
 
 interface FamilyMember {
