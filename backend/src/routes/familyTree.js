@@ -1245,6 +1245,49 @@ export async function rejoindreArbreFratrie(a, b) {
   // L'ancien arbre de la personne reste tel quel : on ne supprime jamais les données de quelqu'un.
 }
 
+/** Après le retrait d'un lien (frère/sœur, parent/enfant) : une personne qui
+ *  n'a plus AUCUN lien avec un arbre n'en fait plus partie (sinon elle voyait
+ *  encore la famille et ses messages). Elle garde toujours son propre arbre et
+ *  tout ce qu'elle a fait : seule sa place dans l'arbre de l'autre famille
+ *  est retirée (son propre arbre est recréé à sa prochaine visite s'il le faut).
+ *  Une personne placée par les parents de son profil (avant les liens
+ *  confirmés) ou qui a créé l'arbre y reste. */
+export async function quitterArbresSansLien(numeros) {
+  for (const n of [...new Set(numeros.filter(Boolean))]) {
+    const arbres = await FamilyTree.findAll({ where: { members: { [Op.contains]: [n] }, isActive: true } });
+    const personne = await User.findOne({ where: { numeroH: n }, attributes: ['numeroH', 'numeroHPere', 'numeroHMere'] });
+    for (const t of arbres) {
+      if (t.rootMember === n) continue;
+      const autres = (t.members || []).filter((m) => m !== n);
+      const parentsArbre = [t.numeroHPere, t.numeroHMere].filter(Boolean);
+      const memeN = (a, b) => normalizeNumeroH(a) && normalizeNumeroH(a) === normalizeNumeroH(b);
+      if (personne && parentsArbre.some((p) => memeN(p, personne.numeroHPere) || memeN(p, personne.numeroHMere))) continue;
+      const parentConfirme = parentsArbre.length && await ParentChildLink.findOne({
+        where: { childNumeroH: n, parentNumeroH: { [Op.in]: parentsArbre }, status: 'active', isActive: true }
+      });
+      if (parentConfirme) continue;
+      const [fratrie] = autres.length ? await sequelize.query(
+        `SELECT 1 FROM sibling_links
+          WHERE is_active = true AND status = 'active'
+            AND ((numero_h1 = :n AND numero_h2 IN (:autres)) OR (numero_h2 = :n AND numero_h1 IN (:autres)))
+          LIMIT 1`,
+        { replacements: { n, autres }, type: QueryTypes.SELECT }
+      ) : [];
+      if (fratrie) continue;
+      const parentCommun = autres.length && await sequelize.query(
+        `SELECT 1 FROM parent_child_links a
+           JOIN parent_child_links b ON b.parent_numero_h = a.parent_numero_h
+          WHERE a.child_numero_h = :n AND b.child_numero_h IN (:autres)
+            AND a.status = 'active' AND a.is_active = true AND b.status = 'active' AND b.is_active = true
+          LIMIT 1`,
+        { replacements: { n, autres }, type: QueryTypes.SELECT }
+      );
+      if (parentCommun && parentCommun.length) continue;
+      await t.update({ members: autres });
+    }
+  }
+}
+
 export async function addUserToFamilyTree(numeroH, numeroHPereRaw, numeroHMereRaw) {
   const numeroHPere = normalizeNumeroH(numeroHPereRaw);
   const numeroHMere = normalizeNumeroH(numeroHMereRaw);
