@@ -21,6 +21,7 @@ export interface FamilyMember {
   children?: string[];
   isVisible?: boolean; // Si les conditions sont remplies
   missingConditions?: string[]; // Conditions manquantes pour afficher ce membre
+  branche?: 'pere' | 'mere'; // Grand-parent défunt : côté du père ou de la mère
 }
 
 interface UserData {
@@ -324,6 +325,10 @@ export function buildFamilyTree(userData: UserData, deceasedMembers: DefuntServe
       'fille': 'enfant',
       'grand-pere': 'grand-pere',
       'grand-mere': 'grand-mere',
+      'grand-pere-paternel': 'grand-pere',
+      'grand-mere-paternelle': 'grand-mere',
+      'grand-pere-maternel': 'grand-pere',
+      'grand-mere-maternelle': 'grand-mere',
       'arriere-grand-pere': 'grand-pere',
       'arriere-grand-mere': 'grand-mere',
       'frere': 'frere',
@@ -374,7 +379,8 @@ export function buildFamilyTree(userData: UserData, deceasedMembers: DefuntServe
         relation: rel,
         generation: genMap[rel] || 'G0',
         isDeceased: true,
-        isVisible: true
+        isVisible: true,
+        branche: /paternel/.test(relationBrute || '') ? 'pere' : /maternel/.test(relationBrute || '') ? 'mere' : undefined
       }
       tree.push(deceasedMember)
     })

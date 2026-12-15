@@ -672,7 +672,8 @@ export function ArbreGenealogique({ userData, cercleCounts, treeHidden = [], onT
     opts?: { label?: string }
   ) => {
     const fullName = `${person.prenom ?? ''} ${person.nomFamille ?? ''}`.trim() || opts?.label || '—'
-    const numero = getNumeroHForDisplay(person.numeroH, false) || '—'
+    // Case vide : rien à la place du NuméroH (ni tiret ni nom de famille seul)
+    const numero = getNumeroHForDisplay(person.numeroH, false)
     const stroke = '#1a8f1a' // emerald-600
     const textDark = '#0f172a' // slate-900
     const textMuted = '#475569' // slate-600
@@ -727,8 +728,9 @@ export function ArbreGenealogique({ userData, cercleCounts, treeHidden = [], onT
   const renderPlusButton = (cx: number, cy: number, label: string, relation: string) => (
     <g style={{ cursor: 'pointer' }} onClick={() => openAddForm(relation)}>
       <title>{label}</title>
-      <circle cx={cx + 55} cy={cy + 20} r={13} fill="#22a722" stroke="white" strokeWidth="2"/>
-      <text x={cx + 55} y={cy + 25} textAnchor="middle" fontSize="16" fill="white" fontWeight="bold">+</text>
+      {/* Posé sur le coin bas-droit de la case : ne cache jamais le NuméroH */}
+      <circle cx={cx + 68} cy={cy + 42} r={11} fill="#22a722" stroke="white" strokeWidth="2"/>
+      <text x={cx + 68} y={cy + 47} textAnchor="middle" fontSize="15" fill="white" fontWeight="bold">+</text>
     </g>
   )
 
@@ -842,8 +844,10 @@ export function ArbreGenealogique({ userData, cercleCounts, treeHidden = [], onT
   const grandParent = (relation: 'grand-pere' | 'grand-mere', branche: 'pere' | 'mere', idVide: string) => {
     const liste = g1Mbrs.filter(m => m.relation === relation && !gpPris.has(m.id))
     const choisi = liste.find(m => m.id.startsWith(`real-${relation === 'grand-pere' ? 'gp' : 'gm'}-${branche}-`))
+      || liste.find(m => m.isDeceased && m.branche === branche)
+      || liste.find(m => m.id === idVide && !liste.some(d => d.isDeceased && !d.branche))
+      || liste.find(m => m.isDeceased && !m.branche)
       || liste.find(m => m.id === idVide)
-      || liste.find(m => m.isDeceased)
     if (choisi) gpPris.add(choisi.id)
     return choisi
   }
@@ -1476,8 +1480,8 @@ export function ArbreGenealogique({ userData, cercleCounts, treeHidden = [], onT
                 })
               : (
                 <>
-                  {renderPersonNode({genre:'FEMME', prenom:'', nomFamille:userData.nomFamille, numeroH:''}, g2Xs[0], 490, NW, NH, {label:'Fille'})}
-                  {renderPersonNode({genre:'HOMME', prenom:'', nomFamille:userData.nomFamille, numeroH:''}, g2Xs[1], 490, NW, NH, {label:'Garçon'})}
+                  {renderPersonNode({genre:'FEMME', prenom:'', nomFamille:'', numeroH:''}, g2Xs[0], 490, NW, NH, {label:'Fille'})}
+                  {renderPersonNode({genre:'HOMME', prenom:'', nomFamille:'', numeroH:''}, g2Xs[1], 490, NW, NH, {label:'Garçon'})}
                   {renderPlusButton(g2Xs[0]+80, 515, 'Ajouter fille', 'enfant')}
                   {renderPlusButton(g2Xs[1]+80, 515, 'Ajouter garçon', 'enfant')}
                 </>

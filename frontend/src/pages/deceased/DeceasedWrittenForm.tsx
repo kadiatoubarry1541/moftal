@@ -120,7 +120,9 @@ export function DeceasedWrittenForm() {
         regionOrigine: data.region || null,
         decet: calculateDecet(data.dateDeces),
         generation: calculateGeneration(data.dateNaissance),
-        photo: photoBase64
+        photo: photoBase64,
+        // Le lien choisi place le défunt au bon endroit de l'arbre (il n'était jamais envoyé)
+        additionalInfo: { relationAvecDeclarant: data.relationDeclarant || 'inconnu' }
       }
 
       const res = await fetch(`${API_BASE}/api/family-tree/add-deceased`, {
@@ -339,8 +341,16 @@ export function DeceasedWrittenForm() {
                   <option value="mere">Mère</option>
                   <option value="fils">Fils</option>
                   <option value="fille">Fille</option>
-                  <option value="grand-pere">Grand-père</option>
-                  <option value="grand-mere">Grand-mère</option>
+                  <option value="frere">Frère</option>
+                  <option value="soeur">Sœur</option>
+                  <option value="grand-pere-paternel">Grand-père (côté père)</option>
+                  <option value="grand-mere-paternelle">Grand-mère (côté père)</option>
+                  <option value="grand-pere-maternel">Grand-père (côté mère)</option>
+                  <option value="grand-mere-maternelle">Grand-mère (côté mère)</option>
+                  <option value="oncle">Oncle</option>
+                  <option value="tante">Tante</option>
+                  <option value="cousin">Cousin</option>
+                  <option value="cousine">Cousine</option>
                   <option value="arriere-grand-pere">Arrière grand-père</option>
                   <option value="arriere-grand-mere">Arrière grand-mère</option>
                   <option value="autre">Autre membre de la famille</option>
