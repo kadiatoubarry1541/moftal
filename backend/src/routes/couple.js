@@ -145,10 +145,12 @@ router.post('/link', async (req, res) => {
     } else if (userGenre === 'FEMME' && partnerGenre === 'HOMME') {
       husbandNumeroH = partner.numeroH;
       wifeNumeroH    = user.numeroH;
+    } else if (userGenre && userGenre === partnerGenre) {
+      // Un couple = un mari et une épouse : sinon l'un des deux serait enregistré à tort comme « épouse »
+      return res.status(400).json({ success: false, message: 'Un lien de couple unit un homme et une femme : vous êtes tous deux enregistrés comme ' + (userGenre === 'FEMME' ? 'femmes.' : 'hommes.') });
     } else {
-      // Fallback : utiliser l'ancienne logique si genre non défini
-      husbandNumeroH = user.numeroH;
-      wifeNumeroH    = partner.numeroH;
+      // Genre manquant : on ne devine pas qui est le mari et qui est l'épouse
+      return res.status(400).json({ success: false, message: (userGenre ? 'Le genre de cette personne' : 'Votre genre') + ' n\'est pas renseigné dans le profil. Complétez-le avant de créer le lien de couple.' });
     }
 
     // Vérification numéro mairie (toujours unique)

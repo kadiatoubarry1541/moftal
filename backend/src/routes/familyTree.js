@@ -15,7 +15,7 @@ import CoupleLink from '../models/CoupleLink.js';
 import { getIO } from '../socket.js';
 import { normalizeNumeroH } from '../utils/numeroH.js';
 import { notifierNouveauMessage } from '../services/notificationMessages.js';
-import { arbresDe, membresDeMaFamille, salonsFamille } from '../utils/familleArbre.js';
+import { arbresDe, membresDeMaFamille, salonsFamille, salonsPersonnes } from '../utils/familleArbre.js';
 import { priveDepuisFichier } from '../services/mediasPrives.js';
 import { estProcheConfirme, relationsConfirmees, refusGenreParent } from '../utils/liensFamille.js';
 
@@ -119,28 +119,39 @@ router.get('/tree', async (req, res) => {
 });
 
 // Fonction pour créer ou trouver un arbre généalogique
-async function createOrFindFamilyTree(user) {
-  // Vérifier si l'utilisateur a des parents (normalisés : casse/espaces)
-  const numeroHPere = normalizeNumeroH(user.numeroHPere);
-  const numeroHMere = normalizeNumeroH(user.numeroHMere);
-  const perePattern = matchNumeroH(numeroHPere);
-  const merePattern = matchNumeroH(numeroHMere);
+/** Parents confirmés de la personne (liens parent-enfant actifs). */
+async function parentsConfirmes(numeroH) {
+  const liens = await ParentChildLink.findAll({
+    where: { childNumeroH: numeroH, status: 'active', isActive: true },
+    attributes: ['parentNumeroH', 'parentType']
+  });
+  return {
+    pere: liens.find((l) => l.parentType === 'pere')?.parentNumeroH || null,
+    mere: liens.find((l) => l.parentType === 'mere')?.parentNumeroH || null,
+  };
+}
 
-  // Si l'utilisateur a des parents, chercher un arbre existant avec ces parents
-  if (perePattern || merePattern) {
+async function createOrFindFamilyTree(user) {
+  // Chaque famille est à part : on n'entre dans l'arbre de ses parents que par un
+  // lien CONFIRMÉ (le parent a accepté). Avant, il suffisait d'écrire le NuméroH
+  // d'un « père » dans son profil pour entrer dans l'arbre d'une autre famille et
+  // lire ses membres et ses messages. Les parents tapés dans le profil restent
+  // seulement des demandes, jusqu'à leur confirmation.
+  const { pere, mere } = await parentsConfirmes(user.numeroH);
+
+  if (pere || mere) {
     const existingTree = await FamilyTree.findOne({
       where: {
         [Op.or]: [
-          { numeroHPere: perePattern || null, numeroHMere: merePattern || null },
-          { numeroHPere: perePattern || null, numeroHMere: null },
-          { numeroHPere: null, numeroHMere: merePattern || null }
+          ...(pere && mere ? [{ numeroHPere: pere, numeroHMere: mere }] : []),
+          ...(pere ? [{ numeroHPere: pere, numeroHMere: mere || null }, { numeroHPere: pere, numeroHMere: null }] : []),
+          ...(mere ? [{ numeroHPere: null, numeroHMere: mere }] : []),
         ],
         isActive: true
       }
     });
 
     if (existingTree) {
-      // Ajouter l'utilisateur à l'arbre existant
       // Copie : modifier le tableau en place n'est jamais enregistré
       const members = [...(existingTree.members || [])];
       if (!members.includes(user.numeroH)) {
@@ -151,16 +162,16 @@ async function createOrFindFamilyTree(user) {
     }
   }
 
-  // Créer un nouvel arbre
-  const newTree = await FamilyTree.create({
+  // Son propre arbre, avec seulement ses parents confirmés : un autre enfant qui
+  // taperait les mêmes parents n'y entrera pas sans confirmation.
+  return FamilyTree.create({
     rootMember: user.numeroH,
-    numeroHPere: numeroHPere || null,
-    numeroHMere: numeroHMere || null,
+    numeroHPere: pere,
+    numeroHMere: mere,
     members: [user.numeroH],
-    deceasedMembers: []
+    deceasedMembers: [],
+    familyName: user.nomFamille || null
   });
-
-  return newTree;
 }
 
 // Fonction pour récupérer les membres vivants de l'arbre
@@ -270,7 +281,27 @@ router.post('/request-access', async (req, res) => {
 
     let limitReached = false;
     if (!pereVivant && !mereVivante) {
-      // Les deux parents sont décédés ou n'existent pas, accès direct
+      // Parents décédés : personne ne peut confirmer à leur place. Si leur famille
+      // a déjà des membres vivants, on n'y entre pas tout seul (sinon n'importe qui
+      // lirait l'arbre et les messages d'une autre famille en tapant le NuméroH d'un
+      // défunt) : un frère ou une sœur confirme le lien depuis « Mes Parents ».
+      const arbreExistant = await FamilyTree.findOne({
+        where: {
+          [Op.or]: [
+            ...(numeroHPere ? [{ numeroHPere: matchNumeroH(numeroHPere) }] : []),
+            ...(numeroHMere ? [{ numeroHMere: matchNumeroH(numeroHMere) }] : []),
+          ],
+          isActive: true
+        }
+      });
+      const autresMembres = (arbreExistant?.members || []).filter((n) => n !== user.numeroH);
+      if (autresMembres.length > 0) {
+        return res.status(409).json({
+          success: false,
+          code: 'FRATRIE_A_CONFIRMER',
+          message: 'Cette famille a déjà des membres. Pour la rejoindre, demandez à un frère ou une sœur de confirmer votre lien : Mes Parents → « Lier frère / sœur ».'
+        });
+      }
       const result = await addUserToFamilyTree(user.numeroH, numeroHPere, numeroHMere);
       limitReached = result.limitReached;
     }
@@ -576,6 +607,24 @@ async function genererNumeroHD() {
 // @route   GET /api/family-tree/deceased/:numeroHD
 // @desc    Récupérer tous les détails d'un défunt par son numeroHD
 // @access  Authentifié
+function estAdminFamille(u) {
+  return u?.role === 'admin' || u?.role === 'super-admin' || !!u?.isMasterAdmin || !!u?.canViewAll;
+}
+
+/** Qui peut lire la fiche d'un défunt : l'admin, la personne qui l'a déclaré, les
+ *  membres d'un arbre qui le contient, et la famille de sang de son compte, de ses
+ *  parents ou de son déclarant. Personne d'une autre famille. */
+async function peutVoirDefunt(user, d) {
+  if (estAdminFamille(user)) return true;
+  const moi = user.numeroH;
+  if (d.createdBy === moi) return true;
+  const arbres = await arbresDe(moi);
+  if (arbres.some((a) => (a.deceasedMembers || []).includes(d.numeroHD))) return true;
+  const famille = await membresDeMaFamille(moi, arbres);
+  const proches = [d.additionalInfo?.numeroHCompte, d.numeroHPere, d.numeroHMere, d.createdBy, d.numeroHD].filter(Boolean);
+  return proches.some((n) => famille.has(n));
+}
+
 router.get('/deceased/:numeroHD', async (req, res) => {
   try {
     const deceased = await DeceasedMember.findOne({
@@ -583,6 +632,10 @@ router.get('/deceased/:numeroHD', async (req, res) => {
     });
     if (!deceased) {
       return res.status(404).json({ success: false, message: 'Défunt introuvable.' });
+    }
+    // Fiche d'un défunt : réservée à sa famille (chaque famille est à part)
+    if (!(await peutVoirDefunt(req.user, deceased))) {
+      return res.status(403).json({ success: false, message: 'Ces informations sont réservées à la famille.' });
     }
     res.json({ success: true, deceased });
   } catch (err) {
@@ -711,7 +764,12 @@ router.post('/report-death', async (req, res) => {
 
     try {
       const io = getIO();
-      if (io) io.to(`family-${membre.nomFamille}`).emit('member-deceased', { numeroHD, nom: nomComplet });
+      // Seulement sa famille (avant : un salon « nom de famille » où se mélangeaient les homonymes)
+      if (io) {
+        const famille = await membresDeMaFamille(membre.numeroH);
+        famille.delete(membre.numeroH);
+        io.to(salonsPersonnes(famille)).emit('member-deceased', { numeroHD, nom: nomComplet });
+      }
     } catch { /* non bloquant */ }
 
     res.json({
@@ -730,9 +788,12 @@ router.post('/report-death', async (req, res) => {
 async function diffuserMessageFamille(user, msgData, message, familyName) {
   try {
     const arbres = await arbresDe(user.numeroH);
-    const io = getIO();
-    if (io) for (const salon of salonsFamille(arbres)) io.to(salon).emit('family-message', msgData);
     const membres = await membresDeMaFamille(user.numeroH, arbres);
+    const io = getIO();
+    // Salons de ses arbres + salon personnel de chaque membre de sa famille de sang
+    // (parents, enfants… ne sont pas dans l'arbre des frères et sœurs). Socket.IO
+    // n'envoie qu'une fois à chaque téléphone, même s'il est dans plusieurs salons.
+    if (io) io.to([...salonsFamille(arbres), ...salonsPersonnes(membres)]).emit('family-message', msgData);
     membres.delete(user.numeroH);
     await notifierNouveauMessage({ destinataires: [...membres], expediteur: user, convKey: 'family:', message, groupe: `Famille ${familyName}` });
   } catch (e) {
@@ -922,6 +983,33 @@ export const MAX_MEMBRES_ARBRE = 100;
 // Fonction pour ajouter un utilisateur à l'arbre familial
 // Retourne { tree, limitReached } — limitReached=true si l'arbre est déjà à
 // MAX_MEMBRES_ARBRE membres : dans ce cas numeroH n'est PAS ajouté.
+/** Frère / sœur confirmé(e) : celui des deux qui est seul dans son arbre rejoint
+ *  l'arbre de l'autre (parents décédés ou inconnus : c'est la fratrie qui confirme). */
+export async function rejoindreArbreFratrie(a, b) {
+  const arbreDe = (n) => FamilyTree.findOne({ where: { members: { [Op.contains]: [n] }, isActive: true } });
+  const [ta, tb] = await Promise.all([arbreDe(a), arbreDe(b)]);
+  if (ta && tb && ta.id === tb.id) return;
+  // « Seul » : arbre à soi uniquement, sans défunt rangé dedans, et sans parents
+  // différents de l'autre arbre (on ne quitte jamais l'arbre de ses vrais parents).
+  const memesParents = (t, autre) => !t || !autre
+    || ((!t.numeroHPere || t.numeroHPere === autre.numeroHPere) && (!t.numeroHMere || t.numeroHMere === autre.numeroHMere));
+  const seul = (t, n, autre) => !t || ((t.members || []).every((m) => m === n)
+    && !(t.deceasedMembers || []).length && memesParents(t, autre));
+  let [qui, cible, ancien] = [null, null, null];
+  const peuple = (t, n) => t && (t.members || []).some((m) => m !== n);
+  if (peuple(tb, b) && seul(ta, a, tb)) [qui, cible, ancien] = [a, tb, ta];
+  else if (peuple(ta, a) && seul(tb, b, ta)) [qui, cible, ancien] = [b, ta, tb];
+  else if (ta && seul(tb, b, ta)) [qui, cible, ancien] = [b, ta, tb];
+  else if (tb && seul(ta, a, tb)) [qui, cible, ancien] = [a, tb, ta];
+  if (!qui) return; // deux arbres déjà peuplés : on ne fusionne pas deux familles
+  const members = [...(cible.members || [])];
+  if (members.length >= MAX_MEMBRES_ARBRE) return;
+  members.push(qui);
+  await cible.update({ members });
+  await assignFamilyCodeIfNeeded(cible, members);
+  if (ancien) await ancien.update({ members: [], isActive: false });
+}
+
 export async function addUserToFamilyTree(numeroH, numeroHPereRaw, numeroHMereRaw) {
   const numeroHPere = normalizeNumeroH(numeroHPereRaw);
   const numeroHMere = normalizeNumeroH(numeroHMereRaw);
@@ -929,10 +1017,11 @@ export async function addUserToFamilyTree(numeroH, numeroHPereRaw, numeroHMereRa
   const merePattern = matchNumeroH(numeroHMere);
 
   // Trouver ou créer l'arbre
+  // Sans aucun parent, jamais l'arbre « sans parents » d'une autre personne
   let tree = await FamilyTree.findOne({
     where: {
       [Op.or]: [
-        { numeroHPere: perePattern || null, numeroHMere: merePattern || null },
+        ...(perePattern || merePattern ? [{ numeroHPere: perePattern || null, numeroHMere: merePattern || null }] : []),
         { members: { [Op.contains]: [numeroH] } }
       ],
       isActive: true

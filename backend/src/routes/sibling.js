@@ -3,7 +3,7 @@ import { authenticate } from '../middleware/auth.js';
 import User from '../models/User.js';
 import Notification from '../models/Notification.js';
 import { sequelize } from '../config/database.js';
-import { relationsConfirmees, estDeMaFamilleElargie } from '../utils/liensFamille.js';
+import { relationsConfirmees, estDeMaFamilleElargie, familleDeSang } from '../utils/liensFamille.js';
 
 const router = express.Router();
 router.use(authenticate);
@@ -84,6 +84,11 @@ router.post('/link', async (req, res) => {
     };
     if (differents('pere') && differents('mere')) {
       return res.status(400).json({ success: false, message: 'Impossible : vous n\'avez ni le même père ni la même mère dans l\'arbre.' });
+    }
+    // Déjà de la même famille par un autre lien (cousin, oncle, tante, neveu, nièce) :
+    // ce n'est pas un frère / une sœur
+    if ((await familleDeSang(user.numeroH)).has(targetNumeroH)) {
+      return res.status(400).json({ success: false, message: 'Impossible : cette personne est déjà de votre famille dans l\'arbre par un autre lien (cousin, oncle, tante, neveu…), pas comme frère ou sœur.' });
     }
 
     const [existing] = await sequelize.query(
@@ -177,6 +182,10 @@ router.post('/confirm/:linkId', async (req, res) => {
       `UPDATE sibling_links SET status = 'active', confirmed_at = NOW(), updated_at = NOW() WHERE id = :id`,
       { replacements: { id: linkId } }
     );
+    try {
+      const { rejoindreArbreFratrie } = await import('./familyTree.js');
+      await rejoindreArbreFratrie(link.numero_h1, link.numero_h2);
+    } catch (e) { console.error('Fratrie → arbre:', e.message); }
     res.json({ success: true, message: 'Lien confirmé. Vous êtes maintenant liés.' });
   } catch (error) {
     console.error('Erreur confirmation lien frère/sœur:', error);
