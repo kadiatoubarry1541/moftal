@@ -2419,14 +2419,21 @@ export function ArbreGenealogique({ userData, cercleCounts, treeHidden = [], onT
 
             {!spouseTreeModal.loading && spouseTreeModal.data && (
               <>
-                {spouseTreeModal.data.accessLevel === 'visit' && (
+                {/* Famille de ma mère : j'en fais partie (rien à voir avec un couple) */}
+                {!spouseTreeModal.conjoint && (
+                  <div style={{ background: '#fdf2e9', border: '1px solid #CD853F', borderRadius: 8, padding: 10, marginBottom: 14, fontSize: 13, color: '#7c3d12' }}>
+                    Voici les membres de l&apos;arbre de sa famille.
+                    {spouseTreeModal.data.tree?.familyCode && <> Code : <strong>{spouseTreeModal.data.tree.familyCode}</strong></>}
+                  </div>
+                )}
+                {spouseTreeModal.conjoint && spouseTreeModal.data.accessLevel === 'visit' && (
                   <div style={{ background: '#fef3c7', border: '1px solid #f59e0b', borderRadius: 8, padding: 10, marginBottom: 14, fontSize: 13, color: '#92400e' }}>
                     Visite de sa famille : l&apos;arbre, ses membres et sa galerie.
                     Le groupe de messages de sa famille s&apos;ouvre après <strong>un an de couple</strong>,
                     dans <strong>{spouseTreeModal.data.daysUntilFullAccess}</strong> jour(s).
                   </div>
                 )}
-                {spouseTreeModal.data.accessLevel === 'full' && (
+                {spouseTreeModal.conjoint && spouseTreeModal.data.accessLevel === 'full' && (
                   <div style={{ background: '#dcfcdc', border: '1px solid #22a722', borderRadius: 8, padding: 10, marginBottom: 14, fontSize: 13, color: '#0f4b0f' }}>
                     Union de {spouseTreeModal.data.unionDays} jour(s) : vous avez aussi le groupe de messages de sa famille (Messages → famille).
                     {spouseTreeModal.data.tree?.familyCode && <> Code : <strong>{spouseTreeModal.data.tree.familyCode}</strong></>}
