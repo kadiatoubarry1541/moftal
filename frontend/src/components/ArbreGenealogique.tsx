@@ -50,6 +50,8 @@ interface FamilyMember {
   generation: string
   isDeceased?: boolean
   parentId?: string
+  /** Pour mes enfants : l'autre parent confirmé (la mère, chez un mari à plusieurs épouses) */
+  autreParent?: string
   children?: string[]
   isVisible?: boolean
   /** Oncle, tante, cousin(e) : côté du père ou de la mère */
@@ -325,7 +327,7 @@ export function ArbreGenealogique({ userData, cercleCounts, treeHidden = [], onT
           const resKids = await fetch(`${API_BASE}/api/parent-child/children-of/${encodeURIComponent(userData.numeroH)}`, { headers })
           const dataKids = await resKids.json()
           for (const kid of ((dataKids.success ? dataKids.children : []) || [])) {
-            newMembers.push({ ...toMember(kid, 'enfant', 'G2', 'real-enfant'), parentId: `user-${userData.numeroH}` })
+            newMembers.push({ ...toMember(kid, 'enfant', 'G2', 'real-enfant'), parentId: `user-${userData.numeroH}`, autreParent: kid.autreParentNumeroH || undefined })
           }
         } catch { /* ignore */ }
         // Ids des silhouettes locales à retirer précisément (une branche à la fois —
@@ -1318,11 +1320,17 @@ export function ArbreGenealogique({ userData, cercleCounts, treeHidden = [], onT
         const vousG1Idx = g1SibSlots
 
         // ── Enfants G2 ──
+        // Plusieurs épouses : chaque enfant descend de SA mère (épouse 1, 2, 3, 4)
+        const epousesNumeros = hasConjoint ? [conjointAffiche?.numeroH || '', ...autresConjoints.map(c => c.numeroH)] : []
+        const indexMere = (m: FamilyMember) => {
+          const j = m.autreParent ? epousesNumeros.indexOf(m.autreParent) : -1
+          return j > 0 ? j : 0
+        }
         const g2Members = familyMembers.filter(
           m => (m.parentId === `user-${userData.numeroH}` ||
                 (m.relation === 'enfant' && m.generation === 'G2')) &&
                m.isVisible !== false && !isHidden(m.numeroH)
-        )
+        ).map((m, i) => ({ m, i })).sort((a, b) => indexMere(a.m) - indexMere(b.m) || a.i - b.i).map(e => e.m)
         const g2Slots = g2Members.length === 0 ? 2 : g2Members.length
 
         // ── G3 : Petits-enfants RÉELS (liens confirmés) — un groupe par vrai parent G2 ──
@@ -1348,8 +1356,10 @@ export function ArbreGenealogique({ userData, cercleCounts, treeHidden = [], onT
         const g1StartX = Math.round((SVG_W - g1RowW) / 2)
         const g1Xs = Array.from({ length: g1Total }, (_, i) => g1StartX + i * (NW + NGAP))
         const g1BarL = g1Xs[0] + NW / 2
-        const g1BarR = g1Xs[g1Total - 1] + NW / 2
-        const g1CenterX = Math.round((g1BarL + g1BarR) / 2)   // centre de TOUTE la barre G1
+        // La barre des enfants de mes parents ne couvre que la fratrie et VOUS :
+        // un conjoint n'est relié qu'à son époux / épouse, jamais aux parents.
+        const g1BarR = g1Xs[vousG1Idx] + NW / 2
+        const g1CenterX = Math.round((g1BarL + g1BarR) / 2)   // centre de la fratrie
 
         // ── VOUS et conjoint ──
         const vousX = g1Xs[vousG1Idx]
@@ -1357,7 +1367,12 @@ export function ArbreGenealogique({ userData, cercleCounts, treeHidden = [], onT
         const conjX = hasConjoint ? g1Xs[vousG1Idx + 1] : -1
         const conjMidX = hasConjoint ? conjX + NW / 2 : vousMidX
         // downX = point de descente vers G2 (entre VOUS et conjoint)
-        const downX = hasConjoint ? Math.round((vousMidX + conjMidX) / 2) : vousMidX
+        // Plusieurs épouses : une seule ligne part du mari vers une barre, puis une
+        // descente droite vers chaque épouse ; chaque enfant descend de sa mère.
+        const plusieursEpouses = hasConjoint && autresConjoints.length > 0
+        const downX = plusieursEpouses ? conjMidX : hasConjoint ? Math.round((vousMidX + conjMidX) / 2) : vousMidX
+        const barreEpousesY = 330
+        const departEpousesX = vousX + NW - 20
 
         // ── G0 : père et mère centrés exactement sur g1CenterX ──
         //   gap entre père droit et mère gauche = PG
@@ -1385,7 +1400,29 @@ export function ArbreGenealogique({ userData, cercleCounts, treeHidden = [], onT
         //   l'impression d'un arbre séparé en deux, sans aucune liaison visible).
         const g2StartXIdeal = Math.round(downX - g2RowW / 2)
         const g2StartX = Math.min(Math.max(g2StartXIdeal, MARGIN), SVG_W - MARGIN - g2RowW)
-        const g2Xs = Array.from({ length: g2Slots }, (_, i) => g2StartX + i * (NW + NGAP))
+        let g2Xs = Array.from({ length: g2Slots }, (_, i) => g2StartX + i * (NW + NGAP))
+        // Enfants des autres épouses : un groupe sous chaque mère, relié à elle
+        type GroupeMere = { j: number; departX: number; debut: number; fin: number }
+        const groupesMeres: GroupeMere[] = []
+        if (g2Members.length > 0 && plusieursEpouses) {
+          const xs: number[] = []
+          let curseur = MARGIN
+          let i = 0
+          while (i < g2Members.length) {
+            const j = indexMere(g2Members[i])
+            let fin = i
+            while (fin + 1 < g2Members.length && indexMere(g2Members[fin + 1]) === j) fin++
+            const n = fin - i + 1
+            const largeur = n * NW + (n - 1) * NGAP
+            const departX = (g1Xs[vousG1Idx + 1 + j] ?? conjX) + NW / 2
+            const debutX = Math.max(Math.round(departX - largeur / 2), curseur)
+            for (let k = 0; k < n; k++) xs.push(debutX + k * (NW + NGAP))
+            groupesMeres.push({ j, departX, debut: i, fin })
+            curseur = debutX + largeur + NGAP
+            i = fin + 1
+          }
+          g2Xs = xs
+        }
         const g2BarL = Math.min(g2Xs[0] + NW / 2, downX)
         const g2BarR = Math.max(g2Xs[g2Slots - 1] + NW / 2, downX)
 
@@ -1443,9 +1480,12 @@ export function ArbreGenealogique({ userData, cercleCounts, treeHidden = [], onT
         const onclesMere = onclesDe('mere')
         const oncPereXs = onclesPere.map((_, i) => pX - (i + 1) * (NW + NGAP))
         const oncMereXs = onclesMere.map((_, i) => mX + (i + 1) * (NW + NGAP))
-        const minX = Math.min(MARGIN, ...oncPereXs)
+        // Rien ne dépasse du dessin : parents, grands-parents et oncles / tantes compris
+        const gauches = [pX, ...(hasGP ? [gppX] : []), ...oncPereXs]
+        const droites = [mX + NW, ...(hasGP ? [gmmX + NW] : []), ...oncMereXs.map(x => x + NW), ...(g2Xs.length ? [g2Xs[g2Xs.length - 1] + NW] : [])]
+        const minX = Math.min(MARGIN, ...gauches)
         const decalage = MARGIN - minX
-        const maxDroite = Math.max(SVG_W - MARGIN, ...oncMereXs.map(x => x + NW))
+        const maxDroite = Math.max(SVG_W - MARGIN, ...droites)
         const SVG_WT = SVG_W + decalage + (maxDroite - (SVG_W - MARGIN))
         const hasOncles = onclesPere.length + onclesMere.length > 0
         const SVG_TOP_T = hasGP ? 0 : hasOncles ? 150 : SVG_TOP
@@ -1574,7 +1614,7 @@ export function ArbreGenealogique({ userData, cercleCounts, treeHidden = [], onT
           {/* Barre horizontale G1 couvrant tous les nœuds */}
           <line x1={g1BarL} y1={310} x2={g1BarR} y2={310} stroke="#1a8f1a" strokeWidth={2}/>
           {/* Branches descendantes vers chaque nœud G1 */}
-          {g1Xs.map((x, i) => <line key={`b1-${i}`} x1={x+NW/2} y1={310} x2={x+NW/2} y2={350} stroke="#1a8f1a" strokeWidth={2}/>)}
+          {g1Xs.slice(0, vousG1Idx + 1).map((x, i) => <line key={`b1-${i}`} x1={x+NW/2} y1={310} x2={x+NW/2} y2={350} stroke="#1a8f1a" strokeWidth={2}/>)}
 
           {/* ── G1 : Fratrie DYNAMIQUE + VOUS + Conjoint ── */}
           <g className="generation-g1">
@@ -1624,8 +1664,19 @@ export function ArbreGenealogique({ userData, cercleCounts, treeHidden = [], onT
             {/* Conjoint */}
             {hasConjoint && (
               <>
-                <line x1={vousX+NW} y1={385} x2={conjX} y2={385} stroke="#1a8f1a" strokeWidth={2}/>
-                <text x={Math.round((vousX+NW+conjX)/2)} y={377} textAnchor="middle" fontSize={10} fill="#FF9800" fontWeight="bold">♥</text>
+                {plusieursEpouses ? (
+                  <>
+                    <line x1={departEpousesX} y1={350} x2={departEpousesX} y2={barreEpousesY} stroke="#1a8f1a" strokeWidth={2}/>
+                    <line x1={departEpousesX} y1={barreEpousesY} x2={(g1Xs[vousG1Idx + 1 + autresConjoints.length] ?? conjX) + NW / 2} y2={barreEpousesY} stroke="#1a8f1a" strokeWidth={2}/>
+                    <line x1={conjMidX} y1={barreEpousesY} x2={conjMidX} y2={350} stroke={exConjoint ? '#9ca3af' : '#1a8f1a'} strokeWidth={2} strokeDasharray={exConjoint ? '4 3' : undefined}/>
+                    <text x={conjMidX + 10} y={346} textAnchor="middle" fontSize={10} fill={exConjoint ? '#9ca3af' : '#FF9800'} fontWeight="bold">{exConjoint ? '💔' : '♥'}</text>
+                  </>
+                ) : (
+                  <>
+                    <line x1={vousX+NW} y1={385} x2={conjX} y2={385} stroke="#1a8f1a" strokeWidth={2}/>
+                    <text x={Math.round((vousX+NW+conjX)/2)} y={377} textAnchor="middle" fontSize={10} fill="#FF9800" fontWeight="bold">♥</text>
+                  </>
+                )}
                 {renderNodeShape(
                   (conjointAffiche?.genre?.toUpperCase()==='FEMME' ? 'FEMME' : 'HOMME') as 'HOMME'|'FEMME'|'AUTRE',
                   conjX, 350, NW, NH, '#667eea', 3, 'white',
@@ -1651,14 +1702,14 @@ export function ArbreGenealogique({ userData, cercleCounts, treeHidden = [], onT
                 {/* Autres épouses (actives, ou séparées encore affichées) */}
                 {autresConjoints.map((c, k) => {
                   const x = g1Xs[vousG1Idx + 2 + k]
-                  const avantX = g1Xs[vousG1Idx + 1 + k]
-                  if (x === undefined || avantX === undefined) return null
+                  if (x === undefined) return null
+                  // Descente droite depuis la barre du mari jusqu'à cette épouse
                   const separe = c.statut === 'separe'
                   const clip = `c-conj-${k}`
                   return (
                     <g key={c.numeroH}>
-                      <line x1={avantX+NW} y1={385} x2={x} y2={385} stroke={separe ? '#9ca3af' : '#1a8f1a'} strokeWidth={2} strokeDasharray={separe ? '4 3' : undefined}/>
-                      <text x={Math.round((avantX+NW+x)/2)} y={377} textAnchor="middle" fontSize={10} fill={separe ? '#9ca3af' : '#FF9800'} fontWeight="bold">{separe ? '💔' : '♥'}</text>
+                      <line x1={x + NW / 2} y1={barreEpousesY} x2={x + NW / 2} y2={350} stroke={separe ? '#9ca3af' : '#1a8f1a'} strokeWidth={2} strokeDasharray={separe ? '4 3' : undefined}/>
+                      <text x={x + NW / 2 + 10} y={346} textAnchor="middle" fontSize={10} fill={separe ? '#9ca3af' : '#FF9800'} fontWeight="bold">{separe ? '💔' : '♥'}</text>
                       {renderNodeShape((c.genre?.toUpperCase()==='HOMME' ? 'HOMME' : 'FEMME') as 'HOMME'|'FEMME'|'AUTRE', x, 350, NW, NH, separe ? '#9ca3af' : '#667eea', 3, 'white')}
                       <circle cx={x+26} cy={385} r={20} fill="#667eea" opacity="0.25"/>
                       {photoSure(c.photo) && <image href={photoSure(c.photo)} x={x+6} y={365} width={40} height={40} preserveAspectRatio="xMidYMid slice" clipPath={`url(#${clip})`}/>}
@@ -1684,13 +1735,24 @@ export function ArbreGenealogique({ userData, cercleCounts, treeHidden = [], onT
                 conjoint, comme pour Conjoints en G0, au lieu du bas des cartes (y=420) qui
                 laissait le même vide visible de 35px. Sans conjoint, downX tombe déjà au
                 centre de VOUS : pas besoin de remonter, y=420 reste correct. */}
-            <line x1={downX} y1={hasConjoint ? 385 : 420} x2={downX} y2={460} stroke="#1a8f1a" strokeWidth={2}/>
+            {!groupesMeres.length && <line x1={downX} y1={hasConjoint && !plusieursEpouses ? 385 : 420} x2={downX} y2={460} stroke="#1a8f1a" strokeWidth={2}/>}
           </g>
 
           {/* ── Barre G1→G2 : étendue pour toujours inclure downX ── */}
-          <line x1={g2BarL} y1={460} x2={g2BarR} y2={460} stroke="#1a8f1a" strokeWidth={2}/>
+          {!groupesMeres.length && <line x1={g2BarL} y1={460} x2={g2BarR} y2={460} stroke="#1a8f1a" strokeWidth={2}/>}
           {/* Branches descendantes vers chaque nœud G2 */}
           {g2Xs.map((x, i) => <line key={`b2-${i}`} x1={x+NW/2} y1={460} x2={x+NW/2} y2={490} stroke="#1a8f1a" strokeWidth={2}/>)}
+          {/* Enfants d'une autre épouse : ils descendent de leur mère */}
+          {groupesMeres.map(g => {
+            const gauche = Math.min(g.departX, g2Xs[g.debut] + NW / 2)
+            const droite = Math.max(g.departX, g2Xs[g.fin] + NW / 2)
+            return (
+              <g key={`mere-${g.j}`}>
+                <line x1={g.departX} y1={420} x2={g.departX} y2={460} stroke="#1a8f1a" strokeWidth={2}/>
+                <line x1={gauche} y1={460} x2={droite} y2={460} stroke="#1a8f1a" strokeWidth={2}/>
+              </g>
+            )
+          })}
 
           {/* ── G2 : Enfants DYNAMIQUES ── */}
           <g className="generation-g2">

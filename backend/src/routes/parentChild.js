@@ -610,18 +610,28 @@ router.get('/children-of/:numeroH', async (req, res) => {
     // Enfants sans compte : les enfants VIVANTS ne sont montrés qu'à la famille (protection des mineurs)
     const fiches = await fichesParNumero(links.map((l) => l.childNumeroH)).catch(() => new Map());
     const famille = fiches.size ? await estDeLaFamille(req.user.numeroH, numeroH) : false;
+    // L'autre parent confirmé de chaque enfant (la mère, chez un mari à plusieurs
+    // épouses) : l'arbre place chaque enfant sous sa propre mère.
+    const autresParents = new Map();
+    if (links.length) {
+      const autres = await ParentChildLink.findAll({
+        where: { childNumeroH: links.map((l) => l.childNumeroH), parentNumeroH: { [Op.ne]: numeroH }, status: 'active', isActive: true },
+        attributes: ['childNumeroH', 'parentNumeroH'],
+      });
+      for (const a of autres) if (!autresParents.has(a.childNumeroH)) autresParents.set(a.childNumeroH, a.parentNumeroH);
+    }
     const children = await Promise.all(
       links.map(async (link) => {
         if (estFiche(link.childNumeroH)) {
           const fiche = fiches.get(link.childNumeroH);
           if (!fiche || (fiche.estVivant && !famille)) return null;
-          return { ...ficheCommeMembre(fiche), linkId: link.id, parentNumeroH: numeroH };
+          return { ...ficheCommeMembre(fiche), linkId: link.id, parentNumeroH: numeroH, autreParentNumeroH: autresParents.get(link.childNumeroH) || null };
         }
         const child = await User.findOne({
           where: { numeroH: link.childNumeroH },
           attributes: ['numeroH', 'prenom', 'nomFamille', 'genre', 'dateNaissance', 'photo', 'type']
         });
-        return child ? { ...await marquerDecede(child.toJSON()), linkId: link.id, parentNumeroH: numeroH } : null;
+        return child ? { ...await marquerDecede(child.toJSON()), linkId: link.id, parentNumeroH: numeroH, autreParentNumeroH: autresParents.get(link.childNumeroH) || null } : null;
       })
     );
     res.json({ success: true, children: children.filter(Boolean) });
