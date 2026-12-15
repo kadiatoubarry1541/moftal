@@ -8,6 +8,7 @@ import { Op } from 'sequelize';
 import User from '../models/User.js';
 import DeceasedMember from '../models/DeceasedMember.js';
 import FamilyTreeConfirmation from '../models/FamilyTreeConfirmation.js';
+import Notification from '../models/Notification.js';
 import { FamilyTree } from '../models/additional.js';
 import { addUserToFamilyTree, addDeceasedToFamilyTree } from './familyTree.js';
 import { normalizeNumeroH, prefixeNumeroH, avecNumeroHLibre } from '../utils/numeroH.js';
@@ -67,7 +68,17 @@ async function handleParentConfirmations(user) {
       // Père vivant : créer une confirmation
       // Une seule demande en attente par parent (pas de doublon à chaque enregistrement)
       const { confirmation, dejaConfirme } = await FamilyTreeConfirmation.demander(user.numeroH, pere.numeroH, 'pere');
-      if (!dejaConfirme) confirmations.push(confirmation);
+      if (!dejaConfirme) {
+        confirmations.push(confirmation);
+        // Le parent est prévenu (avant : aucune notification, il ne voyait jamais la demande)
+        await Notification.createNotification({
+          recipientNumeroH: pere.numeroH,
+          type: 'tree_request',
+          title: 'Demande d\'accès à l\'arbre familial',
+          message: `${[user.prenom, user.nomFamille].filter(Boolean).join(' ') || user.numeroH} vous indique comme père. Touchez cette notification pour confirmer ou refuser.`,
+          relatedId: confirmation.id
+        }).catch((e) => console.error('Notif tree_request (inscription):', e.message));
+      }
     } else {
       // Père décédé ou n'existe pas : accès direct
       // L'utilisateur sera ajouté directement à l'arbre
@@ -88,7 +99,17 @@ async function handleParentConfirmations(user) {
       // Mère vivante : créer une confirmation
       // Une seule demande en attente par parent (pas de doublon à chaque enregistrement)
       const { confirmation, dejaConfirme } = await FamilyTreeConfirmation.demander(user.numeroH, mere.numeroH, 'mere');
-      if (!dejaConfirme) confirmations.push(confirmation);
+      if (!dejaConfirme) {
+        confirmations.push(confirmation);
+        // Le parent est prévenu (avant : aucune notification, il ne voyait jamais la demande)
+        await Notification.createNotification({
+          recipientNumeroH: mere.numeroH,
+          type: 'tree_request',
+          title: 'Demande d\'accès à l\'arbre familial',
+          message: `${[user.prenom, user.nomFamille].filter(Boolean).join(' ') || user.numeroH} vous indique comme mère. Touchez cette notification pour confirmer ou refuser.`,
+          relatedId: confirmation.id
+        }).catch((e) => console.error('Notif tree_request (inscription):', e.message));
+      }
     } else {
       // Mère décédée ou n'existe pas : accès direct
     }
@@ -215,8 +236,9 @@ router.post('/register', validateUser, async (req, res) => {
     // « generation » ET sur le préfixe du NuméroH envoyé (le numéro d'ordre
     // étant réattribué ici, aucun compte principal ne passe par cette route)
     const generationDemandee = req.body.generation || 'G1';
-    if (isReservedGeneration(generationDemandee)
-        || (!estDefunt && isReservedGeneration(generationDuNumeroH(numeroH)))) {
+    // (un défunt appartient forcément à une ancienne génération : la règle ne vise que les vivants)
+    if (!estDefunt && (isReservedGeneration(generationDemandee)
+        || isReservedGeneration(generationDuNumeroH(numeroH)))) {
       return res.status(400).json({
         success: false,
         message: 'Ce numéro est impossible. Notre plateforme existe depuis 2025, aucun vivant ne peut avoir ce numéro.'

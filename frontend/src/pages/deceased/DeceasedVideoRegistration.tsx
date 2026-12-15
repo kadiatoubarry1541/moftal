@@ -146,7 +146,8 @@ export function DeceasedVideoRegistration() {
         video: videoUrl,
         photo: photoUrl,
         additionalInfo: {
-          relationDeclarant: deceasedData.relationDeclarant,
+          // Nom lu par l'arbre pour placer le défunt (avant : « relationDeclarant », jamais lu)
+          relationAvecDeclarant: deceasedData.relationDeclarant || 'inconnu',
           age,
         }
       }
@@ -235,8 +236,16 @@ export function DeceasedVideoRegistration() {
                   <option value="mere">Mère</option>
                   <option value="fils">Fils</option>
                   <option value="fille">Fille</option>
-                  <option value="grand-pere">Grand-père</option>
-                  <option value="grand-mere">Grand-mère</option>
+                  <option value="frere">Frère</option>
+                  <option value="soeur">Sœur</option>
+                  <option value="grand-pere-paternel">Grand-père (côté père)</option>
+                  <option value="grand-mere-paternelle">Grand-mère (côté père)</option>
+                  <option value="grand-pere-maternel">Grand-père (côté mère)</option>
+                  <option value="grand-mere-maternelle">Grand-mère (côté mère)</option>
+                  <option value="oncle">Oncle</option>
+                  <option value="tante">Tante</option>
+                  <option value="cousin">Cousin</option>
+                  <option value="cousine">Cousine</option>
                   <option value="arriere-grand-pere">Arrière grand-père</option>
                   <option value="arriere-grand-mere">Arrière grand-mère</option>
                   <option value="autre">Autre membre de la famille</option>

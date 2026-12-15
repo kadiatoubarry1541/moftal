@@ -6,20 +6,27 @@
 // doit être membre d'un des arbres de la personne.
 import { Op } from 'sequelize';
 import { FamilyTree } from '../models/additional.js';
+import { familleDeSang } from './liensFamille.js';
 
 /** Arbres actifs dont la personne est membre. */
 export async function arbresDe(numeroH) {
   if (!numeroH) return [];
   return FamilyTree.findAll({
     where: { members: { [Op.contains]: [numeroH] }, isActive: true },
-    attributes: ['id', 'members'],
+    attributes: ['id', 'members', 'deceasedMembers'],
   });
 }
 
-/** NuméroH des membres de ses arbres (elle-même comprise). */
+/** NuméroH de sa famille (elle-même comprise) : les membres de ses arbres (frères
+ *  et sœurs) et sa famille de sang confirmée (parents, enfants, grands-parents,
+ *  petits-enfants, oncles, tantes, neveux, nièces). Jamais une autre famille, même
+ *  du même nom : sans lien confirmé, deux familles ne se voient pas. */
 export async function membresDeMaFamille(numeroH, arbres = null) {
   const liste = arbres || await arbresDe(numeroH);
   const membres = new Set(numeroH ? [numeroH] : []);
+  try {
+    for (const n of await familleDeSang(numeroH)) membres.add(n);
+  } catch { /* tables des liens pas encore créées : on garde les arbres */ }
   for (const a of liste) for (const n of (Array.isArray(a.members) ? a.members : [])) if (n) membres.add(n);
   return membres;
 }
@@ -27,4 +34,9 @@ export async function membresDeMaFamille(numeroH, arbres = null) {
 /** Salons temps réel de ses arbres (un par arbre). */
 export function salonsFamille(arbres) {
   return (arbres || []).map((a) => `famille-arbre-${a.id}`);
+}
+
+/** Salons personnels des membres de sa famille (temps réel, un par personne). */
+export function salonsPersonnes(membres) {
+  return [...(membres || [])].map((n) => `user-${n}`);
 }
