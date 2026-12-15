@@ -20,6 +20,7 @@ import type { UserData } from "../utils/auth";
 import type { ResponsablePage } from "../utils/adminApi";
 import AdminResponsables from "../components/AdminResponsables";
 import AdminActivitesBloquees from "../components/AdminActivitesBloquees";
+import AdminDecesSignales from "../components/AdminDecesSignales";
 import LogoArbreFamille from "../components/LogoArbreFamille";
 
 interface ProfessionalAccount {
@@ -191,7 +192,10 @@ export default function AdminDashboard() {
   const [pcLoading, setPcLoading] = useState(false);
   const [families, setFamilies] = useState<FamilyGroup[]>([]);
   const [familiesLoading, setFamiliesLoading] = useState(false);
-  const [adminSection, setAdminSection] = useState<string>("overview");
+  // ?section=deces (lien d'une notification « Signalement de décès à confirmer »)
+  const [adminSection, setAdminSection] = useState<string>(
+    () => new URLSearchParams(window.location.search).get("section") || "overview"
+  );
   const [searchFamily, setSearchFamily] = useState("");
   const [searchCouple, setSearchCouple] = useState("");
   const [searchPC, setSearchPC] = useState("");
@@ -739,6 +743,7 @@ export default function AdminDashboard() {
     { id: "families", label: "Familles", icon: "👨‍👩‍👧‍👦" },
     { id: "couples", label: "Couples", icon: "💑" },
     { id: "parent-child", label: "Parent-Enfant", icon: "👶" },
+    { id: "deces", label: "Décès signalés", icon: "🕯️" },
     { id: "pros", label: "Professionnels", icon: "📋" },
     { id: "annonces", label: "Annonces", icon: "📢" },
     { id: "echange-produits", label: "Publications Échange", icon: "🔄" },
@@ -2391,6 +2396,7 @@ export default function AdminDashboard() {
           )}
 
           {/* ========== CHEFS DE QUARTIER, MAIRES… À VALIDER ========== */}
+          {adminSection === "deces" && !isSubAdmin0(userData) && <AdminDecesSignales />}
           {adminSection === "responsables" && <AdminResponsables />}
           {adminSection === "activites-bloquees" && <AdminActivitesBloquees />}
 
