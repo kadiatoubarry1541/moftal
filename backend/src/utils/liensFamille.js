@@ -115,3 +115,34 @@ export async function estDeMaFamilleElargie(lecteur, cible) {
   if ((await familleDeSang(lecteur)).has(cible)) return true;
   return sontConjoints(lecteur, cible);
 }
+
+/** Parent confirmé de ce type (père ou mère) déjà enregistré pour l'enfant, autre que `sauf`. */
+export async function autreParentConfirme(enfant, parentType, sauf = null) {
+  if (!enfant || !parentType) return null;
+  const [l] = await sequelize.query(`
+    SELECT parent_numero_h AS n FROM parent_child_links
+    WHERE child_numero_h = :enfant AND parent_type = :parentType AND status = 'active' AND is_active = true
+      AND (CAST(:sauf AS VARCHAR) IS NULL OR parent_numero_h <> :sauf) LIMIT 1`,
+  { replacements: { enfant, parentType, sauf }, type: sequelize.QueryTypes.SELECT });
+  return l?.n || null;
+}
+
+/** Message de refus : une personne n'a qu'un père et qu'une mère confirmés. */
+export function refusDeuxiemeParent(parentType, pourMoi = true) {
+  const mere = parentType === 'mere';
+  const qui = mere ? 'une mère confirmée' : 'un père confirmé';
+  return pourMoi
+    ? `Vous avez déjà ${qui} dans l'arbre. Si c'est une erreur, retirez d'abord ce lien depuis « Mes Parents ».`
+    : `Cette personne a déjà ${qui} dans l'arbre : elle ne peut pas en avoir ${mere ? 'une deuxième' : 'un deuxième'}.`;
+}
+
+/** a et b sont-ils le père et la mère d'un même enfant (liens confirmés) ? */
+export async function sontCoParents(a, b) {
+  if (!a || !b) return false;
+  const [l] = await sequelize.query(`
+    SELECT 1 AS ok FROM parent_child_links x JOIN parent_child_links y ON y.child_numero_h = x.child_numero_h
+    WHERE x.parent_numero_h = :a AND y.parent_numero_h = :b
+      AND x.status = 'active' AND x.is_active = true AND y.status = 'active' AND y.is_active = true LIMIT 1`,
+  { replacements: { a, b }, type: sequelize.QueryTypes.SELECT });
+  return !!l;
+}
