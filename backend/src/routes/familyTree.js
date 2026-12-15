@@ -18,7 +18,7 @@ import { normalizeNumeroH } from '../utils/numeroH.js';
 import { notifierNouveauMessage } from '../services/notificationMessages.js';
 import { arbresDe, arbrePrincipal, membresDeMaFamille, salonsFamille, salonsPersonnes } from '../utils/familleArbre.js';
 import { priveDepuisFichier } from '../services/mediasPrives.js';
-import { estProcheConfirme, relationsConfirmees, refusGenreParent, autreParentConfirme, refusDeuxiemeParent, sontCoParents, lienDeclare } from '../utils/liensFamille.js';
+import { accesFamilleConjoint, JOURS_ACCES_COMPLET_CONJOINT, estProcheConfirme, relationsConfirmees, refusGenreParent, autreParentConfirme, refusDeuxiemeParent, sontCoParents, lienDeclare } from '../utils/liensFamille.js';
 
 /** Comparaison insensible à la casse pour un NuméroH saisi à la main
  *  (père/mère) — évite qu'une différence de casse ou d'espace empêche
@@ -143,16 +143,19 @@ async function createOrFindFamilyTree(user, profondeur = 0) {
   // lien CONFIRMÉ (le parent a accepté). Les parents tapés dans le profil restent
   // seulement des demandes, jusqu'à leur confirmation.
   // Une famille est UN arbre qui continue : l'enfant entre directement dans
-  // l'arbre de son père (sinon de sa mère), celui de ses grands-parents et de
-  // leurs ancêtres. On ne crée jamais un nouvel arbre pour lui.
+  // l'arbre de son père et dans celui de sa mère (ceux de ses grands-parents et
+  // de leurs ancêtres). On ne crée jamais un nouvel arbre pour lui.
+  // Membre de l'arbre de son père ET de celui de sa mère ; on ouvre celui du père.
   const { pere, mere } = await parentsConfirmes(user.numeroH);
+  let principal = null;
   for (const parent of [pere, mere]) {
     if (!parent) continue;
     const tree = await arbreDuParent(parent, profondeur);
-    if (!tree) continue;
+    if (!tree || (principal && principal.id === tree.id)) continue;
     const { limitReached } = await entrerDansArbre(tree, user.numeroH);
-    if (!limitReached) return tree;
+    if (!limitReached && !principal) principal = tree;
   }
+  if (principal) return principal;
 
   // Son propre arbre (parents inconnus ou pas encore confirmés)
   return FamilyTree.create({
@@ -190,23 +193,6 @@ async function arbreDuParent(parentNumeroH, profondeur = 0) {
     where: { [Op.or]: fiches.map((d) => ({ deceasedMembers: { [Op.contains]: [d] } })), isActive: true }
   });
   return arbres.sort((x, y) => (y.members || []).length - (x.members || []).length)[0] || null;
-}
-
-/** L'enfant appartient à la famille de son père. Placé d'abord dans l'arbre de
- *  sa mère (elle avait confirmé avant le père), il en sort quand il entre dans
- *  l'arbre de son père : il y FIGURE toujours par son lien avec sa mère (sa case
- *  et ses grands-parents maternels restent visibles), sans en être membre
- *  (caisse, messages). Jamais d'un arbre qu'il a créé lui-même. */
-async function quitterArbreMaternel(numeroH, pere, arbrePereId) {
-  const { mere } = await parentsConfirmes(numeroH);
-  if (!mere) return;
-  const arbres = await FamilyTree.findAll({
-    where: { members: { [Op.contains]: [numeroH, mere] }, isActive: true, id: { [Op.ne]: arbrePereId } }
-  });
-  for (const t of arbres) {
-    if (t.rootMember === numeroH || (t.members || []).includes(pere)) continue;
-    await t.update({ members: (t.members || []).filter((m) => m !== numeroH) });
-  }
 }
 
 /** Entrée d'une personne dans l'arbre de sa famille. Ses descendants confirmés
@@ -1093,21 +1079,97 @@ router.post('/signalements-deces/:id/rejeter', (req, res) => traiterSignalement(
 
 // ========== MESSAGERIE FAMILIALE  ==========
 
-async function diffuserMessageFamille(user, msgData, message, familyName) {
+async function diffuserMessageFamille(user, msgData, message, groupe = null) {
   try {
-    const arbres = await arbresDe(user.numeroH);
-    const membres = await membresDeMaFamille(user.numeroH, arbres);
+    // Groupe de sa famille, ou (groupe.conjoint) celui de la famille de son conjoint
+    const ancre = groupe?.conjoint || user.numeroH;
+    const arbres = await arbresDe(ancre);
+    const membres = groupe?.membres ? new Set(groupe.membres) : await membresDeMaFamille(ancre, arbres);
+    membres.add(user.numeroH);
     const io = getIO();
-    // Salons de ses arbres + salon personnel de chaque membre de sa famille de sang
-    // (parents, enfants… ne sont pas dans l'arbre des frères et sœurs). Socket.IO
-    // n'envoie qu'une fois à chaque téléphone, même s'il est dans plusieurs salons.
+    // Salons de ses arbres + salon personnel de chaque membre de la famille.
+    // Socket.IO n'envoie qu'une fois à chaque téléphone, même s'il est dans plusieurs salons.
     if (io) io.to([...salonsFamille(arbres), ...salonsPersonnes(membres)]).emit('family-message', msgData);
     membres.delete(user.numeroH);
-    await notifierNouveauMessage({ destinataires: [...membres], expediteur: user, convKey: 'family:', message, groupe: 'Ma famille' });
+    await notifierNouveauMessage({ destinataires: [...membres], expediteur: user, convKey: 'family:', message, groupe: groupe?.titre || 'Ma famille' });
   } catch (e) {
     console.error('Diffusion message famille:', e.message);
   }
 }
+
+/** Messages écrits par un conjoint dans le groupe de la famille de l'autre. */
+let groupesPrets = null;
+function ensureGroupesMessages() {
+  if (!groupesPrets) {
+    groupesPrets = sequelize.query(`
+      CREATE TABLE IF NOT EXISTS messages_famille_groupe (
+        message_id UUID PRIMARY KEY,
+        pour_famille_de VARCHAR(255) NOT NULL,
+        created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+      );
+      CREATE INDEX IF NOT EXISTS idx_messages_famille_groupe_pour ON messages_famille_groupe (pour_famille_de);
+    `).catch((e) => { groupesPrets = null; throw e; });
+  }
+  return groupesPrets;
+}
+
+/** Groupe de messages demandé : sa famille, ou (?conjoint= / conjoint) celle de
+ *  son conjoint — seulement après un an de couple, jamais une fois séparés. */
+async function groupeDemande(user, conjoint) {
+  if (!conjoint || conjoint === user.numeroH) {
+    return { conjoint: null, membres: await membresDeMaFamille(user.numeroH), titre: 'Ma famille' };
+  }
+  const { niveau, lien } = await accesFamilleConjoint(user.numeroH, conjoint);
+  if (niveau === 'complet') {
+    const c = await User.findOne({ where: { numeroH: conjoint }, attributes: ['prenom'] });
+    return { conjoint, membres: await membresDeMaFamille(conjoint), titre: `Famille de ${c?.prenom || 'mon conjoint'}` };
+  }
+  const message = niveau === 'visite'
+    ? `Le groupe de sa famille s'ouvre après un an de couple (dans ${JOURS_ACCES_COMPLET_CONJOINT - lien.jours} jour(s)).`
+    : niveau === 'bloque' ? 'Vous êtes séparés : l\'accès à sa famille est bloqué.' : 'Aucun lien de couple avec cette personne.';
+  const err = new Error(message);
+  err.status = 403;
+  throw err;
+}
+
+/** Condition SQL : les messages du groupe d'une famille (ses membres), sans ceux
+ *  qu'ils ont écrits chez la famille d'un conjoint, avec ceux qu'un conjoint a
+ *  écrits chez eux. */
+function conditionGroupe(membres) {
+  const liste = [...membres].map((n) => sequelize.escape(n)).join(', ') || "''";
+  return sequelize.literal(`(("FamilyTreeMessage"."numero_h" IN (${liste})
+      AND "FamilyTreeMessage"."id" NOT IN (SELECT message_id FROM messages_famille_groupe))
+    OR "FamilyTreeMessage"."id" IN (SELECT message_id FROM messages_famille_groupe WHERE pour_famille_de IN (${liste})))`);
+}
+
+// @route   GET /api/family-tree/mes-groupes
+// @desc    Groupes de messages de la personne : sa famille, et celle de chaque
+//          conjoint (ouvert après un an de couple, bloqué une fois séparés)
+router.get('/mes-groupes', async (req, res) => {
+  try {
+    const moi = req.user.numeroH;
+    const liens = await CoupleLink.findAll({
+      where: { [Op.or]: [{ husbandNumeroH: moi }, { wifeNumeroH: moi }], status: 'active', isActive: true, isArchived: false }
+    });
+    const groupes = [{ conjoint: null, titre: 'Ma famille', ouvert: true }];
+    for (const l of liens) {
+      const autre = l.husbandNumeroH === moi ? l.wifeNumeroH : l.husbandNumeroH;
+      if (!autre) continue;
+      const { niveau, lien } = await accesFamilleConjoint(moi, autre);
+      const c = await User.findOne({ where: { numeroH: autre }, attributes: ['prenom', 'nomFamille'] });
+      groupes.push({
+        conjoint: autre,
+        titre: `Famille de ${c?.prenom || 'mon conjoint'}`,
+        ouvert: niveau === 'complet',
+        joursRestants: niveau === 'visite' ? JOURS_ACCES_COMPLET_CONJOINT - lien.jours : 0
+      });
+    }
+    res.json({ success: true, groupes });
+  } catch (error) {
+    console.error('mes-groupes:', error);
+    res.status(500).json({ success: false, message: 'Erreur serveur.' });
+  }
+});
 
 // @route   GET /api/family-tree/messages
 // @desc    Récupérer les messages familiaux (par nom de famille)
@@ -1149,10 +1211,17 @@ router.get('/messages', async (req, res) => {
     // quel que soit leur nom (une fille Sow lit la famille Diallo de sa mère).
     // Jamais ceux d'un homonyme sans lien. L'admin qui modère garde la vue par nom.
     const where = { isActive: true };
+    let groupe = null;
     if (isAdmin && requestedFamilyName) {
       where.familyName = familyName;
     } else {
-      where.numeroH = { [Op.in]: [...await membresDeMaFamille(user.numeroH)] };
+      await ensureGroupesMessages();
+      try {
+        groupe = await groupeDemande(user, req.query.conjoint ? String(req.query.conjoint) : null);
+      } catch (e) {
+        return res.status(e.status || 500).json({ success: false, message: e.message });
+      }
+      where[Op.and] = [conditionGroupe(groupe.membres)];
     }
     const messages = await FamilyTreeMessage.findAll({ where, order: [['created_at', 'DESC']], limit: lim, offset: dec });
 
@@ -1172,6 +1241,7 @@ router.get('/messages', async (req, res) => {
     res.json({
       success: true,
       familyName,
+      groupe: groupe ? { conjoint: groupe.conjoint, titre: groupe.titre } : null,
       messages: messagesWithAuthors
     });
   } catch (error) {
@@ -1201,6 +1271,14 @@ router.post('/messages', async (req, res) => {
       return res.status(400).json({ success: false, message: 'Le contenu du message est requis' });
     }
 
+    await ensureGroupesMessages();
+    let groupe;
+    try {
+      groupe = await groupeDemande(user, req.body.conjoint ? String(req.body.conjoint) : null);
+    } catch (e) {
+      return res.status(e.status || 500).json({ success: false, message: e.message });
+    }
+
     const message = await FamilyTreeMessage.create({
       familyName,
       numeroH: user.numeroH,
@@ -1209,16 +1287,20 @@ router.post('/messages', async (req, res) => {
       mediaUrl: mediaUrl || null,
       category: category || 'information'
     });
+    if (groupe.conjoint) {
+      await sequelize.query(`INSERT INTO messages_famille_groupe (message_id, pour_famille_de) VALUES (:id, :pour)`,
+        { replacements: { id: message.id, pour: groupe.conjoint }, type: QueryTypes.INSERT });
+    }
 
     const msgData = {
       ...message.toJSON(),
       authorName: `${user.prenom} ${user.nomFamille}`,
-      familyName
+      familyName,
+      groupeConjoint: groupe.conjoint
     };
 
-    // Diffuse en temps réel aux membres de la famille connectés
-    // Temps réel et notifications : seulement les membres des arbres de l'auteur
-    diffuserMessageFamille(user, msgData, message, familyName);
+    // Temps réel et notifications : seulement les membres du groupe
+    diffuserMessageFamille(user, msgData, message, groupe);
 
     res.status(201).json({ success: true, message: msgData });
   } catch (error) {
@@ -1242,6 +1324,14 @@ router.post('/messages/upload', uploadFamilyMedia.single('media'), async (req, r
 
     if (!req.file) {
       return res.status(400).json({ success: false, message: 'Aucun fichier reçu' });
+    }
+
+    await ensureGroupesMessages();
+    let groupe;
+    try {
+      groupe = await groupeDemande(user, req.body.conjoint ? String(req.body.conjoint) : null);
+    } catch (e) {
+      return res.status(e.status || 500).json({ success: false, message: e.message });
     }
 
     const mime = req.file.mimetype;
@@ -1271,15 +1361,20 @@ router.post('/messages/upload', uploadFamilyMedia.single('media'), async (req, r
       mediaUrl,
       category: req.body.category || 'information'
     });
+    if (groupe.conjoint) {
+      await sequelize.query(`INSERT INTO messages_famille_groupe (message_id, pour_famille_de) VALUES (:id, :pour)`,
+        { replacements: { id: message.id, pour: groupe.conjoint }, type: QueryTypes.INSERT });
+    }
 
     const msgData = {
       ...message.toJSON(),
       authorName: `${user.prenom} ${user.nomFamille}`,
-      familyName
+      familyName,
+      groupeConjoint: groupe.conjoint
     };
 
-    // Temps réel et notifications : seulement les membres des arbres de l'auteur
-    diffuserMessageFamille(user, msgData, message, familyName);
+    // Temps réel et notifications : seulement les membres du groupe
+    diffuserMessageFamille(user, msgData, message, groupe);
 
     res.status(201).json({ success: true, message: msgData });
   } catch (error) {
@@ -1383,6 +1478,9 @@ export async function addUserToFamilyTree(numeroH, numeroHPereRaw, numeroHMereRa
   // père (sinon de sa mère). Un parent seulement tapé (pas confirmé, ex. défunt)
   // n'ouvre jamais un arbre qui a déjà des membres vivants : un frère ou une sœur
   // confirme alors le lien (chaque famille reste à part).
+  // L'enfant est membre de l'arbre de son père ET de celui de sa mère ; son
+  // arbre principal (caisse, page Arbre) reste celui de son père.
+  let premier = null;
   for (const [type, parent] of [['pere', numeroHPere], ['mere', numeroHMere]]) {
     if (!parent) continue;
     const confirme = await ParentChildLink.findOne({
@@ -1392,10 +1490,11 @@ export async function addUserToFamilyTree(numeroH, numeroHPereRaw, numeroHMereRa
     const arbre = await arbreDuParent(parent);
     if (!arbre) continue;
     if (!confirme && (arbre.members || []).some((m) => m !== numeroH)) continue;
+    if (premier && premier.tree.id === arbre.id) continue;
     const res = await entrerDansArbre(arbre, numeroH);
-    if (type === 'pere' && confirme && !res.limitReached) await quitterArbreMaternel(numeroH, parent, arbre.id);
-    return res;
+    if (!premier) premier = res;
   }
+  if (premier) return premier;
 
   // Trouver ou créer l'arbre
   // Sans aucun parent, jamais l'arbre « sans parents » d'une autre personne
@@ -1652,34 +1751,19 @@ router.get('/spouse-tree/:spouseNumeroH', async (req, res) => {
     const user = req.user;
     const { spouseNumeroH } = req.params;
 
-    // Vérifier qu'un lien de couple actif existe entre les deux
-    const coupleLink = await CoupleLink.findOne({
-      where: {
-        [Op.or]: [
-          { husbandNumeroH: user.numeroH, wifeNumeroH: spouseNumeroH },
-          { husbandNumeroH: spouseNumeroH, wifeNumeroH: user.numeroH }
-        ],
-        status: 'active',
-        isActive: true,
-        isArchived: false
-      }
-    });
-
-    if (!coupleLink) {
-      return res.status(403).json({
-        success: false,
-        message: 'Aucun lien de couple actif trouvé avec cet utilisateur.'
-      });
+    // Couple confirmé : on visite l'arbre et la galerie de sa famille dès le
+    // début ; après un an, on a aussi son groupe de messages. Séparés : la
+    // personne reste dans l'arbre, mais tout accès à sa famille est bloqué.
+    const { niveau, lien } = await accesFamilleConjoint(user.numeroH, spouseNumeroH);
+    if (!niveau) {
+      return res.status(403).json({ success: false, message: 'Aucun lien de couple avec cette personne.' });
     }
+    if (niveau === 'bloque') {
+      return res.status(403).json({ success: false, code: 'SEPARES', message: 'Vous êtes séparés : l\'accès à sa famille est bloqué.' });
+    }
+    const unionDays = lien.jours;
+    const fullAccess = niveau === 'complet';
 
-    // Calculer la durée du lien (en jours)
-    const confirmedDate = coupleLink.confirmedAt || coupleLink.createdAt;
-    const unionDays = confirmedDate
-      ? Math.floor((Date.now() - new Date(confirmedDate).getTime()) / (1000 * 60 * 60 * 24))
-      : 0;
-    const fullAccess = unionDays >= 365; // 1 an = 365 jours
-
-    // Arbre du conjoint : le plus peuplé de ses arbres (comme sa propre page Arbre)
     const arbresConjoint = await FamilyTree.findAll({
       where: {
         [Op.or]: [
@@ -1689,50 +1773,72 @@ router.get('/spouse-tree/:spouseNumeroH', async (req, res) => {
         isActive: true
       }
     });
-    const spouseTree = arbresConjoint.sort((x, y) => (y.members || []).length - (x.members || []).length)[0] || null;
+    const spouseTree = await arbrePrincipal(spouseNumeroH)
+      || arbresConjoint.sort((x, y) => (y.members || []).length - (x.members || []).length)[0] || null;
 
     if (!spouseTree) {
       return res.status(404).json({ success: false, message: 'Arbre du conjoint non trouvé.' });
     }
 
     const members = await getTreeMembers(spouseTree);
-
-    if (!fullAccess) {
-      // Première année du couple : rien de la famille de l'autre (ni noms, ni
-      // nombre de membres) — seulement le délai restant. Règle de la propriétaire :
-      // protéger chaque famille tant que l'union n'a pas un an.
-      return res.json({
-        success: true,
-        accessLevel: 'limited',
-        unionDays,
-        daysUntilFullAccess: 365 - unionDays,
-        message: `La famille de votre conjoint(e) sera visible dans ${365 - unionDays} jour(s), après un an de couple.`,
-        tree: null
-      });
-    }
-
-    // Accès complet (union >= 1 an)
     const deceasedMembers = await getTreeDeceasedMembers(spouseTree);
     res.json({
       success: true,
-      accessLevel: 'full',
+      // « visit » : l'arbre, ses membres et sa galerie ; « full » (après un an) :
+      // en plus le groupe de messages de sa famille
+      accessLevel: fullAccess ? 'full' : 'visit',
       unionDays,
+      daysUntilFullAccess: fullAccess ? 0 : JOURS_ACCES_COMPLET_CONJOINT - unionDays,
       tree: {
         id: spouseTree.id,
         rootMember: spouseTree.rootMember,
-        chefFamille1: spouseTree.chefFamille1,
-        chefFamille2: spouseTree.chefFamille2,
         members,
         deceasedMembers,
         memberCount: members.length,
-        // Code de sang : révélé seulement si l'arbre est activé (comme sur la page Arbre)
-        familyCode: spouseTree.arbreActive ? (spouseTree.familyCode || null) : null,
-        familyName: spouseTree.familyName || null,
-        codeUnlocked: members.length >= 3
+        // Code de sang : seulement après un an, et si l'arbre est activé
+        familyCode: fullAccess && spouseTree.arbreActive ? (spouseTree.familyCode || null) : null,
+        familyName: spouseTree.familyName || null
       }
     });
   } catch (error) {
     console.error('Erreur spouse-tree:', error);
+    res.status(500).json({ success: false, message: 'Erreur serveur.' });
+  }
+});
+
+// @route   GET /api/family-tree/arbre-de/:numeroH
+// @desc    Arbre de la famille d'un parent (ex. : l'enfant ouvre l'arbre de sa
+//          mère depuis sa case). Seulement si l'on est membre de cet arbre.
+router.get('/arbre-de/:numeroH', async (req, res) => {
+  try {
+    const moi = req.user.numeroH;
+    const cible = String(req.params.numeroH || '').trim();
+    const arbres = await FamilyTree.findAll({ where: { members: { [Op.contains]: [cible] }, isActive: true } });
+    const principal = await arbrePrincipal(cible);
+    const candidats = principal ? [principal, ...arbres.filter((a) => a.id !== principal.id)] : arbres;
+    // Membre de cet arbre, ou enfant confirmé de cette personne (arbres faits
+    // avant « une famille = un arbre » : l'enfant n'y est pas encore membre)
+    let tree = candidats.find((a) => (a.members || []).includes(moi));
+    if (!tree && candidats.length && await ParentChildLink.findOne({ where: { childNumeroH: moi, parentNumeroH: cible, status: 'active', isActive: true } })) {
+      tree = principal || candidats.sort((x, y) => (y.members || []).length - (x.members || []).length)[0];
+    }
+    if (!tree) return res.status(403).json({ success: false, message: 'Vous ne faites pas partie de cet arbre.' });
+    const members = await getTreeMembers(tree);
+    const deceasedMembers = await getTreeDeceasedMembers(tree);
+    res.json({
+      success: true,
+      accessLevel: 'full',
+      tree: {
+        id: tree.id,
+        members,
+        deceasedMembers,
+        memberCount: members.length,
+        familyCode: tree.arbreActive ? (tree.familyCode || null) : null,
+        familyName: tree.familyName || null
+      }
+    });
+  } catch (error) {
+    console.error('arbre-de:', error);
     res.status(500).json({ success: false, message: 'Erreur serveur.' });
   }
 });

@@ -50,7 +50,8 @@ export interface EnfantProfil {
 
 /** Arbre du conjoint (/api/family-tree/spouse-tree) : complet après un an d'union */
 export interface ArbreConjoint {
-  accessLevel: 'limited' | 'full'
+  /** visit : l'arbre, ses membres et sa galerie ; full (après un an) : en plus ses messages */
+  accessLevel: 'visit' | 'full'
   unionDays?: number
   daysUntilFullAccess?: number
   /** Message du serveur (refus ou délai) */
@@ -60,6 +61,7 @@ export interface ArbreConjoint {
     familyCode?: string
     memberCount?: number
     members?: PersonneLiee[]
+    deceasedMembers?: { numeroHD: string; prenom?: string; nomFamille?: string }[]
   } | null
 }
 
