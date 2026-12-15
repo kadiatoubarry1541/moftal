@@ -9,7 +9,8 @@ import FamilyTreeConfirmation from '../models/FamilyTreeConfirmation.js';
 import FamilyTreeMessage from '../models/FamilyTreeMessage.js';
 import ParentChildLink from '../models/ParentChildLink.js';
 import { FamilyTree } from '../models/additional.js';
-import { Op } from 'sequelize';
+import { Op, QueryTypes } from 'sequelize';
+import { sequelize } from '../config/database.js';
 import Notification from '../models/Notification.js';
 import CoupleLink from '../models/CoupleLink.js';
 import { getIO } from '../socket.js';
@@ -763,10 +764,23 @@ router.post('/report-death', async (req, res) => {
     }
 
     // Membre de la famille (non admin) : le signalement reste EN ATTENTE.
-    // Le compte n'est jamais fermé sur la seule parole d'un membre : les
-    // administrateurs sont notifiés et confirment en refaisant le signalement.
+    // Le compte n'est jamais fermé sur la seule parole d'un membre : il est
+    // enregistré en base, et un administrateur le confirme ou le rejette
+    // depuis son espace (onglet « Décès signalés »).
     if (!isAdmin) {
+      await ensureSignalementsDeces();
+      const [deja] = await sequelize.query(
+        `SELECT id FROM signalements_deces WHERE membre_numero_h = :m AND status = 'pending' LIMIT 1`,
+        { replacements: { m: membre.numeroH }, type: QueryTypes.SELECT }
+      );
       const nomMembre = `${membre.prenom || ''} ${membre.nomFamille || ''}`.trim() || membre.numeroH;
+      if (deja) {
+        return res.status(202).json({
+          success: true,
+          pending: true,
+          message: `Le décès de ${nomMembre} est déjà signalé. Un administrateur doit le confirmer.`
+        });
+      }
       const nomReporter = [reporter.prenom, reporter.nomFamille].filter(Boolean).join(' ') || reporter.numeroH;
       const details = [
         dateDeces ? `date : ${dateDeces}` : (anneeDeces ? `année : ${anneeDeces}` : null),
@@ -785,11 +799,25 @@ router.post('/report-death', async (req, res) => {
       if (!destinataires.length) {
         return res.status(503).json({ success: false, message: 'Aucun administrateur disponible pour confirmer ce décès. Réessayez plus tard.' });
       }
+      await sequelize.query(
+        `INSERT INTO signalements_deces (membre_numero_h, reporter_numero_h, date_deces, annee_deces, cause_deces)
+         VALUES (:m, :r, :d, :a, :c)`,
+        {
+          replacements: {
+            m: membre.numeroH,
+            r: reporter.numeroH,
+            d: dateDeces || null,
+            a: anneeDeces ? parseInt(anneeDeces, 10) || null : null,
+            c: causeDeces ? String(causeDeces).slice(0, 500) : null
+          },
+          type: QueryTypes.INSERT
+        }
+      );
       await Promise.all(destinataires.map(numeroH => Notification.createNotification({
         recipientNumeroH: numeroH,
         type: 'death_report',
         title: 'Signalement de décès à confirmer',
-        message: `${nomReporter} (${reporter.numeroH}) signale le décès de ${nomMembre} (${membre.numeroH})${details ? ` — ${details}` : ''}. À confirmer avant la fermeture du compte.`,
+        message: `${nomReporter} (${reporter.numeroH}) signale le décès de ${nomMembre} (${membre.numeroH})${details ? ` — ${details}` : ''}. À confirmer dans l'espace admin, onglet « Décès signalés ».`,
         relatedId: null // related_id est un UUID : le NuméroH du membre figure dans le message
       })));
       return res.status(202).json({
@@ -799,51 +827,7 @@ router.post('/report-death', async (req, res) => {
       });
     }
 
-
-    // Générer automatiquement le numeroHD unique (DM0001, DM0002, …)
-    const numeroHD = await genererNumeroHD();
-
-    const annee = anneeDeces
-      ? parseInt(anneeDeces)
-      : (dateDeces ? new Date(dateDeces).getFullYear() : new Date().getFullYear());
-
-    await DeceasedMember.create({
-      numeroHD,
-      prenom: membre.prenom,
-      nomFamille: membre.nomFamille,
-      genre: membre.genre,
-      dateNaissance: membre.dateNaissance || null,
-      dateDeces: dateDeces || null,
-      anneeDeces: annee,
-      causeDeces: causeDeces || null,
-      photo: membre.photo || null,
-      numeroHPere: membre.numeroHPere || null,
-      numeroHMere: membre.numeroHMere || null,
-      // Compte fermé de la personne : l'arbre de sa famille la montre comme défunte
-      additionalInfo: { numeroHCompte: membre.numeroH },
-      createdBy: reporter.numeroH
-    });
-
-    await membre.update({ type: 'defunt', isActive: false });
-
-    if (tree) {
-      const updatedMembers = (tree.members || []).filter(m => m !== memberNumeroH);
-      const updatedDeceased = [...(tree.deceasedMembers || [])];
-      if (!updatedDeceased.includes(numeroHD)) updatedDeceased.push(numeroHD);
-      await tree.update({ members: updatedMembers, deceasedMembers: updatedDeceased });
-    }
-
-    const nomComplet = `${membre.prenom || ''} ${membre.nomFamille || ''}`.trim();
-
-    try {
-      const io = getIO();
-      // Seulement sa famille (avant : un salon « nom de famille » où se mélangeaient les homonymes)
-      if (io) {
-        const famille = await membresDeMaFamille(membre.numeroH);
-        famille.delete(membre.numeroH);
-        io.to(salonsPersonnes(famille)).emit('member-deceased', { numeroHD, nom: nomComplet });
-      }
-    } catch { /* non bloquant */ }
+    const { numeroHD, nomComplet } = await enregistrerDeces(membre, { dateDeces, anneeDeces, causeDeces }, reporter.numeroH);
 
     res.json({
       success: true,
@@ -855,6 +839,184 @@ router.post('/report-death', async (req, res) => {
     res.status(500).json({ success: false, message: 'Erreur serveur.' });
   }
 });
+
+/** Signalements de décès faits par la famille, en attente d'un administrateur. */
+let signalementsPrets = null;
+function ensureSignalementsDeces() {
+  if (!signalementsPrets) {
+    signalementsPrets = sequelize.query(`
+      CREATE TABLE IF NOT EXISTS signalements_deces (
+        id SERIAL PRIMARY KEY,
+        membre_numero_h VARCHAR(255) NOT NULL,
+        reporter_numero_h VARCHAR(255) NOT NULL,
+        date_deces DATE,
+        annee_deces INTEGER,
+        cause_deces TEXT,
+        status VARCHAR(20) NOT NULL DEFAULT 'pending',
+        traite_par VARCHAR(255),
+        motif_rejet TEXT,
+        numero_hd VARCHAR(50),
+        created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+        traite_le TIMESTAMPTZ
+      );
+      CREATE INDEX IF NOT EXISTS idx_signalements_deces_status ON signalements_deces (status);
+    `).catch((e) => { signalementsPrets = null; throw e; });
+  }
+  return signalementsPrets;
+}
+
+const estAdminDeces = (u) => u.role === 'admin' || u.role === 'super-admin' || u.isMasterAdmin
+  || MASTER_ADMIN_NUMEROS.includes(u.numeroH);
+
+/** Ferme le compte d'une personne décédée et la range parmi les défunts de
+ *  TOUS ses arbres (elle peut être dans l'arbre de ses parents et dans celui
+ *  de sa fratrie). Rien n'est effacé : le compte passe « défunt ». */
+async function enregistrerDeces(membre, { dateDeces, anneeDeces, causeDeces }, auteur) {
+  const numeroHD = await genererNumeroHD();
+  const annee = anneeDeces
+    ? parseInt(anneeDeces)
+    : (dateDeces ? new Date(dateDeces).getFullYear() : new Date().getFullYear());
+
+  await DeceasedMember.create({
+    numeroHD,
+    prenom: membre.prenom,
+    nomFamille: membre.nomFamille,
+    genre: membre.genre,
+    dateNaissance: membre.dateNaissance || null,
+    dateDeces: dateDeces || null,
+    anneeDeces: annee,
+    causeDeces: causeDeces || null,
+    photo: membre.photo || null,
+    numeroHPere: membre.numeroHPere || null,
+    numeroHMere: membre.numeroHMere || null,
+    // Compte fermé de la personne : l'arbre de sa famille la montre comme défunte
+    additionalInfo: { numeroHCompte: membre.numeroH },
+    createdBy: auteur
+  });
+
+  await membre.update({ type: 'defunt', isActive: false });
+
+  const arbres = await FamilyTree.findAll({
+    where: { members: { [Op.contains]: [membre.numeroH] }, isActive: true }
+  });
+  for (const tree of arbres) {
+    const updatedMembers = (tree.members || []).filter(m => m !== membre.numeroH);
+    const updatedDeceased = [...(tree.deceasedMembers || [])];
+    if (!updatedDeceased.includes(numeroHD)) updatedDeceased.push(numeroHD);
+    await tree.update({ members: updatedMembers, deceasedMembers: updatedDeceased });
+  }
+
+  const nomComplet = `${membre.prenom || ''} ${membre.nomFamille || ''}`.trim();
+  try {
+    const io = getIO();
+    // Seulement sa famille (avant : un salon « nom de famille » où se mélangeaient les homonymes)
+    if (io) {
+      const famille = await membresDeMaFamille(membre.numeroH);
+      famille.delete(membre.numeroH);
+      io.to(salonsPersonnes(famille)).emit('member-deceased', { numeroHD, nom: nomComplet });
+    }
+  } catch { /* non bloquant */ }
+  return { numeroHD, nomComplet };
+}
+
+// @route   GET /api/family-tree/signalements-deces?status=pending
+// @desc    Signalements de décès à traiter (administrateurs)
+router.get('/signalements-deces', async (req, res) => {
+  try {
+    if (!estAdminDeces(req.user)) return res.status(403).json({ success: false, message: 'Réservé aux administrateurs.' });
+    await ensureSignalementsDeces();
+    const status = ['pending', 'confirmed', 'rejected'].includes(req.query.status) ? req.query.status : 'pending';
+    const rows = await sequelize.query(
+      `SELECT s.*, m.prenom AS m_prenom, m.nom_famille AS m_nom, m.photo AS m_photo, m.type AS m_type,
+              r.prenom AS r_prenom, r.nom_famille AS r_nom
+         FROM signalements_deces s
+         LEFT JOIN users m ON m.numero_h = s.membre_numero_h
+         LEFT JOIN users r ON r.numero_h = s.reporter_numero_h
+        WHERE s.status = :status
+        ORDER BY s.created_at DESC
+        LIMIT 200`,
+      { replacements: { status }, type: QueryTypes.SELECT }
+    );
+    res.json({
+      success: true,
+      signalements: rows.map((r) => ({
+        id: r.id,
+        status: r.status,
+        createdAt: r.created_at,
+        traiteLe: r.traite_le,
+        dateDeces: r.date_deces,
+        anneeDeces: r.annee_deces,
+        causeDeces: r.cause_deces,
+        motifRejet: r.motif_rejet,
+        numeroHD: r.numero_hd,
+        membre: { numeroH: r.membre_numero_h, prenom: r.m_prenom, nomFamille: r.m_nom, photo: r.m_photo, type: r.m_type },
+        reporter: { numeroH: r.reporter_numero_h, prenom: r.r_prenom, nomFamille: r.r_nom }
+      }))
+    });
+  } catch (err) {
+    console.error('signalements-deces GET:', err);
+    res.status(500).json({ success: false, message: 'Erreur serveur.' });
+  }
+});
+
+async function traiterSignalement(req, res, decision) {
+  try {
+    if (!estAdminDeces(req.user)) return res.status(403).json({ success: false, message: 'Réservé aux administrateurs.' });
+    await ensureSignalementsDeces();
+    const id = parseInt(req.params.id, 10);
+    if (!id) return res.status(400).json({ success: false, message: 'Signalement invalide.' });
+    const [sig] = await sequelize.query(
+      `SELECT * FROM signalements_deces WHERE id = :id AND status = 'pending'`,
+      { replacements: { id }, type: QueryTypes.SELECT }
+    );
+    if (!sig) return res.status(404).json({ success: false, message: 'Signalement introuvable ou déjà traité.' });
+
+    const membre = await User.findOne({ where: { numeroH: sig.membre_numero_h } });
+    const nomMembre = membre ? (`${membre.prenom || ''} ${membre.nomFamille || ''}`.trim() || membre.numeroH) : sig.membre_numero_h;
+    let numeroHD = null;
+    if (decision === 'confirmed') {
+      if (!membre || membre.type !== 'vivant' || !membre.isActive) {
+        return res.status(409).json({ success: false, message: 'Ce compte est déjà fermé ou n\'existe plus.' });
+      }
+      ({ numeroHD } = await enregistrerDeces(membre, {
+        dateDeces: sig.date_deces, anneeDeces: sig.annee_deces, causeDeces: sig.cause_deces
+      }, sig.reporter_numero_h));
+    }
+    const motif = decision === 'rejected' && req.body?.motif ? String(req.body.motif).trim().slice(0, 500) : null;
+    // Ce signalement et les autres signalements du même membre en attente
+    await sequelize.query(
+      `UPDATE signalements_deces
+          SET status = :decision, traite_par = :admin, traite_le = NOW(), numero_hd = :hd,
+              motif_rejet = CASE WHEN id = :id THEN :motif ELSE motif_rejet END
+        WHERE status = 'pending' AND (id = :id OR (:decision = 'confirmed' AND membre_numero_h = :m))`,
+      { replacements: { decision, admin: req.user.numeroH, hd: numeroHD, id, motif, m: sig.membre_numero_h }, type: QueryTypes.UPDATE }
+    );
+    try {
+      await Notification.createNotification({
+        recipientNumeroH: sig.reporter_numero_h,
+        type: 'death_report_result',
+        title: decision === 'confirmed' ? 'Décès confirmé' : 'Signalement de décès non retenu',
+        message: decision === 'confirmed'
+          ? `Le décès de ${nomMembre} a été confirmé par un administrateur. Il apparaît désormais parmi les défunts de l'arbre.`
+          : `Le signalement du décès de ${nomMembre} n'a pas été retenu par un administrateur.${motif ? ` Motif : ${motif}` : ''}`,
+        relatedId: null
+      });
+    } catch { /* non bloquant */ }
+    res.json({
+      success: true,
+      numeroHD,
+      message: decision === 'confirmed'
+        ? `Décès de ${nomMembre} confirmé (${numeroHD}).`
+        : `Signalement concernant ${nomMembre} rejeté.`
+    });
+  } catch (err) {
+    console.error('signalements-deces traiter:', err);
+    res.status(500).json({ success: false, message: 'Erreur serveur.' });
+  }
+}
+
+router.post('/signalements-deces/:id/confirmer', (req, res) => traiterSignalement(req, res, 'confirmed'));
+router.post('/signalements-deces/:id/rejeter', (req, res) => traiterSignalement(req, res, 'rejected'));
 
 // ========== MESSAGERIE FAMILIALE  ==========
 
@@ -1083,6 +1245,49 @@ export async function rejoindreArbreFratrie(a, b) {
   // L'ancien arbre de la personne reste tel quel : on ne supprime jamais les données de quelqu'un.
 }
 
+/** Après le retrait d'un lien (frère/sœur, parent/enfant) : une personne qui
+ *  n'a plus AUCUN lien avec un arbre n'en fait plus partie (sinon elle voyait
+ *  encore la famille et ses messages). Elle garde toujours son propre arbre et
+ *  tout ce qu'elle a fait : seule sa place dans l'arbre de l'autre famille
+ *  est retirée (son propre arbre est recréé à sa prochaine visite s'il le faut).
+ *  Une personne placée par les parents de son profil (avant les liens
+ *  confirmés) ou qui a créé l'arbre y reste. */
+export async function quitterArbresSansLien(numeros) {
+  for (const n of [...new Set(numeros.filter(Boolean))]) {
+    const arbres = await FamilyTree.findAll({ where: { members: { [Op.contains]: [n] }, isActive: true } });
+    const personne = await User.findOne({ where: { numeroH: n }, attributes: ['numeroH', 'numeroHPere', 'numeroHMere'] });
+    for (const t of arbres) {
+      if (t.rootMember === n) continue;
+      const autres = (t.members || []).filter((m) => m !== n);
+      const parentsArbre = [t.numeroHPere, t.numeroHMere].filter(Boolean);
+      const memeN = (a, b) => normalizeNumeroH(a) && normalizeNumeroH(a) === normalizeNumeroH(b);
+      if (personne && parentsArbre.some((p) => memeN(p, personne.numeroHPere) || memeN(p, personne.numeroHMere))) continue;
+      const parentConfirme = parentsArbre.length && await ParentChildLink.findOne({
+        where: { childNumeroH: n, parentNumeroH: { [Op.in]: parentsArbre }, status: 'active', isActive: true }
+      });
+      if (parentConfirme) continue;
+      const [fratrie] = autres.length ? await sequelize.query(
+        `SELECT 1 FROM sibling_links
+          WHERE is_active = true AND status = 'active'
+            AND ((numero_h1 = :n AND numero_h2 IN (:autres)) OR (numero_h2 = :n AND numero_h1 IN (:autres)))
+          LIMIT 1`,
+        { replacements: { n, autres }, type: QueryTypes.SELECT }
+      ) : [];
+      if (fratrie) continue;
+      const parentCommun = autres.length && await sequelize.query(
+        `SELECT 1 FROM parent_child_links a
+           JOIN parent_child_links b ON b.parent_numero_h = a.parent_numero_h
+          WHERE a.child_numero_h = :n AND b.child_numero_h IN (:autres)
+            AND a.status = 'active' AND a.is_active = true AND b.status = 'active' AND b.is_active = true
+          LIMIT 1`,
+        { replacements: { n, autres }, type: QueryTypes.SELECT }
+      );
+      if (parentCommun && parentCommun.length) continue;
+      await t.update({ members: autres });
+    }
+  }
+}
+
 export async function addUserToFamilyTree(numeroH, numeroHPereRaw, numeroHMereRaw) {
   const numeroHPere = normalizeNumeroH(numeroHPereRaw);
   const numeroHMere = normalizeNumeroH(numeroHMereRaw);
@@ -1290,22 +1495,14 @@ router.delete('/remove-member/:memberNumeroH', async (req, res) => {
     const { memberNumeroH } = req.params;
     const isSelf = user.numeroH === memberNumeroH;
 
-    // Vérifier autorisation : soit soi-même, soit parent confirmé
-    if (!isSelf) {
-      const isParent = await ParentChildLink.findOne({
-        where: {
-          parentNumeroH: user.numeroH,
-          childNumeroH: memberNumeroH,
-          status: 'active',
-          isActive: true
-        }
+    // Autorisation : la personne elle-même ou un administrateur. Un parent ne
+    // retire pas son enfant de l'arbre d'une famille (il peut être aussi dans
+    // l'arbre de son autre parent ou de sa fratrie).
+    if (!isSelf && !estAdminDeces(user)) {
+      return res.status(403).json({
+        success: false,
+        message: 'Seul le membre lui-même peut se retirer de l\'arbre.'
       });
-      if (!isParent) {
-        return res.status(403).json({
-          success: false,
-          message: 'Vous n\'êtes pas autorisé à retirer ce membre. Seul le membre lui-même ou un parent confirmé peut le faire.'
-        });
-      }
     }
 
     // Trouver l'arbre contenant ce membre
