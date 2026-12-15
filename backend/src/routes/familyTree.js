@@ -1030,7 +1030,7 @@ async function diffuserMessageFamille(user, msgData, message, familyName) {
     // n'envoie qu'une fois à chaque téléphone, même s'il est dans plusieurs salons.
     if (io) io.to([...salonsFamille(arbres), ...salonsPersonnes(membres)]).emit('family-message', msgData);
     membres.delete(user.numeroH);
-    await notifierNouveauMessage({ destinataires: [...membres], expediteur: user, convKey: 'family:', message, groupe: `Famille ${familyName}` });
+    await notifierNouveauMessage({ destinataires: [...membres], expediteur: user, convKey: 'family:', message, groupe: 'Ma famille' });
   } catch (e) {
     console.error('Diffusion message famille:', e.message);
   }
@@ -1071,10 +1071,14 @@ router.get('/messages', async (req, res) => {
     // Au plus 200 messages par page (une valeur énorme chargeait toute la table)
     const lim = Math.min(Math.max(parseInt(limit, 10) || 100, 1), 200);
     const dec = Math.max(parseInt(offset, 10) || 0, 0);
-    const where = { familyName, isActive: true };
-    // Membre : seulement les messages écrits par des membres de SES arbres familiaux
-    // (jamais ceux de tous les homonymes). L'admin qui modère garde la vue par nom.
-    if (!(isAdmin && requestedFamilyName)) {
+    // La messagerie suit l'arbre, pas le nom de famille : on lit les messages
+    // écrits par les membres de SON arbre (parents, frères, oncles, cousins…),
+    // quel que soit leur nom (une fille Sow lit la famille Diallo de sa mère).
+    // Jamais ceux d'un homonyme sans lien. L'admin qui modère garde la vue par nom.
+    const where = { isActive: true };
+    if (isAdmin && requestedFamilyName) {
+      where.familyName = familyName;
+    } else {
       where.numeroH = { [Op.in]: [...await membresDeMaFamille(user.numeroH)] };
     }
     const messages = await FamilyTreeMessage.findAll({ where, order: [['created_at', 'DESC']], limit: lim, offset: dec });
@@ -1088,8 +1092,7 @@ router.get('/messages', async (req, res) => {
       const author = auteurs.get(msg.numeroH);
       return {
         ...msg.toJSON(),
-        authorName: author ? `${author.prenom} ${author.nomFamille}` : 'Membre de la famille',
-        familyName
+        authorName: author ? `${author.prenom} ${author.nomFamille}` : 'Membre de la famille'
       };
     });
 
