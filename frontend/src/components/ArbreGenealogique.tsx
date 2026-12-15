@@ -46,7 +46,7 @@ interface FamilyMember {
   dateNaissance?: string
   dateDeces?: string
   photo?: string
-  relation: 'pere' | 'mere' | 'enfant' | 'conjoint' | 'frere' | 'soeur' | 'oncle' | 'tante' | 'cousin' | 'cousine' | 'grand-pere' | 'grand-mere'
+  relation: 'pere' | 'mere' | 'enfant' | 'conjoint' | 'frere' | 'soeur' | 'oncle' | 'tante' | 'cousin' | 'cousine' | 'grand-pere' | 'grand-mere' | 'neveu' | 'niece'
   generation: string
   isDeceased?: boolean
   parentId?: string
@@ -1620,8 +1620,9 @@ export function ArbreGenealogique({ userData, cercleCounts, treeHidden = [], onT
           dans le dessin, qui garde les lignes directes). Jamais une autre famille. */}
       {(() => {
         // Liens confirmés ET défunts déclarés comme oncle, tante, cousin(e)
-        const elargie = visibleMembers.filter(m => (m.id.startsWith('real-') || m.isDeceased) && ['oncle', 'tante', 'cousin', 'cousine'].includes(m.relation))
-          .sort((a, b) => ['oncle', 'tante', 'cousin', 'cousine'].indexOf(a.relation) - ['oncle', 'tante', 'cousin', 'cousine'].indexOf(b.relation))
+        const ORDRE = ['oncle', 'tante', 'cousin', 'cousine', 'neveu', 'niece']
+        const elargie = visibleMembers.filter(m => (m.id.startsWith('real-') || m.isDeceased) && ORDRE.includes(m.relation))
+          .sort((a, b) => ORDRE.indexOf(a.relation) - ORDRE.indexOf(b.relation))
         const vus = new Set(elargie.map(m => m.numeroH))
         const nev = neveux.filter(n => !treeHidden.includes(n.numeroH) && !vus.has(n.numeroH) && !!vus.add(n.numeroH))
         const decl = liensDeclares.filter(l => !treeHidden.includes(l.personne.numeroH) && !vus.has(l.personne.numeroH) && !!vus.add(l.personne.numeroH))
@@ -1631,7 +1632,7 @@ export function ArbreGenealogique({ userData, cercleCounts, treeHidden = [], onT
           neveu: 'Neveu', niece: 'Nièce', 'petit-fils': 'Petit-fils', 'petite-fille': 'Petite-fille'
         }
         const libelle = (r: string, b?: string) => {
-          const base = r === 'oncle' ? 'Oncle' : r === 'tante' ? 'Tante' : r === 'cousin' ? 'Cousin' : 'Cousine'
+          const base = r === 'oncle' ? 'Oncle' : r === 'tante' ? 'Tante' : r === 'cousin' ? 'Cousin' : r === 'neveu' ? 'Neveu' : r === 'niece' ? 'Nièce' : 'Cousine'
           return b === 'paternel' || b === 'pere' ? `${base} (côté père)` : b === 'maternel' || b === 'mere' ? `${base} (côté mère)` : base
         }
         const puce = (cle: string, titre: string, nom: string, decede?: boolean) => (
