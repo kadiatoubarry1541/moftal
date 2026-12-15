@@ -604,6 +604,35 @@ router.get('/deceased/:numeroHD', async (req, res) => {
 
 // ========== SIGNALEMENT DE DÉCÈS ==========
 
+/** Lien de famille confirmé entre deux personnes : parent / enfant, grand-parent /
+ *  petit-enfant, frère / sœur (parent commun ou lien direct) ou conjoint. */
+async function estProcheConfirme(a, b) {
+  if (!a || !b || a === b) return false;
+  const sequelize = User.sequelize;
+  const [ligne] = await sequelize.query(`
+    WITH liens AS (
+      SELECT parent_numero_h AS parent, child_numero_h AS enfant FROM parent_child_links
+      WHERE status = 'active' AND is_active = true
+    )
+    SELECT (
+      EXISTS (SELECT 1 FROM liens WHERE (parent = :a AND enfant = :b) OR (parent = :b AND enfant = :a))
+      OR EXISTS (SELECT 1 FROM liens l1 JOIN liens l2 ON l1.enfant = l2.parent
+                 WHERE (l1.parent = :a AND l2.enfant = :b) OR (l1.parent = :b AND l2.enfant = :a))
+      OR EXISTS (SELECT 1 FROM liens l1 JOIN liens l2 ON l1.parent = l2.parent
+                 WHERE l1.enfant = :a AND l2.enfant = :b)
+      OR EXISTS (SELECT 1 FROM couple_links WHERE status = 'active' AND is_active = true
+                 AND ((husband_numero_h = :a AND wife_numero_h = :b) OR (husband_numero_h = :b AND wife_numero_h = :a)))
+    ) AS proche`, { replacements: { a, b }, type: sequelize.QueryTypes.SELECT });
+  if (ligne?.proche) return true;
+  try {
+    const [frere] = await sequelize.query(
+      `SELECT 1 FROM sibling_links WHERE status = 'active' AND is_active = true
+       AND ((numero_h1 = :a AND numero_h2 = :b) OR (numero_h1 = :b AND numero_h2 = :a)) LIMIT 1`,
+      { replacements: { a, b }, type: sequelize.QueryTypes.SELECT });
+    return !!frere;
+  } catch { return false; } // table des liens frère / sœur pas encore créée
+}
+
 // @route   POST /api/family-tree/report-death
 // @desc    Signaler le décès d'un membre avec un compte actif
 //          → ferme le compte, crée une fiche décédé (numeroHD auto), met à jour l'arbre
@@ -633,7 +662,11 @@ router.post('/report-death', async (req, res) => {
       || MASTER_ADMIN_NUMEROS.includes(reporter.numeroH);
     const isInSameTree = (tree.members || []).includes(reporter.numeroH)
       || tree.chefFamille1 === reporter.numeroH
-      || tree.chefFamille2 === reporter.numeroH;
+      || tree.chefFamille2 === reporter.numeroH
+      // Famille proche par un lien confirmé : un enfant signale le décès de son
+      // père, un petit-enfant celui de son grand-père (ils ne sont pas dans le
+      // même groupe d'arbre, qui ne réunit que des frères et sœurs).
+      || await estProcheConfirme(reporter.numeroH, memberNumeroH);
 
     if (!isAdmin && !isInSameTree) {
       return res.status(403).json({ success: false, message: 'Vous devez être membre de la même famille pour signaler un décès.' });
@@ -696,6 +729,8 @@ router.post('/report-death', async (req, res) => {
       photo: membre.photo || null,
       numeroHPere: membre.numeroHPere || null,
       numeroHMere: membre.numeroHMere || null,
+      // Compte fermé de la personne : l'arbre de sa famille la montre comme défunte
+      additionalInfo: { numeroHCompte: membre.numeroH },
       createdBy: reporter.numeroH
     });
 
