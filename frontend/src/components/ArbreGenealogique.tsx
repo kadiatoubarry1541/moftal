@@ -933,6 +933,10 @@ export function ArbreGenealogique({ userData, cercleCounts, treeHidden = [], onT
     genre: userData.conjointGenre, photo: userData.conjointPhoto
   } : null)
   const hasConjoint = !!conjointAffiche
+  // Un homme peut avoir jusqu'à 4 épouses : chacune a sa case, à la suite
+  const autresConjoints = hasConjoint
+    ? (conjointsDe[userData.numeroH] || []).filter(c => c.numeroH !== conjointAffiche?.numeroH)
+    : []
   const g1Mbrs = familyMembers.filter(m => m.generation === 'G-1')
   // Chaque grand-parent à sa place (côté père / côté mère) : d'abord le lien
   // confirmé de cette branche, sinon la case vide de cette branche, sinon un
@@ -1310,7 +1314,7 @@ export function ArbreGenealogique({ userData, cercleCounts, treeHidden = [], onT
                m.isVisible !== false && !isHidden(m.numeroH)
         )
         const g1SibSlots = g1Siblings.length > 0 ? g1Siblings.length : 2
-        const g1Total = g1SibSlots + 1 + (hasConjoint ? 1 : 0)
+        const g1Total = g1SibSlots + 1 + (hasConjoint ? 1 + autresConjoints.length : 0)
         const vousG1Idx = g1SibSlots
 
         // ── Enfants G2 ──
@@ -1631,7 +1635,7 @@ export function ArbreGenealogique({ userData, cercleCounts, treeHidden = [], onT
                 {photoSure(conjointAffiche?.photo) && <image href={photoSure(conjointAffiche?.photo)} x={conjX+6} y={365} width={40} height={40} preserveAspectRatio="xMidYMid slice" clipPath="url(#c-conj)"/>}
                 <defs><clipPath id="c-conj"><circle cx={conjX+26} cy={385} r={20}/></clipPath></defs>
                 <text x={conjX+54} y={377} fontSize={11} fontWeight="bold" fill="#2c5530">
-                  {conjointAffiche?.genre?.toUpperCase()==='HOMME' ? 'Époux' : 'Épouse'}
+                  {conjointAffiche?.genre?.toUpperCase()==='HOMME' ? 'Époux' : 'Épouse'}{autresConjoints.length > 0 ? ' 1' : ''}
                   {!realConjoint && (exConjoint ? ' (séparés)' : ' (non confirmé)')}
                 </text>
                 <text x={conjX+54} y={391} fontSize={11} fill="#555">{conjointAffiche?.prenom}</text>
@@ -1644,6 +1648,35 @@ export function ArbreGenealogique({ userData, cercleCounts, treeHidden = [], onT
                   </g>
                 )}
                 {!realConjoint && !exConjoint && renderPlusButton(conjX+80, 375, 'Lier conjoint(e)', 'conjoint')}
+                {/* Autres épouses (actives, ou séparées encore affichées) */}
+                {autresConjoints.map((c, k) => {
+                  const x = g1Xs[vousG1Idx + 2 + k]
+                  const avantX = g1Xs[vousG1Idx + 1 + k]
+                  if (x === undefined || avantX === undefined) return null
+                  const separe = c.statut === 'separe'
+                  const clip = `c-conj-${k}`
+                  return (
+                    <g key={c.numeroH}>
+                      <line x1={avantX+NW} y1={385} x2={x} y2={385} stroke={separe ? '#9ca3af' : '#1a8f1a'} strokeWidth={2} strokeDasharray={separe ? '4 3' : undefined}/>
+                      <text x={Math.round((avantX+NW+x)/2)} y={377} textAnchor="middle" fontSize={10} fill={separe ? '#9ca3af' : '#FF9800'} fontWeight="bold">{separe ? '💔' : '♥'}</text>
+                      {renderNodeShape((c.genre?.toUpperCase()==='HOMME' ? 'HOMME' : 'FEMME') as 'HOMME'|'FEMME'|'AUTRE', x, 350, NW, NH, separe ? '#9ca3af' : '#667eea', 3, 'white')}
+                      <circle cx={x+26} cy={385} r={20} fill="#667eea" opacity="0.25"/>
+                      {photoSure(c.photo) && <image href={photoSure(c.photo)} x={x+6} y={365} width={40} height={40} preserveAspectRatio="xMidYMid slice" clipPath={`url(#${clip})`}/>}
+                      <defs><clipPath id={clip}><circle cx={x+26} cy={385} r={20}/></clipPath></defs>
+                      <text x={x+54} y={377} fontSize={11} fontWeight="bold" fill="#2c5530">
+                        {c.genre?.toUpperCase()==='HOMME' ? 'Époux' : 'Épouse'} {k + 2}{separe ? ' (séparés)' : ''}
+                      </text>
+                      <text x={x+54} y={391} fontSize={11} fill="#555">{c.prenom}</text>
+                      <text x={x+54} y={405} fontSize={10} fill="#667eea" fontWeight="bold">{numeroAffiche(c)}</text>
+                      {!separe && (
+                        <g style={{cursor:'pointer'}} onClick={()=>handleViewSpouseTree(c.numeroH)}>
+                          <rect x={x+2} y={425} width={72} height={16} rx={6} fill="#667eea" opacity="0.85"/>
+                          <text x={x+38} y={436} fontSize={9} textAnchor="middle" fill="white" fontWeight="bold">Voir arbre</text>
+                        </g>
+                      )}
+                    </g>
+                  )
+                })}
               </>
             )}
 
