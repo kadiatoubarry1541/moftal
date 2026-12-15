@@ -1140,12 +1140,20 @@ export async function assignFamilyCodeIfNeeded(tree, members) {
     familyIndex = distinctFamilies.size + 1;
   }
 
-  // S = prochain numéro global parmi TOUS les arbres certifiés
-  const maxBlood = await FamilyTree.max('bloodNumber') || 0;
-  const nextBlood = maxBlood + 1;
-
-  const code = `F${familyIndex}S${nextBlood}`;
-  await tree.update({ familyCode: code, bloodNumber: nextBlood, familyName });
+  // S = prochain numéro global parmi TOUS les arbres certifiés. Le code est
+  // unique en base : si deux familles le reçoivent au même instant, la seconde
+  // prend simplement le numéro suivant (jamais deux familles avec le même code).
+  for (let essai = 0; essai < 5; essai++) {
+    const maxBlood = await FamilyTree.max('bloodNumber') || 0;
+    const nextBlood = maxBlood + 1 + essai;
+    const code = `F${familyIndex}S${nextBlood}`;
+    try {
+      await tree.update({ familyCode: code, bloodNumber: nextBlood, familyName });
+      return;
+    } catch (err) {
+      if (err?.name !== 'SequelizeUniqueConstraintError') throw err;
+    }
+  }
 }
 
 // Fonction pour ajouter un décédé à l'arbre familial
