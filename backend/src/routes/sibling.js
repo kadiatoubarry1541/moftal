@@ -327,6 +327,8 @@ router.delete('/link/:linkId', async (req, res) => {
     const belongs = link.numero_h1 === user.numeroH || link.numero_h2 === user.numeroH;
     if (!belongs && !isAdmin(user)) return res.status(403).json({ success: false, message: 'Vous ne faites pas partie de ce lien' });
     await sequelize.query(`UPDATE sibling_links SET is_active = false, updated_at = NOW() WHERE id = :id`, { replacements: { id: linkId } });
+    const { quitterArbresSansLien } = await import('./familyTree.js');
+    await quitterArbresSansLien([link.numero_h1, link.numero_h2]);
     res.json({ success: true, message: 'Lien supprimé.' });
   } catch (error) {
     console.error('Erreur suppression lien frère/sœur:', error);
