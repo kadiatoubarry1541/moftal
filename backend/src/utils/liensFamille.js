@@ -53,38 +53,65 @@ export function refusGenreParent(personne, parentType) {
   return null;
 }
 
+/** Famille de sang de `numeroH` (elle-même comprise) : les personnes qui ont avec
+ *  elle un ancêtre commun confirmé à au plus deux générations des deux côtés —
+ *  parents, enfants, grands-parents, petits-enfants, frères, sœurs, oncles, tantes,
+ *  neveux, nièces, cousins, cousines. On ne remonte jamais après être descendu :
+ *  la mère d'une demi-sœur, la famille d'un conjoint ou d'un beau-parent sont
+ *  d'autres familles. Un frère / une sœur lié(e) directement (parents décédés ou
+ *  inconnus) compte comme un enfant des mêmes parents. */
+export async function familleDeSang(numeroH) {
+  const membres = new Set(numeroH ? [numeroH] : []);
+  if (!numeroH) return membres;
+  const requete = (avecFratrie) => `
+    WITH RECURSIVE pc AS (
+      SELECT parent_numero_h AS parent, child_numero_h AS enfant FROM parent_child_links
+      WHERE status = 'active' AND is_active = true
+    ), fr AS (
+      ${avecFratrie ? `SELECT numero_h1 AS a, numero_h2 AS b FROM sibling_links WHERE status = 'active' AND is_active = true
+      UNION ALL SELECT numero_h2, numero_h1 FROM sibling_links WHERE status = 'active' AND is_active = true`
+    : 'SELECT NULL::varchar AS a, NULL::varchar AS b WHERE false'}
+    ), ancetres(n, d) AS (
+      SELECT CAST(:numeroH AS VARCHAR), 0
+      UNION
+      SELECT pc.parent, a.d + 1 FROM ancetres a JOIN pc ON pc.enfant = a.n WHERE a.d < 2
+    ), souches(n, d) AS (
+      SELECT n, d FROM ancetres
+      UNION
+      SELECT fr.b, a.d FROM ancetres a JOIN fr ON fr.a = a.n
+    ), descendants(n, d) AS (
+      SELECT n, d FROM souches
+      UNION
+      SELECT pc.enfant, x.d - 1 FROM descendants x JOIN pc ON pc.parent = x.n WHERE x.d > -2
+    )
+    SELECT DISTINCT n FROM descendants`;
+  const options = { replacements: { numeroH }, type: sequelize.QueryTypes.SELECT };
+  let lignes;
+  try {
+    lignes = await sequelize.query(requete(true), options);
+  } catch {
+    lignes = await sequelize.query(requete(false), options); // table frère / sœur pas encore créée
+  }
+  for (const l of lignes) if (l.n) membres.add(l.n);
+  return membres;
+}
+
+/** Conjoint confirmé de a et b ? */
+export async function sontConjoints(a, b) {
+  if (!a || !b) return false;
+  const [l] = await sequelize.query(`
+    SELECT 1 AS ok FROM couple_links WHERE status = 'active' AND is_active = true
+      AND ((husband_numero_h = :a AND wife_numero_h = :b) OR (husband_numero_h = :b AND wife_numero_h = :a)) LIMIT 1`,
+  { replacements: { a, b }, type: sequelize.QueryTypes.SELECT });
+  return !!l;
+}
+
 /** La personne `cible` fait-elle partie de la famille élargie de `lecteur` ?
- *  Chemin d'au plus `sauts` liens confirmés parent-enfant ou frère / sœur (ex. : un
- *  oncle est à 3 sauts : moi → mon père → mon grand-père → mon oncle). Le conjoint
- *  direct compte aussi, mais jamais la famille du conjoint (visible après un an,
- *  par la page « arbre du conjoint »). */
-export async function estDeMaFamilleElargie(lecteur, cible, sauts = 3) {
+ *  Famille de sang (ancêtre commun confirmé proche) ou conjoint direct — jamais la
+ *  famille du conjoint (visible après un an, par la page « arbre du conjoint »). */
+export async function estDeMaFamilleElargie(lecteur, cible) {
   if (!lecteur || !cible) return false;
   if (lecteur === cible) return true;
-  const requete = (avecFratrie) => `
-    WITH RECURSIVE aretes AS (
-      SELECT parent_numero_h AS de, child_numero_h AS vers FROM parent_child_links WHERE status = 'active' AND is_active = true
-      UNION ALL
-      SELECT child_numero_h, parent_numero_h FROM parent_child_links WHERE status = 'active' AND is_active = true
-      ${avecFratrie ? `UNION ALL
-      SELECT numero_h1, numero_h2 FROM sibling_links WHERE status = 'active' AND is_active = true
-      UNION ALL
-      SELECT numero_h2, numero_h1 FROM sibling_links WHERE status = 'active' AND is_active = true` : ''}
-    ), parcours(n, d) AS (
-      SELECT CAST(:lecteur AS VARCHAR), 0
-      UNION
-      SELECT a.vers, p.d + 1 FROM parcours p JOIN aretes a ON a.de = p.n WHERE p.d < :sauts
-    )
-    SELECT (EXISTS (SELECT 1 FROM parcours WHERE n = :cible)
-      OR EXISTS (SELECT 1 FROM couple_links WHERE status = 'active' AND is_active = true
-                 AND ((husband_numero_h = :lecteur AND wife_numero_h = :cible) OR (husband_numero_h = :cible AND wife_numero_h = :lecteur)))
-    ) AS ok`;
-  const options = { replacements: { lecteur, cible, sauts }, type: sequelize.QueryTypes.SELECT };
-  let ligne;
-  try {
-    [ligne] = await sequelize.query(requete(true), options);
-  } catch {
-    [ligne] = await sequelize.query(requete(false), options); // table frère / sœur pas encore créée
-  }
-  return !!ligne?.ok;
+  if ((await familleDeSang(lecteur)).has(cible)) return true;
+  return sontConjoints(lecteur, cible);
 }

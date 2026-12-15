@@ -115,6 +115,8 @@ export function ArbreGenealogique({ userData, cercleCounts, treeHidden = [], onT
   // par enfant G2, chargés depuis /api/parent-child/children-of/:numeroH —
   // remplace l'ancienne génération G3 qui n'était jamais alimentée.
   const [realG3ByParent, setRealG3ByParent] = useState<Record<string, FamilyMember[]>>({})
+  // Neveux et nièces : enfants confirmés de ses frères et sœurs confirmés
+  const [neveux, setNeveux] = useState<(PersonneLiee & { parentPrenom?: string })[]>([])
   // Conjoint(e)s de mes enfants, frères et sœurs : visibles par toute la famille
   // (une case simple, sans accès à l'autre famille)
   const [conjointsDe, setConjointsDe] = useState<Record<string, { numeroH: string; prenom?: string; nomFamille?: string; photo?: string }[]>>({})
@@ -379,6 +381,19 @@ export function ArbreGenealogique({ userData, cercleCounts, treeHidden = [], onT
 
         if (annule) return
         chargerPetitsEnfants([...g2Profil, ...newMembers.filter(m => m.relation === 'enfant').map(m => m.numeroH)])
+        // Neveux / nièces : enfants confirmés de chaque frère / sœur confirmé(e)
+        const fratrie = newMembers.filter(m => (m.relation === 'frere' || m.relation === 'soeur') && m.numeroH)
+        Promise.all(fratrie.map(async (sib) => {
+          try {
+            const r = await fetch(`${API_BASE}/api/parent-child/children-of/${encodeURIComponent(sib.numeroH)}`, { headers })
+            const d = await r.json()
+            return ((d.success ? d.children : []) as PersonneLiee[]).map(c => ({ ...c, parentPrenom: sib.prenom }))
+          } catch { return [] }
+        })).then(listes => {
+          if (annule) return
+          const vus = new Set<string>()
+          setNeveux(listes.flat().filter(c => c.numeroH && c.numeroH !== userData.numeroH && !vus.has(c.numeroH) && !!vus.add(c.numeroH)))
+        })
         // Enfants déjà liés (confirmés) : plus de conseil « Ajouter vos enfants »
         if (newMembers.some(m => m.relation === 'enfant')) {
           setRecommendations(prev => prev.filter(r => !/vos enfants/i.test(r)))
@@ -1381,8 +1396,9 @@ export function ArbreGenealogique({ userData, cercleCounts, treeHidden = [], onT
                 cette verticale démarrait à y=260 (bas des cartes), laissant un vide visible
                 de 35px entre la ligne des conjoints et la descente vers les enfants. */}
             <line x1={pmMidX} y1={225} x2={pmMidX} y2={310} stroke="#1a8f1a" strokeWidth={2}/>
-            {renderPlusButton(pX+80, 215, 'Lier père', 'pere')}
-            {renderPlusButton(mX+80, 215, 'Lier mère', 'mere')}
+            {/* « + » seulement sur une case encore vide : un père / une mère déjà confirmé(e) ne se relie pas deux fois */}
+            {!pereMember?.id.startsWith('real-') && renderPlusButton(pX+80, 215, 'Lier père', 'pere')}
+            {!mereMember?.id.startsWith('real-') && renderPlusButton(mX+80, 215, 'Lier mère', 'mere')}
           </g>
 
           {/* Barre horizontale G1 couvrant tous les nœuds */}
@@ -1454,11 +1470,14 @@ export function ArbreGenealogique({ userData, cercleCounts, treeHidden = [], onT
                 </text>
                 <text x={conjX+54} y={391} fontSize={11} fill="#555">{conjointAffiche?.prenom}</text>
                 <text x={conjX+54} y={405} fontSize={10} fill="#667eea" fontWeight="bold">{numeroAffiche(conjointAffiche)}</text>
-                <g style={{cursor:'pointer'}} onClick={()=>handleViewSpouseTree(conjointAffiche?.numeroH || '')}>
-                  <rect x={conjX+2} y={425} width={72} height={16} rx={6} fill="#667eea" opacity="0.85"/>
-                  <text x={conjX+38} y={436} fontSize={9} textAnchor="middle" fill="white" fontWeight="bold">Voir arbre</text>
-                </g>
-                {renderPlusButton(conjX+80, 375, 'Lier conjoint(e)', 'conjoint')}
+                {/* La famille du conjoint ne s'ouvre qu'avec un lien confirmé (chaque famille reste à part) */}
+                {realConjoint && (
+                  <g style={{cursor:'pointer'}} onClick={()=>handleViewSpouseTree(conjointAffiche?.numeroH || '')}>
+                    <rect x={conjX+2} y={425} width={72} height={16} rx={6} fill="#667eea" opacity="0.85"/>
+                    <text x={conjX+38} y={436} fontSize={9} textAnchor="middle" fill="white" fontWeight="bold">Voir arbre</text>
+                  </g>
+                )}
+                {!realConjoint && renderPlusButton(conjX+80, 375, 'Lier conjoint(e)', 'conjoint')}
               </>
             )}
 
@@ -1546,6 +1565,34 @@ export function ArbreGenealogique({ userData, cercleCounts, treeHidden = [], onT
         )
        })()}
       </div>
+
+      {/* Famille élargie : oncles, tantes, cousins, neveux, nièces confirmés (pas de place
+          dans le dessin, qui garde les lignes directes). Jamais une autre famille. */}
+      {(() => {
+        const elargie = visibleMembers.filter(m => m.id.startsWith('real-') && ['oncle', 'tante', 'cousin', 'cousine'].includes(m.relation))
+          .sort((a, b) => ['oncle', 'tante', 'cousin', 'cousine'].indexOf(a.relation) - ['oncle', 'tante', 'cousin', 'cousine'].indexOf(b.relation))
+        const nev = neveux.filter(n => !treeHidden.includes(n.numeroH))
+        if (elargie.length === 0 && nev.length === 0) return null
+        const libelle = (r: string, b?: string) => {
+          const base = r === 'oncle' ? 'Oncle' : r === 'tante' ? 'Tante' : r === 'cousin' ? 'Cousin' : 'Cousine'
+          return b === 'paternel' || b === 'pere' ? `${base} (côté père)` : b === 'maternel' || b === 'mere' ? `${base} (côté mère)` : base
+        }
+        const puce = (cle: string, titre: string, nom: string, decede?: boolean) => (
+          <li key={cle} className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-white dark:bg-gray-800 border border-emerald-200 dark:border-emerald-800 text-sm">
+            <span className="font-semibold text-emerald-800 dark:text-emerald-300">{titre}</span>
+            <span className="text-gray-700 dark:text-gray-200">{decede ? '† ' : ''}{nom}</span>
+          </li>
+        )
+        return (
+          <div className="arbre-controls mt-4 p-3 bg-emerald-50 dark:bg-emerald-900/20 rounded-lg border border-emerald-200 dark:border-emerald-800">
+            <h4 className="text-sm font-semibold text-emerald-900 dark:text-emerald-200 mb-2">🌳 Famille élargie</h4>
+            <ul className="flex flex-wrap gap-2">
+              {elargie.map(m => puce(m.id, libelle(m.relation, m.branche), `${m.prenom || ''} ${m.nomFamille || ''}`.trim(), m.isDeceased))}
+              {nev.map(n => puce(`nev-${n.numeroH}`, n.genre === 'FEMME' ? 'Nièce' : 'Neveu', `${n.prenom || ''} ${n.nomFamille || ''}`.trim() + (n.parentPrenom ? ` (enfant de ${n.parentPrenom})` : ''), !!(n.decede || n.dateDeces)))}
+            </ul>
+          </div>
+        )
+      })()}
 
       {/* Personnes masquées : liste avec bouton Réafficher */}
       {treeHidden.length > 0 && onTreeHiddenChange && (
