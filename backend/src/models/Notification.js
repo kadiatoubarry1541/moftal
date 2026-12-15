@@ -11,6 +11,8 @@ function getNotifUrl(type) {
     case 'friend_request': return '/famille/mes-amours?tab=requests';
     case 'couple_request': return '/couple';
     case 'tree_request':
+    case 'sibling_request':
+    case 'famille_request':
     case 'parent_request': return '/famille/parents';
     case 'developpement': return '/developpement';
     case 'erreur': return '/admin/diagnostic';
