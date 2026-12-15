@@ -12,7 +12,7 @@ import { uploadToImageKit } from '../services/imagekitStorage.js';
 import { uploadToR2 } from '../services/r2Storage.js';
 import { uploadToIDrive } from '../services/idriveStorage.js';
 import { getIO } from '../socket.js';
-import { addUserToFamilyTree, MAX_MEMBRES_ARBRE, confirmerDemandeArbre, refuserDemandeArbre } from './familyTree.js';
+import { addUserToFamilyTree, quitterArbresSansLien, MAX_MEMBRES_ARBRE, confirmerDemandeArbre, refuserDemandeArbre } from './familyTree.js';
 import FamilyTreeConfirmation from '../models/FamilyTreeConfirmation.js';
 import { notifierNouveauMessage } from '../services/notificationMessages.js';
 import { Op } from 'sequelize';
@@ -501,6 +501,7 @@ router.delete('/link/:linkId', async (req, res) => {
     }
     link.isActive = false;
     await link.save();
+    await quitterArbresSansLien([link.childNumeroH]);
     res.json({ success: true, message: 'Lien supprimé. Vous avez quitté cette liaison.' });
   } catch (error) {
     console.error('Erreur suppression lien:', error);
