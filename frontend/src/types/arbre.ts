@@ -16,6 +16,8 @@ export interface PersonneLiee {
   decede?: boolean
   /** Pour /my-parents : « pere » ou « mere » */
   parentType?: 'pere' | 'mere'
+  /** Pour /children-of : l'autre parent confirmé de l'enfant */
+  autreParentNumeroH?: string | null
 }
 
 /** Défunt enregistré en base (/api/family-tree/tree → deceasedMembers) */
