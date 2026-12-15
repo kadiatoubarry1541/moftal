@@ -14,6 +14,8 @@ function getNotifUrl(type) {
     case 'sibling_request':
     case 'famille_request':
     case 'parent_request': return '/famille/parents';
+    case 'death_report': return '/admin?section=deces';
+    case 'death_report_result': return '/famille/moi/arbre';
     case 'developpement': return '/developpement';
     case 'erreur': return '/admin/diagnostic';
     default: return '/';
