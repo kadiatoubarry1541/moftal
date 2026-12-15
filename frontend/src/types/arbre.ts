@@ -12,6 +12,8 @@ export interface PersonneLiee {
   dateNaissance?: string
   dateDeces?: string | null
   photo?: string
+  /** Décès confirmé (compte fermé) */
+  decede?: boolean
   /** Pour /my-parents : « pere » ou « mere » */
   parentType?: 'pere' | 'mere'
 }
