@@ -1,5 +1,5 @@
 import express from 'express';
-import { relationsConfirmees, lienDeSang } from '../utils/liensFamille.js';
+import { relationsConfirmees, lienDeSang, lienDeclare } from '../utils/liensFamille.js';
 import multer from 'multer';
 import { authenticate } from '../middleware/auth.js';
 import User from '../models/User.js';
@@ -133,6 +133,12 @@ router.post('/link', async (req, res) => {
     // Jamais de couple entre parent et enfant, grand-parent et petit-enfant, frère et sœur
     if (lienDeSang(await relationsConfirmees(user.numeroH, partner.numeroH))) {
       return res.status(400).json({ success: false, message: 'Impossible : cette personne est de votre famille proche dans l\'arbre (parent, enfant, grand-parent, frère ou sœur).' });
+    }
+
+    // Grand-parent, oncle, tante, neveu, nièce ajoutés à la famille : pas de couple
+    const declare = await lienDeclare(user.numeroH, partner.numeroH);
+    if (declare && !['cousin', 'cousine'].includes(declare)) {
+      return res.status(400).json({ success: false, message: 'Impossible : cette personne est de votre famille (grand-parent, oncle, tante, neveu ou nièce) dans l\'arbre.' });
     }
 
     const userGenre   = (fullUser?.genre || user.genre || '').toUpperCase();

@@ -17,7 +17,7 @@ import { normalizeNumeroH } from '../utils/numeroH.js';
 import { notifierNouveauMessage } from '../services/notificationMessages.js';
 import { arbresDe, membresDeMaFamille, salonsFamille, salonsPersonnes } from '../utils/familleArbre.js';
 import { priveDepuisFichier } from '../services/mediasPrives.js';
-import { estProcheConfirme, relationsConfirmees, refusGenreParent, autreParentConfirme, refusDeuxiemeParent, sontCoParents } from '../utils/liensFamille.js';
+import { estProcheConfirme, relationsConfirmees, refusGenreParent, autreParentConfirme, refusDeuxiemeParent, sontCoParents, lienDeclare } from '../utils/liensFamille.js';
 
 /** Comparaison insensible à la casse pour un NuméroH saisi à la main
  *  (père/mère) — évite qu'une différence de casse ou d'espace empêche
@@ -247,6 +247,9 @@ router.post('/request-access', async (req, res) => {
         if (rel.parentDe || rel.grandParentDe || rel.petitEnfantDe || rel.frereSoeur || rel.conjoint) {
           return res.status(400).json({ success: false, message: `Impossible : cette personne est déjà votre ${rel.parentDe ? 'enfant' : rel.grandParentDe ? 'petit-enfant' : rel.petitEnfantDe ? 'grand-parent' : rel.frereSoeur ? 'frère ou sœur' : 'conjoint(e)'} dans l'arbre.` });
         }
+      }
+      if (parent && await lienDeclare(user.numeroH, parent.numeroH, true)) {
+        return res.status(400).json({ success: false, message: 'Impossible : cette personne est déjà ajoutée à votre famille avec un autre lien (grand-parent, oncle, cousin…).' });
       }
       if (parent && await sontCoParents(user.numeroH, parent.numeroH)) {
         return res.status(400).json({ success: false, message: 'Impossible : vous avez déjà un enfant ensemble dans l\'arbre.' });

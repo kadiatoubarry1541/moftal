@@ -3,6 +3,45 @@
 // sœur, être son propre père…) et pour savoir qui est de la famille proche.
 import { sequelize } from '../config/database.js';
 
+/** Table des liens de famille élargie déclarés puis confirmés (grands-parents,
+ *  oncles, tantes, cousins, neveux, nièces ajoutés directement). Créée une fois. */
+let tableLiensDeclares = null;
+export function ensureLiensDeclares() {
+  if (!tableLiensDeclares) {
+    tableLiensDeclares = (async () => {
+      await sequelize.query(`
+        CREATE TABLE IF NOT EXISTS "liens_famille_declares" (
+          "id"                 UUID         PRIMARY KEY DEFAULT gen_random_uuid(),
+          "demandeur_numero_h" VARCHAR(255) NOT NULL,
+          "cible_numero_h"     VARCHAR(255) NOT NULL,
+          "relation"           VARCHAR(30)  NOT NULL,
+          "cote"               VARCHAR(10),
+          "status"             VARCHAR(20)  NOT NULL DEFAULT 'pending',
+          "is_active"          BOOLEAN      NOT NULL DEFAULT true,
+          "confirmed_at"       TIMESTAMPTZ,
+          "created_at"         TIMESTAMPTZ  NOT NULL DEFAULT NOW(),
+          "updated_at"         TIMESTAMPTZ  NOT NULL DEFAULT NOW()
+        );`);
+      await sequelize.query('CREATE INDEX IF NOT EXISTS idx_lfd_demandeur ON "liens_famille_declares" ("demandeur_numero_h");').catch(() => {});
+      await sequelize.query('CREATE INDEX IF NOT EXISTS idx_lfd_cible ON "liens_famille_declares" ("cible_numero_h");').catch(() => {});
+    })().catch((err) => { tableLiensDeclares = null; throw err; });
+  }
+  return tableLiensDeclares;
+}
+
+/** Relation déclarée et confirmée (ou en attente si `avecAttente`) entre a et b, sinon null. */
+export async function lienDeclare(a, b, avecAttente = false) {
+  if (!a || !b) return null;
+  try {
+    await ensureLiensDeclares();
+    const [l] = await sequelize.query(
+      `SELECT relation FROM liens_famille_declares WHERE is_active = true AND status IN (:statuts)
+         AND ((demandeur_numero_h = :a AND cible_numero_h = :b) OR (demandeur_numero_h = :b AND cible_numero_h = :a)) LIMIT 1`,
+      { replacements: { a, b, statuts: avecAttente ? ['active', 'pending'] : ['active'] }, type: sequelize.QueryTypes.SELECT });
+    return l?.relation || null;
+  } catch { return null; }
+}
+
 /** Relations confirmées entre a et b (vues depuis a). */
 export async function relationsConfirmees(a, b) {
   const vide = { parentDe: false, enfantDe: false, grandParentDe: false, petitEnfantDe: false, frereSoeur: false, conjoint: false };
@@ -93,6 +132,17 @@ export async function familleDeSang(numeroH) {
     lignes = await sequelize.query(requete(false), options); // table frère / sœur pas encore créée
   }
   for (const l of lignes) if (l.n) membres.add(l.n);
+  // Famille élargie ajoutée directement et confirmée (grand-parent, oncle, cousin…) :
+  // seulement la personne elle-même, jamais toute sa famille à elle
+  try {
+    await ensureLiensDeclares();
+    const declares = await sequelize.query(
+      `SELECT CASE WHEN demandeur_numero_h = :numeroH THEN cible_numero_h ELSE demandeur_numero_h END AS n
+         FROM liens_famille_declares WHERE status = 'active' AND is_active = true
+          AND (demandeur_numero_h = :numeroH OR cible_numero_h = :numeroH)`,
+      { replacements: { numeroH }, type: sequelize.QueryTypes.SELECT });
+    for (const l of declares) if (l.n) membres.add(l.n);
+  } catch { /* table pas encore créée */ }
   return membres;
 }
 
