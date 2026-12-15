@@ -446,6 +446,7 @@ router.post('/reject/:linkId', async (req, res) => {
     const user = req.user;
     const { linkId } = req.params;
     const { message } = req.body || {};
+    if (!UUID_RE.test(String(linkId || ''))) return res.status(404).json({ success: false, message: 'Lien non trouvé' });
     const link = await ParentChildLink.findByPk(linkId);
     if (!link) {
       const demande = await FamilyTreeConfirmation.findByPk(linkId);
@@ -1468,7 +1469,7 @@ router.post('/enfants-sans-compte/:id/fusionner', async (req, res) => {
     res.json({ success: true, message: `${fiche.prenom} est maintenant relié(e) à son compte.` });
   } catch (error) {
     console.error('Erreur fusion par le parent:', error);
-    res.status(500).json({ success: false, message: 'Erreur serveur' });
+    res.status(error.status || 500).json({ success: false, message: error.status ? error.message : 'Erreur serveur' });
   }
 });
 
@@ -1572,8 +1573,8 @@ router.post('/enfants-sans-compte/:id/demande', async (req, res) => {
     if (!fiche.demandeNumeroH) return res.status(400).json({ success: false, message: 'Aucune demande en attente pour cette fiche.' });
     const demandeur = fiche.demandeNumeroH;
     if (req.body.decision === 'accepter') {
+      await fusionnerFiche(fiche, demandeur); // refusé (deuxième père…) : la demande reste en attente
       await fiche.update({ demandeNumeroH: null, demandeLe: null });
-      await fusionnerFiche(fiche, demandeur);
       return res.json({ success: true, message: `${fiche.prenom} est maintenant relié(e) à son compte.` });
     }
     if (req.body.decision === 'refuser') {
@@ -1587,7 +1588,7 @@ router.post('/enfants-sans-compte/:id/demande', async (req, res) => {
     res.status(400).json({ success: false, message: 'Décision invalide.' });
   } catch (error) {
     console.error('Erreur décision demande de fiche:', error);
-    res.status(500).json({ success: false, message: 'Erreur serveur' });
+    res.status(error.status || 500).json({ success: false, message: error.status ? error.message : 'Erreur serveur' });
   }
 });
 

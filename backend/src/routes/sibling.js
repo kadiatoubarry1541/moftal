@@ -5,6 +5,7 @@ import Notification from '../models/Notification.js';
 import { sequelize } from '../config/database.js';
 import { relationsConfirmees, estDeMaFamilleElargie, familleDeSang } from '../utils/liensFamille.js';
 
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const router = express.Router();
 router.use(authenticate);
 
@@ -168,6 +169,7 @@ router.post('/confirm/:linkId', async (req, res) => {
     await ensureSiblingLinksTable();
     const user = req.user;
     const { linkId } = req.params;
+    if (!UUID_RE.test(String(linkId || ''))) return res.status(404).json({ success: false, message: 'Lien non trouvé' });
     const [link] = await sequelize.query(
       `SELECT * FROM sibling_links WHERE id = :id AND is_active = true LIMIT 1`,
       { replacements: { id: linkId }, type: sequelize.QueryTypes.SELECT }
@@ -177,6 +179,14 @@ router.post('/confirm/:linkId', async (req, res) => {
     const isDestinataire = link.initiated_by_numero_h !== user.numeroH && (link.numero_h1 === user.numeroH || link.numero_h2 === user.numeroH);
     if (!isDestinataire && !isAdmin(user)) {
       return res.status(403).json({ success: false, message: 'Seul le destinataire peut confirmer ce lien' });
+    }
+    // Revérifié à la confirmation : les liens ont pu changer depuis la demande
+    const rel = await relationsConfirmees(link.numero_h1, link.numero_h2);
+    if (rel.parentDe || rel.enfantDe || rel.grandParentDe || rel.petitEnfantDe || rel.conjoint) {
+      return res.status(400).json({ success: false, message: 'Impossible : vous êtes déjà liés autrement dans l\'arbre (parent, enfant, grand-parent ou conjoint).' });
+    }
+    if (!rel.frereSoeur && (await familleDeSang(link.numero_h1)).has(link.numero_h2)) {
+      return res.status(400).json({ success: false, message: 'Impossible : vous êtes déjà de la même famille par un autre lien (cousin, oncle, tante, neveu…).' });
     }
     await sequelize.query(
       `UPDATE sibling_links SET status = 'active', confirmed_at = NOW(), updated_at = NOW() WHERE id = :id`,
@@ -201,6 +211,7 @@ router.post('/reject/:linkId', async (req, res) => {
     await ensureSiblingLinksTable();
     const user = req.user;
     const { linkId } = req.params;
+    if (!UUID_RE.test(String(linkId || ''))) return res.status(404).json({ success: false, message: 'Lien non trouvé' });
     const [link] = await sequelize.query(
       `SELECT * FROM sibling_links WHERE id = :id AND is_active = true LIMIT 1`,
       { replacements: { id: linkId }, type: sequelize.QueryTypes.SELECT }
@@ -304,6 +315,7 @@ router.delete('/link/:linkId', async (req, res) => {
     await ensureSiblingLinksTable();
     const user = req.user;
     const { linkId } = req.params;
+    if (!UUID_RE.test(String(linkId || ''))) return res.status(404).json({ success: false, message: 'Lien non trouvé' });
     const [link] = await sequelize.query(
       `SELECT * FROM sibling_links WHERE id = :id LIMIT 1`,
       { replacements: { id: linkId }, type: sequelize.QueryTypes.SELECT }
