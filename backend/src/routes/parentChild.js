@@ -535,9 +535,9 @@ router.get('/children-of/:numeroH', async (req, res) => {
         }
         const child = await User.findOne({
           where: { numeroH: link.childNumeroH },
-          attributes: ['numeroH', 'prenom', 'nomFamille', 'genre', 'dateNaissance', 'photo']
+          attributes: ['numeroH', 'prenom', 'nomFamille', 'genre', 'dateNaissance', 'photo', 'type']
         });
-        return child ? { ...child.toJSON(), linkId: link.id, parentNumeroH: numeroH } : null;
+        return child ? { ...await marquerDecede(child.toJSON()), linkId: link.id, parentNumeroH: numeroH } : null;
       })
     );
     res.json({ success: true, children: children.filter(Boolean) });
@@ -546,6 +546,25 @@ router.get('/children-of/:numeroH', async (req, res) => {
     res.status(500).json({ success: false, message: 'Erreur serveur' });
   }
 });
+
+/** Personne dont le décès est confirmé (compte fermé, type « defunt ») : l'arbre
+ *  doit la montrer comme défunte, avec son année de décès quand elle est connue. */
+async function marquerDecede(personne) {
+  if (!personne) return personne;
+  const { type, ...reste } = personne;
+  if (type !== 'defunt') return reste;
+  let fiche = null;
+  try {
+    [fiche] = await sequelize.query(
+      `SELECT "dateDeces", "anneeDeces" FROM deceased_members WHERE "additionalInfo"->>'numeroHCompte' = :n LIMIT 1`,
+      { replacements: { n: personne.numeroH }, type: sequelize.QueryTypes.SELECT });
+  } catch { /* fiche introuvable : décédé sans date */ }
+  return {
+    ...reste,
+    decede: true,
+    dateDeces: fiche?.dateDeces || (fiche?.anneeDeces ? `${fiche.anneeDeces}-01-01` : null)
+  };
+}
 
 /**
  * GET /api/parent-child/parents-of/:numeroH
@@ -564,9 +583,9 @@ router.get('/parents-of/:numeroH', async (req, res) => {
       links.map(async (link) => {
         const parent = await User.findOne({
           where: { numeroH: link.parentNumeroH },
-          attributes: ['numeroH', 'prenom', 'nomFamille', 'genre', 'dateNaissance', 'photo']
+          attributes: ['numeroH', 'prenom', 'nomFamille', 'genre', 'dateNaissance', 'photo', 'type']
         });
-        return parent ? { ...parent.toJSON(), linkId: link.id, parentType: link.parentType, childNumeroH: numeroH } : null;
+        return parent ? { ...await marquerDecede(parent.toJSON()), linkId: link.id, parentType: link.parentType, childNumeroH: numeroH } : null;
       })
     );
     res.json({ success: true, parents: parents.filter(Boolean) });
@@ -590,10 +609,11 @@ router.get('/my-parents', async (req, res) => {
 
     const parentsWithDetails = await Promise.all(
       links.map(async (link) => {
-        const parent = await User.findOne({
+        const compte = await User.findOne({
           where: { numeroH: link.parentNumeroH },
-          attributes: ['numeroH', 'prenom', 'nomFamille', 'photo', 'genre']
+          attributes: ['numeroH', 'prenom', 'nomFamille', 'photo', 'genre', 'type']
         });
+        const parent = compte ? await marquerDecede(compte.toJSON()) : null;
         const activities = await ParentChildActivity.getActivitiesForPair(link.parentNumeroH, user.numeroH);
         return {
           ...link.toJSON(),

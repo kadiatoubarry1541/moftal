@@ -331,9 +331,10 @@ export function buildFamilyTree(userData: UserData, deceasedMembers: DefuntServe
       'oncle': 'oncle',
       'tante': 'tante',
       'cousin': 'cousin',
-      'cousine': 'cousine',
-      'autre': 'pere'
+      'cousine': 'cousine'
     }
+    const memeNumero = (a?: string, b?: string) =>
+      !!a && !!b && a.trim().toUpperCase() === b.trim().toUpperCase()
     deceasedList.forEach((d, i) => {
       // Lien de parenté : enregistré en base (additionalInfo.relationAvecDeclarant),
       // sinon déduit des liens parent connus
@@ -341,11 +342,19 @@ export function buildFamilyTree(userData: UserData, deceasedMembers: DefuntServe
       let relationBrute: string | undefined = d.relation ||
         (relationDeclarant && relationDeclarant !== 'inconnu' && (!d.createdBy || d.createdBy === userData.numeroH) ? relationDeclarant : undefined)
       if (!relationBrute && userData.numeroH) {
-        if (d.numeroHD && d.numeroHD === userData.numeroHPere) relationBrute = 'pere'
-        else if (d.numeroHD && d.numeroHD === userData.numeroHMere) relationBrute = 'mere'
-        else if (d.numeroHPere === userData.numeroH || d.numeroHMere === userData.numeroH) relationBrute = 'fils'
+        if (memeNumero(d.numeroHD, userData.numeroHPere)) relationBrute = 'pere'
+        else if (memeNumero(d.numeroHD, userData.numeroHMere)) relationBrute = 'mere'
+        else if (memeNumero(d.numeroHPere, userData.numeroH) || memeNumero(d.numeroHMere, userData.numeroH)) relationBrute = 'fils'
+        // Mêmes parents que moi : frère ou sœur
+        else if (memeNumero(d.numeroHPere, userData.numeroHPere) || memeNumero(d.numeroHMere, userData.numeroHMere)) {
+          relationBrute = d.genre?.toUpperCase() === 'FEMME' ? 'soeur' : 'frere'
+        }
       }
-      const rel = relationMap[relationBrute || 'autre'] || 'pere'
+      // Lien inconnu : le défunt reste dans la liste « Décédés » de l'arbre, mais
+      // n'est jamais posé à une place au hasard (avant : toujours à la place du
+      // père, ce qui cachait le vrai père confirmé).
+      const rel = relationBrute ? relationMap[relationBrute] : undefined
+      if (!rel) return
       const genMap: Record<string, string> = {
         'pere': 'G0', 'mere': 'G0',
         'grand-pere': 'G-1', 'grand-mere': 'G-1',
