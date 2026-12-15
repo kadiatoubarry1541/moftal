@@ -40,3 +40,33 @@ export function salonsFamille(arbres) {
 export function salonsPersonnes(membres) {
   return [...(membres || [])].map((n) => `user-${n}`);
 }
+
+/** L'arbre principal d'une personne : une famille est UN arbre qui continue de
+ *  génération en génération. C'est l'arbre où elle est avec son père confirmé
+ *  (sinon avec sa mère confirmée), celui de la lignée de son père en priorité.
+ *  Null si aucun de ses arbres ne contient l'un de ses parents (les appelants
+ *  gardent alors leur ancien choix : les arbres déjà faits restent tels quels). */
+export async function arbrePrincipal(numeroH, profondeur = 0) {
+  if (!numeroH || profondeur > 12) return null;
+  const arbres = await FamilyTree.findAll({
+    where: { members: { [Op.contains]: [numeroH] }, isActive: true },
+    order: [['createdAt', 'ASC']],
+  });
+  if (!arbres.length) return null;
+  const { default: ParentChildLink } = await import('../models/ParentChildLink.js');
+  const liens = await ParentChildLink.findAll({
+    where: { childNumeroH: numeroH, status: 'active', isActive: true },
+    attributes: ['parentNumeroH', 'parentType'],
+  });
+  for (const type of ['pere', 'mere']) {
+    const parent = liens.find((l) => l.parentType === type)?.parentNumeroH;
+    if (!parent) continue;
+    const communs = arbres.filter((a) => (a.members || []).includes(parent));
+    if (!communs.length) continue;
+    if (communs.length === 1) return communs[0];
+    const duParent = await arbrePrincipal(parent, profondeur + 1);
+    return communs.find((a) => duParent && a.id === duParent.id)
+      || communs.sort((x, y) => (y.members || []).length - (x.members || []).length)[0];
+  }
+  return null;
+}
