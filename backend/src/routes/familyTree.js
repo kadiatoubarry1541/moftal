@@ -83,8 +83,23 @@ router.get('/tree', async (req, res) => {
     });
     // Une famille = un seul arbre qui continue : celui où l'on est avec son père
     // (sinon sa mère). Anciens arbres sans parent dedans : le plus peuplé.
-    let tree = await arbrePrincipal(user.numeroH)
-      || arbres.sort((x, y) => (y.members || []).length - (x.members || []).length)[0] || null;
+    let tree = await arbrePrincipal(user.numeroH);
+    // Seul(e) dans son ancien arbre alors qu'un parent est confirmé : il / elle
+    // rejoint l'arbre de son père (sinon de sa mère). L'ancien arbre reste intact ;
+    // un arbre déjà rempli, activé (payé) ou avec une caisse n'est jamais quitté.
+    const seulDansSesArbres = arbres.every((a) => (a.members || []).length <= 1 && !a.arbreActive);
+    let aUneCaisse = false;
+    if (!tree && arbres.length && seulDansSesArbres) {
+      const [caisse] = await sequelize.query(
+        'SELECT 1 FROM family_funds WHERE tree_id IN (:ids) LIMIT 1',
+        { replacements: { ids: arbres.map((a) => a.id) }, type: QueryTypes.SELECT }
+      ).catch(() => [{ inconnu: true }]);
+      aUneCaisse = !!caisse;
+    }
+    if (!tree && arbres.length && seulDansSesArbres && !aUneCaisse) {
+      tree = await rejoindreArbresDesParents(user.numeroH);
+    }
+    tree = tree || arbres.sort((x, y) => (y.members || []).length - (x.members || []).length)[0] || null;
 
     // Si l'arbre n'existe pas, le créer automatiquement
     if (!tree) {
@@ -147,14 +162,7 @@ async function createOrFindFamilyTree(user, profondeur = 0) {
   // de leurs ancêtres). On ne crée jamais un nouvel arbre pour lui.
   // Membre de l'arbre de son père ET de celui de sa mère ; on ouvre celui du père.
   const { pere, mere } = await parentsConfirmes(user.numeroH);
-  let principal = null;
-  for (const parent of [pere, mere]) {
-    if (!parent) continue;
-    const tree = await arbreDuParent(parent, profondeur);
-    if (!tree || (principal && principal.id === tree.id)) continue;
-    const { limitReached } = await entrerDansArbre(tree, user.numeroH);
-    if (!limitReached && !principal) principal = tree;
-  }
+  const principal = await rejoindreArbresDesParents(user.numeroH, profondeur);
   if (principal) return principal;
 
   // Son propre arbre (parents inconnus ou pas encore confirmés)
@@ -166,6 +174,22 @@ async function createOrFindFamilyTree(user, profondeur = 0) {
     deceasedMembers: [],
     familyName: user.nomFamille || null
   });
+}
+
+/** Entre dans l'arbre de son père confirmé et dans celui de sa mère confirmée ;
+ *  renvoie celui du père (sinon de la mère), ou null. Ne crée jamais d'arbre
+ *  pour la personne elle-même. */
+async function rejoindreArbresDesParents(numeroH, profondeur = 0) {
+  const { pere, mere } = await parentsConfirmes(numeroH);
+  let principal = null;
+  for (const parent of [pere, mere]) {
+    if (!parent) continue;
+    const tree = await arbreDuParent(parent, profondeur);
+    if (!tree || (principal && principal.id === tree.id)) continue;
+    const { limitReached } = await entrerDansArbre(tree, numeroH);
+    if (!limitReached && !principal) principal = tree;
+  }
+  return principal;
 }
 
 /** L'arbre de la famille d'un parent : son arbre principal ; s'il n'en a pas
