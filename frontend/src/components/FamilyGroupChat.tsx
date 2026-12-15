@@ -251,7 +251,7 @@ export function FamilyGroupChat({ myNumeroH, prenom, nomFamille }: Props) {
       <div className="rounded-2xl shadow-lg border border-gray-200 overflow-hidden flex flex-col h-[75vh] bg-white">
         <div className="bg-gray-800 text-white px-4 py-[4px] flex items-center justify-between">
           <div className="min-w-0">
-            <h3 className="font-bold text-sm truncate">Famille {nomFamille || 'ADAM'}</h3>
+            <h3 className="font-bold text-sm truncate">Ma famille</h3>
           </div>
           {partner && (
             <div className="flex items-center gap-2 flex-shrink-0">
