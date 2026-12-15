@@ -6,6 +6,7 @@ import CoupleLink from '../models/CoupleLink.js';
 import EnfantSansCompte from '../models/EnfantSansCompte.js';
 import Notification from '../models/Notification.js';
 import { FamilyTree } from '../models/additional.js';
+import { autreParentConfirme, refusDeuxiemeParent } from '../utils/liensFamille.js';
 
 // Enfants ajoutés par un parent sans compte Moftal (voir models/EnfantSansCompte.js).
 
@@ -186,6 +187,15 @@ export async function fusionnerFiche(fiche, numeroH) {
   const user = await User.findByNumeroH(numeroH);
   if (!user) throw new Error('Compte introuvable');
   const liens = await ParentChildLink.findAll({ where: { childNumeroH: fiche.numero, isActive: true } });
+  // Un seul père et une seule mère confirmés : on ne relie pas une fiche dont le
+  // père (ou la mère) n'est pas celui que le compte a déjà confirmé
+  for (const lien of liens) {
+    if (await autreParentConfirme(numeroH, lien.parentType, lien.parentNumeroH)) {
+      const err = new Error(refusDeuxiemeParent(lien.parentType, false));
+      err.status = 400;
+      throw err;
+    }
+  }
   const historique = { liens: [], champs: {} };
 
   for (const lien of liens) {
@@ -218,7 +228,8 @@ export async function fusionnerFiche(fiche, numeroH) {
 
   try {
     const { addUserToFamilyTree } = await import('../routes/familyTree.js');
-    await addUserToFamilyTree(numeroH, pere || user.numeroHPere, mere || user.numeroHMere);
+    // Arbre de ses parents confirmés (jamais ceux seulement écrits dans le profil)
+    await addUserToFamilyTree(numeroH, pere || await autreParentConfirme(numeroH, 'pere'), mere || await autreParentConfirme(numeroH, 'mere'));
   } catch (e) { console.error('fusion fiche → arbre:', e.message); }
 
   const nomEnfant = [user.prenom, user.nomFamille].filter(Boolean).join(' ') || fiche.prenom;

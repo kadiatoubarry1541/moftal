@@ -1279,8 +1279,8 @@ router.get('/spouse-tree/:spouseNumeroH', async (req, res) => {
       : 0;
     const fullAccess = unionDays >= 365; // 1 an = 365 jours
 
-    // Trouver l'arbre du conjoint
-    const spouseTree = await FamilyTree.findOne({
+    // Arbre du conjoint : le plus peuplé de ses arbres (comme sa propre page Arbre)
+    const arbresConjoint = await FamilyTree.findAll({
       where: {
         [Op.or]: [
           { rootMember: spouseNumeroH },
@@ -1289,6 +1289,7 @@ router.get('/spouse-tree/:spouseNumeroH', async (req, res) => {
         isActive: true
       }
     });
+    const spouseTree = arbresConjoint.sort((x, y) => (y.members || []).length - (x.members || []).length)[0] || null;
 
     if (!spouseTree) {
       return res.status(404).json({ success: false, message: 'Arbre du conjoint non trouvé.' });
@@ -1324,7 +1325,8 @@ router.get('/spouse-tree/:spouseNumeroH', async (req, res) => {
         members,
         deceasedMembers,
         memberCount: members.length,
-        familyCode: members.length >= 3 ? (spouseTree.familyCode || null) : null,
+        // Code de sang : révélé seulement si l'arbre est activé (comme sur la page Arbre)
+        familyCode: spouseTree.arbreActive ? (spouseTree.familyCode || null) : null,
         familyName: spouseTree.familyName || null,
         codeUnlocked: members.length >= 3
       }
