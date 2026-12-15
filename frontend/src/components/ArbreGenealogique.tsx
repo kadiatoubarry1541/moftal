@@ -32,6 +32,11 @@ function photoSure(url?: string | null): string | undefined {
   }
 }
 
+type RelationAjout = 'pere' | 'mere' | 'enfant' | 'conjoint' | 'frere' | 'soeur'
+  | 'grand-pere' | 'grand-mere' | 'oncle' | 'tante' | 'cousin' | 'cousine' | 'neveu' | 'niece'
+/** Relations pour lesquelles on précise le côté (famille du père ou de la mère) */
+const COTE_REQUIS: string[] = ['grand-pere', 'grand-mere', 'oncle', 'tante', 'cousin', 'cousine']
+
 interface FamilyMember {
   id: string
   numeroH: string
@@ -82,7 +87,8 @@ export function ArbreGenealogique({ userData, cercleCounts, treeHidden = [], onT
     nomFamille: userData.nomFamille,
     numeroH: '',
     genre: 'HOMME' as 'HOMME' | 'FEMME' | 'AUTRE',
-    relation: 'enfant' as 'pere' | 'mere' | 'enfant' | 'conjoint' | 'frere' | 'soeur',
+    relation: 'enfant' as RelationAjout,
+    cote: '' as '' | 'pere' | 'mere',
     dateNaissance: '',
     dateDeces: '',
     isDeceased: false
@@ -117,6 +123,8 @@ export function ArbreGenealogique({ userData, cercleCounts, treeHidden = [], onT
   const [realG3ByParent, setRealG3ByParent] = useState<Record<string, FamilyMember[]>>({})
   // Neveux et nièces : enfants confirmés de ses frères et sœurs confirmés
   const [neveux, setNeveux] = useState<(PersonneLiee & { parentPrenom?: string })[]>([])
+  // Famille élargie ajoutée directement et confirmée (oncle, cousine, petit-fils…)
+  const [liensDeclares, setLiensDeclares] = useState<{ id: string; relation: string; cote?: 'pere' | 'mere' | null; personne: PersonneLiee }[]>([])
   // Conjoint(e)s de mes enfants, frères et sœurs : visibles par toute la famille
   // (une case simple, sans accès à l'autre famille)
   const [conjointsDe, setConjointsDe] = useState<Record<string, { numeroH: string; prenom?: string; nomFamille?: string; photo?: string }[]>>({})
@@ -379,6 +387,26 @@ export function ArbreGenealogique({ userData, cercleCounts, treeHidden = [], onT
           }
         } catch { /* ignore */ }
 
+        // Famille élargie ajoutée directement (grands-parents, oncles, cousins…) et
+        // confirmée par la personne : un grand-parent va dans sa case s'il n'y en a
+        // pas déjà un par les liens parent-enfant ; le reste dans « Famille élargie »
+        try {
+          const res = await fetch(`${API_BASE}/api/famille-elargie/mes-liens`, { headers })
+          const data = await res.json()
+          const liens: { id: string; relation: string; cote?: 'pere' | 'mere' | null; personne: PersonneLiee }[] = (data.success ? data.liens : []) || []
+          const dejaLa = new Set(newMembers.map(m => m.numeroH))
+          const autres: typeof liens = []
+          for (const l of liens) {
+            if (!l.personne?.numeroH || dejaLa.has(l.personne.numeroH)) continue
+            const gp = l.relation === 'grand-pere' ? 'gp' : l.relation === 'grand-mere' ? 'gm' : null
+            if (gp && l.cote && !newMembers.some(m => m.id.startsWith(`real-${gp}-${l.cote}-`))) {
+              newMembers.push({ ...toMember(l.personne, l.relation as 'grand-pere' | 'grand-mere', 'G-1', `real-${gp}-${l.cote}-decl`), branche: l.cote })
+            } else autres.push(l)
+            dejaLa.add(l.personne.numeroH)
+          }
+          if (!annule) setLiensDeclares(autres)
+        } catch { /* la famille élargie ajoutée reste en base */ }
+
         if (annule) return
         chargerPetitsEnfants([...g2Profil, ...newMembers.filter(m => m.relation === 'enfant').map(m => m.numeroH)])
         // Neveux / nièces : enfants confirmés de chaque frère / sœur confirmé(e)
@@ -540,6 +568,7 @@ export function ArbreGenealogique({ userData, cercleCounts, treeHidden = [], onT
       numeroH: '',
       genre: 'HOMME',
       relation: 'enfant',
+      cote: '',
       dateNaissance: '',
       dateDeces: '',
       isDeceased: false
@@ -629,21 +658,17 @@ export function ArbreGenealogique({ userData, cercleCounts, treeHidden = [], onT
       return
     }
 
-    // Grands-parents, oncle/tante/cousin : ces relations se déduisent
-    // automatiquement des liens parent-enfant confirmés — pas de lien
-    // backend direct pour ces types : invitation enregistrée en base (/api/family-data).
+    // Famille élargie (grands-parents, oncles, tantes, cousins, neveux, nièces) :
+    // ajoutée directement, confirmée par la personne ajoutée (POST /api/famille-elargie/demande)
     try {
-      await InvitationManager.sendInvitation({
-        toNumeroH: newMember.numeroH.trim(),
-        toName,
-        relation: newMember.relation,
-        message: undefined
+      const res = await fetch(`${API_BASE}/api/famille-elargie/demande`, {
+        method: 'POST', headers: authHeaders,
+        body: JSON.stringify({ numeroH: newMember.numeroH.trim(), relation: newMember.relation, cote: newMember.cote || undefined })
       })
-      alert(`Invitation envoyée au membre ${toName} (${newMember.numeroH}).\nIl pourra accepter ou refuser depuis sa page "Mes invitations".`)
-      resetAddMemberForm()
-    } catch (err) {
-      alert((err as Error)?.message || "Erreur : l'invitation n'a pas été enregistrée. Réessayez.")
-    }
+      const data = await res.json().catch(() => ({}))
+      alert(data.message || (res.ok ? `Demande envoyée à ${toName}.` : "Erreur : la demande n'a pas été enregistrée."))
+      if (res.ok && data.success) resetAddMemberForm()
+    } catch { alert('Erreur réseau. Vérifiez votre connexion.') }
   }
 
 
@@ -747,17 +772,17 @@ export function ArbreGenealogique({ userData, cercleCounts, treeHidden = [], onT
     genre?.toUpperCase() === 'FEMME' ? '#9333ea' : genre?.toUpperCase() === 'HOMME' ? '#1d4ed8' : '#374151'
 
   // Ouvre le formulaire d'ajout avec la relation pré-remplie
-  const openAddForm = (relation: string) => {
+  const openAddForm = (relation: string, cote: '' | 'pere' | 'mere' = '') => {
     // Enfant : fiche simple (prénom, photo…), même sans compte Moftal
     if (relation === 'enfant') { setAjoutEnfant(true); return }
     setShowAddMemberForm(true)
     setAddMemberType('vivant')
-    setNewMember(prev => ({ ...prev, relation: relation as typeof prev.relation }))
+    setNewMember(prev => ({ ...prev, relation: relation as typeof prev.relation, cote }))
   }
 
   // Petit badge "+" dans le coin inférieur droit des cartes vides — n'efface pas la carte existante
-  const renderPlusButton = (cx: number, cy: number, label: string, relation: string) => (
-    <g style={{ cursor: 'pointer' }} onClick={() => openAddForm(relation)}>
+  const renderPlusButton = (cx: number, cy: number, label: string, relation: string, cote: '' | 'pere' | 'mere' = '') => (
+    <g style={{ cursor: 'pointer' }} onClick={() => openAddForm(relation, cote)}>
       <title>{label}</title>
       {/* Posé sur le coin bas-droit de la case : ne cache jamais le NuméroH */}
       <circle cx={cx + 68} cy={cy + 42} r={11} fill="#22a722" stroke="white" strokeWidth="2"/>
@@ -882,6 +907,7 @@ export function ArbreGenealogique({ userData, cercleCounts, treeHidden = [], onT
     if (choisi) gpPris.add(choisi.id)
     return choisi
   }
+  const estRempli = (m?: FamilyMember) => !!m && (m.id.startsWith('real-') || !!m.isDeceased)
   const gpp = grandParent('grand-pere', 'pere', 'grand-pere-paternel-placeholder')
   const gmp = grandParent('grand-mere', 'pere', 'grand-mere-paternelle-placeholder')
   const gpm = grandParent('grand-pere', 'mere', 'grand-pere-maternel-placeholder')
@@ -1109,21 +1135,42 @@ export function ArbreGenealogique({ userData, cercleCounts, treeHidden = [], onT
                     <option value="conjoint">Conjoint(e)</option>
                     <option value="frere">Frère</option>
                     <option value="soeur">Sœur</option>
+                    <optgroup label="Famille élargie">
+                      <option value="grand-pere">Grand-père</option>
+                      <option value="grand-mere">Grand-mère</option>
+                      <option value="oncle">Oncle</option>
+                      <option value="tante">Tante</option>
+                      <option value="cousin">Cousin</option>
+                      <option value="cousine">Cousine</option>
+                      <option value="neveu">Neveu</option>
+                      <option value="niece">Nièce</option>
+                    </optgroup>
                   </select>
                   <p style={{ fontSize: 12, color: '#888', marginTop: 6 }}>
-                    Frère/Sœur : à utiliser surtout si votre parent commun est décédé
-                    (il/elle doit confirmer). Grands-parents, oncles/tantes et cousins
-                    apparaissent automatiquement dès que les liens parent-enfant sont
-                    confirmés — rien à ajouter ici pour eux.
+                    Vous pouvez ajouter toute votre famille vous-même. Chaque personne vivante
+                    reçoit la demande et la confirme ; elle apparaît dans votre arbre dès sa
+                    confirmation. Pour une personne décédée, utilisez « Ajouter un défunt » :
+                    elle entre directement dans l'arbre.
                   </p>
                 </div>
+
+                {COTE_REQUIS.includes(newMember.relation) && (
+                  <div className="form-group">
+                    <label>De quel côté ? *</label>
+                    <select value={newMember.cote} onChange={(e) => setNewMember({ ...newMember, cote: e.target.value as '' | 'pere' | 'mere' })}>
+                      <option value="">Choisir</option>
+                      <option value="pere">Famille de mon père</option>
+                      <option value="mere">Famille de ma mère</option>
+                    </select>
+                  </div>
+                )}
               </div>
 
               <div className="form-actions">
                 <button 
                   className="btn-submit"
                   onClick={handleAddMember}
-                  disabled={!newMember.numeroH || !newMember.relation}
+                  disabled={!newMember.numeroH || !newMember.relation || (COTE_REQUIS.includes(newMember.relation) && !newMember.cote)}
                 >
                   Envoyer l'invitation
                 </button>
@@ -1365,9 +1412,12 @@ export function ArbreGenealogique({ userData, cercleCounts, treeHidden = [], onT
               {/* Verticale couple maternel → mère G0 : au centre du gap entre gpm et gmm */}
               <line x1={mMidX} y1={75} x2={mMidX} y2={190} stroke="#1a8f1a" strokeWidth={2}/>
 
-              {/* Pas de bouton "+" ici : un grand-parent n'est jamais ajouté depuis
-                  votre propre arbre — c'est à votre parent de lier SON parent
-                  depuis son propre compte ; il apparaît alors ici automatiquement. */}
+              {/* « + » sur une case de grand-parent encore vide : on l'ajoute soi-même,
+                  il / elle confirme (un défunt se déclare par « Ajouter un défunt ») */}
+              {!estRempli(gpp) && renderPlusButton(gppX+80, 65, 'Ajouter grand-père (côté père)', 'grand-pere', 'pere')}
+              {!estRempli(gmp) && renderPlusButton(gmpX+80, 65, 'Ajouter grand-mère (côté père)', 'grand-mere', 'pere')}
+              {!estRempli(gpm) && renderPlusButton(gpmX+80, 65, 'Ajouter grand-père (côté mère)', 'grand-pere', 'mere')}
+              {!estRempli(gmm) && renderPlusButton(gmmX+80, 65, 'Ajouter grand-mère (côté mère)', 'grand-mere', 'mere')}
             </g>
           )}
 
@@ -1569,10 +1619,17 @@ export function ArbreGenealogique({ userData, cercleCounts, treeHidden = [], onT
       {/* Famille élargie : oncles, tantes, cousins, neveux, nièces confirmés (pas de place
           dans le dessin, qui garde les lignes directes). Jamais une autre famille. */}
       {(() => {
-        const elargie = visibleMembers.filter(m => m.id.startsWith('real-') && ['oncle', 'tante', 'cousin', 'cousine'].includes(m.relation))
+        // Liens confirmés ET défunts déclarés comme oncle, tante, cousin(e)
+        const elargie = visibleMembers.filter(m => (m.id.startsWith('real-') || m.isDeceased) && ['oncle', 'tante', 'cousin', 'cousine'].includes(m.relation))
           .sort((a, b) => ['oncle', 'tante', 'cousin', 'cousine'].indexOf(a.relation) - ['oncle', 'tante', 'cousin', 'cousine'].indexOf(b.relation))
-        const nev = neveux.filter(n => !treeHidden.includes(n.numeroH))
-        if (elargie.length === 0 && nev.length === 0) return null
+        const vus = new Set(elargie.map(m => m.numeroH))
+        const nev = neveux.filter(n => !treeHidden.includes(n.numeroH) && !vus.has(n.numeroH) && !!vus.add(n.numeroH))
+        const decl = liensDeclares.filter(l => !treeHidden.includes(l.personne.numeroH) && !vus.has(l.personne.numeroH) && !!vus.add(l.personne.numeroH))
+        if (elargie.length === 0 && nev.length === 0 && decl.length === 0) return null
+        const LIBELLE_DECL: Record<string, string> = {
+          'grand-pere': 'Grand-père', 'grand-mere': 'Grand-mère', oncle: 'Oncle', tante: 'Tante', cousin: 'Cousin', cousine: 'Cousine',
+          neveu: 'Neveu', niece: 'Nièce', 'petit-fils': 'Petit-fils', 'petite-fille': 'Petite-fille'
+        }
         const libelle = (r: string, b?: string) => {
           const base = r === 'oncle' ? 'Oncle' : r === 'tante' ? 'Tante' : r === 'cousin' ? 'Cousin' : 'Cousine'
           return b === 'paternel' || b === 'pere' ? `${base} (côté père)` : b === 'maternel' || b === 'mere' ? `${base} (côté mère)` : base
@@ -1588,6 +1645,8 @@ export function ArbreGenealogique({ userData, cercleCounts, treeHidden = [], onT
             <h4 className="text-sm font-semibold text-emerald-900 dark:text-emerald-200 mb-2">🌳 Famille élargie</h4>
             <ul className="flex flex-wrap gap-2">
               {elargie.map(m => puce(m.id, libelle(m.relation, m.branche), `${m.prenom || ''} ${m.nomFamille || ''}`.trim(), m.isDeceased))}
+              {decl.map(l => puce(`decl-${l.id}`, (LIBELLE_DECL[l.relation] || l.relation) + (l.cote ? ` (côté ${l.cote === 'pere' ? 'père' : 'mère'})` : ''),
+                `${l.personne.prenom || ''} ${l.personne.nomFamille || ''}`.trim(), !!l.personne.decede))}
               {nev.map(n => puce(`nev-${n.numeroH}`, n.genre === 'FEMME' ? 'Nièce' : 'Neveu', `${n.prenom || ''} ${n.nomFamille || ''}`.trim() + (n.parentPrenom ? ` (enfant de ${n.parentPrenom})` : ''), !!(n.decede || n.dateDeces)))}
             </ul>
           </div>
