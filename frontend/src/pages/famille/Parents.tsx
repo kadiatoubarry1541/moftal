@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import DemandesFratrie from '../../components/DemandesFratrie'
 import { Link } from 'react-router-dom'
 import { isAdmin, getNumeroHForDisplay } from '../../utils/auth'
 import { MediaUploader } from '../../components/MediaUploader'
@@ -64,7 +65,7 @@ interface PendingInvitation {
   childNumeroH: string
   parentType: string
   codeLiaison?: string
-  parent?: { numeroH: string; prenom: string; nomFamille: string }
+  parent?: { numeroH: string; prenom: string; nomFamille: string; genre?: string }
   /** Demande faite par l'enfant (« je suis votre enfant ») */
   demandeDeLEnfant?: boolean
 }
@@ -442,6 +443,8 @@ export default function Parents({ focusNumeroH }: { inline?: boolean; focusNumer
 
       <RejoindreMaFiche onDone={loadMyParents} />
 
+      <DemandesFratrie />
+
       {pendingInvitations.length > 0 && (
         <div className="bg-amber-50 rounded-xl border border-amber-200 p-4 mb-4">
           <h3 className="text-sm font-bold text-amber-800 mb-3">📩 Invitations reçues</h3>
@@ -449,7 +452,7 @@ export default function Parents({ focusNumeroH }: { inline?: boolean; focusNumer
             {pendingInvitations.map((inv) => (
               <div key={inv.id} className="flex items-center justify-between bg-white rounded-lg p-4 border border-amber-200">
                 <div className="flex items-center gap-3">
-                  <span className="text-2xl">{inv.parentType === 'mere' ? '👩' : '👨'}</span>
+                  <span className="text-2xl">{inv.demandeDeLEnfant ? (inv.parent?.genre === 'FEMME' ? '👧' : '👦') : inv.parentType === 'mere' ? '👩' : '👨'}</span>
                   <div>
                     <p className="font-semibold text-slate-800">
                       {inv.parent ? `${inv.parent.prenom} ${inv.parent.nomFamille}` : inv.parentNumeroH}
