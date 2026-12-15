@@ -685,6 +685,40 @@ router.put('/set-family-heads', async (req, res) => {
 // @route   POST /api/family-tree/add-deceased
 // @desc    Ajouter un décédé à l'arbre généalogique (sans compte)
 // @access  Authentifié
+/**
+ * Défunt déjà déclaré ? Même prénom + nom, mêmes parents (ou, sans parent connu,
+ * même déclarant) et pas deux dates de naissance différentes. Évite qu'une même
+ * personne apparaisse plusieurs fois dans l'arbre (déclaration envoyée deux fois).
+ */
+export async function defuntDejaDeclare(d, declarant) {
+  const norm = (v) => String(v || '').trim().toLowerCase();
+  const prenom = norm(d.prenom), nom = norm(d.nomFamille);
+  if (!prenom || !nom) return null;
+  const pere = String(d.numeroHPere || '').trim() || null;
+  const mere = String(d.numeroHMere || '').trim() || null;
+  const where = {
+    isActive: true,
+    [Op.and]: [
+      sequelize.where(sequelize.fn('lower', sequelize.fn('trim', sequelize.col('prenom'))), prenom),
+      sequelize.where(sequelize.fn('lower', sequelize.fn('trim', sequelize.col('nomFamille'))), nom),
+    ],
+  };
+  if (pere || mere) {
+    where.numeroHPere = pere;
+    where.numeroHMere = mere;
+  } else {
+    where.createdBy = declarant;
+    where.numeroHPere = null;
+    where.numeroHMere = null;
+  }
+  const trouves = await DeceasedMember.findAll({ where, limit: 5 });
+  const naissance = String(d.dateNaissance || '').slice(0, 10);
+  return trouves.find((t) => {
+    const autre = String(t.dateNaissance || '').slice(0, 10);
+    return !naissance || !autre || naissance === autre;
+  }) || null;
+}
+
 router.post('/add-deceased', async (req, res) => {
   try {
     const user = req.user;
@@ -696,6 +730,11 @@ router.post('/add-deceased', async (req, res) => {
     }
     if (!String(deceasedData.genre || '').trim()) {
       return res.status(400).json({ success: false, message: 'Le genre du défunt est obligatoire.' });
+    }
+
+    const deja = await defuntDejaDeclare(deceasedData, user.numeroH);
+    if (deja) {
+      return res.status(409).json({ success: false, message: `Ce défunt est déjà dans l'arbre (${deja.numeroHD}).`, numeroHD: deja.numeroHD });
     }
 
     // Générer automatiquement le numeroHD unique (DM0001, DM0002, …)
