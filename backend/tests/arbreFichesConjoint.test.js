@@ -102,7 +102,7 @@ test('arbre : fiches, confirmation parentale, un an de couple, admin', { skip: !
   assert.equal(f.fusionneAvec, grand.numeroH, 'relié après confirmation du parent');
   assert.ok(await ParentChildLink.findOne({ where: { parentNumeroH: papa.numeroH, childNumeroH: grand.numeroH, isActive: true } }));
 
-  // ── 3. Couple : rien de l'autre famille pendant la première année
+  // ── 3. Couple : dès la confirmation, visite de l'arbre (membres) ; le reste après un an
   await FamilyTree.create({ rootMember: maman.numeroH, members: [maman.numeroH], isActive: true });
   const couple = await CoupleLink.create({
     numeroH1: papa.numeroH, numeroH2: maman.numeroH, husbandNumeroH: papa.numeroH, wifeNumeroH: maman.numeroH,
@@ -110,8 +110,9 @@ test('arbre : fiches, confirmation parentale, un an de couple, admin', { skip: !
   });
   r = await appel('GET', `/family-tree/spouse-tree/${maman.numeroH}`);
   assert.equal(r.status, 200, r.d.message);
-  assert.equal(r.d.accessLevel, 'limited');
-  assert.equal(r.d.tree, null, 'ni noms ni nombre de membres avant un an');
+  assert.equal(r.d.accessLevel, 'visit');
+  assert.ok(r.d.tree.members.some((m) => m.numeroH === maman.numeroH), 'le conjoint visite l\'arbre dès la confirmation');
+  assert.equal((await appel('GET', `/family-tree/messages?conjoint=${encodeURIComponent(maman.numeroH)}`)).status, 403, 'messages fermés avant un an');
 
   await couple.update({ confirmedAt: new Date(Date.now() - 400 * 24 * 3600 * 1000) });
   r = await appel('GET', `/family-tree/spouse-tree/${maman.numeroH}`);

@@ -196,3 +196,49 @@ export async function sontCoParents(a, b) {
   { replacements: { a, b }, type: sequelize.QueryTypes.SELECT });
   return !!l;
 }
+
+/** Lien de couple le plus récent entre deux personnes (actif, séparé ou rompu). */
+export async function lienDeCouple(a, b) {
+  if (!a || !b) return null;
+  const [l] = await sequelize.query(`
+    SELECT id, status, is_active, is_archived, confirmed_at, created_at,
+           deleted_by_numero_h1, deleted_by_numero_h2
+      FROM couple_links
+     WHERE ((husband_numero_h = :a AND wife_numero_h = :b) OR (husband_numero_h = :b AND wife_numero_h = :a))
+       AND status IN ('active', 'broken')
+     ORDER BY (status = 'active' AND is_active = true) DESC, created_at DESC
+     LIMIT 1`,
+  { replacements: { a, b }, type: sequelize.QueryTypes.SELECT });
+  if (!l) return null;
+  const actif = l.status === 'active' && l.is_active && !l.is_archived;
+  const depuis = l.confirmed_at || l.created_at;
+  const jours = depuis ? Math.floor((Date.now() - new Date(depuis).getTime()) / 86400000) : 0;
+  return { ...l, actif, separe: !actif, jours, rompuPar: [l.deleted_by_numero_h1, l.deleted_by_numero_h2].filter(Boolean) };
+}
+
+export const JOURS_ACCES_COMPLET_CONJOINT = 365;
+
+/** Accès de `lecteur` à la famille de son conjoint `conjoint` :
+ *  - « visite »  : couple confirmé (moins d'un an) — l'arbre, ses membres et sa galerie ;
+ *  - « complet » : après un an — en plus le groupe de messages de sa famille ;
+ *  - « bloque »  : séparés — la personne reste dans l'arbre, mais plus aucun accès ;
+ *  - null        : pas de couple entre eux. */
+export async function accesFamilleConjoint(lecteur, conjoint) {
+  const l = await lienDeCouple(lecteur, conjoint);
+  if (!l) return { niveau: null, lien: null };
+  if (!l.actif) return { niveau: 'bloque', lien: l };
+  return { niveau: l.jours >= JOURS_ACCES_COMPLET_CONJOINT ? 'complet' : 'visite', lien: l };
+}
+
+/** Ont-ils au moins un enfant confirmé ensemble ? */
+export async function ontDesEnfantsEnsemble(a, b) {
+  if (!a || !b) return false;
+  const [l] = await sequelize.query(`
+    SELECT 1 AS ok FROM parent_child_links x
+      JOIN parent_child_links y ON y.child_numero_h = x.child_numero_h
+     WHERE x.parent_numero_h = :a AND y.parent_numero_h = :b
+       AND x.is_active = true AND y.is_active = true AND x.status = 'active' AND y.status = 'active'
+     LIMIT 1`,
+  { replacements: { a, b }, type: sequelize.QueryTypes.SELECT });
+  return !!l;
+}

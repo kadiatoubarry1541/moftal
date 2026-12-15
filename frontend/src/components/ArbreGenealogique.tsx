@@ -96,7 +96,9 @@ export function ArbreGenealogique({ userData, cercleCounts, treeHidden = [], onT
 
   const [recommendations, setRecommendations] = useState<string[]>([])
   const [, setPendingInvitationCount] = useState(0)
-  const [spouseTreeModal, setSpouseTreeModal] = useState<{ open: boolean; data: ArbreConjoint | null; loading: boolean; refus?: 'conjoint' | 'erreur' }>({ open: false, data: null, loading: false })
+  const [spouseTreeModal, setSpouseTreeModal] = useState<{ open: boolean; data: ArbreConjoint | null; loading: boolean; refus?: 'conjoint' | 'erreur'; message?: string; conjoint?: string; titre?: string }>({ open: false, data: null, loading: false })
+  // Galerie de la famille du conjoint (ouverte dès que le couple est confirmé)
+  const [galerieConjoint, setGalerieConjoint] = useState<{ ouverte: boolean; chargement: boolean; erreur?: string; items: { id: string; url: string; type?: string }[] }>({ ouverte: false, chargement: false, items: [] })
   const [familyDocs, setFamilyDocs] = useState<Record<string, Array<{id: string; type: string; description: string; annee?: string}>>>({})
   const [pendingInvitations, setPendingInvitations] = useState<Invitation[]>([])
   const [newDoc, setNewDoc] = useState({ type: 'naissance', description: '', annee: '' })
@@ -127,7 +129,7 @@ export function ArbreGenealogique({ userData, cercleCounts, treeHidden = [], onT
   const [liensDeclares, setLiensDeclares] = useState<{ id: string; relation: string; cote?: 'pere' | 'mere' | null; personne: PersonneLiee }[]>([])
   // Conjoint(e)s de mes enfants, frères et sœurs : visibles par toute la famille
   // (une case simple, sans accès à l'autre famille)
-  const [conjointsDe, setConjointsDe] = useState<Record<string, { numeroH: string; prenom?: string; nomFamille?: string; photo?: string }[]>>({})
+  const [conjointsDe, setConjointsDe] = useState<Record<string, { numeroH: string; prenom?: string; nomFamille?: string; photo?: string; genre?: string; statut?: 'actif' | 'separe' }[]>>({})
   // Conjoint RÉEL confirmé (lien de couple actif) — remplace les champs
   // userData.conjoint* (jamais validés par l'autre personne) quand présent.
   const [realConjoint, setRealConjoint] = useState<{ numeroH: string; prenom: string; nomFamille: string; genre: string; photo?: string } | null>(null)
@@ -158,10 +160,11 @@ export function ArbreGenealogique({ userData, cercleCounts, treeHidden = [], onT
 
   // Conjoint(e)s des enfants et des frères / sœurs (liens de couple actifs)
   useEffect(() => {
-    const numeros = [...new Set(familyMembers
+    // Moi (conjoint séparé encore affiché) + enfants, frères et sœurs
+    const numeros = [...new Set([userData.numeroH, ...familyMembers
       .filter(m => m.numeroH && !m.numeroH.startsWith('ENF-') && m.numeroH !== userData.numeroH
         && (m.relation === 'enfant' || m.relation === 'frere' || m.relation === 'soeur'))
-      .map(m => m.numeroH as string))]
+      .map(m => m.numeroH as string)].filter(Boolean))]
     if (!numeros.length) { setConjointsDe({}); return }
     let annule = false
     const token = localStorage.getItem('token')
@@ -172,19 +175,51 @@ export function ArbreGenealogique({ userData, cercleCounts, treeHidden = [], onT
     return () => { annule = true }
   }, [familyMembers, userData.numeroH])
 
-  const handleViewSpouseTree = async (spouseNumeroH: string) => {
-    if (!spouseNumeroH) return
-    setSpouseTreeModal({ open: true, data: null, loading: true })
+  // Arbre de la famille de sa mère (on en est membre) : même fenêtre, sans galerie à part
+  const handleViewArbreParent = async (numeroH: string, prenom: string) => {
+    if (!numeroH) return
+    setSpouseTreeModal({ open: true, data: null, loading: true, titre: `Arbre familial de ${prenom}` })
     try {
       const token = localStorage.getItem('token')
-      const res = await fetch(`${API_BASE}/api/family-tree/spouse-tree/${spouseNumeroH}`, {
+      const res = await fetch(`${API_BASE}/api/family-tree/arbre-de/${encodeURIComponent(numeroH)}`, { headers: { Authorization: `Bearer ${token}` } })
+      const data = await res.json().catch(() => ({}))
+      setSpouseTreeModal({ open: true, data: res.ok ? data : null, loading: false, titre: `Arbre familial de ${prenom}`,
+        refus: res.ok ? undefined : (res.status === 403 ? 'conjoint' : 'erreur'), message: res.ok ? undefined : data?.message })
+    } catch {
+      setSpouseTreeModal({ open: true, data: null, loading: false })
+    }
+  }
+
+  const handleViewSpouseTree = async (spouseNumeroH: string) => {
+    if (!spouseNumeroH) return
+    setGalerieConjoint({ ouverte: false, chargement: false, items: [] })
+    setSpouseTreeModal({ open: true, data: null, loading: true, conjoint: spouseNumeroH })
+    try {
+      const token = localStorage.getItem('token')
+      const res = await fetch(`${API_BASE}/api/family-tree/spouse-tree/${encodeURIComponent(spouseNumeroH)}`, {
         headers: { Authorization: `Bearer ${token}` }
       })
       const data = await res.json().catch(() => ({}))
-      // Refus (pas son conjoint) : on garde le message du serveur pour l'afficher
-      setSpouseTreeModal({ open: true, data: res.ok ? data : null, loading: false, refus: res.ok ? undefined : (res.status === 403 ? 'conjoint' : 'erreur') })
+      // Refus (séparés, pas son conjoint) : on garde le message du serveur pour l'afficher
+      setSpouseTreeModal({ open: true, data: res.ok ? data : null, loading: false, conjoint: spouseNumeroH,
+        refus: res.ok ? undefined : (res.status === 403 ? 'conjoint' : 'erreur'), message: res.ok ? undefined : data?.message })
     } catch {
       setSpouseTreeModal({ open: true, data: null, loading: false })
+    }
+  }
+
+  const ouvrirGalerieConjoint = async () => {
+    const conjoint = spouseTreeModal.conjoint
+    if (!conjoint) return
+    setGalerieConjoint({ ouverte: true, chargement: true, items: [] })
+    try {
+      const token = localStorage.getItem('token')
+      const res = await fetch(`${API_BASE}/api/family/shared-gallery?conjoint=${encodeURIComponent(conjoint)}`, { headers: { Authorization: `Bearer ${token}` } })
+      const data = await res.json().catch(() => ({}))
+      if (res.ok && data.success) setGalerieConjoint({ ouverte: true, chargement: false, items: data.items || [] })
+      else setGalerieConjoint({ ouverte: true, chargement: false, items: [], erreur: data?.message || 'Impossible de charger la galerie.' })
+    } catch {
+      setGalerieConjoint({ ouverte: true, chargement: false, items: [], erreur: 'Erreur de connexion.' })
     }
   }
 
@@ -800,12 +835,12 @@ export function ArbreGenealogique({ userData, cercleCounts, treeHidden = [], onT
     const autres = (conjointsDe[numeroH!]?.length || 1) - 1
     return (
       <g>
-        <title>{`Conjoint(e) : ${c.prenom || ''} ${c.nomFamille || ''}`.trim()}</title>
-        <rect x={x + 4} y={y} width={72} height={22} rx={11} fill="#fff7ed" stroke="#fb923c" strokeWidth={1} />
+        <title>{`${c.statut === 'separe' ? 'Séparé(e)' : 'Conjoint(e)'} : ${c.prenom || ''} ${c.nomFamille || ''}`.trim()}</title>
+        <rect x={x + 4} y={y} width={72} height={22} rx={11} fill={c.statut === 'separe' ? '#f3f4f6' : '#fff7ed'} stroke={c.statut === 'separe' ? '#9ca3af' : '#fb923c'} strokeWidth={1} />
         <circle cx={x + 15} cy={y + 11} r={8} fill="#fed7aa" />
         {c.photo && <image href={photoSure(c.photo)} x={x + 7} y={y + 3} width={16} height={16} preserveAspectRatio="xMidYMid slice" clipPath={`url(#${id})`} />}
         <defs><clipPath id={id}><circle cx={x + 15} cy={y + 11} r={8} /></clipPath></defs>
-        <text x={x + 26} y={y + 15} fontSize={9} fill="#9a3412" fontWeight="bold">💍 {nom}{autres > 0 ? ` +${autres}` : ''}</text>
+        <text x={x + 26} y={y + 15} fontSize={9} fill={c.statut === 'separe' ? '#6b7280' : '#9a3412'} fontWeight="bold">{c.statut === 'separe' ? '💔' : '💍'} {nom}{autres > 0 ? ` +${autres}` : ''}</text>
       </g>
     )
   }
@@ -840,7 +875,7 @@ export function ArbreGenealogique({ userData, cercleCounts, treeHidden = [], onT
         }
         <text x={x + 58} y={y + 17} fontSize={10} fontWeight="bold" fill={color}>{label}</text>
         <text x={x + 58} y={y + 30} fontSize={11} fill="#374151" fontWeight="500">{displayName}</text>
-        <text x={x + 58} y={y + 44} fontSize={10} fill={color} fontWeight="bold">{displayNum}</text>
+        <text x={x + 58} y={y + 44} fontSize={10} fill={dateDeces || /^DM\d/i.test(String(numeroH || '').trim()) ? '#dc2626' : color} fontWeight="bold">{displayNum}</text>
         {(dateNaissance || dateDeces) && (
           <text x={x + 58} y={y + 59} fontSize={9} fill="#9ca3af">
             {dateDeces
@@ -887,11 +922,21 @@ export function ArbreGenealogique({ userData, cercleCounts, treeHidden = [], onT
   const pereMember = familyMembers.find(m => m.relation === 'pere' && m.id.startsWith('real-')) || familyMembers.find(m => m.relation === 'pere')
   const mereMember = familyMembers.find(m => m.relation === 'mere' && m.id.startsWith('real-')) || familyMembers.find(m => m.relation === 'mere')
   // Conjoint réel confirmé prioritaire sur les champs de profil (jamais validés par l'autre personne)
-  const conjointAffiche = realConjoint || (userData.conjointNumeroH && userData.conjointPrenom ? {
+  // Séparés : il / elle reste dans l'arbre (marqué « séparé·e »), sans aucun accès
+  // à sa famille ; s'il a rompu le lien lui-même, il ne le voit plus (serveur).
+  const exConjoint = !realConjoint ? (conjointsDe[userData.numeroH] || []).find(c => c.statut === 'separe') || null : null
+  const conjointAffiche = realConjoint || (exConjoint ? {
+    numeroH: exConjoint.numeroH, prenom: exConjoint.prenom || '', nomFamille: exConjoint.nomFamille || '',
+    genre: exConjoint.genre || '', photo: exConjoint.photo
+  } : null) || (userData.conjointNumeroH && userData.conjointPrenom ? {
     numeroH: userData.conjointNumeroH, prenom: userData.conjointPrenom, nomFamille: userData.conjointNomFamille,
     genre: userData.conjointGenre, photo: userData.conjointPhoto
   } : null)
   const hasConjoint = !!conjointAffiche
+  // Un homme peut avoir jusqu'à 4 épouses : chacune a sa case, à la suite
+  const autresConjoints = hasConjoint
+    ? (conjointsDe[userData.numeroH] || []).filter(c => c.numeroH !== conjointAffiche?.numeroH)
+    : []
   const g1Mbrs = familyMembers.filter(m => m.generation === 'G-1')
   // Chaque grand-parent à sa place (côté père / côté mère) : d'abord le lien
   // confirmé de cette branche, sinon la case vide de cette branche, sinon un
@@ -915,6 +960,12 @@ export function ArbreGenealogique({ userData, cercleCounts, treeHidden = [], onT
   // Case vide : ni « N/A » ni texte de remplacement à la place d'un NuméroH
   // (le compteur après l'espace reste confidentiel : page Identité seulement)
   const numeroAffiche = (m?: { numeroH?: string } | null) => (m && m.numeroH !== 'N/A' ? getNumeroHForDisplay(m.numeroH, false) : '')
+  // Défunt : son NuméroHD (DM…) est écrit en rouge, partout dans l'arbre
+  const ROUGE_DEFUNT = '#dc2626'
+  const estDefunt = (m?: { numeroH?: string; isDeceased?: boolean } | null) =>
+    !!m && (!!m.isDeceased || /^DM\d/i.test(String(m.numeroH || '').trim()))
+  const couleurNumero = (m: { numeroH?: string; isDeceased?: boolean } | null | undefined, defaut: string) =>
+    (estDefunt(m) ? ROUGE_DEFUNT : defaut)
 
   return (
     <div className="arbre-genealogique">
@@ -1263,7 +1314,7 @@ export function ArbreGenealogique({ userData, cercleCounts, treeHidden = [], onT
                m.isVisible !== false && !isHidden(m.numeroH)
         )
         const g1SibSlots = g1Siblings.length > 0 ? g1Siblings.length : 2
-        const g1Total = g1SibSlots + 1 + (hasConjoint ? 1 : 0)
+        const g1Total = g1SibSlots + 1 + (hasConjoint ? 1 + autresConjoints.length : 0)
         const vousG1Idx = g1SibSlots
 
         // ── Enfants G2 ──
@@ -1292,7 +1343,6 @@ export function ArbreGenealogique({ userData, cercleCounts, treeHidden = [], onT
         // Sans grands-parents, la bande du haut (y < 160) est vide : on la coupe
         // pour que l'arbre commence juste sous le bouton Zoom.
         const SVG_TOP = hasGP ? 0 : 184
-        const SVG_VISIBLE_H = SVG_H - SVG_TOP
 
         // ── G1 : centré sur SVG_W ──
         const g1StartX = Math.round((SVG_W - g1RowW) / 2)
@@ -1369,8 +1419,71 @@ export function ArbreGenealogique({ userData, cercleCounts, treeHidden = [], onT
           }
         }
 
+        // ── G0 : oncles et tantes dans leur case, à côté du père (côté père) ou
+        //   de la mère (côté mère), reliés à leurs parents (les grands-parents).
+        //   Vivants confirmés, défunts déclarés et liens ajoutés directement.
+        type CaseOncle = { cle: string; numeroH: string; prenom: string; genre: 'HOMME' | 'FEMME' | 'AUTRE'; photo?: string; dateNaissance?: string; dateDeces?: string; relation: 'oncle' | 'tante'; membre?: FamilyMember }
+        const onclesDe = (cote: 'pere' | 'mere'): CaseOncle[] => {
+          const vus = new Set<string>()
+          const liste: CaseOncle[] = []
+          for (const m of visibleMembers) {
+            if ((m.relation !== 'oncle' && m.relation !== 'tante') || m.branche !== cote || !(m.id.startsWith('real-') || m.isDeceased)) continue
+            if (vus.has(m.numeroH)) continue
+            vus.add(m.numeroH)
+            liste.push({ cle: m.id, numeroH: m.numeroH, prenom: m.prenom, genre: m.genre, photo: m.photo, dateNaissance: m.dateNaissance, dateDeces: m.dateDeces || (m.isDeceased ? '†' : undefined), relation: m.relation, membre: m })
+          }
+          for (const l of liensDeclares) {
+            if ((l.relation !== 'oncle' && l.relation !== 'tante') || l.cote !== cote || isHidden(l.personne.numeroH) || vus.has(l.personne.numeroH)) continue
+            vus.add(l.personne.numeroH)
+            liste.push({ cle: `decl-${l.id}`, numeroH: l.personne.numeroH, prenom: l.personne.prenom, genre: l.relation === 'tante' ? 'FEMME' : 'HOMME', photo: l.personne.photo, dateNaissance: l.personne.dateNaissance, dateDeces: l.personne.dateDeces || (l.personne.decede ? '†' : undefined), relation: l.relation })
+          }
+          return liste
+        }
+        const onclesPere = onclesDe('pere')
+        const onclesMere = onclesDe('mere')
+        const oncPereXs = onclesPere.map((_, i) => pX - (i + 1) * (NW + NGAP))
+        const oncMereXs = onclesMere.map((_, i) => mX + (i + 1) * (NW + NGAP))
+        const minX = Math.min(MARGIN, ...oncPereXs)
+        const decalage = MARGIN - minX
+        const maxDroite = Math.max(SVG_W - MARGIN, ...oncMereXs.map(x => x + NW))
+        const SVG_WT = SVG_W + decalage + (maxDroite - (SVG_W - MARGIN))
+        const hasOncles = onclesPere.length + onclesMere.length > 0
+        const SVG_TOP_T = hasGP ? 0 : hasOncles ? 150 : SVG_TOP
+        const SVG_VISIBLE_HT = SVG_H - SVG_TOP_T
+        const caseOncle = (o: CaseOncle, x: number) => renderSVGNode(
+          o.genre, x, 190, o.prenom, o.numeroH, o.relation === 'tante' ? 'Tante' : 'Oncle',
+          o.photo, o.dateNaissance, o.dateDeces, `c-onc-${o.cle}`.replace(/[^a-zA-Z0-9-]/g, ''),
+          o.membre ? () => setSelectedMember(o.membre || null) : undefined
+        )
+
         return (
-        <svg className="tree-svg" width={SVG_W * zoom} height={SVG_VISIBLE_H * zoom} viewBox={`0 ${SVG_TOP} ${SVG_W} ${SVG_VISIBLE_H}`} style={{ display: 'block', margin: '0 auto' }}>
+        <svg className="tree-svg" width={SVG_WT * zoom} height={SVG_VISIBLE_HT * zoom} viewBox={`0 ${SVG_TOP_T} ${SVG_WT} ${SVG_VISIBLE_HT}`} style={{ display: 'block', margin: '0 auto' }}>
+         <g transform={`translate(${decalage},0)`}>
+          {/* ── G0 : oncles et tantes (côté père à gauche, côté mère à droite) ── */}
+          {onclesPere.length > 0 && (
+            <g className="oncles-pere">
+              <line x1={pMidX} y1={170} x2={oncPereXs[oncPereXs.length - 1] + NW / 2} y2={170} stroke="#1a8f1a" strokeWidth={2}/>
+              {!hasGP && <line x1={pMidX} y1={170} x2={pMidX} y2={190} stroke="#1a8f1a" strokeWidth={2}/>}
+              {onclesPere.map((o, i) => (
+                <g key={o.cle}>
+                  <line x1={oncPereXs[i] + NW / 2} y1={170} x2={oncPereXs[i] + NW / 2} y2={190} stroke="#1a8f1a" strokeWidth={2}/>
+                  {caseOncle(o, oncPereXs[i])}
+                </g>
+              ))}
+            </g>
+          )}
+          {onclesMere.length > 0 && (
+            <g className="oncles-mere">
+              <line x1={mMidX} y1={170} x2={oncMereXs[oncMereXs.length - 1] + NW / 2} y2={170} stroke="#1a8f1a" strokeWidth={2}/>
+              {!hasGP && <line x1={mMidX} y1={170} x2={mMidX} y2={190} stroke="#1a8f1a" strokeWidth={2}/>}
+              {onclesMere.map((o, i) => (
+                <g key={o.cle}>
+                  <line x1={oncMereXs[i] + NW / 2} y1={170} x2={oncMereXs[i] + NW / 2} y2={190} stroke="#1a8f1a" strokeWidth={2}/>
+                  {caseOncle(o, oncMereXs[i])}
+                </g>
+              ))}
+            </g>
+          )}
           {/* ── G-1 : Grands-parents ── */}
           {familyMembers.some(m => m.generation === 'G-1') && (
             <g className="generation-g-1">
@@ -1380,7 +1493,7 @@ export function ArbreGenealogique({ userData, cercleCounts, treeHidden = [], onT
               <defs><clipPath id="c-gpp"><circle cx={gppX+26} cy={75} r={20}/></clipPath></defs>
               <text x={gppX+54} y={66} fontSize={11} fontWeight="bold" fill="#2c5530">Grand-père</text>
               <text x={gppX+54} y={80} fontSize={11} fill="#555">{gpp?.isDeceased ? '† ' : ''}{gpp?.prenom||'Grand-père'}</text>
-              <text x={gppX+54} y={94} fontSize={10} fill="#A0522D" fontWeight="bold">{numeroAffiche(gpp)}</text>
+              <text x={gppX+54} y={94} fontSize={10} fill={couleurNumero(gpp, '#A0522D')} fontWeight="bold">{numeroAffiche(gpp)}</text>
               <line x1={gppX+NW} y1={75} x2={gmpX} y2={75} stroke="#1a8f1a" strokeWidth={2}/>
 
               {renderNodeShape((gmp?.genre) || 'FEMME', gmpX, 40, NW, NH, '#A0522D', 3, 'white', () => setSelectedMember(gmp || null))}
@@ -1389,7 +1502,7 @@ export function ArbreGenealogique({ userData, cercleCounts, treeHidden = [], onT
               <defs><clipPath id="c-gmp"><circle cx={gmpX+26} cy={75} r={20}/></clipPath></defs>
               <text x={gmpX+54} y={66} fontSize={11} fontWeight="bold" fill="#2c5530">Grand-mère</text>
               <text x={gmpX+54} y={80} fontSize={11} fill="#555">{gmp?.isDeceased ? '† ' : ''}{gmp?.prenom||'Grand-mère'}</text>
-              <text x={gmpX+54} y={94} fontSize={10} fill="#A0522D" fontWeight="bold">{numeroAffiche(gmp)}</text>
+              <text x={gmpX+54} y={94} fontSize={10} fill={couleurNumero(gmp, '#A0522D')} fontWeight="bold">{numeroAffiche(gmp)}</text>
               {/* Verticale couple paternel → père G0 : au centre du gap entre gpp et gmp */}
               <line x1={pMidX} y1={75} x2={pMidX} y2={190} stroke="#1a8f1a" strokeWidth={2}/>
 
@@ -1399,7 +1512,7 @@ export function ArbreGenealogique({ userData, cercleCounts, treeHidden = [], onT
               <defs><clipPath id="c-gpm"><circle cx={gpmX+26} cy={75} r={20}/></clipPath></defs>
               <text x={gpmX+54} y={66} fontSize={11} fontWeight="bold" fill="#2c5530">Grand-père</text>
               <text x={gpmX+54} y={80} fontSize={11} fill="#555">{gpm?.isDeceased ? '† ' : ''}{gpm?.prenom||'Grand-père'}</text>
-              <text x={gpmX+54} y={94} fontSize={10} fill="#A0522D" fontWeight="bold">{numeroAffiche(gpm)}</text>
+              <text x={gpmX+54} y={94} fontSize={10} fill={couleurNumero(gpm, '#A0522D')} fontWeight="bold">{numeroAffiche(gpm)}</text>
               <line x1={gpmX+NW} y1={75} x2={gmmX} y2={75} stroke="#1a8f1a" strokeWidth={2}/>
 
               {renderNodeShape((gmm?.genre) || 'FEMME', gmmX, 40, NW, NH, '#A0522D', 3, 'white', () => setSelectedMember(gmm || null))}
@@ -1408,7 +1521,7 @@ export function ArbreGenealogique({ userData, cercleCounts, treeHidden = [], onT
               <defs><clipPath id="c-gmm"><circle cx={gmmX+26} cy={75} r={20}/></clipPath></defs>
               <text x={gmmX+54} y={66} fontSize={11} fontWeight="bold" fill="#2c5530">Grand-mère</text>
               <text x={gmmX+54} y={80} fontSize={11} fill="#555">{gmm?.isDeceased ? '† ' : ''}{gmm?.prenom||'Grand-mère'}</text>
-              <text x={gmmX+54} y={94} fontSize={10} fill="#A0522D" fontWeight="bold">{numeroAffiche(gmm)}</text>
+              <text x={gmmX+54} y={94} fontSize={10} fill={couleurNumero(gmm, '#A0522D')} fontWeight="bold">{numeroAffiche(gmm)}</text>
               {/* Verticale couple maternel → mère G0 : au centre du gap entre gpm et gmm */}
               <line x1={mMidX} y1={75} x2={mMidX} y2={190} stroke="#1a8f1a" strokeWidth={2}/>
 
@@ -1429,7 +1542,7 @@ export function ArbreGenealogique({ userData, cercleCounts, treeHidden = [], onT
             <defs><clipPath id="c-pere"><circle cx={pX+26} cy={225} r={20}/></clipPath></defs>
             <text x={pX+54} y={216} fontSize={11} fontWeight="bold" fill="#2c5530">Mari / Père</text>
             <text x={pX+54} y={230} fontSize={11} fill="#555">{pereMember?.isDeceased ? '† ' : ''}{pereMember?.prenom||userData.prenomPere||'Père'}</text>
-            <text x={pX+54} y={244} fontSize={10} fill="#CD853F" fontWeight="bold">{numeroAffiche(pereMember || { numeroH: userData.numeroHPere })}</text>
+            <text x={pX+54} y={244} fontSize={10} fill={couleurNumero(pereMember, '#CD853F')} fontWeight="bold">{numeroAffiche(pereMember || { numeroH: userData.numeroHPere })}</text>
 
             <line x1={pX+NW} y1={225} x2={mX} y2={225} stroke="#1a8f1a" strokeWidth={2}/>
             <text x={pmMidX} y={217} textAnchor="middle" fontSize={11} fill="#FF9800" fontWeight="bold">Conjoints</text>
@@ -1440,7 +1553,7 @@ export function ArbreGenealogique({ userData, cercleCounts, treeHidden = [], onT
             <defs><clipPath id="c-mere"><circle cx={mX+26} cy={225} r={20}/></clipPath></defs>
             <text x={mX+54} y={216} fontSize={11} fontWeight="bold" fill="#2c5530">Femme / Mère</text>
             <text x={mX+54} y={230} fontSize={11} fill="#555">{mereMember?.isDeceased ? '† ' : ''}{mereMember?.prenom||userData.prenomMere||'Mère'}</text>
-            <text x={mX+54} y={244} fontSize={10} fill="#CD853F" fontWeight="bold">{numeroAffiche(mereMember || { numeroH: userData.numeroHMere })}</text>
+            <text x={mX+54} y={244} fontSize={10} fill={couleurNumero(mereMember, '#CD853F')} fontWeight="bold">{numeroAffiche(mereMember || { numeroH: userData.numeroHMere })}</text>
 
             {/* Part exactement de la ligne "Conjoints" (y=225, entre père et mère) — avant,
                 cette verticale démarrait à y=260 (bas des cartes), laissant un vide visible
@@ -1449,6 +1562,13 @@ export function ArbreGenealogique({ userData, cercleCounts, treeHidden = [], onT
             {/* « + » seulement sur une case encore vide : un père / une mère déjà confirmé(e) ne se relie pas deux fois */}
             {!pereMember?.id.startsWith('real-') && renderPlusButton(pX+80, 215, 'Lier père', 'pere')}
             {!mereMember?.id.startsWith('real-') && renderPlusButton(mX+80, 215, 'Lier mère', 'mere')}
+            {/* Mère confirmée : on ouvre l'arbre de sa famille (l'enfant en est membre) */}
+            {mereMember?.id.startsWith('real-') && !mereMember.isDeceased && (
+              <g style={{cursor:'pointer'}} onClick={()=>handleViewArbreParent(mereMember.numeroH, mereMember.prenom)}>
+                <rect x={mX+2} y={265} width={72} height={16} rx={6} fill="#CD853F" opacity="0.9"/>
+                <text x={mX+38} y={276} fontSize={9} textAnchor="middle" fill="white" fontWeight="bold">Voir arbre</text>
+              </g>
+            )}
           </g>
 
           {/* Barre horizontale G1 couvrant tous les nœuds */}
@@ -1515,8 +1635,8 @@ export function ArbreGenealogique({ userData, cercleCounts, treeHidden = [], onT
                 {photoSure(conjointAffiche?.photo) && <image href={photoSure(conjointAffiche?.photo)} x={conjX+6} y={365} width={40} height={40} preserveAspectRatio="xMidYMid slice" clipPath="url(#c-conj)"/>}
                 <defs><clipPath id="c-conj"><circle cx={conjX+26} cy={385} r={20}/></clipPath></defs>
                 <text x={conjX+54} y={377} fontSize={11} fontWeight="bold" fill="#2c5530">
-                  {conjointAffiche?.genre?.toUpperCase()==='HOMME' ? 'Époux' : 'Épouse'}
-                  {!realConjoint && ' (non confirmé)'}
+                  {conjointAffiche?.genre?.toUpperCase()==='HOMME' ? 'Époux' : 'Épouse'}{autresConjoints.length > 0 ? ' 1' : ''}
+                  {!realConjoint && (exConjoint ? ' (séparés)' : ' (non confirmé)')}
                 </text>
                 <text x={conjX+54} y={391} fontSize={11} fill="#555">{conjointAffiche?.prenom}</text>
                 <text x={conjX+54} y={405} fontSize={10} fill="#667eea" fontWeight="bold">{numeroAffiche(conjointAffiche)}</text>
@@ -1527,7 +1647,36 @@ export function ArbreGenealogique({ userData, cercleCounts, treeHidden = [], onT
                     <text x={conjX+38} y={436} fontSize={9} textAnchor="middle" fill="white" fontWeight="bold">Voir arbre</text>
                   </g>
                 )}
-                {!realConjoint && renderPlusButton(conjX+80, 375, 'Lier conjoint(e)', 'conjoint')}
+                {!realConjoint && !exConjoint && renderPlusButton(conjX+80, 375, 'Lier conjoint(e)', 'conjoint')}
+                {/* Autres épouses (actives, ou séparées encore affichées) */}
+                {autresConjoints.map((c, k) => {
+                  const x = g1Xs[vousG1Idx + 2 + k]
+                  const avantX = g1Xs[vousG1Idx + 1 + k]
+                  if (x === undefined || avantX === undefined) return null
+                  const separe = c.statut === 'separe'
+                  const clip = `c-conj-${k}`
+                  return (
+                    <g key={c.numeroH}>
+                      <line x1={avantX+NW} y1={385} x2={x} y2={385} stroke={separe ? '#9ca3af' : '#1a8f1a'} strokeWidth={2} strokeDasharray={separe ? '4 3' : undefined}/>
+                      <text x={Math.round((avantX+NW+x)/2)} y={377} textAnchor="middle" fontSize={10} fill={separe ? '#9ca3af' : '#FF9800'} fontWeight="bold">{separe ? '💔' : '♥'}</text>
+                      {renderNodeShape((c.genre?.toUpperCase()==='HOMME' ? 'HOMME' : 'FEMME') as 'HOMME'|'FEMME'|'AUTRE', x, 350, NW, NH, separe ? '#9ca3af' : '#667eea', 3, 'white')}
+                      <circle cx={x+26} cy={385} r={20} fill="#667eea" opacity="0.25"/>
+                      {photoSure(c.photo) && <image href={photoSure(c.photo)} x={x+6} y={365} width={40} height={40} preserveAspectRatio="xMidYMid slice" clipPath={`url(#${clip})`}/>}
+                      <defs><clipPath id={clip}><circle cx={x+26} cy={385} r={20}/></clipPath></defs>
+                      <text x={x+54} y={377} fontSize={11} fontWeight="bold" fill="#2c5530">
+                        {c.genre?.toUpperCase()==='HOMME' ? 'Époux' : 'Épouse'} {k + 2}{separe ? ' (séparés)' : ''}
+                      </text>
+                      <text x={x+54} y={391} fontSize={11} fill="#555">{c.prenom}</text>
+                      <text x={x+54} y={405} fontSize={10} fill="#667eea" fontWeight="bold">{numeroAffiche(c)}</text>
+                      {!separe && (
+                        <g style={{cursor:'pointer'}} onClick={()=>handleViewSpouseTree(c.numeroH)}>
+                          <rect x={x+2} y={425} width={72} height={16} rx={6} fill="#667eea" opacity="0.85"/>
+                          <text x={x+38} y={436} fontSize={9} textAnchor="middle" fill="white" fontWeight="bold">Voir arbre</text>
+                        </g>
+                      )}
+                    </g>
+                  )
+                })}
               </>
             )}
 
@@ -1611,6 +1760,7 @@ export function ArbreGenealogique({ userData, cercleCounts, treeHidden = [], onT
             )
           })}
 
+         </g>
         </svg>
         )
        })()}
@@ -1621,11 +1771,14 @@ export function ArbreGenealogique({ userData, cercleCounts, treeHidden = [], onT
       {(() => {
         // Liens confirmés ET défunts déclarés comme oncle, tante, cousin(e)
         const ORDRE = ['oncle', 'tante', 'cousin', 'cousine', 'neveu', 'niece']
-        const elargie = visibleMembers.filter(m => (m.id.startsWith('real-') || m.isDeceased) && ORDRE.includes(m.relation))
+        // Oncles et tantes dont le côté est connu : déjà dans leur case du dessin
+        const dansUneCase = (relation: string, cote?: string | null) =>
+          (relation === 'oncle' || relation === 'tante') && (cote === 'pere' || cote === 'mere')
+        const elargie = visibleMembers.filter(m => (m.id.startsWith('real-') || m.isDeceased) && ORDRE.includes(m.relation) && !dansUneCase(m.relation, m.branche))
           .sort((a, b) => ORDRE.indexOf(a.relation) - ORDRE.indexOf(b.relation))
         const vus = new Set(elargie.map(m => m.numeroH))
         const nev = neveux.filter(n => !treeHidden.includes(n.numeroH) && !vus.has(n.numeroH) && !!vus.add(n.numeroH))
-        const decl = liensDeclares.filter(l => !treeHidden.includes(l.personne.numeroH) && !vus.has(l.personne.numeroH) && !!vus.add(l.personne.numeroH))
+        const decl = liensDeclares.filter(l => !dansUneCase(l.relation, l.cote) && !treeHidden.includes(l.personne.numeroH) && !vus.has(l.personne.numeroH) && !!vus.add(l.personne.numeroH))
         if (elargie.length === 0 && nev.length === 0 && decl.length === 0) return null
         const LIBELLE_DECL: Record<string, string> = {
           'grand-pere': 'Grand-père', 'grand-mere': 'Grand-mère', oncle: 'Oncle', tante: 'Tante', cousin: 'Cousin', cousine: 'Cousine',
@@ -2141,7 +2294,7 @@ export function ArbreGenealogique({ userData, cercleCounts, treeHidden = [], onT
         <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.55)', zIndex: 9999, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
           <div style={{ background: '#fff', borderRadius: 16, padding: 28, maxWidth: 520, width: '95%', maxHeight: '80vh', overflowY: 'auto', boxShadow: '0 8px 32px rgba(0,0,0,0.25)' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
-              <h3 style={{ margin: 0, color: '#2c5530', fontSize: 18 }}>Arbre familial de {realConjoint?.prenom || userData.conjointPrenom}</h3>
+              <h3 style={{ margin: 0, color: '#2c5530', fontSize: 18 }}>{spouseTreeModal.titre || `Arbre familial de ${realConjoint?.prenom || userData.conjointPrenom || ''}`}</h3>
               <button onClick={() => setSpouseTreeModal({ open: false, data: null, loading: false })}
                 style={{ background: 'none', border: 'none', fontSize: 22, cursor: 'pointer', color: '#666' }}>✕</button>
             </div>
@@ -2150,33 +2303,62 @@ export function ArbreGenealogique({ userData, cercleCounts, treeHidden = [], onT
 
             {!spouseTreeModal.loading && spouseTreeModal.data && (
               <>
-                {spouseTreeModal.data.accessLevel === 'limited' && (
-                  <div style={{ background: '#fef3c7', border: '1px solid #f59e0b', borderRadius: 8, padding: 14, fontSize: 14, color: '#92400e', textAlign: 'center' }}>
-                    <div style={{ fontSize: 30, marginBottom: 6 }}>🔒</div>
-                    La famille de {realConjoint?.prenom || userData.conjointPrenom} sera visible après <strong>un an de couple</strong>,
+                {spouseTreeModal.data.accessLevel === 'visit' && (
+                  <div style={{ background: '#fef3c7', border: '1px solid #f59e0b', borderRadius: 8, padding: 10, marginBottom: 14, fontSize: 13, color: '#92400e' }}>
+                    Visite de sa famille : l&apos;arbre, ses membres et sa galerie.
+                    Le groupe de messages de sa famille s&apos;ouvre après <strong>un an de couple</strong>,
                     dans <strong>{spouseTreeModal.data.daysUntilFullAccess}</strong> jour(s).
-                    <div style={{ fontSize: 12, marginTop: 6, color: '#a16207' }}>C'est une protection pour chaque famille.</div>
                   </div>
                 )}
                 {spouseTreeModal.data.accessLevel === 'full' && (
                   <div style={{ background: '#dcfcdc', border: '1px solid #22a722', borderRadius: 8, padding: 10, marginBottom: 14, fontSize: 13, color: '#0f4b0f' }}>
-                    Accès complet — union de {spouseTreeModal.data.unionDays} jour(s).
+                    Union de {spouseTreeModal.data.unionDays} jour(s) : vous avez aussi le groupe de messages de sa famille (Messages → famille).
                     {spouseTreeModal.data.tree?.familyCode && <> Code : <strong>{spouseTreeModal.data.tree.familyCode}</strong></>}
                   </div>
                 )}
-                {spouseTreeModal.data.accessLevel === 'full' && spouseTreeModal.data.tree && (
+                {spouseTreeModal.data.tree && (
                   <div>
                     <strong style={{ fontSize: 14, color: '#444' }}>Membres ({spouseTreeModal.data.tree.memberCount || spouseTreeModal.data.tree.members?.length || 0})</strong>
                     <div style={{ marginTop: 10, display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(96px, 1fr))', gap: 10 }}>
                       {(spouseTreeModal.data.tree.members || []).map((m) => (
                         <div key={m.numeroH} style={{ textAlign: 'center', fontSize: 12 }}>
                           {m.photo
-                            ? <img src={m.photo} alt="" style={{ width: 56, height: 56, borderRadius: '50%', objectFit: 'cover', margin: '0 auto', display: 'block', border: '2px solid #d1fae5' }} />
+                            ? <img src={photoSure(m.photo)} alt="" style={{ width: 56, height: 56, borderRadius: '50%', objectFit: 'cover', margin: '0 auto', display: 'block', border: '2px solid #d1fae5' }} />
                             : <div style={{ width: 56, height: 56, borderRadius: '50%', margin: '0 auto', background: '#d1fae5', color: '#065f46', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 800, fontSize: 20 }}>{(m.prenom || '?').charAt(0)}</div>}
                           <div style={{ marginTop: 4, fontWeight: 600, color: '#333' }}>{m.prenom} {m.nomFamille}</div>
                         </div>
                       ))}
+                      {(spouseTreeModal.data.tree.deceasedMembers || []).map((d) => (
+                        <div key={d.numeroHD} style={{ textAlign: 'center', fontSize: 12 }}>
+                          <div style={{ width: 56, height: 56, borderRadius: '50%', margin: '0 auto', background: '#f3f4f6', color: '#6b7280', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 800, fontSize: 20 }}>†</div>
+                          <div style={{ marginTop: 4, fontWeight: 600, color: '#333' }}>{d.prenom} {d.nomFamille}</div>
+                          <div style={{ color: '#dc2626', fontWeight: 700 }}>{d.numeroHD}</div>
+                        </div>
+                      ))}
                     </div>
+                    {spouseTreeModal.conjoint && <div style={{ marginTop: 16 }}>
+                      {!galerieConjoint.ouverte ? (
+                        <button type="button" onClick={() => void ouvrirGalerieConjoint()}
+                          style={{ background: '#667eea', color: 'white', border: 'none', borderRadius: 8, padding: '8px 14px', fontWeight: 700, cursor: 'pointer', fontSize: 13 }}>
+                          🖼️ Voir la galerie de sa famille
+                        </button>
+                      ) : galerieConjoint.chargement ? (
+                        <p style={{ color: '#888', fontSize: 13 }}>Chargement de la galerie…</p>
+                      ) : galerieConjoint.erreur ? (
+                        <p style={{ color: '#e53e3e', fontSize: 13 }}>{galerieConjoint.erreur}</p>
+                      ) : galerieConjoint.items.length === 0 ? (
+                        <p style={{ color: '#888', fontSize: 13 }}>Sa famille n&apos;a encore rien partagé dans sa galerie.</p>
+                      ) : (
+                        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(90px, 1fr))', gap: 8 }}>
+                          {galerieConjoint.items.map((it) => {
+                            const url = it.url.startsWith('http') || it.url.startsWith('data:') ? it.url : `${API_BASE}${it.url}`
+                            return it.type === 'video'
+                              ? <video key={it.id} src={url} controls style={{ width: '100%', height: 90, objectFit: 'cover', borderRadius: 8 }} />
+                              : <img key={it.id} src={url} alt="" style={{ width: '100%', height: 90, objectFit: 'cover', borderRadius: 8 }} />
+                          })}
+                        </div>
+                      )}
+                    </div>}
                   </div>
                 )}
               </>
@@ -2185,7 +2367,7 @@ export function ArbreGenealogique({ userData, cercleCounts, treeHidden = [], onT
             {!spouseTreeModal.loading && !spouseTreeModal.data && (
               <p style={{ color: spouseTreeModal.refus === 'conjoint' ? '#92400e' : '#e53e3e', textAlign: 'center' }}>
                 {spouseTreeModal.refus === 'conjoint'
-                  ? '🔒 Seul(e) son mari ou son épouse peut ouvrir sa famille, après un an de couple.'
+                  ? `🔒 ${spouseTreeModal.message || 'Seul(e) son mari ou son épouse peut ouvrir sa famille.'}`
                   : "Impossible de charger l'arbre. Réessayez."}
               </p>
             )}
