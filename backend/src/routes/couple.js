@@ -22,6 +22,7 @@ import { estDeLaFamille } from '../services/enfantsSansCompte.js';
 // redémarrage/redéploiement) — puis envoyé vers le stockage cloud.
 const uploadCouple = multer({ storage: multer.memoryStorage(), limits: { fileSize: 50 * 1024 * 1024 } });
 
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const router = express.Router();
 router.use(authenticate);
 
@@ -262,6 +263,7 @@ router.post('/confirm/:linkId', async (req, res) => {
   try {
     const user = req.user;
     const { linkId } = req.params;
+    if (!UUID_RE.test(String(linkId || ''))) return res.status(404).json({ success: false, message: 'Lien non trouvé' });
     const link = await CoupleLink.findByPk(linkId);
     if (!link || !link.isActive) {
       return res.status(404).json({ success: false, message: 'Lien non trouvé' });
@@ -273,6 +275,21 @@ router.post('/confirm/:linkId', async (req, res) => {
     const isDestinataire = link.initiatedByNumeroH !== user.numeroH && (link.numeroH1 === user.numeroH || link.numeroH2 === user.numeroH);
     if (!isDestinataire) {
       return res.status(403).json({ success: false, message: 'Seul le destinataire (votre partenaire) peut confirmer ce lien' });
+    }
+    // Les règles sont revérifiées à la confirmation : entre la demande et la
+    // réponse, la situation a pu changer (deux demandes acceptées l'une après
+    // l'autre donnaient deux maris à la même femme).
+    const mari = await CoupleLink.getMyHusband(link.wifeNumeroH);
+    if (mari && mari.id !== link.id) {
+      return res.status(400).json({ success: false, message: user.numeroH === link.wifeNumeroH
+        ? 'Vous avez déjà un mari confirmé : une femme ne peut avoir qu\'un seul mari à la fois.'
+        : 'Impossible : cette femme a déjà un mari confirmé.' });
+    }
+    if (await CoupleLink.countWives(link.husbandNumeroH) >= 4) {
+      return res.status(400).json({ success: false, message: 'Impossible : cet homme a déjà 4 épouses confirmées.' });
+    }
+    if (lienDeSang(await relationsConfirmees(link.husbandNumeroH, link.wifeNumeroH))) {
+      return res.status(400).json({ success: false, message: 'Impossible : vous êtes de la même famille proche dans l\'arbre (parent, enfant, grand-parent, frère ou sœur).' });
     }
     link.status = 'active';
     link.confirmedAt = new Date();
@@ -293,6 +310,7 @@ router.post('/reject/:linkId', async (req, res) => {
     const user = req.user;
     const { linkId } = req.params;
     const { message } = req.body || {};
+    if (!UUID_RE.test(String(linkId || ''))) return res.status(404).json({ success: false, message: 'Lien non trouvé' });
     const link = await CoupleLink.findByPk(linkId);
     if (!link || !link.isActive) {
       return res.status(404).json({ success: false, message: 'Lien non trouvé' });
@@ -935,6 +953,7 @@ router.get('/messages', async (req, res) => {
     await ensureCoupleMessagesTable();
     const { linkId } = req.query;
     if (!linkId) return res.status(400).json({ success: false, message: 'linkId requis.' });
+    if (!UUID_RE.test(String(linkId || ''))) return res.status(404).json({ success: false, message: 'Lien non trouvé' });
     const link = await CoupleLink.findByPk(linkId);
     if (!estDansLeLien(link, req.user.numeroH) && !isAdmin(req.user)) {
       return res.status(403).json({ success: false, message: 'Accès refusé.' });
@@ -965,6 +984,7 @@ router.post('/messages', async (req, res) => {
     if (!linkId || !content?.trim()) {
       return res.status(400).json({ success: false, message: 'linkId et content requis.' });
     }
+    if (!UUID_RE.test(String(linkId || ''))) return res.status(404).json({ success: false, message: 'Lien non trouvé' });
     const link = await CoupleLink.findByPk(linkId);
     if (!estDansLeLien(link, user.numeroH)) {
       return res.status(403).json({ success: false, message: 'Accès refusé.' });
@@ -999,6 +1019,7 @@ router.post('/messages/upload', uploadCouple.single('media'), async (req, res) =
     const user = req.user;
     const { linkId, category = 'information' } = req.body;
     if (!linkId) return res.status(400).json({ success: false, message: 'linkId requis.' });
+    if (!UUID_RE.test(String(linkId || ''))) return res.status(404).json({ success: false, message: 'Lien non trouvé' });
     const link = await CoupleLink.findByPk(linkId);
     if (!estDansLeLien(link, user.numeroH)) {
       return res.status(403).json({ success: false, message: 'Accès refusé.' });
