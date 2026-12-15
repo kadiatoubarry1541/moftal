@@ -66,8 +66,10 @@ router.get('/tree', async (req, res) => {
         message: 'Mettez votre profil à jour (1 minute) pour créer et voir votre arbre familial.' });
     }
     
-    // Trouver l'arbre auquel appartient l'utilisateur
-    let tree = await FamilyTree.findOne({
+    // Trouver l'arbre auquel appartient l'utilisateur. S'il est dans plusieurs
+    // arbres (son arbre d'avant + celui de sa fratrie), on ouvre le plus peuplé :
+    // les autres restent intacts, on ne supprime jamais les données de quelqu'un.
+    const arbres = await FamilyTree.findAll({
       where: {
         [Op.or]: [
           { rootMember: user.numeroH },
@@ -78,6 +80,7 @@ router.get('/tree', async (req, res) => {
         isActive: true
       }
     });
+    let tree = arbres.sort((x, y) => (y.members || []).length - (x.members || []).length)[0] || null;
 
     // Si l'arbre n'existe pas, le créer automatiquement
     if (!tree) {
@@ -995,19 +998,19 @@ export async function rejoindreArbreFratrie(a, b) {
     || ((!t.numeroHPere || t.numeroHPere === autre.numeroHPere) && (!t.numeroHMere || t.numeroHMere === autre.numeroHMere));
   const seul = (t, n, autre) => !t || ((t.members || []).every((m) => m === n)
     && !(t.deceasedMembers || []).length && memesParents(t, autre));
-  let [qui, cible, ancien] = [null, null, null];
+  let [qui, cible] = [null, null];
   const peuple = (t, n) => t && (t.members || []).some((m) => m !== n);
-  if (peuple(tb, b) && seul(ta, a, tb)) [qui, cible, ancien] = [a, tb, ta];
-  else if (peuple(ta, a) && seul(tb, b, ta)) [qui, cible, ancien] = [b, ta, tb];
-  else if (ta && seul(tb, b, ta)) [qui, cible, ancien] = [b, ta, tb];
-  else if (tb && seul(ta, a, tb)) [qui, cible, ancien] = [a, tb, ta];
+  if (peuple(tb, b) && seul(ta, a, tb)) [qui, cible] = [a, tb];
+  else if (peuple(ta, a) && seul(tb, b, ta)) [qui, cible] = [b, ta];
+  else if (ta && seul(tb, b, ta)) [qui, cible] = [b, ta];
+  else if (tb && seul(ta, a, tb)) [qui, cible] = [a, tb];
   if (!qui) return; // deux arbres déjà peuplés : on ne fusionne pas deux familles
   const members = [...(cible.members || [])];
   if (members.length >= MAX_MEMBRES_ARBRE) return;
   members.push(qui);
   await cible.update({ members });
   await assignFamilyCodeIfNeeded(cible, members);
-  if (ancien) await ancien.update({ members: [], isActive: false });
+  // L'ancien arbre de la personne reste tel quel : on ne supprime jamais les données de quelqu'un.
 }
 
 export async function addUserToFamilyTree(numeroH, numeroHPereRaw, numeroHMereRaw) {
