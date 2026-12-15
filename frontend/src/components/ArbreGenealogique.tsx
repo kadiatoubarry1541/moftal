@@ -16,6 +16,13 @@ import { useNouveautes } from '../utils/nouveautes'
 
 const API_BASE = (import.meta.env.VITE_API_URL || 'http://localhost:5002').replace(/\/api\/?$/, '');
 
+/** Adresse de photo sûre pour une image : web (https), image intégrée ou chemin du
+ *  site — jamais un lien « javascript: » ou autre venu d'une donnée saisie. */
+function photoSure(url?: string | null): string | undefined {
+  const u = String(url || '').trim()
+  return /^(https?:\/\/|data:image\/|blob:|\/(?!\/))/i.test(u) ? u : undefined
+}
+
 interface FamilyMember {
   id: string
   numeroH: string
@@ -697,7 +704,7 @@ export function ArbreGenealogique({ userData, cercleCounts, treeHidden = [], onT
                 <circle cx={photoX + 16} cy={photoY} r={16} />
               </clipPath>
             </defs>
-            <image href={person.photo} x={photoX} y={photoY - 16} width={32} height={32} clipPath={`url(#clip-${x}-${y})`} preserveAspectRatio="xMidYMid slice" />
+            <image href={photoSure(person.photo)} x={photoX} y={photoY - 16} width={32} height={32} clipPath={`url(#clip-${x}-${y})`} preserveAspectRatio="xMidYMid slice" />
           </>
         ) : (
           <circle cx={photoX + 16} cy={photoY} r={16} fill="#22a722" opacity={0.2} />
@@ -747,7 +754,7 @@ export function ArbreGenealogique({ userData, cercleCounts, treeHidden = [], onT
         <title>{`Conjoint(e) : ${c.prenom || ''} ${c.nomFamille || ''}`.trim()}</title>
         <rect x={x + 4} y={y} width={72} height={22} rx={11} fill="#fff7ed" stroke="#fb923c" strokeWidth={1} />
         <circle cx={x + 15} cy={y + 11} r={8} fill="#fed7aa" />
-        {c.photo && <image href={c.photo} x={x + 7} y={y + 3} width={16} height={16} preserveAspectRatio="xMidYMid slice" clipPath={`url(#${id})`} />}
+        {c.photo && <image href={photoSure(c.photo)} x={x + 7} y={y + 3} width={16} height={16} preserveAspectRatio="xMidYMid slice" clipPath={`url(#${id})`} />}
         <defs><clipPath id={id}><circle cx={x + 15} cy={y + 11} r={8} /></clipPath></defs>
         <text x={x + 26} y={y + 15} fontSize={9} fill="#9a3412" fontWeight="bold">💍 {nom}{autres > 0 ? ` +${autres}` : ''}</text>
       </g>
@@ -779,7 +786,7 @@ export function ArbreGenealogique({ userData, cercleCounts, treeHidden = [], onT
         {renderNodeShape(genre, x, y, w, h, color, 3, 'white')}
         <defs><clipPath id={clipId}><circle cx={cx} cy={cy} r={16}/></clipPath></defs>
         {photo
-          ? <image href={photo} x={cx - 16} y={cy - 16} width={32} height={32} clipPath={`url(#${clipId})`} preserveAspectRatio="xMidYMid slice"/>
+          ? <image href={photoSure(photo)} x={cx - 16} y={cy - 16} width={32} height={32} clipPath={`url(#${clipId})`} preserveAspectRatio="xMidYMid slice"/>
           : <circle cx={cx} cy={cy} r={16} fill={color} opacity={0.2}/>
         }
         <text x={x + 58} y={y + 17} fontSize={10} fontWeight="bold" fill={color}>{label}</text>
@@ -1298,7 +1305,7 @@ export function ArbreGenealogique({ userData, cercleCounts, treeHidden = [], onT
             <g className="generation-g-1">
               {renderNodeShape((gpp?.genre) || 'HOMME', gppX, 40, NW, NH, '#A0522D', 3, 'white', () => setSelectedMember(gpp || null))}
               <circle cx={gppX+26} cy={75} r={20} fill="#A0522D" opacity="0.25"/>
-              {gpp?.photo && <image href={gpp.photo} x={gppX+6} y={55} width={40} height={40} preserveAspectRatio="xMidYMid slice" clipPath="url(#c-gpp)"/>}
+              {photoSure(gpp?.photo) && <image href={photoSure(gpp?.photo)} x={gppX+6} y={55} width={40} height={40} preserveAspectRatio="xMidYMid slice" clipPath="url(#c-gpp)"/>}
               <defs><clipPath id="c-gpp"><circle cx={gppX+26} cy={75} r={20}/></clipPath></defs>
               <text x={gppX+54} y={66} fontSize={11} fontWeight="bold" fill="#2c5530">Grand-père</text>
               <text x={gppX+54} y={80} fontSize={11} fill="#555">{gpp?.isDeceased ? '† ' : ''}{gpp?.prenom||'Grand-père'}</text>
@@ -1307,7 +1314,7 @@ export function ArbreGenealogique({ userData, cercleCounts, treeHidden = [], onT
 
               {renderNodeShape((gmp?.genre) || 'FEMME', gmpX, 40, NW, NH, '#A0522D', 3, 'white', () => setSelectedMember(gmp || null))}
               <circle cx={gmpX+26} cy={75} r={20} fill="#A0522D" opacity="0.25"/>
-              {gmp?.photo && <image href={gmp.photo} x={gmpX+6} y={55} width={40} height={40} preserveAspectRatio="xMidYMid slice" clipPath="url(#c-gmp)"/>}
+              {photoSure(gmp?.photo) && <image href={photoSure(gmp?.photo)} x={gmpX+6} y={55} width={40} height={40} preserveAspectRatio="xMidYMid slice" clipPath="url(#c-gmp)"/>}
               <defs><clipPath id="c-gmp"><circle cx={gmpX+26} cy={75} r={20}/></clipPath></defs>
               <text x={gmpX+54} y={66} fontSize={11} fontWeight="bold" fill="#2c5530">Grand-mère</text>
               <text x={gmpX+54} y={80} fontSize={11} fill="#555">{gmp?.isDeceased ? '† ' : ''}{gmp?.prenom||'Grand-mère'}</text>
@@ -1317,7 +1324,7 @@ export function ArbreGenealogique({ userData, cercleCounts, treeHidden = [], onT
 
               {renderNodeShape((gpm?.genre) || 'HOMME', gpmX, 40, NW, NH, '#A0522D', 3, 'white', () => setSelectedMember(gpm || null))}
               <circle cx={gpmX+26} cy={75} r={20} fill="#A0522D" opacity="0.25"/>
-              {gpm?.photo && <image href={gpm.photo} x={gpmX+6} y={55} width={40} height={40} preserveAspectRatio="xMidYMid slice" clipPath="url(#c-gpm)"/>}
+              {photoSure(gpm?.photo) && <image href={photoSure(gpm?.photo)} x={gpmX+6} y={55} width={40} height={40} preserveAspectRatio="xMidYMid slice" clipPath="url(#c-gpm)"/>}
               <defs><clipPath id="c-gpm"><circle cx={gpmX+26} cy={75} r={20}/></clipPath></defs>
               <text x={gpmX+54} y={66} fontSize={11} fontWeight="bold" fill="#2c5530">Grand-père</text>
               <text x={gpmX+54} y={80} fontSize={11} fill="#555">{gpm?.isDeceased ? '† ' : ''}{gpm?.prenom||'Grand-père'}</text>
@@ -1326,7 +1333,7 @@ export function ArbreGenealogique({ userData, cercleCounts, treeHidden = [], onT
 
               {renderNodeShape((gmm?.genre) || 'FEMME', gmmX, 40, NW, NH, '#A0522D', 3, 'white', () => setSelectedMember(gmm || null))}
               <circle cx={gmmX+26} cy={75} r={20} fill="#A0522D" opacity="0.25"/>
-              {gmm?.photo && <image href={gmm.photo} x={gmmX+6} y={55} width={40} height={40} preserveAspectRatio="xMidYMid slice" clipPath="url(#c-gmm)"/>}
+              {photoSure(gmm?.photo) && <image href={photoSure(gmm?.photo)} x={gmmX+6} y={55} width={40} height={40} preserveAspectRatio="xMidYMid slice" clipPath="url(#c-gmm)"/>}
               <defs><clipPath id="c-gmm"><circle cx={gmmX+26} cy={75} r={20}/></clipPath></defs>
               <text x={gmmX+54} y={66} fontSize={11} fontWeight="bold" fill="#2c5530">Grand-mère</text>
               <text x={gmmX+54} y={80} fontSize={11} fill="#555">{gmm?.isDeceased ? '† ' : ''}{gmm?.prenom||'Grand-mère'}</text>
@@ -1344,7 +1351,7 @@ export function ArbreGenealogique({ userData, cercleCounts, treeHidden = [], onT
           <g className="generation-g0">
             {renderNodeShape((pereMember?.genre) || 'HOMME', pX, 190, NW, NH, '#CD853F', 3, 'white', () => setSelectedMember(pereMember||null))}
             <circle cx={pX+26} cy={225} r={20} fill="#CD853F" opacity="0.25"/>
-            {pereMember?.photo && <image href={pereMember?.photo} x={pX+6} y={205} width={40} height={40} preserveAspectRatio="xMidYMid slice" clipPath="url(#c-pere)"/>}
+            {photoSure(pereMember?.photo) && <image href={photoSure(pereMember?.photo)} x={pX+6} y={205} width={40} height={40} preserveAspectRatio="xMidYMid slice" clipPath="url(#c-pere)"/>}
             <defs><clipPath id="c-pere"><circle cx={pX+26} cy={225} r={20}/></clipPath></defs>
             <text x={pX+54} y={216} fontSize={11} fontWeight="bold" fill="#2c5530">Mari / Père</text>
             <text x={pX+54} y={230} fontSize={11} fill="#555">{pereMember?.isDeceased ? '† ' : ''}{pereMember?.prenom||userData.prenomPere||'Père'}</text>
@@ -1355,7 +1362,7 @@ export function ArbreGenealogique({ userData, cercleCounts, treeHidden = [], onT
 
             {renderNodeShape((mereMember?.genre) || 'FEMME', mX, 190, NW, NH, '#CD853F', 3, 'white', () => setSelectedMember(mereMember||null))}
             <circle cx={mX+26} cy={225} r={20} fill="#CD853F" opacity="0.25"/>
-            {mereMember?.photo && <image href={mereMember?.photo} x={mX+6} y={205} width={40} height={40} preserveAspectRatio="xMidYMid slice" clipPath="url(#c-mere)"/>}
+            {photoSure(mereMember?.photo) && <image href={photoSure(mereMember?.photo)} x={mX+6} y={205} width={40} height={40} preserveAspectRatio="xMidYMid slice" clipPath="url(#c-mere)"/>}
             <defs><clipPath id="c-mere"><circle cx={mX+26} cy={225} r={20}/></clipPath></defs>
             <text x={mX+54} y={216} fontSize={11} fontWeight="bold" fill="#2c5530">Femme / Mère</text>
             <text x={mX+54} y={230} fontSize={11} fill="#555">{mereMember?.isDeceased ? '† ' : ''}{mereMember?.prenom||userData.prenomMere||'Mère'}</text>
@@ -1411,7 +1418,7 @@ export function ArbreGenealogique({ userData, cercleCounts, treeHidden = [], onT
               { className: 'current-user' }
             )}
             <circle cx={vousX+26} cy={385} r={20} fill="#667eea" opacity="0.4"/>
-            {userData.photo && <image href={userData.photo} x={vousX+6} y={365} width={40} height={40} preserveAspectRatio="xMidYMid slice" clipPath="url(#c-vous)"/>}
+            {userData.photo && <image href={photoSure(userData.photo)} x={vousX+6} y={365} width={40} height={40} preserveAspectRatio="xMidYMid slice" clipPath="url(#c-vous)"/>}
             <defs><clipPath id="c-vous"><circle cx={vousX+26} cy={385} r={20}/></clipPath></defs>
             <text x={vousX+54} y={377} fontSize={11} fontWeight="bold" fill="#667eea">VOUS</text>
             <text x={vousX+54} y={391} fontSize={11} fill="#555">{userData.prenom}</text>
@@ -1430,7 +1437,7 @@ export function ArbreGenealogique({ userData, cercleCounts, treeHidden = [], onT
                   () => setSelectedMember(familyMembers.find(m=>m.relation==='conjoint')||null)
                 )}
                 <circle cx={conjX+26} cy={385} r={20} fill="#667eea" opacity="0.25"/>
-                {conjointAffiche?.photo && <image href={conjointAffiche.photo} x={conjX+6} y={365} width={40} height={40} preserveAspectRatio="xMidYMid slice" clipPath="url(#c-conj)"/>}
+                {photoSure(conjointAffiche?.photo) && <image href={photoSure(conjointAffiche?.photo)} x={conjX+6} y={365} width={40} height={40} preserveAspectRatio="xMidYMid slice" clipPath="url(#c-conj)"/>}
                 <defs><clipPath id="c-conj"><circle cx={conjX+26} cy={385} r={20}/></clipPath></defs>
                 <text x={conjX+54} y={377} fontSize={11} fontWeight="bold" fill="#2c5530">
                   {conjointAffiche?.genre?.toUpperCase()==='HOMME' ? 'Époux' : 'Épouse'}
