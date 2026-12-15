@@ -455,7 +455,7 @@ function App() {
     {!isFullscreenPage && <AvertissementDoubleInstallation />}
     {/* Accueil connecté : une seule page, sans défiler, sur ordinateur comme sur
         téléphone — hauteur de l'écran ; les cartes Famille se resserrent si la place manque. */}
-    <div className={`flex flex-col bg-stone-50 dark:bg-gray-900${!isFullscreenPage ? ' max-w-[500px] mx-auto shadow-2xl min-h-dvh' : ''}${isHome ? ' h-dvh overflow-hidden' : ''}${isAccueilConnecte && !isFullscreenPage ? ' h-dvh' : ''}`} style={{ overflowX: isHome ? undefined : 'clip' }}>
+    <div className={`flex flex-col bg-stone-50 dark:bg-gray-900${!isFullscreenPage ? ' w-full min-h-dvh' : ''}${isHome ? ' h-dvh overflow-hidden' : ''}${isAccueilConnecte && !isFullscreenPage ? ' h-dvh' : ''}`} style={{ overflowX: isHome ? undefined : 'clip' }}>
       {/* Header site principal — masqué en mode Espace Gestion ou Vitrine, et sur les
           pages qui n'ont rien à y afficher (Famille/Terre ADAM/Échanges/Services ont
           leur propre en-tête) : sinon la barre restait affichée vide, blanche. */}
@@ -626,7 +626,7 @@ function App() {
                 <div className="bg-white min-h-0 flex flex-col">
                   {/* Lignes minmax(0, auto) : taille normale (celle du téléphone) quand
                       la place suffit, plus basses quand l'écran est moins haut. */}
-                  <div className="grid grid-cols-2 gap-y-3 gap-x-[14px] p-4 px-[17px] pt-3 max-w-md mx-auto w-full min-h-0 flex-1" style={{ gridTemplateRows: 'repeat(2, minmax(0, auto))' }}>
+                  <div className="grid grid-cols-2 gap-y-3 gap-x-[14px] p-4 px-[17px] pt-3 w-full min-h-0 flex-1" style={{ gridTemplateRows: 'repeat(2, minmax(0, auto))' }}>
                     {([
                       { id: "heritage",   emoji: "🌳", labelKey: "famille.menu.heritage"   },
                       { id: "amitie",     emoji: "💕", labelKey: "famille.menu.amitie"     },
