@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import DemandesFratrie from '../../components/DemandesFratrie'
 import DemandesFamilleElargie from '../../components/DemandesFamilleElargie'
+import MesDemandesEnvoyees from '../../components/MesDemandesEnvoyees'
 import { Link } from 'react-router-dom'
 import { isAdmin, getNumeroHForDisplay } from '../../utils/auth'
 import { MediaUploader } from '../../components/MediaUploader'
@@ -446,6 +447,7 @@ export default function Parents({ focusNumeroH }: { inline?: boolean; focusNumer
 
       <DemandesFratrie />
       <DemandesFamilleElargie />
+      <MesDemandesEnvoyees />
 
       {pendingInvitations.length > 0 && (
         <div className="bg-amber-50 rounded-xl border border-amber-200 p-4 mb-4">

@@ -373,6 +373,58 @@ router.get('/pending-confirmations', async (req, res) => {
   }
 });
 
+// @route   GET /api/family-tree/mes-demandes-envoyees
+// @desc    Mes demandes « Lier père / mère » (et celles de l'inscription) encore en
+//          attente de la réponse du parent — pour les voir et pouvoir les annuler
+router.get('/mes-demandes-envoyees', async (req, res) => {
+  try {
+    const me = req.user.numeroH;
+    const [demandes, liens] = await Promise.all([
+      FamilyTreeConfirmation.findAll({ where: { childNumeroH: me, status: 'pending' }, order: [['created_at', 'DESC']] }),
+      ParentChildLink.findAll({ where: { childNumeroH: me, status: 'pending_parent', isActive: true } }),
+    ]);
+    const vus = new Set();
+    const items = [
+      ...demandes.map((d) => ({ id: d.id, parentNumeroH: d.parentNumeroH, parentType: d.parentType })),
+      ...liens.map((l) => ({ id: l.id, parentNumeroH: l.parentNumeroH, parentType: l.parentType })),
+    ].filter((d) => !vus.has(d.parentNumeroH) && vus.add(d.parentNumeroH));
+    const parents = new Map((await User.findAll({
+      where: { numeroH: items.map((d) => d.parentNumeroH) },
+      attributes: ['numeroH', 'prenom', 'nomFamille', 'genre', 'photo'],
+    })).map((u) => [u.numeroH, u]));
+    res.json({ success: true, demandes: items.map((d) => ({ ...d, parent: parents.get(d.parentNumeroH) || null })) });
+  } catch (error) {
+    console.error('mes-demandes-envoyees:', error);
+    res.status(500).json({ success: false, message: 'Erreur serveur' });
+  }
+});
+
+// @route   POST /api/family-tree/mes-demandes-envoyees/:id/annuler
+// @desc    Annuler sa demande en attente (rien n'est effacé : elle passe « annulée »)
+router.post('/mes-demandes-envoyees/:id/annuler', async (req, res) => {
+  try {
+    const me = req.user.numeroH;
+    const { id } = req.params;
+    if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(String(id || ''))) {
+      return res.status(404).json({ success: false, message: 'Demande non trouvée' });
+    }
+    const demande = await FamilyTreeConfirmation.findOne({ where: { id, childNumeroH: me, status: 'pending' } });
+    if (demande) {
+      await demande.update({ status: 'cancelled' });
+      return res.json({ success: true, message: 'Demande annulée.' });
+    }
+    const lien = await ParentChildLink.findOne({ where: { id, childNumeroH: me, status: 'pending_parent', isActive: true } });
+    if (lien) {
+      await lien.update({ isActive: false });
+      return res.json({ success: true, message: 'Demande annulée.' });
+    }
+    res.status(404).json({ success: false, message: 'Demande non trouvée ou déjà traitée.' });
+  } catch (error) {
+    console.error('annuler demande envoyée:', error);
+    res.status(500).json({ success: false, message: 'Erreur serveur' });
+  }
+});
+
 // @route   POST /api/family-tree/confirm-access/:confirmationId
 // @desc    Confirmer l'accès d'un enfant à l'arbre familial
 // @access  Authentifié
