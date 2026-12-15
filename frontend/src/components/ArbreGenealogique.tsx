@@ -112,11 +112,21 @@ export function ArbreGenealogique({ userData, cercleCounts, treeHidden = [], onT
   const [showZoomMenu, setShowZoomMenu] = useState(false)
   const zoomMenuRef = useRef<HTMLDivElement>(null)
 
-  // Arbre plus large que l'écran : on place la vue au milieu (jamais collée à gauche)
+  // Arbre plus large que l'écran : la vue se place sur ma case « VOUS »
+  // (sinon au milieu), jamais collée à gauche
   useEffect(() => {
     const el = arbreScrollRef.current
     if (!el) return
-    const centrer = () => { el.scrollLeft = Math.max(0, (el.scrollWidth - el.clientWidth) / 2) }
+    const centrer = () => {
+      const vous = el.querySelector('.current-user')
+      if (vous) {
+        const r = vous.getBoundingClientRect()
+        const c = el.getBoundingClientRect()
+        el.scrollLeft = Math.max(0, el.scrollLeft + (r.left + r.width / 2) - (c.left + el.clientWidth / 2))
+      } else {
+        el.scrollLeft = Math.max(0, (el.scrollWidth - el.clientWidth) / 2)
+      }
+    }
     const id = requestAnimationFrame(centrer)
     return () => cancelAnimationFrame(id)
   }, [zoom, familyMembers.length])
