@@ -30,6 +30,37 @@ interface Donnees {
   droits?: { appel?: boolean; notes?: boolean };
 }
 
+/** Réponse du serveur → données toujours complètes : un champ absent ou mal formé
+ *  devient une valeur vide (la page affiche alors « aucune classe… » au lieu de planter). */
+const liste = <T,>(v: unknown): T[] => (Array.isArray(v) ? (v as T[]) : []);
+function normaliser(data: Record<string, unknown>): Donnees {
+  const ecole = (data.ecole && typeof data.ecole === "object" ? data.ecole : {}) as Partial<Donnees["ecole"]>;
+  const ens = (data.enseignant && typeof data.enseignant === "object" ? data.enseignant : {}) as Partial<Donnees["enseignant"]>;
+  const classes = liste<Partial<Classe> | null>(data.classes)
+    .filter((c): c is Partial<Classe> => !!c && typeof c === "object" && c.id != null)
+    .map((c) => ({
+      ...c,
+      id: c.id as number,
+      nom: c.nom || "Classe",
+      creneaux: liste<Creneau>(c.creneaux),
+      semaine: liste<Creneau>(c.semaine),
+      matieres: liste<string>(c.matieres).filter(Boolean),
+      apprenants: liste<Apprenant>(c.apprenants).filter(Boolean),
+      emploi: liste<CreneauClasse>(c.emploi),
+    }));
+  // Un pointage sans heure de début n'a rien à montrer : on l'écarte
+  const valide = (p: unknown): p is Pointage => !!p && typeof p === "object" && !!(p as Pointage).debut;
+  const pointages = liste<unknown>(data.pointages).filter(valide);
+  const enCours = valide(data.enCours) ? data.enCours : null;
+  const droits = (data.droits && typeof data.droits === "object" ? data.droits : {}) as Donnees["droits"];
+  return {
+    ecole: { nom: ecole.nom || "", logo_url: ecole.logo_url || null },
+    enseignant: { prenom: ens.prenom || "", nom: ens.nom || "", specialite: ens.specialite || null },
+    jour: typeof data.jour === "string" ? data.jour : "",
+    classes, pointages, enCours, droits,
+  };
+}
+
 export default function EspaceEnseignantEcole({ mode = "school" }: { mode?: "school" | "madrasa" }) {
   const madrasa = mode === "madrasa";
   const VERT = madrasa ? "#0891b2" : "#1a8f1a";
@@ -48,7 +79,7 @@ export default function EspaceEnseignantEcole({ mode = "school" }: { mode?: "sch
   const charger = useCallback(() => {
     fetch(`${base}/enseignant/mes-cours`, { headers: jeton() })
       .then(async (r) => ({ ok: r.ok, data: await r.json().catch(() => ({})) }))
-      .then(({ ok, data }) => { if (ok && data.success) { setD(data); setErreur(""); } else setErreur(data.message || "Accès refusé."); })
+      .then(({ ok, data }) => { if (ok && data && data.success) { setD(normaliser(data)); setErreur(""); } else setErreur(data?.message || "Accès refusé."); })
       .catch(() => setErreur("Erreur de connexion. Réessayez."));
   }, [base]);
 
@@ -90,7 +121,7 @@ export default function EspaceEnseignantEcole({ mode = "school" }: { mode?: "sch
       <BarreAppMembre mode={mode} tenantCode={tenantCode} nom={d.ecole.nom} logoUrl={d.ecole.logo_url} actif="enseignant" />
       <div className="max-w-xl mx-auto px-4 pt-4">
         <p className="font-bold text-slate-900">{tr("🧑‍🏫 Mes cours")}</p>
-        <p className="text-xs text-slate-500">{d.enseignant.prenom} {d.enseignant.nom} · {tr(d.jour)}</p>
+        <p className="text-xs text-slate-500">{[`${d.enseignant.prenom} ${d.enseignant.nom}`.trim(), d.jour && tr(d.jour)].filter(Boolean).join(" · ")}</p>
         <div className="flex gap-1 mt-3 bg-white rounded-xl border border-slate-100 p-1">
           {([["jour", tr("Aujourd'hui")], ["classes", tr("Mes classes")], ["semaine", tr("Emploi du temps")]] as const).map(([id, label]) => (
             <button key={id} onClick={() => setOnglet(id)} className="flex-1 py-2 rounded-lg text-xs font-bold"
