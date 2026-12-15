@@ -124,8 +124,9 @@ router.get('/mon-compte', async (req, res) => {
     });
 
     const nbMembres = nbMembresArbre(arbre);
-    const familyCode = nbMembres >= 3 ? (arbre.familyCode || null) : null;
-    const bloodNumber = nbMembres >= 3 ? (arbre.bloodNumber || null) : null;
+    // Code de sang : révélé seulement après l'activation payée de l'arbre (comme sur la page Arbre)
+    const familyCode = nbMembres >= 3 && arbre.arbreActive ? (arbre.familyCode || null) : null;
+    const bloodNumber = nbMembres >= 3 && arbre.arbreActive ? (arbre.bloodNumber || null) : null;
 
     res.json({
       success: true,
