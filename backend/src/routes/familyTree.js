@@ -17,7 +17,7 @@ import { normalizeNumeroH } from '../utils/numeroH.js';
 import { notifierNouveauMessage } from '../services/notificationMessages.js';
 import { arbresDe, membresDeMaFamille, salonsFamille, salonsPersonnes } from '../utils/familleArbre.js';
 import { priveDepuisFichier } from '../services/mediasPrives.js';
-import { estProcheConfirme, relationsConfirmees, refusGenreParent } from '../utils/liensFamille.js';
+import { estProcheConfirme, relationsConfirmees, refusGenreParent, autreParentConfirme, refusDeuxiemeParent, sontCoParents } from '../utils/liensFamille.js';
 
 /** Comparaison insensible à la casse pour un NuméroH saisi à la main
  *  (père/mère) — évite qu'une différence de casse ou d'espace empêche
@@ -248,6 +248,13 @@ router.post('/request-access', async (req, res) => {
           return res.status(400).json({ success: false, message: `Impossible : cette personne est déjà votre ${rel.parentDe ? 'enfant' : rel.grandParentDe ? 'petit-enfant' : rel.petitEnfantDe ? 'grand-parent' : rel.frereSoeur ? 'frère ou sœur' : 'conjoint(e)'} dans l'arbre.` });
         }
       }
+      if (parent && await sontCoParents(user.numeroH, parent.numeroH)) {
+        return res.status(400).json({ success: false, message: 'Impossible : vous avez déjà un enfant ensemble dans l\'arbre.' });
+      }
+      // Un seul père et une seule mère confirmés par personne
+      if (parent && await autreParentConfirme(user.numeroH, parentType, parent.numeroH)) {
+        return res.status(400).json({ success: false, message: refusDeuxiemeParent(parentType) });
+      }
       if (parent && parent.isActive) {
         const { confirmation, dejaConfirme } = await FamilyTreeConfirmation.demander(user.numeroH, parent.numeroH, parentType);
         if (dejaConfirme) { dejaConfirmes.push(libelle); continue; }
@@ -390,6 +397,11 @@ export async function confirmerDemandeArbre(confirmation, user) {
     return { status: 403, body: { success: false, message: 'Vous n\'êtes pas autorisé à confirmer cette demande' } };
   }
 
+  const typeDemande = confirmation.parentType === 'mere' ? 'mere' : 'pere';
+  if (await autreParentConfirme(confirmation.childNumeroH, typeDemande, user.numeroH)) {
+    return { status: 400, body: { success: false, message: refusDeuxiemeParent(typeDemande, false) } };
+  }
+
   await FamilyTreeConfirmation.confirmAccess(confirmation.childNumeroH, user.numeroH);
 
   // Créer ou activer le lien parent-enfant pour que la liaison s'applique partout (Mes Parents / Mes Enfants)
@@ -415,11 +427,12 @@ export async function confirmerDemandeArbre(confirmation, user) {
   }
 
   // Ajouter l'enfant à l'arbre familial existant (basé sur numeroHPere / numeroHMere)
-  const child = await User.findOne({ where: { numeroH: confirmation.childNumeroH } });
+  // Arbre de ses parents CONFIRMÉS (jamais un parent seulement écrit dans le profil)
+  const autre = await autreParentConfirme(confirmation.childNumeroH, parentType === 'mere' ? 'pere' : 'mere');
   const { limitReached } = await addUserToFamilyTree(
     confirmation.childNumeroH,
-    child?.numeroHPere || (parentType === 'pere' ? user.numeroH : null),
-    child?.numeroHMere || (parentType === 'mere' ? user.numeroH : null)
+    parentType === 'pere' ? user.numeroH : autre,
+    parentType === 'mere' ? user.numeroH : autre
   );
 
   return {

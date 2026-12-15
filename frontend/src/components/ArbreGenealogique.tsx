@@ -1225,7 +1225,7 @@ export function ArbreGenealogique({ userData, cercleCounts, treeHidden = [], onT
                 (m.relation === 'enfant' && m.generation === 'G2')) &&
                m.isVisible !== false && !isHidden(m.numeroH)
         )
-        const g2Slots = Math.max(2, g2Members.length)
+        const g2Slots = g2Members.length === 0 ? 2 : g2Members.length
 
         // ── G3 : Petits-enfants RÉELS (liens confirmés) — un groupe par vrai parent G2 ──
         const hasG3 = Object.values(realG3ByParent).some(arr => arr.length > 0)

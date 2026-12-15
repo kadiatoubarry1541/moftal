@@ -19,7 +19,9 @@ import { Op } from 'sequelize';
 import { OFFRES_GALERIES, coutVideo, genreMedia, resumeOffre, placeDansGalerie, refusOffre } from '../utils/offreGaleries.js';
 import CoupleLink from '../models/CoupleLink.js';
 import EnfantSansCompte from '../models/EnfantSansCompte.js';
-import { relationsConfirmees, refusGenreParent, estDeMaFamilleElargie } from '../utils/liensFamille.js';
+import { relationsConfirmees, refusGenreParent, estDeMaFamilleElargie, autreParentConfirme, refusDeuxiemeParent, sontCoParents } from '../utils/liensFamille.js';
+
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 import {
   ensureTableFiches, nouveauNumeroFiche, clePiece, normaliserPrenom, memeDate, estFiche,
   fichesParNumero, ficheCommeMembre, estDeLaFamille, estParentDeLaFiche, lierParent, typeParent,
@@ -124,7 +126,7 @@ router.post('/link', async (req, res) => {
     if (!childNumeroH || !String(childNumeroH).trim()) {
       return res.status(400).json({
         success: false,
-        message: 'Le NumeroH de l\'apprenant est obligatoire'
+        message: 'Le NumeroH de l\'enfant est obligatoire'
       });
     }
 
@@ -134,7 +136,7 @@ router.post('/link', async (req, res) => {
     if (!child) {
       return res.status(404).json({
         success: false,
-        message: 'Aucun utilisateur trouvé avec ce NumeroH pour l\'apprenant'
+        message: 'Aucun utilisateur trouvé avec ce NumeroH'
       });
     }
 
@@ -147,6 +149,15 @@ router.post('/link', async (req, res) => {
     const rel = await relationsConfirmees(user.numeroH, child.numeroH);
     if (rel.enfantDe || rel.petitEnfantDe || rel.grandParentDe || rel.frereSoeur || rel.conjoint) {
       return res.status(400).json({ success: false, message: `Impossible : cette personne est déjà votre ${rel.enfantDe ? 'parent' : rel.petitEnfantDe ? 'grand-parent' : rel.grandParentDe ? 'petit-enfant' : rel.frereSoeur ? 'frère ou sœur' : 'conjoint(e)'} dans l'arbre.` });
+    }
+
+    // Le père / la mère de son propre enfant ne devient pas son enfant
+    if (await sontCoParents(user.numeroH, child.numeroH)) {
+      return res.status(400).json({ success: false, message: 'Impossible : vous avez déjà un enfant ensemble dans l\'arbre.' });
+    }
+    // Un seul père et une seule mère confirmés par personne
+    if (await autreParentConfirme(child.numeroH, typeParent, user.numeroH)) {
+      return res.status(400).json({ success: false, message: refusDeuxiemeParent(typeParent, false) });
     }
 
     const existing = await ParentChildLink.findOne({
@@ -199,7 +210,7 @@ router.post('/link', async (req, res) => {
 
     res.json({
       success: true,
-      message: 'Demande envoyée. C\'est au destinataire (l\'apprenant) de confirmer le lien.',
+      message: 'Demande envoyée. C\'est à l\'enfant de confirmer le lien.',
       link: {
         id: link.id,
         parentNumeroH: link.parentNumeroH,
@@ -256,6 +267,7 @@ router.post('/register-parents', async (req, res) => {
       // Son propre enfant / petit-enfant / frère / conjoint ne peut pas devenir son parent
       const rel = await relationsConfirmees(childNumeroH, parentNumeroH);
       if (rel.parentDe || rel.grandParentDe || rel.petitEnfantDe || rel.frereSoeur || rel.conjoint) continue;
+      if (await sontCoParents(childNumeroH, parentNumeroH)) continue;
       const existing = await ParentChildLink.findOne({
         where: {
           parentNumeroH,
@@ -264,13 +276,15 @@ router.post('/register-parents', async (req, res) => {
         }
       });
       if (existing) continue;
+      const typeParent = String(parentUser.genre || '').toUpperCase() === 'FEMME' ? 'mere' : 'pere';
+      if (await autreParentConfirme(childNumeroH, typeParent, parentNumeroH)) continue; // déjà un père / une mère confirmé(e)
       // Lien en attente : le parent doit confirmer (jamais de rattachement
       // automatique d'un enfant à n'importe qui sans son accord).
       const link = await ParentChildLink.create({
         parentNumeroH,
         childNumeroH,
         // Une mère est enregistrée comme mère (avant : toujours « père »)
-        parentType: String(parentUser.genre || '').toUpperCase() === 'FEMME' ? 'mere' : 'pere',
+        parentType: typeParent,
         status: STATUT_ATTENTE_PARENT
       });
       try {
@@ -367,6 +381,7 @@ router.post('/confirm/:linkId', async (req, res) => {
   try {
     const user = req.user;
     const { linkId } = req.params;
+    if (!UUID_RE.test(String(linkId || ''))) return res.status(404).json({ success: false, message: 'Lien non trouvé' });
     const link = await ParentChildLink.findByPk(linkId);
     if (!link) {
       // Demande « arbre » (inscription ou bouton « Lier père / mère »)
@@ -392,11 +407,18 @@ router.post('/confirm/:linkId', async (req, res) => {
     // Rattache l'enfant au même arbre familial que son parent (limite de
     // MAX_MEMBRES_ARBRE membres) — si l'arbre est déjà plein, la confirmation
     // est bloquée : le parent devra libérer une place avant de réessayer.
-    const child = await User.findOne({ where: { numeroH: link.childNumeroH } });
+    // Un seul père et une seule mère confirmés par personne
+    if (await autreParentConfirme(link.childNumeroH, link.parentType, link.parentNumeroH)) {
+      return res.status(400).json({ success: false, message: refusDeuxiemeParent(link.parentType, destinataire === link.childNumeroH) });
+    }
+
+    // Arbre de ses parents CONFIRMÉS : ce parent à sa vraie place (père ou mère),
+    // l'autre parent seulement s'il est confirmé lui aussi
+    const autre = await autreParentConfirme(link.childNumeroH, link.parentType === 'mere' ? 'pere' : 'mere');
     const { limitReached } = await addUserToFamilyTree(
       link.childNumeroH,
-      child?.numeroHPere || link.parentNumeroH,
-      child?.numeroHMere || null
+      link.parentType === 'mere' ? autre : link.parentNumeroH,
+      link.parentType === 'mere' ? link.parentNumeroH : autre
     );
     if (limitReached) {
       return res.status(400).json({
@@ -463,6 +485,7 @@ router.delete('/link/:linkId', async (req, res) => {
   try {
     const user = req.user;
     const { linkId } = req.params;
+    if (!UUID_RE.test(String(linkId || ''))) return res.status(404).json({ success: false, message: 'Lien non trouvé' });
     const link = await ParentChildLink.findByPk(linkId);
     if (!link) {
       return res.status(404).json({ success: false, message: 'Lien non trouvé' });
