@@ -16,6 +16,6 @@ s'affichent pareil sur tous les appareils (ordinateur, téléphone, tablette).
 
 `activite`, `services`, `amitie`, `recit` et `message` ont été dessinés pour Moftal.
 `solidarite` part d'un dessin libre de poignée de main (licence Apache 2.0,
-https://www.apache.org/licenses/LICENSE-2.0), avec lumière et reflets ajoutés.
+https://www.apache.org/licenses/LICENSE-2.0), couleurs adaptées pour Moftal.
 
 Pour changer une icône : remplacer le fichier ici, sous le même nom.
