@@ -14,7 +14,7 @@ export interface FamilyMember {
   dateNaissance?: string;
   dateDeces?: string;
   photo?: string;
-  relation: 'pere' | 'mere' | 'enfant' | 'conjoint' | 'frere' | 'soeur' | 'oncle' | 'tante' | 'cousin' | 'cousine' | 'grand-pere' | 'grand-mere';
+  relation: 'pere' | 'mere' | 'enfant' | 'conjoint' | 'frere' | 'soeur' | 'oncle' | 'tante' | 'cousin' | 'cousine' | 'grand-pere' | 'grand-mere' | 'neveu' | 'niece';
   generation: string;
   isDeceased?: boolean;
   parentId?: string;
@@ -336,7 +336,13 @@ export function buildFamilyTree(userData: UserData, deceasedMembers: DefuntServe
       'oncle': 'oncle',
       'tante': 'tante',
       'cousin': 'cousin',
-      'cousine': 'cousine'
+      'cousine': 'cousine',
+      // Côté père / mère (le côté est lu plus bas : « paternel » / « maternel »)
+      'oncle-paternel': 'oncle', 'oncle-maternel': 'oncle',
+      'tante-paternelle': 'tante', 'tante-maternelle': 'tante',
+      'cousin-paternel': 'cousin', 'cousin-maternel': 'cousin',
+      'cousine-paternelle': 'cousine', 'cousine-maternelle': 'cousine',
+      'neveu': 'neveu', 'niece': 'niece'
     }
     const memeNumero = (a?: string, b?: string) =>
       !!a && !!b && a.trim().toUpperCase() === b.trim().toUpperCase()
@@ -366,7 +372,8 @@ export function buildFamilyTree(userData: UserData, deceasedMembers: DefuntServe
         'enfant': 'G2',
         'frere': 'G1', 'soeur': 'G1',
         'oncle': 'G0', 'tante': 'G0',
-        'cousin': 'G1', 'cousine': 'G1'
+        'cousin': 'G1', 'cousine': 'G1',
+        'neveu': 'G2', 'niece': 'G2'
       }
       const deceasedMember: FamilyMember = {
         id: `deceased-${d.numeroHD || d.numeroH || i}`,
