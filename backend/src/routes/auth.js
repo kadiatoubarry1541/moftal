@@ -236,8 +236,9 @@ router.post('/register', validateUser, async (req, res) => {
     // « generation » ET sur le préfixe du NuméroH envoyé (le numéro d'ordre
     // étant réattribué ici, aucun compte principal ne passe par cette route)
     const generationDemandee = req.body.generation || 'G1';
-    if (isReservedGeneration(generationDemandee)
-        || (!estDefunt && isReservedGeneration(generationDuNumeroH(numeroH)))) {
+    // (un défunt appartient forcément à une ancienne génération : la règle ne vise que les vivants)
+    if (!estDefunt && (isReservedGeneration(generationDemandee)
+        || isReservedGeneration(generationDuNumeroH(numeroH)))) {
       return res.status(400).json({
         success: false,
         message: 'Ce numéro est impossible. Notre plateforme existe depuis 2025, aucun vivant ne peut avoir ce numéro.'

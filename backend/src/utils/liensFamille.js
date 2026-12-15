@@ -52,3 +52,39 @@ export function refusGenreParent(personne, parentType) {
   if (parentType === 'mere' && genre === 'HOMME') return 'Cette personne est un homme : il ne peut pas être enregistré comme mère. Choisissez « père ».';
   return null;
 }
+
+/** La personne `cible` fait-elle partie de la famille élargie de `lecteur` ?
+ *  Chemin d'au plus `sauts` liens confirmés parent-enfant ou frère / sœur (ex. : un
+ *  oncle est à 3 sauts : moi → mon père → mon grand-père → mon oncle). Le conjoint
+ *  direct compte aussi, mais jamais la famille du conjoint (visible après un an,
+ *  par la page « arbre du conjoint »). */
+export async function estDeMaFamilleElargie(lecteur, cible, sauts = 3) {
+  if (!lecteur || !cible) return false;
+  if (lecteur === cible) return true;
+  const requete = (avecFratrie) => `
+    WITH RECURSIVE aretes AS (
+      SELECT parent_numero_h AS de, child_numero_h AS vers FROM parent_child_links WHERE status = 'active' AND is_active = true
+      UNION ALL
+      SELECT child_numero_h, parent_numero_h FROM parent_child_links WHERE status = 'active' AND is_active = true
+      ${avecFratrie ? `UNION ALL
+      SELECT numero_h1, numero_h2 FROM sibling_links WHERE status = 'active' AND is_active = true
+      UNION ALL
+      SELECT numero_h2, numero_h1 FROM sibling_links WHERE status = 'active' AND is_active = true` : ''}
+    ), parcours(n, d) AS (
+      SELECT CAST(:lecteur AS VARCHAR), 0
+      UNION
+      SELECT a.vers, p.d + 1 FROM parcours p JOIN aretes a ON a.de = p.n WHERE p.d < :sauts
+    )
+    SELECT (EXISTS (SELECT 1 FROM parcours WHERE n = :cible)
+      OR EXISTS (SELECT 1 FROM couple_links WHERE status = 'active' AND is_active = true
+                 AND ((husband_numero_h = :lecteur AND wife_numero_h = :cible) OR (husband_numero_h = :cible AND wife_numero_h = :lecteur)))
+    ) AS ok`;
+  const options = { replacements: { lecteur, cible, sauts }, type: sequelize.QueryTypes.SELECT };
+  let ligne;
+  try {
+    [ligne] = await sequelize.query(requete(true), options);
+  } catch {
+    [ligne] = await sequelize.query(requete(false), options); // table frère / sœur pas encore créée
+  }
+  return !!ligne?.ok;
+}
