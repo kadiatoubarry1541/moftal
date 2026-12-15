@@ -3,7 +3,7 @@ import { authenticate } from '../middleware/auth.js';
 import User from '../models/User.js';
 import Notification from '../models/Notification.js';
 import { sequelize } from '../config/database.js';
-import { relationsConfirmees, estDeMaFamilleElargie, familleDeSang } from '../utils/liensFamille.js';
+import { relationsConfirmees, estDeMaFamilleElargie, familleDeSang, lienDeclare } from '../utils/liensFamille.js';
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const router = express.Router();
@@ -85,6 +85,9 @@ router.post('/link', async (req, res) => {
     };
     if (differents('pere') && differents('mere')) {
       return res.status(400).json({ success: false, message: 'Impossible : vous n\'avez ni le même père ni la même mère dans l\'arbre.' });
+    }
+    if (await lienDeclare(user.numeroH, targetNumeroH, true)) {
+      return res.status(400).json({ success: false, message: 'Impossible : cette personne est déjà ajoutée à votre famille avec un autre lien (grand-parent, oncle, cousin…).' });
     }
     // Déjà de la même famille par un autre lien (cousin, oncle, tante, neveu, nièce) :
     // ce n'est pas un frère / une sœur

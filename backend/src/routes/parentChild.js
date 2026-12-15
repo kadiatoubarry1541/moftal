@@ -19,7 +19,7 @@ import { Op } from 'sequelize';
 import { OFFRES_GALERIES, coutVideo, genreMedia, resumeOffre, placeDansGalerie, refusOffre } from '../utils/offreGaleries.js';
 import CoupleLink from '../models/CoupleLink.js';
 import EnfantSansCompte from '../models/EnfantSansCompte.js';
-import { relationsConfirmees, refusGenreParent, estDeMaFamilleElargie, autreParentConfirme, refusDeuxiemeParent, sontCoParents } from '../utils/liensFamille.js';
+import { relationsConfirmees, refusGenreParent, estDeMaFamilleElargie, autreParentConfirme, refusDeuxiemeParent, sontCoParents, lienDeclare } from '../utils/liensFamille.js';
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 import {
@@ -151,6 +151,9 @@ router.post('/link', async (req, res) => {
       return res.status(400).json({ success: false, message: `Impossible : cette personne est déjà votre ${rel.enfantDe ? 'parent' : rel.petitEnfantDe ? 'grand-parent' : rel.grandParentDe ? 'petit-enfant' : rel.frereSoeur ? 'frère ou sœur' : 'conjoint(e)'} dans l'arbre.` });
     }
 
+    if (await lienDeclare(user.numeroH, child.numeroH, true)) {
+      return res.status(400).json({ success: false, message: 'Impossible : cette personne est déjà ajoutée à votre famille avec un autre lien (grand-parent, oncle, cousin…).' });
+    }
     // Le père / la mère de son propre enfant ne devient pas son enfant
     if (await sontCoParents(user.numeroH, child.numeroH)) {
       return res.status(400).json({ success: false, message: 'Impossible : vous avez déjà un enfant ensemble dans l\'arbre.' });

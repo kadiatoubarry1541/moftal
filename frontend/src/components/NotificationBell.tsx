@@ -32,12 +32,13 @@ const TYPE_ICONS: Record<string, string> = {
   tree_request: "🌳",
   parent_request: "👨‍👩‍👧",
   sibling_request: "👫",
+  famille_request: "🌳",
   fiche_enfant: "👶",
   email_error: "⚠️",
   general: "🔔"
 };
 
-const ACTION_TYPES = ["friend_request", "couple_request", "tree_request", "parent_request", "sibling_request"];
+const ACTION_TYPES = ["friend_request", "couple_request", "tree_request", "parent_request", "sibling_request", "famille_request"];
 
 function getNavigationPath(type: string): string | null {
   switch (type) {
@@ -51,7 +52,8 @@ function getNavigationPath(type: string): string | null {
     case "couple_request": return "/couple";
     case "tree_request":
     case "parent_request":
-    case "sibling_request": return "/famille/parents";
+    case "sibling_request":
+    case "famille_request": return "/famille/parents";
     case "fiche_enfant": return "/famille/enfants";
     default: return null;
   }

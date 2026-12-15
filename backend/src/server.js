@@ -34,6 +34,7 @@ import familyRoutes from './routes/family.js';
 import familyTreeRoutes from './routes/familyTree.js';
 import parentChildRoutes from './routes/parentChild.js';
 import siblingRoutes from './routes/sibling.js';
+import familleElargieRoutes from './routes/familleElargie.js';
 import coupleRoutes from './routes/couple.js';
 import unreadRoutes from './routes/unread.js';
 import familyCoreRoutes from './routes/familyCore.js';
@@ -470,6 +471,7 @@ app.use('/api/family', familyRoutes);
 app.use('/api/family-tree', familyTreeRoutes);
 app.use('/api/parent-child', parentChildRoutes);
 app.use('/api/sibling', siblingRoutes);
+app.use('/api/famille-elargie', familleElargieRoutes);
 app.use('/api/couple', coupleRoutes);
 app.use('/api/unread', unreadRoutes); // messages non lus du bouton 💬
 app.use('/api/nouveautes', nouveautesRoutes); // pastilles « nouveautés » des rubriques
