@@ -789,9 +789,21 @@ header {
 
 /* ===== Améliorations globales de responsivité pour petits téléphones ===== */
 
-/* Empêcher tout débordement horizontal */
-* {
-  max-width: 100%;
+/* Empêcher tout débordement horizontal.
+   Téléphone (≤ 640 px) : sur tout, comme toujours.
+   Tablette et ordinateur : sauf sur ce qui a déjà sa largeur maximale (max-w-…).
+   Cette règle est hors couche Tailwind : appliquée à tout, elle annulait chaque
+   max-w-… et, sur grand écran, tout s'étirait d'un bord à l'autre (fenêtres,
+   cartes, boutons, formulaires). */
+@media (max-width: 640px) {
+  * {
+    max-width: 100%;
+  }
+}
+@media (min-width: 641px) {
+  *:not([class*="max-w-"]) {
+    max-width: 100%;
+  }
 }
 
 /* Tableaux responsifs */
