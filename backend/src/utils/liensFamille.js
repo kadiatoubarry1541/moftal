@@ -1,0 +1,117 @@
+// Liens de famille confirmés entre deux personnes (parent / enfant, grand-parent,
+// frère / sœur, conjoint) — pour refuser les liens impossibles (se marier avec sa
+// sœur, être son propre père…) et pour savoir qui est de la famille proche.
+import { sequelize } from '../config/database.js';
+
+/** Relations confirmées entre a et b (vues depuis a). */
+export async function relationsConfirmees(a, b) {
+  const vide = { parentDe: false, enfantDe: false, grandParentDe: false, petitEnfantDe: false, frereSoeur: false, conjoint: false };
+  if (!a || !b) return vide;
+  const [l] = await sequelize.query(`
+    WITH liens AS (
+      SELECT parent_numero_h AS parent, child_numero_h AS enfant FROM parent_child_links
+      WHERE status = 'active' AND is_active = true
+    )
+    SELECT
+      EXISTS (SELECT 1 FROM liens WHERE parent = :a AND enfant = :b) AS "parentDe",
+      EXISTS (SELECT 1 FROM liens WHERE parent = :b AND enfant = :a) AS "enfantDe",
+      EXISTS (SELECT 1 FROM liens l1 JOIN liens l2 ON l1.enfant = l2.parent WHERE l1.parent = :a AND l2.enfant = :b) AS "grandParentDe",
+      EXISTS (SELECT 1 FROM liens l1 JOIN liens l2 ON l1.enfant = l2.parent WHERE l1.parent = :b AND l2.enfant = :a) AS "petitEnfantDe",
+      EXISTS (SELECT 1 FROM liens l1 JOIN liens l2 ON l1.parent = l2.parent WHERE l1.enfant = :a AND l2.enfant = :b) AS "frereSoeur",
+      EXISTS (SELECT 1 FROM couple_links WHERE status = 'active' AND is_active = true
+              AND ((husband_numero_h = :a AND wife_numero_h = :b) OR (husband_numero_h = :b AND wife_numero_h = :a))) AS conjoint
+  `, { replacements: { a, b }, type: sequelize.QueryTypes.SELECT });
+  const r = { ...vide, ...l };
+  if (!r.frereSoeur) {
+    try {
+      const [s] = await sequelize.query(
+        `SELECT 1 FROM sibling_links WHERE status = 'active' AND is_active = true
+         AND ((numero_h1 = :a AND numero_h2 = :b) OR (numero_h1 = :b AND numero_h2 = :a)) LIMIT 1`,
+        { replacements: { a, b }, type: sequelize.QueryTypes.SELECT });
+      r.frereSoeur = !!s;
+    } catch { /* table des liens frère / sœur pas encore créée */ }
+  }
+  return r;
+}
+
+/** Famille proche par un lien confirmé (parent, enfant, grand-parent, petit-enfant, frère, sœur, conjoint). */
+export async function estProcheConfirme(a, b) {
+  if (!a || !b || a === b) return false;
+  return Object.values(await relationsConfirmees(a, b)).some(Boolean);
+}
+
+/** Lien de sang confirmé (tout sauf le conjoint). */
+export function lienDeSang(r) {
+  return r.parentDe || r.enfantDe || r.grandParentDe || r.petitEnfantDe || r.frereSoeur;
+}
+
+/** Message de refus quand le genre ne correspond pas au rôle (père = homme, mère = femme). */
+export function refusGenreParent(personne, parentType) {
+  const genre = String(personne?.genre || '').toUpperCase();
+  if (parentType === 'pere' && genre === 'FEMME') return 'Cette personne est une femme : elle ne peut pas être enregistrée comme père. Choisissez « mère ».';
+  if (parentType === 'mere' && genre === 'HOMME') return 'Cette personne est un homme : il ne peut pas être enregistré comme mère. Choisissez « père ».';
+  return null;
+}
+
+/** Famille de sang de `numeroH` (elle-même comprise) : les personnes qui ont avec
+ *  elle un ancêtre commun confirmé à au plus deux générations des deux côtés —
+ *  parents, enfants, grands-parents, petits-enfants, frères, sœurs, oncles, tantes,
+ *  neveux, nièces, cousins, cousines. On ne remonte jamais après être descendu :
+ *  la mère d'une demi-sœur, la famille d'un conjoint ou d'un beau-parent sont
+ *  d'autres familles. Un frère / une sœur lié(e) directement (parents décédés ou
+ *  inconnus) compte comme un enfant des mêmes parents. */
+export async function familleDeSang(numeroH) {
+  const membres = new Set(numeroH ? [numeroH] : []);
+  if (!numeroH) return membres;
+  const requete = (avecFratrie) => `
+    WITH RECURSIVE pc AS (
+      SELECT parent_numero_h AS parent, child_numero_h AS enfant FROM parent_child_links
+      WHERE status = 'active' AND is_active = true
+    ), fr AS (
+      ${avecFratrie ? `SELECT numero_h1 AS a, numero_h2 AS b FROM sibling_links WHERE status = 'active' AND is_active = true
+      UNION ALL SELECT numero_h2, numero_h1 FROM sibling_links WHERE status = 'active' AND is_active = true`
+    : 'SELECT NULL::varchar AS a, NULL::varchar AS b WHERE false'}
+    ), ancetres(n, d) AS (
+      SELECT CAST(:numeroH AS VARCHAR), 0
+      UNION
+      SELECT pc.parent, a.d + 1 FROM ancetres a JOIN pc ON pc.enfant = a.n WHERE a.d < 2
+    ), souches(n, d) AS (
+      SELECT n, d FROM ancetres
+      UNION
+      SELECT fr.b, a.d FROM ancetres a JOIN fr ON fr.a = a.n
+    ), descendants(n, d) AS (
+      SELECT n, d FROM souches
+      UNION
+      SELECT pc.enfant, x.d - 1 FROM descendants x JOIN pc ON pc.parent = x.n WHERE x.d > -2
+    )
+    SELECT DISTINCT n FROM descendants`;
+  const options = { replacements: { numeroH }, type: sequelize.QueryTypes.SELECT };
+  let lignes;
+  try {
+    lignes = await sequelize.query(requete(true), options);
+  } catch {
+    lignes = await sequelize.query(requete(false), options); // table frère / sœur pas encore créée
+  }
+  for (const l of lignes) if (l.n) membres.add(l.n);
+  return membres;
+}
+
+/** Conjoint confirmé de a et b ? */
+export async function sontConjoints(a, b) {
+  if (!a || !b) return false;
+  const [l] = await sequelize.query(`
+    SELECT 1 AS ok FROM couple_links WHERE status = 'active' AND is_active = true
+      AND ((husband_numero_h = :a AND wife_numero_h = :b) OR (husband_numero_h = :b AND wife_numero_h = :a)) LIMIT 1`,
+  { replacements: { a, b }, type: sequelize.QueryTypes.SELECT });
+  return !!l;
+}
+
+/** La personne `cible` fait-elle partie de la famille élargie de `lecteur` ?
+ *  Famille de sang (ancêtre commun confirmé proche) ou conjoint direct — jamais la
+ *  famille du conjoint (visible après un an, par la page « arbre du conjoint »). */
+export async function estDeMaFamilleElargie(lecteur, cible) {
+  if (!lecteur || !cible) return false;
+  if (lecteur === cible) return true;
+  if ((await familleDeSang(lecteur)).has(cible)) return true;
+  return sontConjoints(lecteur, cible);
+}

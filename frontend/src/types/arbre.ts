@@ -35,7 +35,8 @@ export interface DefuntServeur {
   numeroHPere?: string
   numeroHMere?: string
   photo?: string
-  additionalInfo?: { relationAvecDeclarant?: string }
+  /** relationDeclarant : ancien nom (déclarations par vidéo déjà enregistrées) */
+  additionalInfo?: { relationAvecDeclarant?: string; relationDeclarant?: string }
 }
 
 /** Enfant noté dans le profil de l'utilisateur */

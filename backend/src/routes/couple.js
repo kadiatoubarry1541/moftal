@@ -1,4 +1,5 @@
 import express from 'express';
+import { relationsConfirmees, lienDeSang } from '../utils/liensFamille.js';
 import multer from 'multer';
 import { authenticate } from '../middleware/auth.js';
 import User from '../models/User.js';
@@ -125,6 +126,13 @@ router.post('/link', async (req, res) => {
     if (!partner) {
       return res.status(404).json({ success: false, message: 'Aucun utilisateur trouvé avec ce NumeroH pour le partenaire' });
     }
+    if (partner.numeroH === user.numeroH) {
+      return res.status(400).json({ success: false, message: 'Vous ne pouvez pas vous lier à vous-même.' });
+    }
+    // Jamais de couple entre parent et enfant, grand-parent et petit-enfant, frère et sœur
+    if (lienDeSang(await relationsConfirmees(user.numeroH, partner.numeroH))) {
+      return res.status(400).json({ success: false, message: 'Impossible : cette personne est de votre famille proche dans l\'arbre (parent, enfant, grand-parent, frère ou sœur).' });
+    }
 
     const userGenre   = (fullUser?.genre || user.genre || '').toUpperCase();
     const partnerGenre = (partner.genre || '').toUpperCase();
@@ -137,10 +145,12 @@ router.post('/link', async (req, res) => {
     } else if (userGenre === 'FEMME' && partnerGenre === 'HOMME') {
       husbandNumeroH = partner.numeroH;
       wifeNumeroH    = user.numeroH;
+    } else if (userGenre && userGenre === partnerGenre) {
+      // Un couple = un mari et une épouse : sinon l'un des deux serait enregistré à tort comme « épouse »
+      return res.status(400).json({ success: false, message: 'Un lien de couple unit un homme et une femme : vous êtes tous deux enregistrés comme ' + (userGenre === 'FEMME' ? 'femmes.' : 'hommes.') });
     } else {
-      // Fallback : utiliser l'ancienne logique si genre non défini
-      husbandNumeroH = user.numeroH;
-      wifeNumeroH    = partner.numeroH;
+      // Genre manquant : on ne devine pas qui est le mari et qui est l'épouse
+      return res.status(400).json({ success: false, message: (userGenre ? 'Le genre de cette personne' : 'Votre genre') + ' n\'est pas renseigné dans le profil. Complétez-le avant de créer le lien de couple.' });
     }
 
     // Vérification numéro mairie (toujours unique)

@@ -3,6 +3,7 @@ import { authenticate } from '../middleware/auth.js';
 import User from '../models/User.js';
 import Notification from '../models/Notification.js';
 import { sequelize } from '../config/database.js';
+import { relationsConfirmees, estDeMaFamilleElargie, familleDeSang } from '../utils/liensFamille.js';
 
 const router = express.Router();
 router.use(authenticate);
@@ -62,6 +63,32 @@ router.post('/link', async (req, res) => {
     const targetNumeroH = sibling.numeroH;
     if (targetNumeroH === user.numeroH) {
       return res.status(400).json({ success: false, message: 'Vous ne pouvez pas vous lier à vous-même.' });
+    }
+    const rel = await relationsConfirmees(user.numeroH, targetNumeroH);
+    if (rel.frereSoeur) {
+      return res.status(400).json({ success: false, message: 'Vous êtes déjà frère / sœur dans l\'arbre (mêmes parents confirmés).' });
+    }
+    if (rel.parentDe || rel.enfantDe || rel.grandParentDe || rel.petitEnfantDe || rel.conjoint) {
+      return res.status(400).json({ success: false, message: `Impossible : cette personne est déjà votre ${rel.enfantDe ? 'parent' : rel.parentDe ? 'enfant' : rel.petitEnfantDe ? 'grand-parent' : rel.grandParentDe ? 'petit-enfant' : 'conjoint(e)'} dans l'arbre.` });
+    }
+    // Ni le même père ni la même mère (tous deux confirmés des deux côtés) : ce ne
+    // sont pas des frères / sœurs (ex. : des cousins)
+    const parentsDe = async (n) => sequelize.query(
+      `SELECT parent_type, parent_numero_h FROM parent_child_links WHERE child_numero_h = :n AND status = 'active' AND is_active = true`,
+      { replacements: { n }, type: sequelize.QueryTypes.SELECT });
+    const [mesParents, sesParents] = await Promise.all([parentsDe(user.numeroH), parentsDe(targetNumeroH)]);
+    const differents = (type) => {
+      const a = mesParents.find((p) => p.parent_type === type);
+      const b = sesParents.find((p) => p.parent_type === type);
+      return a && b && a.parent_numero_h !== b.parent_numero_h;
+    };
+    if (differents('pere') && differents('mere')) {
+      return res.status(400).json({ success: false, message: 'Impossible : vous n\'avez ni le même père ni la même mère dans l\'arbre.' });
+    }
+    // Déjà de la même famille par un autre lien (cousin, oncle, tante, neveu, nièce) :
+    // ce n'est pas un frère / une sœur
+    if ((await familleDeSang(user.numeroH)).has(targetNumeroH)) {
+      return res.status(400).json({ success: false, message: 'Impossible : cette personne est déjà de votre famille dans l\'arbre par un autre lien (cousin, oncle, tante, neveu…), pas comme frère ou sœur.' });
     }
 
     const [existing] = await sequelize.query(
@@ -155,6 +182,10 @@ router.post('/confirm/:linkId', async (req, res) => {
       `UPDATE sibling_links SET status = 'active', confirmed_at = NOW(), updated_at = NOW() WHERE id = :id`,
       { replacements: { id: linkId } }
     );
+    try {
+      const { rejoindreArbreFratrie } = await import('./familyTree.js');
+      await rejoindreArbreFratrie(link.numero_h1, link.numero_h2);
+    } catch (e) { console.error('Fratrie → arbre:', e.message); }
     res.json({ success: true, message: 'Lien confirmé. Vous êtes maintenant liés.' });
   } catch (error) {
     console.error('Erreur confirmation lien frère/sœur:', error);
@@ -245,6 +276,10 @@ router.get('/siblings-of/:numeroH', async (req, res) => {
   try {
     await ensureSiblingLinksTable();
     const { numeroH } = req.params;
+    // Réservé à la famille élargie de la personne
+    if (!isAdmin(req.user) && !(await estDeMaFamilleElargie(req.user.numeroH, numeroH))) {
+      return res.status(403).json({ success: false, message: 'Ces informations sont réservées à la famille.' });
+    }
     const links = await sequelize.query(
       `SELECT * FROM sibling_links WHERE status = 'active' AND is_active = true AND (numero_h1 = :n OR numero_h2 = :n) ORDER BY created_at DESC`,
       { replacements: { n: numeroH }, type: sequelize.QueryTypes.SELECT }
