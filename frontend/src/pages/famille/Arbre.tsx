@@ -67,6 +67,7 @@ function ActivationArbreCard({ treeId, apiBase }: { treeId: string; apiBase: str
   const [dureeIdx, setDureeIdx] = useState(0);
   const [showPaiement, setShowPaiement] = useState(false);
   const [active, setActive] = useState(false);
+  const [erreurPrix, setErreurPrix] = useState(false);
 
   const dureeChoisie = DUREES[dureeIdx];
   const montantTotal = prixBase !== null ? prixBase * dureeChoisie.parts : null;
@@ -77,8 +78,9 @@ function ActivationArbreCard({ treeId, apiBase }: { treeId: string; apiBase: str
       headers: { Authorization: `Bearer ${token}` }
     })
       .then(r => r.json())
-      .then(d => { if (d.success) { setPrixBase(d.prix); setZone(d.label); } })
-      .catch(() => { setPrixBase(100000); setZone('Tarif Afrique'); });
+      .then(d => { if (d.success) { setPrixBase(d.prix); setZone(d.label) } else setErreurPrix(true) })
+      // Jamais de prix inventé : sans réponse du serveur, on le dit
+      .catch(() => setErreurPrix(true));
   }, [apiBase]);
 
   return (
@@ -156,7 +158,7 @@ function ActivationArbreCard({ treeId, apiBase }: { treeId: string; apiBase: str
         style={{ background: 'linear-gradient(135deg,#f59e0b,#d97706)' }}
       >
         {montantTotal === null
-          ? 'Chargement du prix...'
+          ? (erreurPrix ? 'Prix indisponible — vérifiez votre connexion' : 'Chargement du prix...')
           : `🩸 Activer mon arbre — ${dureeChoisie.ans} ans — ${montantTotal.toLocaleString()} GNF`}
       </button>
       <p className="text-xs text-center text-amber-600 mt-1.5">

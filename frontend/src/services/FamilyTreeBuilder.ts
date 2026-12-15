@@ -343,7 +343,7 @@ export function buildFamilyTree(userData: UserData, deceasedMembers: DefuntServe
     deceasedList.forEach((d, i) => {
       // Lien de parenté : enregistré en base (additionalInfo.relationAvecDeclarant),
       // sinon déduit des liens parent connus
-      const relationDeclarant = d.additionalInfo?.relationAvecDeclarant
+      const relationDeclarant = d.additionalInfo?.relationAvecDeclarant || d.additionalInfo?.relationDeclarant
       let relationBrute: string | undefined = d.relation ||
         (relationDeclarant && relationDeclarant !== 'inconnu' && (!d.createdBy || d.createdBy === userData.numeroH) ? relationDeclarant : undefined)
       if (!relationBrute && userData.numeroH) {

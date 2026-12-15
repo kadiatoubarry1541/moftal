@@ -19,7 +19,7 @@ import { Op } from 'sequelize';
 import { OFFRES_GALERIES, coutVideo, genreMedia, resumeOffre, placeDansGalerie, refusOffre } from '../utils/offreGaleries.js';
 import CoupleLink from '../models/CoupleLink.js';
 import EnfantSansCompte from '../models/EnfantSansCompte.js';
-import { relationsConfirmees, refusGenreParent } from '../utils/liensFamille.js';
+import { relationsConfirmees, refusGenreParent, estDeMaFamilleElargie } from '../utils/liensFamille.js';
 import {
   ensureTableFiches, nouveauNumeroFiche, clePiece, normaliserPrenom, memeDate, estFiche,
   fichesParNumero, ficheCommeMembre, estDeLaFamille, estParentDeLaFiche, lierParent, typeParent,
@@ -570,6 +570,11 @@ router.get('/my-children', async (req, res) => {
 router.get('/children-of/:numeroH', async (req, res) => {
   try {
     const { numeroH } = req.params;
+    // Liens d'une personne : réservés à sa famille élargie (avant, n'importe quel
+    // inscrit lisait les enfants / parents de n'importe qui, NuméroH complet compris)
+    if (!isAdmin(req.user) && !(await estDeMaFamilleElargie(req.user.numeroH, numeroH))) {
+      return res.status(403).json({ success: false, message: 'Ces informations sont réservées à la famille.' });
+    }
     const links = await ParentChildLink.findAll({
       where: { parentNumeroH: numeroH, status: 'active', isActive: true },
       order: [['created_at', 'DESC']]
@@ -626,6 +631,11 @@ async function marquerDecede(personne) {
 router.get('/parents-of/:numeroH', async (req, res) => {
   try {
     const { numeroH } = req.params;
+    // Liens d'une personne : réservés à sa famille élargie (avant, n'importe quel
+    // inscrit lisait les enfants / parents de n'importe qui, NuméroH complet compris)
+    if (!isAdmin(req.user) && !(await estDeMaFamilleElargie(req.user.numeroH, numeroH))) {
+      return res.status(403).json({ success: false, message: 'Ces informations sont réservées à la famille.' });
+    }
     const links = await ParentChildLink.findAll({
       where: { childNumeroH: numeroH, status: 'active', isActive: true },
       order: [['created_at', 'DESC']]
