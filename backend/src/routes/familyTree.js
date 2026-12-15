@@ -16,7 +16,7 @@ import CoupleLink from '../models/CoupleLink.js';
 import { getIO } from '../socket.js';
 import { normalizeNumeroH } from '../utils/numeroH.js';
 import { notifierNouveauMessage } from '../services/notificationMessages.js';
-import { arbresDe, membresDeMaFamille, salonsFamille, salonsPersonnes } from '../utils/familleArbre.js';
+import { arbresDe, arbrePrincipal, membresDeMaFamille, salonsFamille, salonsPersonnes } from '../utils/familleArbre.js';
 import { priveDepuisFichier } from '../services/mediasPrives.js';
 import { estProcheConfirme, relationsConfirmees, refusGenreParent, autreParentConfirme, refusDeuxiemeParent, sontCoParents, lienDeclare } from '../utils/liensFamille.js';
 
@@ -81,7 +81,10 @@ router.get('/tree', async (req, res) => {
         isActive: true
       }
     });
-    let tree = arbres.sort((x, y) => (y.members || []).length - (x.members || []).length)[0] || null;
+    // Une famille = un seul arbre qui continue : celui où l'on est avec son père
+    // (sinon sa mère). Anciens arbres sans parent dedans : le plus peuplé.
+    let tree = await arbrePrincipal(user.numeroH)
+      || arbres.sort((x, y) => (y.members || []).length - (x.members || []).length)[0] || null;
 
     // Si l'arbre n'existe pas, le créer automatiquement
     if (!tree) {
@@ -135,39 +138,23 @@ async function parentsConfirmes(numeroH) {
   };
 }
 
-async function createOrFindFamilyTree(user) {
+async function createOrFindFamilyTree(user, profondeur = 0) {
   // Chaque famille est à part : on n'entre dans l'arbre de ses parents que par un
-  // lien CONFIRMÉ (le parent a accepté). Avant, il suffisait d'écrire le NuméroH
-  // d'un « père » dans son profil pour entrer dans l'arbre d'une autre famille et
-  // lire ses membres et ses messages. Les parents tapés dans le profil restent
+  // lien CONFIRMÉ (le parent a accepté). Les parents tapés dans le profil restent
   // seulement des demandes, jusqu'à leur confirmation.
+  // Une famille est UN arbre qui continue : l'enfant entre directement dans
+  // l'arbre de son père (sinon de sa mère), celui de ses grands-parents et de
+  // leurs ancêtres. On ne crée jamais un nouvel arbre pour lui.
   const { pere, mere } = await parentsConfirmes(user.numeroH);
-
-  if (pere || mere) {
-    const existingTree = await FamilyTree.findOne({
-      where: {
-        [Op.or]: [
-          ...(pere && mere ? [{ numeroHPere: pere, numeroHMere: mere }] : []),
-          ...(pere ? [{ numeroHPere: pere, numeroHMere: mere || null }, { numeroHPere: pere, numeroHMere: null }] : []),
-          ...(mere ? [{ numeroHPere: null, numeroHMere: mere }] : []),
-        ],
-        isActive: true
-      }
-    });
-
-    if (existingTree) {
-      // Copie : modifier le tableau en place n'est jamais enregistré
-      const members = [...(existingTree.members || [])];
-      if (!members.includes(user.numeroH)) {
-        members.push(user.numeroH);
-        await existingTree.update({ members });
-      }
-      return existingTree;
-    }
+  for (const parent of [pere, mere]) {
+    if (!parent) continue;
+    const tree = await arbreDuParent(parent, profondeur);
+    if (!tree) continue;
+    const { limitReached } = await entrerDansArbre(tree, user.numeroH);
+    if (!limitReached) return tree;
   }
 
-  // Son propre arbre, avec seulement ses parents confirmés : un autre enfant qui
-  // taperait les mêmes parents n'y entrera pas sans confirmation.
+  // Son propre arbre (parents inconnus ou pas encore confirmés)
   return FamilyTree.create({
     rootMember: user.numeroH,
     numeroHPere: pere,
@@ -176,6 +163,92 @@ async function createOrFindFamilyTree(user) {
     deceasedMembers: [],
     familyName: user.nomFamille || null
   });
+}
+
+/** L'arbre de la famille d'un parent : son arbre principal ; s'il n'en a pas
+ *  encore, il est créé (et placé lui-même dans l'arbre de SES parents). Pour un
+ *  parent défunt : l'arbre où il est rangé parmi les défunts. */
+async function arbreDuParent(parentNumeroH, profondeur = 0) {
+  const parent = normalizeNumeroH(parentNumeroH);
+  if (!parent || profondeur > 12) return null;
+  const principal = await arbrePrincipal(parent);
+  if (principal) return principal;
+  const siens = await FamilyTree.findAll({ where: { members: { [Op.contains]: [parent] }, isActive: true } });
+  if (siens.length) return siens.sort((x, y) => (y.members || []).length - (x.members || []).length)[0];
+  const compte = await User.findOne({ where: { numeroH: matchNumeroH(parent) } });
+  if (compte && compte.type === 'vivant' && compte.isActive) return createOrFindFamilyTree(compte, profondeur + 1);
+  // Défunt : fiche DM… ou compte fermé (sa fiche garde son NuméroH de compte)
+  const fiches = [parent];
+  if (compte) {
+    const [f] = await sequelize.query(
+      `SELECT "numeroHD" FROM deceased_members WHERE "additionalInfo"->>'numeroHCompte' = :n LIMIT 1`,
+      { replacements: { n: compte.numeroH }, type: QueryTypes.SELECT }
+    ).catch(() => []);
+    if (f?.numeroHD) fiches.push(f.numeroHD);
+  }
+  const arbres = await FamilyTree.findAll({
+    where: { [Op.or]: fiches.map((d) => ({ deceasedMembers: { [Op.contains]: [d] } })), isActive: true }
+  });
+  return arbres.sort((x, y) => (y.members || []).length - (x.members || []).length)[0] || null;
+}
+
+/** L'enfant appartient à la famille de son père. Placé d'abord dans l'arbre de
+ *  sa mère (elle avait confirmé avant le père), il en sort quand il entre dans
+ *  l'arbre de son père : il y FIGURE toujours par son lien avec sa mère (sa case
+ *  et ses grands-parents maternels restent visibles), sans en être membre
+ *  (caisse, messages). Jamais d'un arbre qu'il a créé lui-même. */
+async function quitterArbreMaternel(numeroH, pere, arbrePereId) {
+  const { mere } = await parentsConfirmes(numeroH);
+  if (!mere) return;
+  const arbres = await FamilyTree.findAll({
+    where: { members: { [Op.contains]: [numeroH, mere] }, isActive: true, id: { [Op.ne]: arbrePereId } }
+  });
+  for (const t of arbres) {
+    if (t.rootMember === numeroH || (t.members || []).includes(pere)) continue;
+    await t.update({ members: (t.members || []).filter((m) => m !== numeroH) });
+  }
+}
+
+/** Entrée d'une personne dans l'arbre de sa famille. Ses descendants confirmés
+ *  qui étaient dans son petit arbre à elle (pas encore activé, sans caisse) la
+ *  suivent : la lignée reste d'un seul tenant. Son ancien arbre reste intact. */
+async function entrerDansArbre(tree, numeroH) {
+  const members = [...(tree.members || [])];
+  const ajout = [];
+  if (!members.includes(numeroH)) ajout.push(numeroH);
+
+  const anciens = await FamilyTree.findAll({
+    where: { rootMember: numeroH, members: { [Op.contains]: [numeroH] }, isActive: true, id: { [Op.ne]: tree.id } }
+  });
+  for (const ancien of anciens) {
+    if (ancien.arbreActive) continue;
+    const [caisse] = await sequelize.query(
+      `SELECT 1 FROM family_funds WHERE tree_id = :id LIMIT 1`,
+      { replacements: { id: ancien.id }, type: QueryTypes.SELECT }
+    ).catch(() => [{ inconnu: true }]);
+    if (caisse) continue;
+    // Descendants confirmés présents dans l'ancien arbre
+    const descendants = new Set();
+    let generation = [numeroH];
+    for (let g = 0; g < 8 && generation.length; g++) {
+      const liens = await ParentChildLink.findAll({
+        where: { parentNumeroH: { [Op.in]: generation }, status: 'active', isActive: true },
+        attributes: ['childNumeroH']
+      });
+      generation = liens.map((l) => l.childNumeroH).filter((c) => !descendants.has(c) && c !== numeroH);
+      generation.forEach((c) => descendants.add(c));
+    }
+    for (const m of ancien.members || []) {
+      if (descendants.has(m) && !members.includes(m) && !ajout.includes(m)) ajout.push(m);
+    }
+  }
+
+  if (!ajout.length) return { tree, limitReached: false };
+  if (members.length + ajout.length > MAX_MEMBRES_ARBRE) return { tree, limitReached: true };
+  const nouveaux = [...members, ...ajout];
+  await tree.update({ members: nouveaux });
+  await assignFamilyCodeIfNeeded(tree, nouveaux);
+  return { tree, limitReached: false };
 }
 
 // Fonction pour récupérer les membres vivants de l'arbre
@@ -307,7 +380,7 @@ router.post('/request-access', async (req, res) => {
           ],
           isActive: true
         }
-      });
+      }) || (numeroHPere && await arbreDuParent(numeroHPere)) || (numeroHMere && await arbreDuParent(numeroHMere)) || null;
       const autresMembres = (arbreExistant?.members || []).filter((n) => n !== user.numeroH);
       if (autresMembres.length > 0) {
         return res.status(409).json({
@@ -1265,8 +1338,17 @@ export async function quitterArbresSansLien(numeros) {
       const parentsArbre = [t.numeroHPere, t.numeroHMere].filter(Boolean);
       const memeN = (a, b) => normalizeNumeroH(a) && normalizeNumeroH(a) === normalizeNumeroH(b);
       if (personne && parentsArbre.some((p) => memeN(p, personne.numeroHPere) || memeN(p, personne.numeroHMere))) continue;
-      const parentConfirme = parentsArbre.length && await ParentChildLink.findOne({
-        where: { childNumeroH: n, parentNumeroH: { [Op.in]: parentsArbre }, status: 'active', isActive: true }
+      // Lien parent/enfant confirmé avec un parent de l'arbre ou un membre (dans
+      // un arbre de lignée, les parents et enfants sont membres)
+      const proches = [...parentsArbre, ...autres];
+      const parentConfirme = proches.length && await ParentChildLink.findOne({
+        where: {
+          [Op.or]: [
+            { childNumeroH: n, parentNumeroH: { [Op.in]: proches } },
+            { parentNumeroH: n, childNumeroH: { [Op.in]: autres.length ? autres : ['-'] } }
+          ],
+          status: 'active', isActive: true
+        }
       });
       if (parentConfirme) continue;
       const [fratrie] = autres.length ? await sequelize.query(
@@ -1296,6 +1378,24 @@ export async function addUserToFamilyTree(numeroH, numeroHPereRaw, numeroHMereRa
   const numeroHMere = normalizeNumeroH(numeroHMereRaw);
   const perePattern = matchNumeroH(numeroHPere);
   const merePattern = matchNumeroH(numeroHMere);
+
+  // Une famille est UN arbre qui continue : l'enfant entre dans l'arbre de son
+  // père (sinon de sa mère). Un parent seulement tapé (pas confirmé, ex. défunt)
+  // n'ouvre jamais un arbre qui a déjà des membres vivants : un frère ou une sœur
+  // confirme alors le lien (chaque famille reste à part).
+  for (const [type, parent] of [['pere', numeroHPere], ['mere', numeroHMere]]) {
+    if (!parent) continue;
+    const confirme = await ParentChildLink.findOne({
+      where: { childNumeroH: numeroH, parentNumeroH: matchNumeroH(parent), parentType: type, status: 'active', isActive: true }
+    });
+    if (!confirme && await User.findOne({ where: { numeroH: matchNumeroH(parent), type: 'vivant', isActive: true } })) continue;
+    const arbre = await arbreDuParent(parent);
+    if (!arbre) continue;
+    if (!confirme && (arbre.members || []).some((m) => m !== numeroH)) continue;
+    const res = await entrerDansArbre(arbre, numeroH);
+    if (type === 'pere' && confirme && !res.limitReached) await quitterArbreMaternel(numeroH, parent, arbre.id);
+    return res;
+  }
 
   // Trouver ou créer l'arbre
   // Sans aucun parent, jamais l'arbre « sans parents » d'une autre personne
@@ -1463,6 +1563,15 @@ export async function addDeceasedToFamilyTree(numeroHD, numeroHPereRaw, numeroHM
   let tree = candidats
     .filter((t) => score(t) > 0)
     .sort((a, b) => score(b) - score(a) || (b.members || []).length - (a.members || []).length)[0] || null;
+  // Familles d'un seul arbre : les enfants d'un parent sont dans l'arbre de ce
+  // parent (sa lignée) — le défunt y rejoint ses frères et sœurs
+  if (!tree) {
+    for (const parent of [numeroHPere, numeroHMere]) {
+      if (!parent) continue;
+      tree = await arbreDuParent(parent);
+      if (tree) break;
+    }
+  }
 
   if (tree) {
     // Copie : modifier le tableau en place n'est jamais enregistré

@@ -4,11 +4,16 @@
 import { Op } from 'sequelize';
 import FamilyFund from '../models/FamilyFund.js';
 import { FamilyTree } from '../models/additional.js';
+import { arbrePrincipal } from './familleArbre.js';
 
 /** Arbre familial de la personne : celui de sa lignée (même nom de famille) d'abord. */
 export async function arbreDe(user) {
   const numeroH = user?.numeroH;
   if (!numeroH) return null;
+  // Une famille = un seul arbre qui continue : la caisse est celle de l'arbre où
+  // l'on est avec son père (sinon sa mère) — l'enfant hérite de celle de son père
+  const principal = await arbrePrincipal(numeroH);
+  if (principal) return principal;
   const arbres = await FamilyTree.findAll({
     where: { members: { [Op.contains]: [numeroH] }, isActive: true },
     order: [['createdAt', 'ASC']],
