@@ -576,7 +576,9 @@ router.put('/set-family-heads', async (req, res) => {
 router.post('/add-deceased', async (req, res) => {
   try {
     const user = req.user;
-    const { numeroHD: _ignored, ...deceasedData } = req.body; // ignorer le numeroHD client
+    // Champs gérés par le serveur : jamais repris du téléphone
+    // eslint-disable-next-line no-unused-vars
+    const { numeroHD: _ignored, id: _id, createdBy: _c, isActive: _a, createdAt: _ca, updatedAt: _ua, ...deceasedData } = req.body;
     if (!String(deceasedData.prenom || '').trim() || !String(deceasedData.nomFamille || '').trim()) {
       return res.status(400).json({ success: false, message: 'Le prénom et le nom de famille du défunt sont obligatoires.' });
     }
@@ -593,7 +595,7 @@ router.post('/add-deceased', async (req, res) => {
       createdBy: user.numeroH
     });
 
-    await addDeceasedToFamilyTree(deceased.numeroHD, deceased.numeroHPere, deceased.numeroHMere);
+    await addDeceasedToFamilyTree(deceased.numeroHD, deceased.numeroHPere, deceased.numeroHMere, user.numeroH);
 
     res.json({
       success: true,
@@ -1048,13 +1050,13 @@ export async function addUserToFamilyTree(numeroH, numeroHPereRaw, numeroHMereRa
   });
 
   if (!tree && (perePattern || merePattern)) {
-    // Chercher un arbre existant avec les mêmes parents
+    // Chercher un arbre existant avec les mêmes parents — jamais sur un parent
+    // vide (sinon : le premier arbre « sans parents » venu, d'une autre famille)
     tree = await FamilyTree.findOne({
       where: {
         [Op.or]: [
-          { numeroHPere: perePattern || null, numeroHMere: merePattern || null },
-          { numeroHPere: perePattern || null, numeroHMere: null },
-          { numeroHPere: null, numeroHMere: merePattern || null }
+          ...(perePattern ? [{ numeroHPere: perePattern, numeroHMere: merePattern || null }, { numeroHPere: perePattern, numeroHMere: null }] : []),
+          ...(merePattern ? [{ numeroHPere: perePattern || null, numeroHMere: merePattern }, { numeroHPere: null, numeroHMere: merePattern }] : []),
         ],
         isActive: true
       }
@@ -1157,26 +1159,52 @@ export async function assignFamilyCodeIfNeeded(tree, members) {
 }
 
 // Fonction pour ajouter un décédé à l'arbre familial
-export async function addDeceasedToFamilyTree(numeroHD, numeroHPereRaw, numeroHMereRaw) {
+/** Range un défunt déclaré dans l'arbre de SES parents — seulement si ces parents
+ *  sont de la famille de la personne qui le déclare (ou des défunts qu'elle a
+ *  déclarés / de ses arbres). Sinon il reste dans l'arbre de la personne qui l'a
+ *  déclaré, sans jamais entrer dans celui d'une autre famille. Sans parent connu,
+ *  il n'entre dans aucun autre arbre (avant : le premier arbre « sans parents »
+ *  venu, souvent celui d'une autre famille). */
+export async function addDeceasedToFamilyTree(numeroHD, numeroHPereRaw, numeroHMereRaw, declarant = null) {
   const numeroHPere = normalizeNumeroH(numeroHPereRaw);
   const numeroHMere = normalizeNumeroH(numeroHMereRaw);
   const perePattern = matchNumeroH(numeroHPere);
   const merePattern = matchNumeroH(numeroHMere);
+  if (!perePattern && !merePattern) return null;
 
-  // Trouver l'arbre avec les mêmes parents
-  let tree = await FamilyTree.findOne({
+  if (declarant) {
+    const arbres = await arbresDe(declarant);
+    const famille = await membresDeMaFamille(declarant, arbres);
+    const mesDefunts = new Set(arbres.flatMap((a) => a.deceasedMembers || []));
+    for (const d of await DeceasedMember.findAll({ where: { createdBy: declarant }, attributes: ['numeroHD'] })) mesDefunts.add(d.numeroHD);
+    const connu = (n) => !n || famille.has(n) || mesDefunts.has(n);
+    if (!connu(numeroHPere) || !connu(numeroHMere)) return null;
+  }
+
+  // Arbre des enfants de ces parents (jamais sur un parent vide) : d'abord celui
+  // des mêmes père ET mère, puis celui du parent indiqué (un seul parent connu :
+  // le défunt rejoint ses frères et sœurs de ce parent), le plus peuplé d'abord.
+  const candidats = await FamilyTree.findAll({
     where: {
       [Op.or]: [
-        { numeroHPere: perePattern || null, numeroHMere: merePattern || null },
-        { numeroHPere: perePattern || null, numeroHMere: null },
-        { numeroHPere: null, numeroHMere: merePattern || null }
+        ...(perePattern ? [{ numeroHPere: perePattern }] : []),
+        ...(merePattern ? [{ numeroHMere: merePattern }] : []),
       ],
       isActive: true
     }
   });
+  const meme = (a, b) => !!a && !!b && String(a).trim().toUpperCase() === String(b).trim().toUpperCase();
+  const score = (t) => {
+    const p = perePattern && meme(t.numeroHPere, numeroHPere);
+    const m = merePattern && meme(t.numeroHMere, numeroHMere);
+    if (perePattern && merePattern) return p && m ? 3 : (p && !t.numeroHMere) || (m && !t.numeroHPere) ? 2 : 0;
+    return p || m ? 2 : 0;
+  };
+  let tree = candidats
+    .filter((t) => score(t) > 0)
+    .sort((a, b) => score(b) - score(a) || (b.members || []).length - (a.members || []).length)[0] || null;
 
   if (tree) {
-    // Ajouter le décédé à l'arbre existant
     // Copie : modifier le tableau en place n'est jamais enregistré
     const deceasedMembers = [...(tree.deceasedMembers || [])];
     if (!deceasedMembers.includes(numeroHD)) {

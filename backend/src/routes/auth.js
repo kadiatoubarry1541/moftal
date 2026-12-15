@@ -336,7 +336,7 @@ router.post('/register', validateUser, async (req, res) => {
         const deceased = await DeceasedMember.create(deceasedData);
         
         // Ajouter le décédé à l'arbre familial
-        await addDeceasedToFamilyTree(deceased.numeroHD, deceased.numeroHPere, deceased.numeroHMere);
+        await addDeceasedToFamilyTree(deceased.numeroHD, deceased.numeroHPere, deceased.numeroHMere, req.user?.numeroH || 'ANONYME');
         
         return res.status(201).json({
           success: true,
