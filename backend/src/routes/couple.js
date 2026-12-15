@@ -1,5 +1,5 @@
 import express from 'express';
-import { relationsConfirmees, lienDeSang, lienDeclare } from '../utils/liensFamille.js';
+import { relationsConfirmees, lienDeSang, lienDeclare, ontDesEnfantsEnsemble } from '../utils/liensFamille.js';
 import multer from 'multer';
 import { authenticate } from '../middleware/auth.js';
 import User from '../models/User.js';
@@ -423,20 +423,40 @@ router.get('/conjoints-de', async (req, res) => {
     const numeros = [...new Set(String(req.query.numeros || '').split(',').map((n) => n.trim()).filter(Boolean))].slice(0, 40);
     const resultat = {};
     for (const n of numeros) {
-      if (n === moi || !(await estDeLaFamille(moi, n))) continue;
+      if (n !== moi && !(await estDeLaFamille(moi, n))) continue;
+      // Couples actifs, et séparés : la personne séparée reste dans l'arbre (sans
+      // aucun accès à l'autre famille). Lien rompu : celui qui l'a rompu ne la voit
+      // plus ; le reste de la famille ne la voit que s'ils ont des enfants ensemble.
       const liens = await CoupleLink.findAll({
         where: {
           [Op.or]: [{ husbandNumeroH: n }, { wifeNumeroH: n }],
-          status: 'active', isActive: true, isArchived: false
-        }
+          status: { [Op.in]: ['active', 'broken'] }
+        },
+        order: [['created_at', 'DESC']]
       });
-      const autres = liens.map((l) => (l.husbandNumeroH === n ? l.wifeNumeroH : l.husbandNumeroH)).filter(Boolean);
-      if (!autres.length) continue;
+      const vus = new Set();
+      const garder = [];
+      for (const l of liens) {
+        const autre = l.husbandNumeroH === n ? l.wifeNumeroH : l.husbandNumeroH;
+        if (!autre || vus.has(autre)) continue;
+        vus.add(autre);
+        const actif = l.status === 'active' && l.isActive && !l.isArchived;
+        if (actif) { garder.push({ autre, statut: 'actif' }); continue; }
+        const rompuPar = [l.deletedByNumeroH1, l.deletedByNumeroH2].filter(Boolean);
+        if (!rompuPar.length) { garder.push({ autre, statut: 'separe' }); continue; }
+        if (rompuPar.includes(moi)) continue; // je l'ai rompu : je ne le vois plus
+        if (moi === n || moi === autre || await ontDesEnfantsEnsemble(n, autre)) garder.push({ autre, statut: 'separe' });
+      }
+      if (!garder.length) continue;
       const conjoints = await User.findAll({
-        where: { numeroH: { [Op.in]: autres }, isActive: true },
+        where: { numeroH: { [Op.in]: garder.map((g) => g.autre) } },
         attributes: ['numeroH', 'prenom', 'nomFamille', 'photo', 'genre']
       });
-      if (conjoints.length) resultat[n] = conjoints.map((c) => c.toJSON());
+      const parNumero = new Map(conjoints.map((c) => [c.numeroH, c.toJSON()]));
+      const liste = garder.filter((g) => parNumero.has(g.autre)).map((g) => ({ ...parNumero.get(g.autre), statut: g.statut }));
+      // Les conjoints actuels d'abord
+      liste.sort((x, y) => (x.statut === 'actif' ? 0 : 1) - (y.statut === 'actif' ? 0 : 1));
+      if (liste.length) resultat[n] = liste;
     }
     res.json({ success: true, conjoints: resultat });
   } catch (error) {

@@ -1,6 +1,7 @@
 import express from 'express';
 import { Op } from 'sequelize';
 import { membresDeMaFamille } from '../utils/familleArbre.js';
+import { accesFamilleConjoint } from '../utils/liensFamille.js';
 import multer from 'multer';
 import path from 'path';
 import { authenticate } from '../middleware/auth.js';
@@ -369,15 +370,27 @@ router.post('/problems/media', upload.single('media'), async (req, res) => {
 router.get('/shared-gallery', async (req, res) => {
   try {
     await ensureGalleryTable();
-    const userData = await User.findOne({ where: { numeroH: req.user.numeroH } });
-    const familyName = userData?.nomFamille;
-    if (!familyName) return res.json({ success: true, items: [] });
-    // Seulement ce que les membres de SES arbres familiaux ont partagé (jamais les homonymes)
+    // La galerie suit l'arbre, pas le nom de famille : ce que les membres de SON
+    // arbre ont partagé (jamais les homonymes sans lien). ?conjoint= : la galerie
+    // de la famille de son conjoint, ouverte dès que le couple est confirmé,
+    // bloquée une fois séparés.
+    let ancre = req.user.numeroH;
+    const conjoint = req.query.conjoint ? String(req.query.conjoint) : null;
+    if (conjoint && conjoint !== ancre) {
+      const { niveau } = await accesFamilleConjoint(ancre, conjoint);
+      if (niveau !== 'visite' && niveau !== 'complet') {
+        return res.status(403).json({
+          success: false,
+          message: niveau === 'bloque' ? 'Vous êtes séparés : l\'accès à sa famille est bloqué.' : 'Aucun lien de couple avec cette personne.'
+        });
+      }
+      ancre = conjoint;
+    }
     const items = await FamilyGallery.findAll({
-      where: { familyName, uploaderNumeroH: { [Op.in]: [...await membresDeMaFamille(req.user.numeroH)] } },
+      where: { uploaderNumeroH: { [Op.in]: [...await membresDeMaFamille(ancre)] } },
       order: [['created_at', 'DESC']]
     });
-    res.json({ success: true, items });
+    res.json({ success: true, items, lectureSeule: ancre !== req.user.numeroH });
   } catch (error) {
     res.status(500).json({ success: false, message: error.message });
   }
@@ -441,9 +454,10 @@ router.delete('/shared-gallery/:id', async (req, res) => {
 
 // Photos et vidéos de la galerie famille en ce moment
 // (seulement ce que voit la personne : les membres de SES arbres, jamais les homonymes)
-async function compteFamille(familyName, numeroH) {
+async function compteFamille(_familyName, numeroH) {
   const items = await FamilyGallery.findAll({
-    where: { familyName, uploaderNumeroH: { [Op.in]: [...await membresDeMaFamille(numeroH)] } },
+    // Comme la galerie : les membres de son arbre, quel que soit leur nom
+    where: { uploaderNumeroH: { [Op.in]: [...await membresDeMaFamille(numeroH)] } },
     attributes: ['type', 'url']
   });
   let photos = 0, videos = 0;

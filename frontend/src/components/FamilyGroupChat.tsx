@@ -80,6 +80,12 @@ export function FamilyGroupChat({ myNumeroH, prenom, nomFamille }: Props) {
   const [outgoingCall, setOutgoingCall] = useState<{ to: string; toName: string; callType: 'audio' | 'video' } | null>(null)
   const [incomingCall, setIncomingCall] = useState<{ from: string; callerName: string; offer: RTCSessionDescriptionInit; callType: 'audio' | 'video' } | null>(null)
   const [showCall, setShowCall] = useState(false)
+  // Groupes : sa famille, et celle de son conjoint (ouverte après un an de couple)
+  const [groupes, setGroupes] = useState<{ conjoint: string | null; titre: string; ouvert: boolean; joursRestants?: number }[]>([])
+  const [groupeConjoint, setGroupeConjoint] = useState<string | null>(null)
+  const groupeRef = useRef<string | null>(null)
+  groupeRef.current = groupeConjoint
+  const suffixeGroupe = (c: string | null) => (c ? `?conjoint=${encodeURIComponent(c)}` : '')
 
   const scrollToBottom = () => {
     if (messagesEndRef.current) {
@@ -87,19 +93,21 @@ export function FamilyGroupChat({ myNumeroH, prenom, nomFamille }: Props) {
     }
   }
 
-  const loadFamilyMessages = async () => {
+  const loadFamilyMessages = async (conjoint: string | null = groupeRef.current) => {
     try {
       setLoadingMessages(true)
       const token = localStorage.getItem('token')
-      const response = await fetch(`${API_BASE}/api/family-tree/messages`, {
+      const response = await fetch(`${API_BASE}/api/family-tree/messages${suffixeGroupe(conjoint)}`, {
         headers: { Authorization: token ? `Bearer ${token}` : '', 'Content-Type': 'application/json' }
       })
       const data = await response.json()
+      if (conjoint !== groupeRef.current) return // un autre groupe a été choisi entre-temps
       if (response.ok && data.success) {
         const messages: FamilyMessage[] = (data.messages || []).slice().reverse()
         setFamilyMessages(messages)
         setTimeout(scrollToBottom, 150)
       } else {
+        setFamilyMessages([])
         console.error('Erreur chargement messages familiaux:', data.message || data.error)
       }
     } catch (error) {
@@ -122,9 +130,26 @@ export function FamilyGroupChat({ myNumeroH, prenom, nomFamille }: Props) {
     }
   }
 
+  const loadGroupes = async () => {
+    try {
+      const token = localStorage.getItem('token')
+      const res = await fetch(`${API_BASE}/api/family-tree/mes-groupes`, { headers: { Authorization: `Bearer ${token}` } })
+      const data = await res.json()
+      if (data?.success) setGroupes(data.groupes || [])
+    } catch { /* non bloquant : « Ma famille » reste disponible */ }
+  }
+
+  const choisirGroupe = (conjoint: string | null) => {
+    groupeRef.current = conjoint
+    setGroupeConjoint(conjoint)
+    setFamilyMessages([])
+    void loadFamilyMessages(conjoint)
+  }
+
   useEffect(() => {
     loadFamilyMessages()
     loadPartner()
+    loadGroupes()
     // Pas de disconnectSocket() ici : le socket est partagé par toute l'app.
     // Les écouteurs de ce composant sont retirés (socket.off) par leur propre effet.
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -138,7 +163,7 @@ export function FamilyGroupChat({ myNumeroH, prenom, nomFamille }: Props) {
       const response = await fetch(`${API_BASE}/api/family-tree/messages`, {
         method: 'POST',
         headers: { Authorization: token ? `Bearer ${token}` : '', 'Content-Type': 'application/json' },
-        body: JSON.stringify({ content: newMessage.trim(), messageType: 'text', category: newMessageCategory })
+        body: JSON.stringify({ content: newMessage.trim(), messageType: 'text', category: newMessageCategory, ...(groupeConjoint ? { conjoint: groupeConjoint } : {}) })
       })
       const data = await response.json()
       if (response.ok && data.success && data.message) {
@@ -192,6 +217,7 @@ export function FamilyGroupChat({ myNumeroH, prenom, nomFamille }: Props) {
       const formData = new FormData()
       formData.append('media', file)
       formData.append('category', newMessageCategory)
+      if (groupeRef.current) formData.append('conjoint', groupeRef.current)
       const res = await fetch(`${API_BASE}/api/family-tree/messages/upload`, {
         method: 'POST',
         headers: { Authorization: `Bearer ${token}` },
@@ -224,13 +250,9 @@ export function FamilyGroupChat({ myNumeroH, prenom, nomFamille }: Props) {
     const socket = getSocket()
     socket.emit('join-family', nomFamille)
 
-    const onFamilyMsg = (msg: FamilyMessage) => {
-      setFamilyMessages(prev => {
-        if (prev.find(m => m.id === msg.id)) return prev
-        return [...prev, msg]
-      })
-      setTimeout(scrollToBottom, 100)
-    }
+    // Un message arrive : on relit le groupe affiché (il peut venir d'un autre
+    // groupe — la famille de son conjoint — que le serveur trie)
+    const onFamilyMsg = () => { void loadFamilyMessages() }
 
     const onIncomingCall = (data: { from: string; callerName: string; offer: RTCSessionDescriptionInit; callType: 'audio' | 'video' }) => {
       setIncomingCall(data)
@@ -244,6 +266,8 @@ export function FamilyGroupChat({ myNumeroH, prenom, nomFamille }: Props) {
       socket.off('family-message', onFamilyMsg)
       socket.off('incoming-call', onIncomingCall)
     }
+    // loadFamilyMessages lit le groupe affiché par groupeRef : inutile de réabonner
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [nomFamille, myNumeroH])
 
   return (
@@ -251,7 +275,7 @@ export function FamilyGroupChat({ myNumeroH, prenom, nomFamille }: Props) {
       <div className="rounded-2xl shadow-lg border border-gray-200 overflow-hidden flex flex-col h-[75vh] bg-white">
         <div className="bg-gray-800 text-white px-4 py-[4px] flex items-center justify-between">
           <div className="min-w-0">
-            <h3 className="font-bold text-sm truncate">Ma famille</h3>
+            <h3 className="font-bold text-sm truncate">{groupes.find(g => g.conjoint === groupeConjoint)?.titre || 'Ma famille'}</h3>
           </div>
           {partner && (
             <div className="flex items-center gap-2 flex-shrink-0">
@@ -272,6 +296,22 @@ export function FamilyGroupChat({ myNumeroH, prenom, nomFamille }: Props) {
             </div>
           )}
         </div>
+
+        {groupes.length > 1 && (
+          <div className="flex gap-1.5 overflow-x-auto px-3 py-2 bg-gray-50 border-b border-gray-100">
+            {groupes.map((g) => (
+              <button
+                key={g.conjoint || 'moi'}
+                disabled={!g.ouvert}
+                onClick={() => choisirGroupe(g.conjoint)}
+                title={g.ouvert ? g.titre : `S'ouvre après un an de couple (dans ${g.joursRestants || 0} jour(s))`}
+                className={`flex-shrink-0 px-3 py-1 rounded-full text-xs font-semibold border ${g.conjoint === groupeConjoint ? 'bg-gray-800 text-white border-gray-800' : g.ouvert ? 'bg-white text-gray-700 border-gray-300' : 'bg-gray-100 text-gray-400 border-gray-200'}`}
+              >
+                {g.ouvert ? '' : '🔒 '}{g.titre}{!g.ouvert && g.joursRestants ? ` · ${g.joursRestants} j` : ''}
+              </button>
+            ))}
+          </div>
+        )}
 
         <div className="flex gap-1.5 overflow-x-auto px-3 py-2 bg-white border-b border-gray-100">
           <button
