@@ -34,7 +34,14 @@ class FamilyTreeConfirmation extends Model {
       defaults: { childNumeroH, parentNumeroH, parentType, status: 'pending' }
     });
     if (!cree && confirmation.status === 'confirmed') {
-      return { confirmation, dejaConfirme: true };
+      // Confirmé autrefois : vrai seulement si le lien parent-enfant est toujours actif
+      // (après « retirer ce lien », on peut refaire la demande)
+      const [actif] = await this.sequelize.query(
+        `SELECT 1 FROM parent_child_links WHERE parent_numero_h = :p AND child_numero_h = :c AND status = 'active' AND is_active = true LIMIT 1`,
+        { replacements: { p: parentNumeroH, c: childNumeroH }, type: this.sequelize.QueryTypes.SELECT });
+      if (actif) return { confirmation, dejaConfirme: true };
+      await confirmation.update({ status: 'pending', rejectedAt: null, confirmedAt: null, isActive: true });
+      return { confirmation, dejaConfirme: false };
     }
     if (!cree && confirmation.status !== 'pending') {
       // Demande refusée ou annulée auparavant : on la relance
