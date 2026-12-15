@@ -12,12 +12,14 @@ import { uploadToImageKit } from '../services/imagekitStorage.js';
 import { uploadToR2 } from '../services/r2Storage.js';
 import { uploadToIDrive } from '../services/idriveStorage.js';
 import { getIO } from '../socket.js';
-import { addUserToFamilyTree, MAX_MEMBRES_ARBRE } from './familyTree.js';
+import { addUserToFamilyTree, MAX_MEMBRES_ARBRE, confirmerDemandeArbre, refuserDemandeArbre } from './familyTree.js';
+import FamilyTreeConfirmation from '../models/FamilyTreeConfirmation.js';
 import { notifierNouveauMessage } from '../services/notificationMessages.js';
 import { Op } from 'sequelize';
 import { OFFRES_GALERIES, coutVideo, genreMedia, resumeOffre, placeDansGalerie, refusOffre } from '../utils/offreGaleries.js';
 import CoupleLink from '../models/CoupleLink.js';
 import EnfantSansCompte from '../models/EnfantSansCompte.js';
+import { relationsConfirmees, refusGenreParent } from '../utils/liensFamille.js';
 import {
   ensureTableFiches, nouveauNumeroFiche, clePiece, normaliserPrenom, memeDate, estFiche,
   fichesParNumero, ficheCommeMembre, estDeLaFamille, estParentDeLaFiche, lierParent, typeParent,
@@ -136,6 +138,17 @@ router.post('/link', async (req, res) => {
       });
     }
 
+    // Liens impossibles : soi-même, son propre parent / grand-parent, son frère / sa sœur
+    if (child.numeroH === user.numeroH) {
+      return res.status(400).json({ success: false, message: 'Vous ne pouvez pas être votre propre parent.' });
+    }
+    const refusGenre = refusGenreParent(user, typeParent);
+    if (refusGenre) return res.status(400).json({ success: false, message: refusGenre });
+    const rel = await relationsConfirmees(user.numeroH, child.numeroH);
+    if (rel.enfantDe || rel.petitEnfantDe || rel.grandParentDe || rel.frereSoeur || rel.conjoint) {
+      return res.status(400).json({ success: false, message: `Impossible : cette personne est déjà votre ${rel.enfantDe ? 'parent' : rel.petitEnfantDe ? 'grand-parent' : rel.grandParentDe ? 'petit-enfant' : rel.frereSoeur ? 'frère ou sœur' : 'conjoint(e)'} dans l'arbre.` });
+    }
+
     const existing = await ParentChildLink.findOne({
       where: {
         parentNumeroH: user.numeroH,
@@ -240,6 +253,9 @@ router.post('/register-parents', async (req, res) => {
       // On enregistre le vrai NumeroH du compte trouvé, jamais la saisie brute
       const parentNumeroH = parentUser.numeroH;
       if (parentNumeroH === childNumeroH) continue;
+      // Son propre enfant / petit-enfant / frère / conjoint ne peut pas devenir son parent
+      const rel = await relationsConfirmees(childNumeroH, parentNumeroH);
+      if (rel.parentDe || rel.grandParentDe || rel.petitEnfantDe || rel.frereSoeur || rel.conjoint) continue;
       const existing = await ParentChildLink.findOne({
         where: {
           parentNumeroH,
@@ -253,7 +269,8 @@ router.post('/register-parents', async (req, res) => {
       const link = await ParentChildLink.create({
         parentNumeroH,
         childNumeroH,
-        parentType: 'pere',
+        // Une mère est enregistrée comme mère (avant : toujours « père »)
+        parentType: String(parentUser.genre || '').toUpperCase() === 'FEMME' ? 'mere' : 'pere',
         status: STATUT_ATTENTE_PARENT
       });
       try {
@@ -316,7 +333,26 @@ router.get('/pending-invitations', async (req, res) => {
         return { ...link.toJSON(), demandeDeLEnfant: true, child, parent: child };
       })
     );
-    res.json({ success: true, invitations: [...withParent, ...withChild] });
+    // Demandes faites à l'inscription (NuméroH du père / de la mère) ou par le
+    // bouton « Lier père / mère » de l'arbre : avant, aucun écran ne les montrait,
+    // le parent ne pouvait jamais les confirmer.
+    const dejaListes = new Set(demandesEnfants.map((l) => `${l.childNumeroH}|${l.parentType}`));
+    const demandesArbre = await FamilyTreeConfirmation.getPendingConfirmations(user.numeroH);
+    const withArbre = (await Promise.all(
+      demandesArbre
+        .filter((c) => !dejaListes.has(`${c.childNumeroH}|${c.parentType}`))
+        .map(async (c) => {
+          const child = await User.findOne({
+            where: { numeroH: c.childNumeroH },
+            attributes: ['numeroH', 'prenom', 'nomFamille', 'photo', 'genre']
+          });
+          return child ? {
+            id: c.id, parentNumeroH: c.parentNumeroH, childNumeroH: c.childNumeroH, parentType: c.parentType,
+            status: 'pending', demandeDeLEnfant: true, demandeArbre: true, child, parent: child
+          } : null;
+        })
+    )).filter(Boolean);
+    res.json({ success: true, invitations: [...withParent, ...withChild, ...withArbre] });
   } catch (error) {
     console.error('Erreur invitations en attente:', error);
     res.status(500).json({ success: false, message: 'Erreur serveur' });
@@ -332,6 +368,14 @@ router.post('/confirm/:linkId', async (req, res) => {
     const user = req.user;
     const { linkId } = req.params;
     const link = await ParentChildLink.findByPk(linkId);
+    if (!link) {
+      // Demande « arbre » (inscription ou bouton « Lier père / mère »)
+      const demande = await FamilyTreeConfirmation.findByPk(linkId);
+      if (demande) {
+        const { status, body } = await confirmerDemandeArbre(demande, user);
+        return res.status(status).json(body);
+      }
+    }
     if (!link || !link.isActive) {
       return res.status(404).json({ success: false, message: 'Lien non trouvé' });
     }
@@ -381,6 +425,13 @@ router.post('/reject/:linkId', async (req, res) => {
     const { linkId } = req.params;
     const { message } = req.body || {};
     const link = await ParentChildLink.findByPk(linkId);
+    if (!link) {
+      const demande = await FamilyTreeConfirmation.findByPk(linkId);
+      if (demande) {
+        const { status, body } = await refuserDemandeArbre(demande, user);
+        return res.status(status).json(body);
+      }
+    }
     if (!link || !link.isActive) {
       return res.status(404).json({ success: false, message: 'Lien non trouvé' });
     }

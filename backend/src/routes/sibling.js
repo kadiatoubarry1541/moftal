@@ -3,6 +3,7 @@ import { authenticate } from '../middleware/auth.js';
 import User from '../models/User.js';
 import Notification from '../models/Notification.js';
 import { sequelize } from '../config/database.js';
+import { relationsConfirmees } from '../utils/liensFamille.js';
 
 const router = express.Router();
 router.use(authenticate);
@@ -62,6 +63,13 @@ router.post('/link', async (req, res) => {
     const targetNumeroH = sibling.numeroH;
     if (targetNumeroH === user.numeroH) {
       return res.status(400).json({ success: false, message: 'Vous ne pouvez pas vous lier à vous-même.' });
+    }
+    const rel = await relationsConfirmees(user.numeroH, targetNumeroH);
+    if (rel.frereSoeur) {
+      return res.status(400).json({ success: false, message: 'Vous êtes déjà frère / sœur dans l\'arbre (mêmes parents confirmés).' });
+    }
+    if (rel.parentDe || rel.enfantDe || rel.grandParentDe || rel.petitEnfantDe || rel.conjoint) {
+      return res.status(400).json({ success: false, message: `Impossible : cette personne est déjà votre ${rel.enfantDe ? 'parent' : rel.parentDe ? 'enfant' : rel.petitEnfantDe ? 'grand-parent' : rel.grandParentDe ? 'petit-enfant' : 'conjoint(e)'} dans l'arbre.` });
     }
 
     const [existing] = await sequelize.query(
