@@ -10,7 +10,7 @@ import DeceasedMember from '../models/DeceasedMember.js';
 import FamilyTreeConfirmation from '../models/FamilyTreeConfirmation.js';
 import Notification from '../models/Notification.js';
 import { FamilyTree } from '../models/additional.js';
-import { addUserToFamilyTree, addDeceasedToFamilyTree } from './familyTree.js';
+import { addUserToFamilyTree, addDeceasedToFamilyTree, defuntDejaDeclare } from './familyTree.js';
 import { normalizeNumeroH, prefixeNumeroH, avecNumeroHLibre } from '../utils/numeroH.js';
 import ActivityGroup from '../models/ActivityGroup.js';
 import { config } from '../../config.js';
@@ -293,6 +293,11 @@ router.post('/register', validateUser, async (req, res) => {
 
       // Si l'utilisateur est un défunt, créer un DeceasedMember au lieu d'un User
       if (userData.type === 'defunt' || userData.isDeceased) {
+        // Même défunt déjà déclaré : pas de deuxième case dans l'arbre
+        const deja = await defuntDejaDeclare(userData, req.user?.numeroH || 'ANONYME');
+        if (deja) {
+          return res.status(409).json({ success: false, message: `Ce défunt est déjà dans l'arbre (${deja.numeroHD}).`, numeroHD: deja.numeroHD });
+        }
         // Toujours générer un numeroHD propre au format DM0001 côté serveur
         const total = await DeceasedMember.count();
         let seq = total + 1;

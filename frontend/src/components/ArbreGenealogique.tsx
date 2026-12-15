@@ -1364,7 +1364,8 @@ export function ArbreGenealogique({ userData, cercleCounts, treeHidden = [], onT
         const g3RowW = g3Groupes.reduce((w, n) => w + n * NW + (n - 1) * NGAP, 0) + Math.max(0, g3Groupes.length - 1) * NGAP
         const SVG_W = Math.max(g1RowW + 2 * MARGIN, g2RowW + 2 * MARGIN, g3RowW + 2 * MARGIN, hasGP ? 1100 : 600)
         // ── Hauteur SVG — grandit si G3 (petits-enfants) existe ──
-        const SVG_H = hasG3 ? 680 : 580
+        // Marge sous la dernière rangée (cases des conjoints comprises) : rien n'est coupé
+        const SVG_H = hasG3 ? 720 : 600
         // Sans grands-parents, la bande du haut (y < 160) est vide : on la coupe
         // pour que l'arbre commence juste sous le bouton Zoom.
         const SVG_TOP = hasGP ? 0 : 184
