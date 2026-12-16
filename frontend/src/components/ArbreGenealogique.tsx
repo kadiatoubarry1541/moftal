@@ -902,6 +902,14 @@ export function ArbreGenealogique({ userData, cercleCounts, treeHidden = [], onT
   // Personnes masquées de ma visibilité (je ne les vois plus dans l'arbre)
   const hiddenSet = new Set((treeHidden || []).map(s => String(s).trim()))
   const isHidden = (numeroH: string) => hiddenSet.has(String(numeroH || '').trim())
+  // Nom d'une personne masquée (pour la liste « Personnes masquées »)
+  const nomMasque = (numeroH: string) => {
+    const n = String(numeroH || '').trim()
+    const p = familyMembers.find(m => m.numeroH === n) || neveux.find(m => m.numeroH === n)
+      || liensDeclares.find(l => l.personne.numeroH === n)?.personne
+      || Object.values(conjointsDe).flat().find(c => c.numeroH === n)
+    return p ? `${p.prenom || ''} ${p.nomFamille || ''}`.trim() : ''
+  }
 
   // Filtrer les membres visibles : conditions remplies ET non masqués
   const visibleMembers = familyMembers.filter(m => m.isVisible !== false && !isHidden(m.numeroH))
@@ -947,7 +955,7 @@ export function ArbreGenealogique({ userData, cercleCounts, treeHidden = [], onT
   const hasConjoint = !!conjointAffiche
   // Un homme peut avoir jusqu'à 4 épouses : chacune a sa case, à la suite
   const autresConjoints = hasConjoint
-    ? (conjointsDe[userData.numeroH] || []).filter(c => c.numeroH !== conjointAffiche?.numeroH)
+    ? (conjointsDe[userData.numeroH] || []).filter(c => c.numeroH !== conjointAffiche?.numeroH && !isHidden(c.numeroH))
     : []
   const g1Mbrs = familyMembers.filter(m => m.generation === 'G-1')
   // Chaque grand-parent à sa place (côté père / côté mère) : d'abord le lien
@@ -1764,7 +1772,9 @@ export function ArbreGenealogique({ userData, cercleCounts, treeHidden = [], onT
                     <g key={c.numeroH}>
                       <line x1={x + NW / 2} y1={barreEpousesY} x2={x + NW / 2} y2={350} stroke={separe ? '#9ca3af' : '#1a8f1a'} strokeWidth={2} strokeDasharray={separe ? '4 3' : undefined}/>
                       <text x={x + NW / 2 + 10} y={346} textAnchor="middle" fontSize={10} fill={separe ? '#9ca3af' : '#FF9800'} fontWeight="bold">{separe ? '💔' : '♥'}</text>
-                      {renderNodeShape((c.genre?.toUpperCase()==='HOMME' ? 'HOMME' : 'FEMME') as 'HOMME'|'FEMME'|'AUTRE', x, 350, NW, NH, separe ? '#9ca3af' : '#667eea', 3, 'white')}
+                      {renderNodeShape((c.genre?.toUpperCase()==='HOMME' ? 'HOMME' : 'FEMME') as 'HOMME'|'FEMME'|'AUTRE', x, 350, NW, NH, separe ? '#9ca3af' : '#667eea', 3, 'white',
+                        () => setSelectedMember({ id: `conj-${c.numeroH}`, numeroH: c.numeroH, prenom: c.prenom || '', nomFamille: c.nomFamille || '',
+                          genre: (c.genre?.toUpperCase()==='HOMME' ? 'HOMME' : 'FEMME'), photo: c.photo, relation: 'conjoint', generation: 'G1', isVisible: true }))}
                       <circle cx={x+26} cy={385} r={20} fill="#667eea" opacity="0.25"/>
                       {photoSure(c.photo) && <image href={photoSure(c.photo)} x={x+6} y={365} width={40} height={40} preserveAspectRatio="xMidYMid slice" clipPath={`url(#${clip})`}/>}
                       <defs><clipPath id={clip}><circle cx={x+26} cy={385} r={20}/></clipPath></defs>
@@ -1904,20 +1914,36 @@ export function ArbreGenealogique({ userData, cercleCounts, treeHidden = [], onT
           const base = r === 'oncle' ? 'Oncle' : r === 'tante' ? 'Tante' : r === 'cousin' ? 'Cousin' : r === 'neveu' ? 'Neveu' : r === 'niece' ? 'Nièce' : 'Cousine'
           return b === 'paternel' || b === 'pere' ? `${base} (côté père)` : b === 'maternel' || b === 'mere' ? `${base} (côté mère)` : base
         }
-        const puce = (cle: string, titre: string, nom: string, decede?: boolean) => (
-          <li key={cle} className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-white dark:bg-gray-800 border border-emerald-200 dark:border-emerald-800 text-sm">
-            <span className="font-semibold text-emerald-800 dark:text-emerald-300">{titre}</span>
-            <span className="text-gray-700 dark:text-gray-200">{decede ? '† ' : ''}{nom}</span>
+        // Chaque personne s'ouvre comme dans l'arbre (fiche, masquer de mon arbre…)
+        const puce = (cle: string, titre: string, nom: string, decede?: boolean, membre?: FamilyMember) => (
+          <li key={cle}>
+            <button type="button" onClick={() => membre && setSelectedMember(membre)}
+              className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-white dark:bg-gray-800 border border-emerald-200 dark:border-emerald-800 text-sm hover:bg-emerald-100 dark:hover:bg-emerald-900/40">
+              <span className="font-semibold text-emerald-800 dark:text-emerald-300">{titre}</span>
+              <span className="text-gray-700 dark:text-gray-200">{decede ? '† ' : ''}{nom}</span>
+            </button>
           </li>
         )
+        const RELATION_FICHE: Record<string, FamilyMember['relation']> = {
+          'grand-pere': 'grand-pere', 'grand-mere': 'grand-mere', oncle: 'oncle', tante: 'tante', cousin: 'cousin', cousine: 'cousine',
+          neveu: 'neveu', niece: 'niece', 'petit-fils': 'enfant', 'petite-fille': 'enfant'
+        }
+        const FEMININ = new Set(['grand-mere', 'tante', 'cousine', 'niece', 'petite-fille'])
+        const fiche = (id: string, p: PersonneLiee, relation: string): FamilyMember => ({
+          id, numeroH: p.numeroH, prenom: p.prenom || '', nomFamille: p.nomFamille || '',
+          genre: (p.genre as FamilyMember['genre']) || (FEMININ.has(relation) ? 'FEMME' : 'HOMME'),
+          dateNaissance: p.dateNaissance, dateDeces: p.dateDeces || undefined, photo: p.photo,
+          relation: RELATION_FICHE[relation] || 'cousin', generation: '', isDeceased: !!(p.decede || p.dateDeces), isVisible: true
+        })
         return (
           <div className="arbre-controls mt-4 p-3 bg-emerald-50 dark:bg-emerald-900/20 rounded-lg border border-emerald-200 dark:border-emerald-800">
             <h4 className="text-sm font-semibold text-emerald-900 dark:text-emerald-200 mb-2">🌳 Famille élargie</h4>
             <ul className="flex flex-wrap gap-2">
-              {elargie.map(m => puce(m.id, libelle(m.relation, m.branche), `${m.prenom || ''} ${m.nomFamille || ''}`.trim(), m.isDeceased))}
+              {elargie.map(m => puce(m.id, libelle(m.relation, m.branche), `${m.prenom || ''} ${m.nomFamille || ''}`.trim(), m.isDeceased, m))}
               {decl.map(l => puce(`decl-${l.id}`, (LIBELLE_DECL[l.relation] || l.relation) + (l.cote ? ` (côté ${l.cote === 'pere' ? 'père' : 'mère'})` : ''),
-                `${l.personne.prenom || ''} ${l.personne.nomFamille || ''}`.trim(), !!l.personne.decede))}
-              {nev.map(n => puce(`nev-${n.numeroH}`, n.genre === 'FEMME' ? 'Nièce' : 'Neveu', `${n.prenom || ''} ${n.nomFamille || ''}`.trim() + (n.parentPrenom ? ` (enfant de ${n.parentPrenom})` : ''), !!(n.decede || n.dateDeces)))}
+                `${l.personne.prenom || ''} ${l.personne.nomFamille || ''}`.trim(), !!l.personne.decede, fiche(`decl-${l.id}`, l.personne, l.relation)))}
+              {nev.map(n => puce(`nev-${n.numeroH}`, n.genre === 'FEMME' ? 'Nièce' : 'Neveu', `${n.prenom || ''} ${n.nomFamille || ''}`.trim() + (n.parentPrenom ? ` (enfant de ${n.parentPrenom})` : ''), !!(n.decede || n.dateDeces),
+                fiche(`nev-${n.numeroH}`, n, n.genre === 'FEMME' ? 'niece' : 'neveu')))}
             </ul>
           </div>
         )
@@ -1931,7 +1957,11 @@ export function ArbreGenealogique({ userData, cercleCounts, treeHidden = [], onT
           <ul className="space-y-1">
             {treeHidden.map((numeroH) => (
               <li key={numeroH} className="flex items-center justify-between gap-2 text-sm">
-                <span className="font-mono text-gray-700 dark:text-gray-300">{numeroH}</span>
+                {/* Nom + NuméroH sans son compteur confidentiel (réservé à la page Identité) */}
+                <span className="text-gray-700 dark:text-gray-300">
+                  {nomMasque(numeroH) && <strong className="mr-2">{nomMasque(numeroH)}</strong>}
+                  <span className="font-mono">{getNumeroHForDisplay(numeroH, false)}</span>
+                </span>
                 <button
                   type="button"
                   onClick={() => {
