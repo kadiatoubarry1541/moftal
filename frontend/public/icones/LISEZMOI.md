@@ -19,3 +19,16 @@ s'affichent pareil sur tous les appareils (ordinateur, téléphone, tablette).
 https://www.apache.org/licenses/LICENSE-2.0), couleurs adaptées pour Moftal.
 
 Pour changer une icône : remplacer le fichier ici, sous le même nom.
+
+## Page Éducation
+
+| Fichier | Où |
+|---|---|
+| `education-ecoles.svg` | Éducation : titre de la page et onglet Écoles |
+| `education-professeurs.svg` | Éducation : onglet Professeurs |
+| `education-cours.svg` | Éducation : onglet Cours & Inscription |
+| `education-defi.svg` | Éducation : onglet Défi éducatif |
+| `education-inspire.svg` | Éducation : bouton Inspire |
+| `education-ia.svg` | Éducation : bouton Éducation IA |
+
+Dessinés pour Moftal.
