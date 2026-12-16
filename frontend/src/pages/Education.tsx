@@ -693,18 +693,18 @@ export default function Education() {
                 onClick={() => navigate('/famille/inspir')}
                 className="bg-gradient-to-r from-yellow-400 to-orange-500 hover:from-yellow-500 hover:to-orange-600 text-white px-4 py-2 rounded-lg transition-colors font-semibold shadow-sm flex items-center gap-2"
               >
-                <span>💡</span> {t('education.inspire_btn')}
+                <img src="/icones/education-inspire.svg" alt="" width={20} height={20} className="h-5 w-5 object-contain" /> {t('education.inspire_btn')}
               </button>
               <button
                 onClick={() => navigate('/professeur-ia')}
                 className="bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-600 hover:to-blue-700 text-white px-2.5 py-1.5 rounded-lg transition-colors font-semibold shadow-sm flex items-center gap-1 text-[10px] leading-none"
               >
-                <span className="text-xs">🤖</span> {t('education.my_ai_btn')}
+                <img src="/icones/education-ia.svg" alt="" width={14} height={14} className="h-3.5 w-3.5 object-contain" /> {t('education.my_ai_btn')}
               </button>
             </div>
           </div>
           <div className="py-4">
-            <h1 className="text-3xl font-bold text-gray-900">🎓 {t('education.title')}</h1>
+            <h1 className="flex items-center gap-2 text-3xl font-bold text-gray-900"><img src="/icones/education-ecoles.svg" alt="" width={36} height={36} className="h-9 w-9 object-contain" /> {t('education.title')}</h1>
             <p className="mt-1 text-gray-600">{t('education.subtitle')}</p>
           </div>
         </div>
@@ -715,10 +715,10 @@ export default function Education() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <nav className="grid grid-cols-4 gap-1 py-2">
             {[
-              { id: 'ecoles', label: t('education.tab_ecoles'), icon: '🎓' },
-              { id: 'profs-disponibles', label: t('education.available_professors_title'), icon: '👨‍🏫' },
-              { id: 'inscription-suivi', label: t('education.tab_cours_inscription'), icon: '📚' },
-              { id: 'defi-educatif', label: t('education.tab_defi_educatif'), icon: '🏆' }
+              { id: 'ecoles', label: t('education.tab_ecoles'), icon: '/icones/education-ecoles.svg' },
+              { id: 'profs-disponibles', label: t('education.available_professors_title'), icon: '/icones/education-professeurs.svg' },
+              { id: 'inscription-suivi', label: t('education.tab_cours_inscription'), icon: '/icones/education-cours.svg' },
+              { id: 'defi-educatif', label: t('education.tab_defi_educatif'), icon: '/icones/education-defi.svg' }
             ].map((tab) => (
             <button
               key={tab.id}
@@ -736,7 +736,7 @@ export default function Education() {
                   : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
               }`}
             >
-              <span className="text-base sm:text-lg">{tab.icon}</span>
+              <img src={tab.icon} alt="" width={24} height={24} className="h-5 w-5 sm:h-6 sm:w-6 object-contain" />
               <span className="text-center leading-tight">{tab.label}</span>
             </button>
           ))}
