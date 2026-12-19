@@ -112,8 +112,8 @@ async function depuisPagePublique() {
   });
   if (!r.ok) throw new Error(`page Play Store (${r.status})`);
   const html = await r.text();
-  // Les données de la page contiennent ["10+",10,13] : palier, minimum, nombre approché
-  const m = html.match(/\["(\d[\d,]*\+)",(\d+),(\d+)\]/);
+  // Les données de la page contiennent ["10+",10,42,"10+"] : palier, minimum, nombre approché
+  const m = html.match(/\["(\d[\d,]*\+)",(\d+),(\d+)(?:,"[^"]*")?\]/);
   if (m) return { source: 'page', telechargements: Number(m[3]), appareilsActifs: null, palier: m[1], date: null };
   const p = html.match(/>(\d[\d,.]*\+)<\/div><div[^>]*>Downloads</i);
   if (p) return { source: 'page', telechargements: null, appareilsActifs: null, palier: p[1], date: null };
