@@ -361,6 +361,34 @@ router.get('/stats', async (req, res) => {
       attributes: ['nomFamille'],
       group: ['nomFamille']
     });
+
+    // Applications installées (table remplie par l'app à chaque ouverture, routes/installations.js).
+    // Une installation = un appareil où l'app s'est ouverte ces 60 derniers jours et n'a pas été retirée.
+    let installations = null;
+    try {
+      const [[existe]] = await sequelize.query(`SELECT to_regclass('public.applications_installees') IS NOT NULL AS ok`);
+      if (existe?.ok) {
+        const [[r]] = await sequelize.query(`
+          SELECT
+            COUNT(*) FILTER (WHERE app = 'moftal')::int                                AS moftal,
+            COUNT(*) FILTER (WHERE app = 'moftal' AND plateforme = 'android')::int     AS moftal_android,
+            COUNT(*) FILTER (WHERE app = 'moftal' AND plateforme = 'ios')::int         AS moftal_ios,
+            COUNT(*) FILTER (WHERE app = 'moftal' AND plateforme = 'ordinateur')::int  AS moftal_ordinateur,
+            COUNT(DISTINCT numero_h) FILTER (WHERE app = 'moftal')::int                AS moftal_personnes,
+            COUNT(*) FILTER (WHERE app <> 'moftal')::int                               AS gestions,
+            COUNT(DISTINCT app) FILTER (WHERE app <> 'moftal')::int                    AS gestions_etablissements
+          FROM applications_installees
+          WHERE retiree_le IS NULL AND derniere_ouverture > NOW() - INTERVAL '60 days'`);
+        installations = {
+          moftal: r.moftal, android: r.moftal_android, ios: r.moftal_ios, ordinateur: r.moftal_ordinateur,
+          personnes: r.moftal_personnes, gestions: r.gestions, etablissements: r.gestions_etablissements,
+        };
+      } else {
+        installations = { moftal: 0, android: 0, ios: 0, ordinateur: 0, personnes: 0, gestions: 0, etablissements: 0 };
+      }
+    } catch (e) {
+      console.error('stats installations:', e.message);
+    }
     
     res.json({
       success: true,
@@ -372,6 +400,7 @@ router.get('/stats', async (req, res) => {
         totalDefunts,
         totalAdmins,
         totalFamilies: families.length,
+        installations,
         recentUsers
       }
     });
