@@ -132,6 +132,11 @@ interface Stats {
   totalDefunts: number;
   totalAdmins: number;
   totalFamilies: number;
+  // Appareils où l'app est installée (ouverte ces 60 derniers jours), enregistrés en base
+  installations?: {
+    moftal: number; android: number; ios: number; ordinateur: number; personnes: number;
+    gestions: number; etablissements: number;
+  } | null;
   recentUsers?: UserData[];
 }
 
@@ -853,6 +858,32 @@ export default function AdminDashboard() {
               <div className="text-xs opacity-90">{s.label}</div>
             </div>
           ))}
+        </div>
+      )}
+
+      {/* Applications installées : chaque appareil compte une fois (jamais deux installations sur le même) */}
+      {!sectorAdminOnly && !isSubAdmin0(userData) && stats?.installations && (
+        <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-4 mb-6">
+          <div className="flex items-baseline justify-between gap-3 flex-wrap mb-3">
+            <h3 className="font-bold text-gray-900">📲 Applications installées</h3>
+            <span className="text-xs text-gray-500">Appareils où l'application s'est ouverte ces 60 derniers jours</span>
+          </div>
+          <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-3">
+            {[
+              { val: stats.installations.moftal, label: "Moftal installée", cls: "bg-emerald-50 text-emerald-800 border-emerald-200" },
+              { val: stats.installations.android, label: "dont Android", cls: "bg-gray-50 text-gray-800 border-gray-200" },
+              { val: stats.installations.ios, label: "dont iPhone / iPad", cls: "bg-gray-50 text-gray-800 border-gray-200" },
+              { val: stats.installations.ordinateur, label: "dont ordinateurs", cls: "bg-gray-50 text-gray-800 border-gray-200" },
+              { val: stats.installations.personnes, label: "Personnes", cls: "bg-blue-50 text-blue-800 border-blue-200" },
+              { val: stats.installations.gestions, label: `Apps de gestion (${stats.installations.etablissements} établissements)`, cls: "bg-indigo-50 text-indigo-800 border-indigo-200" },
+            ].map((s, i) => (
+              <div key={i} className={`rounded-xl border p-3 ${s.cls}`}>
+                <div className="text-2xl font-bold">{s.val || 0}</div>
+                <div className="text-xs">{s.label}</div>
+              </div>
+            ))}
+          </div>
+          <p className="text-xs text-gray-500 mt-3">Compté depuis la mise en place du suivi : une installation est enregistrée quand la personne ouvre l'application en étant connectée.</p>
         </div>
       )}
 
