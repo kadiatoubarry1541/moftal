@@ -5,6 +5,7 @@ import { synchroniserIconeApp } from "../utils/appIcon";
 import { appPlayInstallee, appSiteInstallee, estDansAppPlay, lienOuvrirAppPlay, lienPlayStore } from "../utils/appMoftalInstallee";
 import { useTraduction } from "../i18n/traduction";
 import { reconcileInstalledFlag } from "../utils/reconcileInstalledFlag";
+import { cleApp, dejaInstallee, noterInstallee, signalerRetiree, useDejaInstallee } from "../utils/applicationInstallee";
 
 interface Props {
   // Props pour la gestion interne (ignorées sur la page d'accueil)
@@ -248,6 +249,30 @@ async function ouvrirGestionPourInstaller() {
   window.location.href = `https://gestions.moftal.com${m[0]}?${q.toString()}`;
 }
 
+// « Déjà installée sur cet appareil » : jamais de deuxième installation de la
+// même application. Si la personne l'a supprimée, elle le dit et peut réinstaller.
+function MessageDejaInstallee({ app, onRetiree }: { app: string; onRetiree?: () => void }) {
+  const { tr } = useTraduction();
+  const [envoi, setEnvoi] = useState(false);
+  const ordi = estOrdinateur();
+  return (
+    <div style={{ fontSize: 13, lineHeight: 1.6, marginBottom: 12 }}>
+      <div style={{ fontWeight: 800, color: "#166534" }}>
+        {ordi ? tr("✅ Cette application est déjà installée sur cet ordinateur.") : tr("✅ Cette application est déjà installée sur cet appareil.")}
+      </div>
+      <div style={{ color: "#334155" }}>
+        {ordi ? tr("Ouvrez-la depuis son icône (bureau ou menu Démarrer). Il ne faut pas l'installer une deuxième fois.")
+              : tr("Ouvrez-la depuis son icône sur l'écran d'accueil. Il ne faut pas l'installer une deuxième fois.")}
+      </div>
+      <button type="button" disabled={envoi}
+        onClick={async () => { setEnvoi(true); await signalerRetiree(app); setEnvoi(false); onRetiree?.(); }}
+        style={{ marginTop: 6, padding: 0, background: "none", border: "none", color: "#64748b", fontSize: 12, textDecoration: "underline", cursor: "pointer" }}>
+        {tr("Je l'ai supprimée de cet appareil : la réinstaller")}
+      </button>
+    </div>
+  );
+}
+
 // Petit logo Moftal cliquable pour revenir au site principal — jamais un bouton de
 // navigation complet : chaque app (Gestion Interne, IA Education, Info Moftal) reste
 // une app à part entière.
@@ -349,6 +374,8 @@ function InstallationALArrivee({ name, logoUrl, themeColor }: { name?: string; l
   const [prompt, setPrompt] = useState<BeforeInstallPromptEvent | null>(null);
   const [etat, setEtat] = useState<"" | "installation" | "installee" | "manuel">("");
   const codeChrome = useCodeChrome(etat === "manuel" && isAndroid());
+  const app = cleApp();
+  const deja = useDejaInstallee(app);
 
   useEffect(() => {
     let minuterie: ReturnType<typeof setTimeout> | undefined;
@@ -367,7 +394,10 @@ function InstallationALArrivee({ name, logoUrl, themeColor }: { name?: string; l
       try { depuisMoftal = sessionStorage.getItem("gestionOuverteDepuisMoftal") === "1"; } catch { /* ignore */ }
       const dejaInstallee = (estEnModeApp() && !depuisMoftal) || (cleInstallee && localStorage.getItem(cleInstallee) === "1");
       if (!cleInvitation || dejaInstallee || surSiteMoftal() || !invitationPossible(cleInvitation)) return;
-      minuterie = setTimeout(() => { noterInvitation(cleInvitation); setOuvert(true); }, 2500);
+      // Déjà installée sur cet appareil (vu par l'app elle-même, en base) : pas d'invitation
+      minuterie = setTimeout(() => {
+        void dejaInstallee(app).then((oui) => { if (!oui) { noterInvitation(cleInvitation); setOuvert(true); } });
+      }, 2500);
     }
 
     const existing = window.__pwaGestionPrompt;
@@ -388,7 +418,7 @@ function InstallationALArrivee({ name, logoUrl, themeColor }: { name?: string; l
       window.removeEventListener("beforeinstallprompt", onPrompt);
       window.removeEventListener("pwa-prompt-ready", onReady);
     };
-  }, []);
+  }, [app]);
 
   if (!ouvert) return null;
   const ordi = estOrdinateur();
@@ -414,6 +444,7 @@ function InstallationALArrivee({ name, logoUrl, themeColor }: { name?: string; l
       if (outcome === "accepted") {
         const key = getTenantStorageKey();
         if (key) localStorage.setItem(key, "1");
+        noterInstallee(app);
         setEtat("installee");
       } else setEtat("");
     } catch {
@@ -438,6 +469,8 @@ function InstallationALArrivee({ name, logoUrl, themeColor }: { name?: string; l
         </div>
         {etat === "installee" ? (
           <p style={{ fontSize: 14, fontWeight: 700, color: "#166534", margin: "0 0 12px" }}>{ordi ? tr("✅ Application installée — ouvrez-la depuis son icône sur le bureau ou dans le menu Démarrer.") : tr("✅ Application installée — son icône apparaît sur l'écran d'accueil (cela peut prendre une minute). Ne l'installez pas une deuxième fois.")}</p>
+        ) : deja ? (
+          <MessageDejaInstallee app={app} />
         ) : ordi && (etat === "manuel" || !installationAutoPossible()) ? (
           <div style={{ fontSize: 13, color: "#334155", lineHeight: 1.7, marginBottom: 12 }}>
             <ConsignesOrdinateur couleur={themeColor} />
@@ -494,7 +527,10 @@ export function InvitationInstallerMoftal() {
     if (isGestionPage() || surDomaineGestions() || estEnModeApp() || localStorage.getItem("mainAppInstalled") === "1" || appPlayInstallee()) return;
     const cle = "installInvite_moftal";
     if (!invitationPossible(cle)) return;
-    const minuterie = setTimeout(() => { noterInvitation(cle); setOuvert(true); }, 2500);
+    // Déjà installée sur cet appareil (l'app s'est signalée en base) : jamais d'invitation
+    const minuterie = setTimeout(() => {
+      void dejaInstallee("moftal").then((oui) => { if (!oui) { noterInvitation(cle); setOuvert(true); } });
+    }, 2500);
     const onInstalled = () => setOuvert(false);
     window.addEventListener("appinstalled", onInstalled);
     return () => { clearTimeout(minuterie); window.removeEventListener("appinstalled", onInstalled); };
@@ -515,6 +551,7 @@ export function InvitationInstallerMoftal() {
       const { outcome } = await p.userChoice;
       if (outcome === "accepted") {
         localStorage.setItem("mainAppInstalled", "1");
+        noterInstallee("moftal");
         setEtat("installee");
       } else setEtat("");
     } catch {
@@ -579,6 +616,9 @@ function MainAppInstallButton({ variant = "icon" }: { variant?: "icon" | "banner
   const [prompt, setPrompt] = useState<BeforeInstallPromptEvent | null>(null);
   const [installed, setInstalled] = useState(false);
   const [loading, setLoading] = useState(false);
+  // Déjà installée sur cet appareil, d'après l'app elle-même (enregistré en base)
+  const deja = useDejaInstallee("moftal");
+  const [reinstaller, setReinstaller] = useState(false);
 
   useEffect(() => {
     const standalone =
@@ -648,14 +688,23 @@ function MainAppInstallButton({ variant = "icon" }: { variant?: "icon" | "banner
     );
   }
 
-  if (installed) {
+  if (installed || (deja && !reinstaller)) {
     if (!isBanner) return null;
+    const dansLApp = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
     return (
       <div
-        style={{ display: "flex", alignItems: "center", gap: 10, padding: "12px 16px", background: "#f0fdf4", color: "#166534", borderBottom: "1px solid #f0f0f0" }}
+        style={{ display: "flex", alignItems: "flex-start", gap: 10, padding: "12px 16px", background: "#f0fdf4", color: "#166534", borderBottom: "1px solid #f0f0f0" }}
       >
         <span style={{ fontSize: 18 }}>✅</span>
-        <span style={{ fontSize: 13, fontWeight: 700 }}>{tr("Application installée — ouvrez-la depuis son icône (elle peut mettre une minute à apparaître).")}</span>
+        <span style={{ fontSize: 13, fontWeight: 700 }}>
+          {dansLApp ? tr("Application installée") : tr("Application déjà installée sur cet appareil — ouvrez-la depuis son icône. Il ne faut pas l'installer une deuxième fois.")}
+          {!dansLApp && (
+            <button type="button" onClick={async () => { await signalerRetiree("moftal"); setInstalled(false); setReinstaller(true); }}
+              style={{ display: "block", marginTop: 4, padding: 0, background: "none", border: "none", color: "#64748b", fontSize: 12, fontWeight: 400, textDecoration: "underline", cursor: "pointer" }}>
+              {tr("Je l'ai supprimée de cet appareil : la réinstaller")}
+            </button>
+          )}
+        </span>
       </div>
     );
   }
@@ -763,6 +812,7 @@ function MainAppInstallButton({ variant = "icon" }: { variant?: "icon" | "banner
       const { outcome } = await prompt.userChoice;
       if (outcome === "accepted") {
         localStorage.setItem("mainAppInstalled", "1");
+        noterInstallee("moftal");
         setInstalled(true);
       }
     } finally {
@@ -831,6 +881,12 @@ function GestionInstallButton({ themeColor, label }: {
   const [showToast, setShowToast] = useState(false);
 
   const STORAGE_KEY = getTenantStorageKey();
+  // Déjà installée sur cet appareil, d'après l'app de la gestion elle-même
+  // (enregistré en base) — vu même depuis moftal.com ou Safari, qui ne
+  // partagent pas la mémoire de l'app.
+  const app = cleApp();
+  const deja = useDejaInstallee(app);
+  const [reinstaller, setReinstaller] = useState(false);
   const android = isAndroid();
   const ordi = estOrdinateur();
   const codeChrome = useCodeChrome(showToast && android);
@@ -934,6 +990,7 @@ function GestionInstallButton({ themeColor, label }: {
       const { outcome } = await prompt.userChoice;
       if (outcome === "accepted") {
         if (STORAGE_KEY) localStorage.setItem(STORAGE_KEY, "1");
+        noterInstallee(app);
         setInstalled(true);
         setDejaSurEcran(true);
       }
@@ -944,11 +1001,12 @@ function GestionInstallButton({ themeColor, label }: {
     }
   };
 
-  if (installed && dejaSurEcran && !dansLApp) {
+  if (!dansLApp && !reinstaller && ((installed && dejaSurEcran) || deja)) {
     return (
-      <span style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: 13, fontWeight: 600, color: "#166534" }}>
-        {ordi ? tr("✅ Application installée sur cet ordinateur — ouvrez-la depuis son icône (bureau ou menu Démarrer).") : tr("✅ Application déjà installée sur ce téléphone — ouvrez-la depuis son icône (elle peut mettre une minute à apparaître). Ne l'installez pas une deuxième fois.")}
-      </span>
+      <MessageDejaInstallee app={app} onRetiree={() => {
+        if (STORAGE_KEY) localStorage.removeItem(STORAGE_KEY);
+        setInstalled(false); setDejaSurEcran(false); setReinstaller(true);
+      }} />
     );
   }
   if (installed && dansLApp) {
