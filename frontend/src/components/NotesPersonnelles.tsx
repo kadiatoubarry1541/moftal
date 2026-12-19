@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import BudgetPersonnel from "./BudgetPersonnel";
+import EmploiDuTemps from "./EmploiDuTemps";
 
 const API_BASE = import.meta.env.VITE_API_URL || "http://localhost:5002";
 
@@ -43,6 +44,7 @@ const dateCourte = (iso: string) => {
  * Mes notes personnelles 🔒 (Noyau → carte « Moi ») : visibles uniquement par
  * leur auteur. Chaque rubrique a deux blocs : « À faire » et « À ne jamais
  * faire ». Tout est enregistré dans la base (/api/notes-personnelles).
+ * Onglet « Ma semaine » : mon emploi du temps (EmploiDuTemps).
  * Onglet « Mon budget » : le revenu partagé en parts (BudgetPersonnel).
  */
 export default function NotesPersonnelles({ onClose, genre }: { onClose: () => void; genre?: string }) {
@@ -55,7 +57,7 @@ export default function NotesPersonnelles({ onClose, genre }: { onClose: () => v
   const [envoi, setEnvoi] = useState<Bloc | null>(null);
   const [edition, setEdition] = useState<{ id: string; texte: string } | null>(null);
   const [occupee, setOccupee] = useState<string | null>(null);
-  const [vue, setVue] = useState<"notes" | "budget">("notes");
+  const [vue, setVue] = useState<"notes" | "semaine" | "budget">("notes");
 
   const charger = useCallback(async () => {
     setChargement(true);
@@ -155,8 +157,8 @@ export default function NotesPersonnelles({ onClose, genre }: { onClose: () => v
       </div>
 
       {/* Mes notes · Mon budget */}
-      <div className="grid grid-cols-2 gap-1 p-1 mx-3 mt-2 rounded-xl bg-gray-100 dark:bg-gray-800 flex-shrink-0">
-        {([["notes", "📝 Mes notes"], ["budget", "💰 Mon budget"]] as const).map(([id, titre]) => (
+      <div className="grid grid-cols-3 gap-1 p-1 mx-3 mt-2 rounded-xl bg-gray-100 dark:bg-gray-800 flex-shrink-0">
+        {([["notes", "📝 Notes"], ["semaine", "📅 Ma semaine"], ["budget", "💰 Budget"]] as const).map(([id, titre]) => (
           <button key={id} type="button" onClick={() => setVue(id)}
             className={`h-9 rounded-lg text-sm font-semibold transition-all ${
               vue === id ? "bg-white dark:bg-gray-700 text-emerald-700 dark:text-emerald-300 shadow-sm" : "text-gray-500 dark:text-gray-400"}`}>
@@ -167,6 +169,8 @@ export default function NotesPersonnelles({ onClose, genre }: { onClose: () => v
 
       {vue === "budget" ? (
         <div className="flex-1 overflow-y-auto"><BudgetPersonnel /></div>
+      ) : vue === "semaine" ? (
+        <div className="flex-1 overflow-y-auto"><EmploiDuTemps /></div>
       ) : (<>
       {/* Rubriques */}
       <div className="flex gap-2 overflow-x-auto px-3 py-2 border-b border-gray-100 dark:border-gray-800 flex-shrink-0">
