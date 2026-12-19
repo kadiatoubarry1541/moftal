@@ -137,6 +137,12 @@ interface Stats {
     moftal: number; android: number; ios: number; ordinateur: number; personnes: number;
     gestions: number; etablissements: number;
   } | null;
+  // Téléchargements sur le Play Store : « console » = chiffres exacts de la Play Console,
+  // « page » = page publique de l'application (nombre approché et palier « 10+ »)
+  playStore?: {
+    source: "console" | "page"; telechargements: number | null; appareilsActifs: number | null;
+    palier: string | null; date: string | null; maj?: string;
+  } | null;
   recentUsers?: UserData[];
 }
 
@@ -862,12 +868,33 @@ export default function AdminDashboard() {
       )}
 
       {/* Applications installées : chaque appareil compte une fois (jamais deux installations sur le même) */}
-      {!sectorAdminOnly && !isSubAdmin0(userData) && stats?.installations && (
+      {!sectorAdminOnly && !isSubAdmin0(userData) && (stats?.installations || stats?.playStore) && (
         <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-4 mb-6">
           <div className="flex items-baseline justify-between gap-3 flex-wrap mb-3">
             <h3 className="font-bold text-gray-900">📲 Applications installées</h3>
             <span className="text-xs text-gray-500">Appareils où l'application s'est ouverte ces 60 derniers jours</span>
           </div>
+          {stats.playStore && (
+            <div className="rounded-xl border border-green-200 bg-green-50 p-3 mb-3 flex items-center justify-between gap-3 flex-wrap">
+              <div>
+                <div className="text-xs font-semibold text-green-800">▶️ Téléchargements Play Store</div>
+                <div className="text-2xl font-bold text-green-900">
+                  {stats.playStore.telechargements != null
+                    ? stats.playStore.telechargements.toLocaleString("fr-FR")
+                    : stats.playStore.palier || "—"}
+                </div>
+                {stats.playStore.appareilsActifs != null && (
+                  <div className="text-xs text-green-800">{stats.playStore.appareilsActifs.toLocaleString("fr-FR")} appareils où elle est encore installée</div>
+                )}
+              </div>
+              <div className="text-xs text-green-800 text-end max-w-xs">
+                {stats.playStore.source === "console"
+                  ? `Chiffres officiels de la Play Console${stats.playStore.date ? ` (au ${stats.playStore.date})` : ""}`
+                  : `Page publique du Play Store${stats.playStore.palier ? ` — palier affiché : ${stats.playStore.palier}` : ""} (nombre approché)`}
+              </div>
+            </div>
+          )}
+          {stats.installations && (
           <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-3">
             {[
               { val: stats.installations.moftal, label: "Moftal installée", cls: "bg-emerald-50 text-emerald-800 border-emerald-200" },
@@ -883,6 +910,7 @@ export default function AdminDashboard() {
               </div>
             ))}
           </div>
+          )}
           <p className="text-xs text-gray-500 mt-3">Compté depuis la mise en place du suivi : une installation est enregistrée quand la personne ouvre l'application en étant connectée.</p>
         </div>
       )}
