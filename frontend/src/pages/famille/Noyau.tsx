@@ -628,7 +628,7 @@ export default function Noyau() {
                       <span className="w-12 h-12 rounded-full bg-emerald-50 dark:bg-emerald-900/30 flex items-center justify-center text-2xl flex-shrink-0">📝</span>
                       <div className="min-w-0 flex-1 text-left">
                         <p className="text-xs font-semibold text-emerald-600">🔒 Mes notes personnelles</p>
-                        <p className="text-xs text-gray-500 dark:text-gray-400">À faire · À ne jamais faire · Mon budget</p>
+                        <p className="text-xs text-gray-500 dark:text-gray-400">À faire · Ma semaine · Mon budget</p>
                         <p className="text-xs text-gray-400">Visible uniquement par vous</p>
                       </div>
                       <span className="text-2xl text-emerald-500 flex-shrink-0">›</span>
