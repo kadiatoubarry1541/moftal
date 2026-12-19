@@ -380,12 +380,54 @@ router.get('/stats', async (req, res) => {
             COUNT(DISTINCT app) FILTER (WHERE app <> 'moftal')::int                    AS gestions_etablissements
           FROM applications_installees
           WHERE retiree_le IS NULL AND derniere_ouverture > NOW() - INTERVAL '60 days'`);
+        // Détail par gestion interne (app « gestion:CODE » ou « pro:ID »), avec le nom et le logo
+        // de l'établissement. Les deux clés d'un même établissement sont regroupées.
+        const lignes = await sequelize.query(`
+          WITH a AS (
+            SELECT app,
+                   COUNT(*)::int                                           AS appareils,
+                   COUNT(*) FILTER (WHERE plateforme = 'android')::int     AS android,
+                   COUNT(*) FILTER (WHERE plateforme = 'ios')::int         AS ios,
+                   COUNT(*) FILTER (WHERE plateforme = 'ordinateur')::int  AS ordinateur,
+                   ARRAY_AGG(DISTINCT numero_h)                            AS personnes,
+                   MAX(derniere_ouverture)                                 AS derniere
+              FROM applications_installees
+             WHERE app <> 'moftal' AND retiree_le IS NULL
+               AND derniere_ouverture > NOW() - INTERVAL '60 days'
+             GROUP BY app)
+          SELECT DISTINCT ON (a.app) a.*, pa.id::text AS pro_id,
+                 COALESCE(NULLIF(pa.name, ''), mt.name)         AS nom,
+                 COALESCE(NULLIF(mt.logo_url, ''), pa.photo)    AS logo,
+                 COALESCE(pa.type::text, mt.type::text)         AS type,
+                 COALESCE(mt.tenant_code, pa.tenant_code)       AS code
+            FROM a
+            LEFT JOIN management_tenants mt ON a.app = 'gestion:' || mt.tenant_code
+            LEFT JOIN professional_accounts pa
+                   ON a.app = 'pro:' || pa.id::text
+                   OR (mt.tenant_code IS NOT NULL AND pa.tenant_code = mt.tenant_code)
+           ORDER BY a.app, pa.created_at DESC NULLS LAST`, { type: sequelize.QueryTypes.SELECT });
+        const parEtab = new Map();
+        for (const l of lignes) {
+          const cle = l.pro_id || l.app;
+          const e = parEtab.get(cle) || { cle, nom: l.nom || l.app.replace(/^[a-z]+:/, ''), logo: l.logo || null, type: l.type || null,
+            code: l.code || null, appareils: 0, android: 0, ios: 0, ordinateur: 0, personnes: new Set(), derniere: null };
+          if (!e.logo && l.logo) e.logo = l.logo;
+          if (!e.type && l.type) e.type = l.type;
+          e.appareils += l.appareils; e.android += l.android; e.ios += l.ios; e.ordinateur += l.ordinateur;
+          (l.personnes || []).forEach((p) => e.personnes.add(p));
+          if (!e.derniere || new Date(l.derniere) > new Date(e.derniere)) e.derniere = l.derniere;
+          parEtab.set(cle, e);
+        }
+        const parGestion = [...parEtab.values()]
+          .map((e) => ({ ...e, personnes: e.personnes.size }))
+          .sort((x, y) => y.appareils - x.appareils || String(x.nom).localeCompare(String(y.nom)));
         installations = {
           moftal: r.moftal, android: r.moftal_android, ios: r.moftal_ios, ordinateur: r.moftal_ordinateur,
-          personnes: r.moftal_personnes, gestions: r.gestions, etablissements: r.gestions_etablissements,
+          personnes: r.moftal_personnes, gestions: r.gestions, etablissements: parGestion.length,
+          parGestion,
         };
       } else {
-        installations = { moftal: 0, android: 0, ios: 0, ordinateur: 0, personnes: 0, gestions: 0, etablissements: 0 };
+        installations = { moftal: 0, android: 0, ios: 0, ordinateur: 0, personnes: 0, gestions: 0, etablissements: 0, parGestion: [] };
       }
     } catch (e) {
       console.error('stats installations:', e.message);

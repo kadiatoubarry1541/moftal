@@ -136,6 +136,11 @@ interface Stats {
   installations?: {
     moftal: number; android: number; ios: number; ordinateur: number; personnes: number;
     gestions: number; etablissements: number;
+    // Installations de l'app de chaque gestion interne
+    parGestion?: {
+      cle: string; nom: string; logo: string | null; type: string | null; code: string | null;
+      appareils: number; android: number; ios: number; ordinateur: number; personnes: number; derniere: string | null;
+    }[];
   } | null;
   // Téléchargements sur le Play Store : « console » = chiffres exacts de la Play Console,
   // « page » = page publique de l'application (nombre approché et palier « 10+ »)
@@ -910,6 +915,53 @@ export default function AdminDashboard() {
               </div>
             ))}
           </div>
+          )}
+          {stats.installations?.parGestion && stats.installations.parGestion.length > 0 && (
+            <details className="mt-4" open={stats.installations.parGestion.length <= 8}>
+              <summary className="cursor-pointer text-sm font-bold text-gray-800">
+                Installations par gestion interne ({stats.installations.parGestion.length})
+              </summary>
+              <div className="mt-2 overflow-x-auto">
+                <table className="w-full text-sm">
+                  <thead>
+                    <tr className="text-xs text-gray-500 text-start border-b border-gray-200">
+                      <th className="py-2 pe-2 text-start font-semibold">Établissement</th>
+                      <th className="py-2 px-2 text-end font-semibold">Appareils</th>
+                      <th className="py-2 px-2 text-end font-semibold">Android</th>
+                      <th className="py-2 px-2 text-end font-semibold">iPhone / iPad</th>
+                      <th className="py-2 px-2 text-end font-semibold">Ordinateurs</th>
+                      <th className="py-2 px-2 text-end font-semibold">Personnes</th>
+                      <th className="py-2 ps-2 text-end font-semibold">Dernière ouverture</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {stats.installations.parGestion.map((g) => (
+                      <tr key={g.cle} className="border-b border-gray-100 last:border-0">
+                        <td className="py-2 pe-2">
+                          <div className="flex items-center gap-2 min-w-0">
+                            <div className="w-8 h-8 rounded-lg overflow-hidden ring-1 ring-gray-200 flex-shrink-0">
+                              <LogoEtablissement src={g.logo} name={g.nom} type={g.type || undefined} fontSize={14} />
+                            </div>
+                            <div className="min-w-0">
+                              <div className="font-semibold text-gray-900 truncate">{g.nom}</div>
+                              {g.type && <div className="text-xs text-gray-500 truncate">{g.type}</div>}
+                            </div>
+                          </div>
+                        </td>
+                        <td className="py-2 px-2 text-end font-bold text-indigo-700">{g.appareils}</td>
+                        <td className="py-2 px-2 text-end">{g.android}</td>
+                        <td className="py-2 px-2 text-end">{g.ios}</td>
+                        <td className="py-2 px-2 text-end">{g.ordinateur}</td>
+                        <td className="py-2 px-2 text-end">{g.personnes}</td>
+                        <td className="py-2 ps-2 text-end text-xs text-gray-500 whitespace-nowrap">
+                          {g.derniere ? new Date(g.derniere).toLocaleDateString("fr-FR") : "—"}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </details>
           )}
           <p className="text-xs text-gray-500 mt-3">Compté depuis la mise en place du suivi : une installation est enregistrée quand la personne ouvre l'application en étant connectée.</p>
         </div>
