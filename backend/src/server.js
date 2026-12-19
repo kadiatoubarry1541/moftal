@@ -101,6 +101,7 @@ import { idempotence } from './middleware/idempotence.js';
 import { echecsSynchro } from './middleware/echecsSynchro.js';
 import quotasRoutes from './routes/quotas.js';
 import nouveautesRoutes from './routes/nouveautes.js';
+import installationsRoutes from './routes/installations.js';
 import responsablesRoutes from './routes/responsables.js';
 import infoCardsRoutes from './routes/infoCards.js';
 import familyFundRoutes from './routes/familyFund.js';
@@ -479,6 +480,7 @@ app.use('/api/famille-elargie', familleElargieRoutes);
 app.use('/api/couple', coupleRoutes);
 app.use('/api/unread', unreadRoutes); // messages non lus du bouton 💬
 app.use('/api/nouveautes', nouveautesRoutes); // pastilles « nouveautés » des rubriques
+app.use('/api/installations', installationsRoutes); // une app installée une seule fois par appareil
 app.use('/api/responsables', responsablesRoutes); // chefs de quartier, maires… validés par l'admin
 app.use('/api/family-core', familyCoreRoutes);
 app.use('/api/science', scienceRoutes);

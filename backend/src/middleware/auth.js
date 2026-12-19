@@ -81,6 +81,7 @@ const PROVISIONAL_PRO_SPACE_ROUTES = [
   /^\/api\/djomy\/(initiate|gateway|status\/)/, // paiement Djomy (PaymentModal) : payer / débloquer son abonnement
   /^\/api\/education/,                  // outils de la gestion école
   /^\/api\/upload\/?(\?|$)/,             // envoi d'une photo / vidéo depuis la gestion
+  /^\/api\/installations/,              // app de la gestion déjà installée sur cet appareil ?
 ];
 
 async function ownsApprovedProAccount(numeroH) {

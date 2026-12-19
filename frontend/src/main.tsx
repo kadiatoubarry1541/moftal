@@ -12,7 +12,8 @@ import PWAUpdatePrompt from "./components/PWAUpdatePrompt";
 import { installOfflineSync } from "./utils/offlineSync";
 import { installerLimiteDureesMedias } from "./utils/dureesMedias";
 import { echangerCodeOuverture } from "./utils/codeOuverture";
-import { noterLancementApp, appPlayInstallee } from "./utils/appMoftalInstallee";
+import { noterLancementApp, appPlayInstallee, estDansAppPlay } from "./utils/appMoftalInstallee";
+import { signalerApplicationOuverte } from "./utils/applicationInstallee";
 import { signalerErreur, erreurSansImportance } from "./utils/signalerErreur";
 
 // Supprimer les anciennes données de test qui stockaient des mots de passe en clair
@@ -162,6 +163,9 @@ window.addEventListener('beforeinstallprompt', (e) => {
 });
 
 function initAndRender() {
+  // App installée ouverte : notée en base pour cet appareil, pour que le site
+  // dise ensuite « déjà installée » au lieu de proposer une 2e installation.
+  signalerApplicationOuverte(estDansAppPlay());
   // Santé & Éducation : données gardées sur l'appareil + envoi différé hors connexion
   installOfflineSync();
   // Vidéos 1 min max, audios 5 s max — vérifié pour tous les champs fichier
