@@ -5,6 +5,7 @@ import { sequelize } from '../config/database.js';
 import { authenticate, requireAdmin, MASTER_ADMIN_NUMEROS } from '../middleware/auth.js';
 import { listerEchecsSynchro } from '../middleware/echecsSynchro.js';
 import { modePaiementDjomy } from './djomyPayment.js';
+import { telechargementsPlayStore } from '../utils/playStore.js';
 
 const router = express.Router();
 
@@ -389,6 +390,13 @@ router.get('/stats', async (req, res) => {
     } catch (e) {
       console.error('stats installations:', e.message);
     }
+
+    // Téléchargements Play Store : jamais plus de 4 s d'attente (la lecture continue
+    // en arrière-plan et le chiffre apparaît au prochain chargement).
+    const playStore = await Promise.race([
+      telechargementsPlayStore().catch(() => null),
+      new Promise((r) => setTimeout(() => r(null), 4000)),
+    ]);
     
     res.json({
       success: true,
@@ -401,6 +409,7 @@ router.get('/stats', async (req, res) => {
         totalAdmins,
         totalFamilies: families.length,
         installations,
+        playStore,
         recentUsers
       }
     });
