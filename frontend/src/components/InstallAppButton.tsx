@@ -392,8 +392,8 @@ function InstallationALArrivee({ name, logoUrl, themeColor }: { name?: string; l
       const cleInvitation = cleInstallee ? `installInvite_${cleInstallee}` : null;
       let depuisMoftal = false;
       try { depuisMoftal = sessionStorage.getItem("gestionOuverteDepuisMoftal") === "1"; } catch { /* ignore */ }
-      const dejaInstallee = (estEnModeApp() && !depuisMoftal) || (cleInstallee && localStorage.getItem(cleInstallee) === "1");
-      if (!cleInvitation || dejaInstallee || surSiteMoftal() || !invitationPossible(cleInvitation)) return;
+      const noteeIci = (estEnModeApp() && !depuisMoftal) || (cleInstallee && localStorage.getItem(cleInstallee) === "1");
+      if (!cleInvitation || noteeIci || surSiteMoftal() || !invitationPossible(cleInvitation)) return;
       // Déjà installée sur cet appareil (vu par l'app elle-même, en base) : pas d'invitation
       minuterie = setTimeout(() => {
         void dejaInstallee(app).then((oui) => { if (!oui) { noterInvitation(cleInvitation); setOuvert(true); } });
