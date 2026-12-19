@@ -40,7 +40,21 @@
           var origin = encodeURIComponent(window.location.origin);
           var proMatch = p.match(/^\/espace-pro\/([^/]+)/);
           var gestionMatch = p.match(/^(\/gestion-[^/]+\/([^/]+))/);
-          if (p.startsWith('/info-wallou')) {
+          var h = window.location.hostname;
+          var surMoftal = /(^|\.)moftal\.com$/.test(h) && h.indexOf('gestions.') !== 0;
+          if (gestionMatch && surMoftal) {
+            // L'app d'une gestion ne s'installe que depuis gestions.moftal.com : installée
+            // aussi depuis moftal.com, le téléphone en ferait une deuxième application.
+            link.parentNode.removeChild(link);
+            var iconeIPhone = document.getElementById('apple-icon');
+            if (iconeIPhone) iconeIPhone.href = '/api/professionals/tenant-icon-png/' + gestionMatch[2];
+          } else if (!proMatch && !gestionMatch && /Android/i.test(navigator.userAgent)
+              && !p.startsWith('/info-wallou') && !p.startsWith('/professeur-ia')) {
+            // Android : Moftal = l'application du Play Store. Ce manifest la déclare,
+            // le téléphone propose donc celle-ci (ou « Ouvrir » si elle est déjà là)
+            // et n'installe jamais une deuxième Moftal depuis le site.
+            link.href = '/manifest-android.webmanifest';
+          } else if (p.startsWith('/info-wallou')) {
             link.href = '/manifest-info-moftal.webmanifest';
           } else if (p.startsWith('/professeur-ia')) {
             link.href = '/manifest-ia-education-moftal.webmanifest';

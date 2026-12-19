@@ -127,7 +127,12 @@ const _gestionMatch = _pathname.match(/^(\/gestion-[^/]+\/([^/]+))/);
 
 const _pageOrigin = encodeURIComponent(window.location.origin);
 
-if (_proPathMatch && _manifestLink) {
+const _host = window.location.hostname;
+if (_gestionMatch && _manifestLink && /(^|\.)moftal\.com$/.test(_host) && !_host.startsWith('gestions.')) {
+  // Gestion ouverte sur moftal.com : son app ne s'installe que depuis
+  // gestions.moftal.com (sinon deux applications pour la même gestion).
+  _manifestLink.remove();
+} else if (_proPathMatch && _manifestLink) {
   // EspacePro (/espace-pro/:id) → manifest same-origin via proxy /api/
   _manifestLink.setAttribute('href', `/api/professionals/pro-manifest/${_proPathMatch[1]}?origin=${_pageOrigin}`);
 } else if (_gestionMatch && _manifestLink) {
