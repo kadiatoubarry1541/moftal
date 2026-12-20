@@ -622,18 +622,17 @@ export default function Noyau() {
                     </div>
                     <span className="text-2xl text-emerald-500 flex-shrink-0">›</span>
                   </button>
-                  {!demo && (
-                    <button type="button" onClick={() => setNotesPerso(true)}
-                      className="mt-2 w-full flex items-center gap-3 rounded-xl border border-emerald-200 bg-white dark:bg-gray-800 dark:border-emerald-900/40 p-3 shadow-sm hover:border-emerald-300 hover:bg-emerald-50/50 active:scale-[0.99] transition-all">
-                      <span className="w-12 h-12 rounded-full bg-emerald-50 dark:bg-emerald-900/30 flex items-center justify-center text-2xl flex-shrink-0">📝</span>
-                      <div className="min-w-0 flex-1 text-left">
-                        <p className="text-xs font-semibold text-emerald-600">🔒 Mes notes personnelles</p>
-                        <p className="text-xs text-gray-500 dark:text-gray-400">À faire · Ma semaine · Mon budget</p>
-                        <p className="text-xs text-gray-400">Visible uniquement par vous</p>
-                      </div>
-                      <span className="text-2xl text-emerald-500 flex-shrink-0">›</span>
-                    </button>
-                  )}
+                  {/* Mes notes : toujours visibles, même pendant l'aperçu admin (ce sont mes vraies notes) */}
+                  <button type="button" onClick={() => setNotesPerso(true)}
+                    className="mt-2 w-full flex items-center gap-3 rounded-xl border border-emerald-200 bg-white dark:bg-gray-800 dark:border-emerald-900/40 p-3 shadow-sm hover:border-emerald-300 hover:bg-emerald-50/50 active:scale-[0.99] transition-all">
+                    <span className="w-12 h-12 rounded-full bg-emerald-50 dark:bg-emerald-900/30 flex items-center justify-center text-2xl flex-shrink-0">📝</span>
+                    <div className="min-w-0 flex-1 text-left">
+                      <p className="text-xs font-semibold text-emerald-600">🔒 Mes notes personnelles</p>
+                      <p className="text-xs text-gray-500 dark:text-gray-400">À faire · Ma semaine · Mon budget</p>
+                      <p className="text-xs text-gray-400">Visible uniquement par vous</p>
+                    </div>
+                    <span className="text-2xl text-emerald-500 flex-shrink-0">›</span>
+                  </button>
                 </div>
                 <div>
                   <GroupHeader
