@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { config } from '../config/api';
 import ProSection from '../components/ProSection';
 import { useTraduction } from '../i18n/traduction';
+import { useServicesIntegre } from '../components/ServicesIntegre';
 
 const API_ORIGIN = (config.API_BASE_URL || '').replace(/\/api\/?$/, '') || '';
 
@@ -40,6 +41,7 @@ function AnnonceImage({ src, alt }: { src?: string; alt: string }) {
 
 export default function Immobilier() {
   const navigate = useNavigate();
+  const integre = useServicesIntegre();
   const { tr } = useTraduction();
   const [annonces, setAnnonces] = useState<Annonce[]>([]);
   const [loading, setLoading] = useState(true);
@@ -66,6 +68,7 @@ export default function Immobilier() {
 
   return (
     <div className="max-w-4xl mx-auto px-4 py-4">
+      {!integre && (
       <button
         type="button"
         onClick={() => navigate('/services')}
@@ -73,6 +76,7 @@ export default function Immobilier() {
       >
         {tr("← Retour")}
       </button>
+      )}
 
       <div className="mb-6 flex items-center gap-3 rounded-2xl bg-lime-700 px-4 py-3 text-white shadow-md">
         <span className="text-3xl leading-none">🏘️</span>

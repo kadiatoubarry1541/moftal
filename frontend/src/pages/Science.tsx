@@ -4,6 +4,7 @@ import { QuickMediaCapture } from '../components/QuickMediaCapture';
 import ProSection from '../components/ProSection';
 import { useI18n } from '../i18n/useI18n';
 import ErreurChargement from "../components/ErreurChargement";
+import { useServicesIntegre } from '../components/ServicesIntegre';
 
 const API_BASE = (import.meta.env.VITE_API_URL || 'http://localhost:5002').replace(/\/api\/?$/, '');
 
@@ -81,6 +82,7 @@ export default function Science() {
     notes: ''
   });
   const navigate = useNavigate();
+  const integre = useServicesIntegre();
 
   const [newPost, setNewPost] = useState({
     title: '',
@@ -387,12 +389,14 @@ export default function Science() {
                   </p>
                 </div>
               )}
+              {!integre && (
               <button
                 onClick={() => navigate('/moi')}
                 className="bg-gray-100 hover:bg-gray-200 text-gray-700 px-4 py-2 rounded-lg transition-colors"
               >
                 ← Retour
               </button>
+              )}
             </div>
           </div>
         </div>

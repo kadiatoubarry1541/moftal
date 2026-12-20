@@ -1,16 +1,19 @@
 import { useNavigate } from 'react-router-dom';
 import ProSection from '../components/ProSection';
 import { useTraduction } from '../i18n/traduction';
+import { useServicesIntegre } from '../components/ServicesIntegre';
 
 // Rubrique Juridique : uniquement des cabinets privés (avocats, conseil juridique),
 // vérifiés par l'administrateur avant d'apparaître.
 export default function Juridique() {
   const navigate = useNavigate();
+  const integre = useServicesIntegre();
   const { tr } = useTraduction();
 
   return (
     <div className="max-w-4xl mx-auto px-4 py-4">
 
+      {!integre && (
       <button
         type="button"
         onClick={() => navigate('/services')}
@@ -18,6 +21,7 @@ export default function Juridique() {
       >
         ← {tr("Retour")}
       </button>
+      )}
 
       <div className="mb-6 flex items-center gap-3 rounded-2xl bg-gradient-to-r from-red-900 to-amber-700 px-4 py-3 text-white shadow-md">
         <span className="text-3xl leading-none">⚖️</span>

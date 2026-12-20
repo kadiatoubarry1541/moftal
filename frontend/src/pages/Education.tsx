@@ -6,6 +6,7 @@ import ProSection from '../components/ProSection';
 import { sortByProximity, getUserGeoContext, requestGPS, type UserGeoContext } from '../utils/proximity';
 import { useI18n } from '../i18n/useI18n';
 import ErreurChargement from "../components/ErreurChargement";
+import { useServicesIntegre } from '../components/ServicesIntegre';
 
 interface UserData {
   numeroH: string;
@@ -191,6 +192,7 @@ export default function Education() {
     mediaFile: null as File | null
   });
   const navigate = useNavigate();
+  const integre = useServicesIntegre();
 
   const [professorRequestForm, setProfessorRequestForm] = useState({
     numeroH: '',
@@ -682,12 +684,14 @@ export default function Education() {
       <div className="bg-white shadow-sm">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between py-3">
+            {!integre && (
             <button
               onClick={() => navigate('/moi')}
               className="bg-gray-100 hover:bg-gray-200 text-gray-700 px-4 py-2 rounded-lg transition-colors flex-shrink-0"
             >
               {t('btn.back_arrow')}
             </button>
+            )}
             <div className="flex items-center gap-2 flex-wrap">
               <button
                 onClick={() => navigate('/famille/inspir')}

@@ -57,9 +57,9 @@ export default function Famille() {
     const session = JSON.parse(localStorage.getItem('session_user') || '{}')
     const u = session.userData || session
     const ville = u?.lieuResidence2 || u?.lieuResidence3 || u?.ville || ''
-    const params = new URLSearchParams({ type: 'mairie' })
-    if (ville) params.set('city', ville)
-    navigate(`/liste-professionnels?${params.toString()}`)
+    const params = new URLSearchParams({ cat: 'mairie' })
+    if (ville) params.set('ville', ville)
+    navigate(`/services?${params.toString()}`, { state: { depuis: 'famille' } })
   }
 
   const current = MENU_ITEMS.find(m => m.id === activeTab)

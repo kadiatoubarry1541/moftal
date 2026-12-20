@@ -5,6 +5,7 @@ import { GESTION_VITRINE_PATHS } from "../utils/gestionVitrines";
 import LogoEtablissement from "./LogoEtablissement";
 import { useTraduction } from "../i18n/traduction";
 import { avecLibellesServices } from "../utils/libellesServices";
+import { useServicesIntegre } from "./ServicesIntegre";
 
 const API_BASE = import.meta.env.VITE_API_URL || "http://localhost:5002";
 
@@ -49,6 +50,8 @@ interface ProSectionProps {
 export default function ProSection({ type, title, icon, description, hideEmptyMessage }: ProSectionProps) {
   const navigate = useNavigate();
   const { tr } = useTraduction();
+  // Dans la page Services, la recherche du haut remplace celle-ci
+  const integre = useServicesIntegre();
   const [rawAccounts, setRawAccounts] = useState<ProAccount[]>([]);
   const [tenants, setTenants] = useState<GestionTenant[]>([]);
   const [loading, setLoading] = useState(true);
@@ -151,7 +154,7 @@ export default function ProSection({ type, title, icon, description, hideEmptyMe
       )}
 
       {/* Recherche */}
-      {accounts.length > 0 && (
+      {accounts.length > 0 && !integre && (
         <input type="text" value={search} onChange={e => setSearch(e.target.value)}
           placeholder={tr("Rechercher par nom, adresse ou ville...")}
           className="w-full min-h-[40px] px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 mb-4 text-sm" />
