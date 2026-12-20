@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import ProSection from '../components/ProSection';
 import { sortByProximity, getUserGeoContext, proximityLabel, requestGPS, type UserGeoContext } from '../utils/proximity';
 import { useI18n } from '../i18n/useI18n';
+import { useServicesIntegre } from '../components/ServicesIntegre';
 interface UserData {
   numeroH: string;
   prenom: string;
@@ -69,6 +70,7 @@ export default function Sante() {
   const [userGeo, setUserGeo] = useState<UserGeoContext>(getUserGeoContext());
   const [gpsActive, setGpsActive] = useState(false);
   const navigate = useNavigate();
+  const integre = useServicesIntegre();
 
   // Re-tri réactif quand GPS arrive ou données changent
   const hospitals = useMemo(() => sortByProximity(rawHospitals, userGeo), [rawHospitals, userGeo]);
@@ -226,12 +228,14 @@ export default function Sante() {
               >
                 {t('sante.emergency_btn')}
               </button>
+              {!integre && (
               <button
                 onClick={() => navigate('/moi')}
                 className="bg-gray-100 hover:bg-gray-200 text-gray-700 px-4 py-2 rounded-lg transition-colors"
               >
                 {t('btn.back_arrow')}
               </button>
+              )}
             </div>
           </div>
         </div>

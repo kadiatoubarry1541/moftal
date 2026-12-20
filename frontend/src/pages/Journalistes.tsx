@@ -1,15 +1,18 @@
 import { useNavigate } from 'react-router-dom';
 import ProSection from '../components/ProSection';
 import { useTraduction } from "../i18n/traduction";
+import { useServicesIntegre } from '../components/ServicesIntegre';
 
 export default function Journalistes() {
   const navigate = useNavigate();
+  const integre = useServicesIntegre();
   const { tr } = useTraduction();
 
   return (
     <div className="max-w-4xl mx-auto px-4 py-4">
 
       {/* Bouton retour */}
+      {!integre && (
       <button
         type="button"
         onClick={() => navigate('/services')}
@@ -17,6 +20,7 @@ export default function Journalistes() {
       >
         {tr("← Retour")}
       </button>
+      )}
 
       {/* Header */}
       <div className="mb-6 flex items-center gap-3 rounded-2xl bg-yellow-600 px-4 py-3 text-white shadow-md">
