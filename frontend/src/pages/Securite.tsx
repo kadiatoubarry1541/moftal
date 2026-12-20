@@ -5,6 +5,7 @@ import ProSection from '../components/ProSection';
 import { sortByProximity, getUserGeoContext, proximityLabel, requestGPS, type UserGeoContext } from '../utils/proximity';
 import WorldMap from '../components/WorldMap';
 import './Securite.css';
+import { useServicesIntegre } from '../components/ServicesIntegre';
 
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5002';
 
@@ -62,6 +63,7 @@ export default function Securite() {
   } | null>(null);
   const [locationCheckLoading, setLocationCheckLoading] = useState(false);
   const navigate = useNavigate();
+  const integre = useServicesIntegre();
   const { tr } = useTraduction();
 
   // Re-tri réactif quand GPS arrive
@@ -224,12 +226,14 @@ export default function Securite() {
               </p>
             </div>
             <div className="flex space-x-4">
+              {!integre && (
               <button
                 onClick={() => navigate("/compte")}
                 className="bg-gray-100 dark:bg-gray-700 hover:bg-gray-200 dark:hover:bg-gray-600 text-gray-700 dark:text-gray-300 px-4 py-2 rounded-lg transition-colors"
               >
                 ← {tr("Retour")}
               </button>
+              )}
             </div>
           </div>
         </div>

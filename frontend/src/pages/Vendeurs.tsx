@@ -1,14 +1,17 @@
 import { useNavigate } from 'react-router-dom';
 import ProSection from '../components/ProSection';
 import { useTraduction } from '../i18n/traduction';
+import { useServicesIntegre } from '../components/ServicesIntegre';
 
 export default function Vendeurs() {
   const navigate = useNavigate();
+  const integre = useServicesIntegre();
   const { tr } = useTraduction();
 
   return (
     <div className="max-w-4xl mx-auto px-4 py-4">
 
+      {!integre && (
       <button
         type="button"
         onClick={() => navigate('/services')}
@@ -16,6 +19,7 @@ export default function Vendeurs() {
       >
         {tr("← Retour")}
       </button>
+      )}
 
       <div className="mb-6 flex items-center gap-3 rounded-2xl bg-sky-600 px-4 py-3 text-white shadow-md">
         <span className="text-3xl leading-none">🛍️</span>
