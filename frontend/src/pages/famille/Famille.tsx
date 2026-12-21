@@ -11,15 +11,14 @@ import Pastille from '../../components/Pastille'
 import { useNouveautes, useMarquerVu } from '../../utils/nouveautes'
 
 const AmitieTab     = lazy(() => import('./MesAmours'))
-const RecitTab      = lazy(() => import('../HistoireHumanite'))
 const SolidariteTab = lazy(() => import('../Solidarite'))
 
-type TabId = 'heritage' | 'amitie' | 'recit' | 'solidarite'
+// Récit est maintenant dans Solidarité, juste après Racines.
+type TabId = 'heritage' | 'amitie' | 'solidarite'
 
 const MENU_ITEMS: { id: TabId; emoji: string; labelKey: string }[] = [
   { id: 'heritage',   emoji: '🌳', labelKey: 'famille.menu.heritage'   },
-  { id: 'amitie',     emoji: '💕', labelKey: 'famille.menu.amitie'     },
-  { id: 'recit',      emoji: '📜', labelKey: 'famille.menu.recit'      },
+  { id: 'amitie',     emoji: '💞', labelKey: 'famille.menu.amitie'     },
   { id: 'solidarite', emoji: '🤝', labelKey: 'famille.menu.solidarite' },
 ]
 
@@ -64,7 +63,6 @@ export default function Famille() {
 
   const current = MENU_ITEMS.find(m => m.id === activeTab)
   const nouveautes = useNouveautes()
-  useMarquerVu('recit', activeTab === 'recit')
   useMarquerVu('amitie', activeTab === 'amitie')
 
   return (
@@ -145,9 +143,9 @@ export default function Famille() {
                 key={item.id}
                 type="button"
                 onClick={() => handleSelect(item.id)}
-                className="relative flex flex-col items-center gap-2 rounded-xl border border-gray-200 bg-white px-3 py-6 hover:bg-gray-50 active:bg-gray-100 transition-colors shadow-sm"
+                className={`relative flex flex-col items-center gap-2 rounded-xl border border-gray-200 bg-white px-3 py-6 hover:bg-gray-50 active:bg-gray-100 transition-colors shadow-sm${item.id === 'heritage' ? ' col-span-2' : ''}`}
               >
-                <Pastille className="absolute top-2 right-2" n={item.id === 'heritage' ? nouveautes.galerie : item.id === 'recit' ? nouveautes.recit : item.id === 'amitie' ? nouveautes.amitie : 0} />
+                <Pastille className="absolute top-2 right-2" n={item.id === 'heritage' ? nouveautes.galerie : item.id === 'solidarite' ? nouveautes.recit : item.id === 'amitie' ? nouveautes.amitie : 0} />
                 {item.id === 'heritage'
                   ? <img src="/icones/famille-arbre.svg" alt="" width={46} height={48} className="h-12 w-auto max-w-full -my-[9px]" />
                   : <img src={`/icones/${item.id}.svg`} alt="" width={36} height={36} className="h-9 w-9 object-contain" />}
@@ -166,7 +164,6 @@ export default function Famille() {
           }>
             {activeTab === 'heritage'   && <HeritageTab />}
             {activeTab === 'amitie'     && <AmitieTab embedded ref={amitieRef} />}
-            {activeTab === 'recit'      && <RecitTab />}
             {activeTab === 'solidarite' && <SolidariteTab />}
           </Suspense>
         )}
