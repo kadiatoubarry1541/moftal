@@ -751,6 +751,17 @@ export function FloatingGuideIA() {
             </div>
           </div>
 
+          {/* Nous contacter : e-mail et téléphone de Moftal (ceux du pied de page),
+              en tête du Guide IA pour que chacun puisse nous joindre facilement. */}
+          <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 px-3 py-1.5 flex-shrink-0 bg-gray-900 text-[11px]">
+            <a href="mailto:support@moftal.com" className="text-gray-200 hover:text-white underline">
+              ✉️ support@moftal.com
+            </a>
+            <a href="tel:+224625326037" className="text-gray-200 hover:text-white underline">
+              📞 +224 625 32 60 37
+            </a>
+          </div>
+
           {/* Zone messages */}
           <div
             className="flex-1 overflow-y-auto px-3 py-3 space-y-3"
