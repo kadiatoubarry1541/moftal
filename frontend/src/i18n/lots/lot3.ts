@@ -579,18 +579,18 @@ const lot: Lot = {
     "Moftal ina jogii hakke waylude sarɗiiji ɗii e kala sahaa. A habrete e tintinol tuma nde ceŋotoɗaa fahin. So a jokkii kuutorde platform caggal waylugol, a jaɓii sarɗiiji kese ɗii. So a jaɓaani, aɗa waawi momtude konte maa ko aldaa e njoɓdi.",
   ],
 
-  // ── Racines ──
+  // ── Ma tribu (page Racines) ──
   "Moi": ["Me", "أنا", "Ne", "Miin"],
   "Génération {g}": ["Generation {g}", "الجيل {g}", "Bɔnsɔn {g}", "Asli {g}"],
-  "Tes Racines t'attendent": ["Your Roots are waiting for you", "جذورك في انتظارك", "I lilaw b'i makɔnɔ", "Ɗaɗi maa ina fadi ma"],
+  "Ta tribu t'attend": ["Your tribe is waiting for you", "قبيلتك في انتظارك", "I ka siya b'i makɔnɔ", "Leñol maa ina fadi ma"],
   "Pour rejoindre ta communauté automatiquement, tu dois renseigner ton ethnie dans ton profil.": ["To join your community automatically, you must enter your ethnic group in your profile.", "للانضمام إلى مجتمعك تلقائيًا، يجب أن تحدد عرقك في ملفك الشخصي.", "Walasa ka don i ka jɛkulu la i yɛrɛ ma, i ka kan ka i siya sɛbɛn i ka porofili la.", "Ngam naatde e renndo maa e hoore mum, ina haani winndaa leñol maa e profil maa."],
   "Compléter mon profil": ["Complete my profile", "إكمال ملفي الشخصي", "N ka porofili dafa", "Timmin profil am"],
   "Solidarité": ["Solidarity", "التضامن", "Dɛmɛnɔgɔnya", "Ballondiral"],
   "Mode aperçu administrateur": ["Administrator preview mode", "وضع معاينة المسؤول", "Ɲɛmɔgɔ lajɛli cogoya", "Mbaydi yiyannde jiiloowo"],
   "Votre ethnie n'est pas renseignée. Vos utilisateurs verront ici tous les membres qui partagent leur ethnie — avec leurs noms, photos, villes et générations. Ajoutez votre ethnie dans votre profil pour voir votre vraie communauté.": ["Your ethnic group is not filled in. Your users will see here all the members who share their ethnic group — with their names, photos, cities and generations. Add your ethnic group to your profile to see your real community.", "لم يتم تحديد عرقك. سيرى مستخدموك هنا جميع الأعضاء الذين يشاركونهم العرق نفسه — بأسمائهم وصورهم ومدنهم وأجيالهم. أضف عرقك إلى ملفك الشخصي لرؤية مجتمعك الحقيقي.", "I ka siya ma sɛbɛn. I ka baarakɛlaw bɛna tɔnden minnu ni u ka siya ye kelen ye, olu bɛɛ ye yan — u tɔgɔw, u jaw, u duguw ani u bɔnsɔnw. I ka siya fara i ka porofili kan walasa ka i ka jɛkulu yɛrɛ ye.", "Leñol maa winndaaka. Kuutorooɓe maa yiyay ɗoo tergal fof ɓe leñol maɓɓe ko gootol — e inɗe maɓɓe, nate maɓɓe, gure maɓɓe e asliiji maɓɓe. Ɓeydu leñol maa e profil maa ngam yiyde renndo maa goonga."],
-  "Tes Racines": ["Your Roots", "جذورك", "I lilaw", "Ɗaɗi maa"],
+  "Ma tribu": ["My tribe", "قبيلتي", "N ka siya", "Leñol am"],
   "Communauté {ethnie}": ["{ethnie} community", "مجتمع {ethnie}", "{ethnie} jɛkulu", "Renndo {ethnie}"],
-  "Aperçu — Page Racines": ["Preview — Roots page", "معاينة — صفحة الجذور", "Lajɛli — Lilaw ɲɛ", "Yiyannde — Hello Ɗaɗi"],
+  "Aperçu — Page Ma tribu": ["Preview — My tribe page", "معاينة — صفحة قبيلتي", "Lajɛli — N ka siya ɲɛ", "Yiyannde — Hello Leñol am"],
   "membres": ["members", "أعضاء", "tɔndenw", "tergal"],
   "membre": ["member", "عضو", "tɔnden", "tergal"],
   "Tous les membres de la plateforme qui partagent l'ethnie": ["All platform members who share the ethnic group", "جميع أعضاء المنصة الذين ينتمون إلى عرق", "Pilatifɔrɔmu tɔnden minnu bɛɛ siya ye", "Tergal platform fof ɓe leñol maɓɓe ko"],
