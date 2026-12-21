@@ -26,7 +26,6 @@ import { useTraduction } from "./i18n/traduction";
 import { Home } from "./pages/Home";
 import Pastille from "./components/Pastille";
 import { useNouveautes } from "./utils/nouveautes";
-import { AProposMoftal } from "./components/AProposMoftal";
 
 // Toutes les autres pages — lazy (chargées à la demande)
 const Login = lazy(() => import("./pages/Login").then(m => ({ default: m.Login })));
@@ -480,8 +479,7 @@ function App() {
                   le carreau profil agrandi vers le haut) */}
               <div className="flex items-center gap-2 flex-shrink-0 mt-1">
                 {isAccueilConnecte && (
-                  // Le logo ouvre « À propos » : contact, conditions, confidentialité, Guide IA
-                  // (le contenu de l'ancien pied de page)
+                  // Le logo ouvre le contenu du pied de page, déplacé tel quel
                   <button type="button" onClick={() => setAproposOuvert(true)} className="no-touch-target flex-shrink-0 hover:opacity-80 transition-opacity" aria-label="À propos de Moftal">
                     <img src="/logo-moftal.svg" alt="Moftal" width="66" height="66" style={{ width: 66, height: 66, display: "block" }}/>
                   </button>
@@ -996,20 +994,57 @@ function App() {
         </div>
       )}
 
+      {/* Connecté : le contenu du pied de page est déplacé tel quel dans le logo Moftal
+          de l'accueil (même bloc, mêmes textes). Le Guide IA reste à sa place, en bas. */}
+      {aproposOuvert && (
+        <div className="fixed inset-0 z-[70] bg-black/40" onClick={() => setAproposOuvert(false)}>
+          <footer
+            role="dialog"
+            aria-label="À propos de Moftal"
+            onClick={(e) => e.stopPropagation()}
+            className="absolute left-2 right-2 top-[104px] rounded-2xl shadow-2xl bg-gray-900 text-white py-2"
+          >
+            <div className="mx-auto px-6 text-center space-y-0">
+            <p className="text-gray-300 text-[9px] leading-tight">
+              <span style={{ color: "#22a722" }} className="font-bold inline-flex items-center gap-[3px] align-middle">
+                <span style={{ background: "white", borderRadius: 4, padding: 1.5, display: "inline-flex", alignItems: "center", justifyContent: "center" }}>
+                  <img src="/logo-moftal.svg" alt="" width={9} height={9} style={{ display: "block", objectFit: "contain" }} />
+                </span>
+                {t('footer.copy').replace('{year}', String(new Date().getFullYear())).replace('©', '').trim()}
+              </span>
+              {" · "}{t('footer.tagline')}
+              <br />
+              {t('footer.system')}
+            </p>
+            <p className="leading-tight">
+              <a href="mailto:support@moftal.com" className="text-gray-400 hover:text-white text-[9px] underline transition-colors">
+                Contact : support@moftal.com
+              </a>
+              {" · "}
+              <a href="tel:+224625326037" className="text-gray-400 hover:text-white text-[9px] underline transition-colors">
+                Tél : +224 625 32 60 37
+              </a>
+            </p>
+              <div className="flex justify-center">
+                <Link to="/conditions-utilisation" className="text-gray-400 hover:text-white text-[9px] underline transition-colors">
+                  {t('footer.conditions')}
+                </Link>
+                <span className="text-gray-400 text-[9px]">{" · "}</span>
+                <Link to="/politique-confidentialite" className="text-gray-400 hover:text-white text-[9px] underline transition-colors">
+                  {t('footer.privacy')}
+                </Link>
+              </div>
+            </div>
+          </footer>
+        </div>
+      )}
+
       {/* Footer site principal — masqué en mode Espace Gestion et sur les applis autonomes.
           Compact, chaque information sur sa propre ligne. Le bouton "Guide IA"
           vit ici, dans le footer — il ne flotte plus sur le reste du site. */}
-      {/* Connecté : le pied de page est dans « À propos » (logo Moftal de l'accueil) ;
-          le Guide IA reste disponible, ouvert depuis là. */}
-      {aproposOuvert && <AProposMoftal onClose={() => setAproposOuvert(false)} />}
-      {isLoggedIn && !isGestionMode && !isStandaloneAppPage && guideReady && (
-        <Suspense fallback={null}>
-          <FloatingGuideIA sansBouton />
-        </Suspense>
-      )}
-
-      {!isLoggedIn && !isGestionMode && !isStandaloneAppPage && <footer className="bg-gray-900 text-white pt-0.5" style={{ paddingBottom: 'max(0.1rem, env(safe-area-inset-bottom, 0px))' }}>
+      {!isGestionMode && !isStandaloneAppPage && <footer className="bg-gray-900 text-white pt-0.5" style={{ paddingBottom: 'max(0.1rem, env(safe-area-inset-bottom, 0px))' }}>
         <div className="mx-auto px-6 text-center space-y-0">
+          {!isLoggedIn && (<>
           <p className="text-gray-300 text-[9px] leading-tight">
             <span style={{ color: "#22a722" }} className="font-bold inline-flex items-center gap-[3px] align-middle">
               <span style={{ background: "white", borderRadius: 4, padding: 1.5, display: "inline-flex", alignItems: "center", justifyContent: "center" }}>
@@ -1030,7 +1065,9 @@ function App() {
               Tél : +224 625 32 60 37
             </a>
           </p>
-          <div className="relative flex justify-center">
+          </>)}
+          <div className={`relative flex justify-center${isLoggedIn ? " min-h-12" : ""}`}>
+            {!isLoggedIn && (<>
             <Link to="/conditions-utilisation" className="text-gray-400 hover:text-white text-[9px] underline transition-colors">
               {t('footer.conditions')}
             </Link>
@@ -1038,6 +1075,7 @@ function App() {
             <Link to="/politique-confidentialite" className="text-gray-400 hover:text-white text-[9px] underline transition-colors">
               {t('footer.privacy')}
             </Link>
+            </>)}
             {guideReady && (
               <div className="absolute right-0 bottom-0">
                 <Suspense fallback={null}>
