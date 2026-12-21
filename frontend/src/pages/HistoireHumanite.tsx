@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import { hideIncrement } from '../utils/formatNumeroH';
 import { useI18n } from '../i18n/useI18n';
+import LivresSaints from '../components/LivresSaints';
 
 // ── Calcul automatique des périodes (Adam = 4004 av. J.-C., 63 ans/génération)
 const ADAM_YEAR = -4004;
@@ -809,6 +810,20 @@ export default function HistoireHumanite({ estAbonne = true }: { estAbonne?: boo
                 </div>
               ))}
             </div>
+          </section>
+        )}
+
+        {/* ══ SECTION LIVRES SAINTS (hors recherche : elle filtre l'histoire et les récits) ══ */}
+        {!searchTerm && (
+          <section>
+            <div className="flex items-center gap-3 mb-4">
+              <div className="flex-1 h-px bg-gray-300"></div>
+              <h2 className="text-lg font-bold text-gray-800 flex items-center gap-2 whitespace-nowrap">
+                📖 {t('solidarite.tab_livres')}
+              </h2>
+              <div className="flex-1 h-px bg-gray-300"></div>
+            </div>
+            <LivresSaints />
           </section>
         )}
 
