@@ -12,7 +12,6 @@ import { avecLibellesServices } from '../utils/libellesServices'
 import { GESTION_VITRINE_PATHS } from '../utils/gestionVitrines'
 import LogoEtablissement from '../components/LogoEtablissement'
 import ErreurChargement from '../components/ErreurChargement'
-import ProSection from '../components/ProSection'
 import { ServicesIntegreContext } from '../components/ServicesIntegre'
 
 const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:5002'
@@ -39,20 +38,6 @@ const Producteurs = lazy(() => import('./Producteurs'))
 const Mairie = lazy(() => import('./Mairie'))
 // Échange : déplacé ici depuis l'accueil. Sa page ne change pas.
 const Echange = lazy(() => import('../components/EchangesProfessionnel').then(m => ({ default: m.EchangesProfessionnel })))
-
-function Ong() {
-  const { tr } = useTraduction()
-  return (
-    <div className="max-w-4xl mx-auto px-4 py-4">
-      <ProSection
-        type="ngo"
-        title={tr('ONG / Associations')}
-        icon="🤝"
-        description={tr('Associations et organisations au service des familles.')}
-      />
-    </div>
-  )
-}
 
 interface Categorie {
   /** Dans l'adresse : /services?cat=… */
@@ -92,7 +77,6 @@ const CATEGORIES: Categorie[] = [
   { id: 'vendeurs', emoji: '🛍️', cle: 'services.cat_vendeurs', types: ['vendor'], Page: Vendeurs },
   { id: 'producteurs', emoji: '🌾', cle: 'services.cat_producteurs', types: ['producer'], Page: Producteurs },
   { id: 'mairie', emoji: '🏛️', cle: 'heritage.tab_mairie', types: ['mairie'], Page: Mairie },
-  { id: 'ong', emoji: '🤝', texte: 'ONG', types: ['ngo'], Page: Ong },
 ]
 
 // Un favori est enregistré sous le chemin de son secteur (« /sante »), comme avant.
@@ -313,6 +297,8 @@ export default function Services() {
   const accounts = useMemo(() => {
     let liste = autourOk ? autourOk.accounts : rawAccounts
     if (categorie) liste = liste.filter(p => categorie.types.includes(p.type))
+    // Les ONG ne sont que dans Solidarité (un seul endroit)
+    else liste = liste.filter(p => p.type !== 'ngo')
     if (mairieDeMaVille) {
       const v = ville.toLowerCase()
       liste = liste.filter(p => {
