@@ -620,10 +620,10 @@ function App() {
               <div className="grid grid-cols-5 gap-x-[6px] px-[8px] py-2.5 shrink-0">
                 {([
                   { id: "heritage",   label: t('famille.menu.heritage'),                path: "/famille",    pastille: nouveautes.galerie },
-                  { id: "terre-adam", label: t('nav.terre_adam') || "Terre ADAM",       path: "/terre-adam", pastille: nouveautes.terreAdam },
+                  { id: "terre-adam", label: t('nav.terre_adam') || "Terre ADAM",       path: "/terre-adam", pastille: nouveautes.terreAdam + nouveautes.recit },
                   { id: "services",   label: t('nav.services') || "Services",           path: "/services",   pastille: 0 },
                   { id: "amitie",     label: t('famille.menu.amitie'),                  path: "/famille",    pastille: nouveautes.amitie },
-                  { id: "solidarite", label: t('famille.menu.solidarite'),              path: "/famille",    pastille: nouveautes.recit },
+                  { id: "solidarite", label: t('famille.menu.solidarite'),              path: "/famille",    pastille: 0 },
                 ] as { id: string; label: string; path: string; pastille: number }[]).map((item) => (
                   <button
                     key={item.id}
