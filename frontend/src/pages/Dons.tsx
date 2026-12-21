@@ -269,7 +269,6 @@ export default function Solidarite() {
           <div className="flex justify-between items-center py-6">
             <div>
               <h1 className="text-3xl font-bold text-gray-900">🤝 Solidarité</h1>
-              <p className="mt-2 text-gray-600">Aide aux pauvres - Solidarité pour tous, toutes religions confondues</p>
             </div>
             <div className="flex space-x-4">
               <button

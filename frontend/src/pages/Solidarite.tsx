@@ -76,7 +76,7 @@ interface HolyBook {
   pdfUrl?: string;
 }
 
-export default function Solidarite() {
+export default function Solidarite({ embedded = false }: { embedded?: boolean } = {}) {
   const { t } = useI18n();
   const [userData, setUserData] = useState<UserData | null>(null);
   const [activeTab, setActiveTab] = useState<'dons' | 'zaka' | 'livres' | 'ong' | 'recit'>('dons');
@@ -374,25 +374,22 @@ export default function Solidarite() {
 
   return (
     <div className="min-h-screen bg-gray-50">
-      {/* Header */}
-      <div className="bg-white shadow-sm border-b">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex justify-between items-center py-6">
-            <div>
-              <h1 className="text-3xl font-bold text-gray-900">🤝 Solidarité</h1>
-              <p className="mt-2 text-gray-600">{t('solidarite.subtitle')}</p>
-            </div>
-            <div className="flex items-center gap-2 flex-wrap">
+      {/* En-tête : seulement en page seule — dans Famille, le bandeau du haut porte déjà le titre et le retour */}
+      {!embedded && (
+        <div className="bg-white shadow-sm border-b">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div className="flex justify-between items-center gap-3 py-3">
+              <h1 className="text-xl font-bold text-gray-900">🤝 {t('nav.dons')}</h1>
               <button
                 onClick={() => navigate('/moi')}
-                className="bg-gray-100 hover:bg-gray-200 text-gray-700 px-4 py-2 rounded-lg transition-colors"
+                className="bg-gray-100 hover:bg-gray-200 text-gray-700 px-3 py-1.5 rounded-lg text-sm transition-colors"
               >
                 {t('btn.back_arrow')}
               </button>
             </div>
           </div>
         </div>
-      </div>
+      )}
 
       {/* Navigation Tabs */}
       <div className="bg-white border-b">
@@ -416,15 +413,15 @@ export default function Solidarite() {
                   else if (tab.id === 'racines') navigate('/solidarite/racines');
                   else setActiveTab(tab.id as typeof activeTab);
                 }}
-                className={`relative flex-1 flex flex-col items-center justify-center gap-0.5 px-1 py-1.5 rounded-lg font-medium text-[10px] transition-all ${
+                className={`relative flex-1 min-w-0 flex flex-col items-center justify-center gap-0.5 px-1 py-1 rounded-lg font-medium text-[10px] transition-all ${
                   activeTab === tab.id
                     ? 'bg-green-500 text-white shadow-md'
                     : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
                 }`}
               >
                 {tab.id === 'recit' && <Pastille className="absolute -top-1 -right-1" n={nouveautes.recit} />}
-                <span className="text-sm">{tab.icon}</span>
-                <span className="text-center leading-tight">{tab.label}</span>
+                <span className="text-sm leading-none">{tab.icon}</span>
+                <span className="text-center leading-tight line-clamp-2 break-words">{tab.label}</span>
               </button>
             ))}
           </nav>
@@ -445,7 +442,7 @@ export default function Solidarite() {
             {/* Navigation sous-onglets pour Dons */}
             <div className="bg-white border-b">
               <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                <nav className="grid grid-cols-3 sm:flex sm:flex-wrap gap-1 py-2">
+                <nav className="flex gap-2 py-2">
                   {[
                     { id: 'pauvres', label: t('solidarite.subtab_pauvres'), icon: '👥' },
                     { id: 'mes-dons', label: t('solidarite.subtab_mes_dons'), icon: '💝' }
@@ -453,14 +450,14 @@ export default function Solidarite() {
                     <button
                       key={tab.id}
                       onClick={() => setDonsSubTab(tab.id as typeof donsSubTab)}
-                      className={`flex flex-col items-center justify-center gap-1 px-2 py-2 sm:px-4 sm:py-3 rounded-lg font-medium text-xs sm:text-sm transition-all ${
+                      className={`flex-1 sm:flex-none flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg font-medium text-xs sm:text-sm transition-all ${
                         donsSubTab === tab.id
                           ? 'bg-green-500 text-white shadow-md'
                           : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
                       }`}
                     >
-                      <span className="text-base sm:text-lg">{tab.icon}</span>
-                      <span className="text-center leading-tight">{tab.label}</span>
+                      <span className="text-sm leading-none">{tab.icon}</span>
+                      <span className="leading-tight whitespace-nowrap">{tab.label}</span>
                     </button>
                   ))}
                 </nav>
