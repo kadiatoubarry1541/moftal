@@ -283,7 +283,6 @@ const pul: Record<string, string> = {
   'recit.published_on': 'Feññinaa ñalnde',
   'recit.bc': 'ado J-C',
   'recit.ad': 'ɓaawo J-C',
-  'solidarite.subtitle': 'Ballal waasuɓe - Jokkondiral ngam kala neɗɗo, diine kala',
   'solidarite.tab_dons': 'Sadaka',
   'solidarite.tab_zaka': 'Zaka (Julɓe)',
   'solidarite.tab_realite': 'Goonga',
