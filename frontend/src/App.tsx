@@ -520,7 +520,7 @@ function App() {
                     <FitText maxSize={10} className="text-gray-500 dark:text-gray-400 font-mono">
                       {getNumeroHForDisplay(currentUser.numeroH, true, false)}
                     </FitText>
-                    {/* Activité : déplacée ici depuis le menu de l'accueil, juste après le NuméroH.
+                    {/* Outils (ancien bouton Activité) : déplacé ici depuis le menu de l'accueil, juste après le NuméroH.
                         Un bouton dans la carte (elle-même un bouton) : même façon que 👑 Administration. */}
                     <span
                       role="button"
@@ -530,7 +530,7 @@ function App() {
                       className="no-touch-target mt-1 inline-flex items-center gap-1 h-[24px] pl-1 pr-2 rounded-full border border-blue-200 bg-blue-50 hover:bg-blue-100 text-blue-700 text-[11px] font-semibold dark:border-blue-800 dark:bg-blue-900/30 dark:text-blue-200"
                     >
                       <img src="/icones/activite.svg" alt="" width={18} height={18} className="h-[18px] w-[18px] object-contain" />
-                      {t('header.manage_pro') || "Activité"}
+                      {t('header.manage_pro') || "Outils"}
                     </span>
                   </div>
                   {profileLogos.length > 0 && (
