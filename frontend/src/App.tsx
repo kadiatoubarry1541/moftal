@@ -13,7 +13,6 @@ import GestionPaymentGate from "./components/GestionPaymentGate";
 import OfflineStatusBar from "./components/OfflineStatusBar";
 import ProfileCompletionPrompt from "./components/ProfileCompletionPrompt";
 import BandeauConsultation from "./components/BandeauConsultation";
-import { SalesIcon } from "./components/icons/SalesIcon";
 import { useProBrand } from "./components/proBrand";
 import { TenantLogo } from "./components/GestionBrand";
 import { FitText } from "./components/FitText";
@@ -80,7 +79,6 @@ const AcheterPoints = lazy(() => import("./pages/AcheterPoints"));
 const TerreAdam = lazy(() => import("./pages/TerreAdam"));
 const ARetenir = lazy(() => import("./pages/ARetenir"));
 const HistoireHumanite = lazy(() => import("./pages/HistoireHumanite"));
-const EchangesProfessionnel = lazy(() => import("./components/EchangesProfessionnel").then(m => ({ default: m.EchangesProfessionnel })));
 const EchangePrimaire = lazy(() => import("./pages/EchangePrimaire"));
 const EchangeNourriture = lazy(() => import("./pages/EchangeNourriture"));
 const EchangeSecondaire = lazy(() => import("./pages/EchangeSecondaire"));
@@ -205,6 +203,16 @@ const LoadingBar = () => (
 function VersAppEcole({ mode, page }: { mode: ModeEcole; page: PageMembre }) {
   const { tenantCode = "" } = useParams<{ tenantCode: string }>();
   return <Navigate to={cheminAppEcole(mode, tenantCode, page)} replace />;
+}
+
+// Échange est maintenant un filtre de Services : les anciens liens (/echange, publicités
+// « /echange?q=… ») y mènent, avec leur recherche.
+function VersEchangeDansServices() {
+  const { search } = useLocation();
+  const params = new URLSearchParams({ cat: "echange" });
+  const q = new URLSearchParams(search).get("q");
+  if (q) params.set("q", q);
+  return <Navigate to={`/services?${params.toString()}`} replace />;
 }
 
 function ZakaMuslimOnly() {
@@ -511,6 +519,18 @@ function App() {
                     <FitText maxSize={10} className="text-gray-500 dark:text-gray-400 font-mono">
                       {getNumeroHForDisplay(currentUser.numeroH, true, false)}
                     </FitText>
+                    {/* Activité : déplacée ici depuis le menu de l'accueil, juste après le NuméroH.
+                        Un bouton dans la carte (elle-même un bouton) : même façon que 👑 Administration. */}
+                    <span
+                      role="button"
+                      tabIndex={0}
+                      onClick={(e) => { e.stopPropagation(); navigate("/gestion-interne?tab=activite"); }}
+                      onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.stopPropagation(); navigate("/gestion-interne?tab=activite"); } }}
+                      className="no-touch-target mt-1 inline-flex items-center gap-1 h-[24px] pl-1 pr-2 rounded-full border border-blue-200 bg-blue-50 hover:bg-blue-100 text-blue-700 text-[11px] font-semibold dark:border-blue-800 dark:bg-blue-900/30 dark:text-blue-200"
+                    >
+                      <img src="/icones/activite.svg" alt="" width={18} height={18} className="h-[18px] w-[18px] object-contain" />
+                      {t('header.manage_pro') || "Activité"}
+                    </span>
                   </div>
                   {profileLogos.length > 0 && (
                     <div className="flex flex-col items-center gap-0.5 flex-shrink-0" title="Logos attribués">
@@ -590,15 +610,14 @@ function App() {
             </div>
           </div>
 
-          {/* Ligne 3 : Navigation (Terre ADAM / Activité / Échanges / Services) — visible uniquement sur la page d'accueil.
+          {/* Ligne 3 : Navigation (Terre ADAM / Services) — visible uniquement sur la page d'accueil.
+              Activité est sur la carte de profil, Échanges est un filtre de Services.
               Pas de bouton « Famille » : ses cartes sont déjà affichées juste en dessous. */}
           {isAccueilConnecte && (
             <div className="border-t border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 min-h-0 flex flex-col">
-              <div className="grid grid-cols-4 gap-y-2 gap-x-[10px] px-[13px] py-2.5 shrink-0">
+              <div className="grid grid-cols-2 gap-y-2 gap-x-[10px] px-[13px] py-2.5 shrink-0">
                 {([
                   { id: "terre-adam", label: t('nav.terre_adam')   || "Terre ADAM", icon: "🌍",  path: "/terre-adam" },
-                  { id: "activite",   label: t('header.manage_pro') || "Activité",  icon: "🎯",  path: "/gestion-interne?tab=activite" },
-                  { id: "echanges",   label: t('nav.echanges')     || "Échanges",   icon: null,  path: "/echange" },
                   { id: "services",   label: t('nav.services')     || "Services",   icon: "💼",  path: "/services" },
                 ] as { id: string; label: string; icon: string | null; path: string }[]).map((item) => (
                   <button
@@ -607,11 +626,9 @@ function App() {
                     className="relative flex flex-col items-center justify-center gap-1 py-2.5 rounded-xl border border-gray-200 bg-white shadow-sm transition-all hover:bg-gray-50 active:bg-gray-100 dark:border-gray-700 dark:bg-gray-800"
                   >
                     <Pastille className="absolute top-0 right-1" n={item.id === "terre-adam" ? nouveautes.terreAdam : 0} />
-                    {item.id === "echanges"
-                      ? <SalesIcon size={31} className="text-gray-500" />
-                      : item.id === "terre-adam"
-                        ? <img src="/icones/terre-adam.webp" alt="" width={31} height={31} className="h-[31px] w-[31px] object-contain" />
-                        : <img src={`/icones/${item.id}.svg`} alt="" width={31} height={31} className="h-[31px] w-[31px] object-contain" />
+                    {item.id === "terre-adam"
+                      ? <img src="/icones/terre-adam.webp" alt="" width={31} height={31} className="h-[31px] w-[31px] object-contain" />
+                      : <img src={`/icones/${item.id}.svg`} alt="" width={31} height={31} className="h-[31px] w-[31px] object-contain" />
                     }
                     <span className="whitespace-nowrap text-[11px] font-medium text-gray-600">
                       {item.label}
@@ -621,7 +638,8 @@ function App() {
               </div>
 
               {/* Cartes Famille — toujours affichées sur l'Accueil : Famille (l'arbre,
-                  anciennement « Héritage »), Amitié, Récit, Solidarité. */}
+                  anciennement « Héritage ») sur toute la largeur, puis Amitié et Solidarité.
+                  Récit est maintenant dans Solidarité, juste après Racines. */}
               {familyMenuOpen && (
                 <div className="bg-white min-h-0 flex flex-col">
                   {/* Lignes minmax(0, auto) : taille normale (celle du téléphone) quand
@@ -629,16 +647,15 @@ function App() {
                   <div className="grid grid-cols-2 gap-y-3 gap-x-[14px] p-4 px-[17px] pt-3 w-full min-h-0 flex-1" style={{ gridTemplateRows: 'repeat(2, minmax(0, auto))' }}>
                     {([
                       { id: "heritage",   emoji: "🌳", labelKey: "famille.menu.heritage"   },
-                      { id: "amitie",     emoji: "💕", labelKey: "famille.menu.amitie"     },
-                      { id: "recit",      emoji: "📜", labelKey: "famille.menu.recit"      },
+                      { id: "amitie",     emoji: "💞", labelKey: "famille.menu.amitie"     },
                       { id: "solidarite", emoji: "🤝", labelKey: "famille.menu.solidarite" },
                     ] as { id: string; emoji: string; labelKey: string }[]).map((item) => (
                       <button
                         key={item.id}
                         onClick={() => { setFamilyMenuOpen(false); navigate("/famille", { state: { tab: item.id } }); }}
-                        className="relative flex flex-col items-center justify-center gap-1.5 overflow-hidden rounded-xl border border-gray-200 bg-white px-3 py-1 h-[84px] max-h-full min-h-0 hover:bg-gray-50 active:bg-gray-100 transition-colors shadow-sm"
+                        className={`relative flex flex-col items-center justify-center gap-1.5 overflow-hidden rounded-xl border border-gray-200 bg-white px-3 py-1 h-[84px] max-h-full min-h-0 hover:bg-gray-50 active:bg-gray-100 transition-colors shadow-sm${item.id === "heritage" ? " col-span-2" : ""}`}
                       >
-                        <Pastille className="absolute top-2 right-2" n={item.id === "heritage" ? nouveautes.galerie : item.id === "recit" ? nouveautes.recit : item.id === "amitie" ? nouveautes.amitie : 0} />
+                        <Pastille className="absolute top-2 right-2" n={item.id === "heritage" ? nouveautes.galerie : item.id === "solidarite" ? nouveautes.recit : item.id === "amitie" ? nouveautes.amitie : 0} />
                         {item.id === "heritage"
                           ? <img src="/icones/famille-arbre.svg" alt="" width={46} height={48} className="h-10 w-auto max-w-full -my-[8px]" />
                           : <img src={`/icones/${item.id}.svg`} alt="" width={30} height={30} className="h-[30px] w-[30px] object-contain" />}
@@ -828,7 +845,7 @@ function App() {
           <Route path="/famille/histoire" element={<HistoireHumanite />} />
           <Route path="/a-retenir" element={<ARetenir />} />
           <Route path="/science" element={<Science />} />
-            <Route path="/echange" element={<EchangesProfessionnel />} />
+            <Route path="/echange" element={<VersEchangeDansServices />} />
           <Route path="/echange/primaire" element={<EchangePrimaire />} />
             <Route path="/echange/nourriture" element={<EchangeNourriture />} />
           <Route path="/echange/secondaire" element={<EchangeSecondaire />} />

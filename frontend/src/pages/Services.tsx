@@ -37,6 +37,8 @@ const Reseau = lazy(() => import('./Reseau'))
 const Vendeurs = lazy(() => import('./Vendeurs'))
 const Producteurs = lazy(() => import('./Producteurs'))
 const Mairie = lazy(() => import('./Mairie'))
+// Échange : déplacé ici depuis l'accueil. Sa page ne change pas.
+const Echange = lazy(() => import('../components/EchangesProfessionnel').then(m => ({ default: m.EchangesProfessionnel })))
 
 function Ong() {
   const { tr } = useTraduction()
@@ -62,10 +64,14 @@ interface Categorie {
   /** Types de comptes pro de ce secteur */
   types: string[]
   Page: LazyExoticComponent<ComponentType> | ComponentType
+  /** Page qui a sa propre recherche (Échange) : pas de recherche ni « Autour de moi » de Services */
+  rechercheDansLaPage?: boolean
 }
 
 // Les 18 secteurs de Services, plus Mairie et ONG (venus de la liste des professionnels)
+// et Échange (venu de l'accueil)
 const CATEGORIES: Categorie[] = [
+  { id: 'echange', emoji: '🔄', cle: 'nav.echanges', types: [], Page: Echange, rechercheDansLaPage: true },
   { id: 'sante', emoji: '🏥', cle: 'services.cat_sante', types: ['clinic', 'health_worker'], Page: Sante },
   { id: 'securite', emoji: '🛡️', cle: 'services.cat_securite', types: ['security_agency'], Page: Securite },
   { id: 'juridique', emoji: '⚖️', cle: 'services.cat_juridique', types: ['lawyer', 'legal_advisor'], Page: Juridique },
@@ -177,7 +183,7 @@ export default function Services() {
 
   const mairieDeMaVille = categorie?.id === 'mairie' && !!ville
   // Sans recherche ni « Autour de moi », un secteur montre sa propre page
-  const modeListe = !categorie || !!recherche || !!autour || mairieDeMaVille
+  const modeListe = !categorie?.rechercheDansLaPage && (!categorie || !!recherche || !!autour || mairieDeMaVille)
 
   // Favoris lus sur le serveur ; ceux qu'un ancien téléphone gardait y sont
   // enregistrés une fois, puis oubliés du téléphone.
@@ -383,6 +389,7 @@ export default function Services() {
         {/* 2. Recherche, filtres et « Autour de moi » (comme la liste des professionnels) */}
         <div className="bg-white dark:bg-gray-900 border-b border-gray-200 dark:border-gray-700">
           <div className="max-w-3xl mx-auto px-3 pt-2.5 pb-2 flex flex-col gap-2">
+            {!categorie?.rechercheDansLaPage && (
             <form
               role="search"
               className="flex gap-2"
@@ -403,6 +410,7 @@ export default function Services() {
                 🔍
               </button>
             </form>
+            )}
 
             <div className="flex gap-1.5 overflow-x-auto pb-0.5 scrollbar-thin" role="tablist" aria-label={tr('Catégories')}>
               <button
@@ -441,7 +449,7 @@ export default function Services() {
               })}
             </div>
 
-            {!mairieDeMaVille && (
+            {!mairieDeMaVille && !categorie?.rechercheDansLaPage && (
               <div className="flex items-center gap-2">
                 {autourOk ? (
                   <>
