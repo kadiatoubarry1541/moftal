@@ -106,6 +106,7 @@ const Publicite = lazy(() => import("./pages/Publicite"));
 const AdminPublicites = lazy(() => import("./pages/AdminPublicites"));
 const AdminDiagnostic = lazy(() => import("./pages/AdminDiagnostic"));
 const InfoWallou = lazy(() => import("./pages/InfoWallou"));
+const APropos = lazy(() => import("./pages/APropos"));
 const ConditionsUtilisation = lazy(() => import("./pages/ConditionsUtilisation"));
 const PolitiqueConfidentialite = lazy(() => import("./pages/PolitiqueConfidentialite"));
 const PaiementResultat = lazy(() => import("./pages/PaiementResultat"));
@@ -230,7 +231,6 @@ function App() {
   const location = useLocation();
   const { pathname } = location;
   const [guideReady, setGuideReady] = useState(false);
-  const [aproposOuvert, setAproposOuvert] = useState(false);
   const [langOpen, setLangOpen] = useState(false);
   // Ouvert par défaut : la page Famille est la page d'accueil.
   const [familyMenuOpen, setFamilyMenuOpen] = useState(true);
@@ -480,7 +480,7 @@ function App() {
               <div className="flex items-center gap-2 flex-shrink-0 mt-1">
                 {isAccueilConnecte && (
                   // Le logo ouvre le contenu du pied de page, déplacé tel quel
-                  <button type="button" onClick={() => setAproposOuvert(true)} className="no-touch-target flex-shrink-0 hover:opacity-80 transition-opacity" aria-label="À propos de Moftal">
+                  <button type="button" onClick={() => navigate("/a-propos")} className="no-touch-target flex-shrink-0 hover:opacity-80 transition-opacity" aria-label="À propos de Moftal">
                     <img src="/logo-moftal.svg" alt="Moftal" width="66" height="66" style={{ width: 66, height: 66, display: "block" }}/>
                   </button>
                 )}
@@ -856,6 +856,7 @@ function App() {
           <Route path="/admin/publicites" element={<AdminSeulement><AdminPublicites /></AdminSeulement>} />
           <Route path="/admin/diagnostic" element={<AdminSeulement><AdminDiagnostic /></AdminSeulement>} />
           <Route path="/info-wallou" element={<InfoWallou />} />
+          <Route path="/a-propos" element={<APropos />} />
           <Route path="/conditions-utilisation" element={<ConditionsUtilisation />} />
           <Route path="/politique-confidentialite" element={<PolitiqueConfidentialite />} />
           <Route path="/paiement/resultat" element={<PaiementResultat />} />
@@ -991,51 +992,6 @@ function App() {
       {isGestionMode && !isEspaceTenant && (
         <div style={{ textAlign: "center", padding: "12px 16px", fontSize: 11, color: "#94a3b8", borderTop: "1px solid #f1f5f9", background: "white" }}>
           {t('footer.pro_space')}
-        </div>
-      )}
-
-      {/* Connecté : le contenu du pied de page est déplacé tel quel dans le logo Moftal
-          de l'accueil (même bloc, mêmes textes). Le Guide IA reste à sa place, en bas. */}
-      {aproposOuvert && (
-        <div className="fixed inset-0 z-[70] bg-black/40" onClick={() => setAproposOuvert(false)}>
-          <footer
-            role="dialog"
-            aria-label="À propos de Moftal"
-            onClick={(e) => e.stopPropagation()}
-            className="absolute left-2 right-2 top-[104px] rounded-2xl shadow-2xl bg-gray-900 text-white py-2"
-          >
-            <div className="mx-auto px-6 text-center space-y-0">
-            <p className="text-gray-300 text-[9px] leading-tight">
-              <span style={{ color: "#22a722" }} className="font-bold inline-flex items-center gap-[3px] align-middle">
-                <span style={{ background: "white", borderRadius: 4, padding: 1.5, display: "inline-flex", alignItems: "center", justifyContent: "center" }}>
-                  <img src="/logo-moftal.svg" alt="" width={9} height={9} style={{ display: "block", objectFit: "contain" }} />
-                </span>
-                {t('footer.copy').replace('{year}', String(new Date().getFullYear())).replace('©', '').trim()}
-              </span>
-              {" · "}{t('footer.tagline')}
-              <br />
-              {t('footer.system')}
-            </p>
-            <p className="leading-tight">
-              <a href="mailto:support@moftal.com" className="text-gray-400 hover:text-white text-[9px] underline transition-colors">
-                Contact : support@moftal.com
-              </a>
-              {" · "}
-              <a href="tel:+224625326037" className="text-gray-400 hover:text-white text-[9px] underline transition-colors">
-                Tél : +224 625 32 60 37
-              </a>
-            </p>
-              <div className="flex justify-center">
-                <Link to="/conditions-utilisation" className="text-gray-400 hover:text-white text-[9px] underline transition-colors">
-                  {t('footer.conditions')}
-                </Link>
-                <span className="text-gray-400 text-[9px]">{" · "}</span>
-                <Link to="/politique-confidentialite" className="text-gray-400 hover:text-white text-[9px] underline transition-colors">
-                  {t('footer.privacy')}
-                </Link>
-              </div>
-            </div>
-          </footer>
         </div>
       )}
 
