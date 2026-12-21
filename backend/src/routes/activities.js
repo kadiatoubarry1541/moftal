@@ -7,6 +7,8 @@ import { authenticate, isProvisionalNumeroH } from '../middleware/auth.js';
 import upload from '../middleware/upload.js';
 import { urlDurable } from '../services/stockageDurable.js';
 import { notifierNouveauMessage } from '../services/notificationMessages.js';
+import { metierDuGroupe, lireOutil, trierOutils } from '../utils/outilsMetiers.js';
+import { refusContact } from '../utils/filtreContacts.js';
 
 const router = express.Router();
 
@@ -70,6 +72,41 @@ router.get('/my-group', async (req, res) => {
     res.json({ success: true, group, activityValue });
   } catch (error) {
     console.error('Erreur my-group activité:', error);
+    res.status(500).json({ success: false, message: 'Erreur serveur' });
+  }
+});
+
+// @route   GET /api/activities/outils
+// @desc    Tous les outils de travail partagés : ceux des métiers de la personne d'abord, puis les autres
+// @access  Authentifié
+router.get('/outils', async (req, res) => {
+  try {
+    const moi = await User.findOne({ where: { numero_h: req.user.numeroH } });
+    const mesMetiers = [moi?.activite1, moi?.activite2, moi?.activite3].filter(Boolean);
+
+    const groupes = await ActivityGroup.findAll({ where: { isActive: true }, attributes: ['id', 'name', 'activity'] });
+    const metiers = new Map(groupes.map((g) => [g.id, metierDuGroupe(g)]));
+    const messages = await ActivityMessage.findAll({
+      where: { category: 'outil', isDeleted: { [Op.not]: true }, groupId: [...metiers.keys()] },
+      order: [['created_at', 'DESC']],
+    });
+
+    const auteurs = await User.findAll({
+      where: { numeroH: [...new Set(messages.map((m) => m.numeroH))] },
+      attributes: ['numeroH', 'prenom', 'nomFamille'],
+    });
+    const noms = new Map(auteurs.map((u) => [u.numeroH, `${u.prenom || ''} ${u.nomFamille || ''}`.trim()]));
+
+    const outils = messages.map((m) => ({
+      id: m.id,
+      ...lireOutil(m.content),
+      metier: metiers.get(m.groupId),
+      authorName: noms.get(m.numeroH) || '',
+      createdAt: m.get('created_at'),
+    }));
+    res.json({ success: true, outils: trierOutils(outils, mesMetiers) });
+  } catch (error) {
+    console.error('Erreur lors de la récupération des outils:', error);
     res.status(500).json({ success: false, message: 'Erreur serveur' });
   }
 });
@@ -197,6 +234,13 @@ router.post('/groups/:id/messages', upload.single('media'), async (req, res) => 
     const { id } = req.params;
     const { content, messageType, category } = req.body;
     const user = req.user;
+
+    // Un outil est visible par tout le monde : pas de téléphone ni d'e-mail dedans
+    if (category === 'outil') {
+      const { nom, description } = lireOutil(content);
+      const refus = refusContact(nom, description);
+      if (refus) return res.status(400).json({ success: false, message: refus });
+    }
     
     const group = await ActivityGroup.findByPk(id);
     if (!group) {
