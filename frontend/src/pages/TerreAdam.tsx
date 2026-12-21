@@ -104,6 +104,8 @@ type LieuTabId = 'quartier-1' | 'quartier-2' | 'quartier-3';
 
 // Récit : l'histoire des enfants d'Adam (même page qu'avant, déplacée depuis Solidarité)
 const RecitPage = lazy(() => import('./HistoireHumanite'));
+// Ma tribu : les membres de même ethnie (ancienne page Racines, déplacée depuis Solidarité)
+const TribuPage = lazy(() => import('./Racines'));
 
 export default function TerreAdam() {
   const { t } = useI18n();
@@ -120,6 +122,8 @@ export default function TerreAdam() {
     (NIVEAUX as readonly string[]).includes(lieuParam) ? lieuParam as Niveau : 'lieux';
   // Récit (histoire des enfants d'Adam) : dernière page de la liste ☰, après le Monde
   const recitOuvert = lieuParam === 'recit';
+  const tribuOuverte = lieuParam === 'tribu';
+  const pageAPart = recitOuvert || tribuOuverte;
   useMarquerVu('recit', recitOuvert);
   const activeLieuTab: LieuTabId = ['quartier-1', 'quartier-2', 'quartier-3'].includes(lieuParam) ? lieuParam as LieuTabId : 'quartier-1';
   const [menuOuvert, setMenuOuvert] = useState(false);
@@ -567,7 +571,8 @@ export default function TerreAdam() {
     { id: 'pays', titre: t('terre_adam.band_country'), tuiles: (['pays'] as Niveau[]).map(tuileNiveau) },
     // Hors du pays : continent et monde
     { id: 'autour', titre: t('terre_adam.band_around'), tuiles: (['continent', 'mondial'] as Niveau[]).map(tuileNiveau) },
-    // Récit : l'histoire des enfants d'Adam, juste après le Monde
+    // Ma tribu (même ethnie), puis Récit (l'histoire des enfants d'Adam), juste après le Monde
+    { id: 'tribu', titre: 'Ma tribu', tuiles: [{ id: 'tribu', icone: '🌿', logo: null as string | null, nom: 'Ma tribu', niveau: 'Ma tribu' }] },
     { id: 'recit', titre: t('famille.menu.recit'), tuiles: [{ id: 'recit', icone: '📜', logo: null as string | null, nom: t('famille.menu.recit'), niveau: t('famille.menu.recit') }] },
   ];
   // ─── Publications d'exemple (admin) ───────────────────────────────────
@@ -637,14 +642,16 @@ export default function TerreAdam() {
     <div className="min-h-screen bg-gray-50">
       {/* En-tête : Retour + nom de la page ouverte + ☰ (liste des autres pages) */}
       {(() => {
-        const page = recitOuvert
+        const page = tribuOuverte
+          ? { icone: '🌿', nom: 'Ma tribu' }
+          : recitOuvert
           ? { icone: '📜', nom: t('famille.menu.recit') }
           : activeTab === 'lieux'
           ? { icone: '🏠', nom: activeQuartierName || `Résidence ${activeQuartierSlotNum}` }
           : { icone: niveauxInfo[activeTab].icone, nom: niveauxInfo[activeTab].nom };
-        const idActif = recitOuvert ? 'recit' : activeTab === 'lieux' ? activeLieuTab : activeTab;
+        const idActif = tribuOuverte ? 'tribu' : recitOuvert ? 'recit' : activeTab === 'lieux' ? activeLieuTab : activeTab;
         // Page Quartier : le groupe (logo, nom, membres) est dans cette seule barre
-        const groupeEntete = activeTab === 'lieux' && !recitOuvert ? selectedGroup : null;
+        const groupeEntete = activeTab === 'lieux' && !pageAPart ? selectedGroup : null;
         const logoEntete = groupeEntete?.logoUrl
           ? (groupeEntete.logoUrl.startsWith('http') ? groupeEntete.logoUrl : `${API_BASE}${groupeEntete.logoUrl}`)
           : null;
@@ -697,7 +704,7 @@ export default function TerreAdam() {
                     {`${page.icone} ${page.nom}`}
                   </h1>
                 )}
-                {activeTab === 'lieux' && !recitOuvert && (
+                {activeTab === 'lieux' && !pageAPart && (
                   <button
                     type="button"
                     onClick={() => navigate('/quartier')}
@@ -802,8 +809,14 @@ export default function TerreAdam() {
         </Suspense>
       )}
 
+      {tribuOuverte && (
+        <Suspense fallback={<p className="text-center py-10 text-sm text-gray-500">Chargement...</p>}>
+          <TribuPage integre />
+        </Suspense>
+      )}
+
       {/* Content */}
-      <div key={exemplesCle} className="max-w-7xl mx-auto px-2 sm:px-4 py-2 sm:py-4" hidden={recitOuvert}>
+      <div key={exemplesCle} className="max-w-7xl mx-auto px-2 sm:px-4 py-2 sm:py-4" hidden={pageAPart}>
         {isAdmin && (
           <div className="mb-2 p-2.5 rounded-xl bg-amber-50 border border-amber-200">
             <p className="text-xs font-bold text-amber-900">🧪 Publications d'exemple (visible par l'admin)</p>

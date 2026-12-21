@@ -7,7 +7,7 @@ import { sortAnyByProximity, getUserGeoContext, requestGPS, type UserGeoContext 
 import { useI18n } from '../i18n/useI18n';
 import type { DonServeur } from '../types/compteFamille';
 
-// Récit (Histoire de l'Humanité) : déplacé ici, juste après Racines. Son contenu ne change pas.
+// Récit et Ma tribu (ex-Racines) sont dans Terre ADAM, après le Monde.
 
 interface UserData {
   numeroH: string;
@@ -397,14 +397,12 @@ export default function Solidarite({ embedded = false }: { embedded?: boolean } 
                 ? [{ id: 'zaka', label: t('solidarite.tab_zaka'), icon: '🤲' as const }]
                 : []),
               { id: 'ong', label: t('solidarite.tab_ong'), icon: '🌍' },
-              { id: 'racines', label: t('solidarite.tab_racines'), icon: '🌿' },
               { id: 'livres', label: t('solidarite.tab_livres'), icon: '📖' }
             ].map((tab) => (
               <button
                 key={tab.id}
                 onClick={() => {
                   if (tab.id === 'zaka') navigate('/zaka');
-                  else if (tab.id === 'racines') navigate('/solidarite/racines');
                   else setActiveTab(tab.id as typeof activeTab);
                 }}
                 className={`relative flex-1 min-w-0 flex flex-col items-center justify-center gap-0.5 px-1 py-1 rounded-lg font-medium text-[10px] transition-all ${

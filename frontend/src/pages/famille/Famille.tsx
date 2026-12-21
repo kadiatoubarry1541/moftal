@@ -13,7 +13,7 @@ import { useNouveautes, useMarquerVu } from '../../utils/nouveautes'
 const AmitieTab     = lazy(() => import('./MesAmours'))
 const SolidariteTab = lazy(() => import('../Solidarite'))
 
-// Récit est maintenant dans Solidarité, juste après Racines.
+// Récit et Ma tribu sont maintenant dans Terre ADAM, après le Monde.
 type TabId = 'heritage' | 'amitie' | 'solidarite'
 
 const MENU_ITEMS: { id: TabId; emoji: string; labelKey: string }[] = [
