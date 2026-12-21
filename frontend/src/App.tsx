@@ -26,6 +26,7 @@ import { useTraduction } from "./i18n/traduction";
 import { Home } from "./pages/Home";
 import Pastille from "./components/Pastille";
 import { useNouveautes } from "./utils/nouveautes";
+import { AProposMoftal } from "./components/AProposMoftal";
 
 // Toutes les autres pages — lazy (chargées à la demande)
 const Login = lazy(() => import("./pages/Login").then(m => ({ default: m.Login })));
@@ -230,6 +231,7 @@ function App() {
   const location = useLocation();
   const { pathname } = location;
   const [guideReady, setGuideReady] = useState(false);
+  const [aproposOuvert, setAproposOuvert] = useState(false);
   const [langOpen, setLangOpen] = useState(false);
   // Ouvert par défaut : la page Famille est la page d'accueil.
   const [familyMenuOpen, setFamilyMenuOpen] = useState(true);
@@ -478,9 +480,11 @@ function App() {
                   le carreau profil agrandi vers le haut) */}
               <div className="flex items-center gap-2 flex-shrink-0 mt-1">
                 {isAccueilConnecte && (
-                  <Link to="/" className="flex-shrink-0 hover:opacity-80 transition-opacity" aria-label="Accueil">
+                  // Le logo ouvre « À propos » : contact, conditions, confidentialité, Guide IA
+                  // (le contenu de l'ancien pied de page)
+                  <button type="button" onClick={() => setAproposOuvert(true)} className="no-touch-target flex-shrink-0 hover:opacity-80 transition-opacity" aria-label="À propos de Moftal">
                     <img src="/logo-moftal.svg" alt="Moftal" width="66" height="66" style={{ width: 66, height: 66, display: "block" }}/>
-                  </Link>
+                  </button>
                 )}
               </div>
 
@@ -995,7 +999,16 @@ function App() {
       {/* Footer site principal — masqué en mode Espace Gestion et sur les applis autonomes.
           Compact, chaque information sur sa propre ligne. Le bouton "Guide IA"
           vit ici, dans le footer — il ne flotte plus sur le reste du site. */}
-      {!isGestionMode && !isStandaloneAppPage && <footer className="bg-gray-900 text-white pt-0.5" style={{ paddingBottom: 'max(0.1rem, env(safe-area-inset-bottom, 0px))' }}>
+      {/* Connecté : le pied de page est dans « À propos » (logo Moftal de l'accueil) ;
+          le Guide IA reste disponible, ouvert depuis là. */}
+      {aproposOuvert && <AProposMoftal onClose={() => setAproposOuvert(false)} />}
+      {isLoggedIn && !isGestionMode && !isStandaloneAppPage && guideReady && (
+        <Suspense fallback={null}>
+          <FloatingGuideIA sansBouton />
+        </Suspense>
+      )}
+
+      {!isLoggedIn && !isGestionMode && !isStandaloneAppPage && <footer className="bg-gray-900 text-white pt-0.5" style={{ paddingBottom: 'max(0.1rem, env(safe-area-inset-bottom, 0px))' }}>
         <div className="mx-auto px-6 text-center space-y-0">
           <p className="text-gray-300 text-[9px] leading-tight">
             <span style={{ color: "#22a722" }} className="font-bold inline-flex items-center gap-[3px] align-middle">
