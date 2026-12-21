@@ -610,61 +610,42 @@ function App() {
             </div>
           </div>
 
-          {/* Ligne 3 : Navigation (Terre ADAM / Services) — visible uniquement sur la page d'accueil.
-              Activité est sur la carte de profil, Échanges est un filtre de Services.
-              Pas de bouton « Famille » : ses cartes sont déjà affichées juste en dessous. */}
+          {/* Ligne 3 : les 5 boutons de l'accueil, même taille, sur une seule ligne.
+              Activité est sur la carte de profil, Échanges est un filtre de Services,
+              Récit est un onglet de Solidarité. */}
           {isAccueilConnecte && (
             <div className="border-t border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 min-h-0 flex flex-col">
-              <div className="grid grid-cols-2 gap-y-2 gap-x-[10px] px-[13px] py-2.5 shrink-0">
+              <div className="grid grid-cols-5 gap-x-[6px] px-[8px] py-2.5 shrink-0">
                 {([
-                  { id: "terre-adam", label: t('nav.terre_adam')   || "Terre ADAM", icon: "🌍",  path: "/terre-adam" },
-                  { id: "services",   label: t('nav.services')     || "Services",   icon: "💼",  path: "/services" },
-                ] as { id: string; label: string; icon: string | null; path: string }[]).map((item) => (
+                  { id: "terre-adam", label: t('nav.terre_adam') || "Terre ADAM",       path: "/terre-adam", pastille: nouveautes.terreAdam },
+                  { id: "services",   label: t('nav.services') || "Services",           path: "/services",   pastille: 0 },
+                  { id: "amitie",     label: t('famille.menu.amitie'),                  path: "/famille",    pastille: nouveautes.amitie },
+                  { id: "solidarite", label: t('famille.menu.solidarite'),              path: "/famille",    pastille: nouveautes.recit },
+                  { id: "heritage",   label: t('famille.menu.heritage'),                path: "/famille",    pastille: nouveautes.galerie },
+                ] as { id: string; label: string; path: string; pastille: number }[]).map((item) => (
                   <button
                     key={item.id}
-                    onClick={() => navigate(item.path)}
-                    className="relative flex flex-col items-center justify-center gap-1 py-2.5 rounded-xl border border-gray-200 bg-white shadow-sm transition-all hover:bg-gray-50 active:bg-gray-100 dark:border-gray-700 dark:bg-gray-800"
+                    onClick={() => item.path === "/famille"
+                      ? navigate("/famille", { state: { tab: item.id } })
+                      : navigate(item.path)}
+                    className="relative flex flex-col items-center justify-center gap-1 px-0.5 py-2.5 rounded-xl border border-gray-200 bg-white shadow-sm transition-all hover:bg-gray-50 active:bg-gray-100 dark:border-gray-700 dark:bg-gray-800"
                   >
-                    <Pastille className="absolute top-0 right-1" n={item.id === "terre-adam" ? nouveautes.terreAdam : 0} />
+                    <Pastille className="absolute top-0 right-0.5" n={item.pastille} />
                     {item.id === "terre-adam"
                       ? <img src="/icones/terre-adam.webp" alt="" width={31} height={31} className="h-[31px] w-[31px] object-contain" />
-                      : <img src={`/icones/${item.id}.svg`} alt="" width={31} height={31} className="h-[31px] w-[31px] object-contain" />
+                      : item.id === "heritage"
+                        ? <img src="/icones/famille-arbre.svg" alt="" width={31} height={31} className="h-[31px] w-[31px] object-contain" />
+                        : item.id === "amitie"
+                          // Logo choisi sur la maquette : les deux cœurs
+                          ? <span aria-hidden="true" className="h-[31px] w-[31px] flex items-center justify-center text-[26px] leading-none">💞</span>
+                          : <img src={`/icones/${item.id}.svg`} alt="" width={31} height={31} className="h-[31px] w-[31px] object-contain" />
                     }
-                    <span className="whitespace-nowrap text-[11px] font-medium text-gray-600">
+                    <span className="max-w-full text-center leading-tight text-[10px] min-[380px]:text-[11px] font-medium text-gray-600">
                       {item.label}
                     </span>
                   </button>
                 ))}
               </div>
-
-              {/* Cartes Famille — toujours affichées sur l'Accueil : Famille (l'arbre,
-                  anciennement « Héritage ») sur toute la largeur, puis Amitié et Solidarité.
-                  Récit est maintenant dans Solidarité, juste après Racines. */}
-              {familyMenuOpen && (
-                <div className="bg-white min-h-0 flex flex-col">
-                  {/* Lignes minmax(0, auto) : taille normale (celle du téléphone) quand
-                      la place suffit, plus basses quand l'écran est moins haut. */}
-                  <div className="grid grid-cols-2 gap-y-3 gap-x-[14px] p-4 px-[17px] pt-3 w-full min-h-0 flex-1" style={{ gridTemplateRows: 'repeat(2, minmax(0, auto))' }}>
-                    {([
-                      { id: "heritage",   emoji: "🌳", labelKey: "famille.menu.heritage"   },
-                      { id: "amitie",     emoji: "💞", labelKey: "famille.menu.amitie"     },
-                      { id: "solidarite", emoji: "🤝", labelKey: "famille.menu.solidarite" },
-                    ] as { id: string; emoji: string; labelKey: string }[]).map((item) => (
-                      <button
-                        key={item.id}
-                        onClick={() => { setFamilyMenuOpen(false); navigate("/famille", { state: { tab: item.id } }); }}
-                        className={`relative flex flex-col items-center justify-center gap-1.5 overflow-hidden rounded-xl border border-gray-200 bg-white px-3 py-1 h-[84px] max-h-full min-h-0 hover:bg-gray-50 active:bg-gray-100 transition-colors shadow-sm${item.id === "heritage" ? " col-span-2" : ""}`}
-                      >
-                        <Pastille className="absolute top-2 right-2" n={item.id === "heritage" ? nouveautes.galerie : item.id === "solidarite" ? nouveautes.recit : item.id === "amitie" ? nouveautes.amitie : 0} />
-                        {item.id === "heritage"
-                          ? <img src="/icones/famille-arbre.svg" alt="" width={46} height={48} className="h-10 w-auto max-w-full -my-[8px]" />
-                          : <img src={`/icones/${item.id}.svg`} alt="" width={30} height={30} className="h-[30px] w-[30px] object-contain" />}
-                        <span className="text-sm font-bold text-gray-900 text-center">{t(item.labelKey)}</span>
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              )}
             </div>
           )}
 
