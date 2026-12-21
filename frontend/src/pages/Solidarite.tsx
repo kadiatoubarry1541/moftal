@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo, lazy, Suspense } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { isAdmin } from '../utils/auth';
 import ErreurChargement from '../components/ErreurChargement';
@@ -6,11 +6,8 @@ import ProSection from '../components/ProSection';
 import { sortAnyByProximity, getUserGeoContext, requestGPS, type UserGeoContext } from '../utils/proximity';
 import { useI18n } from '../i18n/useI18n';
 import type { DonServeur } from '../types/compteFamille';
-import Pastille from '../components/Pastille';
-import { useNouveautes, useMarquerVu } from '../utils/nouveautes';
 
 // Récit (Histoire de l'Humanité) : déplacé ici, juste après Racines. Son contenu ne change pas.
-const RecitTab = lazy(() => import('./HistoireHumanite'));
 
 interface UserData {
   numeroH: string;
@@ -79,9 +76,7 @@ interface HolyBook {
 export default function Solidarite({ embedded = false }: { embedded?: boolean } = {}) {
   const { t } = useI18n();
   const [userData, setUserData] = useState<UserData | null>(null);
-  const [activeTab, setActiveTab] = useState<'dons' | 'zaka' | 'livres' | 'ong' | 'recit'>('dons');
-  const nouveautes = useNouveautes();
-  useMarquerVu('recit', activeTab === 'recit');
+  const [activeTab, setActiveTab] = useState<'dons' | 'zaka' | 'livres' | 'ong'>('dons');
   const [donsSubTab, setDonsSubTab] = useState<'pauvres' | 'mes-dons'>('pauvres');
   const [rawPoorPeople, setRawPoorPeople] = useState<PoorPerson[]>([]);
   const [poorLoadError, setPoorLoadError] = useState('');
@@ -403,7 +398,6 @@ export default function Solidarite({ embedded = false }: { embedded?: boolean } 
                 : []),
               { id: 'ong', label: t('solidarite.tab_ong'), icon: '🌍' },
               { id: 'racines', label: t('solidarite.tab_racines'), icon: '🌿' },
-              { id: 'recit', label: t('famille.menu.recit'), icon: '📜' },
               { id: 'livres', label: t('solidarite.tab_livres'), icon: '📖' }
             ].map((tab) => (
               <button
@@ -419,7 +413,6 @@ export default function Solidarite({ embedded = false }: { embedded?: boolean } 
                     : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
                 }`}
               >
-                {tab.id === 'recit' && <Pastille className="absolute -top-1 -right-1" n={nouveautes.recit} />}
                 <span className="text-sm leading-none">{tab.icon}</span>
                 <span className="text-center leading-tight line-clamp-2 break-words">{tab.label}</span>
               </button>
@@ -428,14 +421,8 @@ export default function Solidarite({ embedded = false }: { embedded?: boolean } 
         </div>
       </div>
 
-      {activeTab === 'recit' && (
-        <Suspense fallback={<p className="text-center py-10 text-sm text-gray-500">Chargement...</p>}>
-          <RecitTab />
-        </Suspense>
-      )}
-
       {/* Content */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8" hidden={activeTab === 'recit'}>
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         
         {activeTab === 'dons' && (
           <div className="space-y-6">
