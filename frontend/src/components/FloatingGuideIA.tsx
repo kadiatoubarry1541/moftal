@@ -1,4 +1,5 @@
 import { useState, useRef, useEffect } from 'react';
+import { OUVRIR_GUIDE_IA } from './AProposMoftal';
 import { useNavigate } from 'react-router-dom';
 
 // ─── Base de connaissance complète du site Moftal ─────────────────────────────
@@ -616,8 +617,14 @@ function RenderText({ text }: { text: string }) {
   );
 }
 
-export function FloatingGuideIA() {
+/** sansBouton : seulement le panneau, ouvert depuis « À propos » (logo Moftal) */
+export function FloatingGuideIA({ sansBouton = false }: { sansBouton?: boolean } = {}) {
   const [open, setOpen] = useState(false);
+  useEffect(() => {
+    const ouvrir = () => setOpen(true);
+    window.addEventListener(OUVRIR_GUIDE_IA, ouvrir);
+    return () => window.removeEventListener(OUVRIR_GUIDE_IA, ouvrir);
+  }, []);
   const [messages, setMessages] = useState<Message[]>([
     {
       id: ++_id,
@@ -686,7 +693,7 @@ export function FloatingGuideIA() {
     <>
       {/* ── Bouton — icône au-dessus du texte (empilés) pour se rapprocher d'un cercle
           plutôt qu'une pilule allongée, tout en gardant "Guide IA" lisible dedans ── */}
-      <button
+      {!sansBouton && <button
         aria-label="Assistant IA - Guide du site"
         onClick={() => setOpen(o => !o)}
         className="flex flex-col items-center justify-center gap-0 shrink-0 rounded-full w-12 h-12 text-[8px] leading-none font-semibold text-white transition-all hover:scale-105 active:scale-95 select-none overflow-hidden"
@@ -701,7 +708,7 @@ export function FloatingGuideIA() {
           <path strokeLinecap="round" strokeLinejoin="round" d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
         </svg>
         Guide IA
-      </button>
+      </button>}
 
       {/* ── Panel chat — reste en survol fixe pour rester utilisable en scrollant ── */}
       {open && (
