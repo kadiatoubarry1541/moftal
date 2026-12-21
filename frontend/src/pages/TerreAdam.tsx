@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef, lazy, Suspense } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { WORLD_GEOGRAPHY, findLocationByCode, getLocationGroupTitle } from '../utils/worldGeography';
 import { getCountryFlag, getContinentIcon, getRegionIcon } from '../utils/countryFlags';
@@ -13,7 +13,8 @@ import PhotoProfil from '../components/PhotoProfil';
 import DeveloppementGouvernemental from '../components/DeveloppementGouvernemental';
 import { useI18n } from '../i18n/useI18n';
 import { PAGE_MAJ_PROFIL } from '../utils/profilPage';
-import { useMarquerVu } from '../utils/nouveautes';
+import { useMarquerVu, useNouveautes } from '../utils/nouveautes';
+import Pastille from '../components/Pastille';
 import DemandeResponsable from '../components/DemandeResponsable';
 
 const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:5002';
@@ -101,9 +102,13 @@ const NIVEAUX = ['sous-prefecture', 'prefecture', 'region', 'pays', 'continent',
 type Niveau = typeof NIVEAUX[number];
 type LieuTabId = 'quartier-1' | 'quartier-2' | 'quartier-3';
 
+// Récit : l'histoire des enfants d'Adam (même page qu'avant, déplacée depuis Solidarité)
+const RecitPage = lazy(() => import('./HistoireHumanite'));
+
 export default function TerreAdam() {
   const { t } = useI18n();
   useMarquerVu('terreAdam');
+  const nouveautes = useNouveautes();
   const [userData, setUserData] = useState<UserData | null>(null);
   const navigate = useNavigate();
   // La page ouverte est dans l'adresse (?lieu=quartier-1, ?lieu=pays…).
@@ -113,6 +118,9 @@ export default function TerreAdam() {
   const lieuParam = searchParams.get('lieu') || '';
   const activeTab: 'lieux' | Niveau =
     (NIVEAUX as readonly string[]).includes(lieuParam) ? lieuParam as Niveau : 'lieux';
+  // Récit (histoire des enfants d'Adam) : dernière page de la liste ☰, après le Monde
+  const recitOuvert = lieuParam === 'recit';
+  useMarquerVu('recit', recitOuvert);
   const activeLieuTab: LieuTabId = ['quartier-1', 'quartier-2', 'quartier-3'].includes(lieuParam) ? lieuParam as LieuTabId : 'quartier-1';
   const [menuOuvert, setMenuOuvert] = useState(false);
   const ouvrirLieu = (lieu: string) => {
@@ -559,6 +567,8 @@ export default function TerreAdam() {
     { id: 'pays', titre: t('terre_adam.band_country'), tuiles: (['pays'] as Niveau[]).map(tuileNiveau) },
     // Hors du pays : continent et monde
     { id: 'autour', titre: t('terre_adam.band_around'), tuiles: (['continent', 'mondial'] as Niveau[]).map(tuileNiveau) },
+    // Récit : l'histoire des enfants d'Adam, juste après le Monde
+    { id: 'recit', titre: t('famille.menu.recit'), tuiles: [{ id: 'recit', icone: '📜', logo: null as string | null, nom: t('famille.menu.recit'), niveau: t('famille.menu.recit') }] },
   ];
   // ─── Publications d'exemple (admin) ───────────────────────────────────
   // Les lieux remplis sont exactement ceux que la page affiche (mêmes
@@ -627,12 +637,14 @@ export default function TerreAdam() {
     <div className="min-h-screen bg-gray-50">
       {/* En-tête : Retour + nom de la page ouverte + ☰ (liste des autres pages) */}
       {(() => {
-        const page = activeTab === 'lieux'
+        const page = recitOuvert
+          ? { icone: '📜', nom: t('famille.menu.recit') }
+          : activeTab === 'lieux'
           ? { icone: '🏠', nom: activeQuartierName || `Résidence ${activeQuartierSlotNum}` }
           : { icone: niveauxInfo[activeTab].icone, nom: niveauxInfo[activeTab].nom };
-        const idActif = activeTab === 'lieux' ? activeLieuTab : activeTab;
+        const idActif = recitOuvert ? 'recit' : activeTab === 'lieux' ? activeLieuTab : activeTab;
         // Page Quartier : le groupe (logo, nom, membres) est dans cette seule barre
-        const groupeEntete = activeTab === 'lieux' ? selectedGroup : null;
+        const groupeEntete = activeTab === 'lieux' && !recitOuvert ? selectedGroup : null;
         const logoEntete = groupeEntete?.logoUrl
           ? (groupeEntete.logoUrl.startsWith('http') ? groupeEntete.logoUrl : `${API_BASE}${groupeEntete.logoUrl}`)
           : null;
@@ -685,7 +697,7 @@ export default function TerreAdam() {
                     {`${page.icone} ${page.nom}`}
                   </h1>
                 )}
-                {activeTab === 'lieux' && (
+                {activeTab === 'lieux' && !recitOuvert && (
                   <button
                     type="button"
                     onClick={() => navigate('/quartier')}
@@ -701,11 +713,12 @@ export default function TerreAdam() {
                   type="button"
                   onClick={() => setMenuOuvert(true)}
                   aria-label="Autres pages"
-                  style={{ background: 'none', border: 'none', padding: 8, marginRight: -8, cursor: 'pointer', display: 'flex', flexDirection: 'column', gap: 4 }}
+                  style={{ position: 'relative', background: 'none', border: 'none', padding: 8, marginRight: -8, cursor: 'pointer', display: 'flex', flexDirection: 'column', gap: 4 }}
                 >
                   <span style={{ display: 'block', width: 22, height: 2.5, borderRadius: 2, background: 'white' }} />
                   <span style={{ display: 'block', width: 22, height: 2.5, borderRadius: 2, background: 'white' }} />
                   <span style={{ display: 'block', width: 22, height: 2.5, borderRadius: 2, background: 'white' }} />
+                  <Pastille className="absolute -top-1 -right-1" n={recitOuvert ? 0 : nouveautes.recit} />
                 </button>
               </div>
               {canEditLogoEntete && (
@@ -762,7 +775,7 @@ export default function TerreAdam() {
                           key={tuile.id}
                           type="button"
                           onClick={() => ouvrirLieu(tuile.id)}
-                          className={`w-full flex items-center gap-3 px-4 py-3 text-left ${actif ? 'bg-blue-50 border-l-4 border-blue-600' : 'border-l-4 border-transparent hover:bg-gray-50 active:bg-gray-100'}`}
+                          className={`relative w-full flex items-center gap-3 px-4 py-3 text-left ${actif ? 'bg-blue-50 border-l-4 border-blue-600' : 'border-l-4 border-transparent hover:bg-gray-50 active:bg-gray-100'}`}
                         >
                           <span className="w-10 h-10 rounded-xl bg-gray-100 flex items-center justify-center overflow-hidden flex-shrink-0 text-xl">
                             {tuile.logo ? <img src={tuile.logo} alt="" className="w-full h-full object-contain" /> : tuile.icone}
@@ -771,6 +784,7 @@ export default function TerreAdam() {
                             <span className={`block truncate text-[15px] ${actif ? 'font-bold text-blue-800' : 'font-semibold text-gray-800'}`}>{tuile.nom}</span>
                             <span className="block truncate text-[11px] text-gray-500">{tuile.niveau}</span>
                           </span>
+                          {tuile.id === 'recit' && <Pastille className="absolute top-2 right-3" n={nouveautes.recit} />}
                         </button>
                       );
                     })}
@@ -782,8 +796,14 @@ export default function TerreAdam() {
         );
       })()}
 
+      {recitOuvert && (
+        <Suspense fallback={<p className="text-center py-10 text-sm text-gray-500">Chargement...</p>}>
+          <RecitPage />
+        </Suspense>
+      )}
+
       {/* Content */}
-      <div key={exemplesCle} className="max-w-7xl mx-auto px-2 sm:px-4 py-2 sm:py-4">
+      <div key={exemplesCle} className="max-w-7xl mx-auto px-2 sm:px-4 py-2 sm:py-4" hidden={recitOuvert}>
         {isAdmin && (
           <div className="mb-2 p-2.5 rounded-xl bg-amber-50 border border-amber-200">
             <p className="text-xs font-bold text-amber-900">🧪 Publications d'exemple (visible par l'admin)</p>

@@ -147,7 +147,7 @@ export default function Famille() {
                 onClick={() => handleSelect(item.id)}
                 className={`relative flex flex-col items-center gap-2 rounded-xl border border-gray-200 bg-white px-3 py-6 hover:bg-gray-50 active:bg-gray-100 transition-colors shadow-sm${item.id === 'heritage' ? ' col-span-2' : ''}`}
               >
-                <Pastille className="absolute top-2 right-2" n={item.id === 'heritage' ? nouveautes.galerie : item.id === 'solidarite' ? nouveautes.recit : item.id === 'amitie' ? nouveautes.amitie : 0} />
+                <Pastille className="absolute top-2 right-2" n={item.id === 'heritage' ? nouveautes.galerie : item.id === 'amitie' ? nouveautes.amitie : 0} />
                 {item.id === 'heritage'
                   ? <img src="/icones/famille-arbre.svg" alt="" width={46} height={48} className="h-12 w-auto max-w-full -my-[9px]" />
                   : item.id === 'amitie'
