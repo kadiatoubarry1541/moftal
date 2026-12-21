@@ -166,7 +166,6 @@ const MoftalPay = lazy(() => import("./pages/MoftalPay"));
 const Quartier = lazy(() => import("./pages/Quartier"));
 const Info = lazy(() => import("./pages/Info"));
 const Developpement = lazy(() => import("./pages/Developpement"));
-const Racines = lazy(() => import("./pages/Racines"));
 const Antiquite = lazy(() => import("./pages/Antiquite"));
 const Prehistoire = lazy(() => import("./pages/Prehistoire"));
 const Guinee = lazy(() => import("./pages/Guinee"));
@@ -936,7 +935,7 @@ function App() {
           <Route path="/quartier" element={<Quartier />} />
           <Route path="/info" element={<Info />} />
           <Route path="/developpement" element={<Developpement />} />
-          <Route path="/solidarite/racines" element={<Racines />} />
+          <Route path="/solidarite/racines" element={<Navigate to="/terre-adam?lieu=tribu" replace />} />
           {/* Histoire & civilisations */}
           <Route path="/prehistoire"       element={<Prehistoire />} />
           <Route path="/antiquite"         element={<Antiquite />} />

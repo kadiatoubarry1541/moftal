@@ -85,7 +85,8 @@ function MemberCard({ member, isMe }: { member: Member; isMe: boolean }) {
   );
 }
 
-export default function Racines() {
+/** Ma tribu : les membres de même ethnie. Ouverte dans Terre ADAM (integre : sans le lien de retour, l'en-tête de Terre ADAM le remplace). */
+export default function Racines({ integre = false }: { integre?: boolean } = {}) {
   const navigate = useNavigate();
   const { tr } = useTraduction();
   const user = getSessionUser();
@@ -150,7 +151,7 @@ export default function Racines() {
         </svg>
       </div>
       <h2 style={{ fontSize: 22, fontWeight: 700, color: "#1e293b", marginBottom: 12 }}>
-        {tr("Tes Racines t'attendent")}
+        {tr("Ta tribu t'attend")}
       </h2>
       <p style={{ color: "#64748b", fontSize: 15, lineHeight: 1.6, marginBottom: 28 }}>
         {tr("Pour rejoindre ta communauté automatiquement, tu dois renseigner ton ethnie dans ton profil.")}
@@ -172,10 +173,10 @@ export default function Racines() {
   return (
     <div style={{ maxWidth: 800, margin: "0 auto", padding: "24px 16px" }}>
 
-      {/* Retour Mon arbre */}
-      <div style={{ marginBottom: 16 }}>
+      {/* Retour (caché dans Terre ADAM : son en-tête a déjà la flèche) */}
+      {!integre && <div style={{ marginBottom: 16 }}>
         <Link
-          to="/solidarite"
+          to="/terre-adam"
           style={{
             display: "inline-flex", alignItems: "center", gap: 6,
             padding: "6px 14px", background: "#f1f5f9", borderRadius: 8,
@@ -183,9 +184,9 @@ export default function Racines() {
             textDecoration: "none", border: "1px solid #e2e8f0"
           }}
         >
-          ← {tr("Solidarité")}
+          ← {tr("Terre ADAM")}
         </Link>
-      </div>
+      </div>}
 
       {/* Bannière admin si pas d'ethnie */}
       {userIsAdmin && !ethnie && (
@@ -237,10 +238,10 @@ export default function Racines() {
           </div>
           <div>
             <div style={{ fontSize: 12, opacity: 0.8, fontWeight: 500, textTransform: "uppercase", letterSpacing: 1 }}>
-              {tr("Tes Racines")}
+              {tr("Ma tribu")}
             </div>
             <h1 style={{ fontSize: 26, fontWeight: 800, margin: 0 }}>
-              {ethnie ? tr("Communauté {ethnie}", { ethnie }) : tr("Aperçu — Page Racines")}
+              {ethnie ? tr("Communauté {ethnie}", { ethnie }) : tr("Aperçu — Page Ma tribu")}
             </h1>
           </div>
         </div>
