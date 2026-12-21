@@ -283,7 +283,6 @@ const man: Record<string, string> = {
   'recit.published_on': 'A bilara',
   'recit.bc': 'J-C ɲɛ',
   'recit.ad': 'J-C kɔ',
-  'solidarite.subtitle': 'Faantanw dɛmɛ - Sadaka bɛɛ ye, diinew bɛɛ kɔnɔ',
   'solidarite.tab_dons': 'Sadaka',
   'solidarite.tab_zaka': 'Zaka (Silamɛw)',
   'solidarite.tab_realite': 'Tiɲɛnko',
