@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
-import { AdCarousel } from "../components/AdCarousel";
+import HeritageTab from "./famille/Arbre";
 
 interface UserData {
   numeroH: string;
@@ -75,7 +75,7 @@ export function UserDashboard() {
   // l'annonce vit ici, dans le contenu principal, collée au pied de page.
   return (
     <div className="user-dashboard bg-white dark:bg-gray-900 flex-1 flex flex-col">
-      <AdCarousel fill />
+      <div className="flex-1 overflow-y-auto"><HeritageTab /></div>
     </div>
   );
 }
