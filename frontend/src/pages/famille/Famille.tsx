@@ -168,7 +168,7 @@ export default function Famille() {
           }>
             {activeTab === 'heritage'   && <HeritageTab />}
             {activeTab === 'amitie'     && <AmitieTab embedded ref={amitieRef} />}
-            {activeTab === 'solidarite' && <SolidariteTab />}
+            {activeTab === 'solidarite' && <SolidariteTab embedded />}
           </Suspense>
         )}
       </div>
