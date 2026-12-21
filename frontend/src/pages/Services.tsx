@@ -69,14 +69,16 @@ interface Categorie {
 }
 
 // Les 18 secteurs de Services, plus Mairie et ONG (venus de la liste des professionnels)
-// et Échange (venu de l'accueil)
+// et Échange (venu de l'accueil). Par défaut, ceux qu'on utilise chaque jour d'abord :
+// Échanges, Santé, Transport, puis Éducation. Les favoris de chacun passent devant.
 const CATEGORIES: Categorie[] = [
   { id: 'echange', emoji: '🔄', cle: 'nav.echanges', types: [], Page: Echange, rechercheDansLaPage: true },
   { id: 'sante', emoji: '🏥', cle: 'services.cat_sante', types: ['clinic', 'health_worker'], Page: Sante },
+  { id: 'transport', emoji: '🚌', cle: 'services.cat_transport', types: ['transport'], Page: Transport },
+  { id: 'education', emoji: '🎓', cle: 'services.cat_education', types: ['school'], Page: Education },
   { id: 'securite', emoji: '🛡️', cle: 'services.cat_securite', types: ['security_agency'], Page: Securite },
   { id: 'juridique', emoji: '⚖️', cle: 'services.cat_juridique', types: ['lawyer', 'legal_advisor'], Page: Juridique },
   { id: 'immobilier', emoji: '🏠', cle: 'services.cat_immobilier', types: ['broker'], Page: Immobilier },
-  { id: 'education', emoji: '🎓', cle: 'services.cat_education', types: ['school'], Page: Education },
   { id: 'madrasa', emoji: '📖', cle: 'services.cat_madrasa', types: ['madrasa'], Page: Madrasa },
   { id: 'commerce', emoji: '🏪', cle: 'services.cat_commerce', types: ['commerce'], Page: Commerce },
   { id: 'entreprise', emoji: '🏢', cle: 'services.cat_entreprise', types: ['enterprise'], Page: Entreprise },
@@ -84,7 +86,6 @@ const CATEGORIES: Categorie[] = [
   { id: 'science', emoji: '🔬', cle: 'services.cat_science', types: ['scientist'], Page: Science },
   { id: 'fournisseurs', emoji: '🚚', cle: 'services.cat_fournisseurs', types: ['supplier'], Page: Fournisseurs },
   { id: 'restaurants', emoji: '🍽️', cle: 'services.cat_restaurant', types: ['restaurant'], Page: Restaurants },
-  { id: 'transport', emoji: '🚌', cle: 'services.cat_transport', types: ['transport'], Page: Transport },
   { id: 'beaute', emoji: '💈', cle: 'services.cat_beaute', types: ['beauty'], Page: Beaute },
   { id: 'artisans', emoji: '🔧', cle: 'services.cat_artisanat', types: ['artisan'], Page: Artisans },
   { id: 'reseau', emoji: '🔗', cle: 'services.cat_reseau', types: ['reseau'], Page: Reseau },
