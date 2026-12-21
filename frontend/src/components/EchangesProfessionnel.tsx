@@ -6,6 +6,7 @@ import PaymentModal from './PaymentModal';
 import { useI18n } from '../i18n/useI18n';
 import { BandeauLivraisonGratuite, CommanderProduitModal, CommandesRecues, MesCommandes } from './CommanderProduit';
 import { useTraduction } from '../i18n/traduction';
+import { useServicesIntegre } from './ServicesIntegre';
 
 const API_ORIGIN = (config.API_BASE_URL || '').replace(/\/api\/?$/, '') || '';
 
@@ -98,6 +99,8 @@ export function EchangesProfessionnel() {
   const [selectedProduct, setSelectedProduct] = useState<ExchangeProduct | null>(null);
   // ?q=… (ex. une publicité « essence ») ouvre la page déjà filtrée sur ce produit.
   const [searchParams] = useSearchParams();
+  // Affichée dans Services (filtre Échange) : la flèche de Services remplace la sienne.
+  const integre = useServicesIntegre();
   const [recherche, setRecherche] = useState(() => searchParams.get('q') || '');
   const [canPublish, setCanPublish] = useState(false);
   const [unpaidVendorAccounts, setUnpaidVendorAccounts] = useState<{ id: string; subSector: string }[]>([]);
@@ -184,17 +187,19 @@ export function EchangesProfessionnel() {
   return (
     <>
       {/* Header + raccourcis — jamais besoin de quitter cette page */}
-      <header style={{ background: '#0f172a', position: 'sticky', top: 0, zIndex: 40, borderBottom: '2px solid #1e293b', boxShadow: '0 2px 12px rgba(0,0,0,0.3)' }}>
+      <header style={{ background: '#0f172a', position: integre ? 'relative' : 'sticky', top: 0, zIndex: integre ? 1 : 40, borderBottom: '2px solid #1e293b', boxShadow: '0 2px 12px rgba(0,0,0,0.3)' }}>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, padding: '0 12px' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
-            <button
-              type="button"
-              onClick={() => navigate('/compte')}
-              aria-label={t('services.back_aria')}
-              style={{ background: 'none', color: 'white', border: 'none', padding: 0, cursor: 'pointer', fontSize: 34, fontWeight: 700, lineHeight: 1, opacity: 1 }}
-            >
-              ‹
-            </button>
+            {!integre && (
+              <button
+                type="button"
+                onClick={() => navigate('/compte')}
+                aria-label={t('services.back_aria')}
+                style={{ background: 'none', color: 'white', border: 'none', padding: 0, cursor: 'pointer', fontSize: 34, fontWeight: 700, lineHeight: 1, opacity: 1 }}
+              >
+                ‹
+              </button>
+            )}
             <div>
               <h1 style={{ color: 'white', fontWeight: 800, fontSize: 18, letterSpacing: '-0.2px', margin: 0, lineHeight: 1 }}>🔄 {t('nav.echanges')}</h1>
               <p style={{ color: '#94a3b8', fontSize: 10, margin: '2px 0 0', lineHeight: 1.1 }}>{t('echange.subtitle_scroll')}</p>
