@@ -338,7 +338,7 @@ function App() {
     setCurrentUser(getSessionUser());
   }, [pathname]);
 
-  // Logos/badges attribués par les admins (limite de 3) — affichés sur la carte de profil compacte
+  // Logos attribués par les admins (limite de 3) — affichés dans le bouton Activité de la carte de profil
   useEffect(() => {
     const token = localStorage.getItem("token");
     if (!token || !currentUser?.numeroH) { setProfileLogos([]); return; }
@@ -527,26 +527,26 @@ function App() {
                       tabIndex={0}
                       onClick={(e) => { e.stopPropagation(); navigate("/gestion-interne?tab=activite"); }}
                       onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.stopPropagation(); navigate("/gestion-interne?tab=activite"); } }}
-                      className="no-touch-target mt-1 inline-flex items-center gap-1 h-[24px] pl-1 pr-2 rounded-full border border-blue-200 bg-blue-50 hover:bg-blue-100 text-blue-700 text-[11px] font-semibold dark:border-blue-800 dark:bg-blue-900/30 dark:text-blue-200"
+                      className="no-touch-target mt-1 inline-flex items-center gap-1 h-[24px] pl-1 pr-2 max-[345px]:gap-0.5 max-[345px]:pl-0.5 max-[345px]:pr-1 rounded-full border border-blue-200 bg-blue-50 hover:bg-blue-100 text-blue-700 text-[11px] max-[345px]:text-[10px] whitespace-nowrap font-semibold dark:border-blue-800 dark:bg-blue-900/30 dark:text-blue-200"
                     >
-                      <img src="/icones/activite.svg" alt="" width={18} height={18} className="h-[18px] w-[18px] object-contain" />
+                      {/* Logos donnés par l'admin, dans le bouton : les 3 si la place suffit,
+                          sinon le premier avec « +2 » dans son coin (petit téléphone ; la 👑 de
+                          l'admin prend aussi de la place). */}
+                      {profileLogos.length > 0
+                        ? profileLogos.slice(0, 3).map((ul, i, tous) => (
+                            <span key={ul.id} title={ul.logo.name}
+                              className={`relative w-[18px] h-[18px] items-center justify-center rounded-full text-[11px] leading-none flex-shrink-0 ${i === 0 ? "inline-flex" : isMasterAdmin(currentUser) ? "hidden min-[425px]:inline-flex" : "hidden min-[385px]:inline-flex"}`}
+                              style={{ background: `${ul.logo.color}22`, border: `1px solid ${ul.logo.color}` }}>
+                              {ul.logo.icon}
+                              {i === 0 && tous.length > 1 && (
+                                <span className={`${isMasterAdmin(currentUser) ? "min-[425px]:hidden" : "min-[385px]:hidden"} absolute -top-1.5 -right-1.5 px-[2px] rounded-full bg-blue-600 text-white text-[8px] leading-[11px] font-bold`}>+{tous.length - 1}</span>
+                              )}
+                            </span>
+                          ))
+                        : <img src="/icones/activite.svg" alt="" width={18} height={18} className="h-[18px] w-[18px] object-contain" />}
                       {t('header.manage_pro') || "Activité"}
                     </span>
                   </div>
-                  {profileLogos.length > 0 && (
-                    <div className="flex flex-col items-center gap-0.5 flex-shrink-0" title="Logos attribués">
-                      {profileLogos.slice(0, 3).map(ul => (
-                        <span
-                          key={ul.id}
-                          title={ul.logo.name}
-                          className="w-6 h-6 flex items-center justify-center rounded-full text-xs flex-shrink-0"
-                          style={{ background: `${ul.logo.color}22`, border: `1.5px solid ${ul.logo.color}` }}
-                        >
-                          {ul.logo.icon}
-                        </span>
-                      ))}
-                    </div>
-                  )}
                   {isMasterAdmin(currentUser) && (
                     <span
                       role="button"
