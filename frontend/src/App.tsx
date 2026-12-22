@@ -612,22 +612,22 @@ function App() {
                     onClick={() => item.path === "/famille"
                       ? navigate("/famille", { state: { tab: item.id } })
                       : navigate(item.path)}
-                    className="relative flex flex-col items-center justify-center gap-1 px-0.5 py-2.5 rounded-xl border border-gray-200 bg-white shadow-sm transition-all hover:bg-gray-50 active:bg-gray-100 dark:border-gray-700 dark:bg-gray-800"
+                    className="relative flex flex-col items-center justify-center gap-1.5 px-0.5 py-3 rounded-xl border border-gray-200 bg-white shadow-sm transition-all hover:bg-gray-50 active:bg-gray-100 dark:border-gray-700 dark:bg-gray-800"
                   >
                     <Pastille className="absolute top-0 right-0.5" n={item.pastille} />
                     {item.id === "terre-adam"
-                      ? <img src="/icones/terre-adam.webp" alt="" width={31} height={31} className="h-[31px] w-[31px] object-contain" />
+                      ? <img src="/icones/terre-adam.webp" alt="" width={48} height={48} className="h-[48px] w-[48px] object-contain" />
                       : item.id === "heritage"
-                        ? <img src="/icones/famille-arbre.svg" alt="" width={31} height={31} className="h-[31px] w-[31px] object-contain" />
+                        ? <img src="/icones/famille-arbre.svg" alt="" width={48} height={48} className="h-[48px] w-[48px] object-contain" />
                         : item.id === "echanges"
                           // Le caddie d'Échanges, enregistré dans le projet
-                          ? <SalesIcon size={31} className="text-gray-500" />
+                          ? <SalesIcon size={48} className="text-gray-500" />
                         : item.id === "amitie"
                           // Logo choisi sur la maquette : les deux cœurs
-                          ? <span aria-hidden="true" className="h-[31px] w-[31px] flex items-center justify-center text-[26px] leading-none">💞</span>
-                          : <img src={`/icones/${item.id}.svg`} alt="" width={31} height={31} className="h-[31px] w-[31px] object-contain" />
+                          ? <span aria-hidden="true" className="h-[48px] w-[48px] flex items-center justify-center text-[40px] leading-none">💞</span>
+                          : <img src={`/icones/${item.id}.svg`} alt="" width={48} height={48} className="h-[48px] w-[48px] object-contain" />
                     }
-                    <span className="max-w-full text-center leading-tight text-[10px] min-[380px]:text-[11px] font-medium text-gray-600">
+                    <span className="max-w-full text-center leading-tight text-[11px] min-[380px]:text-[12px] font-semibold text-gray-700">
                       {item.label}
                     </span>
                   </button>
