@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef, useMemo } from 'react';
+import { useMarquerVu } from '../utils/nouveautes';
 import { useNavigate } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import { hideIncrement } from '../utils/formatNumeroH';
@@ -520,6 +521,8 @@ interface StatsRecits {
   totalStories?: number;
 }
 export default function HistoireHumanite({ estAbonne = true }: { estAbonne?: boolean }) {
+  // Ouvrir Récit efface sa pastille de nouveautés (bouton de l'accueil)
+  useMarquerVu('recit');
   const { t } = useI18n();
   const [stories, setStories] = useState<PublishedStory[]>([]);
   const [loading, setLoading] = useState(true);
