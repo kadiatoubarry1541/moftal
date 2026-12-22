@@ -25,6 +25,7 @@ import { useTraduction } from "./i18n/traduction";
 // Page d'accueil — chargée immédiatement (première vue de l'utilisateur)
 import { Home } from "./pages/Home";
 import Pastille from "./components/Pastille";
+import { SalesIcon } from "./components/icons/SalesIcon";
 import { useNouveautes } from "./utils/nouveautes";
 
 // Toutes les autres pages — lazy (chargées à la demande)
@@ -206,14 +207,6 @@ function VersAppEcole({ mode, page }: { mode: ModeEcole; page: PageMembre }) {
 
 // Échange est maintenant un filtre de Services : les anciens liens (/echange, publicités
 // « /echange?q=… ») y mènent, avec leur recherche.
-function VersEchangeDansServices() {
-  const { search } = useLocation();
-  const params = new URLSearchParams({ cat: "echange" });
-  const q = new URLSearchParams(search).get("q");
-  if (q) params.set("q", q);
-  return <Navigate to={`/services?${params.toString()}`} replace />;
-}
-
 function ZakaMuslimOnly() {
   const user = getSessionUser();
   if (!user) return <Navigate to="/login" replace />;
@@ -337,7 +330,7 @@ function App() {
     setCurrentUser(getSessionUser());
   }, [pathname]);
 
-  // Logos attribués par les admins (limite de 3) — affichés dans le bouton Activité de la carte de profil
+  // Logos attribués par les admins (limite de 3) — affichés sur la carte de profil
   useEffect(() => {
     const token = localStorage.getItem("token");
     if (!token || !currentUser?.numeroH) { setProfileLogos([]); return; }
@@ -518,33 +511,22 @@ function App() {
                     <FitText maxSize={10} className="text-gray-500 dark:text-gray-400 font-mono">
                       {getNumeroHForDisplay(currentUser.numeroH, true, false)}
                     </FitText>
-                    {/* Activité : déplacée ici depuis le menu de l'accueil, juste après le NuméroH.
-                        Un bouton dans la carte (elle-même un bouton) : même façon que 👑 Administration. */}
-                    <span
-                      role="button"
-                      tabIndex={0}
-                      onClick={(e) => { e.stopPropagation(); navigate("/gestion-interne?tab=activite"); }}
-                      onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.stopPropagation(); navigate("/gestion-interne?tab=activite"); } }}
-                      className="no-touch-target mt-1 inline-flex items-center gap-1 h-[24px] pl-1 pr-2 max-[345px]:gap-0.5 max-[345px]:pl-0.5 max-[345px]:pr-1 rounded-full border border-blue-200 bg-blue-50 hover:bg-blue-100 text-blue-700 text-[11px] max-[345px]:text-[10px] whitespace-nowrap font-semibold dark:border-blue-800 dark:bg-blue-900/30 dark:text-blue-200"
-                    >
-                      {/* Logos donnés par l'admin, dans le bouton : les 3 si la place suffit,
-                          sinon le premier avec « +2 » dans son coin (petit téléphone ; la 👑 de
-                          l'admin prend aussi de la place). */}
-                      {profileLogos.length > 0
-                        ? profileLogos.slice(0, 3).map((ul, i, tous) => (
-                            <span key={ul.id} title={ul.logo.name}
-                              className={`relative w-[18px] h-[18px] items-center justify-center rounded-full text-[11px] leading-none flex-shrink-0 ${i === 0 ? "inline-flex" : isMasterAdmin(currentUser) ? "hidden min-[425px]:inline-flex" : "hidden min-[385px]:inline-flex"}`}
-                              style={{ background: `${ul.logo.color}22`, border: `1px solid ${ul.logo.color}` }}>
-                              {ul.logo.icon}
-                              {i === 0 && tous.length > 1 && (
-                                <span className={`${isMasterAdmin(currentUser) ? "min-[425px]:hidden" : "min-[385px]:hidden"} absolute -top-1.5 -right-1.5 px-[2px] rounded-full bg-blue-600 text-white text-[8px] leading-[11px] font-bold`}>+{tous.length - 1}</span>
-                              )}
-                            </span>
-                          ))
-                        : <img src="/icones/activite.svg" alt="" width={18} height={18} className="h-[18px] w-[18px] object-contain" />}
-                      {t('header.manage_pro') || "Activité"}
-                    </span>
                   </div>
+                  {/* Logos attribués par l'admin : des renseignements de la personne, sur sa carte */}
+                  {profileLogos.length > 0 && (
+                    <div className="flex flex-col items-center gap-0.5 flex-shrink-0" title="Logos attribués">
+                      {profileLogos.slice(0, 3).map(ul => (
+                        <span
+                          key={ul.id}
+                          title={ul.logo.name}
+                          className="w-6 h-6 flex items-center justify-center rounded-full text-xs flex-shrink-0"
+                          style={{ background: `${ul.logo.color}22`, border: `1.5px solid ${ul.logo.color}` }}
+                        >
+                          {ul.logo.icon}
+                        </span>
+                      ))}
+                    </div>
+                  )}
                   {isMasterAdmin(currentUser) && (
                     <span
                       role="button"
@@ -609,18 +591,21 @@ function App() {
             </div>
           </div>
 
-          {/* Ligne 3 : les 5 boutons de l'accueil, même taille, sur une seule ligne.
-              Activité est sur la carte de profil, Échanges est un filtre de Services,
-              Récit est un onglet de Solidarité. */}
+          {/* Ligne 3 : les 8 boutons de l'accueil, même taille, 4 en haut et 4 en bas.
+              En haut : Famille, Terre ADAM, Services, Échanges.
+              En bas : Amitié, Solidarité, Récit, Activité. */}
           {isAccueilConnecte && (
             <div className="bg-white dark:bg-gray-900 min-h-0 flex flex-col">
-              <div className="grid grid-cols-5 gap-x-[6px] px-[8px] py-2.5 shrink-0">
+              <div className="grid grid-cols-4 gap-y-2 gap-x-[8px] px-[10px] py-2.5 shrink-0">
                 {([
                   { id: "heritage",   label: t('famille.menu.heritage'),                path: "/famille",    pastille: nouveautes.galerie },
-                  { id: "terre-adam", label: t('nav.terre_adam') || "Terre ADAM",       path: "/terre-adam", pastille: nouveautes.terreAdam + nouveautes.recit },
+                  { id: "terre-adam", label: t('nav.terre_adam') || "Terre ADAM",       path: "/terre-adam", pastille: nouveautes.terreAdam },
                   { id: "services",   label: t('nav.services') || "Services",           path: "/services",   pastille: 0 },
+                  { id: "echanges",   label: t('nav.echanges') || "Échanges",           path: "/echange",    pastille: 0 },
                   { id: "amitie",     label: t('famille.menu.amitie'),                  path: "/famille",    pastille: nouveautes.amitie },
                   { id: "solidarite", label: t('famille.menu.solidarite'),              path: "/famille",    pastille: 0 },
+                  { id: "recit",      label: t('famille.menu.recit'),                   path: "/recit",      pastille: nouveautes.recit },
+                  { id: "activite",   label: t('header.manage_pro') || "Activité",      path: "/gestion-interne?tab=activite", pastille: 0 },
                 ] as { id: string; label: string; path: string; pastille: number }[]).map((item) => (
                   <button
                     key={item.id}
@@ -634,6 +619,9 @@ function App() {
                       ? <img src="/icones/terre-adam.webp" alt="" width={31} height={31} className="h-[31px] w-[31px] object-contain" />
                       : item.id === "heritage"
                         ? <img src="/icones/famille-arbre.svg" alt="" width={31} height={31} className="h-[31px] w-[31px] object-contain" />
+                        : item.id === "echanges"
+                          // Le caddie d'Échanges, enregistré dans le projet
+                          ? <SalesIcon size={31} className="text-gray-500" />
                         : item.id === "amitie"
                           // Logo choisi sur la maquette : les deux cœurs
                           ? <span aria-hidden="true" className="h-[31px] w-[31px] flex items-center justify-center text-[26px] leading-none">💞</span>
@@ -762,7 +750,8 @@ function App() {
           <Route path="/moi/arbre" element={<Navigate to="/famille/moi/arbre" replace />} />
           <Route path="/moi/arbre/membres" element={<Navigate to="/famille/moi/arbre/membres" replace />} />
           <Route path="/probleme" element={<Probleme />} />
-          <Route path="/services" element={<Services />} />
+          <Route path="/services" element={<Services key="services" />} />
+          <Route path="/mairie" element={<Services key="mairie" espace="mairie" />} />
           <Route path="/journalistes" element={<Journalistes />} />
           <Route path="/transport" element={<Transport />} />
           <Route path="/immobilier" element={<Immobilier />} />
@@ -823,9 +812,10 @@ function App() {
           <Route path="/histoire" element={<Navigate to="/famille/histoire" replace />} />
           <Route path="/histoire-humanite" element={<Navigate to="/famille/histoire" replace />} />
           <Route path="/famille/histoire" element={<HistoireHumanite />} />
+          <Route path="/recit" element={<HistoireHumanite />} />
           <Route path="/a-retenir" element={<ARetenir />} />
           <Route path="/science" element={<Science />} />
-            <Route path="/echange" element={<VersEchangeDansServices />} />
+            <Route path="/echange" element={<Services key="echanges" espace="echanges" />} />
           <Route path="/echange/primaire" element={<EchangePrimaire />} />
             <Route path="/echange/nourriture" element={<EchangeNourriture />} />
           <Route path="/echange/secondaire" element={<EchangeSecondaire />} />

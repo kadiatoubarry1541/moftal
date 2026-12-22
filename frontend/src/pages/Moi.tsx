@@ -11,9 +11,9 @@ export function Moi() {
     const session = JSON.parse(localStorage.getItem('session_user') || '{}');
     const u = session.userData || session;
     const ville = u?.lieuResidence2 || u?.lieuResidence3 || u?.ville || '';
-    const params = new URLSearchParams({ cat: 'mairie' });
+    const params = new URLSearchParams();
     if (ville) params.set('ville', ville);
-    navigate(`/services?${params.toString()}`, { state: { depuis: 'famille' } });
+    navigate(`/mairie${params.toString() ? `?${params}` : ''}`, { state: { depuis: 'famille' } });
   };
 
   return (
