@@ -1,3 +1,4 @@
+import { useTraduction } from "../i18n/traduction";
 import MesLieuxDeTravail from "../components/MesLieuxDeTravail";
 import { useEffect, useState } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
@@ -66,6 +67,7 @@ export default function GestionInterne() {
   const [publishModal, setPublishModal] = useState<PublishModal | null>(null);
   const [profilModal, setProfilModal]   = useState<ProfilModal | null>(null);
 
+  const { tr } = useTraduction();
   const currentUser = getSessionUser();
   const userIsAdmin = isAdmin(currentUser);
   const token       = localStorage.getItem("token") || "";
@@ -414,18 +416,13 @@ export default function GestionInterne() {
   const defaultTab: "pro" | "activite" = "activite";
   const tab = tabOverride ?? defaultTab;
 
-  const TabButtons = () => (
-    <div style={{ marginBottom: tab === "activite" ? 4 : 16 }}>
-      {tab === "activite" ? (
-        <h2 style={{ margin:0, padding:"4px 0", fontSize:18, fontWeight:800, color:"#0f172a", display:"flex", alignItems:"center", gap:8 }}>
-          Activité
-        </h2>
-      ) : (
-        <button onClick={() => setTabOverride("activite")}
-          style={{ width:"100%", padding:"12px 0", borderRadius:10, border:"2px solid transparent", cursor:"pointer", fontSize:14, fontWeight:800, background:"#f1f5f9", color:"#475569" }}>
-          Activité
-        </button>
-      )}
+  // La page des outils a son propre titre ; depuis l'Espace Pro, un bouton y ramène
+  const TabButtons = () => tab === "activite" ? null : (
+    <div style={{ marginBottom: 16 }}>
+      <button onClick={() => setTabOverride("activite")}
+        style={{ width:"100%", padding:"12px 0", borderRadius:10, border:"2px solid transparent", cursor:"pointer", fontSize:14, fontWeight:800, background:"#f1f5f9", color:"#475569" }}>
+        🛠️ {tr("Outils de travail")}
+      </button>
     </div>
   );
 

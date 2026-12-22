@@ -3,6 +3,7 @@ import { useNavigate, Link } from "react-router-dom";
 import { getSessionUser, isAdmin } from "../utils/auth";
 import { useTraduction } from "../i18n/traduction";
 import { PAGE_MAJ_PROFIL } from "../utils/profilPage";
+import ErreurChargement from "../components/ErreurChargement";
 
 const API = (import.meta.env.VITE_API_URL || "http://localhost:5002").replace(/\/api\/?$/, "");
 
@@ -95,24 +96,30 @@ export default function Racines({ integre = false }: { integre?: boolean } = {})
   const [ethnie, setEthnie] = useState<string | null>(null);
   const [total, setTotal] = useState(0);
   const [loading, setLoading] = useState(true);
+  const [erreur, setErreur] = useState(false);
   const [search, setSearch] = useState("");
 
-  useEffect(() => {
-    if (!user) { navigate("/login"); return; }
+  const charger = () => {
+    setLoading(true);
+    setErreur(false);
     const token = localStorage.getItem("token");
     fetch(`${API}/api/racines/ma-communaute`, {
       headers: { Authorization: `Bearer ${token}` }
     })
       .then(r => r.json())
       .then(data => {
-        if (data.success) {
-          setEthnie(data.ethnie);
-          setMembers(data.members || []);
-          setTotal(data.total || 0);
-        }
+        if (!data.success) throw new Error(data.message);
+        setEthnie(data.ethnie);
+        setMembers(data.members || []);
+        setTotal(data.total || 0);
       })
-      .catch(() => {})
+      .catch(() => setErreur(true))
       .finally(() => setLoading(false));
+  };
+
+  useEffect(() => {
+    if (!user) { navigate("/login"); return; }
+    charger();
   // eslint-disable-next-line react-hooks/exhaustive-deps -- relancé seulement quand ces valeurs changent (voulu)
   }, []);
 
@@ -133,6 +140,13 @@ export default function Racines({ integre = false }: { integre?: boolean } = {})
     <div style={{ display: "flex", alignItems: "center", justifyContent: "center", minHeight: 300 }}>
       <div style={{ width: 32, height: 32, border: "3px solid #e2e8f0", borderTopColor: "#22a722", borderRadius: "50%", animation: "spin 0.8s linear infinite" }} />
       <style>{`@keyframes spin{to{transform:rotate(360deg)}}`}</style>
+    </div>
+  );
+
+  // Panne du serveur ou du réseau : on le dit, jamais « renseigne ton ethnie »
+  if (erreur) return (
+    <div style={{ maxWidth: 480, margin: "24px auto", padding: "0 16px" }}>
+      <ErreurChargement visible onRetry={charger} />
     </div>
   );
 
