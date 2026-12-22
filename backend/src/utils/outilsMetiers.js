@@ -14,9 +14,9 @@ export function lireOutil(contenu) {
     // Ancien format : pas de nom, seulement le lien
     let hote = lien;
     try { hote = new URL(lien).hostname.replace(/^www\./, ''); } catch { /* lien gardé tel quel */ }
-    return { nom: hote, description: morceaux.join(' — ').replace(/^—\s*/, ''), lien };
+    return { nom: hote, description: morceaux.join(' — '), lien };
   }
-  return { nom: morceaux[0]?.replace(/\s*—$/, '') || lien || '', description: morceaux.slice(1).join(' — ').replace(/\s*—$/, ''), lien };
+  return { nom: morceaux[0] || lien || '', description: morceaux.slice(1).join(' — '), lien };
 }
 
 /** D'abord les outils des métiers de la personne (dans l'ordre de son profil), puis tous les autres. */
