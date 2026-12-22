@@ -7,7 +7,7 @@ s'affichent pareil sur tous les appareils (ordinateur, téléphone, tablette).
 |---|---|
 | `terre-adam.webp` | Menu du haut : Terre ADAM |
 | `activite.svg` | Carte de profil de l'accueil : Activité |
-| `services.svg` | Menu du haut : Services |
+| `services.svg` | Services : bouton de l'accueil et en-tête de la page Services (le sac choisi par la propriétaire, d'une seule couleur, sans blanc) |
 | `famille-arbre.svg`, `famille.svg` | Famille (carte, en-tête, arbre généalogique) |
 | `amitie.svg` | Accueil et Famille : Amitié |
 | `recit.svg` | Ancienne carte Récit (Récit est maintenant un onglet de Solidarité) |

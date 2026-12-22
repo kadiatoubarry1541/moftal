@@ -340,7 +340,11 @@ export default function Services() {
               >
                 ‹
               </button>
-              <h1 style={{ color: 'white', fontWeight: 800, fontSize: 18, letterSpacing: '-0.2px', margin: 0 }}>💼 {t('services.title')}</h1>
+              <h1 style={{ color: 'white', fontWeight: 800, fontSize: 18, letterSpacing: '-0.2px', margin: 0, display: 'flex', alignItems: 'center', gap: 6 }}>
+                {/* Le sac du projet (même dessin partout), en blanc sur l'en-tête de couleur */}
+                <img src="/icones/services.svg" alt="" width={22} height={22} style={{ width: 22, height: 22, filter: 'brightness(0) invert(1)' }} />
+                {t('services.title')}
+              </h1>
             </div>
             <div className="flex-1 min-w-0 h-[74px]">
               <AdCarousel compact />
