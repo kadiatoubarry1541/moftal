@@ -13,8 +13,7 @@ import PhotoProfil from '../components/PhotoProfil';
 import DeveloppementGouvernemental from '../components/DeveloppementGouvernemental';
 import { useI18n } from '../i18n/useI18n';
 import { PAGE_MAJ_PROFIL } from '../utils/profilPage';
-import { useMarquerVu, useNouveautes } from '../utils/nouveautes';
-import Pastille from '../components/Pastille';
+import { useMarquerVu } from '../utils/nouveautes';
 import DemandeResponsable from '../components/DemandeResponsable';
 
 const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:5002';
@@ -103,14 +102,12 @@ type Niveau = typeof NIVEAUX[number];
 type LieuTabId = 'quartier-1' | 'quartier-2' | 'quartier-3';
 
 // Récit : l'histoire des enfants d'Adam (même page qu'avant, déplacée depuis Solidarité)
-const RecitPage = lazy(() => import('./HistoireHumanite'));
 // Ma tribu : les membres de même ethnie (ancienne page Racines, déplacée depuis Solidarité)
 const TribuPage = lazy(() => import('./Racines'));
 
 export default function TerreAdam() {
   const { t } = useI18n();
   useMarquerVu('terreAdam');
-  const nouveautes = useNouveautes();
   const [userData, setUserData] = useState<UserData | null>(null);
   const navigate = useNavigate();
   // La page ouverte est dans l'adresse (?lieu=quartier-1, ?lieu=pays…).
@@ -120,11 +117,11 @@ export default function TerreAdam() {
   const lieuParam = searchParams.get('lieu') || '';
   const activeTab: 'lieux' | Niveau =
     (NIVEAUX as readonly string[]).includes(lieuParam) ? lieuParam as Niveau : 'lieux';
-  // Récit (histoire des enfants d'Adam) : dernière page de la liste ☰, après le Monde
+  // Récit est devenu un bouton de l'accueil : un ancien lien « ?lieu=recit » y mène
   const recitOuvert = lieuParam === 'recit';
+  useEffect(() => { if (recitOuvert) navigate('/recit', { replace: true }); }, [recitOuvert, navigate]);
   const tribuOuverte = lieuParam === 'tribu';
   const pageAPart = recitOuvert || tribuOuverte;
-  useMarquerVu('recit', recitOuvert);
   const activeLieuTab: LieuTabId = ['quartier-1', 'quartier-2', 'quartier-3'].includes(lieuParam) ? lieuParam as LieuTabId : 'quartier-1';
   const [menuOuvert, setMenuOuvert] = useState(false);
   const ouvrirLieu = (lieu: string) => {
@@ -571,9 +568,8 @@ export default function TerreAdam() {
     { id: 'pays', titre: t('terre_adam.band_country'), tuiles: (['pays'] as Niveau[]).map(tuileNiveau) },
     // Hors du pays : continent et monde
     { id: 'autour', titre: t('terre_adam.band_around'), tuiles: (['continent', 'mondial'] as Niveau[]).map(tuileNiveau) },
-    // Ma tribu (même ethnie), puis Récit (l'histoire des enfants d'Adam), juste après le Monde
+    // Ma tribu (même ethnie), juste après le Monde. Récit est un bouton de l'accueil.
     { id: 'tribu', titre: 'Ma tribu', tuiles: [{ id: 'tribu', icone: '🌿', logo: null as string | null, nom: 'Ma tribu', niveau: 'Ma tribu' }] },
-    { id: 'recit', titre: t('famille.menu.recit'), tuiles: [{ id: 'recit', icone: '📜', logo: null as string | null, nom: t('famille.menu.recit'), niveau: t('famille.menu.recit') }] },
   ];
   // ─── Publications d'exemple (admin) ───────────────────────────────────
   // Les lieux remplis sont exactement ceux que la page affiche (mêmes
@@ -725,7 +721,6 @@ export default function TerreAdam() {
                   <span style={{ display: 'block', width: 22, height: 2.5, borderRadius: 2, background: 'white' }} />
                   <span style={{ display: 'block', width: 22, height: 2.5, borderRadius: 2, background: 'white' }} />
                   <span style={{ display: 'block', width: 22, height: 2.5, borderRadius: 2, background: 'white' }} />
-                  <Pastille className="absolute -top-1 -right-1" n={recitOuvert ? 0 : nouveautes.recit} />
                 </button>
               </div>
               {canEditLogoEntete && (
@@ -791,7 +786,6 @@ export default function TerreAdam() {
                             <span className={`block truncate text-[15px] ${actif ? 'font-bold text-blue-800' : 'font-semibold text-gray-800'}`}>{tuile.nom}</span>
                             <span className="block truncate text-[11px] text-gray-500">{tuile.niveau}</span>
                           </span>
-                          {tuile.id === 'recit' && <Pastille className="absolute top-2 right-3" n={nouveautes.recit} />}
                         </button>
                       );
                     })}
@@ -802,12 +796,6 @@ export default function TerreAdam() {
           </>
         );
       })()}
-
-      {recitOuvert && (
-        <Suspense fallback={<p className="text-center py-10 text-sm text-gray-500">Chargement...</p>}>
-          <RecitPage />
-        </Suspense>
-      )}
 
       {tribuOuverte && (
         <Suspense fallback={<p className="text-center py-10 text-sm text-gray-500">Chargement...</p>}>

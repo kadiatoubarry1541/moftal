@@ -738,7 +738,7 @@ export default function CompteFamille() {
             Prenez rendez-vous à la mairie pour obtenir les papiers officiels de votre famille.
           </p>
           <button
-            onClick={() => navigate('/services?cat=mairie', { state: { depuis: 'famille' } })}
+            onClick={() => navigate('/mairie', { state: { depuis: 'famille' } })}
             className="w-full py-3 rounded-xl font-bold text-sm text-white"
             style={{ background: 'linear-gradient(135deg,#1e3a8a,#2563eb)' }}
           >
