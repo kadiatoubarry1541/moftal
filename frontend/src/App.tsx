@@ -106,7 +106,6 @@ const Publicite = lazy(() => import("./pages/Publicite"));
 const AdminPublicites = lazy(() => import("./pages/AdminPublicites"));
 const AdminDiagnostic = lazy(() => import("./pages/AdminDiagnostic"));
 const InfoWallou = lazy(() => import("./pages/InfoWallou"));
-const APropos = lazy(() => import("./pages/APropos"));
 const ConditionsUtilisation = lazy(() => import("./pages/ConditionsUtilisation"));
 const PolitiqueConfidentialite = lazy(() => import("./pages/PolitiqueConfidentialite"));
 const PaiementResultat = lazy(() => import("./pages/PaiementResultat"));
@@ -478,10 +477,9 @@ function App() {
                   le carreau profil agrandi vers le haut) */}
               <div className="flex items-center gap-2 flex-shrink-0 mt-1">
                 {isAccueilConnecte && (
-                  // Le logo ouvre le contenu du pied de page, déplacé tel quel
-                  <button type="button" onClick={() => navigate("/a-propos")} className="no-touch-target flex-shrink-0 hover:opacity-80 transition-opacity" aria-label="À propos de Moftal">
+                  <Link to="/" className="flex-shrink-0 hover:opacity-80 transition-opacity" aria-label="Accueil">
                     <img src="/logo-moftal.svg" alt="Moftal" width="66" height="66" style={{ width: 66, height: 66, display: "block" }}/>
-                  </button>
+                  </Link>
                 )}
               </div>
 
@@ -615,7 +613,7 @@ function App() {
               Activité est sur la carte de profil, Échanges est un filtre de Services,
               Récit est un onglet de Solidarité. */}
           {isAccueilConnecte && (
-            <div className="border-t border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 min-h-0 flex flex-col">
+            <div className="bg-white dark:bg-gray-900 min-h-0 flex flex-col">
               <div className="grid grid-cols-5 gap-x-[6px] px-[8px] py-2.5 shrink-0">
                 {([
                   { id: "heritage",   label: t('famille.menu.heritage'),                path: "/famille",    pastille: nouveautes.galerie },
@@ -855,7 +853,6 @@ function App() {
           <Route path="/admin/publicites" element={<AdminSeulement><AdminPublicites /></AdminSeulement>} />
           <Route path="/admin/diagnostic" element={<AdminSeulement><AdminDiagnostic /></AdminSeulement>} />
           <Route path="/info-wallou" element={<InfoWallou />} />
-          <Route path="/a-propos" element={<APropos />} />
           <Route path="/conditions-utilisation" element={<ConditionsUtilisation />} />
           <Route path="/politique-confidentialite" element={<PolitiqueConfidentialite />} />
           <Route path="/paiement/resultat" element={<PaiementResultat />} />
@@ -999,7 +996,6 @@ function App() {
           vit ici, dans le footer — il ne flotte plus sur le reste du site. */}
       {!isGestionMode && !isStandaloneAppPage && <footer className="bg-gray-900 text-white pt-0.5" style={{ paddingBottom: 'max(0.1rem, env(safe-area-inset-bottom, 0px))' }}>
         <div className="mx-auto px-6 text-center space-y-0">
-          {!isLoggedIn && (<>
           <p className="text-gray-300 text-[9px] leading-tight">
             <span style={{ color: "#22a722" }} className="font-bold inline-flex items-center gap-[3px] align-middle">
               <span style={{ background: "white", borderRadius: 4, padding: 1.5, display: "inline-flex", alignItems: "center", justifyContent: "center" }}>
@@ -1020,9 +1016,7 @@ function App() {
               Tél : +224 625 32 60 37
             </a>
           </p>
-          </>)}
-          <div className={`relative flex justify-center${isLoggedIn ? " min-h-12" : ""}`}>
-            {!isLoggedIn && (<>
+          <div className="relative flex justify-center">
             <Link to="/conditions-utilisation" className="text-gray-400 hover:text-white text-[9px] underline transition-colors">
               {t('footer.conditions')}
             </Link>
@@ -1030,7 +1024,6 @@ function App() {
             <Link to="/politique-confidentialite" className="text-gray-400 hover:text-white text-[9px] underline transition-colors">
               {t('footer.privacy')}
             </Link>
-            </>)}
             {guideReady && (
               <div className="absolute right-0 bottom-0">
                 <Suspense fallback={null}>
