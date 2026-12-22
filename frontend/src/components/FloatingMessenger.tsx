@@ -9,6 +9,7 @@ import { findLocationByCode, getLocationGroupTitle } from '../utils/worldGeograp
 import { isActivityBlocked } from '../utils/activityIcons'
 import { ActivityIcon } from './ActivityIconBadge'
 import LienBadge, { type Lien } from './LienBadge'
+import LogosPersonne from './LogosPersonne'
 import { chargerMessagesNonLus, marquerConversationLue, EVENEMENT_MESSAGES_LUS, type MessagesNonLus } from '../utils/messagesNonLus'
 import { texteCompteur } from '../utils/compteur'
 
@@ -636,6 +637,8 @@ export function FloatingMessenger() {
                       </div>
                       <div className="flex-1 min-w-0">
                         <p className="font-semibold text-gray-900 text-sm truncate">{conv.label}</p>
+                        {/* Seulement une personne : jamais un groupe */}
+                        {['friend', 'couple', 'parent', 'child'].includes(conv.type) && <LogosPersonne numeroH={conv.numeroH} className="mt-0.5 mr-1" />}
                         {conv.lien && <LienBadge lien={conv.lien} className="mt-0.5" />}
                         <p className={`text-xs truncate ${nbNonLus > 0 ? 'text-gray-900 font-semibold' : 'text-gray-500'}`}>
                           {conv.lastMessage ? (conv.lastMessageMine ? `Vous : ${conv.lastMessage}` : conv.lastMessage) : 'Dites bonjour 👋'}
@@ -665,6 +668,7 @@ export function FloatingMessenger() {
                           </div>
                           <div className="flex-1 min-w-0">
                             <p className="font-semibold text-gray-900 text-sm truncate">{c.prenom} {c.nomFamille}</p>
+                            <LogosPersonne numeroH={c.numeroH} className="mt-0.5 mr-1" />
                             {c.lien && <LienBadge lien={c.lien} className="mt-0.5" />}
                           </div>
                           <button

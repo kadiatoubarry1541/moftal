@@ -17,6 +17,7 @@ import { uploadToIDrive } from '../services/idriveStorage.js';
 import { getIO } from '../socket.js';
 import { OFFRES_GALERIES, coutVideo, resumeOffre, placeDansGalerie, refusOffre } from '../utils/offreGaleries.js';
 import { notifierNouveauMessage } from '../services/notificationMessages.js';
+import { logosDesPersonnes } from '../utils/logosPersonnes.js';
 import { estCompteAdmin, sansComptesAdmin } from '../utils/compteAdmin.js';
 import { normalizeLoc, getImmediateFamilyNumeroHs, findMyFamilyTree, findMyQuartierGroups, liensDe, lienAvec, LIEN_MESSAGE } from '../utils/liens.js';
 
@@ -542,6 +543,9 @@ router.get('/suggestions', async (req, res) => {
       offset
     });
 
+    // Logos donnés par l'admin (une panne des logos ne cache jamais la liste)
+    const logos = await logosDesPersonnes(users.slice(0, limit).map((u) => u.numeroH))
+      .catch((e) => { console.error('Logos des suggestions:', e.message); return new Map(); });
     const suggestions = users.slice(0, limit).map((u) => {
       const vis = u.treeVisibility || 'name_photo_numeroH';
       const raison = val(u.nomFamille) && val(u.nomFamille) === val(me.nomFamille) ? 'Même nom de famille'
@@ -554,6 +558,7 @@ router.get('/suggestions', async (req, res) => {
         nomFamille: u.nomFamille,
         photo: vis === 'name_only' ? null : u.photo || null,
         activite1: u.activite1 || null,
+        logos: logos.get(u.numeroH) || [],
         raison
       };
     });

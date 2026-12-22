@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { getPhotoUrl } from "../utils/auth";
 import { useTraduction } from "../i18n/traduction";
+import LogosPersonne, { type LogoPersonne } from "./LogosPersonne";
 
 const API_BASE = import.meta.env.VITE_API_URL || "http://localhost:5002";
 const PAR_PAGE = 20;
@@ -12,6 +13,7 @@ interface Suggestion {
   photo: string | null;
   activite1: string | null;
   raison: string | null;
+  logos?: LogoPersonne[];
 }
 
 // « Personnes que vous pourriez connaître » : les membres inscrits se voient dans
@@ -94,6 +96,7 @@ export default function SuggestionsAmis() {
                 </div>
                 <div className="p-2 flex-1 flex flex-col">
                   <p className="font-semibold text-gray-900 text-sm leading-tight line-clamp-2">{s.prenom} {s.nomFamille}</p>
+                  <LogosPersonne logos={s.logos || []} className="mt-1" />
                   {(s.raison || s.activite1) && (
                     <p className="text-[11px] text-gray-500 mt-0.5 truncate">{s.raison || s.activite1}</p>
                   )}

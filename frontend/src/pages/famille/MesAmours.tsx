@@ -10,6 +10,7 @@ import PhotoProfil from '../../components/PhotoProfil';
 import SuggestionsAmis from '../../components/SuggestionsAmis';
 import GalerieSouvenirs from '../../components/GalerieSouvenirs';
 import LienBadge from '../../components/LienBadge';
+import LogosPersonne from '../../components/LogosPersonne';
 import { useI18n } from '../../i18n/useI18n';
 
 const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:5002';
@@ -740,6 +741,7 @@ const MesAmours = forwardRef<MesAmoursHandle, { embedded?: boolean }>(function M
           {friend.precieux && <span className="ml-1" aria-label={t('amitie.precieux.titre')}>💎</span>}
         </p>
         <div className="flex items-center gap-2 mt-0.5 flex-wrap">
+          <LogosPersonne numeroH={friend.numeroH} />
           <p className="text-xs text-gray-500">
             {friend.isOnline ? <span className="text-green-600">{t('amitie.online')}</span> : t('amitie.friend_status')}
           </p>
@@ -1296,6 +1298,7 @@ const MesAmours = forwardRef<MesAmoursHandle, { embedded?: boolean }>(function M
                 <div>
                   <h4 className="font-semibold text-gray-900">
                     {selectedFriend.prenom} {selectedFriend.nomFamille}
+                    <LogosPersonne numeroH={selectedFriend.numeroH} className="ml-1.5" />
                   </h4>
                   <p className="text-sm text-gray-600">{getNumeroHForDisplay(selectedFriend.numeroH, isCurrentUser)}</p>
                   {selectedFriend.activite1 && (

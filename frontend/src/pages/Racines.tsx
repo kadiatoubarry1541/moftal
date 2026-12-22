@@ -4,6 +4,7 @@ import { getSessionUser, isAdmin } from "../utils/auth";
 import { useTraduction } from "../i18n/traduction";
 import { PAGE_MAJ_PROFIL } from "../utils/profilPage";
 import ErreurChargement from "../components/ErreurChargement";
+import LogosPersonne from "../components/LogosPersonne";
 
 const API = (import.meta.env.VITE_API_URL || "http://localhost:5002").replace(/\/api\/?$/, "");
 
@@ -67,6 +68,7 @@ function MemberCard({ member, isMe }: { member: Member; isMe: boolean }) {
             </span>
           )}
         </div>
+        <LogosPersonne numeroH={member.numeroH} className="mt-1" />
         {location && (
           <div style={{ fontSize: 13, color: "#64748b", marginTop: 2, display: "flex", alignItems: "center", gap: 4 }}>
             <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>

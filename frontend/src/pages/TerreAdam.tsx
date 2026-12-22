@@ -9,6 +9,7 @@ import LivreQuartier, { type LivreQuartierHandle } from '../components/LivreQuar
 import ReglesLocalite, { type ReglesLocaliteHandle } from '../components/ReglesLocalite';
 import ResidenceProofs, { type ResidenceProofsHandle } from '../components/ResidenceProofs';
 import ProfileBadge from '../components/ProfileBadge';
+import LogosPersonne from '../components/LogosPersonne';
 import PhotoProfil from '../components/PhotoProfil';
 import DeveloppementGouvernemental from '../components/DeveloppementGouvernemental';
 import { useI18n } from '../i18n/useI18n';
@@ -1209,6 +1210,7 @@ export default function TerreAdam() {
                           {member.numeroH && (
                             <p className="text-emerald-200 text-xs font-mono mt-0.5">{t('terre_adam.numeroh_prefix')} {String(member.numeroH).split(' ')[0]}</p>
                           )}
+                          <LogosPersonne numeroH={member.numeroH} className="mt-1.5 mr-1.5" />
                           {member.numeroH && (
                             <ProfileBadge
                               className="mt-1.5"

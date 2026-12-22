@@ -3,6 +3,7 @@ import Logo from '../models/Logo.js';
 import UserLogo from '../models/UserLogo.js';
 import User from '../models/User.js';
 import { authenticate, requireAdmin } from '../middleware/auth.js';
+import { logosDesPersonnes } from '../utils/logosPersonnes.js';
 
 const router = express.Router();
 
@@ -20,6 +21,19 @@ router.get('/public/:numeroH', authenticate, async (req, res) => {
     res.json({ success: true, logos: userLogos });
   } catch (error) {
     console.error('Erreur logos public:', error);
+    res.status(500).json({ success: false, message: 'Erreur serveur' });
+  }
+});
+
+// @route   GET /api/logos/personnes?n=NuméroH&n=NuméroH…
+// @desc    Logos de plusieurs personnes en une seule demande (listes) : { NuméroH: [logos] }
+// @access  Authentifié (lecture seule)
+router.get('/personnes', authenticate, async (req, res) => {
+  try {
+    const numeros = [req.query.n].flat().filter((n) => typeof n === 'string').slice(0, 100);
+    res.json({ success: true, logos: Object.fromEntries(await logosDesPersonnes(numeros)) });
+  } catch (error) {
+    console.error('Erreur logos personnes:', error);
     res.status(500).json({ success: false, message: 'Erreur serveur' });
   }
 });
@@ -213,9 +227,9 @@ router.delete('/:id', async (req, res) => {
 router.post('/:id/assign', async (req, res) => {
   try {
     const { id } = req.params;
-    const { numeroH, note } = req.body;
+    const { numeroH: saisi, note } = req.body;
 
-    if (!numeroH) {
+    if (!saisi) {
       return res.status(400).json({
         success: false,
         message: 'Le NumeroH est requis'
@@ -223,13 +237,16 @@ router.post('/:id/assign', async (req, res) => {
     }
 
     // Vérifier que l'utilisateur existe
-    const user = await User.findByNumeroH(numeroH);
+    const user = await User.findByNumeroH(String(saisi));
     if (!user) {
       return res.status(404).json({
         success: false,
         message: 'Utilisateur non trouvé'
       });
     }
+
+    // Le NuméroH exact du compte (l'admin peut l'avoir écrit en minuscules)
+    const numeroH = user.numeroH;
 
     // Vérifier que le logo existe
     const logo = await Logo.findByPk(id);
