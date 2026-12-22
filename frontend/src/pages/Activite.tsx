@@ -1,690 +1,246 @@
-import { useState, useEffect, useRef, useCallback } from 'react';
+import { useState, useEffect, useCallback, useMemo } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { config } from '../config/api';
-import ProSection from '../components/ProSection';
 import PaymentModal from '../components/PaymentModal';
-import { isAdmin } from '../utils/auth';
-import { isActivityBlocked } from '../utils/activityIcons';
+import ErreurChargement from '../components/ErreurChargement';
 import { ActivityIcon } from '../components/ActivityIconBadge';
-import { hideIncrement } from '../utils/formatNumeroH';
-import ErreurChargement from "../components/ErreurChargement";
-import type { MessageGroupe } from "../types/groupes";
+import { getSessionUser, isAdmin, type UserData } from '../utils/auth';
+import { ACTIVITY_ICONS, isActivityBlocked } from '../utils/activityIcons';
+import { useTraduction } from '../i18n/traduction';
 
-const API_BASE_URL = config.API_BASE_URL || 'http://localhost:5002/api';
+const API = config.API_BASE_URL || 'http://localhost:5002/api';
 
-interface UserData {
-  numeroH: string;
-  prenom: string;
-  nomFamille: string;
-  genre?: string;
-  dateNaissance?: string;
-  date_naissance?: string;
-  role?: string;
-  // Activités professionnelles choisies dans le profil
-  activite1?: string;
-  activite2?: string;
-  activite3?: string;
-  [key: string]: unknown;
-}
-
-interface ActivityGroup {
+interface Outil {
   id: string;
-  name: string;
+  nom: string;
   description: string;
-  // Nom réel de l'activité (ex: "Santé") — déterminé par le profil de chaque membre,
-  // pas par le slot (Activité1/2/3) : tout le monde qui fait "Santé" est dans le même groupe
-  activity: string;
-  members: string[];
-  posts: ActivityPost[];
-  isActive: boolean;
-  createdBy: string;
-  createdAt: string;
-  pays?: string;
-  region?: string;
-}
-
-interface ActivityPost {
-  id: string;
-  author: string;
+  lien: string | null;
+  metier: string;
   authorName: string;
-  content: string;
-  type: 'text' | 'image' | 'video' | 'audio';
-  mediaUrl?: string;
-  category?: 'information' | 'rencontre' | 'opportunite' | 'outil' | 'reunion';
-  likes: string[];
-  comments: ActivityComment[];
-  createdAt: string;
-  numeroH?: string;
-  messageType?: string;
+  /** Vrai si l'outil parle d'un métier de la personne */
+  monMetier: boolean;
 }
 
-interface ActivityComment {
-  id: string;
-  author: string;
-  authorName: string;
-  content: string;
-  createdAt: string;
-}
+const entetes = () => ({ Authorization: `Bearer ${localStorage.getItem('token') || ''}` });
+const metiersDe = (u: UserData | null) =>
+  [u?.activite1, u?.activite2, u?.activite3].filter((a): a is string => typeof a === 'string' && !!a && !isActivityBlocked(a));
+const sansAccents = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 
-
-
+/**
+ * Outils de travail : une seule liste, pour aider chacun à travailler plus vite.
+ * Les outils des métiers de la personne d'abord, puis tous les autres
+ * (ordre donné par le serveur : GET /activities/outils).
+ */
 export default function Activite({ embedded = false }: { embedded?: boolean } = {}) {
-  // Le serveur n'a pas répondu : on l'affiche (jamais de fausses données)
-  const [erreurChargement, setErreurChargement] = useState(false);
-  const [userData, setUserData] = useState<UserData | null>(null);
-  const [activeTab, setActiveTab] = useState<'Activité1' | 'Activité2' | 'Activité3'>('Activité1');
-
-  // Pays sélectionné — par défaut = pays de l'utilisateur connecté
-  const [selectedPays, setSelectedPays] = useState<string>('');
-
-  const [, setGroups] = useState<ActivityGroup[]>([]);
-  const [selectedGroup, setSelectedGroup] = useState<ActivityGroup | null>(null);
-  const [isLoadingGroup, setIsLoadingGroup] = useState(false);
-  const [blockedActivity, setBlockedActivity] = useState(false);
-  const [activityMessages, setActivityMessages] = useState<MessageGroupe[]>([]);
-  const messagesEndRefActivity = useRef<HTMLDivElement>(null);
+  const { tr } = useTraduction();
   const navigate = useNavigate();
+  const [user, setUser] = useState<UserData | null>(() => getSessionUser());
+  const [outils, setOutils] = useState<Outil[]>([]);
+  const [chargement, setChargement] = useState(true);
+  const [erreur, setErreur] = useState(false);
+  const [recherche, setRecherche] = useState('');
 
-  // Formulaire dédié aux outils
-  const [toolForm, setToolForm] = useState({ nom: '', description: '' });
+  // Partage d'un outil (pass Info Moftal)
+  const [formOuvert, setFormOuvert] = useState(false);
+  const [form, setForm] = useState({ nom: '', lien: '', description: '', metier: '' });
+  const [envoi, setEnvoi] = useState(false);
+  const [message, setMessage] = useState('');
+  const [acces, setAcces] = useState<boolean | null>(null);
+  const [prix, setPrix] = useState<{ mois: number; an: number } | null>(null);
+  const [choixPass, setChoixPass] = useState(false);
+  const [periode, setPeriode] = useState<'mois' | 'an' | null>(null);
 
-  // Carte outil cliquable — URL ouvre le lien, app name → recherche Google
-  const renderToolCard = (msg: MessageGroupe) => {
-    const content = msg.content || '';
-    const dashIdx = content.indexOf(' — ');
-    const nom = dashIdx > -1 ? content.substring(0, dashIdx) : content;
-    const description = dashIdx > -1 ? content.substring(dashIdx + 3) : '';
-    const isUrl = /^https?:\/\//i.test(nom.trim());
-    const openUrl = isUrl ? nom.trim() : `https://www.google.com/search?q=${encodeURIComponent(nom.trim())}`;
-    const publisherName = msg.authorName || '';
-    const publisherNumero = hideIncrement(msg.numeroH || '');
-
-    return (
-      <div key={msg.id} className="mb-3 bg-white rounded-xl border border-blue-200 shadow-sm overflow-hidden">
-        <div className="p-4 flex items-start gap-3">
-          <div className="text-3xl flex-shrink-0">{isUrl ? '🌐' : '📱'}</div>
-          <div className="flex-1 min-w-0">
-            <h4 className="font-bold text-gray-900 text-sm break-all">{nom}</h4>
-            {description && <p className="text-xs text-gray-500 mt-1">{description}</p>}
-            <p className="text-xs text-gray-400 mt-1">
-              Publié par <strong>{publisherName}</strong> · {publisherNumero}
-            </p>
-          </div>
-          <a
-            href={openUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="flex-shrink-0 bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold px-3 py-2 rounded-lg transition-colors"
-          >
-            {isUrl ? '🔗 Ouvrir' : '🔍 Rechercher'}
-          </a>
-        </div>
-      </div>
-    );
-  };
-
-  // Garde paiement Info Moftal
-  const [outilsAcces, setOutilsAcces] = useState<boolean | null>(null);
-  const [outilsPayLoading] = useState(false);
-  const [showOutilsModal, setShowOutilsModal] = useState(false);
-  const [prixInfoMoftal, setPrixInfoMoftal] = useState<{ mois: number; an: number } | null>(null);
-  const [showPaymentOutils, setShowPaymentOutils] = useState(false);
-  const [periodeOutils, setPeriodeOutils] = useState<'mois' | 'an'>('mois');
-
-  useEffect(() => {
-    const session = localStorage.getItem("session_user");
-    if (!session) {
-      navigate("/login");
-      return;
-    }
-
+  const charger = useCallback(async () => {
+    setChargement(true);
     try {
-      const parsed = JSON.parse(session);
-      const user = parsed.userData || parsed;
-      if (!user || !user.numeroH) {
-        navigate("/login");
-        return;
-      }
-      setUserData(user);
-
-      // Vérifier accès Info Moftal + charger les prix selon le pays
-      const token = parsed.token || localStorage.getItem('token');
-      if (token) {
-        const base = API_BASE_URL.replace('/api', '');
-        fetch(`${base}/api/payment/acces-outils`, { headers: { Authorization: `Bearer ${token}` } })
-          .then(r => r.json()).then(d => setOutilsAcces(!!d.aAcces)).catch(() => setOutilsAcces(false));
-        fetch(`${base}/api/payment/prix-outils`, { headers: { Authorization: `Bearer ${token}` } })
-          .then(r => r.json()).then(d => { if (d.success) setPrixInfoMoftal({ mois: d.mois, an: d.an }); }).catch(() => {});
-
-        // 🔄 Rafraîchir activite1/2/3 + specialite depuis le serveur :
-        // la session locale peut être incomplète si elle a été créée avant
-        // que ces activités soient renseignées dans le profil.
-        fetch(`${base}/api/auth/me`, { headers: { Authorization: `Bearer ${token}` } })
-          .then(r => (r.ok ? r.json() : null))
-          .then(d => {
-            if (!d?.success || !d.user) return;
-            const merged = { ...user, ...d.user };
-            setUserData(merged);
-            if (merged.activite1) setActiveTab('Activité1');
-            else if (merged.activite2) setActiveTab('Activité2');
-            else if (merged.activite3) setActiveTab('Activité3');
-
-            try {
-              const rawSession = localStorage.getItem("session_user");
-              if (rawSession) {
-                const parsedSession = JSON.parse(rawSession);
-                if (parsedSession.userData) {
-                  parsedSession.userData = { ...parsedSession.userData, ...d.user };
-                } else {
-                  Object.assign(parsedSession, d.user);
-                }
-                localStorage.setItem("session_user", JSON.stringify(parsedSession));
-              }
-            } catch { /* ignore */ }
-          })
-          .catch(() => { /* hors-ligne : on garde les données en cache */ });
-      }
-
-      // Pays de l'utilisateur : pays > lieuResidence1 > ''
-      const userPays = user.pays || user.lieuResidence1 || '';
-      setSelectedPays(userPays);
-
-      // Choisir l'onglet initial en fonction des activités réellement renseignées
-      if (user.activite1) {
-        setActiveTab('Activité1');
-      } else if (user.activite2) {
-        setActiveTab('Activité2');
-      } else if (user.activite3) {
-        setActiveTab('Activité3');
-      } else {
-        setActiveTab('Activité1');
-      }
-
-      loadData();
+      const res = await fetch(`${API}/activities/outils`, { headers: entetes() });
+      const data = await res.json();
+      if (!res.ok || !data.success) throw new Error(data.message);
+      setOutils((data.outils || []).filter((o: Outil) => !isActivityBlocked(o.metier || '')));
+      setErreur(false);
     } catch {
-      navigate("/login");
-    }
-  // eslint-disable-next-line react-hooks/exhaustive-deps -- relancé seulement quand ces valeurs changent (voulu)
-  }, [navigate]);
-
-  const getToken = () => {
-    try {
-      const s = localStorage.getItem("session_user");
-      return s ? JSON.parse(s).token : null;
-    } catch { return null; }
-  };
-
-  const loadData = async () => {
-    // Charger les groupes en arrière-plan sans bloquer l'affichage
-    try {
-      await loadActivityGroups();
-    } catch (error) {
-      console.error('Erreur lors du chargement des données:', error);
-    }
-  };
-
-  // Le groupe est déterminé par le NOM réel de l'activité (ex: "Santé") + le pays —
-  // pas par le slot (Activité1/2/3) : tout le monde qui exerce "Santé" dans un même
-  // pays appartient au même groupe, que ce soit leur activité 1, 2 ou 3.
-  const getActivityName = (tab: 'Activité1' | 'Activité2' | 'Activité3'): string => {
-    if (tab === 'Activité1') return userData?.activite1 || '';
-    if (tab === 'Activité2') return userData?.activite2 || '';
-    return userData?.activite3 || '';
-  };
-
-  const loadActivityGroups = useCallback(async () => {
-    setIsLoadingGroup(true);
-    // Utilise le nom réel de l'activité, ou un nom générique par défaut (ex : admin sans activités renseignées)
-    const activityName = getActivityName(activeTab)
-      || (activeTab === 'Activité1' ? 'Activité 1' : activeTab === 'Activité2' ? 'Activité 2' : 'Activité 3');
-
-    // Bloquer les activités interdites — aucun groupe ne sera créé ou affiché
-    if (isActivityBlocked(activityName)) {
-      setBlockedActivity(true);
-      setGroups([]);
-      setSelectedGroup(null);
-      setIsLoadingGroup(false);
-      return;
-    }
-    setBlockedActivity(false);
-
-    try {
-      const token = getToken();
-      const paysParam = selectedPays ? `&pays=${encodeURIComponent(selectedPays)}` : '';
-      const response = await fetch(`${API_BASE_URL}/activities/groups?activity=${encodeURIComponent(activityName)}${paysParam}`, {
-        headers: {
-          'Authorization': `Bearer ${token}`,
-          'Content-Type': 'application/json'
-        }
-      });
-
-      if (response.ok) {
-        const data = await response.json();
-        let groups = data.groups || [];
-
-        // Si aucun groupe n'existe pour ce pays + activité, en créer un automatiquement
-        if (groups.length === 0 || !groups.some((g: ActivityGroup & {pays?: string}) => g.pays === selectedPays)) {
-          try {
-            const createRes = await fetch(`${API_BASE_URL}/activities/groups`, {
-              method: 'POST',
-              headers: { 'Authorization': `Bearer ${getToken()}`, 'Content-Type': 'application/json' },
-              body: JSON.stringify({
-                name: `${activityName}${selectedPays ? ` — ${selectedPays}` : ''}`,
-                description: `Groupe d'activité ${activityName} pour les membres de ${selectedPays || 'la plateforme'}`,
-                activity: activityName,
-                pays: selectedPays,
-                createdBy: userData?.numeroH || ''
-              })
-            });
-            if (createRes.ok) {
-              const createData = await createRes.json();
-              if (createData.group) groups = [createData.group];
-            }
-          } catch { /* ignore, on utilise les groupes par défaut */ }
-        }
-
-        setGroups(groups);
-
-        // Auto-sélectionner le premier groupe pour permettre la publication directe
-        if (groups.length > 0 && (!selectedGroup || selectedGroup.activity !== activityName)) {
-          setSelectedGroup(groups[0]);
-        } else if (groups.length > 0 && selectedGroup && selectedGroup.activity === activityName) {
-          // Mettre à jour le groupe sélectionné si les données ont changé
-          const updatedGroup = groups.find((g: ActivityGroup) => g.id === selectedGroup.id);
-          if (updatedGroup) {
-            setSelectedGroup(updatedGroup);
-          }
-        }
-      } else {
-        // Serveur injoignable : on le dit (jamais de faux groupe)
-        setGroups([]);
-        setErreurChargement(true);
-      }
-    } catch (error) {
-      console.error('Erreur lors du chargement des groupes:', error);
-      setGroups([]);
-      setErreurChargement(true);
+      setErreur(true);
     } finally {
-      setIsLoadingGroup(false);
+      setChargement(false);
     }
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [activeTab, selectedPays, userData?.activite1, userData?.activite2, userData?.activite3]);
+  }, []);
 
+  useEffect(() => {
+    if (!getSessionUser()) { navigate('/login'); return; }
+    void charger();
+    // Métiers à jour : la session du téléphone peut être ancienne
+    fetch(`${API}/auth/me`, { headers: entetes() }).then(r => r.json())
+      .then(d => { if (d?.success && d.user) setUser(d.user); }).catch(() => {});
+    fetch(`${API}/payment/acces-outils`, { headers: entetes() }).then(r => r.json())
+      .then(d => setAcces(!!d.aAcces)).catch(() => setAcces(false));
+    fetch(`${API}/payment/prix-outils`, { headers: entetes() }).then(r => r.json())
+      .then(d => { if (d.success) setPrix({ mois: d.mois, an: d.an }); }).catch(() => {});
+  }, [navigate, charger]);
 
+  const mesMetiers = useMemo(() => metiersDe(user), [user]);
+  // L'admin peut proposer un outil pour n'importe quel métier
+  const metiersPossibles = useMemo(() => {
+    if (!isAdmin(user)) return mesMetiers;
+    return [...new Set([...mesMetiers, ...Object.keys(ACTIVITY_ICONS).filter(m => !isActivityBlocked(m)).sort((a, b) => a.localeCompare(b, 'fr'))])];
+  }, [user, mesMetiers]);
+  const metierChoisi = form.metier || metiersPossibles[0] || '';
 
-  const loadActivityMessages = async () => {
-    if (!selectedGroup) return;
+  // Outils de Moftal, utiles à tous les métiers
+  const outilsMoftal = [
+    { chemin: '/info-wallou', icone: '📋', nom: 'Info Moftal', description: tr("Créez des carreaux d'information avec photo, vidéo et audio") },
+    { chemin: '/professeur-ia', icone: '🤖', nom: 'IA Education Moftal', description: tr("Posez vos questions en français, math et biologie, l'IA vous aide pas à pas.") },
+  ];
 
+  const mots = sansAccents(recherche).split(/\s+/).filter(Boolean);
+  const trouve = (...textes: string[]) => { const t = sansAccents(textes.join(' ')); return mots.every(m => t.includes(m)); };
+  const visibles = outils.filter(o => trouve(o.nom, o.description, o.metier));
+  const moftalVisibles = outilsMoftal.filter(o => trouve(o.nom, o.description));
+
+  const partager = async () => {
+    setMessage('');
+    if (acces === false && !isAdmin(user)) { setChoixPass(true); return; }
+    const lien = /^https?:\/\//i.test(form.lien.trim()) ? form.lien.trim() : `https://${form.lien.trim()}`;
     try {
-      const token = getToken();
-      const response = await fetch(`${API_BASE_URL}/activities/groups/${selectedGroup.id}/messages`, {
-        headers: {
-          'Authorization': `Bearer ${token}`,
-          'Content-Type': 'application/json'
-        }
-      });
-
-      if (response.ok) {
-        const data = await response.json();
-        setActivityMessages((data.messages || []).reverse());
-        // Scroller vers le bas après le chargement
-        setTimeout(() => {
-          messagesEndRefActivity.current?.scrollIntoView({ behavior: 'smooth' });
-        }, 100);
-      }
-    } catch (error) {
-      console.error('Erreur lors du chargement des messages:', error);
-    }
-  };
-
-  const payerOutils = (periode: 'mois' | 'an') => {
-    setPeriodeOutils(periode);
-    setShowPaymentOutils(true);
-  };
-
-  const sendTool = async () => {
-    if (!selectedGroup) { alert('Veuillez sélectionner un groupe'); return; }
-    if (!toolForm.nom.trim()) { alert('Veuillez entrer le nom ou le lien de l\'outil'); return; }
-    // Vérifier le paiement
-    if (outilsAcces === false) { setShowOutilsModal(true); return; }
-
-    try {
-      const formData = new FormData();
-      const content = toolForm.description.trim()
-        ? `${toolForm.nom.trim()} — ${toolForm.description.trim()}`
-        : toolForm.nom.trim();
-      formData.append('content', content);
-      formData.append('messageType', 'text');
-      formData.append('category', 'outil');
-
-      const token = getToken();
-      const response = await fetch(`${API_BASE_URL}/activities/groups/${selectedGroup.id}/messages`, {
-        method: 'POST',
-        headers: { 'Authorization': `Bearer ${token}` },
-        body: formData
-      });
-
-      if (response.ok) {
-        const data = await response.json();
-        if (data.success) {
-          // Affichage immédiat (optimiste) du message publié
-          const newMsg = {
-            id: data.message?.id || `local-${Date.now()}`,
-            content,
-            category: 'outil',
-            messageType: 'text',
-            numeroH: userData?.numeroH || '',
-            authorName: `${userData?.prenom || ''} ${userData?.nomFamille || ''}`.trim(),
-            createdAt: new Date().toISOString()
-          };
-          setActivityMessages(prev => [...prev, newMsg]);
-          setToolForm({ nom: '', description: '' });
-          setTimeout(() => messagesEndRefActivity.current?.scrollIntoView({ behavior: 'smooth' }), 100);
-          // Synchronisation serveur en arrière-plan
-          loadActivityMessages().catch(() => {});
-        } else {
-          alert('Erreur lors de la publication');
-        }
-      } else {
-        const errData = await response.json().catch(() => ({}));
-        alert(errData.message || 'Erreur lors de la publication');
-      }
+      if (/\s/.test(lien) || !new URL(lien).hostname.includes('.')) throw new Error();
     } catch {
-      alert('Erreur de connexion au serveur');
+      setMessage(tr("Ce lien n'est pas valide."));
+      return;
+    }
+    setEnvoi(true);
+    try {
+      const json = { ...entetes(), 'Content-Type': 'application/json' };
+      const pays = String(user?.pays || user?.lieuResidence1 || '');
+      // Le serveur rend le groupe existant de ce métier, ou le crée
+      const g = await fetch(`${API}/activities/groups`, {
+        method: 'POST', headers: json,
+        body: JSON.stringify({ name: `${metierChoisi}${pays ? ` — ${pays}` : ''}`, activity: metierChoisi, pays }),
+      }).then(r => r.json());
+      if (!g.success || !g.group) throw new Error(g.message);
+      const content = [form.nom.trim(), form.description.trim(), lien].filter(Boolean).join(' — ');
+      const r = await fetch(`${API}/activities/groups/${g.group.id}/messages`, {
+        method: 'POST', headers: json, body: JSON.stringify({ content, messageType: 'text', category: 'outil' }),
+      });
+      const d = await r.json();
+      if (!r.ok || !d.success) throw new Error(d.message);
+      setForm({ nom: '', lien: '', description: '', metier: '' });
+      setFormOuvert(false);
+      await charger();
+    } catch (e) {
+      setMessage((e instanceof Error && e.message) || tr("L'outil n'a pas été enregistré. Vérifiez votre connexion et réessayez."));
+    } finally {
+      setEnvoi(false);
     }
   };
 
+  const carte = 'flex items-center gap-3 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl p-3 shadow-sm';
+  const bouton = 'flex-shrink-0 inline-flex items-center bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold px-4 py-2 rounded-lg';
+  const champ = 'w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 text-sm';
 
-  useEffect(() => {
-    if (selectedGroup) {
-      setActivityMessages([]);
-      loadActivityMessages();
-      const interval = setInterval(() => {
-        if (document.visibilityState === 'visible' && !document.hidden) {
-          loadActivityMessages();
-        }
-      }, 10000);
-      return () => clearInterval(interval);
-    }
-  // eslint-disable-next-line react-hooks/exhaustive-deps -- relancé seulement quand ces valeurs changent (voulu)
-  }, [selectedGroup?.id]);
-
-  useEffect(() => {
-    setSelectedGroup(null);
-    loadActivityGroups();
-  }, [activeTab, selectedPays, loadActivityGroups]);
-
+  const carteOutil = (o: Outil) => (
+    <li key={o.id} className={carte}>
+      <span className={`w-11 h-11 flex-shrink-0 rounded-lg flex items-center justify-center ${o.monMetier ? 'bg-amber-100 text-amber-700' : 'bg-gray-100 text-gray-600'}`}>
+        <ActivityIcon name={o.metier} size={22} />
+      </span>
+      <div className="flex-1 min-w-0">
+        <h3 className="font-bold text-gray-900 dark:text-gray-100 text-sm break-words">{o.nom}</h3>
+        {o.description && <p className="text-xs text-gray-600 dark:text-gray-300 mt-0.5 break-words">{o.description}</p>}
+        <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
+          <strong className={o.monMetier ? 'text-amber-700 dark:text-amber-400' : ''}>{o.metier}</strong>
+          {o.authorName && ` · ${o.authorName}`}
+        </p>
+      </div>
+      {o.lien && <a href={o.lien} target="_blank" rel="noopener noreferrer" className={bouton}>{tr('Ouvrir')}</a>}
+    </li>
+  );
 
   return (
-    <>
-      <ErreurChargement visible={erreurChargement} onRetry={() => { setErreurChargement(false); loadActivityGroups(); }} />
-    <div className={embedded ? "bg-gray-50" : "min-h-screen bg-gray-50"}>
-      {/* Header */}
-      {!embedded && (
-      <div className="bg-white shadow-sm border-b">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex justify-between items-center py-6">
-            <div>
-              <h1 className="text-3xl font-bold text-gray-900">🌐 Professionnel</h1>
-            </div>
-            <div className="flex space-x-4 items-center gap-3">
-              <button
-                onClick={() => navigate(-1)}
-                className="bg-gray-100 hover:bg-gray-200 text-gray-700 px-4 py-2 rounded-lg transition-colors"
-              >
-                ← Retour
-              </button>
-            </div>
+    <div className={embedded ? 'bg-gray-50 dark:bg-gray-900' : 'min-h-screen bg-gray-50 dark:bg-gray-900'}>
+      <div className="max-w-3xl mx-auto px-4 py-4 space-y-3">
+        <div className="flex items-center justify-between gap-3">
+          <div className="min-w-0">
+            <h1 className="text-xl font-bold text-gray-900 dark:text-gray-100">🛠️ {tr('Outils de travail')}</h1>
+            {mesMetiers.length > 0 && <p className="text-sm text-amber-700 dark:text-amber-400 font-medium">{mesMetiers.join(' · ')}</p>}
           </div>
-        </div>
-      </div>
-      )}
-
-      {/* Bandeau activité + pays (détection automatique selon le profil) */}
-      <div className="bg-amber-50 border-b border-amber-200 px-4 py-1">
-        <div className="max-w-7xl mx-auto flex items-center gap-3 flex-wrap">
-          {/* Activité + spécialité */}
-          {(() => {
-            const currentActivityName = getActivityName(activeTab);
-            if (!currentActivityName) return null;
-            return (
-              <span className="text-sm text-amber-700 flex items-center gap-1">
-                🎯 <strong>{currentActivityName}</strong>
-                {userData?.specialite && ` · ${userData.specialite}`}
-              </span>
-            );
-          })()}
-          {isAdmin(userData) && (
-            <span className="text-amber-500 text-xs ml-auto">
-              {selectedPays
-                ? `Vous voyez les groupes de ${selectedPays}`
-                : 'Vous voyez tous les groupes de la plateforme'
-              }
-            </span>
+          {metiersPossibles.length > 0 && (
+            <button onClick={() => setFormOuvert(o => !o)} aria-expanded={formOuvert}
+              className="flex-shrink-0 px-3 py-2 rounded-lg border border-blue-300 bg-blue-50 text-blue-700 text-sm font-semibold">
+              {formOuvert ? tr('Fermer') : `➕ ${tr('Partager un outil')}`}
+            </button>
           )}
         </div>
+
+        {formOuvert && (
+          <form onSubmit={e => { e.preventDefault(); void partager(); }} className="bg-white dark:bg-gray-800 border border-blue-200 rounded-xl p-3 space-y-2">
+            <input required maxLength={120} value={form.nom} onChange={e => setForm({ ...form, nom: e.target.value })}
+              placeholder={tr("Nom de l'outil")} aria-label={tr("Nom de l'outil")} className={champ} />
+            <input required value={form.lien} onChange={e => setForm({ ...form, lien: e.target.value })} inputMode="url"
+              placeholder={tr("Lien de l'outil (https://...)")} aria-label={tr("Lien de l'outil (https://...)")} className={champ} />
+            <input maxLength={300} value={form.description} onChange={e => setForm({ ...form, description: e.target.value })}
+              placeholder={tr('À quoi il sert (facultatif)')} aria-label={tr('À quoi il sert (facultatif)')} className={champ} />
+            <select value={metierChoisi} onChange={e => setForm({ ...form, metier: e.target.value })} aria-label={tr('Métier concerné')} className={champ}>
+              {metiersPossibles.map(m => <option key={m} value={m}>{m}</option>)}
+            </select>
+            {message && <p role="alert" className="text-sm text-red-700">{message}</p>}
+            <button type="submit" disabled={envoi} className="w-full py-2 bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold rounded-lg disabled:opacity-50">
+              {envoi ? tr('Chargement...') : tr('Partager un outil')}
+            </button>
+          </form>
+        )}
+
+        <input type="search" value={recherche} onChange={e => setRecherche(e.target.value)}
+          placeholder={`🔍 ${tr('Rechercher un outil')}`} aria-label={tr('Rechercher un outil')} className={`${champ} !py-3`} />
+
+        <ErreurChargement visible={erreur} onRetry={() => void charger()} />
+
+        <ul className="space-y-2">
+          {visibles.filter(o => o.monMetier).map(carteOutil)}
+          {moftalVisibles.map(o => (
+            <li key={o.chemin} className={carte}>
+              <span className="w-11 h-11 flex-shrink-0 rounded-lg flex items-center justify-center bg-blue-50 text-2xl" aria-hidden>{o.icone}</span>
+              <div className="flex-1 min-w-0">
+                <h3 className="font-bold text-gray-900 dark:text-gray-100 text-sm">{o.nom}</h3>
+                <p className="text-xs text-gray-600 dark:text-gray-300 mt-0.5">{o.description}</p>
+                <p className="text-xs text-gray-500 dark:text-gray-400 mt-1"><strong>{tr('Tous les métiers')}</strong></p>
+              </div>
+              <Link to={o.chemin} className={bouton}>{tr('Ouvrir')}</Link>
+            </li>
+          ))}
+          {visibles.filter(o => !o.monMetier).map(carteOutil)}
+        </ul>
+
+        {chargement && outils.length === 0 && <p className="text-center text-sm text-gray-500 py-4">{tr('Chargement...')}</p>}
+        {!chargement && !erreur && mots.length > 0 && visibles.length + moftalVisibles.length === 0 && (
+          <p className="text-center text-sm text-gray-500 py-6">{tr('Aucun outil trouvé.')}</p>
+        )}
       </div>
 
-      {/* Navigation Tabs */}
-      <div className="bg-white border-b">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <nav className="grid grid-cols-3 gap-2 py-1.5">
-            {(() => {
-              if (!userData) return null;
-
-              // Un bouton n'apparaît que si l'utilisateur a renseigné cette
-              // activité dans son profil ; son libellé est le nom réel
-              // de l'activité (ex: "Santé"). L'admin voit toujours les 3
-              // boutons (il a besoin de tout connaître), avec un libellé
-              // par défaut sur les emplacements non renseignés.
-              const allTabs = [
-                { id: 'Activité1' as const, defaultLabel: 'Activité 1' },
-                { id: 'Activité2' as const, defaultLabel: 'Activité 2' },
-                { id: 'Activité3' as const, defaultLabel: 'Activité 3' }
-              ];
-
-              const filteredTabs = isAdmin(userData)
-                ? allTabs
-                : allTabs.filter((tab) => !!getActivityName(tab.id));
-
-              if (filteredTabs.length === 0) {
-                return (
-                  <div className="col-span-3 py-3 text-center text-sm text-gray-500">
-                    Aucune activité professionnelle. Ajoutez votre activité dans votre profil.
-                  </div>
-                );
-              }
-
-              return filteredTabs.map((tab) => {
-                const activityName = getActivityName(tab.id) || tab.defaultLabel;
-                const isActive = activeTab === tab.id;
-                return (
-                  <button
-                    key={tab.id}
-                    onClick={() => setActiveTab(tab.id)}
-                    className={`flex flex-col items-center justify-center gap-1 px-2 py-1.5 sm:px-4 sm:py-2 rounded-lg font-medium text-xs sm:text-sm transition-all ${
-                      isActive
-                        ? 'bg-amber-500 text-white shadow-md'
-                        : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
-                    }`}
-                  >
-                    <ActivityIcon name={activityName} size={20} />
-                    <span className="text-center leading-tight">{activityName}</span>
-                  </button>
-                );
-              });
-            })()}
-          </nav>
+      {choixPass && (
+        <div className="fixed inset-0 bg-black/60 flex items-center justify-center z-50 p-4">
+          <div className="bg-white rounded-2xl shadow-2xl p-6 max-w-sm w-full text-center">
+            <h3 className="font-black text-lg text-gray-900 mb-1">Pass Info Moftal</h3>
+            <p className="text-sm text-gray-500 mb-4">{tr('Choisissez votre abonnement pour partager vos outils.')}</p>
+            {(['mois', 'an'] as const).map(p => (
+              <button key={p} onClick={() => setPeriode(p)}
+                className="w-full rounded-xl border-2 border-blue-300 px-4 py-3 mb-3 text-left hover:bg-blue-50">
+                <p className="font-black text-blue-900 text-base">{(prix?.[p] ?? (p === 'mois' ? 5000 : 50000)).toLocaleString('fr-GN')} GNF</p>
+                <p className="text-xs text-blue-600">{p === 'mois' ? tr('par mois') : tr('par an')}</p>
+              </button>
+            ))}
+            <button onClick={() => setChoixPass(false)} className="w-full py-2 text-sm text-gray-500">{tr('Fermer')}</button>
+          </div>
         </div>
-      </div>
-
-      {/* Content */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-          <div className="space-y-6">
-            {/* Interface TOUJOURS visible — le contenu s'affiche dès l'ouverture.
-                Les messages du groupe sont désormais dans la messagerie 💬
-                flottante (visible automatiquement en l'ouvrant, pas besoin
-                de bandeau explicatif ici). */}
-            <div className="space-y-4">
-              {/* Message de rejet activité interdite */}
-              {blockedActivity && (
-                <div className="bg-red-50 border-2 border-red-300 rounded-xl p-6 text-center">
-                  <div className="text-5xl mb-3">🚫</div>
-                  <h3 className="font-black text-red-700 text-lg mb-2">Activité rejetée</h3>
-                  <p className="text-red-600 text-sm mb-1">
-                    Cette activité n'est pas autorisée sur la plateforme.
-                  </p>
-                  <p className="text-red-500 text-xs">
-                    Les activités liées à la musique, chant, danse ou prostitution sont entièrement interdites.
-                    Veuillez choisir une autre activité dans votre profil.
-                  </p>
-                </div>
-              )}
-
-              {!blockedActivity && <div className="bg-white rounded-lg shadow-lg overflow-hidden" style={{ minHeight: '500px', maxHeight: '70vh', display: 'flex', flexDirection: 'column' }}>
-                {/* Zone des outils partagés — fonctionnalité payante (Pass Info Moftal), distincte de la messagerie */}
-                <div className="flex-1 overflow-y-auto bg-gray-100 p-4" style={{ minHeight: '300px', maxHeight: 'calc(70vh - 200px)' }}>
-                  {isLoadingGroup ? (
-                    <div className="text-center py-12">
-                      <div className="w-9 h-9 border-4 border-amber-200 border-t-amber-500 rounded-full animate-spin mx-auto mb-3" />
-                      <p className="text-gray-400 text-sm">Connexion au groupe…</p>
-                    </div>
-                  ) : (() => {
-                    const filtered = activityMessages.filter((m) => (m.category || 'information') === 'outil');
-                    return (
-                      <>
-                        <div className="mb-4 flex justify-center">
-                          <Link to="/info-wallou" className="flex items-center gap-4 p-4 bg-gradient-to-r from-blue-700 to-slate-800 rounded-xl shadow-md border border-blue-500 max-w-xl w-full hover:brightness-110 transition-all group">
-                            <span className="text-4xl group-hover:scale-110 transition-transform">📋</span>
-                            <div className="flex-1">
-                              <h3 className="font-bold text-white text-base">Info Moftal</h3>
-                              <p className="text-sm text-blue-200">Créez des carreaux d'information avec photo, vidéo et audio</p>
-                              <p className="text-xs text-blue-300 mt-1">Mariage · Baptême · Réunion · Santé · Décès</p>
-                            </div>
-                            <span className="text-white text-xl opacity-70 group-hover:opacity-100 group-hover:translate-x-1 transition-all">→</span>
-                          </Link>
-                        </div>
-                        <div className="mb-4 flex justify-center">
-                          <Link to="/professeur-ia" className="flex items-center gap-4 p-4 bg-gradient-to-r from-cyan-500 to-blue-600 rounded-xl shadow-md border border-cyan-400 max-w-xl w-full hover:brightness-110 transition-all group">
-                            <span className="text-4xl group-hover:scale-110 transition-transform">🤖</span>
-                            <div className="flex-1">
-                              <h3 className="font-bold text-white text-base">IA Education Moftal</h3>
-                              <p className="text-sm text-cyan-100">Posez vos questions en français, math et biologie, l'IA vous aide pas à pas.</p>
-                            </div>
-                            <span className="text-white text-xl opacity-70 group-hover:opacity-100 group-hover:translate-x-1 transition-all">→</span>
-                          </Link>
-                        </div>
-                        {filtered.length === 0
-                          ? <div className="text-center text-gray-500 py-6"><p>Aucun outil partagé. Proposez une ressource !</p></div>
-                          : filtered.map((msg) => renderToolCard(msg))}
-                      </>
-                    );
-                  })()}
-                  <div ref={messagesEndRefActivity} />
-                </div>
-
-                {/* Zone de saisie — disponible dès que le groupe est prêt */}
-                {!isLoadingGroup && selectedGroup && (
-                  <div className="bg-gray-200 px-4 py-2 border-t">
-                    <div className="bg-blue-50 border border-blue-200 rounded-xl p-3 space-y-2">
-                      <p className="text-xs font-bold text-blue-800">🛠️ Partager un outil</p>
-                      <input type="text" value={toolForm.nom} onChange={(e) => setToolForm({ ...toolForm, nom: e.target.value })}
-                        placeholder="Lien (https://...) ou nom de l'application"
-                        className="w-full px-3 py-2 border border-blue-300 rounded-lg bg-white text-sm focus:outline-none focus:ring-2 focus:ring-blue-400" />
-                      <input type="text" value={toolForm.description} onChange={(e) => setToolForm({ ...toolForm, description: e.target.value })}
-                        placeholder="Description (facultatif)"
-                        className="w-full px-3 py-2 border border-blue-300 rounded-lg bg-white text-sm focus:outline-none focus:ring-2 focus:ring-blue-400" />
-                      <button onClick={sendTool} disabled={!toolForm.nom.trim() || !selectedGroup}
-                        className="w-full py-2 bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold rounded-lg disabled:opacity-50 disabled:cursor-not-allowed transition-colors">
-                        ✅ Partager l'outil
-                      </button>
-                    </div>
-                  </div>
-                )}
-              </div>}
-            </div>
-
-        {/* Section publiants validés */}
-        <ProSection
-          type="enterprise"
-          title="Membres publiants validés"
-          icon="✅"
-          description="Vous souhaitez partager des opportunités ou des outils de travail dans ce groupe ? Inscrivez-vous pour obtenir les droits de publication. L'administrateur valide les inscriptions afin de garantir la qualité des contenus partagés."
+      )}
+      {periode && (
+        <PaymentModal
+          isOpen
+          onClose={() => setPeriode(null)}
+          onSuccess={() => { setPeriode(null); setChoixPass(false); setAcces(true); }}
+          amount={prix?.[periode] ?? (periode === 'mois' ? 5000 : 50000)}
+          currency="GNF"
+          purpose={periode === 'mois' ? 'publication_outil_mois' : 'publication_outil_an'}
+          description={`Pass Info Moftal — par ${periode}`}
         />
-
-      </div>
+      )}
     </div>
-  </div>
-
-  {/* ── Modal paiement pass Info Moftal ── */}
-  {showOutilsModal && (
-    <div className="fixed inset-0 bg-black/60 flex items-center justify-center z-50 p-4">
-      <div className="bg-white rounded-2xl shadow-2xl p-6 max-w-sm w-full text-center">
-        <div className="text-4xl mb-3">📋</div>
-        <h3 className="font-black text-lg text-gray-900 mb-1">Pass Info Moftal</h3>
-        <p className="text-sm text-gray-500 mb-4">
-          Choisissez votre abonnement pour publier vos Info Moftal dans vos groupes d'Activité.
-        </p>
-
-        {/* Option mensuelle */}
-        <button
-          onClick={() => payerOutils('mois')}
-          disabled={outilsPayLoading}
-          className="w-full rounded-xl border-2 border-blue-300 px-4 py-3 mb-3 text-left hover:bg-blue-50 transition-colors disabled:opacity-50"
-        >
-          <div className="flex items-center justify-between">
-            <div>
-              <p className="font-black text-blue-900 text-base">
-                {(prixInfoMoftal?.mois ?? 5000).toLocaleString('fr-GN')} GNF
-              </p>
-              <p className="text-xs text-blue-500">par mois · publications illimitées</p>
-            </div>
-            <span className="text-2xl">📅</span>
-          </div>
-        </button>
-
-        {/* Option annuelle */}
-        <button
-          onClick={() => payerOutils('an')}
-          disabled={outilsPayLoading}
-          className="w-full rounded-xl border-2 border-green-300 px-4 py-3 mb-4 text-left hover:bg-green-50 transition-colors disabled:opacity-50 relative"
-        >
-          <div className="absolute -top-2 right-3 bg-green-500 text-white text-xs font-bold px-2 py-0.5 rounded-full">
-            Économique
-          </div>
-          <div className="flex items-center justify-between">
-            <div>
-              <p className="font-black text-green-900 text-base">
-                {(prixInfoMoftal?.an ?? 50000).toLocaleString('fr-GN')} GNF
-              </p>
-              <p className="text-xs text-green-600">par an · économisez 2 mois</p>
-            </div>
-            <span className="text-2xl">📆</span>
-          </div>
-        </button>
-
-        {outilsPayLoading && <p className="text-sm text-blue-500 mb-2">⏳ Redirection vers le paiement...</p>}
-        <button onClick={() => setShowOutilsModal(false)} className="w-full py-2 text-sm text-gray-400 hover:text-gray-600">Annuler</button>
-        <p className="text-xs text-gray-300 mt-2">Paiement sécurisé · Orange Money · MTN MoMo · Carte</p>
-      </div>
-    </div>
-  )}
-
-  {showPaymentOutils && (
-    <PaymentModal
-      isOpen={showPaymentOutils}
-      onClose={() => setShowPaymentOutils(false)}
-      onSuccess={() => {
-        setShowPaymentOutils(false);
-        setShowOutilsModal(false);
-        setOutilsAcces(true);
-      }}
-      amount={periodeOutils === 'mois' ? (prixInfoMoftal?.mois ?? 5000) : (prixInfoMoftal?.an ?? 50000)}
-      currency="GNF"
-      purpose={periodeOutils === 'mois' ? 'publication_outil_mois' : 'publication_outil_an'}
-      description={`Pass Info Moftal — par ${periodeOutils === 'mois' ? 'mois' : 'an'}`}
-    />
-  )}
-    </>
   );
 }
