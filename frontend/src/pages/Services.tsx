@@ -1,4 +1,4 @@
-import { useLocation, useNavigate, useSearchParams } from 'react-router-dom'
+import { Navigate, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import { lazy, Suspense, useEffect, useMemo, useState, type ComponentType, type LazyExoticComponent } from 'react'
 import { FavorisDropdown, FavorisDropdownItem } from '../components/FavorisDropdown'
 import { AdCarousel } from '../components/AdCarousel'
@@ -12,6 +12,7 @@ import { avecLibellesServices } from '../utils/libellesServices'
 import { GESTION_VITRINE_PATHS } from '../utils/gestionVitrines'
 import LogoEtablissement from '../components/LogoEtablissement'
 import ErreurChargement from '../components/ErreurChargement'
+import { SalesIcon } from '../components/icons/SalesIcon'
 import { ServicesIntegreContext } from '../components/ServicesIntegre'
 
 const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:5002'
@@ -79,6 +80,19 @@ const CATEGORIES: Categorie[] = [
   { id: 'mairie', emoji: '🏛️', cle: 'heritage.tab_mairie', types: ['mairie'], Page: Mairie },
 ]
 
+// Trois espaces partagent cette page, chacun avec ses seuls filtres :
+// - Services (/services) : trouver un professionnel et prendre rendez-vous ;
+// - Échanges (/echange) : acheter et vendre — la page Échanges, puis les commerçants,
+//   fournisseurs, vendeurs et producteurs ;
+// - Mairie (/mairie) : les mairies seules, ouvertes depuis Famille (état civil).
+export type Espace = 'services' | 'echanges' | 'mairie'
+const IDS_ECHANGES = ['echange', 'commerce', 'fournisseurs', 'vendeurs', 'producteurs']
+const espaceDe = (id: string): Espace =>
+  id === 'mairie' ? 'mairie' : IDS_ECHANGES.includes(id) ? 'echanges' : 'services'
+const CHEMIN_ESPACE: Record<Espace, string> = { services: '/services', echanges: '/echange', mairie: '/mairie' }
+// La catégorie montrée quand aucun filtre n'est choisi : la page Échanges, la page Mairie
+const PAR_DEFAUT: Partial<Record<Espace, string>> = { echanges: 'echange', mairie: 'mairie' }
+
 // Un favori est enregistré sous le chemin de son secteur (« /sante »), comme avant.
 const favoriDe = (id: string) => `/${id}`
 
@@ -140,7 +154,7 @@ function maPosition(): Promise<{ lat: number; lng: number }> {
 
 const categorieDuType = (type: string) => CATEGORIES.find(c => c.types.includes(type))
 
-export default function Services() {
+export default function Services({ espace = 'services' }: { espace?: Espace }) {
   const { t } = useI18n()
   const { tr } = useTraduction()
   const navigate = useNavigate()
@@ -152,7 +166,12 @@ export default function Services() {
 
   const catId = searchParams.get('cat') || ''
   const ville = (searchParams.get('ville') || '').trim()
-  const categorie = CATEGORIES.find(c => c.id === catId) || null
+  // Les secteurs de cet espace (filtres) et celui qu'il montre par défaut
+  const secteurs = CATEGORIES.filter(c => espaceDe(c.id) === espace && c.id !== PAR_DEFAUT[espace])
+  const idDefaut = PAR_DEFAUT[espace]
+  const categorie = secteurs.find(c => c.id === catId) || (idDefaut ? CATEGORIES.find(c => c.id === idDefaut) || null : null)
+  // Un ancien lien vers un secteur qui a changé d'espace (ex. /services?cat=commerce)
+  const espaceDuLien = catId && CATEGORIES.some(c => c.id === catId) ? espaceDe(catId) : espace
   const nomDe = (c: Categorie) => (c.cle ? t(c.cle) : tr(c.texte || ''))
 
   // Liste des établissements (« Tous », recherche, Autour de moi, mairie de sa ville)
@@ -178,6 +197,7 @@ export default function Services() {
     const user = sessionData.userData || sessionData
     if (!user?.numeroH || !localStorage.getItem('token')) return
     setConnecte(true)
+    if (espace !== 'services') return
     ;(async () => {
       const r = await api.lireFavorisServices()
       if (annule) return
@@ -194,7 +214,7 @@ export default function Services() {
       if (envoi.success) { setFavoriteIds(anciens); oublierAnciensFavoris(user.numeroH) }
     })()
     return () => { annule = true }
-  }, [])
+  }, [espace])
 
   // Enregistré sur le serveur ; en cas d'échec, le choix est annulé et un
   // message s'affiche (jamais un faux succès gardé seulement dans le téléphone)
@@ -203,25 +223,29 @@ export default function Services() {
       setErreurFavoris('Connectez-vous pour enregistrer vos favoris.')
       return
     }
-    const avant = favoriteIds
+    // Seuls les secteurs de Services restent en favoris
+    const avant = favoriteIds.filter(f => secteurs.some(c => favoriDe(c.id) === f))
     let apres = avant
     if (avant.includes(id)) apres = avant.filter(f => f !== id)
     else if (avant.length < MAX_FAVORITES) apres = [...avant, id]
     if (apres === avant) return
+    const ancien = favoriteIds
     setErreurFavoris('')
     setFavoriteIds(apres)
     const r = await api.enregistrerFavorisServices(apres)
     if (!r.success) {
-      setFavoriteIds(avant)
+      setFavoriteIds(ancien)
       setErreurFavoris(r.message || "Vos favoris n'ont pas pu être enregistrés.")
     }
   }
 
   // Filtres : « Tous », puis les favoris (dans l'ordre choisi), puis les autres
-  const favorisCategories = favoriteIds
-    .map(f => CATEGORIES.find(c => favoriDe(c.id) === f))
-    .filter((c): c is Categorie => !!c)
-  const filtres = [...favorisCategories, ...CATEGORIES.filter(c => !favoriteIds.includes(favoriDe(c.id)))]
+  // (les favoris ne concernent que Services)
+  const avecFavoris = espace === 'services'
+  const favorisCategories = avecFavoris ? favoriteIds
+    .map(f => secteurs.find(c => favoriDe(c.id) === f))
+    .filter((c): c is Categorie => !!c) : []
+  const filtres = [...favorisCategories, ...secteurs.filter(c => !favorisCategories.includes(c))]
 
   const choisir = (id: string) => {
     setAutour(null)
@@ -297,8 +321,8 @@ export default function Services() {
   const accounts = useMemo(() => {
     let liste = autourOk ? autourOk.accounts : rawAccounts
     if (categorie) liste = liste.filter(p => categorie.types.includes(p.type))
-    // Les ONG ne sont que dans Solidarité (un seul endroit)
-    else liste = liste.filter(p => p.type !== 'ngo')
+    // « Tous » : seulement les secteurs de cet espace (les ONG ne sont que dans Solidarité)
+    else liste = liste.filter(p => secteurs.some(c => c.types.includes(p.type)))
     if (mairieDeMaVille) {
       const v = ville.toLowerCase()
       liste = liste.filter(p => {
@@ -318,12 +342,24 @@ export default function Services() {
       liste = liste.map((p, i) => ({ p, i })).sort((a, b) => rang(a.p) - rang(b.p) || a.i - b.i).map(x => x.p)
     }
     return liste
-  }, [rawAccounts, autourOk, categorie, mairieDeMaVille, ville, userGeo, favoriteIds])
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- secteurs ne dépend que de l'espace
+  }, [rawAccounts, autourOk, categorie, mairieDeMaVille, ville, userGeo, favoriteIds, espace])
 
   const badgeDe = (pro: ProAccount) =>
     pro.distanceM != null ? { text: `à ${libelleDistance(pro.distanceM)}`, color: '#047857' } : proximityLabel(pro, userGeo)
 
   const PageCategorie = categorie?.Page
+
+  if (espaceDuLien !== espace) {
+    const params = new URLSearchParams(searchParams)
+    if (catId === PAR_DEFAUT[espaceDuLien]) params.delete('cat')
+    const q = params.toString()
+    return <Navigate to={`${CHEMIN_ESPACE[espaceDuLien]}${q ? `?${q}` : ''}`} state={location.state} replace />
+  }
+
+  const titreEspace = espace === 'echanges' ? (t('nav.echanges') || 'Échanges')
+    : espace === 'mairie' ? t('heritage.tab_mairie')
+    : t('services.title')
 
   return (
     <>
@@ -341,25 +377,29 @@ export default function Services() {
                 ‹
               </button>
               <h1 style={{ color: 'white', fontWeight: 800, fontSize: 18, letterSpacing: '-0.2px', margin: 0, display: 'flex', alignItems: 'center', gap: 6 }}>
-                {/* Le sac du projet (même dessin partout), en blanc sur l'en-tête de couleur */}
-                <img src="/icones/services.svg" alt="" width={22} height={22} style={{ width: 22, height: 22, filter: 'brightness(0) invert(1)' }} />
-                {t('services.title')}
+                {/* Le logo de l'espace (enregistré dans le projet), en blanc sur l'en-tête de couleur */}
+                {espace === 'echanges'
+                  ? <SalesIcon size={22} className="text-white" />
+                  : espace === 'mairie'
+                    ? <span aria-hidden="true" style={{ fontSize: 20, lineHeight: 1 }}>🏛️</span>
+                    : <img src="/icones/services.svg" alt="" width={22} height={22} style={{ width: 22, height: 22, filter: 'brightness(0) invert(1)' }} />}
+                {titreEspace}
               </h1>
             </div>
             <div className="flex-1 min-w-0 h-[74px]">
               <AdCarousel compact />
             </div>
-            {connecte && (
+            {connecte && avecFavoris && (
               <FavorisDropdown
-                headerLabel={`${t('services.favorites_label')} (${favoriteIds.length}/${MAX_FAVORITES})`}
+                headerLabel={`${t('services.favorites_label')} (${favorisCategories.length}/${MAX_FAVORITES})`}
                 ariaLabel={t('services.favorites_aria')}
                 title={t('services.favorites_label')}
                 widthClassName="w-56"
               >
-                {() => CATEGORIES.map(c => {
+                {() => secteurs.map(c => {
                   const id = favoriDe(c.id)
                   const isSelected = favoriteIds.includes(id)
-                  const disabled = !isSelected && favoriteIds.length >= MAX_FAVORITES
+                  const disabled = !isSelected && favorisCategories.length >= MAX_FAVORITES
                   return (
                     <FavorisDropdownItem
                       key={c.id}
@@ -403,21 +443,22 @@ export default function Services() {
             </form>
             )}
 
+            {espace !== 'mairie' && (
             <div className="flex gap-1.5 overflow-x-auto pb-0.5 scrollbar-thin" role="tablist" aria-label={tr('Catégories')}>
               <button
                 type="button"
                 role="tab"
-                aria-selected={!categorie}
+                aria-selected={!catId || categorie?.id === idDefaut}
                 onClick={() => choisir('')}
                 className={`flex-shrink-0 flex items-center gap-1.5 px-3 min-h-[38px] rounded-xl text-sm font-semibold whitespace-nowrap border transition-colors ${
-                  !categorie ? 'bg-blue-600 text-white border-blue-600' : 'bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-200 border-gray-200 dark:border-gray-700'
+                  !catId || categorie?.id === idDefaut ? 'bg-blue-600 text-white border-blue-600' : 'bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-200 border-gray-200 dark:border-gray-700'
                 }`}
               >
                 📋 {tr('Tous')}
               </button>
               {filtres.map(c => {
                 const actif = categorie?.id === c.id
-                const favori = favoriteIds.includes(favoriDe(c.id))
+                const favori = avecFavoris && favoriteIds.includes(favoriDe(c.id))
                 return (
                   <button
                     key={c.id}
@@ -439,6 +480,7 @@ export default function Services() {
                 )
               })}
             </div>
+            )}
 
             {!mairieDeMaVille && !categorie?.rechercheDansLaPage && (
               <div className="flex items-center gap-2">
@@ -540,7 +582,7 @@ export default function Services() {
               </p>
               {accounts.map(pro => {
                 const cat = categorieDuType(pro.type)
-                const favori = !categorie && !!cat && favoriteIds.includes(favoriDe(cat.id))
+                const favori = avecFavoris && !categorie && !!cat && favoriteIds.includes(favoriDe(cat.id))
                 const vitrine = GESTION_VITRINE_PATHS[pro.type]
                 const site = vitrine && pro.tenant_code ? `/${vitrine}/${pro.tenant_code}` : null
                 const prox = badgeDe(pro)
