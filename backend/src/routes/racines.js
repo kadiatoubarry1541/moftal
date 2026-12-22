@@ -6,11 +6,16 @@ import { sequelize } from '../config/database.js';
 
 const router = express.Router();
 
+// Même ethnie écrite autrement (« Peul », « Peuls », « peulh », « Malinke ») :
+// comparée sans majuscules, accents, espaces autour ni pluriel.
+const normaliser = (sql) =>
+  `regexp_replace(translate(lower(trim(${sql})), 'àâäéèêëîïôöùûüç', 'aaaeeeeiioouuuc'), 'h?s?$', '')`;
+
 // GET /api/racines/ma-communaute
 // Retourne tous les membres ayant la même ethnie que l'utilisateur connecté
 router.get('/ma-communaute', authenticate, async (req, res) => {
   try {
-    const ethnie = req.user.ethnie;
+    const ethnie = String(req.user.ethnie || '').trim();
 
     if (!ethnie) {
       return res.json({ success: true, ethnie: null, members: [], total: 0 });
@@ -18,10 +23,10 @@ router.get('/ma-communaute', authenticate, async (req, res) => {
 
     const members = await User.findAll({
       where: {
-        ethnie,
+        [Op.and]: sequelize.literal(`${normaliser('"ethnie"')} = ${normaliser(sequelize.escape(ethnie))}`),
         isActive: { [Op.ne]: false }
       },
-      attributes: ['numeroH', 'prenom', 'nomFamille', 'photo', 'pays', 'generation', 'ville', 'regionOrigine'],
+      attributes: ['numeroH', 'prenom', 'nomFamille', 'photo', 'pays', 'generation', 'prefecture', 'regionOrigine'],
       order: [['prenom', 'ASC']],
       limit: 500
     });
@@ -36,7 +41,8 @@ router.get('/ma-communaute', authenticate, async (req, res) => {
         nomFamille: m.nomFamille || '',
         photo: m.photo || null,
         pays: m.pays || '',
-        ville: m.ville || '',
+        // Pas de colonne « ville » dans les comptes : la préfecture
+        ville: m.prefecture || '',
         generation: m.generation || '',
         regionOrigine: m.regionOrigine || ''
       }))
