@@ -25,28 +25,28 @@ test('métier d\'un ancien groupe', () => {
 });
 
 test('GET /outils : la personne voit les outils de tous les groupes', { skip: !process.env.TEST_DB && 'TEST_DB non défini (pas de base de test)' }, async (t) => {
+  const MOI = `TEST-OUTILS-${Date.now()}`;
   mock.module(new URL('../src/middleware/auth.js', import.meta.url).href, {
-    namedExports: { authenticate: (req, _res, next) => { req.user = { numeroH: 'A' }; next(); }, isProvisionalNumeroH: () => false },
+    namedExports: { authenticate: (req, _res, next) => { req.user = { numeroH: MOI }; next(); }, isProvisionalNumeroH: () => false },
   });
-  mock.module(new URL('../src/models/User.js', import.meta.url).href, { defaultExport: {
-    findOne: async () => ({ prenom: 'Awa', nomFamille: 'Test', activite1: 'Santé' }),
-    findAll: async () => [{ numeroH: 'A', prenom: 'Awa', nomFamille: 'Test' }],
-  } });
   mock.module(new URL('../src/services/notificationMessages.js', import.meta.url).href, { namedExports: { notifierNouveauMessage: () => {} } });
   const { default: router } = await import('../src/routes/activities.js');
+  const { default: User } = await import('../src/models/User.js');
   const { default: Groupe } = await import('../src/models/ActivityGroup.js');
   const { default: Message } = await import('../src/models/ActivityMessage.js');
   const { sequelize } = await import('../src/config/database.js');
-  await sequelize.query('CREATE TABLE IF NOT EXISTS users (numero_h VARCHAR(255) PRIMARY KEY)');
-  await sequelize.query("INSERT INTO users (numero_h) VALUES ('A') ON CONFLICT DO NOTHING").catch(() => {});
+  await User.sync();
+  await sequelize.query(`INSERT INTO users (numero_h, prenom, nom_famille, password, genre, generation, type, activite1, is_active, created_at, updated_at)
+    VALUES ('${MOI}', 'Awa', 'Test', 'x', 'FEMME', 'G95', 'vivant', 'Santé', true, NOW(), NOW())`);
   await Groupe.sync(); await Message.sync();
-  const sante = await Groupe.create({ name: 'Santé', activity: 'Santé', members: [], createdBy: 'A' });
-  const droit = await Groupe.create({ name: 'Droit', activity: 'Droit', members: [], createdBy: 'B' });
+  const sante = await Groupe.create({ name: 'Santé', activity: 'Santé', members: [], createdBy: MOI });
+  const droit = await Groupe.create({ name: 'Droit', activity: 'Droit', members: [], createdBy: MOI });
   const app = express(); app.use(express.json()); app.use('/api/activities', router);
   const serveur = app.listen(0);
   t.after(async () => {
     await Message.destroy({ where: { groupId: [sante.id, droit.id] } });
-    await sante.destroy(); await droit.destroy(); serveur.close(); await sequelize.close();
+    await sante.destroy(); await droit.destroy();
+    await sequelize.query(`DELETE FROM users WHERE numero_h = '${MOI}'`); serveur.close(); await sequelize.close();
   });
   const base = `http://127.0.0.1:${serveur.address().port}/api/activities`;
   const publier = (g, content, category = 'outil') => fetch(`${base}/groups/${g.id}/messages`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ content, category }) });
