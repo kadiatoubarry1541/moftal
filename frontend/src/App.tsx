@@ -617,7 +617,7 @@ function App() {
                     {item.id === "terre-adam"
                       ? <img src="/icones/terre-adam.webp" alt="" width={48} height={48} className="h-[48px] w-[48px] object-contain" />
                       : item.id === "heritage"
-                        ? <img src="/icones/famille-arbre.svg" alt="" width={48} height={48} className="h-[48px] w-[48px] object-contain" />
+                        ? <img src="/icones/famille-arbre.svg" alt="" width={64} height={64} className="h-[64px] w-[64px] -my-2 object-contain" />
                         : item.id === "amitie"
                           // Logo choisi sur la maquette : les deux cœurs
                           ? <span aria-hidden="true" className="h-[48px] w-[48px] flex items-center justify-center text-[40px] leading-none">💞</span>
