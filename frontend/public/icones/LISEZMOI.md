@@ -11,12 +11,13 @@ s'affichent pareil sur tous les appareils (ordinateur, téléphone, tablette).
 | `famille-arbre.svg`, `famille.svg` | Famille (carte, en-tête, arbre généalogique) |
 | `amitie.svg` | Accueil et Famille : Amitié |
 | `recit.svg` | Ancienne carte Récit (Récit est maintenant un onglet de Solidarité) |
-| `solidarite.svg` | Famille : Solidarité |
+| `solidarite.svg` | Accueil et Famille : Solidarité (une main qui tient un cœur, en noir) |
+| `echanges.svg` | Accueil : Échanges (le caddie, en noir) |
 | `message.svg` | Bouton rond de la messagerie |
 
 `activite`, `services`, `recit` et `message` ont été dessinés pour Moftal.
-`solidarite` part d'un dessin libre de poignée de main (licence Apache 2.0,
-https://www.apache.org/licenses/LICENSE-2.0), couleurs adaptées pour Moftal.
+`solidarite` est un dessin libre de main qui tient un cœur (licence ISC,
+https://opensource.org/license/isc-license-txt), mis en noir pour Moftal.
 `amitie` (deux cœurs qui tournent) est un dessin libre, sous la même licence Apache 2.0.
 
 Pour changer une icône : remplacer le fichier ici, sous le même nom.
