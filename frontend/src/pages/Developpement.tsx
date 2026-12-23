@@ -2,6 +2,7 @@
 import { useNavigate } from "react-router-dom";
 import { getSessionUser, isAdmin } from "../utils/auth";
 import PaymentModal from "../components/PaymentModal";
+import BoutonRetour from "../components/BoutonRetour";
 
 
 interface MonDon {
@@ -236,7 +237,8 @@ export default function Developpement() {
 
   if (!user) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-stone-50">
+      <div className="min-h-screen flex items-center justify-center bg-stone-50 relative">
+        <BoutonRetour secours="/" className="absolute top-3 left-3" />
         <div className="text-center p-8">
           <div className="text-5xl mb-4">📈</div>
           <h2 className="text-xl font-bold text-slate-800 mb-2">Développement</h2>
@@ -253,7 +255,8 @@ export default function Developpement() {
     <div className="min-h-screen bg-gradient-to-br from-slate-50 to-green-50">
 
       {/* Hero */}
-      <div className="bg-gradient-to-r from-green-700 to-emerald-600 text-white px-4 py-10 text-center">
+      <div className="bg-gradient-to-r from-green-700 to-emerald-600 text-white px-4 py-10 text-center relative">
+        <BoutonRetour forme="fleche" className="absolute top-3 left-2" />
         <div className="text-5xl mb-3">📈</div>
         <h1 className="text-3xl font-extrabold mb-2">Développement</h1>
         <p className="text-green-100 text-base max-w-lg mx-auto">

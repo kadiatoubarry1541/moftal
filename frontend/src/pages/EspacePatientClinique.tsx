@@ -34,6 +34,7 @@ interface DocumentRecu {
   } | null;
 }
 import LogoEtablissement from "../components/LogoEtablissement";
+import BoutonRetour from "../components/BoutonRetour";
 
 const API_BASE = config.API_BASE_URL || "http://localhost:5002/api";
 const TEAL = "#1a8f1a";
@@ -208,6 +209,7 @@ export default function EspacePatientClinique() {
         <h2 style={{ fontSize: 20, fontWeight: 700, color: "#0f172a", marginBottom: 8 }}>Erreur d'accès</h2>
         <p style={{ color: "#64748b", marginBottom: 20 }}>{error}</p>
         <button onClick={() => navigate("/login-membre")} style={{ padding: "10px 24px", background: TEAL, color: "white", border: "none", borderRadius: 8, cursor: "pointer", fontWeight: 600 }}>Se connecter</button>
+        <div style={{ marginTop: 12 }}><BoutonRetour secours={`/clinique/${tenantCode}`} /></div>
       </div>
     </div>
   );

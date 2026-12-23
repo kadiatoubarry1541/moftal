@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom'
 import { useI18n } from '../i18n/useI18n'
 import { TermsModal } from '../components/TermsModal';
 import { hasAcceptedTerms } from '../utils/conditionsUtilisation';
+import BoutonRetour from '../components/BoutonRetour'
 
 export function RegistrationChoice() {
   const { t } = useI18n()
@@ -22,6 +23,7 @@ export function RegistrationChoice() {
         />
       )}
       <div className="stack max-w-lg mx-auto w-full px-4 py-8">
+        <BoutonRetour secours="/" className="self-start" />
         <h2>{t('choice.title')}</h2>
         <div className="card">
           <div className="simple-options">

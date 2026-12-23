@@ -173,7 +173,6 @@ const HauteGuinee = lazy(() => import("./pages/HauteGuinee"));
 const FoutaDjallon = lazy(() => import("./pages/FoutaDjallon"));
 const GuineeForestiere = lazy(() => import("./pages/GuineeForestiere"));
 const TrouverProfesseur = lazy(() => import("./pages/TrouverProfesseur"));
-const UserDashboard = lazy(() => import("./pages/UserDashboard"));
 const Activite1 = lazy(() => import("./pages/Activite1"));
 const Activite2 = lazy(() => import("./pages/Activite2"));
 const Activite3 = lazy(() => import("./pages/Activite3"));
@@ -933,7 +932,7 @@ function App() {
           {/* Services professionnels */}
           <Route path="/trouver-professeur"  element={<TrouverProfesseur />} />
           <Route path="/guide-entrepreneur"  element={<GuideEntrepreneur />} />
-          <Route path="/tableau-de-bord"     element={<UserDashboard />} />
+          <Route path="/tableau-de-bord"     element={<Navigate to="/compte" replace />} />
           {/* Activités (sous-pages) */}
           <Route path="/activite/primaire"   element={<Activite1 />} />
           <Route path="/activite/secondaire" element={<Activite2 />} />

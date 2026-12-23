@@ -6,6 +6,7 @@ import { config } from '../config/api'
 import { useI18n } from '../i18n/useI18n'
 import { TermsModal } from '../components/TermsModal';
 import { hasAcceptedTerms } from '../utils/conditionsUtilisation';
+import BoutonRetour from '../components/BoutonRetour'
 
 export function Login() {
   const [numeroH, setNumeroH] = useState('')
@@ -168,6 +169,7 @@ export function Login() {
       />
     )}
     <div className="stack max-w-lg mx-auto w-full px-4 xs:px-2 py-8 sm:py-12">
+      <BoutonRetour vers="/" className="self-start" />
       <div className="flex justify-center mb-4">
         <img src="/logo-moftal.svg" alt="Moftal" style={{ width: 130, height: 130, display: 'block' }} />
       </div>

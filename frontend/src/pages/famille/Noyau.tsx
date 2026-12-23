@@ -4,6 +4,7 @@ import { AudioRecorder } from '../../components/AudioRecorder'
 import { VideoRecorder } from '../../components/VideoRecorder'
 import AjouterEnfantModal from '../../components/AjouterEnfantModal'
 import type { LienEnfant, LienParent } from '../../types/arbre'
+import BoutonRetour from '../../components/BoutonRetour'
 
 const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:5002'
 
@@ -574,7 +575,8 @@ export default function Noyau() {
         />
       )}
       <div className="bg-gradient-to-r from-emerald-600 to-teal-700 text-white px-4 py-6 sm:px-6">
-        <div className="max-w-3xl mx-auto flex items-start justify-between gap-3">
+        <div className="max-w-3xl mx-auto flex items-start gap-1">
+          <BoutonRetour forme="fleche" secours="/famille" className="-ml-3" />
           <div>
             <h1 className="text-2xl sm:text-3xl font-bold mt-1 flex items-center gap-2">🏠 Noyau Familial</h1>
             <p className="text-emerald-50 mt-1 text-sm">
