@@ -4,6 +4,8 @@ import { config } from "../config/api";
 import { heure, duree } from "../components/ecole/formatEcole";
 import { useTraduction } from "../i18n/traduction";
 import BarreAppMembre from "../components/ecole/BarreAppMembre";
+import { retourMoftal } from "../utils/retourMoftal";
+import { MoftalMark } from "../components/GestionBrand";
 import { cheminConnexion } from "../utils/connexionRetour";
 import { getPhotoUrl } from "../utils/auth";
 import { AppelClasse, NotesClasse } from "../components/ecole/AppelNotesEnseignant";
@@ -110,6 +112,11 @@ export default function EspaceEnseignantEcole({ mode = "school" }: { mode?: "sch
       <div className="bg-white rounded-2xl shadow-sm border p-6 max-w-sm text-center">
         <p className="text-sm text-slate-700">{tr(erreur)}</p>
         <button onClick={charger} className="mt-4 px-4 py-2 rounded-lg bg-slate-100 text-sm font-semibold">{tr("🔄 Réessayer")}</button>
+        <div>
+          <button onClick={() => retourMoftal(navigate)} className="mt-3 inline-flex items-center gap-2 px-3 py-2 text-sm text-slate-600">
+            <MoftalMark /> {tr("Retour sur Moftal")}
+          </button>
+        </div>
       </div>
     </div>
   );

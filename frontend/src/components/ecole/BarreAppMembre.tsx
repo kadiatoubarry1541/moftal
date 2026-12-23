@@ -4,17 +4,13 @@ import LogoEtablissement from "../LogoEtablissement";
 import { MoftalMark } from "../GestionBrand";
 import InstallAppButton from "../InstallAppButton";
 import { useTraduction } from "../../i18n/traduction";
+import { retourMoftal } from "../../utils/retourMoftal";
 import { cheminAppEcole, droitsMembreEcole, type ModeEcole, type PageMembre } from "../../utils/appEcole";
 
 // Application de l'école, côté membres : parents (leurs enfants), enseignants
 // (leurs cours) et bibliothèque. Ces espaces sont dans l'application de l'école
 // (/gestion-ecole/:code/…), jamais sur son site vitrine, qui sert à la visibilité.
 // Chacun ne voit que les onglets auxquels ses droits lui donnent accès.
-
-function retourMoftal(navigate: ReturnType<typeof useNavigate>) {
-  if (window.location.hostname.startsWith("gestions.")) window.location.href = "https://moftal.com/compte";
-  else navigate("/compte");
-}
 
 export default function BarreAppMembre({ mode, tenantCode, nom, logoUrl, actif }: {
   mode: ModeEcole; tenantCode: string; nom?: string; logoUrl?: string | null; actif: PageMembre;

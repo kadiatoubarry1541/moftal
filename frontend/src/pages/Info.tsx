@@ -2,6 +2,7 @@
 import { useNavigate } from "react-router-dom";
 import { getSessionUser } from "../utils/auth";
 import { useI18n } from "../i18n/useI18n";
+import BoutonRetour from "../components/BoutonRetour";
 
 function getCategories(t: (key: string) => string) {
   return [
@@ -45,7 +46,8 @@ export default function Info() {
 
   if (!user) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-stone-50">
+      <div className="min-h-screen flex items-center justify-center bg-stone-50 relative">
+        <BoutonRetour secours="/" className="absolute top-3 left-3" />
         <div className="text-center p-8">
           <div className="text-5xl mb-4">📰</div>
           <h2 className="text-xl font-bold text-slate-800 mb-2">{t('info.not_logged_title')}</h2>
@@ -61,7 +63,8 @@ export default function Info() {
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-50 to-indigo-50">
       {/* Hero */}
-      <div className="bg-gradient-to-r from-indigo-700 to-blue-600 text-white px-4 py-10 text-center">
+      <div className="bg-gradient-to-r from-indigo-700 to-blue-600 text-white px-4 py-10 text-center relative">
+        <BoutonRetour forme="fleche" className="absolute top-3 left-2" />
         <div className="text-5xl mb-3">📰</div>
         <h1 className="text-3xl font-extrabold mb-2">{t('info.hero_title')}</h1>
         <p className="text-indigo-100 text-base max-w-lg mx-auto">

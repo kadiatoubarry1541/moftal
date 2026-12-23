@@ -8,6 +8,7 @@ import { FicheEnfantActions, AnnulerFusionFiche, DemandesFichesEnfants } from '.
 import type { UserData } from "../../utils/auth";
 import OffreGalerie from '../../components/OffreGalerie'
 import { avertirOffre, ajouterDureeVideo, type Offre } from '../../utils/offreGaleries'
+import BoutonRetour from '../../components/BoutonRetour'
 
 const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:5002'
 
@@ -71,7 +72,7 @@ function getToken() {
 type SessionKey = 'avant' | 'paradis' | 'objectif'
 
 // focusNumeroH : ouvre directement la galerie avec cet enfant (clic depuis le Noyau)
-export default function Enfants({ focusNumeroH }: { inline?: boolean; focusNumeroH?: string } = {}) {
+export default function Enfants({ inline, focusNumeroH }: { inline?: boolean; focusNumeroH?: string } = {}) {
   const [user, setUser] = useState<UserData | null>(null)
   const [children, setChildren] = useState<ChildLink[]>([])
   const [loading, setLoading] = useState(true)
@@ -489,7 +490,8 @@ export default function Enfants({ focusNumeroH }: { inline?: boolean; focusNumer
     <div className="max-w-7xl mx-auto px-4 py-6">
 
       <div className={`bg-white rounded-xl shadow-sm border border-slate-200 px-5 py-3 mb-4 flex items-center justify-between gap-3 flex-wrap ${focused ? 'hidden' : ''}`}>
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-1">
+          {!inline && <BoutonRetour forme="sombre" secours="/famille" className="-ml-3" />}
           <h2 className="text-lg font-bold text-slate-800">🧒 Mes Enfants</h2>
         </div>
         <button

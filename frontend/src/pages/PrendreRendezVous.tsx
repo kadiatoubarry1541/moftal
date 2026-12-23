@@ -3,6 +3,7 @@ import { useNavigate, useParams } from "react-router-dom";
 import LogoEtablissement from "../components/LogoEtablissement";
 import { useTraduction } from "../i18n/traduction";
 import { avecLibellesServices } from "../utils/libellesServices";
+import BoutonRetour from "../components/BoutonRetour";
 
 const API_BASE = import.meta.env.VITE_API_URL || "http://localhost:5002";
 
@@ -163,7 +164,7 @@ export default function PrendreRendezVous() {
   };
 
   if (loading) return <div className="min-h-screen bg-gray-50 dark:bg-gray-900 flex items-center justify-center"><div className="text-gray-500">{tr("Chargement...")}</div></div>;
-  if (!account) return <div className="min-h-screen bg-gray-50 dark:bg-gray-900 flex items-center justify-center"><div className="text-red-500">{tr("Établissement non trouvé")}</div></div>;
+  if (!account) return <div className="min-h-screen bg-gray-50 dark:bg-gray-900 flex flex-col items-center justify-center gap-4"><div className="text-red-500">{tr("Établissement non trouvé")}</div><BoutonRetour secours="/services" /></div>;
 
   const typeInfo = TYPE_LABELS[account.type] || { label: account.type, icon: "📄" };
   const websiteMatch = account.description?.match(/https?:\/\/[^\s]+/);

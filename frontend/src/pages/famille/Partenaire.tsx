@@ -7,6 +7,7 @@ import ChampPersonne from '../../components/ChampPersonne'
 import type { UserData } from "../../utils/auth";
 import OffreGalerie from '../../components/OffreGalerie'
 import { avertirOffre, ajouterDureeVideo, type Offre } from '../../utils/offreGaleries'
+import BoutonRetour from '../../components/BoutonRetour'
 
 const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:5002'
 
@@ -666,7 +667,8 @@ export default function Partenaire({ inline, focusNumeroH }: { inline?: boolean;
       {/* ── BANNIÈRE COMPACTE avec bouton Vérifier ─────────────────── */}
       {/* Ouvert depuis le Noyau sur une personne précise : on va directement à sa galerie */}
       <div className={`bg-white rounded-xl shadow-sm border border-slate-200 px-5 py-3 mb-4 flex items-center justify-between gap-3 flex-wrap ${focusedOnPartner ? 'hidden' : ''}`}>
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-1">
+          {!inline && <BoutonRetour forme="sombre" secours="/famille" className="-ml-3" />}
           <h2 className="text-lg font-bold text-slate-800">{titleIcon} {title}</h2>
         </div>
         <button

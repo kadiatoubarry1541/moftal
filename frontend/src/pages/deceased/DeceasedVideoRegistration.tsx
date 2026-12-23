@@ -4,6 +4,7 @@ import { VideoRecorder } from '../../components/VideoRecorder'
 import { FAMILLES, ETHNIES } from '../../utils/constants'
 import { api } from '../../utils/api'
 import { uploadForRegistration } from '../../utils/uploadMedia'
+import BoutonRetour from '../../components/BoutonRetour'
 
 interface DeceasedVideoData {
   prenom: string
@@ -191,6 +192,7 @@ export function DeceasedVideoRegistration() {
 
     return (
       <div className="stack">
+        <BoutonRetour secours="/defunt" className="self-start m-3 mb-0" />
         <h2>Informations du défunt</h2>
         <div className="card">
 

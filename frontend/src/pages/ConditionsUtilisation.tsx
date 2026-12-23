@@ -3,6 +3,7 @@ import { useNavigate, Link } from 'react-router-dom';
 import { TermsModal } from '../components/TermsModal';
 import { resetTermsAcceptance, CONDITIONS } from '../utils/conditionsUtilisation';
 import { useTraduction } from '../i18n/traduction';
+import BoutonRetour from '../components/BoutonRetour';
 
 export default function ConditionsUtilisation() {
   const navigate = useNavigate();
@@ -23,7 +24,8 @@ export default function ConditionsUtilisation() {
     <div className="min-h-screen" style={{ background: '#f8f9ff' }}>
 
       {/* Header */}
-      <div className="w-full py-10 px-4 text-center" style={{ background: 'linear-gradient(135deg,#1e3a5f,#2563eb)' }}>
+      <div className="relative w-full py-10 px-4 text-center" style={{ background: 'linear-gradient(135deg,#1e3a5f,#2563eb)' }}>
+        <BoutonRetour forme="fleche" secours="/" className="absolute top-3 left-2" />
         <div className="text-4xl mb-3">⚖️</div>
         <h1 className="text-white font-black text-2xl sm:text-3xl">{tr("Conditions Générales d'Utilisation")}</h1>
         <p className="text-blue-200 text-sm mt-1">{tr("Moftal — Moftal · Avril 2026")}</p>
