@@ -8,6 +8,7 @@ import { usePhotosSite } from "../utils/photosSite";
 import EcrireAuSite from "../components/EcrireAuSite";
 import { useTraduction, trHors } from "../i18n/traduction";
 import type { EtablissementPublic, DonneesVitrine, TrajetVitrine } from "../types/vitrine";
+import BoutonRetour from "../components/BoutonRetour";
 
 const API = (config.API_BASE_URL || "http://localhost:7777/api").replace(/\/api\/?$/, "");
 
@@ -42,7 +43,8 @@ export default function TransportVitrine() {
   }, [tenantCode]);
 
   if (loading) return (
-    <div style={{ display: "flex", alignItems: "center", justifyContent: "center", height: "100vh", background: "white" }}>
+    <div style={{ position: "relative", display: "flex", alignItems: "center", justifyContent: "center", height: "100vh", background: "white" }}>
+      <BoutonRetour forme="sombre" secours="/" className="absolute top-3 left-2" />
       <div style={{ textAlign: "center" }}>
         <div style={{ width: 48, height: 48, border: `3px solid #bae6fd`, borderTopColor: SKY, borderRadius: "50%", animation: "spin 0.8s linear infinite", margin: "0 auto 16px" }} />
         <p style={{ color: SKY_DARK, fontSize: 14, fontWeight: 600 }}>{tr("Chargement...")}</p>
@@ -52,7 +54,8 @@ export default function TransportVitrine() {
   );
 
   if (error || !co) return (
-    <div style={{ display: "flex", alignItems: "center", justifyContent: "center", height: "100vh" }}>
+    <div style={{ position: "relative", display: "flex", alignItems: "center", justifyContent: "center", height: "100vh" }}>
+      <BoutonRetour forme="sombre" secours="/" className="absolute top-3 left-2" />
       <div style={{ textAlign: "center", maxWidth: 400, padding: "0 24px" }}>
         <div style={{ fontSize: 56, marginBottom: 16 }}>🚌</div>
         <h2 style={{ fontSize: 20, fontWeight: 700, marginBottom: 8 }}>{tr("Compagnie introuvable")}</h2>
@@ -92,7 +95,8 @@ export default function TransportVitrine() {
       <nav style={{ background: "white", borderBottom: "1px solid #e2e8f0", boxShadow: "0 2px 8px rgba(15,23,42,0.06)", position: "sticky", top: 0, zIndex: 100 }}>
         <div style={{ maxWidth: 1100, margin: "0 auto", padding: "0 20px", display: "flex", alignItems: "center", justifyContent: "space-between", height: 64 }}>
           <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
-            <div style={{ width: 42, height: 42, borderRadius: 10, background: "white", border: "1px solid #e2e8f0", overflow: "hidden", display: "flex", alignItems: "center", justifyContent: "center" }}>
+            <BoutonRetour forme="sombre" secours="/" className="-ml-3 -mr-2" />
+            <div style={{ width: 42, height: 42, borderRadius: 10, background: "white", border: "1px solid #e2e8f0", overflow: "hidden", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
               <LogoEtablissement src={co.logo_url} name={co.name} fontSize={22} />
             </div>
             <div>
