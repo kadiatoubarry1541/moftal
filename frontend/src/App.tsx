@@ -25,7 +25,6 @@ import { useTraduction } from "./i18n/traduction";
 // Page d'accueil — chargée immédiatement (première vue de l'utilisateur)
 import { Home } from "./pages/Home";
 import Pastille from "./components/Pastille";
-import { SalesIcon } from "./components/icons/SalesIcon";
 import { useNouveautes } from "./utils/nouveautes";
 
 // Toutes les autres pages — lazy (chargées à la demande)
@@ -619,9 +618,6 @@ function App() {
                       ? <img src="/icones/terre-adam.webp" alt="" width={48} height={48} className="h-[48px] w-[48px] object-contain" />
                       : item.id === "heritage"
                         ? <img src="/icones/famille-arbre.svg" alt="" width={48} height={48} className="h-[48px] w-[48px] object-contain" />
-                        : item.id === "echanges"
-                          // Le caddie d'Échanges, enregistré dans le projet
-                          ? <SalesIcon size={48} className="text-gray-500" />
                         : item.id === "amitie"
                           // Logo choisi sur la maquette : les deux cœurs
                           ? <span aria-hidden="true" className="h-[48px] w-[48px] flex items-center justify-center text-[40px] leading-none">💞</span>
