@@ -5,6 +5,7 @@ import { getSessionUser, isAdmin } from "../utils/auth";
 import { useTraduction } from "../i18n/traduction";
 import { PAGE_MAJ_PROFIL } from "../utils/profilPage";
 import ErreurChargement from "../components/ErreurChargement";
+import HistoireTribu from "../components/HistoireTribu";
 
 const API = (import.meta.env.VITE_API_URL || "http://localhost:5002").replace(/\/api\/?$/, "");
 
@@ -191,10 +192,10 @@ export default function Racines({ integre = false }: { integre?: boolean } = {})
   return (
     <div style={{ maxWidth: 800, margin: "0 auto", padding: "24px 16px" }}>
 
-      {/* Retour (caché dans Terre ADAM : son en-tête a déjà la flèche) */}
+      {/* Retour vers Récit (où se trouve la carte Ma tribu) */}
       {!integre && <div style={{ marginBottom: 16 }}>
         <Link
-          to="/terre-adam"
+          to="/recit"
           style={{
             display: "inline-flex", alignItems: "center", gap: 6,
             padding: "6px 14px", background: "#f1f5f9", borderRadius: 8,
@@ -202,7 +203,7 @@ export default function Racines({ integre = false }: { integre?: boolean } = {})
             textDecoration: "none", border: "1px solid #e2e8f0"
           }}
         >
-          ← {tr("Terre ADAM")}
+          ← {tr("Récit")}
         </Link>
       </div>}
 
@@ -277,6 +278,9 @@ export default function Racines({ integre = false }: { integre?: boolean } = {})
           </div>
         </div>
       </div>
+
+      {/* L'histoire de la tribu (écrite par ses membres, validée par l'admin) */}
+      <HistoireTribu ethnie={ethnie} estAdmin={userIsAdmin} />
 
       {/* Problèmes familiaux & sociaux */}
       <div style={{
