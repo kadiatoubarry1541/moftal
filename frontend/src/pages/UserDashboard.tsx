@@ -74,8 +74,11 @@ export function UserDashboard() {
       racine.style.setProperty("--bas-messagerie", `${Math.max(112, Math.round(window.innerHeight - haut + 12))}px`);
     };
     placer();
+    // L'annonce arrive après coup : on suit sa taille pour replacer le bouton message
     const ro = new ResizeObserver(placer);
     ro.observe(document.body);
+    if (el.parentElement) ro.observe(el.parentElement);
+    ro.observe(el); // le Guide IA se charge à part : sa hauteur arrive après
     window.addEventListener("resize", placer);
     return () => { ro.disconnect(); window.removeEventListener("resize", placer); racine.style.removeProperty("--bas-messagerie"); };
   }, [userData]);
