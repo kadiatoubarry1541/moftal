@@ -337,6 +337,14 @@
   overflow-y: auto;
 }
 
+/* Accueil : l'arbre prend toute la largeur de l'écran, cases les plus grandes possible */
+.tree-view-accueil {
+  margin: 0 -20px;
+  width: auto;
+  max-width: none;
+  padding: 0 4px 10px;
+}
+
 .tree-svg {
   display: block;
   max-width: none;

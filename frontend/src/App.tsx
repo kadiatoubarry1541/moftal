@@ -511,16 +511,18 @@ function App() {
                     <FitText maxSize={10} className="text-gray-500 dark:text-gray-400 font-mono">
                       {getNumeroHForDisplay(currentUser.numeroH, true, false)}
                     </FitText>
-                    {/* Activité : l'espace où chacun entre dans son établissement */}
+                    {/* Activité : l'espace où chacun entre dans son établissement. Hauteur fixe
+                        (no-touch-target : jamais les 44px des boutons tactiles) : quel que soit
+                        le nombre d'activités, il ne touche jamais le bord de la carte. */}
                     <span
                       role="button"
                       tabIndex={0}
                       onClick={(e) => { e.stopPropagation(); navigate("/gestion-interne?tab=activite"); }}
                       onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.stopPropagation(); navigate("/gestion-interne?tab=activite"); } }}
-                      className="mt-0.5 inline-flex max-w-full items-center px-2 py-px rounded-full border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-900 text-[10px] leading-[1.4] font-bold text-gray-900 dark:text-gray-100 hover:bg-gray-100 whitespace-nowrap"
+                      className="no-touch-target mt-1 flex w-fit h-[22px] max-w-full items-center overflow-hidden px-1.5 rounded-full border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-900 text-[10px] leading-[1.4] font-bold text-gray-900 dark:text-gray-100 hover:bg-gray-100 whitespace-nowrap"
                     >
                       <ActiviteLogos />
-                      {t('header.manage_pro') || "Activité"}
+                      <span className="flex-shrink-0">{t('header.manage_pro') || "Activité"}</span>
                     </span>
                   </div>
                   {/* Logos attribués par l'admin : des renseignements de la personne, sur sa carte */}
