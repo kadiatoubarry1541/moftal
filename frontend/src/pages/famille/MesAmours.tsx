@@ -1,3 +1,4 @@
+import BoutonRetour from "../../components/BoutonRetour";
 import { useState, useEffect, useRef, useCallback, forwardRef, useImperativeHandle } from 'react';
 import { Link } from 'react-router-dom';
 import { QRCodeSVG } from 'qrcode.react';
@@ -785,7 +786,8 @@ const MesAmours = forwardRef<MesAmoursHandle, { embedded?: boolean }>(function M
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+      <div className="relative min-h-screen bg-gray-50 flex items-center justify-center">
+        {!embedded && <BoutonRetour forme="sombre" className="absolute top-3 left-2" />}
         <div className="text-center">
           <div className="animate-spin rounded-full h-32 w-32 border-b-2 border-emerald-600 mx-auto"></div>
           <p className="mt-4 text-gray-600">Chargement de vos amours...</p>

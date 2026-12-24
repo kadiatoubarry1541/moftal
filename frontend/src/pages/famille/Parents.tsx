@@ -416,7 +416,8 @@ export default function Parents({ inline, focusNumeroH }: { inline?: boolean; fo
 
   if (loading) {
     return (
-      <div className="max-w-7xl mx-auto px-4 py-8 flex justify-center">
+      <div className="relative max-w-7xl mx-auto px-4 py-8 flex justify-center">
+        {!inline && <BoutonRetour forme="sombre" className="absolute top-3 left-2" />}
         <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-emerald-600" />
       </div>
     )

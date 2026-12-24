@@ -1,3 +1,4 @@
+import BoutonRetour from "../components/BoutonRetour";
 import { useCallback, useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { config } from "../config/api";
@@ -120,7 +121,7 @@ export default function EspaceEnseignantEcole({ mode = "school" }: { mode?: "sch
       </div>
     </div>
   );
-  if (!d) return <div className="min-h-screen flex items-center justify-center text-sm text-slate-500">{tr("Chargement…")}</div>;
+  if (!d) return <div className="relative min-h-screen flex items-center justify-center text-sm text-slate-500"><BoutonRetour forme="sombre" className="absolute top-3 left-2" />{tr("Chargement…")}</div>;
 
   const enCours = d.enCours;
   return (

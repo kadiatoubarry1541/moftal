@@ -154,7 +154,8 @@ export default function EspacePatientClinique() {
   };
 
   if (loading) return (
-    <div style={{ display: "flex", alignItems: "center", justifyContent: "center", height: "100vh", background: "#f0fdfa" }}>
+    <div style={{ position: "relative", display: "flex", alignItems: "center", justifyContent: "center", height: "100vh", background: "#f0fdfa" }}>
+      <BoutonRetour forme="sombre" className="absolute top-3 left-2" />
       <div style={{ textAlign: "center" }}>
         <div style={{ width: 44, height: 44, border: `3px solid #e2e8f0`, borderTopColor: TEAL, borderRadius: "50%", animation: "spin 0.8s linear infinite", margin: "0 auto 16px" }} />
         <p style={{ color: TEAL_DARK, fontSize: 14, fontWeight: 600 }}>Chargement de votre espace...</p>
