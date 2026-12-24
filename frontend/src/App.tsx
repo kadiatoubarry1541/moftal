@@ -516,7 +516,7 @@ function App() {
                       tabIndex={0}
                       onClick={(e) => { e.stopPropagation(); navigate("/gestion-interne?tab=activite"); }}
                       onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.stopPropagation(); navigate("/gestion-interne?tab=activite"); } }}
-                      className="mt-1 inline-flex items-center px-2.5 py-0.5 rounded-full border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-900 text-[12px] font-bold text-gray-900 dark:text-gray-100 hover:bg-gray-100"
+                      className="mt-0.5 inline-flex max-w-full items-center px-2 py-px rounded-full border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-900 text-[10px] leading-[1.4] font-bold text-gray-900 dark:text-gray-100 hover:bg-gray-100 whitespace-nowrap"
                     >
                       {t('header.manage_pro') || "Activité"}
                     </span>
