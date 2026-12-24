@@ -2,6 +2,7 @@
 import { Routes, Route, Navigate, useLocation, Link, useNavigate, useParams } from "react-router-dom";
 import { Toaster } from "react-hot-toast";
 import { useI18n } from "./i18n/useI18n";
+import { InfosMoftal } from "./components/InfosMoftal";
 import { LANG_LABELS } from "./i18n/strings";
 import { getSessionUser, isAdmin, isMasterAdmin, getPhotoUrl, getNumeroHForDisplay } from "./utils/auth";
 import { Connecte, AdminSeulement } from "./components/GardeAcces";
@@ -509,6 +510,16 @@ function App() {
                     <FitText maxSize={10} className="text-gray-500 dark:text-gray-400 font-mono">
                       {getNumeroHForDisplay(currentUser.numeroH, true, false)}
                     </FitText>
+                    {/* Activité : l'espace où chacun entre dans son établissement */}
+                    <span
+                      role="button"
+                      tabIndex={0}
+                      onClick={(e) => { e.stopPropagation(); navigate("/gestion-interne?tab=activite"); }}
+                      onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.stopPropagation(); navigate("/gestion-interne?tab=activite"); } }}
+                      className="mt-0.5 inline-flex max-w-full items-center px-2 py-px rounded-full border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-900 text-[10px] leading-[1.4] font-bold text-gray-900 dark:text-gray-100 hover:bg-gray-100 whitespace-nowrap"
+                    >
+                      {t('header.manage_pro') || "Activité"}
+                    </span>
                   </div>
                   {/* Logos attribués par l'admin : des renseignements de la personne, sur sa carte */}
                   {profileLogos.length > 0 && (
@@ -588,48 +599,6 @@ function App() {
               </div>
             </div>
           </div>
-
-          {/* Ligne 3 : les 8 boutons de l'accueil, même taille, 4 en haut et 4 en bas.
-              En haut : Famille, Terre ADAM, Services, Échanges.
-              En bas : Amitié, Solidarité, Récit, Activité. */}
-          {isAccueilConnecte && (
-            <div className="bg-white dark:bg-gray-900 min-h-0 flex flex-col">
-              <div className="grid grid-cols-4 gap-y-2 gap-x-[8px] px-[10px] py-2.5 shrink-0">
-                {([
-                  { id: "heritage",   label: t('famille.menu.heritage'),                path: "/famille",    pastille: nouveautes.galerie },
-                  { id: "terre-adam", label: t('nav.terre_adam') || "Terre ADAM",       path: "/terre-adam", pastille: nouveautes.terreAdam },
-                  { id: "services",   label: t('nav.services') || "Services",           path: "/services",   pastille: 0 },
-                  { id: "echanges",   label: t('nav.echanges') || "Échanges",           path: "/echange",    pastille: 0 },
-                  { id: "amitie",     label: t('famille.menu.amitie'),                  path: "/famille",    pastille: nouveautes.amitie },
-                  { id: "solidarite", label: t('famille.menu.solidarite'),              path: "/famille",    pastille: 0 },
-                  { id: "recit",      label: t('famille.menu.recit'),                   path: "/recit",      pastille: nouveautes.recit },
-                  { id: "activite",   label: t('header.manage_pro') || "Activité",      path: "/gestion-interne?tab=activite", pastille: 0 },
-                ] as { id: string; label: string; path: string; pastille: number }[]).map((item) => (
-                  <button
-                    key={item.id}
-                    onClick={() => item.path === "/famille"
-                      ? navigate("/famille", { state: { tab: item.id } })
-                      : navigate(item.path)}
-                    className="relative flex flex-col items-center justify-center gap-1.5 px-0.5 py-3 rounded-xl border border-gray-200 bg-white shadow-sm transition-all hover:bg-gray-50 active:bg-gray-100 dark:border-gray-700 dark:bg-gray-800"
-                  >
-                    <Pastille className="absolute top-0 right-0.5" n={item.pastille} />
-                    {item.id === "terre-adam"
-                      ? <img src="/icones/terre-adam.webp" alt="" width={48} height={48} className="h-[48px] w-[48px] object-contain" />
-                      : item.id === "heritage"
-                        ? <img src="/icones/famille-arbre.svg" alt="" width={64} height={64} className="h-[64px] w-[64px] -my-2 object-contain" />
-                        : item.id === "amitie"
-                          // Logo choisi sur la maquette : les deux cœurs
-                          ? <span aria-hidden="true" className="h-[48px] w-[48px] flex items-center justify-center text-[40px] leading-none">💞</span>
-                          : <img src={`/icones/${item.id}.svg`} alt="" width={48} height={48} className="h-[48px] w-[48px] object-contain" />
-                    }
-                    <span className="max-w-full text-center leading-tight text-[11px] min-[380px]:text-[12px] font-semibold text-gray-700">
-                      {item.label}
-                    </span>
-                  </button>
-                ))}
-              </div>
-            </div>
-          )}
 
         </div>
       )}
@@ -979,45 +948,63 @@ function App() {
       {/* Footer site principal — masqué en mode Espace Gestion et sur les applis autonomes.
           Compact, chaque information sur sa propre ligne. Le bouton "Guide IA"
           vit ici, dans le footer — il ne flotte plus sur le reste du site. */}
-      {!isGestionMode && !isStandaloneAppPage && <footer className="bg-gray-900 text-white pt-0.5" style={{ paddingBottom: 'max(0.1rem, env(safe-area-inset-bottom, 0px))' }}>
-        <div className="mx-auto px-6 text-center space-y-0">
-          <p className="text-gray-300 text-[9px] leading-tight">
-            <span style={{ color: "#22a722" }} className="font-bold inline-flex items-center gap-[3px] align-middle">
-              <span style={{ background: "white", borderRadius: 4, padding: 1.5, display: "inline-flex", alignItems: "center", justifyContent: "center" }}>
-                <img src="/logo-moftal.svg" alt="" width={9} height={9} style={{ display: "block", objectFit: "contain" }} />
-              </span>
-              {t('footer.copy').replace('{year}', String(new Date().getFullYear())).replace('©', '').trim()}
-            </span>
-            {" · "}{t('footer.tagline')}
-            <br />
-            {t('footer.system')}
-          </p>
-          <p className="leading-tight">
-            <a href="mailto:support@moftal.com" className="text-gray-400 hover:text-white text-[9px] underline transition-colors">
-              Contact : support@moftal.com
-            </a>
-            {" · "}
-            <a href="tel:+224625326037" className="text-gray-400 hover:text-white text-[9px] underline transition-colors">
-              Tél : +224 625 32 60 37
-            </a>
-          </p>
-          <div className="relative flex justify-center">
-            <Link to="/conditions-utilisation" className="text-gray-400 hover:text-white text-[9px] underline transition-colors">
-              {t('footer.conditions')}
-            </Link>
-            <span className="text-gray-400 text-[9px]">{" · "}</span>
-            <Link to="/politique-confidentialite" className="text-gray-400 hover:text-white text-[9px] underline transition-colors">
-              {t('footer.privacy')}
-            </Link>
-            {guideReady && (
-              <div className="absolute right-0 bottom-0">
-                <Suspense fallback={null}>
-                  <FloatingGuideIA />
-                </Suspense>
-              </div>
-            )}
+      {/* Accueil connecté : les 6 boutons en barre tout en bas (le pied de page est dans
+          « Aide », sur la page du profil ; le Guide IA est au-dessus de l'annonce). */}
+      {isAccueilConnecte && !isFullscreenPage && (
+        <nav aria-label="Menu principal" className="shrink-0 bg-white dark:bg-gray-900" style={{ paddingBottom: 'max(0.25rem, env(safe-area-inset-bottom, 0px))' }}>
+          <div className="grid grid-cols-6 gap-0.5 px-1 pt-1 pb-1">
+            {([
+              { id: "heritage",   label: t('famille.menu.heritage'),                path: "/famille",    pastille: nouveautes.galerie },
+              { id: "terre-adam", label: t('nav.terre_adam') || "Terre ADAM",       path: "/terre-adam", pastille: nouveautes.terreAdam },
+              { id: "services",   label: t('nav.services') || "Services",           path: "/services",   pastille: 0 },
+              { id: "echanges",   label: t('nav.echanges') || "Échanges",           path: "/echange",    pastille: 0 },
+              { id: "amitie",     label: t('famille.menu.amitie'),                  path: "/famille",    pastille: nouveautes.amitie },
+              { id: "solidarite", label: t('famille.menu.solidarite'),              path: "/famille",    pastille: 0 },
+            ] as { id: string; label: string; path: string; pastille: number }[]).map((item) => {
+              const actif = item.id === "heritage";
+              return (
+                <button
+                  key={item.id}
+                  onClick={() => item.path === "/famille"
+                    ? navigate("/famille", { state: { tab: item.id } })
+                    : navigate(item.path)}
+                  aria-current={actif ? "page" : undefined}
+                  // Le bouton actif : un fond vert clair qui entoure le dessin ET le nom
+                  className={`relative min-w-0 flex flex-col items-center justify-center gap-0.5 py-1.5 rounded-2xl transition-colors active:scale-95 ${
+                    actif ? "bg-emerald-100 dark:bg-emerald-900/40" : "hover:bg-gray-50 dark:hover:bg-gray-800"
+                  }`}
+                >
+                  <Pastille className="absolute top-0 right-1" n={item.pastille} />
+                  {item.id === "terre-adam"
+                    ? <img src="/icones/terre-adam.webp" alt="" width={26} height={26} className="h-[26px] w-[26px] object-contain" />
+                    : item.id === "heritage"
+                      ? <img src="/icones/famille-arbre.svg" alt="" width={30} height={30} className="h-[30px] w-[30px] -my-0.5 object-contain" />
+                      : item.id === "amitie"
+                        ? <span aria-hidden="true" className="h-[26px] w-[26px] flex items-center justify-center text-[21px] leading-none">💞</span>
+                        : <img src={`/icones/${item.id}.svg`} alt="" width={26} height={26} className="h-[26px] w-[26px] object-contain" />
+                  }
+                  <span className={`max-w-full whitespace-nowrap text-center leading-tight ${
+                    item.id === "terre-adam" ? "text-[9.5px] tracking-tight" : "text-[10.5px] min-[380px]:text-[11px]"
+                  } ${actif ? "font-extrabold text-emerald-800 dark:text-emerald-300" : "font-semibold text-gray-700 dark:text-gray-300"}`}>
+                    {item.label}
+                  </span>
+                </button>
+              );
+            })}
           </div>
-        </div>
+        </nav>
+      )}
+
+      {/* Footer site principal — masqué en mode Espace Gestion, sur les applis autonomes
+          et sur l'accueil connecté (barre des 6 boutons). Le bouton "Guide IA" vit ici. */}
+      {!isGestionMode && !isStandaloneAppPage && !isAccueilConnecte && <footer className="bg-gray-900 text-white pt-0.5" style={{ paddingBottom: 'max(0.1rem, env(safe-area-inset-bottom, 0px))' }}>
+        <InfosMoftal extra={guideReady && (
+          <div className="absolute right-0 bottom-0">
+            <Suspense fallback={null}>
+              <FloatingGuideIA />
+            </Suspense>
+          </div>
+        )} />
       </footer>}
 
       {/* Toast Notifications */}

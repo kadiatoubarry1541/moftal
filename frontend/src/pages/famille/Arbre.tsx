@@ -182,7 +182,8 @@ function ActivationArbreCard({ treeId, apiBase }: { treeId: string; apiBase: str
 }
 
 
-export default function Arbre() {
+/** accueil : l'arbre seul, sur la page d'accueil (le reste est dans la page de l'arbre complet). */
+export default function Arbre({ accueil = false }: { accueil?: boolean } = {}) {
   const [user, setUser] = useState<UserData | null>(null)
   const [partner, setPartner] = useState<PartnerInfo | null>(null)
   const [parentsLinks, setParentsLinks] = useState<ParentLinkInfo[]>([])
@@ -683,7 +684,7 @@ const enhancedUser: UserData = useMemo(() => {
   }, [sharedItems])
 
   return (
-    <div className="max-w-6xl mx-auto px-4 pb-6 pt-1">
+    <div className={accueil ? "pb-2" : "max-w-6xl mx-auto px-4 pb-6 pt-1"}>
 
         {activeTab === 'arbre-conjoint' && partner && (
           <FamilleConjoint partner={partner} onRetour={() => setActiveTab('arbre')} />
@@ -691,7 +692,7 @@ const enhancedUser: UserData = useMemo(() => {
 
         {activeTab === 'arbre' && (
           <>
-            {partner && (
+            {!accueil && partner && (
               <button
                 type="button"
                 onClick={() => setActiveTab('arbre-conjoint')}
@@ -706,7 +707,7 @@ const enhancedUser: UserData = useMemo(() => {
             )}
 
             {/* ─── Numéro de sang familial ─── */}
-            {treeInfo?.familyCode ? (
+            {accueil ? null : treeInfo?.familyCode ? (
               <div className="rounded-2xl border border-indigo-200 bg-indigo-50 px-4 py-3 mb-4 flex items-center gap-3">
                 <span className="text-2xl">🩸</span>
                 <div className="flex-1">
@@ -725,7 +726,7 @@ const enhancedUser: UserData = useMemo(() => {
             ) : null}
 
             {/* ─── Chefs de lignée ─── */}
-            {fund && (
+            {!accueil && fund && (
               <div className="rounded-xl border border-amber-200 bg-amber-50/70 px-4 py-2.5 mb-3">
                 <button
                   type="button"
@@ -796,7 +797,7 @@ const enhancedUser: UserData = useMemo(() => {
             )}
 
             {/* ─── Filtre vivants / décédés ─── */}
-            {treeInfo && (
+            {!accueil && treeInfo && (
               <div className="mb-4">
                 {/* Le choix Vivants / Décédés / Tous est dans le menu du bouton Zoom de l'arbre */}
                 {/* Les vivants sont dans l'arbre lui-même (une case par personne) : plus de
@@ -831,6 +832,7 @@ const enhancedUser: UserData = useMemo(() => {
             )}
 
             <ArbreGenealogique
+              vue={accueil ? 'accueil' : 'complet'}
               userData={enhancedUser}
               cercleCounts={cercleCounts}
               filtres={treeInfo ? {
