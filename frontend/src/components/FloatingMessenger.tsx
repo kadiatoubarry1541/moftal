@@ -577,16 +577,26 @@ export function FloatingMessenger() {
 
   return (
     <>
-      {/* Bouton flottant — immobile sur le bord droit, toujours au même endroit.
-          Sur l'accueil, il se place juste au-dessus du Guide IA (--bas-messagerie,
-          calculé par l'accueil) : les deux ne se touchent jamais. */}
+      {/* Bouton flottant : il monte et redescend doucement au-dessus du Guide IA, qui
+          reste fixe. Il ne descend jamais plus bas que --bas-messagerie (calculé par
+          l'accueil) : les deux ne se touchent jamais. Il s'arrête sous le doigt, et pour
+          les téléphones réglés sur « moins d'animations ». */}
+      <style>{`
+        @keyframes flotterMessagerie {
+          0%, 100% { transform: translateY(0); }
+          50% { transform: translateY(-3rem); }
+        }
+        .bouton-messagerie { animation: flotterMessagerie 5s ease-in-out infinite; }
+        .bouton-messagerie:hover, .bouton-messagerie:active, .bouton-messagerie:focus-visible { animation-play-state: paused; }
+        @media (prefers-reduced-motion: reduce) { .bouton-messagerie { animation: none; } }
+      `}</style>
       <button
         aria-label="Ouvrir la messagerie"
         onClick={openPicker}
-        className="fixed z-50 rounded-full bg-gradient-to-r from-emerald-500 to-sky-500 text-white shadow-lg hover:shadow-xl active:scale-95 transition-transform min-w-[56px] min-h-[56px] w-14 h-14 flex items-center justify-center text-2xl"
+        className="bouton-messagerie fixed z-50 rounded-full bg-gradient-to-r from-emerald-500 to-sky-500 text-white shadow-lg hover:shadow-xl active:scale-95 transition-shadow min-w-[56px] min-h-[56px] w-14 h-14 flex items-center justify-center text-2xl"
         style={{ right: 'max(1rem, env(safe-area-inset-right, 0px))', bottom: 'var(--bas-messagerie, 7rem)' }}
       >
-        <img src="/icones/message.svg" alt="" width={30} height={28} className="h-7 w-[30px] object-contain" />
+        <span aria-hidden="true">💬</span>
         {nonLus.total > 0 && (
           <span
             aria-label={`${nonLus.total} message${nonLus.total > 1 ? 's' : ''} non lu${nonLus.total > 1 ? 's' : ''}`}
