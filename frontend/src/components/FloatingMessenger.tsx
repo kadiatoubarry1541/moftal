@@ -577,22 +577,14 @@ export function FloatingMessenger() {
 
   return (
     <>
-      {/* Bouton flottant — reste toujours sur le bord droit, mais monte et
-          redescend entre le milieu de l'écran et un point bas qui s'arrête
-          largement au-dessus du bouton de l'assistant IA (bas-droite) :
-          les deux ne se superposent donc jamais, à aucun instant de l'animation. */}
-      <style>{`
-        @keyframes floatMessengerBtn {
-          0%, 100% { bottom: var(--bas-messagerie, 7rem); }
-          50% { bottom: max(46vh, calc(var(--bas-messagerie, 7rem) + 4rem)); }
-        }
-        .floating-messenger-btn { animation: floatMessengerBtn 7s ease-in-out infinite; }
-      `}</style>
+      {/* Bouton flottant — immobile sur le bord droit, toujours au même endroit.
+          Sur l'accueil, il se place juste au-dessus du Guide IA (--bas-messagerie,
+          calculé par l'accueil) : les deux ne se touchent jamais. */}
       <button
         aria-label="Ouvrir la messagerie"
         onClick={openPicker}
-        className="floating-messenger-btn fixed z-50 rounded-full bg-gradient-to-r from-emerald-500 to-sky-500 text-white shadow-lg hover:shadow-xl active:scale-95 transition-transform min-w-[56px] min-h-[56px] w-14 h-14 flex items-center justify-center text-2xl"
-        style={{ right: 'max(1rem, env(safe-area-inset-right, 0px))' }}
+        className="fixed z-50 rounded-full bg-gradient-to-r from-emerald-500 to-sky-500 text-white shadow-lg hover:shadow-xl active:scale-95 transition-transform min-w-[56px] min-h-[56px] w-14 h-14 flex items-center justify-center text-2xl"
+        style={{ right: 'max(1rem, env(safe-area-inset-right, 0px))', bottom: 'var(--bas-messagerie, 7rem)' }}
       >
         <img src="/icones/message.svg" alt="" width={30} height={28} className="h-7 w-[30px] object-contain" />
         {nonLus.total > 0 && (
