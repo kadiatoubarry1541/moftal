@@ -1,5 +1,5 @@
 import BoutonRetour from '../components/BoutonRetour';
-import { useState, useEffect, useRef, lazy, Suspense } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { WORLD_GEOGRAPHY, findLocationByCode, getLocationGroupTitle } from '../utils/worldGeography';
 import { getCountryFlag, getContinentIcon, getRegionIcon } from '../utils/countryFlags';
@@ -103,8 +103,6 @@ type Niveau = typeof NIVEAUX[number];
 type LieuTabId = 'quartier-1' | 'quartier-2' | 'quartier-3';
 
 // Récit : l'histoire des enfants d'Adam (même page qu'avant, déplacée depuis Solidarité)
-// Ma tribu : les membres de même ethnie (ancienne page Racines, déplacée depuis Solidarité)
-const TribuPage = lazy(() => import('./Racines'));
 
 export default function TerreAdam() {
   const { t } = useI18n();
@@ -121,7 +119,9 @@ export default function TerreAdam() {
   // Récit est devenu un bouton de l'accueil : un ancien lien « ?lieu=recit » y mène
   const recitOuvert = lieuParam === 'recit';
   useEffect(() => { if (recitOuvert) navigate('/recit', { replace: true }); }, [recitOuvert, navigate]);
+  // Mon peuple (même ethnie) est dans Récit : un ancien lien « ?lieu=tribu » y mène
   const tribuOuverte = lieuParam === 'tribu';
+  useEffect(() => { if (tribuOuverte) navigate('/recit/mon-peuple', { replace: true }); }, [tribuOuverte, navigate]);
   const pageAPart = recitOuvert || tribuOuverte;
   const activeLieuTab: LieuTabId = ['quartier-1', 'quartier-2', 'quartier-3'].includes(lieuParam) ? lieuParam as LieuTabId : 'quartier-1';
   const [menuOuvert, setMenuOuvert] = useState(false);
@@ -570,8 +570,6 @@ export default function TerreAdam() {
     { id: 'pays', titre: t('terre_adam.band_country'), tuiles: (['pays'] as Niveau[]).map(tuileNiveau) },
     // Hors du pays : continent et monde
     { id: 'autour', titre: t('terre_adam.band_around'), tuiles: (['continent', 'mondial'] as Niveau[]).map(tuileNiveau) },
-    // Ma tribu (même ethnie), juste après le Monde. Récit est un bouton de l'accueil.
-    { id: 'tribu', titre: 'Ma tribu', tuiles: [{ id: 'tribu', icone: '🌿', logo: null as string | null, nom: 'Ma tribu', niveau: 'Ma tribu' }] },
   ];
   // ─── Publications d'exemple (admin) ───────────────────────────────────
   // Les lieux remplis sont exactement ceux que la page affiche (mêmes
@@ -641,7 +639,7 @@ export default function TerreAdam() {
       {/* En-tête : Retour + nom de la page ouverte + ☰ (liste des autres pages) */}
       {(() => {
         const page = tribuOuverte
-          ? { icone: '🌿', nom: 'Ma tribu' }
+          ? { icone: '🌿', nom: 'Mon peuple' }
           : recitOuvert
           ? { icone: '📜', nom: t('famille.menu.recit') }
           : activeTab === 'lieux'
@@ -799,11 +797,6 @@ export default function TerreAdam() {
         );
       })()}
 
-      {tribuOuverte && (
-        <Suspense fallback={<p className="text-center py-10 text-sm text-gray-500">Chargement...</p>}>
-          <TribuPage integre />
-        </Suspense>
-      )}
 
       {/* Content */}
       <div key={exemplesCle} className="max-w-7xl mx-auto px-2 sm:px-4 py-2 sm:py-4" hidden={pageAPart}>
