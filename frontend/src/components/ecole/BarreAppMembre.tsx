@@ -36,7 +36,12 @@ export default function BarreAppMembre({ mode, tenantCode, nom, logoUrl, actif }
 
   return (
     <div style={{ background: "white", borderBottom: "1px solid #e2e8f0" }}>
-      <div style={{ maxWidth: 900, margin: "0 auto", padding: "10px 16px 0" }}>
+      <div style={{ maxWidth: 900, margin: "0 auto", padding: "4px 16px 0" }}>
+        {/* Toujours visible en haut : jamais au bout des onglets, où il faut faire glisser pour le trouver */}
+        <button onClick={() => retourMoftal(navigate)}
+          style={{ display: "inline-flex", alignItems: "center", gap: 6, minHeight: 44, padding: "0 8px 0 0", border: "none", background: "transparent", color: "#334155", fontSize: 13, fontWeight: 700, cursor: "pointer" }}>
+          <span aria-hidden="true" style={{ fontSize: 24, lineHeight: 1 }}>‹</span> <MoftalMark size={16} /> {tr("Retour sur Moftal")}
+        </button>
         <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
           <div style={{ width: 42, height: 42, flexShrink: 0 }}>
             <LogoEtablissement src={logoUrl} name={nom || ""} type={mode} fontSize={18} />
@@ -54,10 +59,6 @@ export default function BarreAppMembre({ mode, tenantCode, nom, logoUrl, actif }
               </button>
             );
           })}
-          <button onClick={() => retourMoftal(navigate)}
-            style={{ flexShrink: 0, marginInlineStart: "auto", display: "inline-flex", alignItems: "center", gap: 6, padding: "7px 10px", borderRadius: 20, border: "none", background: "transparent", color: "#475569", fontSize: 12, cursor: "pointer" }}>
-            <MoftalMark size={14} /> {tr("Retour sur Moftal")}
-          </button>
         </div>
       </div>
     </div>

@@ -1,4 +1,5 @@
 ﻿import { useState, useEffect, useRef, useCallback } from "react";
+import BoutonRetour from "../components/BoutonRetour";
 import PositionEtablissement from "../components/PositionEtablissement";
 import { useNavigate, useParams } from "react-router-dom";
 import PaymentModal from "../components/PaymentModal";
@@ -1306,7 +1307,8 @@ export default function EspacePro() {
      LOADING / NOT FOUND
      ============================================================ */
   if (loading) return (
-    <div className="min-h-screen bg-gray-50 dark:bg-gray-900 flex items-center justify-center">
+    <div className="relative min-h-screen bg-gray-50 dark:bg-gray-900 flex items-center justify-center">
+      <BoutonRetour forme="sombre" className="absolute top-3 left-2" />
       <div className="flex flex-col items-center gap-3">
         <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600" />
         <p className="text-gray-500 dark:text-gray-400 text-sm">Chargement de votre espace...</p>

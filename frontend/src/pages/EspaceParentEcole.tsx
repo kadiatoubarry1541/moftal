@@ -1,3 +1,4 @@
+import BoutonRetour from "../components/BoutonRetour";
 import { useState, useEffect } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { config } from "../config/api";
@@ -100,7 +101,8 @@ export default function EspaceParentEcole({ mode }: Props) {
   };
 
   if (loading && !data) return (
-    <div style={{ display: "flex", alignItems: "center", justifyContent: "center", height: "100vh", background: "#f8fafc" }}>
+    <div style={{ position: "relative", display: "flex", alignItems: "center", justifyContent: "center", height: "100vh", background: "#f8fafc" }}>
+      <BoutonRetour forme="sombre" className="absolute top-3 left-2" />
       <div style={{ width: 40, height: 40, border: "3px solid #e2e8f0", borderTopColor: color, borderRadius: "50%", animation: "spin 0.8s linear infinite" }} />
       <style>{`@keyframes spin{to{transform:rotate(360deg)}}`}</style>
     </div>

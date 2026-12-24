@@ -1,3 +1,4 @@
+import BoutonRetour from '../components/BoutonRetour';
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import ErreurChargement from "../components/ErreurChargement";
@@ -174,7 +175,8 @@ export default function TrouverProfesseur() {
 
   if (loading) {
     return (
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <BoutonRetour forme="sombre" className="absolute top-3 left-2" />
         <div className="flex items-center justify-center h-64">
           <div className="text-lg text-gray-600">Chargement des professeurs...</div>
         </div>

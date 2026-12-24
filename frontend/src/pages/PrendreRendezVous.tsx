@@ -163,7 +163,7 @@ export default function PrendreRendezVous() {
     }
   };
 
-  if (loading) return <div className="min-h-screen bg-gray-50 dark:bg-gray-900 flex items-center justify-center"><div className="text-gray-500">{tr("Chargement...")}</div></div>;
+  if (loading) return <div className="relative min-h-screen bg-gray-50 dark:bg-gray-900 flex items-center justify-center"><BoutonRetour secours="/services" forme="sombre" className="absolute top-3 left-2" /><div className="text-gray-500">{tr("Chargement...")}</div></div>;
   if (!account) return <div className="min-h-screen bg-gray-50 dark:bg-gray-900 flex flex-col items-center justify-center gap-4"><div className="text-red-500">{tr("Établissement non trouvé")}</div><BoutonRetour secours="/services" /></div>;
 
   const typeInfo = TYPE_LABELS[account.type] || { label: account.type, icon: "📄" };

@@ -1,3 +1,4 @@
+import BoutonRetour from "../components/BoutonRetour";
 import { useEffect, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import DynamicAppManifest from "../components/DynamicAppManifest";
@@ -106,7 +107,8 @@ export default function InstallClientApp() {
 
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-gray-50">
+      <div className="relative min-h-screen flex items-center justify-center bg-gray-50">
+        <BoutonRetour forme="sombre" className="absolute top-3 left-2" />
         <div className="w-8 h-8 border-4 border-emerald-500 border-t-transparent rounded-full animate-spin" />
       </div>
     );

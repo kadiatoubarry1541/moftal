@@ -1,4 +1,5 @@
 ﻿import { useState, useEffect } from "react";
+import BoutonRetour from "../components/BoutonRetour";
 import { useNavigate, Link } from "react-router-dom";
 import { getSessionUser, isAdmin } from "../utils/auth";
 import { useTraduction } from "../i18n/traduction";
@@ -137,7 +138,8 @@ export default function Racines({ integre = false }: { integre?: boolean } = {})
   });
 
   if (loading) return (
-    <div style={{ display: "flex", alignItems: "center", justifyContent: "center", minHeight: 300 }}>
+    <div style={{ position: "relative", display: "flex", alignItems: "center", justifyContent: "center", minHeight: 300 }}>
+      {!integre && <BoutonRetour forme="sombre" className="absolute top-3 left-2" />}
       <div style={{ width: 32, height: 32, border: "3px solid #e2e8f0", borderTopColor: "#22a722", borderRadius: "50%", animation: "spin 0.8s linear infinite" }} />
       <style>{`@keyframes spin{to{transform:rotate(360deg)}}`}</style>
     </div>
@@ -146,13 +148,15 @@ export default function Racines({ integre = false }: { integre?: boolean } = {})
   // Panne du serveur ou du réseau : on le dit, jamais « renseigne ton ethnie »
   if (erreur) return (
     <div style={{ maxWidth: 480, margin: "24px auto", padding: "0 16px" }}>
+      {!integre && <BoutonRetour className="mb-3" />}
       <ErreurChargement visible onRetry={charger} />
     </div>
   );
 
   // Pas d'ethnie dans le profil — utilisateur normal
   if (!ethnie && !userIsAdmin) return (
-    <div style={{ maxWidth: 480, margin: "60px auto", padding: "0 24px", textAlign: "center" }}>
+    <div style={{ maxWidth: 480, margin: integre ? "60px auto" : "16px auto 60px", padding: "0 24px", textAlign: "center" }}>
+      {!integre && <div className="text-left mb-6"><BoutonRetour /></div>}
       <div style={{
         width: 80, height: 80, borderRadius: "50%",
         background: "linear-gradient(135deg, #dcfcdc, #bbf7bb)",
