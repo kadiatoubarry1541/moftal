@@ -46,7 +46,7 @@ export default function ActiviteLogos() {
   const montres = etabs.slice(0, 2);
   const reste = etabs.length - montres.length;
   return (
-    <span className="inline-flex items-center gap-0.5 mr-1 flex-shrink-0" aria-hidden="true">
+    <span className="inline-flex items-center gap-0.5 mr-0.5 min-w-0 overflow-hidden" aria-hidden="true">
       {montres.map(e => (
         <span key={e.cle} title={e.nom || undefined} className="w-4 h-4 rounded-[4px] overflow-hidden border border-gray-200 bg-white block flex-shrink-0">
           <LogoEtablissement src={e.logo} name={e.nom} type={e.type} fontSize={9} radius={4} />
