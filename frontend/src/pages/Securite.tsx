@@ -1,3 +1,4 @@
+import BoutonRetour from '../components/BoutonRetour';
 import { useState, useEffect, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTraduction } from '../i18n/traduction';
@@ -205,7 +206,8 @@ export default function Securite() {
 
   if (loading && agents.length === 0) {
     return (
-      <div className="min-h-screen bg-gray-50 dark:bg-gray-900 flex items-center justify-center">
+      <div className="relative min-h-screen bg-gray-50 dark:bg-gray-900 flex items-center justify-center">
+        <BoutonRetour forme="sombre" className="absolute top-3 left-2" />
         <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
       </div>
     );

@@ -1,3 +1,4 @@
+import BoutonRetour from '../components/BoutonRetour';
 import { useState, useEffect, useRef, lazy, Suspense } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { WORLD_GEOGRAPHY, findLocationByCode, getLocationGroupTitle } from '../utils/worldGeography';
@@ -491,7 +492,8 @@ export default function TerreAdam() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+      <div className="relative min-h-screen bg-gray-50 flex items-center justify-center">
+        <BoutonRetour forme="sombre" className="absolute top-3 left-2" />
         <div className="text-center">
           <div className="animate-spin rounded-full h-32 w-32 border-b-2 border-blue-600 mx-auto"></div>
           <p className="mt-4 text-gray-600">{t('terre_adam.loading')}</p>

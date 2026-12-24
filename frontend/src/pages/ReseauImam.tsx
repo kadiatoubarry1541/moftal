@@ -1,4 +1,5 @@
 ﻿import { useState, useEffect } from "react";
+import BoutonRetour from "../components/BoutonRetour";
 import { useNavigate } from "react-router-dom";
 import { config } from "../config/api";
 import { getSessionUser } from "../utils/auth";
@@ -138,7 +139,7 @@ export default function ReseauImam() {
     } else { setSaving(false); }
   }
 
-  if (loading) return <div style={{ display: "flex", justifyContent: "center", alignItems: "center", height: 300 }}><div style={{ width: 32, height: 32, border: `3px solid #c7d2fe`, borderTopColor: C, borderRadius: "50%", animation: "spin .8s linear infinite" }} /><style>{`@keyframes spin{to{transform:rotate(360deg)}}`}</style></div>;
+  if (loading) return <div style={{ position: "relative", display: "flex", justifyContent: "center", alignItems: "center", height: 300 }}><BoutonRetour forme="sombre" className="absolute top-3 left-2" /><div style={{ width: 32, height: 32, border: `3px solid #c7d2fe`, borderTopColor: C, borderRadius: "50%", animation: "spin .8s linear infinite" }} /><style>{`@keyframes spin{to{transform:rotate(360deg)}}`}</style></div>;
 
   const TABS: { id: Tab; label: string; icon: string }[] = [{ id: "profile", label: "Profil", icon: "🕌" }, { id: "connections", label: "Connexions", icon: "🤝" }, { id: "community", label: "Communauté", icon: "👥" }, { id: "friday", label: "Vendredi", icon: "📜" }];
   const inp = { border: `1px solid #c7d2fe`, borderRadius: 6, padding: "8px 10px", fontSize: 13, outline: "none", width: "100%", boxSizing: "border-box" as const };

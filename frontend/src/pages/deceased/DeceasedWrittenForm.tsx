@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { VideoRecorder } from '../../components/VideoRecorder'
 import { FAMILLES, ETHNIES } from '../../utils/constants'
+import BoutonRetour from '../../components/BoutonRetour'
 
 interface DeceasedWrittenData {
   prenom: string
@@ -148,6 +149,7 @@ export function DeceasedWrittenForm() {
   if (step === 'form') {
     return (
       <div className="stack">
+        <BoutonRetour secours="/defunt" className="self-start m-3 mb-0" />
         <h2>Informations du défunt (enregistrement par écrit)</h2>
         <div className="card">
           <div className="row">

@@ -5,6 +5,7 @@ import PaymentModal from '../../components/PaymentModal';
 import type { MessageOrganisation } from '../../types/arbre';
 import { creerEnregistreurAudio, fichierAudio, messageErreurMicro } from '../../utils/enregistrementAudio';
 import { DUREE_MAX_AUDIO, DUREE_MAX_VIDEO } from '../../utils/dureesMedias';
+import BoutonRetour from '../../components/BoutonRetour';
 
 const API_ORIGIN = (config.API_BASE_URL || '').replace(/\/api\/?$/, '') || 'http://localhost:5002';
 
@@ -441,7 +442,8 @@ export default function Inspir() {
 
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-gray-50">
+      <div className="relative min-h-screen flex items-center justify-center bg-gray-50">
+        <BoutonRetour forme="sombre" className="absolute top-3 left-2" />
         <div className="text-center">
           <div className="w-12 h-12 border-4 border-blue-500 border-t-transparent rounded-full animate-spin mx-auto mb-4" />
           <p className="text-gray-500">Chargement...</p>
@@ -455,7 +457,8 @@ export default function Inspir() {
 
       {/* ── Header ── */}
       <div className="bg-white shadow-sm border-b sticky top-0 z-20">
-        <div className="max-w-3xl mx-auto px-4 py-3 flex items-center gap-3">
+        <div className="max-w-3xl mx-auto px-4 py-3 flex items-center gap-1">
+          <BoutonRetour forme="sombre" secours="/famille" className="-ml-3" />
           <div className="min-w-0 flex-1">
             <h1 className="text-xl font-black text-gray-900">🤝 Inspir</h1>
             <p className="text-gray-500 text-xs">Le bien que l'on fait pour l'autre</p>

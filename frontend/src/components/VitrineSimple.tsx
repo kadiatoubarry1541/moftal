@@ -10,6 +10,7 @@ import { usePhotosSite } from "../utils/photosSite";
 import { getPhotoUrl } from "../utils/auth";
 import { useTraduction } from "../i18n/traduction";
 import type { AnnonceVitrine, ArticleVitrine, DonneesVitrine, EtablissementPublic } from "../types/vitrine";
+import BoutonRetour from "./BoutonRetour";
 
 const API = (config.API_BASE_URL || "").replace(/\/api\/?$/, "") || "http://localhost:5002";
 
@@ -72,7 +73,8 @@ export default function VitrineSimple({ tenantCode, modele: m }: { tenantCode: s
   const voir = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
 
   if (chargement) return (
-    <div style={{ display: "flex", alignItems: "center", justifyContent: "center", height: "100vh", background: "white" }}>
+    <div style={{ position: "relative", display: "flex", alignItems: "center", justifyContent: "center", height: "100vh", background: "white" }}>
+      <BoutonRetour forme="sombre" secours="/" className="absolute top-3 left-2" />
       <div style={{ textAlign: "center" }}>
         <div style={{ width: 48, height: 48, border: `3px solid ${m.fond}`, borderTopColor: m.couleur, borderRadius: "50%", animation: "spin 0.8s linear infinite", margin: "0 auto 16px" }} />
         <p style={{ color: m.couleurFoncee, fontSize: 14, fontWeight: 600 }}>{tr("Chargement…")}</p>
@@ -82,7 +84,8 @@ export default function VitrineSimple({ tenantCode, modele: m }: { tenantCode: s
   );
 
   if (erreur || !pro) return (
-    <div style={{ display: "flex", alignItems: "center", justifyContent: "center", height: "100vh", padding: 24 }}>
+    <div style={{ position: "relative", display: "flex", alignItems: "center", justifyContent: "center", height: "100vh", padding: 24 }}>
+      <BoutonRetour forme="sombre" secours="/" className="absolute top-3 left-2" />
       <div style={{ textAlign: "center", maxWidth: 400 }}>
         <div style={{ fontSize: 56, marginBottom: 16 }}>{m.emoji}</div>
         <h2 style={{ fontSize: 20, fontWeight: 700, marginBottom: 8 }}>{tr(m.introuvable)}</h2>
@@ -109,6 +112,7 @@ export default function VitrineSimple({ tenantCode, modele: m }: { tenantCode: s
       <nav style={{ background: "white", borderBottom: "1px solid #e2e8f0", position: "sticky", top: 0, zIndex: 100, boxShadow: "0 2px 8px rgba(15,23,42,.05)" }}>
         <div style={{ maxWidth: 1100, margin: "0 auto", padding: "0 16px", height: 60, display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10 }}>
           <div style={{ display: "flex", alignItems: "center", gap: 10, minWidth: 0 }}>
+            <BoutonRetour forme="sombre" secours="/" className="-ml-3 -mr-2" />
             <div style={{ width: 40, height: 40, borderRadius: 10, overflow: "hidden", border: "1px solid #e2e8f0", background: "white", flexShrink: 0 }}>
               <LogoEtablissement src={pro.logo_url} name={pro.name} fontSize={20} />
             </div>

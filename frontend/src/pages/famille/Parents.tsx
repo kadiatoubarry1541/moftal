@@ -10,6 +10,7 @@ import type { UserData } from "../../utils/auth";
 import OffreGalerie from '../../components/OffreGalerie'
 import { avertirOffre, type Offre } from '../../utils/offreGaleries'
 import { lireDureeMedia } from '../../utils/dureesMedias'
+import BoutonRetour from '../../components/BoutonRetour'
 
 const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:5002'
 
@@ -73,7 +74,7 @@ interface PendingInvitation {
 }
 
 // focusNumeroH : ouvre directement la galerie avec ce parent (clic depuis le Noyau)
-export default function Parents({ focusNumeroH }: { inline?: boolean; focusNumeroH?: string } = {}) {
+export default function Parents({ inline, focusNumeroH }: { inline?: boolean; focusNumeroH?: string } = {}) {
   const [user, setUser] = useState<UserData | null>(null)
   const [parents, setParents] = useState<ParentLink[]>([])
   const [pendingInvitations, setPendingInvitations] = useState<PendingInvitation[]>([])
@@ -415,7 +416,8 @@ export default function Parents({ focusNumeroH }: { inline?: boolean; focusNumer
 
   if (loading) {
     return (
-      <div className="max-w-7xl mx-auto px-4 py-8 flex justify-center">
+      <div className="relative max-w-7xl mx-auto px-4 py-8 flex justify-center">
+        {!inline && <BoutonRetour forme="sombre" className="absolute top-3 left-2" />}
         <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-emerald-600" />
       </div>
     )
@@ -440,7 +442,10 @@ export default function Parents({ focusNumeroH }: { inline?: boolean; focusNumer
     <div className="max-w-7xl mx-auto px-4 py-6">
 
       <div className={`bg-white rounded-xl shadow-sm border border-slate-200 px-5 py-3 mb-4 flex items-center justify-between gap-3 ${focused ? 'hidden' : ''}`}>
-        <h2 className="text-lg font-bold text-slate-800">👨‍👩‍👦 Mes Parents</h2>
+        <div className="flex items-center gap-1">
+          {!inline && <BoutonRetour forme="sombre" secours="/famille" className="-ml-3" />}
+          <h2 className="text-lg font-bold text-slate-800">👨‍👩‍👦 Mes Parents</h2>
+        </div>
       </div>
 
       <RejoindreMaFiche onDone={loadMyParents} />

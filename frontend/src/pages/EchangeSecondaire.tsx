@@ -1,4 +1,5 @@
 ﻿import { useState, useEffect, useMemo } from 'react';
+import BoutonRetour from '../components/BoutonRetour';
 import { useNavigate } from 'react-router-dom';
 import { config } from '../config/api';
 import { sortAnyByProximity, getUserGeoContext, requestGPS, type UserGeoContext } from '../utils/proximity';
@@ -402,7 +403,8 @@ export default function EchangeSecondaire() {
 
   if (loading) {
     return (
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <BoutonRetour forme="sombre" className="absolute top-3 left-2" />
         <div className="flex items-center justify-center h-64">
           <div className="text-lg text-gray-600">{t('echange_secondaire.loading')}</div>
         </div>
@@ -410,7 +412,17 @@ export default function EchangeSecondaire() {
     );
   }
 
-  if (!userData) return null;
+  if (!userData) return (
+    <div className="max-w-md mx-auto px-4 py-6">
+      <BoutonRetour secours="/" />
+      <div className="text-center mt-10">
+        <p className="text-gray-600 mb-4">Connectez-vous pour voir les échanges.</p>
+        <button onClick={() => navigate('/login')} className="min-h-[44px] px-6 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-medium">
+          Se connecter
+        </button>
+      </div>
+    </div>
+  );
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">

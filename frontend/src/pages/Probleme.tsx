@@ -1,4 +1,5 @@
 ﻿import { useEffect, useState } from "react";
+import BoutonRetour from "../components/BoutonRetour";
 import { useNavigate } from "react-router-dom";
 import { ReçuTransaction } from "../components/ReçuTransaction";
 import type { CompteFamille } from '../types/compteFamille';
@@ -200,7 +201,8 @@ export default function Probleme() {
 
   if (!userData) {
     return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+      <div className="relative min-h-screen bg-gray-50 flex items-center justify-center">
+        <BoutonRetour forme="sombre" className="absolute top-3 left-2" />
         <div className="text-center">
           <div className="animate-spin rounded-full h-24 w-24 border-b-2 border-red-600 mx-auto" />
           <p className="mt-4 text-gray-600">
