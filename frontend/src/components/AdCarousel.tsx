@@ -121,7 +121,7 @@ export function AdCarousel({ fill = false, compact = false }: { fill?: boolean; 
   }
 
   return (
-    <div className={`max-w-2xl mx-auto px-4 pt-6 ${fill ? 'pb-0' : 'pb-4'} w-full${fill ? ' flex-1 flex flex-col' : ''}`}>
+    <div className={`max-w-2xl mx-auto px-4 ${fill ? 'pt-2 pb-0' : 'pt-6 pb-4'} w-full${fill ? ' flex-1 flex flex-col' : ''}`}>
       <div
         // Accueil : sur un grand écran, la bannière garde sa forme mais ne dépasse pas
         // 22 % de la hauteur de l'écran, pour que toute la page tienne sans défiler.

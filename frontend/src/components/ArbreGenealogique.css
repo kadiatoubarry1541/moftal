@@ -85,6 +85,60 @@
   background: #0369A1;
 }
 
+/* Accueil : le titre à gauche, « Voir plus » à droite */
+.tree-progress-ligne-accueil {
+  justify-content: space-between;
+  flex-wrap: nowrap;
+}
+
+.tree-progress-ligne-accueil .tree-progress-titre {
+  white-space: nowrap;
+  font-size: clamp(0.85rem, 4.2vw, 1rem);
+}
+
+/* Accueil : les 4 boutons sur une seule ligne, le dessin et le mot côte à côte */
+.tree-progress .view-controls-accueil {
+  flex-wrap: nowrap;
+}
+
+.tree-progress .view-controls-accueil .view-btn {
+  flex: 1 1 0;
+  min-width: 0;
+  max-width: none;
+  padding: 4px 2px;
+  white-space: nowrap;
+  font-size: clamp(0.66rem, 3.1vw, 0.78rem);
+}
+
+.tree-progress-voir-plus {
+  flex-shrink: 0;
+  padding: 3px 11px;
+  line-height: 1.4;
+  border: none;
+  border-radius: 999px;
+  background: #0284C7;
+  color: white;
+  font-size: 0.8rem;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.tree-progress-voir-plus:active {
+  background: #0369A1;
+}
+
+/* Inspir garde sa couleur orange, Récit son brun de parchemin */
+.view-btn.view-btn-inspir {
+  border-color: #f59e0b;
+  color: #c2410c;
+}
+
+.view-btn.view-btn-recit {
+  border-color: #b45309;
+  color: #92400e;
+}
+
 .tree-progress .view-controls {
   justify-content: center;
 }
