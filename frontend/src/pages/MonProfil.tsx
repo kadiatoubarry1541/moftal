@@ -7,7 +7,7 @@ import { VerifiedBadge } from "../components/VerifiedBadge";
 import { config } from "../config/api";
 import { getPhotoUrl, isMasterAdmin, getNumeroHForDisplay } from "../utils/auth";
 import { useI18n } from "../i18n/useI18n";
-import { InfosMoftal } from "../components/InfosMoftal";
+import { FenetreAide } from "../components/AideMoftal";
 
 const MEMBERSHIP_ROLE_LABELS: Record<string, string> = {
   eleve: "🎓 Élève",
@@ -571,25 +571,7 @@ export default function MonProfil() {
 
 
       {/* Fenêtre « Aide » : monte du bas, avec le pied de page de Moftal tel qu'il est */}
-      {showAide && (
-        <div className="fixed inset-0 z-[70] flex items-end justify-center" role="dialog" aria-modal="true" aria-label="Aide">
-          <div className="absolute inset-0 bg-black/50" onClick={() => setShowAide(false)} aria-hidden />
-          <div className="relative w-full max-w-2xl bg-gray-900 text-white rounded-t-2xl pt-3" style={{ paddingBottom: 'max(0.75rem, env(safe-area-inset-bottom, 0px))' }}>
-            <div className="flex items-center justify-between px-4 mb-2">
-              <span className="font-extrabold text-base">❓ Aide</span>
-              <button
-                type="button"
-                onClick={() => setShowAide(false)}
-                aria-label="Fermer"
-                className="w-8 h-8 rounded-full bg-gray-700 hover:bg-gray-600 flex items-center justify-center text-sm"
-              >
-                ✕
-              </button>
-            </div>
-            <InfosMoftal />
-          </div>
-        </div>
-      )}
+      {showAide && <FenetreAide onClose={() => setShowAide(false)} />}
     </div>
     </div>
   );
