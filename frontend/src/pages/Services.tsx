@@ -1,4 +1,5 @@
 import { Navigate, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
+import { BoutonAide } from '../components/AideMoftal'
 import { lazy, Suspense, useEffect, useMemo, useState, type ComponentType, type LazyExoticComponent } from 'react'
 import { FavorisDropdown, FavorisDropdownItem } from '../components/FavorisDropdown'
 import { AdCarousel } from '../components/AdCarousel'
@@ -414,6 +415,8 @@ export default function Services({ espace = 'services' }: { espace?: Espace }) {
                 })}
               </FavorisDropdown>
             )}
+            {/* Aide : les renseignements de Moftal, pour nous contacter vite */}
+            {espace !== 'mairie' && <BoutonAide />}
           </div>
         </header>
 
