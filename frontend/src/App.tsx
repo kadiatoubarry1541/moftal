@@ -4,6 +4,7 @@ import { Toaster } from "react-hot-toast";
 import { useI18n } from "./i18n/useI18n";
 import { InfosMoftal } from "./components/InfosMoftal";
 import ActiviteLogos from "./components/ActiviteLogos";
+import { useGlisserEntrePages } from "./utils/glisserEntrePages";
 import { LANG_LABELS } from "./i18n/strings";
 import { getSessionUser, isAdmin, isMasterAdmin, getPhotoUrl, getNumeroHForDisplay } from "./utils/auth";
 import { Connecte, AdminSeulement } from "./components/GardeAcces";
@@ -442,6 +443,8 @@ function App() {
   // "/compte" qui est la vraie page d'accueil vue par les utilisateurs connectés.
   const isAccueilConnecte = isLoggedIn && (pathname === "/" || pathname === "/compte");
   const showFullHeader = !isLoggedIn || isHome;
+  // Glisser le doigt de côté : passer d'un des 6 espaces à l'autre
+  useGlisserEntrePages(isLoggedIn);
   // min-h-dvh (pas min-h-screen) : sur mobile, 100vh ne suit pas la barre
   // d'adresse qui apparaît/disparaît, ce qui laissait un grand vide entre
   // le pied de page et le vrai bas de l'écran. dvh suit la hauteur réelle visible.
@@ -962,9 +965,9 @@ function App() {
             {([
               { id: "heritage",   label: t('famille.menu.heritage'),                path: "/famille",    pastille: nouveautes.galerie },
               { id: "terre-adam", label: t('nav.terre_adam') || "Terre ADAM",       path: "/terre-adam", pastille: nouveautes.terreAdam },
+              { id: "amitie",     label: t('famille.menu.amitie'),                  path: "/famille",    pastille: nouveautes.amitie },
               { id: "echanges",   label: t('nav.echanges') || "Échanges",           path: "/echange",    pastille: 0 },
               { id: "services",   label: t('nav.services') || "Services",           path: "/services",   pastille: 0 },
-              { id: "amitie",     label: t('famille.menu.amitie'),                  path: "/famille",    pastille: nouveautes.amitie },
               { id: "solidarite", label: t('famille.menu.solidarite'),              path: "/famille",    pastille: 0 },
             ] as { id: string; label: string; path: string; pastille: number }[]).map((item) => {
               const actif = item.id === "heritage";

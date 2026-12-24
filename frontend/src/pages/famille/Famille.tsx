@@ -30,9 +30,8 @@ export default function Famille() {
   // Onglet demandé par la navigation (state) ou par le lien (?tab=heritage — publicités).
   const initialTab = (location.state as { tab?: string } | null)?.tab
     || new URLSearchParams(location.search).get('tab') || undefined
-  const [activeTab, setActiveTab] = useState<TabId | null>(
-    VALID_TAB_IDS.includes(initialTab as TabId) ? (initialTab as TabId) : null
-  )
+  // Toujours lu dans l'adresse : on passe d'un onglet à l'autre sans quitter la page
+  const activeTab: TabId | null = VALID_TAB_IDS.includes(initialTab as TabId) ? (initialTab as TabId) : null
   const [user, setUser]           = useState<UserData | null>(null)
   const contentRef                = useRef<HTMLDivElement>(null)
   const amitieRef                 = useRef<MesAmoursHandle>(null)
@@ -44,7 +43,7 @@ export default function Famille() {
   }, [])
 
   const handleSelect = (tab: TabId) => {
-    setActiveTab(tab)
+    navigate('/famille', { replace: true, state: { tab } })
     window.scrollTo({ top: 0, behavior: 'smooth' })
     contentRef.current?.scrollTo({ top: 0 })
   }
