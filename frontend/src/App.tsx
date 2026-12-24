@@ -3,6 +3,7 @@ import { Routes, Route, Navigate, useLocation, Link, useNavigate, useParams } fr
 import { Toaster } from "react-hot-toast";
 import { useI18n } from "./i18n/useI18n";
 import { InfosMoftal } from "./components/InfosMoftal";
+import ActiviteLogos from "./components/ActiviteLogos";
 import { LANG_LABELS } from "./i18n/strings";
 import { getSessionUser, isAdmin, isMasterAdmin, getPhotoUrl, getNumeroHForDisplay } from "./utils/auth";
 import { Connecte, AdminSeulement } from "./components/GardeAcces";
@@ -518,6 +519,7 @@ function App() {
                       onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.stopPropagation(); navigate("/gestion-interne?tab=activite"); } }}
                       className="mt-0.5 inline-flex max-w-full items-center px-2 py-px rounded-full border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-900 text-[10px] leading-[1.4] font-bold text-gray-900 dark:text-gray-100 hover:bg-gray-100 whitespace-nowrap"
                     >
+                      <ActiviteLogos />
                       {t('header.manage_pro') || "Activité"}
                     </span>
                   </div>
