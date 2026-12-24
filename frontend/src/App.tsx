@@ -782,7 +782,8 @@ function App() {
           <Route path="/histoire-humanite" element={<Navigate to="/famille/histoire" replace />} />
           <Route path="/famille/histoire" element={<HistoireHumanite />} />
           <Route path="/recit" element={<HistoireHumanite />} />
-          <Route path="/recit/mon-peuple" element={<Racines />} />
+          <Route path="/recit/ma-tribu" element={<Racines />} />
+          <Route path="/recit/mon-peuple" element={<Navigate to="/recit/ma-tribu" replace />} />
           <Route path="/a-retenir" element={<ARetenir />} />
           <Route path="/science" element={<Science />} />
             <Route path="/echange" element={<Services key="echanges" espace="echanges" />} />
@@ -892,7 +893,7 @@ function App() {
           <Route path="/quartier" element={<Quartier />} />
           <Route path="/info" element={<Info />} />
           <Route path="/developpement" element={<Developpement />} />
-          <Route path="/solidarite/racines" element={<Navigate to="/recit/mon-peuple" replace />} />
+          <Route path="/solidarite/racines" element={<Navigate to="/recit/ma-tribu" replace />} />
           {/* Histoire & civilisations */}
           <Route path="/prehistoire"       element={<Prehistoire />} />
           <Route path="/antiquite"         element={<Antiquite />} />

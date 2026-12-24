@@ -119,9 +119,9 @@ export default function TerreAdam() {
   // Récit est devenu un bouton de l'accueil : un ancien lien « ?lieu=recit » y mène
   const recitOuvert = lieuParam === 'recit';
   useEffect(() => { if (recitOuvert) navigate('/recit', { replace: true }); }, [recitOuvert, navigate]);
-  // Mon peuple (même ethnie) est dans Récit : un ancien lien « ?lieu=tribu » y mène
+  // Ma tribu (même ethnie) est dans Récit : un ancien lien « ?lieu=tribu » y mène
   const tribuOuverte = lieuParam === 'tribu';
-  useEffect(() => { if (tribuOuverte) navigate('/recit/mon-peuple', { replace: true }); }, [tribuOuverte, navigate]);
+  useEffect(() => { if (tribuOuverte) navigate('/recit/ma-tribu', { replace: true }); }, [tribuOuverte, navigate]);
   const pageAPart = recitOuvert || tribuOuverte;
   const activeLieuTab: LieuTabId = ['quartier-1', 'quartier-2', 'quartier-3'].includes(lieuParam) ? lieuParam as LieuTabId : 'quartier-1';
   const [menuOuvert, setMenuOuvert] = useState(false);
@@ -639,7 +639,7 @@ export default function TerreAdam() {
       {/* En-tête : Retour + nom de la page ouverte + ☰ (liste des autres pages) */}
       {(() => {
         const page = tribuOuverte
-          ? { icone: '🌿', nom: 'Mon peuple' }
+          ? { icone: '🌿', nom: 'Ma tribu' }
           : recitOuvert
           ? { icone: '📜', nom: t('famille.menu.recit') }
           : activeTab === 'lieux'
