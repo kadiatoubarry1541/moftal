@@ -1,4 +1,4 @@
-﻿import { useState, useEffect, useRef } from 'react'
+﻿import { useState, useEffect, useLayoutEffect, useRef } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { getNumeroHForDisplay } from '../utils/auth'
 import './ArbreGenealogique.css'
@@ -108,12 +108,36 @@ export function ArbreGenealogique({ userData, cercleCounts, treeHidden = [], onT
   const [pendingInvitations, setPendingInvitations] = useState<Invitation[]>([])
   const [newDoc, setNewDoc] = useState({ type: 'naissance', description: '', annee: '' })
   const [showAddDoc, setShowAddDoc] = useState(false)
-  // Taille par défaut : 50 % — les cases restent lisibles
-  const [zoom, setZoom] = useState(0.4)
+  // Arbre complet : 40 % par défaut. Accueil : 100 % = tout l'arbre tient à l'écran.
+  const zoomDepart = vue === 'accueil' ? 1 : 0.4
+  const [zoom, setZoom] = useState(zoomDepart)
+  // Accueil : place disponible pour l'arbre (largeur du cadre, hauteur jusqu'au bas visible)
+  const [place, setPlace] = useState({ largeur: 0, hauteur: 0 })
   // Conteneur de l'arbre : l'arbre est toujours centré à l'écran
   const arbreScrollRef = useRef<HTMLDivElement>(null)
   const [showZoomMenu, setShowZoomMenu] = useState(false)
   const zoomMenuRef = useRef<HTMLDivElement>(null)
+
+  useLayoutEffect(() => {
+    const el = arbreScrollRef.current
+    if (vue !== 'accueil' || !el) return
+    // La zone de l'accueil qui défile : l'arbre doit tenir dedans, sans pousser
+    let zone: HTMLElement | null = el.parentElement
+    while (zone && !/auto|scroll/.test(getComputedStyle(zone).overflowY)) zone = zone.parentElement
+    const mesurer = () => {
+      const style = getComputedStyle(el)
+      const largeur = el.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight)
+      const haut = el.getBoundingClientRect().top - (zone ? zone.getBoundingClientRect().top - zone.scrollTop : 0)
+      // 50 : marges sous l'arbre. Jamais plus petit que 180 (écran très court)
+      const hauteur = Math.max(180, (zone ? zone.clientHeight : window.innerHeight) - haut - 50)
+      setPlace(p => (Math.abs(p.largeur - largeur) < 1 && Math.abs(p.hauteur - hauteur) < 1 ? p : { largeur, hauteur }))
+    }
+    mesurer()
+    const ro = new ResizeObserver(mesurer)
+    ro.observe(el)
+    if (zone) ro.observe(zone)
+    return () => ro.disconnect()
+  }, [vue])
 
   // Arbre plus large que l'écran : la vue se place sur ma case « VOUS »
   // (sinon au milieu), jamais collée à gauche
@@ -132,7 +156,7 @@ export function ArbreGenealogique({ userData, cercleCounts, treeHidden = [], onT
     }
     const id = requestAnimationFrame(centrer)
     return () => cancelAnimationFrame(id)
-  }, [zoom, familyMembers.length])
+  }, [zoom, place, familyMembers.length])
   const navigate = useNavigate()
   // Petits-enfants RÉELS : liens parent-enfant confirmés (cross-comptes), un
   // par enfant G2, chargés depuis /api/parent-child/children-of/:numeroH —
@@ -955,9 +979,14 @@ export function ArbreGenealogique({ userData, cercleCounts, treeHidden = [], onT
     numeroH: userData.conjointNumeroH, prenom: userData.conjointPrenom, nomFamille: userData.conjointNomFamille,
     genre: userData.conjointGenre, photo: userData.conjointPhoto
   } : null)
-  const hasConjoint = !!conjointAffiche
+  // Accueil : arbre réduit (5 à 7 cases) — le reste est dans « Voir plus ».
+  // Père, mère, deux frères / sœurs de mêmes parents, VOUS, puis, pour une
+  // personne en couple, son conjoint et un seul enfant.
+  const reduit = vue === 'accueil'
+  // Séparés : plus d'union en cours, la case reste seulement dans l'arbre complet
+  const hasConjoint = !!conjointAffiche && !(reduit && exConjoint)
   // Un homme peut avoir jusqu'à 4 épouses : chacune a sa case, à la suite
-  const autresConjoints = hasConjoint
+  const autresConjoints = hasConjoint && !reduit
     ? (conjointsDe[userData.numeroH] || []).filter(c => c.numeroH !== conjointAffiche?.numeroH && !isHidden(c.numeroH))
     : []
   const g1Mbrs = familyMembers.filter(m => m.generation === 'G-1')
@@ -1319,14 +1348,14 @@ export function ArbreGenealogique({ userData, cercleCounts, treeHidden = [], onT
                 className="w-9 h-9 shrink-0 flex items-center justify-center text-emerald-600 font-bold text-lg leading-none active:bg-gray-100"
               >+</button>
             </div>
-            <button
+            {!reduit && <button
               type="button"
               onClick={() => setZoom(1.0)}
               className="shrink-0 h-9 px-3 rounded-full border border-gray-200 bg-white text-xs font-semibold text-gray-600 shadow-sm active:bg-gray-50"
-            >↺ Normal</button>
+            >↺ Normal</button>}
             <button
               type="button"
-              onClick={() => setZoom(0.4)}
+              onClick={() => setZoom(zoomDepart)}
               className="shrink-0 h-9 px-3 rounded-full border border-blue-200 bg-blue-50 text-xs font-semibold text-blue-700 shadow-sm active:bg-blue-100"
             >🔍 Vue globale</button>
             {filtres && (
@@ -1344,14 +1373,14 @@ export function ArbreGenealogique({ userData, cercleCounts, treeHidden = [], onT
         )}
       </div>
 
-      <div ref={arbreScrollRef} className="tree-view-horizontal" style={{ overflowX: 'auto', overflowY: 'auto', maxHeight: '78vh' }}>
+      <div ref={arbreScrollRef} className={`tree-view-horizontal${reduit ? ' tree-view-accueil' : ''}`} style={{ overflowX: 'auto', overflowY: 'auto', maxHeight: '78vh' }}>
        {(() => {
         // ── Constantes de mise en page ──
         // PG = gap entre père et mère (>= NW+NGAP=200 pour que les grands-parents ne se chevauchent pas)
-        const NW = 160, NH = 70, NGAP = 40, PG = 400
+        const NW = 160, NH = 70, NGAP = 40, PG = reduit ? 200 : 400
 
         // ── Fratrie G1 ──
-        const g1Siblings = familyMembers.filter(
+        const fratrieConnue = familyMembers.filter(
           m => (m.relation === 'frere' || m.relation === 'soeur') &&
                m.generation === 'G1' &&
                m.parentId !== `user-${userData.numeroH}` &&
@@ -1362,13 +1391,23 @@ export function ArbreGenealogique({ userData, cercleCounts, treeHidden = [], onT
         const deuxParents = !!pereMember?.id.startsWith('real-') && !!mereMember?.id.startsWith('real-')
         const coteDemi = (m: FamilyMember): 'pere' | 'mere' | null =>
           !deuxParents ? null : m.memePere && !m.memeMere ? 'pere' : m.memeMere && !m.memePere ? 'mere' : null
+        // Accueil : deux frères / sœurs de mêmes parents au plus (liens confirmés
+        // des deux côtés d'abord) ; les demi-frères / sœurs sont dans « Voir plus »
+        const g1Siblings = reduit
+          ? fratrieConnue.filter(m => coteDemi(m) === null)
+              .sort((a, b) => Number(!!(b.memePere && b.memeMere)) - Number(!!(a.memePere && a.memeMere)))
+              .slice(0, 2)
+          : fratrieConnue
+        // Cases encore vides (« + ») : l'accueil en garde toujours deux pour la fratrie
+        const fratrieVide: ('frere' | 'soeur')[] = g1Siblings.length === 0 ? ['frere', 'soeur']
+          : reduit && g1Siblings.length === 1 ? [g1Siblings[0].relation === 'frere' ? 'soeur' : 'frere'] : []
         const demiPere = g1Siblings.filter(m => coteDemi(m) === 'pere')
         const demiMere = g1Siblings.filter(m => coteDemi(m) === 'mere')
         const pleins = g1Siblings.filter(m => coteDemi(m) === null)
         // À gauche : demi par le père, puis frères et sœurs de mêmes parents, puis VOUS ;
         // les demi par la mère vont tout à droite (après les conjoints)
         const fratrieGauche = [...demiPere, ...pleins]
-        const g1SibSlots = g1Siblings.length > 0 ? fratrieGauche.length : 2
+        const g1SibSlots = fratrieGauche.length + fratrieVide.length
         const nbConjointsG1 = hasConjoint ? 1 + autresConjoints.length : 0
         const g1Total = g1SibSlots + 1 + nbConjointsG1 + demiMere.length
         const vousG1Idx = g1SibSlots
@@ -1385,29 +1424,36 @@ export function ArbreGenealogique({ userData, cercleCounts, treeHidden = [], onT
           const j = epousesNumeros.indexOf(m.autreParent)
           return j >= 0 ? j : -1
         }
-        const g2Members = familyMembers.filter(
+        const enfantsConnus = familyMembers.filter(
           m => (m.parentId === `user-${userData.numeroH}` ||
                 (m.relation === 'enfant' && m.generation === 'G2')) &&
                m.isVisible !== false && !isHidden(m.numeroH)
         ).map((m, i) => ({ m, i })).sort((a, b) => indexMere(a.m) - indexMere(b.m) || a.i - b.i).map(e => e.m)
-        const g2Slots = g2Members.length === 0 ? 2 : g2Members.length
+        // Accueil : seulement le premier enfant enregistré (le serveur donne les
+        // enfants confirmés du plus récent au plus ancien : le premier est le dernier)
+        const enfantsConfirmes = enfantsConnus.filter(m => m.id.startsWith('real-'))
+        const premierEnfant = enfantsConfirmes[enfantsConfirmes.length - 1] || enfantsConnus[0]
+        const g2Members = !reduit ? enfantsConnus : premierEnfant ? [premierEnfant] : []
+        // Sans enfant : cases vides « + » ; à l'accueil, une seule, et aucune sans conjoint
+        const g2Vides = g2Members.length > 0 ? 0 : !reduit ? 2 : hasConjoint ? 1 : 0
+        const g2Slots = g2Members.length + g2Vides
 
         // ── G3 : Petits-enfants RÉELS (liens confirmés) — un groupe par vrai parent G2 ──
-        const hasG3 = Object.values(realG3ByParent).some(arr => arr.length > 0)
+        const hasG3 = !reduit && Object.values(realG3ByParent).some(arr => arr.length > 0)
 
         // ── Largeur SVG — s'adapte au nombre réel de membres ──
         const g1RowW = g1Total * NW + (g1Total - 1) * NGAP
         const g2RowW = g2Slots * NW + (g2Slots - 1) * NGAP
-        const hasGP = familyMembers.some(m => m.generation === 'G-1')
-        const MARGIN = 80
+        const hasGP = !reduit && familyMembers.some(m => m.generation === 'G-1')
+        const MARGIN = reduit ? 14 : 80
         // Avec PG=280 et NW=160, les grands-parents ont besoin de SVG_W >= 800
         // Rangée des petits-enfants : chaque groupe sous son parent, séparé du suivant
-        const g3Groupes = g2Members.map(p => ((p.numeroH && realG3ByParent[p.numeroH]) || []).filter(k => !isHidden(k.numeroH)).length).filter(n => n > 0)
+        const g3Groupes = g2Members.map(p => ((hasG3 && p.numeroH && realG3ByParent[p.numeroH]) || []).filter(k => !isHidden(k.numeroH)).length).filter(n => n > 0)
         const g3RowW = g3Groupes.reduce((w, n) => w + n * NW + (n - 1) * NGAP, 0) + Math.max(0, g3Groupes.length - 1) * NGAP
-        const SVG_W = Math.max(g1RowW + 2 * MARGIN, g2RowW + 2 * MARGIN, g3RowW + 2 * MARGIN, hasGP ? 1100 : 600)
+        const SVG_W = Math.max(g1RowW + 2 * MARGIN, g2RowW + 2 * MARGIN, g3RowW + 2 * MARGIN, hasGP ? 1100 : reduit ? 0 : 600)
         // ── Hauteur SVG — grandit si G3 (petits-enfants) existe ──
         // Marge sous la dernière rangée (cases des conjoints comprises) : rien n'est coupé
-        const SVG_H = hasG3 ? 720 : 600
+        const SVG_H = hasG3 ? 720 : g2Slots > 0 ? 600 : 460
         // Sans grands-parents, la bande du haut (y < 160) est vide : on la coupe
         // pour que l'arbre commence juste sous le bouton Zoom.
         const SVG_TOP = hasGP ? 0 : 184
@@ -1484,8 +1530,8 @@ export function ArbreGenealogique({ userData, cercleCounts, treeHidden = [], onT
           }
           g2Xs = xs
         }
-        const g2BarL = Math.min(g2Xs[0] + NW / 2, downX)
-        const g2BarR = Math.max(g2Xs[g2Slots - 1] + NW / 2, downX)
+        const g2BarL = Math.min(...g2Xs.map(x => x + NW / 2), downX)
+        const g2BarR = Math.max(...g2Xs.map(x => x + NW / 2), downX)
 
         // ── G3 : chaque groupe de petits-enfants reste sous SON vrai parent ──
         //   (avant : un seul point moyen entre tous les enfants G2, donnant
@@ -1496,7 +1542,7 @@ export function ArbreGenealogique({ userData, cercleCounts, treeHidden = [], onT
           let cursorX = MARGIN
           for (let i = 0; i < g2Members.length && i < g2Xs.length; i++) {
             const parent = g2Members[i]
-            const kids = ((parent.numeroH && realG3ByParent[parent.numeroH]) || []).filter(k => !isHidden(k.numeroH))
+            const kids = ((hasG3 && parent.numeroH && realG3ByParent[parent.numeroH]) || []).filter(k => !isHidden(k.numeroH))
             if (kids.length === 0) continue
             const groupW = kids.length * NW + (kids.length - 1) * NGAP
             const parentCenterX = g2Xs[i] + NW / 2
@@ -1524,6 +1570,7 @@ export function ArbreGenealogique({ userData, cercleCounts, treeHidden = [], onT
         const onclesDe = (cote: 'pere' | 'mere'): CaseOncle[] => {
           const vus = new Set<string>()
           const liste: CaseOncle[] = []
+          if (reduit) return liste
           for (const m of visibleMembers) {
             if ((m.relation !== 'oncle' && m.relation !== 'tante') || m.branche !== cote || !(m.id.startsWith('real-') || m.isDeceased)) continue
             if (vus.has(m.numeroH)) continue
@@ -1551,6 +1598,9 @@ export function ArbreGenealogique({ userData, cercleCounts, treeHidden = [], onT
         const hasOncles = onclesPere.length + onclesMere.length > 0
         const SVG_TOP_T = hasGP ? 0 : hasOncles ? 150 : SVG_TOP
         const SVG_VISIBLE_HT = SVG_H - SVG_TOP_T
+        // Accueil : l'arbre entier tient dans la place disponible, centré ; le zoom part de là
+        const echelle = !reduit ? zoom
+          : zoom * Math.min(1, (place.largeur || 320) / SVG_WT, (place.hauteur || 320) / SVG_VISIBLE_HT)
         const caseOncle = (o: CaseOncle, x: number) => renderSVGNode(
           o.genre, x, 190, o.prenom, o.numeroH, o.relation === 'tante' ? 'Tante' : 'Oncle',
           o.photo, o.dateNaissance, o.dateDeces, `c-onc-${o.cle}`.replace(/[^a-zA-Z0-9-]/g, ''),
@@ -1558,7 +1608,7 @@ export function ArbreGenealogique({ userData, cercleCounts, treeHidden = [], onT
         )
 
         return (
-        <svg className="tree-svg" width={SVG_WT * zoom} height={SVG_VISIBLE_HT * zoom} viewBox={`0 ${SVG_TOP_T} ${SVG_WT} ${SVG_VISIBLE_HT}`} style={{ display: 'block', margin: '0 auto' }}>
+        <svg className="tree-svg" width={SVG_WT * echelle} height={SVG_VISIBLE_HT * echelle} viewBox={`0 ${SVG_TOP_T} ${SVG_WT} ${SVG_VISIBLE_HT}`} style={{ display: 'block', margin: '0 auto' }}>
          <g transform={`translate(${decalage},0)`}>
           {/* ── G0 : oncles et tantes (côté père à gauche, côté mère à droite) ── */}
           {onclesPere.length > 0 && (
@@ -1586,7 +1636,7 @@ export function ArbreGenealogique({ userData, cercleCounts, treeHidden = [], onT
             </g>
           )}
           {/* ── G-1 : Grands-parents ── */}
-          {familyMembers.some(m => m.generation === 'G-1') && (
+          {hasGP && (
             <g className="generation-g-1">
               {renderNodeShape((gpp?.genre) || 'HOMME', gppX, 40, NW, NH, '#A0522D', 3, 'white', () => setSelectedMember(gpp || null))}
               <circle cx={gppX+26} cy={75} r={20} fill="#A0522D" opacity="0.25"/>
@@ -1704,8 +1754,7 @@ export function ArbreGenealogique({ userData, cercleCounts, treeHidden = [], onT
           {/* ── G1 : Fratrie DYNAMIQUE + VOUS + Conjoint ── */}
           <g className="generation-g1">
             {/* Frères et sœurs (tous, dynamiquement) */}
-            {g1Siblings.length > 0
-              ? [...fratrieGauche, ...demiMere].map((sib, i) => {
+            {[...fratrieGauche, ...demiMere].map((sib, i) => {
                   const x = i < fratrieGauche.length ? g1Xs[i] : g1Xs[demiMereIdx0 + i - fratrieGauche.length]
                   const clipId = `c-sib-${i}`
                   const demi = coteDemi(sib)
@@ -1715,21 +1764,22 @@ export function ArbreGenealogique({ userData, cercleCounts, treeHidden = [], onT
                         (sib.relation === 'frere' ? (demi ? 'Demi-frère' : 'Frère') : (demi ? 'Demi-sœur' : 'Sœur')) + (demi === 'pere' ? ' (père)' : demi === 'mere' ? ' (mère)' : ''),
                         sib.photo, sib.dateNaissance, sib.dateDeces, clipId,
                         () => setSelectedMember(sib))}
-                      {renderCaseConjoint(sib.numeroH, x, 423)}
+                      {!reduit && renderCaseConjoint(sib.numeroH, x, 423)}
                     </g>
                   )
-                })
-              : (
-                <>
-                  {renderSVGNode('HOMME', g1Xs[0], 350, 'Frère', '', 'Frère', undefined, undefined, undefined, 'c-ph-frere', undefined)}
-                  {renderSVGNode('FEMME', g1Xs[1], 350, 'Sœur', '', 'Sœur', undefined, undefined, undefined, 'c-ph-soeur', undefined)}
-                  {/* Utile surtout si le parent commun est décédé : sinon, partagez un
-                      parent confirmé et le frère/la sœur apparaît automatiquement. */}
-                  {renderPlusButton(g1Xs[0]+80, 375, 'Lier frère', 'frere')}
-                  {renderPlusButton(g1Xs[1]+80, 375, 'Lier sœur', 'soeur')}
-                </>
+                })}
+            {/* Cases vides. Utile surtout si le parent commun est décédé : sinon, partagez un
+                parent confirmé et le frère/la sœur apparaît automatiquement. */}
+            {fratrieVide.map((r, i) => {
+              const x = g1Xs[fratrieGauche.length + i]
+              const nom = r === 'frere' ? 'Frère' : 'Sœur'
+              return (
+                <g key={`vide-${r}`}>
+                  {renderSVGNode(r === 'frere' ? 'HOMME' : 'FEMME', x, 350, nom, '', nom, undefined, undefined, undefined, `c-ph-${r}`, undefined)}
+                  {renderPlusButton(x+80, 375, `Lier ${nom.toLowerCase()}`, r)}
+                </g>
               )
-            }
+            })}
 
             {/* VOUS */}
             {renderNodeShape(
@@ -1823,11 +1873,11 @@ export function ArbreGenealogique({ userData, cercleCounts, treeHidden = [], onT
                 conjoint, comme pour Conjoints en G0, au lieu du bas des cartes (y=420) qui
                 laissait le même vide visible de 35px. Sans conjoint, downX tombe déjà au
                 centre de VOUS : pas besoin de remonter, y=420 reste correct. */}
-            {!groupesMeres.length && <line x1={downX} y1={hasConjoint && !plusieursEpouses ? 385 : 420} x2={downX} y2={460} stroke="#1a8f1a" strokeWidth={2}/>}
+            {g2Slots > 0 && !groupesMeres.length && <line x1={downX} y1={hasConjoint && !plusieursEpouses ? 385 : 420} x2={downX} y2={460} stroke="#1a8f1a" strokeWidth={2}/>}
           </g>
 
           {/* ── Barre G1→G2 : étendue pour toujours inclure downX ── */}
-          {!groupesMeres.length && <line x1={g2BarL} y1={460} x2={g2BarR} y2={460} stroke="#1a8f1a" strokeWidth={2}/>}
+          {g2Slots > 0 && !groupesMeres.length && <line x1={g2BarL} y1={460} x2={g2BarR} y2={460} stroke="#1a8f1a" strokeWidth={2}/>}
           {/* Branches descendantes vers chaque nœud G2 */}
           {g2Xs.map((x, i) => <line key={`b2-${i}`} x1={x+NW/2} y1={460} x2={x+NW/2} y2={490} stroke="#1a8f1a" strokeWidth={2}/>)}
           {/* Enfants d'une autre épouse : ils descendent de leur mère */}
@@ -1858,11 +1908,16 @@ export function ArbreGenealogique({ userData, cercleCounts, treeHidden = [], onT
                         clipId, () => setSelectedMember(child)
                       )}
                       {renderPlusButton(x+80, 515, label, 'enfant')}
-                      {renderCaseConjoint(child.numeroH, x, 563)}
+                      {!reduit && renderCaseConjoint(child.numeroH, x, 563)}
                     </g>
                   )
                 })
-              : (
+              : g2Vides === 1 ? (
+                <>
+                  {renderPersonNode({genre:'HOMME', prenom:'', nomFamille:'', numeroH:''}, g2Xs[0], 490, NW, NH, {label:'Enfant'})}
+                  {renderPlusButton(g2Xs[0]+80, 515, 'Ajouter un enfant', 'enfant')}
+                </>
+              ) : g2Vides === 2 && (
                 <>
                   {renderPersonNode({genre:'FEMME', prenom:'', nomFamille:'', numeroH:''}, g2Xs[0], 490, NW, NH, {label:'Fille'})}
                   {renderPersonNode({genre:'HOMME', prenom:'', nomFamille:'', numeroH:''}, g2Xs[1], 490, NW, NH, {label:'Garçon'})}
@@ -1918,7 +1973,7 @@ export function ArbreGenealogique({ userData, cercleCounts, treeHidden = [], onT
 
       {/* Famille élargie : oncles, tantes, cousins, neveux, nièces confirmés (pas de place
           dans le dessin, qui garde les lignes directes). Jamais une autre famille. */}
-      {(() => {
+      {!reduit && (() => {
         // Liens confirmés ET défunts déclarés comme oncle, tante, cousin(e)
         const ORDRE = ['oncle', 'tante', 'cousin', 'cousine', 'neveu', 'niece']
         // Oncles et tantes dont le côté est connu : déjà dans leur case du dessin
