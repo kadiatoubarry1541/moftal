@@ -5,6 +5,7 @@ import toast from 'react-hot-toast';
 import { hideIncrement } from '../utils/formatNumeroH';
 import { useI18n } from '../i18n/useI18n';
 import LivresSaints from '../components/LivresSaints';
+import { getSessionUser } from '../utils/auth';
 
 // ── Calcul automatique des périodes (Adam = 4004 av. J.-C., 63 ans/génération)
 const ADAM_YEAR = -4004;
@@ -749,6 +750,32 @@ export default function HistoireHumanite({ estAbonne = true }: { estAbonne?: boo
 
       {/* ── Contenu principal ── */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-12">
+
+        {/* ══ L'HISTOIRE DE MON PEUPLE : son origine et sa communauté (même ethnie) ══ */}
+        {(() => {
+          const brut = getSessionUser()?.ethnie;
+          const ethnie = typeof brut === 'string' ? brut.trim() : '';
+          return (
+            <section>
+              <button
+                type="button"
+                onClick={() => navigate('/recit/mon-peuple')}
+                className="w-full text-left bg-white rounded-xl border-l-4 border-emerald-700 shadow-sm hover:shadow-md transition-all p-5 flex items-center gap-4"
+              >
+                <span className="text-3xl flex-shrink-0" aria-hidden="true">🌿</span>
+                <span className="flex-1 min-w-0">
+                  <span className="block text-base font-bold text-gray-900 leading-snug">
+                    {t('recit.mon_peuple_title')}{ethnie ? ` · ${ethnie}` : ''}
+                  </span>
+                  <span className="block text-xs text-gray-500 mt-0.5">
+                    {ethnie ? t('recit.mon_peuple_desc') : t('recit.mon_peuple_sans_ethnie')}
+                  </span>
+                </span>
+                <span className="text-gray-400 text-xl flex-shrink-0" aria-hidden="true">›</span>
+              </button>
+            </section>
+          );
+        })()}
 
         {/* ══ SECTION PATRIMOINE HISTORIQUE ══ */}
         {filteredHistorical.length > 0 && (

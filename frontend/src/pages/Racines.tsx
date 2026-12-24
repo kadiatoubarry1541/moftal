@@ -87,7 +87,7 @@ function MemberCard({ member, isMe }: { member: Member; isMe: boolean }) {
   );
 }
 
-/** Ma tribu : les membres de même ethnie. Ouverte dans Terre ADAM (integre : sans le lien de retour, l'en-tête de Terre ADAM le remplace). */
+/** Mon peuple : les membres de même ethnie. Ouverte depuis Récit (« L'histoire de mon peuple »). integre : sans le lien de retour. */
 export default function Racines({ integre = false }: { integre?: boolean } = {}) {
   const navigate = useNavigate();
   const { tr } = useTraduction();
@@ -169,7 +169,7 @@ export default function Racines({ integre = false }: { integre?: boolean } = {})
         </svg>
       </div>
       <h2 style={{ fontSize: 22, fontWeight: 700, color: "#1e293b", marginBottom: 12 }}>
-        {tr("Ta tribu t'attend")}
+        {tr("Ton peuple t'attend")}
       </h2>
       <p style={{ color: "#64748b", fontSize: 15, lineHeight: 1.6, marginBottom: 28 }}>
         {tr("Pour rejoindre ta communauté automatiquement, tu dois renseigner ton ethnie dans ton profil.")}
@@ -256,10 +256,10 @@ export default function Racines({ integre = false }: { integre?: boolean } = {})
           </div>
           <div>
             <div style={{ fontSize: 12, opacity: 0.8, fontWeight: 500, textTransform: "uppercase", letterSpacing: 1 }}>
-              {tr("Ma tribu")}
+              {tr("Mon peuple")}
             </div>
             <h1 style={{ fontSize: 26, fontWeight: 800, margin: 0 }}>
-              {ethnie ? tr("Communauté {ethnie}", { ethnie }) : tr("Aperçu — Page Ma tribu")}
+              {ethnie ? tr("Communauté {ethnie}", { ethnie }) : tr("Aperçu — Page Mon peuple")}
             </h1>
           </div>
         </div>
