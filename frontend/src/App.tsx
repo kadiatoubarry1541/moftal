@@ -510,6 +510,16 @@ function App() {
                     <FitText maxSize={10} className="text-gray-500 dark:text-gray-400 font-mono">
                       {getNumeroHForDisplay(currentUser.numeroH, true, false)}
                     </FitText>
+                    {/* Activité : l'espace où chacun entre dans son établissement */}
+                    <span
+                      role="button"
+                      tabIndex={0}
+                      onClick={(e) => { e.stopPropagation(); navigate("/gestion-interne?tab=activite"); }}
+                      onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.stopPropagation(); navigate("/gestion-interne?tab=activite"); } }}
+                      className="mt-1 inline-flex items-center px-2.5 py-0.5 rounded-full border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-900 text-[12px] font-bold text-gray-900 dark:text-gray-100 hover:bg-gray-100"
+                    >
+                      {t('header.manage_pro') || "Activité"}
+                    </span>
                   </div>
                   {/* Logos attribués par l'admin : des renseignements de la personne, sur sa carte */}
                   {profileLogos.length > 0 && (
@@ -590,12 +600,12 @@ function App() {
             </div>
           </div>
 
-          {/* Ligne 3 : les 8 boutons de l'accueil, même taille, 4 en haut et 4 en bas.
-              En haut : Famille, Terre ADAM, Services, Échanges.
-              En bas : Amitié, Solidarité, Récit, Activité. */}
+          {/* Ligne 3 : les 6 boutons de l'accueil, sur une seule ligne, chacun dans sa carte.
+              Famille est entouré : l'accueil, c'est la famille (l'arbre est juste en dessous).
+              Récit est dans la carte de l'arbre ; Activité dans la carte de profil. */}
           {isAccueilConnecte && (
-            <div className="bg-white dark:bg-gray-900 min-h-0 flex flex-col">
-              <div className="grid grid-cols-4 gap-y-2 gap-x-[8px] px-[10px] py-2.5 shrink-0">
+            <div className="bg-white dark:bg-gray-900 shrink-0">
+              <div className="grid grid-cols-6 gap-1.5 px-[10px] pt-1 pb-2">
                 {([
                   { id: "heritage",   label: t('famille.menu.heritage'),                path: "/famille",    pastille: nouveautes.galerie },
                   { id: "terre-adam", label: t('nav.terre_adam') || "Terre ADAM",       path: "/terre-adam", pastille: nouveautes.terreAdam },
@@ -603,27 +613,29 @@ function App() {
                   { id: "echanges",   label: t('nav.echanges') || "Échanges",           path: "/echange",    pastille: 0 },
                   { id: "amitie",     label: t('famille.menu.amitie'),                  path: "/famille",    pastille: nouveautes.amitie },
                   { id: "solidarite", label: t('famille.menu.solidarite'),              path: "/famille",    pastille: 0 },
-                  { id: "recit",      label: t('famille.menu.recit'),                   path: "/recit",      pastille: nouveautes.recit },
-                  { id: "activite",   label: t('header.manage_pro') || "Activité",      path: "/gestion-interne?tab=activite", pastille: 0 },
                 ] as { id: string; label: string; path: string; pastille: number }[]).map((item) => (
                   <button
                     key={item.id}
                     onClick={() => item.path === "/famille"
                       ? navigate("/famille", { state: { tab: item.id } })
                       : navigate(item.path)}
-                    className="relative flex flex-col items-center justify-center gap-1.5 px-0.5 py-3 rounded-xl border border-gray-200 bg-white shadow-sm transition-all hover:bg-gray-50 active:bg-gray-100 dark:border-gray-700 dark:bg-gray-800"
+                    aria-current={item.id === "heritage" ? "page" : undefined}
+                    className={`relative min-w-0 flex flex-col items-center justify-center gap-0.5 px-0.5 py-1.5 rounded-xl shadow-sm transition-all active:scale-95 ${
+                      item.id === "heritage"
+                        ? "bg-emerald-50 ring-[1.5px] ring-emerald-700 dark:bg-emerald-900/30"
+                        : "bg-white border border-gray-100 hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-800"
+                    }`}
                   >
-                    <Pastille className="absolute top-0 right-0.5" n={item.pastille} />
+                    <Pastille className="absolute -top-1 -right-1" n={item.pastille} />
                     {item.id === "terre-adam"
-                      ? <img src="/icones/terre-adam.webp" alt="" width={48} height={48} className="h-[48px] w-[48px] object-contain" />
+                      ? <img src="/icones/terre-adam.webp" alt="" width={28} height={28} className="h-[28px] w-[28px] object-contain" />
                       : item.id === "heritage"
-                        ? <img src="/icones/famille-arbre.svg" alt="" width={64} height={64} className="h-[64px] w-[64px] -my-2 object-contain" />
+                        ? <img src="/icones/famille-arbre.svg" alt="" width={32} height={32} className="h-[32px] w-[32px] -my-0.5 object-contain" />
                         : item.id === "amitie"
-                          // Logo choisi sur la maquette : les deux cœurs
-                          ? <span aria-hidden="true" className="h-[48px] w-[48px] flex items-center justify-center text-[40px] leading-none">💞</span>
-                          : <img src={`/icones/${item.id}.svg`} alt="" width={48} height={48} className="h-[48px] w-[48px] object-contain" />
+                          ? <span aria-hidden="true" className="h-[28px] w-[28px] flex items-center justify-center text-[23px] leading-none">💞</span>
+                          : <img src={`/icones/${item.id}.svg`} alt="" width={28} height={28} className="h-[28px] w-[28px] object-contain" />
                     }
-                    <span className="max-w-full text-center leading-tight text-[11px] min-[380px]:text-[12px] font-semibold text-gray-700">
+                    <span className={`max-w-full text-center leading-[1.15] tracking-tight text-[9px] min-[400px]:text-[10px] ${item.id === "heritage" ? "font-bold text-emerald-800" : "font-semibold text-gray-600"}`}>
                       {item.label}
                     </span>
                   </button>

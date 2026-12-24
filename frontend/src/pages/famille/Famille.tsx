@@ -5,7 +5,6 @@ import { AdCarousel } from '../../components/AdCarousel'
 import { useI18n } from '../../i18n/useI18n'
 import HeritageTab from './Arbre'
 import type { MesAmoursHandle } from './MesAmours'
-import InspirButton from '../../components/InspirButton'
 import type { UserData } from '../../utils/auth'
 import Pastille from '../../components/Pastille'
 import { useNouveautes, useMarquerVu } from '../../utils/nouveautes'
@@ -100,8 +99,16 @@ export default function Famille() {
           </div>
 
           <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexShrink: 0 }}>
+            {/* Page de l'arbre complet : Caisse et Mairie en haut
+                (Noyau, Galerie, Inspir et Récit sont sur l'accueil) */}
             {activeTab === 'heritage' && (
-              <InspirButton compact />
+              <button
+                type="button"
+                onClick={() => navigate('/probleme')}
+                className="inline-flex items-center gap-1 px-2.5 py-1 bg-green-600 hover:bg-green-500 text-white text-xs font-bold rounded-lg transition-colors flex-shrink-0"
+              >
+                💰 Caisse
+              </button>
             )}
             {activeTab === 'heritage' && (
               <button
