@@ -583,8 +583,8 @@ export function FloatingMessenger() {
           les deux ne se superposent donc jamais, à aucun instant de l'animation. */}
       <style>{`
         @keyframes floatMessengerBtn {
-          0%, 100% { bottom: 7rem; }
-          50% { bottom: 46vh; }
+          0%, 100% { bottom: var(--bas-messagerie, 7rem); }
+          50% { bottom: max(46vh, calc(var(--bas-messagerie, 7rem) + 4rem)); }
         }
         .floating-messenger-btn { animation: floatMessengerBtn 7s ease-in-out infinite; }
       `}</style>
