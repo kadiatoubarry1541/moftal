@@ -7,6 +7,7 @@ import { VerifiedBadge } from "../components/VerifiedBadge";
 import { config } from "../config/api";
 import { getPhotoUrl, isMasterAdmin, getNumeroHForDisplay } from "../utils/auth";
 import { useI18n } from "../i18n/useI18n";
+import { FenetreAide } from "../components/AideMoftal";
 
 const MEMBERSHIP_ROLE_LABELS: Record<string, string> = {
   eleve: "🎓 Élève",
@@ -69,6 +70,7 @@ export default function MonProfil() {
   const [showEditProfile, setShowEditProfile] = useState(() => searchParams.get("modifier") === "1");
   const [showAdmin, setShowAdmin] = useState(false);
   const [showActions, setShowActions] = useState(false);
+  const [showAide, setShowAide] = useState(false);
   const navigate = useNavigate();
 
   const loadUserData = () => {
@@ -335,13 +337,22 @@ export default function MonProfil() {
                 {showActions ? '▲' : '▼'}
               </span>
             </button>
-            <button
-              onClick={() => navigate('/publicite')}
-              className="w-full px-3 sm:px-4 py-2 text-white font-semibold rounded-lg transition-colors duration-200 flex items-center justify-center gap-1 text-sm sm:text-base"
-              style={{ background: 'linear-gradient(135deg,#f59e0b,#ea580c)' }}
-            >
-              📣 Publicité
-            </button>
+            <div className="w-full flex gap-2">
+              <button
+                onClick={() => navigate('/publicite')}
+                className="flex-1 min-w-[100px] px-3 sm:px-4 py-2 text-white font-semibold rounded-lg transition-colors duration-200 flex items-center justify-center gap-1 text-sm sm:text-base"
+                style={{ background: 'linear-gradient(135deg,#f59e0b,#ea580c)' }}
+              >
+                📣 Publicité
+              </button>
+              {/* Aide : les renseignements de Moftal (e-mail, téléphone, conditions) */}
+              <button
+                onClick={() => setShowAide(true)}
+                className="flex-1 min-w-[100px] px-3 sm:px-4 py-2 bg-slate-700 hover:bg-slate-800 text-white font-semibold rounded-lg transition-colors duration-200 flex items-center justify-center gap-1 text-sm sm:text-base"
+              >
+                ❓ Aide
+              </button>
+            </div>
           </div>
         </div>
       </div>
@@ -559,6 +570,8 @@ export default function MonProfil() {
       )}
 
 
+      {/* Fenêtre « Aide » : monte du bas, avec le pied de page de Moftal tel qu'il est */}
+      {showAide && <FenetreAide onClose={() => setShowAide(false)} />}
     </div>
     </div>
   );
