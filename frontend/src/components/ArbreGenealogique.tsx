@@ -71,9 +71,12 @@ interface ArbreGenealogiqueProps {
   filtres?: { valeur: string; options: { cle: string; libelle: string }[]; onChange: (cle: string) => void }
   /** Signaler le décès d'un membre vivant de l'arbre (fiche ouverte en touchant sa case) */
   onSignalerDeces?: (membre: { numeroH: string; prenom: string; nomFamille: string }) => void
+  /** « accueil » : l'arbre sur la page d'accueil (Voir plus, Noyau · Galerie · Inspir · Récit).
+   *  « complet » : la page de l'arbre complet (Caisse et Mairie sont dans l'en-tête de la page). */
+  vue?: 'accueil' | 'complet'
 }
 
-export function ArbreGenealogique({ userData, cercleCounts, treeHidden = [], onTreeHiddenChange, onOpenGallery, filtres, onSignalerDeces }: ArbreGenealogiqueProps) {
+export function ArbreGenealogique({ userData, cercleCounts, treeHidden = [], onTreeHiddenChange, onOpenGallery, filtres, onSignalerDeces, vue = 'complet' }: ArbreGenealogiqueProps) {
   // Pastille sur « Galerie » : photos et vidéos ajoutées par la famille depuis la dernière visite
   const nouveautes = useNouveautes()
   const { t } = useI18n()
@@ -1094,12 +1097,24 @@ export function ArbreGenealogique({ userData, cercleCounts, treeHidden = [], onT
         </div>
       )}
 
-      {/* En-tête : un seul rectangle — titre + nombre de membres + Ajouter,
-          puis les boutons, pour que l'arbre commence plus haut. */}
+      {/* En-tête : un seul rectangle — titre + nombre de membres + Ajouter.
+          Sur l'accueil : « Voir plus » ouvre l'arbre complet, puis Noyau · Galerie · Inspir · Récit.
+          Sur la page de l'arbre complet : pas de boutons (Caisse et Mairie sont dans l'en-tête). */}
       <div className="arbre-header">
         <div className="tree-progress">
-          <div className="tree-progress-ligne">
+          <div className={`tree-progress-ligne${vue === 'accueil' ? ' tree-progress-ligne-accueil' : ''}`}>
             <span className="tree-progress-titre"><img src="/icones/famille-arbre.svg" alt="" width={27} height={28} className="tree-progress-logo" />Arbre généalogique</span>
+            {vue === 'accueil' && (
+              <button
+                type="button"
+                className="tree-progress-voir-plus no-touch-target"
+                onClick={() => navigate('/famille', { state: { tab: 'heritage' } })}
+              >
+                Voir plus ›
+              </button>
+            )}
+          </div>
+          <div className="tree-progress-ligne">
             <span className="tree-progress-compte">
               {/* Toucher le nombre ouvre la fenêtre « Aperçu » : nombres + liste des membres */}
               <button
@@ -1122,29 +1137,38 @@ export function ArbreGenealogique({ userData, cercleCounts, treeHidden = [], onT
             </span>
           </div>
 
-          <div className="view-controls">
-            <button
-              className="view-btn no-touch-target"
-              onClick={() => navigate('/famille/noyau')}
-            >
-              🧬 Noyau
-            </button>
-            {onOpenGallery && (
+          {vue === 'accueil' && (
+            <div className="view-controls view-controls-accueil">
               <button
-                className="view-btn no-touch-target relative"
-                onClick={onOpenGallery}
+                className="view-btn no-touch-target"
+                onClick={() => navigate('/famille/noyau')}
               >
-                <Pastille className="absolute -top-3 -right-2.5" n={nouveautes.galerie} />
-                📷 Galerie
+                🧬 Noyau
               </button>
-            )}
-            <button
-              className="view-btn no-touch-target"
-              onClick={() => navigate('/probleme')}
-            >
-              💰 Caisse
-            </button>
-          </div>
+              {onOpenGallery && (
+                <button
+                  className="view-btn no-touch-target relative"
+                  onClick={onOpenGallery}
+                >
+                  <Pastille className="absolute -top-3 -right-2.5" n={nouveautes.galerie} />
+                  📷 Galerie
+                </button>
+              )}
+              <button
+                className="view-btn view-btn-inspir no-touch-target"
+                onClick={() => navigate('/famille/inspir')}
+              >
+                🤝 Inspir
+              </button>
+              <button
+                className="view-btn view-btn-recit no-touch-target relative"
+                onClick={() => navigate('/recit')}
+              >
+                <Pastille className="absolute -top-3 -right-2.5" n={nouveautes.recit} />
+                📜 Récit
+              </button>
+            </div>
+          )}
         </div>
       </div>
 

@@ -1,6 +1,9 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, lazy, Suspense } from "react";
 import { useNavigate } from "react-router-dom";
 import { AdCarousel } from "../components/AdCarousel";
+
+// L'arbre de la famille, ouvert dès l'accueil (chargé à part : il est lourd)
+const ArbreFamille = lazy(() => import("./famille/Arbre"));
 
 interface UserData {
   numeroH: string;
@@ -71,11 +74,19 @@ export function UserDashboard() {
     );
   }
 
-  // L'accueil ne contient que les boutons (dans le bandeau du haut, collant) —
-  // l'annonce vit ici, dans le contenu principal, collée au pied de page.
+  // L'accueil : sous les 6 boutons (bandeau du haut), la carte de l'arbre et l'arbre
+  // de la famille — c'est lui qui défile s'il est grand —, puis l'annonce, collée
+  // au pied de page.
   return (
-    <div className="user-dashboard bg-white dark:bg-gray-900 flex-1 flex flex-col">
-      <AdCarousel fill />
+    <div className="user-dashboard bg-white dark:bg-gray-900 flex-1 min-h-0 flex flex-col">
+      <div className="flex-1 min-h-0 overflow-y-auto px-[10px]">
+        <Suspense fallback={<div className="h-24 m-2 rounded-xl bg-gray-100 animate-pulse" />}>
+          <ArbreFamille accueil />
+        </Suspense>
+      </div>
+      <div className="shrink-0 flex flex-col">
+        <AdCarousel fill />
+      </div>
     </div>
   );
 }
