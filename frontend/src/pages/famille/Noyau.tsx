@@ -4,6 +4,7 @@ import { AudioRecorder } from '../../components/AudioRecorder'
 import { VideoRecorder } from '../../components/VideoRecorder'
 import AjouterEnfantModal from '../../components/AjouterEnfantModal'
 import type { LienEnfant, LienParent } from '../../types/arbre'
+import BoutonRetour from '../../components/BoutonRetour'
 
 const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:5002'
 
@@ -558,7 +559,8 @@ export default function Noyau() {
 
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-gradient-to-b from-emerald-50 to-white dark:from-gray-900 dark:to-gray-900">
+      <div className="relative min-h-screen flex items-center justify-center bg-gradient-to-b from-emerald-50 to-white dark:from-gray-900 dark:to-gray-900">
+        <BoutonRetour forme="sombre" className="absolute top-3 left-2" />
         <p className="text-emerald-600 dark:text-emerald-400 font-medium">Chargement du noyau familial...</p>
       </div>
     )
@@ -574,7 +576,8 @@ export default function Noyau() {
         />
       )}
       <div className="bg-gradient-to-r from-emerald-600 to-teal-700 text-white px-4 py-6 sm:px-6">
-        <div className="max-w-3xl mx-auto flex items-start justify-between gap-3">
+        <div className="max-w-3xl mx-auto flex items-start gap-1">
+          <BoutonRetour forme="fleche" secours="/famille" className="-ml-3" />
           <div>
             <h1 className="text-2xl sm:text-3xl font-bold mt-1 flex items-center gap-2">🏠 Noyau Familial</h1>
             <p className="text-emerald-50 mt-1 text-sm">
@@ -848,13 +851,13 @@ export default function Noyau() {
       {showModal && <AddEntryModal onClose={() => setShowModal(false)} onSave={addEntry} />}
 
       {galeriePerso && (
-        <Suspense fallback={<div className="fixed inset-0 z-50 bg-white flex items-center justify-center text-emerald-600">Chargement de la galerie…</div>}>
+        <Suspense fallback={<div className="fixed inset-0 z-50 bg-white flex items-center justify-center text-emerald-600"><button type="button" onClick={() => setGaleriePerso(false)} aria-label="Retour au Noyau" className="absolute top-3 left-2 w-11 h-11 text-4xl font-bold leading-none text-gray-800">‹</button>Chargement de la galerie…</div>}>
           <GaleriePersonnelle onClose={() => setGaleriePerso(false)} />
         </Suspense>
       )}
 
       {notesPerso && (
-        <Suspense fallback={<div className="fixed inset-0 z-50 bg-white flex items-center justify-center text-emerald-600">Chargement de vos notes…</div>}>
+        <Suspense fallback={<div className="fixed inset-0 z-50 bg-white flex items-center justify-center text-emerald-600"><button type="button" onClick={() => setNotesPerso(false)} aria-label="Retour au Noyau" className="absolute top-3 left-2 w-11 h-11 text-4xl font-bold leading-none text-gray-800">‹</button>Chargement de vos notes…</div>}>
           <NotesPersonnelles genre={user?.genre} onClose={() => setNotesPerso(false)} />
         </Suspense>
       )}

@@ -1,3 +1,4 @@
+import BoutonRetour from '../components/BoutonRetour';
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { getSessionUser } from '../utils/auth';
@@ -146,7 +147,8 @@ export default function WalletPro() {
   const fmt = (n: number) => n.toLocaleString('fr-GN') + ' FG';
 
   if (loading) return (
-    <div className="min-h-screen flex items-center justify-center bg-gray-50">
+    <div className="relative min-h-screen flex items-center justify-center bg-gray-50">
+      <BoutonRetour forme="sombre" className="absolute top-3 left-2" />
       <div className="text-center">
         <div className="w-10 h-10 border-4 border-blue-600 border-t-transparent rounded-full animate-spin mx-auto mb-3" />
         <p className="text-gray-500 text-sm">Chargement de votre Moftal Pay Pro...</p>
@@ -190,6 +192,7 @@ export default function WalletPro() {
           style={{ background: 'linear-gradient(135deg,#1e3a5f,#2563eb)' }}>
           Créer un compte professionnel
         </button>
+        <BoutonRetour className="mt-3" />
       </div>
     </div>
   );

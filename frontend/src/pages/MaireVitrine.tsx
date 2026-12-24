@@ -8,6 +8,7 @@ import { usePhotosSite } from "../utils/photosSite";
 import { useTraduction } from "../i18n/traduction";
 import type { EtablissementPublic, StatsMairieVitrine } from "../types/vitrine";
 import type { AgentMairie } from "../types/mairie";
+import BoutonRetour from "../components/BoutonRetour";
 
 const API_BASE = config.API_BASE_URL || "http://localhost:5002/api";
 
@@ -61,7 +62,8 @@ export default function MaireVitrine() {
   };
 
   if (loading) return (
-    <div style={{ display: "flex", alignItems: "center", justifyContent: "center", height: "100vh", background: "white" }}>
+    <div style={{ position: "relative", display: "flex", alignItems: "center", justifyContent: "center", height: "100vh", background: "white" }}>
+      <BoutonRetour forme="sombre" secours="/" className="absolute top-3 left-2" />
       <div style={{ textAlign: "center" }}>
         <div style={{ width: 48, height: 48, border: `3px solid #e2e8f0`, borderTopColor: BLUE, borderRadius: "50%", animation: "spin 0.8s linear infinite", margin: "0 auto 16px" }} />
         <p style={{ color: "#334155", fontSize: 14, fontWeight: 600 }}>{tr("Chargement en cours…")}</p>
@@ -71,7 +73,8 @@ export default function MaireVitrine() {
   );
 
   if (error || !mairie) return (
-    <div style={{ display: "flex", alignItems: "center", justifyContent: "center", height: "100vh", background: "#f8fafc" }}>
+    <div style={{ position: "relative", display: "flex", alignItems: "center", justifyContent: "center", height: "100vh", background: "#f8fafc" }}>
+      <BoutonRetour forme="sombre" secours="/" className="absolute top-3 left-2" />
       <div style={{ textAlign: "center", maxWidth: 400, padding: "0 24px" }}>
         <div style={{ fontSize: 48, marginBottom: 16 }}>🏛️</div>
         <h2 style={{ fontSize: 20, fontWeight: 700, color: "#0f172a", marginBottom: 8 }}>{tr("Mairie introuvable")}</h2>
@@ -128,6 +131,7 @@ export default function MaireVitrine() {
       <nav style={{ background: "white", borderBottom: "1px solid #e2e8f0", boxShadow: "0 2px 8px rgba(15,23,42,0.06)", position: "sticky", top: 0, zIndex: 100 }}>
         <div style={{ maxWidth: 1100, margin: "0 auto", padding: "0 20px", display: "flex", alignItems: "center", justifyContent: "space-between", height: 64 }}>
           <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
+            <BoutonRetour forme="sombre" secours="/" className="-ml-3 -mr-2" />
             <div style={{ width: 42, height: 42, borderRadius: 10, background: "white", border: "1px solid #e2e8f0", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 22, flexShrink: 0 }}>
               <LogoEtablissement src={mairie.logo_url} name={mairie.name} fontSize={18} />
             </div>

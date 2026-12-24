@@ -1,3 +1,4 @@
+import BoutonRetour from '../components/BoutonRetour';
 import { useState, useEffect, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { config } from '../config/api';
@@ -206,7 +207,8 @@ export default function EchangeQuaternaire() {
 
   if (loading) {
     return (
-      <div className="max-w-7xl mx-auto px-4 py-8">
+      <div className="relative max-w-7xl mx-auto px-4 py-8">
+        <BoutonRetour forme="sombre" className="absolute top-3 left-2" />
         <div className="flex items-center justify-center h-64">
           <p className="text-lg text-gray-600 dark:text-gray-400">{t('echange_tertiaire.loading')}</p>
         </div>

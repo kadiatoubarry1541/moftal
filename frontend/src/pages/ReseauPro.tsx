@@ -1,4 +1,5 @@
 ﻿import { useState, useEffect } from "react";
+import BoutonRetour from "../components/BoutonRetour";
 import { useNavigate, useParams } from "react-router-dom";
 import { config } from "../config/api";
 import { getSessionUser } from "../utils/auth";
@@ -303,7 +304,8 @@ export default function ReseauPro() {
   }
 
   if (loading) return (
-    <div style={{ display: "flex", justifyContent: "center", alignItems: "center", height: 300 }}>
+    <div style={{ position: "relative", display: "flex", justifyContent: "center", alignItems: "center", height: 300 }}>
+      <BoutonRetour forme="sombre" className="absolute top-3 left-2" />
       <div style={{ width: 32, height: 32, border: `3px solid ${cfg.bg}`, borderTopColor: cfg.color, borderRadius: "50%", animation: "spin .8s linear infinite" }} />
       <style>{`@keyframes spin{to{transform:rotate(360deg)}}`}</style>
     </div>

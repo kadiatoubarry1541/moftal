@@ -1,3 +1,4 @@
+import BoutonRetour from '../components/BoutonRetour';
 import { useEffect, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 
@@ -60,7 +61,8 @@ export default function PaiementResultat() {
   }, [isLoading, isPending, navigate, redirectTarget]);
 
   if (isLoading) return (
-    <div className="min-h-screen bg-gray-50 dark:bg-gray-950 flex items-center justify-center p-4">
+    <div className="relative min-h-screen bg-gray-50 dark:bg-gray-950 flex items-center justify-center p-4">
+      <BoutonRetour forme="sombre" className="absolute top-3 left-2" />
       <div className="text-center">
         <div className="w-10 h-10 border-4 border-blue-600 border-t-transparent rounded-full animate-spin mx-auto mb-3" />
         <p className="text-gray-500 text-sm">Vérification du paiement...</p>

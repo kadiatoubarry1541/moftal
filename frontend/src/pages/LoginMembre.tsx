@@ -3,6 +3,7 @@ import { useNavigate, useLocation } from 'react-router-dom'
 import { useI18n } from '../i18n/useI18n'
 import { TermsModal } from '../components/TermsModal';
 import { hasAcceptedTerms } from '../utils/conditionsUtilisation';
+import BoutonRetour from '../components/BoutonRetour'
 
 const API_BASE = import.meta.env.VITE_API_URL || ''
 
@@ -102,6 +103,7 @@ export function LoginMembre() {
     )}
     <div className="login-membre py-8 px-4">
       <div className="login-container">
+        <BoutonRetour vers="/" />
         <div className="flex justify-center mb-4">
           <img src="/logo-moftal.svg" alt="Moftal" style={{ width: 130, height: 130, display: 'block' }} />
         </div>
