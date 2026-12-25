@@ -48,7 +48,7 @@ export default function ApercuPrecieux() {
       <div key={a.id} className={`border rounded-xl p-3 flex items-center gap-3 ${estPrecieux ? 'border-amber-200 bg-amber-50/60' : 'border-gray-100'}`}>
         <div className="w-12 h-12 shrink-0 rounded-full bg-emerald-100 text-emerald-700 font-bold flex items-center justify-center">{a.initiale}</div>
         <div className="flex-1 min-w-0">
-          <p className="font-semibold text-gray-900 text-sm truncate">
+          <p className="font-semibold text-gray-900 text-sm break-words">
             {a.nom}{estPrecieux && <span className="ml-1">💎</span>}
           </p>
           <p className="text-xs text-gray-500">{tr('Ami(e)')}</p>

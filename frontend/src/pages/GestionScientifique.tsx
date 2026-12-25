@@ -294,9 +294,9 @@ export default function GestionScientifique() {
             <div style={{ display:"flex", flexDirection:"column", gap:8 }}>
               {members.length === 0 && <div style={{ textAlign:"center", padding:"40px", color:"#94a3b8" }}>Aucun chercheur enregistré</div>}
               {members.map((m) => (
-                <div key={m.id} style={{ background:"white", border:`1px solid ${INDIGO_BORDER}`, borderRadius:10, padding:"14px 18px", display:"flex", alignItems:"center", gap:14 }}>
+                <div key={m.id} style={{ background:"white", border:`1px solid ${INDIGO_BORDER}`, borderRadius:10, padding:"14px 18px", display: "flex", flexWrap: "wrap", alignItems:"center", gap:14 }}>
                   <div style={{ width:42, height:42, borderRadius:10, background:INDIGO_BG, display:"flex", alignItems:"center", justifyContent:"center", fontSize:22 }}>🔬</div>
-                  <div style={{ flex:1 }}>
+                  <div style={{ flex: "1 1 150px" }}>
                     <div style={{ fontWeight:700, color:"#0f172a", fontSize:14 }}>{m.titre} {m.nom} {m.prenom}</div>
                     <div style={{ fontSize:12, color:"#64748b", marginTop:2 }}>{m.domaine} {m.institution ? `· ${m.institution}` : ""} {m.telephone ? `· ${m.telephone}` : ""}</div>
                   </div>
@@ -339,9 +339,9 @@ export default function GestionScientifique() {
                 const sc = STATUT_COLORS[p.statut] || STATUT_COLORS.en_cours;
                 return (
                   <div key={p.id} style={{ background:"white", border:`1px solid ${INDIGO_BORDER}`, borderRadius:12, padding:"16px 20px" }}>
-                    <div style={{ display:"flex", justifyContent:"space-between", alignItems:"flex-start", marginBottom:6 }}>
+                    <div style={{ display: "flex", flexWrap: "wrap", justifyContent:"space-between", alignItems:"flex-start", marginBottom:6 }}>
                       <div style={{ fontWeight:700, color:"#0f172a", fontSize:15 }}>{p.titre}</div>
-                      <div style={{ display:"flex", gap:6 }}>
+                      <div style={{ display: "flex", flexWrap: "wrap", gap:6 }}>
                         <select value={p.statut} onChange={e => updatePubStatut(p.id, e.target.value)} style={{ padding:"3px 8px", border:`1px solid ${sc.color}33`, borderRadius:8, fontSize:12, color:sc.color, background:sc.bg, fontWeight:600, cursor:"pointer" }}>
                           <option value="en_cours">En cours</option><option value="soumis">Soumis</option><option value="publie">Publié</option><option value="rejete">Rejeté</option>
                         </select>
@@ -391,9 +391,9 @@ export default function GestionScientifique() {
                 const sc = STATUT_COLORS[p.statut] || STATUT_COLORS.en_cours;
                 return (
                   <div key={p.id} style={{ background:"white", border:`1px solid ${INDIGO_BORDER}`, borderRadius:12, padding:"16px 20px" }}>
-                    <div style={{ display:"flex", justifyContent:"space-between", marginBottom:6 }}>
+                    <div style={{ display: "flex", flexWrap: "wrap", justifyContent:"space-between", marginBottom:6 }}>
                       <div style={{ fontWeight:700, color:"#0f172a", fontSize:15 }}>{p.titre}</div>
-                      <div style={{ display:"flex", gap:6 }}>
+                      <div style={{ display: "flex", flexWrap: "wrap", gap:6 }}>
                         <select value={p.statut} onChange={e => updatePrjStatut(p.id, e.target.value)} style={{ padding:"3px 8px", border:`1px solid ${sc.color}33`, borderRadius:8, fontSize:12, color:sc.color, background:sc.bg, fontWeight:600, cursor:"pointer" }}>
                           <option value="planifie">Planifié</option><option value="en_cours">En cours</option><option value="termine">Terminé</option><option value="suspendu">Suspendu</option>
                         </select>
@@ -434,9 +434,9 @@ export default function GestionScientifique() {
               {announcements.length === 0 && <div style={{ textAlign:"center", padding:"40px", color:"#94a3b8" }}>Aucune annonce publiée</div>}
               {announcements.map((a) => (
                 <div key={a.id} style={{ background:"white", border:`1px solid ${INDIGO_BORDER}`, borderRadius:12, padding:"16px 20px" }}>
-                  <div style={{ display:"flex", justifyContent:"space-between", marginBottom:8 }}>
+                  <div style={{ display: "flex", flexWrap: "wrap", justifyContent:"space-between", marginBottom:8 }}>
                     <div><div style={{ fontWeight:700, color:"#0f172a", fontSize:15 }}>{a.titre}</div><div style={{ fontSize:11, color:"#94a3b8" }}>{fmtDate(a.created_at)}</div></div>
-                    <div style={{ display:"flex", gap:8 }}>
+                    <div style={{ display: "flex", flexWrap: "wrap", gap:8 }}>
                       <span style={{ padding:"2px 10px", background:INDIGO_BG, color:INDIGO, borderRadius:20, fontSize:11, fontWeight:600 }}>{a.type}</span>
                       {peutGerer && <button onClick={() => deleteAnn(a.id)} style={{ background:"#fee2e2", color:"#dc2626", border:"none", borderRadius:6, padding:"4px 10px", cursor:"pointer", fontSize:12 }}>Suppr.</button>}
                     </div>

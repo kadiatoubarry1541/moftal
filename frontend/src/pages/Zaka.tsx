@@ -1642,7 +1642,7 @@ export default function Zaka() {
 
       {/* Modal de consultation d'un cours */}
       {selectedCourse && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
           <div className="bg-white rounded-lg p-6 w-full max-w-2xl max-h-[90vh] overflow-y-auto">
             <div className="flex flex-wrap justify-between items-center mb-4 gap-3">
               <h3 className="text-xl font-bold text-gray-900">{selectedCourse.title}</h3>
@@ -1675,7 +1675,7 @@ export default function Zaka() {
 
       {/* Modal de don */}
       {showDonationForm && selectedPoorPerson && (
-          <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+          <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
           <div className="bg-white rounded-lg p-6 w-full max-w-md">
             <h3 className="text-xl font-bold text-gray-900 mb-4">
               {t('zaka.give_zakat_to_prefix')} {selectedPoorPerson.prenom} {selectedPoorPerson.nomFamille}
@@ -1761,7 +1761,7 @@ export default function Zaka() {
 
       {/* Modal de calcul de zakat */}
       {showZakatForm && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
           <div className="bg-white rounded-lg p-6 w-full max-w-md">
             <h3 className="text-xl font-bold text-gray-900 mb-4">{t('zaka.calculate_my_zakat_title')}</h3>
             <div className="space-y-4">
@@ -1818,7 +1818,7 @@ export default function Zaka() {
 
       {/* Modal de création de communauté */}
       {showCreateCommunity && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
           <div className="bg-white rounded-lg p-6 w-full max-w-md">
             <h3 className="text-xl font-bold text-gray-900 mb-4">{t('zaka.create_community_title')}</h3>
             <div className="space-y-4">
@@ -1882,7 +1882,7 @@ export default function Zaka() {
 
       {/* Modal d'inscription à une formation */}
       {showRegistrationForm && selectedFormation && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
           <div className="bg-white rounded-lg p-6 w-full max-w-md">
             <h3 className="text-xl font-bold text-gray-900 mb-4">
               {t('echange_primaire.register_for')} {selectedFormation.title}
@@ -1933,7 +1933,7 @@ export default function Zaka() {
 
       {/* Modal de demande de stage */}
       {showStageRequestForm && selectedStage && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
           <div className="bg-white rounded-lg p-6 w-full max-w-md">
             <h3 className="text-xl font-bold text-gray-900 mb-4">
               {t('echange_primaire.request_from')} {selectedStage.title}

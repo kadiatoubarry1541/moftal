@@ -722,8 +722,8 @@ export default function DefiEducatifContent({ userData }: DefiEducatifContentPro
             <p className="text-white/80 mb-2">
               {allPlayers.map(p => p.numeroH).join(', ')} - Partagez les 50 000 points selon vos performances éducatives
             </p>
-            <div className="inline-flex items-center gap-2 bg-white/20 border border-yellow-400/50 rounded-lg px-4 py-2">
-              <span className="text-white/70 text-sm">ID du défi :</span>
+            <div className="inline-flex flex-wrap justify-center items-center gap-x-2 gap-y-1 bg-white/20 border border-yellow-400/50 rounded-lg px-4 py-2">
+              <span className="text-white/70 text-sm whitespace-nowrap">ID du défi :</span>
               <span className="text-yellow-400 font-bold text-lg">{game.id}</span>
               <button
                 onClick={() => { navigator.clipboard?.writeText(String(game.id)); }}

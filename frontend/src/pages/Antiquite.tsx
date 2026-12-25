@@ -280,7 +280,7 @@ Plusieurs villes guinéennes sont devenues des centres commerciaux importants :
               </p>
             </div>
             <div className="hidden lg:block">
-              <div className="bg-white bg-opacity-10 backdrop-blur-sm rounded-xl p-6">
+              <div className="bg-white/10 backdrop-blur-sm rounded-xl p-6">
                 <div className="text-center">
                   <div className="text-3xl font-bold mb-2">{sections.length}</div>
                   <div className="text-sm text-blue-100">Sections</div>
@@ -437,7 +437,7 @@ Plusieurs villes guinéennes sont devenues des centres commerciaux importants :
                 </div>
                 <button
                   onClick={() => setSelectedSection(section)}
-                  className="px-6 py-3 bg-white bg-opacity-20 hover:bg-opacity-30 rounded-xl transition-all duration-200 font-semibold backdrop-blur-sm"
+                  className="px-6 py-3 bg-white/20 hover:bg-white/30 rounded-xl transition-all duration-200 font-semibold backdrop-blur-sm"
                 >
                   📖 Lire la suite
                 </button>
@@ -484,7 +484,7 @@ Plusieurs villes guinéennes sont devenues des centres commerciaux importants :
 
       {/* Modal de lecture détaillée */}
       {selectedSection && (
-        <div className="fixed inset-0 bg-black bg-opacity-60 flex items-center justify-center z-50 p-4 backdrop-blur-sm">
+        <div className="fixed inset-0 bg-black/60 flex items-center justify-center z-50 p-4 backdrop-blur-sm">
           <div className="bg-white rounded-2xl shadow-2xl max-w-5xl w-full max-h-[90vh] overflow-y-auto">
             {/* En-tête modal */}
             <div className="bg-gradient-to-r from-blue-600 to-indigo-600 text-white p-5 sm:p-8">
@@ -499,7 +499,7 @@ Plusieurs villes guinéennes sont devenues des centres commerciaux importants :
                 </div>
                 <button
                   onClick={() => setSelectedSection(null)}
-                  className="px-4 py-2 bg-white bg-opacity-20 hover:bg-opacity-30 rounded-xl transition-all duration-200 font-semibold backdrop-blur-sm"
+                  className="px-4 py-2 bg-white/20 hover:bg-white/30 rounded-xl transition-all duration-200 font-semibold backdrop-blur-sm"
                 >
                   ✕ Fermer
                 </button>
