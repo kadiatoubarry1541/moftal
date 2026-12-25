@@ -109,7 +109,7 @@ export default function AdminRetraits() {
     <div className="min-h-screen bg-gray-50">
       {/* HEADER */}
       <div className="bg-gradient-to-r from-emerald-700 to-emerald-500 text-white px-4 py-5">
-        <button onClick={() => navigate(-1)} className="text-white/80 text-sm mb-3 flex items-center gap-1">
+        <button onClick={() => navigate(-1)} className="shrink-0 whitespace-nowrap text-white/80 text-sm mb-3 flex items-center gap-1">
           ← Retour
         </button>
         <h1 className="text-2xl font-bold">Demandes de retrait</h1>

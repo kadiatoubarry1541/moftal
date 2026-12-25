@@ -891,3 +891,37 @@ html[data-langue="ar"] :is(p, h1, h2, h3, h4, h5, h6, li, dt, dd, label, td, th,
 [lang="man"], [lang="ff"], .ecriture-locale {
   font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, var(--polices-ecritures), sans-serif;
 }
+
+/* ── Accueil connecté : la page tient dans l'écran ──
+   Téléphone couché (écran trop court) : la page défile normalement, l'arbre reste
+   lisible et la barre des 6 boutons reste collée en bas. */
+.accueil-ecran { height: 100dvh; }
+.annonce-accueil { width: min(100%, 88dvh); }
+@media (max-height: 500px) and (orientation: landscape) {
+  .accueil-ecran { height: auto; }
+  .accueil-entete { position: relative !important; }
+  .accueil-ecran { padding-bottom: 68px; }
+  .accueil-menu { position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; }
+  .annonce-accueil { width: min(100%, 480px); }
+}
+
+/* ── Grands écrans ── textes, boutons et cadres (mesurés en rem) grandissent
+   ensemble : la page garde ses proportions au lieu de rester petite au milieu. */
+@media (min-width: 1600px) { html { font-size: 106.25%; } }
+@media (min-width: 1900px) { html { font-size: 112.5%; } }
+@media (min-width: 2400px) { html { font-size: 137.5%; } }
+
+/* ── Toutes les pages ── une page n'est jamais plus large que l'écran : son cadre part
+   de la largeur disponible (il gardait celle de son contenu et dépassait à droite sur
+   tablette et téléphone couché). Sa largeur maximale reste celle choisie par la page. */
+.page-moftal > div:not(.fixed):not([style*="position: fixed"]) {
+  width: 100%;
+  min-width: 0;
+}
+
+/* Gestions et sites des établissements : sur grand écran, le cadre s'élargit */
+@media (min-width: 1500px) {
+  .pro-page [style*="margin: 0px auto"]:is([style*="max-width: 900px"], [style*="max-width: 960px"], [style*="max-width: 980px"], [style*="max-width: 1000px"], [style*="max-width: 1100px"]) {
+    max-width: 1360px !important;
+  }
+}

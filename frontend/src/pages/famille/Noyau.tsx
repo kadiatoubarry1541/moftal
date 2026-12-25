@@ -576,7 +576,7 @@ export default function Noyau() {
         />
       )}
       <div className="bg-gradient-to-r from-emerald-600 to-teal-700 text-white px-4 py-6 sm:px-6">
-        <div className="max-w-3xl mx-auto flex items-start gap-1">
+        <div className="max-w-3xl lg:max-w-6xl mx-auto flex items-start gap-1">
           <BoutonRetour forme="fleche" secours="/famille" className="-ml-3" />
           <div>
             <h1 className="text-2xl sm:text-3xl font-bold mt-1 flex items-center gap-2">🏠 Noyau Familial</h1>
@@ -588,7 +588,7 @@ export default function Noyau() {
         </div>
       </div>
 
-      <div className="max-w-3xl mx-auto px-4 py-6 sm:px-6">
+      <div className="max-w-3xl lg:max-w-6xl mx-auto px-4 py-6 sm:px-6">
         {/* ════ Ma famille proche : chaque personne est cliquable ════ */}
         <div className="mb-6 space-y-4">
           {(() => {

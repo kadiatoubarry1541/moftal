@@ -712,7 +712,7 @@ export default function HistoireHumanite({ estAbonne = true }: { estAbonne?: boo
                 ✍️ {t('recit.write_my_story')} (G96)
               </button>
               <button onClick={() => navigate(-1)}
-                className="bg-white text-black px-5 py-2.5 rounded-lg font-semibold hover:bg-gray-100 transition-colors shadow-md text-sm border-2 border-white">
+                className="shrink-0 whitespace-nowrap bg-white text-black px-5 py-2.5 rounded-lg font-semibold hover:bg-gray-100 transition-colors shadow-md text-sm border-2 border-white">
                 {t('btn.back_arrow')}
               </button>
             </div>
@@ -782,7 +782,7 @@ export default function HistoireHumanite({ estAbonne = true }: { estAbonne?: boo
           <section>
             <div className="flex items-center gap-3 mb-2">
               <div className="flex-1 h-px bg-gray-300"></div>
-              <h2 className="text-lg font-bold text-gray-800 flex items-center gap-2 whitespace-nowrap">
+              <h2 className="text-lg font-bold text-gray-800 flex items-center gap-2 flex-wrap justify-center sm:flex-nowrap sm:whitespace-nowrap">
                 📜 {t('recit.historical_heritage_title')}
                 <span className="text-sm font-normal bg-gray-100 text-gray-700 px-2 py-0.5 rounded-full">
                   {filteredHistorical.length} {t('recit.generation_word')}{filteredHistorical.length > 1 ? 's' : ''}
@@ -861,7 +861,7 @@ export default function HistoireHumanite({ estAbonne = true }: { estAbonne?: boo
         <section>
           <div className="flex items-center gap-3 mb-2">
             <div className="flex-1 h-px bg-gray-300"></div>
-            <h2 className="text-lg font-bold text-black flex items-center gap-2 whitespace-nowrap">
+            <h2 className="text-lg font-bold text-black flex items-center gap-2 flex-wrap justify-center sm:flex-nowrap sm:whitespace-nowrap">
               📖 {t('recit.personal_stories_title')}
               {!estAbonne && <span className="text-xs bg-gray-100 text-gray-700 px-2 py-0.5 rounded-full font-semibold">🔒 {t('recit.subscription_required')}</span>}
               {!loading && (

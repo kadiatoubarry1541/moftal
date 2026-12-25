@@ -77,6 +77,12 @@
     row-gap: 8px;
   }
 
+  /* En-tête : le nom de l'établissement garde assez de place pour ne jamais être
+     coupé au milieu d'un mot ; les boutons passent dessous */
+  .pro-page [style*="justify-content: space-between"] > [style*="flex: 1 1 0%"][style*="overflow: hidden"] {
+    flex-basis: min(100%, 230px) !important;
+  }
+
   /* Barres de navigation des sites vitrines : tout reste visible (retour à la ligne) */
   .pro-page nav > div {
     height: auto !important;

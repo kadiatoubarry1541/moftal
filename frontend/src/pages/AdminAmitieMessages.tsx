@@ -61,7 +61,7 @@ export default function AdminAmitieMessages() {
     <div className="min-h-screen bg-gray-50">
       <div className="bg-gradient-to-r from-pink-600 to-rose-600 text-white px-4 py-4">
         <div className="max-w-lg mx-auto flex items-center gap-3">
-          <button onClick={() => navigate("/admin")} className="px-3 py-1.5 bg-white/20 hover:bg-white/30 rounded-lg text-sm">
+          <button onClick={() => navigate("/admin")} className="shrink-0 whitespace-nowrap px-3 py-1.5 bg-white/20 hover:bg-white/30 rounded-lg text-sm">
             {tr("← Retour")}
           </button>
           <div>

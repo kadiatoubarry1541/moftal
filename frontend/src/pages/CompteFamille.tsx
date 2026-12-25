@@ -747,7 +747,7 @@ export default function CompteFamille() {
         </div>
 
         <button onClick={() => navigate(-1)}
-          className="w-full py-3 rounded-2xl text-blue-700 font-semibold text-sm bg-white border border-blue-100 shadow-sm">
+          className="shrink-0 whitespace-nowrap w-full py-3 rounded-2xl text-blue-700 font-semibold text-sm bg-white border border-blue-100 shadow-sm">
           ← Retour
         </button>
       </div>
