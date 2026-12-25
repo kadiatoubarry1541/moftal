@@ -489,7 +489,7 @@ export default function ARetenir() {
               </button>
               <button
                 onClick={() => navigate('/moi')}
-                className="bg-white/20 hover:bg-white/30 text-white px-5 py-2.5 rounded-lg font-semibold transition-colors shadow-lg text-sm border border-white/30"
+                className="shrink-0 whitespace-nowrap bg-white/20 hover:bg-white/30 text-white px-5 py-2.5 rounded-lg font-semibold transition-colors shadow-lg text-sm border border-white/30"
               >
                 ← Retour
               </button>

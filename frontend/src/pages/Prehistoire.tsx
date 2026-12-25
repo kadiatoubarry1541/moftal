@@ -230,7 +230,7 @@ Ces outils témoignent de l'adaptation des populations aux changements climatiqu
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
       <button
         onClick={() => window.history.back()}
-        className="mb-6 px-4 py-2 bg-gray-100 hover:bg-gray-200 text-gray-700 font-medium rounded-lg transition-colors duration-200 flex items-center gap-2"
+        className="shrink-0 whitespace-nowrap mb-6 px-4 py-2 bg-gray-100 hover:bg-gray-200 text-gray-700 font-medium rounded-lg transition-colors duration-200 flex items-center gap-2"
       >
         ← Retour
       </button>
@@ -266,7 +266,7 @@ Ces outils témoignent de l'adaptation des populations aux changements climatiqu
       </div>
 
       {/* Actions rapides */}
-      <div className="flex gap-4 mb-8">
+      <div className="flex gap-4 mb-8 flex-wrap">
         <button
           onClick={() => isAdmin(userData) ? setShowCreateSection(true) : alert("Seul un administrateur peut ajouter une section d'histoire.")}
           className="px-8 py-4 bg-amber-600 text-white rounded-xl hover:bg-amber-700 transition-all duration-200 flex items-center gap-3 shadow-lg hover:shadow-xl"
