@@ -685,6 +685,17 @@ export async function computeAmountForPurpose(purpose, relatedId, user) {
     amount = montantDepot;
   }
 
+  // Zakat donnée directement à la personne choisie dans la liste —
+  // relatedId = "idPersonne:montant"
+  if (purpose === 'zakat_don_pauvre') {
+    const [idPauvre, m] = String(relatedId || '').split(':');
+    const montantDon = parseInt(m, 10);
+    if (!montantDon || montantDon < 1000) return { error: 'Montant minimum : 1 000 GNF.' };
+    const [[pauvre]] = await sequelize.query('SELECT 1 AS ok FROM zakat_poor_people WHERE CAST(id AS TEXT) = :idPauvre AND is_active = true', { replacements: { idPauvre } });
+    if (!pauvre) return { error: 'Cette personne n\'est plus dans la liste.' };
+    amount = montantDon;
+  }
+
   // Dépôt Compte Solidarité (quartier/sous-préfecture) — relatedId encodé
   // "scope:location:montant" car ce dépôt ne concerne pas l'auteur du paiement
   // lui-même (pas de compte perso) mais un lieu. La répartition (50% santé /
@@ -1169,6 +1180,25 @@ export async function handlePostPayment(payment) {
         { where: { id: payment.relatedId, statut: { [Op.ne]: 'paye' } } }
       );
       console.log(`✅ Don développement payé — ${payment.relatedId} | txRef: ${payment.txRef}`);
+    }
+
+    // ── Zakat versée directement à la personne choisie — pas de commission ──
+    if (payment.purpose === 'zakat_don_pauvre') {
+      const idPauvre = String(payment.relatedId || '').split(':')[0];
+      const user = await User.findOne({ where: { numeroH: payment.payerNumeroH } });
+      const nom = `${user?.prenom || ''} ${user?.nomFamille || ''}`.trim();
+      await sequelize.transaction(async (transaction) => {
+        const [[p]] = await sequelize.query(`
+          UPDATE zakat_poor_people SET solde_recu = solde_recu + :m, total_recu = total_recu + :m, updated_at = NOW()
+          WHERE CAST(id AS TEXT) = :idPauvre RETURNING prenom, nom_famille
+        `, { replacements: { m: payment.amount, idPauvre }, transaction });
+        if (!p) throw new Error('Bénéficiaire de la Zakat introuvable');
+        const vers = `${p.prenom} ${p.nom_famille}`;
+        await sequelize.query(`
+          INSERT INTO zakat_operations (type, de_numero_h, de_nom, vers_id, vers_nom, montant, currency, description, statut, created_at)
+          VALUES ('don_au_pauvre', :numeroH, :nom, :idPauvre, :vers, :m, 'GNF', :desc, 'confirme', NOW())
+        `, { replacements: { numeroH: payment.payerNumeroH, nom, idPauvre, vers, m: payment.amount, desc: `Zakat de ${nom} → ${vers}` }, transaction });
+      });
     }
 
     // ── Dépôt compte Zakat — pas de commission plateforme (argent religieux) ──

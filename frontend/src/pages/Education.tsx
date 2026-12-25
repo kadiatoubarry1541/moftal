@@ -1,3 +1,5 @@
+import ProfesseurIndependant from '../components/ProfesseurIndependant';
+import { getPhotoUrl } from '../utils/auth';
 import LectureCours, { type ContenuCours } from "../components/LectureCours";
 import { imprimerCertificat, type Certificat } from "../utils/certificat";
 import BoutonRetour from '../components/BoutonRetour';
@@ -37,6 +39,7 @@ interface Professor {
   ratings: number;
   // Renvoyés par le serveur (modèle Professor)
   specialty?: string;
+  photo?: string | null;
   hourlyRate?: string | number | null;
   bio?: string;
   reviews: unknown[];
@@ -81,6 +84,7 @@ interface ProfessorRequest {
   status: 'pending' | 'approved' | 'rejected';
   requestedAt: string;
   respondedAt?: string;
+  contact?: string | null;
 }
 
 interface Progress {
@@ -758,6 +762,7 @@ export default function Education() {
                         <div>
                           <h4 className="font-semibold text-gray-900">{request.professorName}</h4>
                           <p className="text-sm text-gray-600">{request.message}</p>
+                          {request.contact && <p className="text-sm font-medium text-green-700">📞 {request.contact}</p>}
                           <p className="text-sm text-gray-600">{t('education.requested_on')} {new Date(request.requestedAt).toLocaleDateString()}</p>
                         </div>
                         <span className={`px-3 py-1 rounded-full text-sm font-medium ${
@@ -780,6 +785,7 @@ export default function Education() {
 
         {activeTab === 'profs-disponibles' && (
           <div className="space-y-8">
+            <ProfesseurIndependant onChange={() => { loadProfessors(); loadMyProfessorProfile(); }} />
             {/* Professeurs Disponibles — chaque professeur avec les matières qu'il
                 est capable d'enseigner et sa localisation, comme les médecins sur
                 la page Santé (un seul professeur = une seule carte, une seule liste) */}
@@ -796,7 +802,11 @@ export default function Education() {
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 {professors.map((professor) => (
                   <div key={professor.id} className="border rounded-lg p-6 hover:shadow-md transition-shadow">
-                    <h3 className="text-xl font-semibold text-gray-900 mb-2">{professor.name}</h3>
+                    <div className="flex items-center gap-3 mb-2">
+                      {professor.photo && <img src={getPhotoUrl(professor.photo) || undefined} alt="" className="w-14 h-14 rounded-full object-cover border" />}
+                      <h3 className="text-xl font-semibold text-gray-900 break-words min-w-0">{professor.name}</h3>
+                    </div>
+                    {professor.city && <p className="text-sm text-gray-600 mb-2">📍 {professor.city}</p>}
                     <div className="space-y-2 mb-4">
                       {([
                         [t('education.formations_taught_label'), professor.specialty],

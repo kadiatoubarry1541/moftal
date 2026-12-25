@@ -75,6 +75,8 @@ const AdminBadges = lazy(() => import("./pages/AdminBadges"));
 const AdminModeration = lazy(() => import("./pages/AdminModeration"));
 const AdminPoints = lazy(() => import("./pages/AdminPoints"));
 const AdminRetraits = lazy(() => import("./pages/AdminRetraits"));
+const AdminProfesseurs = lazy(() => import("./pages/AdminProfesseurs"));
+const AdminZakat = lazy(() => import("./pages/AdminZakat"));
 const AdminVerification = lazy(() => import("./pages/AdminVerification"));
 const AdminAmitieMessages = lazy(() => import("./pages/AdminAmitieMessages"));
 const AcheterPoints = lazy(() => import("./pages/AcheterPoints"));
@@ -754,6 +756,8 @@ function App() {
           <Route path="/admin/governments" element={<AdminGovernments />} />
           <Route path="/admin/points" element={<AdminPoints />} />
           <Route path="/admin/retraits" element={<AdminRetraits />} />
+          <Route path="/admin/professeurs" element={<AdminSeulement><AdminProfesseurs /></AdminSeulement>} />
+          <Route path="/admin/zakat" element={<AdminSeulement><AdminZakat /></AdminSeulement>} />
           <Route path="/admin/verification" element={<AdminVerification />} />
           <Route path="/acheter-points" element={<AcheterPoints />} />
           <Route path="/famille" element={<Famille />} />

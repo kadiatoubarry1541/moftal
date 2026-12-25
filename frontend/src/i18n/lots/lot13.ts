@@ -1,0 +1,30 @@
+import type { Lot } from "./type";
+// Professeurs indépendants, médecins et dépôt direct à une personne
+const lot: Lot = {
+  "Médecins et agents de santé": ["Doctors and health workers", "الأطباء والعاملون الصحيون", "Dɔgɔtɔrɔw ni kɛnɛyabaarakɛlaw", "Docteeruuji e gollooɓe cellal"],
+  "Vous êtes professeur ?": ["Are you a teacher?", "هل أنت أستاذ؟", "I ye karamɔgɔ ye wa?", "Ko a jannginoowo?"],
+  "Inscrivez-vous : après validation, les élèves vous trouvent ici et vous demandent des cours.": ["Sign up: once approved, students find you here and request lessons.", "سجّل نفسك: بعد الموافقة يجدك الطلاب هنا ويطلبون منك دروسًا.", "I tɔgɔ sɛbɛn: a sɔnnen kɔfɛ, kalandenw b'i ye yan ka kalan ɲini i fɛ.", "Winndito: si jaɓaama, janngooɓe yiyete ɗoo ɗaɓɓa e maa jannde."],
+  "Devenir professeur": ["Become a teacher", "كن أستاذًا", "Ka kɛ karamɔgɔ ye", "Wontude jannginoowo"],
+  "Ma fiche de professeur": ["My teacher profile", "ملفي كأستاذ", "N ka karamɔgɔya sɛbɛn", "Kaayit am jannginoowo"],
+  "Validée : les élèves vous voient.": ["Approved: students can see you.", "تمت الموافقة: الطلاب يرونك.", "A sɔnna: kalandenw b'i ye.", "Jaɓaama: janngooɓe ina yiye."],
+  "En pause : les élèves ne vous voient plus.": ["Paused: students no longer see you.", "متوقف مؤقتًا: لم يعد الطلاب يرونك.", "A jɔlen don: kalandenw t'i ye tugun.", "Ina darnii: janngooɓe yiyataa ma hannde."],
+  "Non validée. Corrigez votre fiche et renvoyez-la.": ["Not approved. Correct your profile and send it again.", "لم تتم الموافقة. صحّح ملفك وأعد إرساله.", "A ma sɔn. I ka sɛbɛn latilen k'a ci tugun.", "Jaɓaaka. Feewnu kaayit maa, neldaa kadi."],
+  "En attente de validation.": ["Awaiting approval.", "في انتظار الموافقة.", "A bɛ sɔnni makɔnɔ.", "Ina habbii jaɓeede."],
+  "Motif :": ["Reason:", "السبب:", "Kun:", "Sabaabu:"],
+  "Me mettre en pause": ["Pause my profile", "إيقاف مؤقت", "Ka n jɔ dɔɔnin", "Darnude seeɗa"],
+  "Redevenir disponible": ["Be available again", "العودة إلى الإتاحة", "Ka segin baara la", "Artude golle"],
+  "Modifier ma fiche": ["Edit my profile", "تعديل ملفي", "Ka n ka sɛbɛn yɛlɛma", "Waylude kaayit am"],
+  "Matières enseignées": ["Subjects taught", "المواد التي تدرّسها", "Kalan minnu b'i bolo", "Jannde nde janngintaa"],
+  "Ex : Mathématiques, Physique, Coran": ["E.g. Mathematics, Physics, Quran", "مثال: الرياضيات، الفيزياء، القرآن", "Misali: Jate, Fiziki, Kuranɛ", "Yeru: Hiisa, Fisik, Quraana"],
+  "Ville / quartier": ["City / neighborhood", "المدينة / الحي", "Dugu / kin", "Wuro / leegal"],
+  "Années d'expérience": ["Years of experience", "سنوات الخبرة", "San hakɛ baara la", "Duuɓi golle"],
+  "Tarif par heure (GNF)": ["Hourly rate (GNF)", "السعر بالساعة (فرنك غيني)", "Lɛrɛ kelen sɔngɔ (GNF)", "Coggu waktu (GNF)"],
+  "Diplômes (séparés par des virgules)": ["Diplomas (separated by commas)", "الشهادات (مفصولة بفواصل)", "Dipulɔmuw (virigili b'u cɛ)", "Seedantaagal (ceertina e wirgul)"],
+  "Présentation": ["About you", "نبذة عنك", "I yɛrɛ jirali", "Holliteede"],
+  "N'écrivez ni numéro ni e-mail : l'élève reçoit vos contacts quand vous acceptez sa demande.": ["Do not write a phone number or email: the student receives your contact details when you accept the request.", "لا تكتب رقمًا ولا بريدًا إلكترونيًا: يتلقى الطالب بيانات اتصالك عند قبول طلبه.", "Kana nimɔrɔ walima imɛli sɛbɛn: kalanden b'i ka nimɔrɔ sɔrɔ ni i sɔnna a ka ɲinini ma.", "Hoto winndu limre wolla e-mail: jannguɗo heɓat ɗum si a jaɓii ɗaɓɓaande mum."],
+  "Demandes reçues": ["Requests received", "الطلبات الواردة", "Ɲinini sɔrɔlenw", "Ɗaɓɓaaɗe keɓaaɗe"],
+  "Faire un dépôt à {nom}": ["Send money to {nom}", "إرسال مال إلى {nom}", "Wari ci {nom} ma", "Neldude {nom} kaalis"],
+  "Montant minimum : 1 000 GNF.": ["Minimum amount: 1,000 GNF.", "الحد الأدنى: 1000 فرنك غيني.", "Wari dɔgɔman: 1 000 GNF.", "Ko ɓuri famɗude: 1 000 GNF."],
+  "Déjà sur votre compte Zakat : {n} GNF": ["Already in your Zakat account: {n} GNF", "موجود في حساب الزكاة: {n} فرنك غيني", "A bɛ i ka jaka konti kɔnɔ kaban: {n} GNF", "Ina woni e konte maa jakka: {n} GNF"],
+};
+export default lot;
