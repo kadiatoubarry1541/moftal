@@ -1,3 +1,4 @@
+import { uneSeuleFois } from '../utils/uneSeuleFois.js';
 import express from 'express';
 import { relationsConfirmees, lienDeSang, lienDeclare, ontDesEnfantsEnsemble } from '../utils/liensFamille.js';
 import multer from 'multer';
@@ -17,6 +18,7 @@ import { notifierNouveauMessage } from '../services/notificationMessages.js';
 import { Op } from 'sequelize';
 import { OFFRES_GALERIES, coutVideo, genreMedia, resumeOffre, placeDansGalerie, refusOffre } from '../utils/offreGaleries.js';
 import { estDeLaFamille } from '../services/enfantsSansCompte.js';
+import { lirePersonne } from '../utils/lirePersonne.js';
 
 // Upload en mémoire — jamais sur le disque du serveur (effacé à chaque
 // redémarrage/redéploiement) — puis envoyé vers le stockage cloud.
@@ -28,6 +30,7 @@ router.use(authenticate);
 
 // Crée la table couple_activities si elle n'existe pas (dev ET production)
 async function ensureCoupleActivityTable() {
+  return uneSeuleFois('couple:ensureCoupleActivityTable', async () => {
   try {
     await sequelize.query(`
       CREATE TABLE IF NOT EXISTS "couple_activities" (
@@ -49,11 +52,14 @@ async function ensureCoupleActivityTable() {
     await sequelize.query(`ALTER TABLE "couple_activities" ALTER COLUMN "media_url" TYPE TEXT;`).catch(() => {});
   } catch (err) {
     console.warn('⚠️ ensureCoupleActivityTable:', err.message);
+    throw err; // réessayé à la prochaine requête
   }
+  }).catch(() => {});
 }
 
 // Crée la table couple_messages si elle n'existe pas (dev ET production)
 async function ensureCoupleMessagesTable() {
+  return uneSeuleFois('couple:ensureCoupleMessagesTable', async () => {
   try {
     await sequelize.query(`
       CREATE TABLE IF NOT EXISTS "couple_messages" (
@@ -71,7 +77,9 @@ async function ensureCoupleMessagesTable() {
     await sequelize.query(`CREATE INDEX IF NOT EXISTS idx_cm_link ON "couple_messages" ("link_id");`).catch(() => {});
   } catch (err) {
     console.warn('⚠️ ensureCoupleMessagesTable:', err.message);
+    throw err; // réessayé à la prochaine requête
   }
+  }).catch(() => {});
 }
 
 /** Vérifie que l'utilisateur fait bien partie de ce lien de couple. */
@@ -247,10 +255,7 @@ router.get('/pending-invitations', async (req, res) => {
     const withInitiator = await Promise.all(
       links.map(async (link) => {
         const initiatorNumeroH = link.initiatedByNumeroH;
-        const initiator = await User.findOne({
-          where: { numeroH: initiatorNumeroH },
-          attributes: ['numeroH', 'prenom', 'nomFamille', 'photo', 'genre']
-        });
+        const initiator = await lirePersonne(initiatorNumeroH, ['numeroH', 'prenom', 'nomFamille', 'photo', 'genre']);
         return { ...link.toJSON(), initiator: initiator ? initiator.toJSON() : null };
       })
     );
@@ -365,10 +370,7 @@ router.get('/pending-sent', async (req, res) => {
     const withPartner = await Promise.all(
       links.map(async (link) => {
         const partnerNumeroH = link.numeroH1 === user.numeroH ? link.numeroH2 : link.numeroH1;
-        const partner = await User.findOne({
-          where: { numeroH: partnerNumeroH },
-          attributes: ['numeroH', 'prenom', 'nomFamille', 'photo', 'genre']
-        });
+        const partner = await lirePersonne(partnerNumeroH, ['numeroH', 'prenom', 'nomFamille', 'photo', 'genre']);
         return { ...link.toJSON(), partner: partner ? partner.toJSON() : null };
       })
     );
@@ -476,10 +478,7 @@ router.get('/my-partner', async (req, res) => {
       const wives = await CoupleLink.getMyWives(user.numeroH);
       if (!wives.length) return res.json({ success: true, partner: null, link: null });
       const link = wives[0];
-      const partner = await User.findOne({
-        where: { numeroH: link.wifeNumeroH || link.numeroH2 },
-        attributes: ['numeroH', 'prenom', 'nomFamille', 'photo', 'genre']
-      });
+      const partner = await lirePersonne(link.wifeNumeroH || link.numeroH2, ['numeroH', 'prenom', 'nomFamille', 'photo', 'genre']);
       return res.json({ success: true, partner: partner?.toJSON() || null, link: { id: link.id, numeroMariageMairie: link.numeroMariageMairie } });
     }
 
@@ -508,10 +507,7 @@ router.get('/my-wives', async (req, res) => {
     const user = req.user;
     const wives = await CoupleLink.getMyWives(user.numeroH);
     const result = await Promise.all(wives.map(async (link) => {
-      const wife = await User.findOne({
-        where: { numeroH: link.wifeNumeroH || link.numeroH2 },
-        attributes: ['numeroH', 'prenom', 'nomFamille', 'photo', 'genre']
-      });
+      const wife = await lirePersonne(link.wifeNumeroH || link.numeroH2, ['numeroH', 'prenom', 'nomFamille', 'photo', 'genre']);
       return {
         link: { id: link.id, status: link.status, numeroMariageMairie: link.numeroMariageMairie, confirmedAt: link.confirmedAt },
         wife: wife?.toJSON() || null
@@ -534,10 +530,7 @@ router.get('/archived', async (req, res) => {
     const links = await CoupleLink.getArchivedLinks(user.numeroH);
     const result = await Promise.all(links.map(async (link) => {
       const partnerNumeroH = link.husbandNumeroH === user.numeroH ? link.wifeNumeroH : link.husbandNumeroH;
-      const partner = partnerNumeroH ? await User.findOne({
-        where: { numeroH: partnerNumeroH },
-        attributes: ['numeroH', 'prenom', 'nomFamille', 'photo']
-      }) : null;
+      const partner = partnerNumeroH ? await lirePersonne(partnerNumeroH, ['numeroH', 'prenom', 'nomFamille', 'photo']) : null;
       return { link: link.toJSON(), partner: partner?.toJSON() || null };
     }));
     res.json({ success: true, archived: result });
@@ -611,10 +604,7 @@ router.get('/broken', async (req, res) => {
       const partnerNumeroH = link.husbandNumeroH === user.numeroH ? link.wifeNumeroH
         : link.wifeNumeroH === user.numeroH ? link.husbandNumeroH
         : link.numeroH1 === user.numeroH ? link.numeroH2 : link.numeroH1;
-      const partner = partnerNumeroH ? await User.findOne({
-        where: { numeroH: partnerNumeroH },
-        attributes: ['numeroH', 'prenom', 'nomFamille', 'photo']
-      }) : null;
+      const partner = partnerNumeroH ? await lirePersonne(partnerNumeroH, ['numeroH', 'prenom', 'nomFamille', 'photo']) : null;
       return { link: link.toJSON(), partner: partner?.toJSON() || null };
     }));
     res.json({ success: true, broken: result });
@@ -1103,8 +1093,8 @@ router.get('/admin/all-links', async (req, res) => {
     const withUsers = await Promise.all(
       links.map(async (link) => {
         const [u1, u2] = await Promise.all([
-          User.findOne({ where: { numeroH: link.numeroH1 }, attributes: ['numeroH', 'prenom', 'nomFamille', 'photo'] }),
-          User.findOne({ where: { numeroH: link.numeroH2 }, attributes: ['numeroH', 'prenom', 'nomFamille', 'photo'] })
+          lirePersonne(link.numeroH1, ['numeroH', 'prenom', 'nomFamille', 'photo']),
+          lirePersonne(link.numeroH2, ['numeroH', 'prenom', 'nomFamille', 'photo'])
         ]);
         return {
           ...link.toJSON(),

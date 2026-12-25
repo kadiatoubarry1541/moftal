@@ -1,3 +1,5 @@
+import { refusArticles } from '../utils/articlesVente.js';
+import { uneSeuleFois } from '../utils/uneSeuleFois.js';
 import express from 'express';
 import { suivreProduitsDansEchange } from '../services/syncEchange.js';
 import { syncAccountFromTenant } from '../utils/tenantSync.js';
@@ -7,6 +9,7 @@ import { enforceGestionAccess } from '../middleware/gestionAccessGuard.js';
 import { ensureTenantExtraColumns } from './clinic-management.js';
 import { ajouterRouteRapport } from '../utils/routeRapport.js';
 import { avecAccesEmployes, ajouterRoutesAccesEmployes } from '../utils/accesEmployes.js';
+import { enregistrerParametres } from '../utils/routeParametres.js';
 
 const router = express.Router();
 // Produits ajoutés ici → visibles aussi dans la page Échange
@@ -16,6 +19,7 @@ router.use('/:tenantCode/products', suivreProduitsDansEchange('commerce_products
 const verifyTenant = avecAccesEmployes(verifyTenantProprietaire);
 
 export async function ensureStaffTable() {
+  return uneSeuleFois('commerce-management:ensureStaffTable', async () => {
   await sequelize.query(`
     CREATE TABLE IF NOT EXISTS commerce_staff (
       id           SERIAL PRIMARY KEY,
@@ -29,6 +33,7 @@ export async function ensureStaffTable() {
       created_at   TIMESTAMPTZ DEFAULT NOW()
     );
   `);
+  });
 }
 
 // Vérifie que le tenant appartient à l'utilisateur connecté (propriétaire, membre du
@@ -79,6 +84,7 @@ function pasCaissier(req, res, next) {
 
 // ─── EXTRAS (traçabilité stock, annulation de vente) ───────────────────────────
 export async function ensureCommerceExtras() {
+  return uneSeuleFois('commerce-management:ensureCommerceExtras', async () => {
   await sequelize.query(`
     CREATE TABLE IF NOT EXISTS commerce_stock_movements (
       id           SERIAL PRIMARY KEY,
@@ -103,10 +109,12 @@ export async function ensureCommerceExtras() {
       created_at   TIMESTAMPTZ DEFAULT NOW()
     );
   `);
+  });
 }
 
 // ─── FOURNISSEURS & ACHATS ──────────────────────────────────────────────────────
 async function ensureSuppliersTables() {
+  return uneSeuleFois('commerce-management:ensureSuppliersTables', async () => {
   await sequelize.query(`
     CREATE TABLE IF NOT EXISTS commerce_suppliers (
       id           SERIAL PRIMARY KEY,
@@ -128,6 +136,7 @@ async function ensureSuppliersTables() {
       created_at    TIMESTAMPTZ DEFAULT NOW()
     );
   `);
+  });
 }
 
 // Champ laissé vide ou absent : la valeur enregistrée ne change pas
@@ -195,6 +204,7 @@ router.delete('/:tenantCode/staff/:id', authenticate, verifyTenant, pasCaissier,
 
 // ─── AVIS CLIENTS ────────────────────────────────────────────────────────────────
 export async function ensureCommerceReviewsTable() {
+  return uneSeuleFois('commerce-management:ensureCommerceReviewsTable', async () => {
   await sequelize.query(`
     CREATE TABLE IF NOT EXISTS commerce_reviews (
       id           SERIAL PRIMARY KEY,
@@ -206,6 +216,7 @@ export async function ensureCommerceReviewsTable() {
       created_at   TIMESTAMPTZ DEFAULT NOW()
     );
   `);
+  });
 }
 
 router.get('/:tenantCode/reviews', authenticate, verifyTenant, async (req, res) => {
@@ -232,29 +243,7 @@ router.delete('/:tenantCode/reviews/:id', authenticate, verifyTenant, pasCaissie
 });
 
 // ─── PARAMÈTRES (nom, logo, contact, horaires, urgence) ────────────────────────
-router.put('/:tenantCode/settings', authenticate, verifyTenant, pasCaissier, async (req, res) => {
-  try {
-    await ensureTenantExtraColumns();
-    const { name, logo_url, address, phone, email, description, horaires, phone_urgence } = req.body;
-    const code = req.params.tenantCode;
-    await sequelize.query(
-      `UPDATE management_tenants SET
-        name          = COALESCE(:name, name),
-        logo_url      = COALESCE(NULLIF(:logo, ''), logo_url),
-        address       = :address,
-        phone         = :phone,
-        email         = :email,
-        description   = :desc,
-        horaires      = :horaires,
-        phone_urgence = :phone_urgence
-       WHERE tenant_code = :code`,
-      { replacements: { name: name || null, hasLogo: logo_url !== undefined, logo: logo_url || null, address: address || null, phone: phone || null, email: email || null, desc: description || null, horaires: horaires || null, phone_urgence: phone_urgence || null, code } }
-    );
-    const [updated] = await sequelize.query(`SELECT * FROM management_tenants WHERE tenant_code = :code LIMIT 1`, { replacements: { code }, type: sequelize.QueryTypes.SELECT });
-    await syncAccountFromTenant(req.params.tenantCode);
-    res.json({ success: true, tenant: updated });
-  } catch (e) { res.status(500).json({ success: false, message: e.message }); }
-});
+router.put('/:tenantCode/settings', authenticate, verifyTenant, pasCaissier, enregistrerParametres);
 
 // ─── DASHBOARD ────────────────────────────────────────────────────────────────
 router.get('/:tenantCode/dashboard', authenticate, verifyTenant, async (req, res) => {
@@ -403,6 +392,8 @@ router.post('/:tenantCode/sales', authenticate, verifyTenant, async (req, res) =
     const code = req.params.tenantCode;
     if (!Array.isArray(items) || items.length === 0) return res.status(400).json({ success: false, message: 'Ajoutez au moins un article.' });
     if (est_credit && !String(client_nom || '').trim()) return res.status(400).json({ success: false, message: 'Nom du client obligatoire pour une vente à crédit.' });
+    const refus = refusArticles(items);
+    if (refus) return res.status(400).json({ success: false, message: refus });
     const brut = (items || []).reduce((s, i) => s + (+i.prix_unitaire || 0) * (+i.quantite || 1), 0);
     const total = Math.max(0, brut - (+remise || 0));
     // Argent reçu : ce qui est saisi ; sinon tout (vente comptant) ou rien (crédit)

@@ -1,5 +1,6 @@
 import { sequelize } from '../config/database.js';
 import { PRIX_VENDEUR_ECHANGE } from '../routes/payment.js';
+import { finEssaiGratuit } from './lancement.js';
 
 /**
  * Droit de publier dans Échange, donné par l'admin à la personne de son
@@ -7,7 +8,7 @@ import { PRIX_VENDEUR_ECHANGE } from '../routes/payment.js';
  * secondaire, tertiaire, quaternaire, restaurants).
  *
  * Donner le droit = un compte « vendeur Échange » (moftal_vendor) approuvé
- * pour ce secteur. Comme tout vendeur, la personne le paie à son prix
+ * pour ce secteur : 3 mois gratuits, puis la personne le paie à son prix
  * (PRIX_VENDEUR_ECHANGE), en plus de ses autres comptes (commerce, école…) :
  * chaque compte se paie séparément. Retirer le droit désactive ce compte
  * (son historique de paiement est gardé ; le redonner le réactive).
@@ -17,7 +18,7 @@ export const SECTEURS_ECHANGE = ['primaire', 'secondaire', 'tertiaire', 'quatern
 /** Droits de toutes les personnes : { [NuméroH]: [{ secteur, paye, jusquau, prix }] } (page admin). */
 export async function tousLesDroits() {
   const rows = await sequelize.query(
-    `SELECT owner_numero_h, sub_sector, subscription_status::text AS statut, subscription_valid_until
+    `SELECT owner_numero_h, sub_sector, subscription_status::text AS statut, subscription_valid_until, is_trial
        FROM professional_accounts
       WHERE type = 'moftal_vendor' AND status = 'approved' AND is_active = true AND sub_sector IN (:secteurs)
       ORDER BY created_at`,
@@ -30,6 +31,7 @@ export async function tousLesDroits() {
     (droits[r.owner_numero_h] ||= []).push({
       secteur: r.sub_sector,
       paye: r.statut === 'active' && !!jusquau && jusquau > maintenant,
+      essai: !!r.is_trial,
       jusquau: r.subscription_valid_until,
       prix: PRIX_VENDEUR_ECHANGE[r.sub_sector] || null,
     });
@@ -39,7 +41,7 @@ export async function tousLesDroits() {
 
 /**
  * Donne à la personne exactement les secteurs cochés : comptes vendeur créés
- * ou réactivés (approuvés, à payer), comptes des secteurs décochés désactivés.
+ * ou réactivés (approuvés, 3 mois gratuits), comptes des secteurs décochés désactivés.
  * Renvoie les secteurs nouvellement ouverts.
  */
 export async function enregistrerDroits({ ownerNumeroH, nom, telephone, ville }, secteurs, parNumeroH) {
@@ -58,20 +60,23 @@ export async function enregistrerDroits({ ownerNumeroH, nom, telephone, ville },
         if (actif) continue;
         ouverts.push(secteur);
         if (compte) {
-          // Pas d'essai gratuit : le vendeur paie avant de publier
+          // Jamais ouvert avant : ses 3 mois gratuits commencent ; sinon il garde ses dates
           await sequelize.query(
-            `UPDATE professional_accounts SET status = 'approved', is_active = true, is_trial = false,
+            `UPDATE professional_accounts SET status = 'approved', is_active = true,
+               is_trial = CASE WHEN subscription_valid_until IS NULL THEN true ELSE is_trial END,
+               subscription_status = CASE WHEN subscription_valid_until IS NULL THEN 'active' ELSE subscription_status END,
+               subscription_valid_until = COALESCE(subscription_valid_until, :fin),
                approved_at = COALESCE(approved_at, NOW()), approved_by = :par, updated_at = NOW()
              WHERE id = :id`,
-            { replacements: { id: compte.id, par: parNumeroH || null }, transaction }
+            { replacements: { id: compte.id, par: parNumeroH || null, fin: finEssaiGratuit() }, transaction }
           );
         } else {
           await sequelize.query(
             `INSERT INTO professional_accounts (id, type, name, description, phone, city, owner_numero_h, status, sub_sector,
-               subscription_status, is_trial, is_active, approved_at, approved_by, created_at, updated_at)
+               subscription_status, subscription_valid_until, is_trial, is_active, approved_at, approved_by, created_at, updated_at)
              VALUES (gen_random_uuid(), 'moftal_vendor', :nom, '', :tel, :ville, :owner, 'approved', :secteur,
-               'never_paid', false, true, NOW(), :par, NOW(), NOW())`,
-            { replacements: { nom: nom || 'Vendeur Échange', tel: telephone || '', ville: ville || '', owner: ownerNumeroH, secteur, par: parNumeroH || null }, transaction }
+               'active', :fin, true, true, NOW(), :par, NOW(), NOW())`,
+            { replacements: { nom: nom || 'Vendeur Échange', tel: telephone || '', ville: ville || '', owner: ownerNumeroH, secteur, par: parNumeroH || null, fin: finEssaiGratuit() }, transaction }
           );
         }
       } else if (actif) {

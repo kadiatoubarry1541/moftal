@@ -55,7 +55,7 @@ export default function AdminDroitsEchange({ pro, droits, onClose, onSaved }: {
               <span className="flex-1 text-sm font-medium text-gray-800">{s.label}</span>
               <span className="text-xs text-gray-500 whitespace-nowrap">{gnf(PRIX_SECTEUR_ECHANGE[s.id])}/mois</span>
               {(() => { const d = droits.find((x) => x.secteur === s.id); return d ? (
-                <span className={`text-[11px] font-semibold whitespace-nowrap ${d.paye ? "text-emerald-700" : "text-amber-700"}`}>{d.paye ? "✓ payé" : "à payer"}</span>
+                <span className={`text-[11px] font-semibold whitespace-nowrap ${d.paye ? "text-emerald-700" : "text-amber-700"}`}>{d.paye ? (d.essai ? "✓ 3 mois gratuits" : "✓ payé") : "à payer"}</span>
               ) : null; })()}
             </label>
           ))}

@@ -1,5 +1,5 @@
 import express from 'express';
-import { authenticate, requireAdmin, isProvisionalNumeroH } from '../middleware/auth.js';
+import { authenticate, requireAdmin, isProvisionalNumeroH, estAdminUtilisateur } from '../middleware/auth.js';
 import { sequelize } from '../config/database.js';
 import ProfessionalWallet from '../models/ProfessionalWallet.js';
 import ProfessionalAccount from '../models/ProfessionalAccount.js';
@@ -362,6 +362,7 @@ router.post('/payer-professionnel', async (req, res) => {
 // GET /api/zakat/poor-people — liste des personnes pauvres actives
 router.get('/poor-people', async (req, res) => {
   try {
+    const admin = estAdminUtilisateur(req.user);
     const [rows] = await sequelize.query(`
       SELECT id, numero_h, prenom, nom_famille, age, location, situation,
              needs, urgency, religion, phone, address, family_size,
@@ -383,7 +384,8 @@ router.get('/poor-people', async (req, res) => {
       needs: p.needs || [],
       urgency: p.urgency,
       religion: p.religion,
-      contactInfo: { phone: p.phone, address: p.address },
+      // Téléphone et adresse exacte d'une personne aidée : réservés à l'admin
+      contactInfo: admin ? { phone: p.phone, address: p.address } : { phone: null, address: '' },
       familySize: p.family_size,
       occupation: p.occupation,
       healthCondition: p.health_condition,
@@ -404,12 +406,12 @@ router.get('/poor-people', async (req, res) => {
 router.get('/mes-dons', async (req, res) => {
   try {
     const [rows] = await sequelize.query(`
-      SELECT type, de_nom, vers_nom, montant, currency, description, statut, created_at
+      SELECT id, type, de_nom, vers_nom, montant, currency, description, statut, created_at
       FROM zakat_operations
       WHERE de_numero_h = :numeroH AND type = 'don_au_pauvre'
       ORDER BY created_at DESC LIMIT 50
     `, { replacements: { numeroH: req.user.numeroH } });
-    res.json({ success: true, dons: rows });
+    res.json({ success: true, dons: rows.map(r => ({ ...r, montant: parseFloat(r.montant) || 0 })) });
   } catch (err) {
     res.status(500).json({ success: false, message: err.message });
   }
@@ -459,46 +461,78 @@ router.post('/calculer', async (req, res) => {
 // ROUTES ADMIN
 // ─────────────────────────────────────────────────────────────────────────────
 
+/** Fiche d'une personne en difficulté, remplie par l'admin. */
+async function lireFichePauvre(b = {}) {
+  const texte = (v, max) => String(v ?? '').trim().slice(0, max);
+  const f = {
+    numeroH: texte(b.numeroH, 50), prenom: texte(b.prenom, 100), nomFamille: texte(b.nomFamille, 100),
+    age: Math.max(0, parseInt(b.age) || 0), location: texte(b.location, 200), situation: texte(b.situation, 1000),
+    needs: JSON.stringify((Array.isArray(b.needs) ? b.needs : String(b.needs ?? '').split(',')).map((n) => texte(n, 100)).filter(Boolean)),
+    urgency: b.urgency || 'medium', religion: texte(b.religion, 50) || 'Islam',
+    phone: texte(b.phone, 50) || null, address: texte(b.address, 300), familySize: Math.max(1, parseInt(b.familySize) || 1),
+    occupation: texte(b.occupation, 200) || null, healthCondition: texte(b.healthCondition, 300) || null,
+  };
+  if (!f.prenom || !f.nomFamille || !f.location || !f.situation) return { erreur: 'Prénom, nom, localisation et situation sont requis.' };
+  if (f.age > 130) return { erreur: 'Âge invalide.' };
+  if (!['low', 'medium', 'high', 'critical'].includes(f.urgency)) return { erreur: 'Niveau d\'urgence invalide.' };
+  if (f.numeroH) {
+    const [[membre]] = await sequelize.query('SELECT 1 AS ok FROM users WHERE numero_h = :n', { replacements: { n: f.numeroH } });
+    if (!membre) return { erreur: 'Aucun membre avec ce NuméroH. Laissez vide si la personne n\'a pas de compte.' };
+  }
+  return { f };
+}
+
+// GET /api/zakat/admin/pauvres — toute la liste, y compris les personnes retirées
+router.get('/admin/pauvres', requireAdmin, async (req, res) => {
+  try {
+    const [rows] = await sequelize.query('SELECT * FROM zakat_poor_people ORDER BY is_active DESC, created_at DESC');
+    res.json({
+      success: true,
+      personnes: rows.map((p) => ({
+        id: p.id, numeroH: p.numero_h, prenom: p.prenom, nomFamille: p.nom_famille, age: p.age, location: p.location, situation: p.situation,
+        needs: p.needs || [], urgency: p.urgency, religion: p.religion, phone: p.phone, address: p.address, familySize: p.family_size,
+        occupation: p.occupation, healthCondition: p.health_condition, isActive: p.is_active, totalRecu: parseFloat(p.total_recu) || 0, solde: parseFloat(p.solde_recu) || 0,
+      })),
+    });
+  } catch (err) {
+    res.status(500).json({ success: false, message: err.message });
+  }
+});
+
 // POST /api/zakat/admin/ajouter-pauvre — Admin ajoute une personne pauvre
 router.post('/admin/ajouter-pauvre', requireAdmin, async (req, res) => {
   try {
-    const { prenom, nomFamille, age, location, situation, needs = [], urgency = 'medium',
-            religion = 'Islam', phone, address, familySize, occupation, healthCondition, numeroH = '' } = req.body;
-
-    if (!prenom || !nomFamille || !location || !situation) {
-      return res.status(400).json({ success: false, message: 'Prénom, nom, localisation et situation sont requis.' });
-    }
-    if (!['low','medium','high','critical'].includes(urgency)) {
-      return res.status(400).json({ success: false, message: 'Niveau d\'urgence invalide.' });
-    }
-
+    const { f, erreur } = await lireFichePauvre(req.body);
+    if (erreur) return res.status(400).json({ success: false, message: erreur });
     const [[row]] = await sequelize.query(`
       INSERT INTO zakat_poor_people
         (numero_h, prenom, nom_famille, age, location, situation, needs, urgency, religion,
          phone, address, family_size, occupation, health_condition, verified_by, created_at, updated_at)
       VALUES
-        (:numeroH, :prenom, :nomFamille, :age, :location, :situation, :needs, :urgency, :religion,
+        (:numeroH, :prenom, :nomFamille, :age, :location, :situation, ARRAY(SELECT jsonb_array_elements_text(CAST(:needs AS jsonb))), :urgency, :religion,
          :phone, :address, :familySize, :occupation, :healthCondition, :verifiedBy, NOW(), NOW())
       RETURNING id
-    `, { replacements: {
-      numeroH: numeroH.toString().slice(0, 50),
-      prenom: prenom.toString().slice(0, 100),
-      nomFamille: nomFamille.toString().slice(0, 100),
-      age: parseInt(age) || 0,
-      location: location.toString().slice(0, 200),
-      situation: situation.toString().slice(0, 1000),
-      needs: Array.isArray(needs) ? needs.map(n => n.toString().slice(0, 100)) : [],
-      urgency,
-      religion: religion.toString().slice(0, 50),
-      phone: phone ? phone.toString().slice(0, 50) : null,
-      address: address ? address.toString().slice(0, 300) : '',
-      familySize: parseInt(familySize) || 1,
-      occupation: occupation ? occupation.toString().slice(0, 200) : null,
-      healthCondition: healthCondition ? healthCondition.toString().slice(0, 300) : null,
-      verifiedBy: req.user.numeroH,
-    }});
-
+    `, { replacements: { ...f, verifiedBy: req.user.numeroH } });
     res.json({ success: true, message: 'Personne ajoutée.', id: row.id });
+  } catch (err) {
+    res.status(500).json({ success: false, message: err.message });
+  }
+});
+
+// PUT /api/zakat/admin/pauvre/:id — corriger une fiche, ou la remettre dans la liste
+router.put('/admin/pauvre/:id', requireAdmin, async (req, res) => {
+  try {
+    const { f, erreur } = await lireFichePauvre(req.body);
+    if (erreur) return res.status(400).json({ success: false, message: erreur });
+    const [lignes] = await sequelize.query(`
+      UPDATE zakat_poor_people SET numero_h = :numeroH, prenom = :prenom, nom_famille = :nomFamille, age = :age, location = :location,
+        situation = :situation, needs = ARRAY(SELECT jsonb_array_elements_text(CAST(:needs AS jsonb))), urgency = :urgency, religion = :religion,
+        phone = :phone, address = :address, family_size = :familySize, occupation = :occupation, health_condition = :healthCondition,
+        is_active = true, updated_at = NOW()
+      WHERE id = :id RETURNING id
+    `, { replacements: { ...f, id: req.params.id } });
+    if (!lignes.length) return res.status(404).json({ success: false, message: 'Personne introuvable.' });
+    res.json({ success: true, message: 'Fiche enregistrée.' });
   } catch (err) {
     res.status(500).json({ success: false, message: err.message });
   }
@@ -508,7 +542,7 @@ router.post('/admin/ajouter-pauvre', requireAdmin, async (req, res) => {
 router.delete('/admin/pauvre/:id', requireAdmin, async (req, res) => {
   try {
     await sequelize.query(`UPDATE zakat_poor_people SET is_active = false, updated_at = NOW() WHERE id = :id`, { replacements: { id: req.params.id } });
-    res.json({ success: true, message: 'Personne désactivée.' });
+    res.json({ success: true, message: 'Personne retirée de la liste.' });
   } catch (err) {
     res.status(500).json({ success: false, message: err.message });
   }

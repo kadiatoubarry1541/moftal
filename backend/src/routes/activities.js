@@ -9,6 +9,7 @@ import { urlDurable } from '../services/stockageDurable.js';
 import { notifierNouveauMessage } from '../services/notificationMessages.js';
 import { metierDuGroupe, lireOutil, trierOutils } from '../utils/outilsMetiers.js';
 import { refusContact } from '../utils/filtreContacts.js';
+import { lirePersonne } from '../utils/lirePersonne.js';
 
 const router = express.Router();
 
@@ -437,7 +438,7 @@ router.get('/groups/:id/messages', async (req, res) => {
     // Ajouter les noms des auteurs
     const messagesWithAuthors = await Promise.all(
       messages.map(async (msg) => {
-        const user = await User.findOne({ where: { numero_h: msg.numeroH } });
+        const user = await lirePersonne(msg.numeroH, ['numeroH', 'prenom', 'nomFamille']);
         return {
           ...msg.toJSON(),
           authorName: user ? `${user.prenom} ${user.nomFamille}` : 'Utilisateur inconnu'

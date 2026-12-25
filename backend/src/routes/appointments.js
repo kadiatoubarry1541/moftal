@@ -78,8 +78,10 @@ router.get('/my-appointments', authenticate, async (req, res) => {
     const appointments = await Appointment.getForPatient(req.userId);
 
     // Enrichir avec les infos du professionnel
-    const enriched = await Promise.all(appointments.map(async (apt) => {
-      const pro = await ProfessionalAccount.findByPk(apt.professionalAccountId);
+    const ids = [...new Set(appointments.map((a) => a.professionalAccountId))];
+    const pros = new Map((ids.length ? await ProfessionalAccount.findAll({ where: { id: ids } }) : []).map((p) => [String(p.id), p]));
+    const enriched = appointments.map((apt) => {
+      const pro = pros.get(String(apt.professionalAccountId));
       if (!pro) return { ...apt.toJSON(), professional: null };
       // Contacts du pro : seulement pour un rendez-vous accepté
       const contacts = apt.status === 'accepted' ? contactsDe(pro) : null;
@@ -94,7 +96,7 @@ router.get('/my-appointments', authenticate, async (req, res) => {
           ...(position ? { position } : {}),
         },
       };
-    }));
+    });
 
     res.json({ success: true, appointments: enriched });
   } catch (error) {

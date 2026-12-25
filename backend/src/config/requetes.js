@@ -62,6 +62,9 @@ function executer(queryOriginale, sql, options) {
   return tour;
 }
 
+// NaN (identifiant ou nombre illisible) : écrit tel quel il devenait un nom de colonne
+const vide = (v) => v === undefined || Number.isNaN(v);
+
 export function renforcerRequetes(sequelize) {
   const queryOriginale = sequelize.query.bind(sequelize);
   sequelize.addHook('validationFailed', (_objet, _options, erreur) => noterValidation(erreur));
@@ -73,9 +76,9 @@ export function renforcerRequetes(sequelize) {
       sql = sql.replace(OPERATEUR_COLLE, '$1 $2');
     }
     const rep = options?.replacements;
-    if (rep && typeof rep === 'object' && !Array.isArray(rep) && Object.values(rep).includes(undefined)) {
+    if (rep && typeof rep === 'object' && !Array.isArray(rep) && Object.values(rep).some(vide)) {
       const propres = {};
-      for (const [cle, valeur] of Object.entries(rep)) propres[cle] = valeur === undefined ? null : valeur;
+      for (const [cle, valeur] of Object.entries(rep)) propres[cle] = vide(valeur) ? null : valeur;
       options = { ...options, replacements: propres };
     }
     return executer(queryOriginale, sql, options).then(

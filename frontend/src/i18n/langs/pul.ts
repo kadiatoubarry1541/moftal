@@ -454,7 +454,7 @@ const pul: Record<string, string> = {
   'echange.sub_sector_techno_vehicules': 'Kaɓirɗe kese e Oto',
   'echange.sub_sector_restaurants': 'Nokkuuji ñaamde',
   'echange.vendor_subscription_unpaid_before': '⚠️ Abonnement sooneejo (',
-  'echange.vendor_subscription_unpaid_after': ') yoɓaaka — winndugol haɗaama.',
+  'echange.vendor_subscription_unpaid_after': ') foti hesɗitineede.',
   'echange.pay_btn': 'Yoɓ',
   'echange.no_product_in': 'Alaa huunde jooni e',
   'echange.contact_seller': 'Jokku e sooneejo',

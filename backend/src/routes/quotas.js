@@ -2,13 +2,14 @@ import express from 'express';
 import { Op } from 'sequelize';
 import { authenticate, requireAdmin } from '../middleware/auth.js';
 import GalleryQuota from '../models/GalleryQuota.js';
-import GalleryPoints from '../models/GalleryPoints.js';
+import GalleryPoints, { pointsUtilisables } from '../models/GalleryPoints.js';
 import PointsTransaction from '../models/PointsTransaction.js';
 import User from '../models/User.js';
 import { sequelize } from '../config/database.js';
 import FamilyGallery from '../models/FamilyGallery.js';
 import { membresDeMaFamille } from '../utils/familleArbre.js';
 import { OFFRES_GALERIES, genreMedia, resumeOffre } from '../utils/offreGaleries.js';
+import { lirePersonne } from '../utils/lirePersonne.js';
 
 const router = express.Router();
 
@@ -148,11 +149,11 @@ router.get('/my-points', async (req, res) => {
   try {
     const pts = await GalleryPoints.findOne({ where: { numeroH: req.user.numeroH } });
     const maintenant = new Date();
-    const expiresAt = pts?.expires_at || pts?.expiresAt || null;
+    const expiresAt = pts?.expiresAt || null;
     const estExpire = expiresAt ? new Date(expiresAt) < maintenant : false;
     res.json({
       success: true,
-      pointsDisponibles: (estExpire ? 0 : pts?.pointsDisponibles) || 0,
+      pointsDisponibles: pointsUtilisables(pts),
       totalAchete:       pts?.totalAchete || 0,
       expiresAt,
       estExpire,
@@ -180,7 +181,7 @@ router.get('/family', async (req, res) => {
       success: true,
       quota: resumeOffre(OFFRES_GALERIES.famille, items.length - videos, videos),
       points: {
-        disponibles: pts?.pointsDisponibles || 0
+        disponibles: pointsUtilisables(pts)
       }
     });
   } catch (err) {
@@ -203,7 +204,7 @@ router.get('/couple/:contextKey', async (req, res) => {
         photosRestantes: Math.max(0, quota.photosLibres - quota.photosUtilisees),
         videosRestantes: Math.max(0, quota.videosLibres - quota.videosUtilisees)
       },
-      points: { disponibles: pts?.pointsDisponibles || 0 }
+      points: { disponibles: pointsUtilisables(pts) }
     });
   } catch (err) {
     res.status(500).json({ success: false, message: err.message });
@@ -225,7 +226,7 @@ router.get('/parent-child/:contextKey', async (req, res) => {
         photosRestantes: Math.max(0, quota.photosLibres - quota.photosUtilisees),
         videosRestantes: Math.max(0, quota.videosLibres - quota.videosUtilisees)
       },
-      points: { disponibles: pts?.pointsDisponibles || 0 }
+      points: { disponibles: pointsUtilisables(pts) }
     });
   } catch (err) {
     res.status(500).json({ success: false, message: err.message });
@@ -249,15 +250,12 @@ router.get('/admin/points', requireAdmin, async (req, res) => {
     });
     // Joindre les prénoms depuis users
     const enriched = await Promise.all(rows.map(async (r) => {
-      const u = await User.findOne({
-        where: { numeroH: r.numeroH },
-        attributes: ['prenom', 'nomFamille']
-      });
+      const u = await lirePersonne(r.numeroH, ['prenom', 'nomFamille']);
       return {
         numeroH: r.numeroH,
         prenom: u?.prenom || '',
         nomFamille: u?.nomFamille || '',
-        pointsDisponibles: r.pointsDisponibles,
+        pointsDisponibles: pointsUtilisables(r),
         totalAchete: r.totalAchete,
         updatedAt: r.updated_at
       };
@@ -301,7 +299,7 @@ router.get('/admin/user/:numeroH', requireAdmin, async (req, res) => {
     res.json({
       success: true,
       user: { prenom: user.prenom, nomFamille: user.nomFamille, numeroH: user.numeroH },
-      pointsDisponibles: pts?.pointsDisponibles || 0,
+      pointsDisponibles: pointsUtilisables(pts),
       totalAchete: pts?.totalAchete || 0,
       transactions
     });

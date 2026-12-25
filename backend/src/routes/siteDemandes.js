@@ -10,6 +10,8 @@ import { syncAccountFromTenant } from '../utils/tenantSync.js';
 import { photoDepuisFormulaire, enregistrerEnBase } from '../services/fichiersBase.js';
 import { synchroniserProduit } from '../services/syncEchange.js';
 import { isGlobalAdmin } from '../utils/sectorAdmin.js';
+import { refusContact } from '../utils/filtreContacts.js';
+import { estUrgence } from '../utils/contactsPro.js';
 
 // Messages envoyés depuis le site d'un établissement (demande d'information,
 // devis, réservation, commande d'une boutique…). Ils arrivent directement dans
@@ -173,6 +175,8 @@ siteMgmtRouter.put('/:tenantCode/coordonnees', authenticate, verifyTenant, async
     if (valeurs.email && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(valeurs.email)) {
       return res.status(400).json({ success: false, message: "Adresse e-mail invalide." });
     }
+    const refus = estUrgence(req.tenant?.type) ? null : refusContact(valeurs.description, valeurs.address, valeurs.horaires);
+    if (refus) return res.status(400).json({ success: false, message: refus });
     const champs = Object.keys(valeurs);
     if (!champs.length) return res.status(400).json({ success: false, message: 'Aucune information envoyée.' });
     await sequelize.query(
@@ -203,6 +207,8 @@ siteMgmtRouter.put('/:tenantCode/valeurs', authenticate, verifyTenant, async (re
       .map((v) => ({ titre: String(v?.titre || '').trim().slice(0, 80), texte: String(v?.texte || '').trim().slice(0, 300) }))
       .filter((v) => v.titre || v.texte)
       .slice(0, 3);
+    const refus = estUrgence(req.tenant?.type) ? null : refusContact(liste);
+    if (refus) return res.status(400).json({ success: false, message: refus });
     await sequelize.query(`UPDATE management_tenants SET valeurs = CAST(:v AS JSONB) WHERE tenant_code = :code`,
       { replacements: { v: JSON.stringify(liste), code: req.params.tenantCode } });
     res.json({ success: true, valeurs: liste });

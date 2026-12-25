@@ -2,6 +2,7 @@ import { Sequelize } from 'sequelize';
 import dotenv from 'dotenv';
 import path from 'path';
 import { fileURLToPath } from 'url';
+import '../utils/causeErreurSql.js'; // avant toute connexion : garde la vraie cause d'une requête refusée
 import { renforcerRequetes } from './requetes.js';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -94,8 +95,7 @@ const connectDB = async () => {
       console.log('💡 Les tables seront créées automatiquement au premier usage');
       console.log('💡 Pour vérifier manuellement, exécutez: npm run check-db');
       // Continuer même si les modèles Game ne sont pas initialisés
-      // Les tables seront créées automatiquement avec alter: true
-    }
+      }
     
     return sequelize;
   } catch (error) {

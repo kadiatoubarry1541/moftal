@@ -454,7 +454,7 @@ const man: Record<string, string> = {
   'echange.sub_sector_techno_vehicules': 'Fɛn kura ni Mobili',
   'echange.sub_sector_restaurants': 'Dumunikɛyɔrɔw',
   'echange.vendor_subscription_unpaid_before': '⚠️ Feerelaw ka abɔnema (',
-  'echange.vendor_subscription_unpaid_after': ') ma sara — kunnafoni bilali datugulen don.',
+  'echange.vendor_subscription_unpaid_after': ') sarali waati sera.',
   'echange.pay_btn': 'A sara',
   'echange.no_product_in': "Fɛn si tɛ sisan la",
   'echange.contact_seller': 'Feerela sɔrɔ',

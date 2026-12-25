@@ -328,14 +328,14 @@ export default function InscriptionFormation() {
               <div className="mb-4">
                 <h4 className="font-medium text-gray-900 mb-2 text-sm">Programme :</h4>
                 <div className="flex flex-wrap gap-1">
-                  {formation.curriculum.slice(0, 3).map((item, index) => (
+                  {(formation.curriculum || []).slice(0, 3).map((item, index) => (
                     <span key={index} className="px-2 py-1 bg-purple-100 text-purple-800 rounded-full text-xs">
                       {item}
                     </span>
                   ))}
-                  {formation.curriculum.length > 3 && (
+                  {(formation.curriculum?.length || 0) > 3 && (
                     <span className="px-2 py-1 bg-gray-100 text-gray-600 rounded-full text-xs">
-                      +{formation.curriculum.length - 3} autres
+                      +{(formation.curriculum?.length || 0) - 3} autres
                     </span>
                   )}
                 </div>
@@ -357,7 +357,7 @@ export default function InscriptionFormation() {
               
               <div className="flex justify-between items-center">
                 <div className="text-lg font-semibold text-purple-600">
-                  {formation.price.toLocaleString()} FG
+                  {(Number(formation.price) || 0).toLocaleString('fr-FR')} FG
                 </div>
                 <button
                   onClick={() => {
@@ -396,7 +396,7 @@ export default function InscriptionFormation() {
                 <div className="text-sm text-gray-600 space-y-1">
                   <div><strong>Durée:</strong> {selectedFormation.duration} mois</div>
                   <div><strong>Niveau:</strong> {selectedFormation.level}</div>
-                  <div><strong>Prix:</strong> {selectedFormation.price.toLocaleString()} FG</div>
+                  <div><strong>Prix:</strong> {(Number(selectedFormation.price) || 0).toLocaleString('fr-FR')} FG</div>
                   {selectedFormation.instructor && (
                     <div><strong>Formateur:</strong> {selectedFormation.instructor}</div>
                   )}
