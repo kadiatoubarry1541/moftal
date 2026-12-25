@@ -1,5 +1,47 @@
 @import "tailwindcss";
 
+/* Taille d'écran « xs: » (téléphones de 375 px et plus). Tailwind 4 ne lit pas
+   tailwind.config.js : sans cette ligne, toutes les classes xs:… étaient ignorées. */
+@theme {
+  --breakpoint-xs: 23.4375rem;
+
+  /* max-w-md … max-w-7xl : jamais plus large que la place disponible. Sinon, sur
+     tablette, une page avec une longue barre d'onglets s'élargissait jusqu'à
+     1280 px et sortait de l'écran à droite. */
+  --container-3xs: min(16rem, 100%);
+  --container-2xs: min(18rem, 100%);
+  --container-xs: min(20rem, 100%);
+  --container-sm: min(24rem, 100%);
+  --container-md: min(28rem, 100%);
+  --container-lg: min(32rem, 100%);
+  --container-xl: min(36rem, 100%);
+  --container-2xl: min(42rem, 100%);
+  --container-3xl: min(48rem, 100%);
+  --container-4xl: min(56rem, 100%);
+  --container-5xl: min(64rem, 100%);
+  --container-6xl: min(72rem, 100%);
+  --container-7xl: min(80rem, 100%);
+}
+
+/* Base responsive : un champ rétrécit au lieu de pousser son bouton hors de l'écran ;
+   une fenêtre plus haute que l'écran défile au lieu d'être coupée en haut et en bas.
+   (couche de base : toute classe ou style de la page garde la priorité) */
+@layer base {
+  input, select, textarea {
+    min-width: 0;
+  }
+  /* La page prend la largeur de l'écran, jamais celle de son contenu (sinon une longue
+     barre d'onglets poussait toute la gestion hors de l'écran sur tablette) */
+  main > div:not(.fixed):not(.absolute):not([style*="position: fixed"]) {
+    width: 100%;
+  }
+  .fixed.inset-0.flex > div,
+  [style*="position: fixed"][style*="inset: 0"][style*="display: flex"] > div {
+    max-height: 100%;
+    overflow-y: auto;
+  }
+}
+
 /* Force le dark mode à n'être activé QUE par la classe .dark sur l'élément racine.
    Sans cette ligne, Tailwind v4 réagit automatiquement à prefers-color-scheme:dark (OS).
    Le ThemeContext ne met jamais la classe "dark", donc le site reste toujours en clair. */
@@ -890,4 +932,38 @@ html[data-langue="ar"] :is(p, h1, h2, h3, h4, h5, h6, li, dt, dd, label, td, th,
 :root { --polices-ecritures: "Noto Sans NKo", "Noto Sans Adlam"; }
 [lang="man"], [lang="ff"], .ecriture-locale {
   font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, var(--polices-ecritures), sans-serif;
+}
+
+/* ── Accueil connecté : la page tient dans l'écran ──
+   Téléphone couché (écran trop court) : la page défile normalement, l'arbre reste
+   lisible et la barre des 6 boutons reste collée en bas. */
+.accueil-ecran { height: 100dvh; }
+.annonce-accueil { width: min(100%, 88dvh); }
+@media (max-height: 500px) and (orientation: landscape) {
+  .accueil-ecran { height: auto; }
+  .accueil-entete { position: relative !important; }
+  .accueil-ecran { padding-bottom: 68px; }
+  .accueil-menu { position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; }
+  .annonce-accueil { width: min(100%, 480px); }
+}
+
+/* ── Grands écrans ── textes, boutons et cadres (mesurés en rem) grandissent
+   ensemble : la page garde ses proportions au lieu de rester petite au milieu. */
+@media (min-width: 1600px) { html { font-size: 106.25%; } }
+@media (min-width: 1900px) { html { font-size: 112.5%; } }
+@media (min-width: 2400px) { html { font-size: 137.5%; } }
+
+/* ── Toutes les pages ── une page n'est jamais plus large que l'écran : son cadre part
+   de la largeur disponible (il gardait celle de son contenu et dépassait à droite sur
+   tablette et téléphone couché). Sa largeur maximale reste celle choisie par la page. */
+.page-moftal > div:not(.fixed):not([style*="position: fixed"]) {
+  width: 100%;
+  min-width: 0;
+}
+
+/* Gestions et sites des établissements : sur grand écran, le cadre s'élargit */
+@media (min-width: 1500px) {
+  .pro-page [style*="margin: 0px auto"]:is([style*="max-width: 900px"], [style*="max-width: 960px"], [style*="max-width: 980px"], [style*="max-width: 1000px"], [style*="max-width: 1100px"]) {
+    max-width: 1360px !important;
+  }
 }

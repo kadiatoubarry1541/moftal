@@ -130,7 +130,7 @@ export default function EspaceEnseignantEcole({ mode = "school" }: { mode?: "sch
       <div className="max-w-xl mx-auto px-4 pt-4">
         <p className="font-bold text-slate-900">{tr("🧑‍🏫 Mes cours")}</p>
         <p className="text-xs text-slate-500">{[`${d.enseignant.prenom} ${d.enseignant.nom}`.trim(), d.jour && tr(d.jour)].filter(Boolean).join(" · ")}</p>
-        <div className="flex gap-1 mt-3 bg-white rounded-xl border border-slate-100 p-1">
+        <div className="flex flex-wrap gap-1 mt-3 bg-white rounded-xl border border-slate-100 p-1">
           {([["jour", tr("Aujourd'hui")], ["classes", tr("Mes classes")], ["semaine", tr("Emploi du temps")]] as const).map(([id, label]) => (
             <button key={id} onClick={() => setOnglet(id)} className="flex-1 py-2 rounded-lg text-xs font-bold"
               style={onglet === id ? { background: VERT, color: "white" } : { color: "#475569" }}>{label}</button>
@@ -150,7 +150,7 @@ export default function EspaceEnseignantEcole({ mode = "school" }: { mode?: "sch
                 <p className="text-xl font-extrabold">{classe.nom}</p>
                 <p className="text-sm opacity-90">{[classe.niveau && tr(classe.niveau), (classe.matieres || []).map(m => tr(m)).join(" · ")].filter(Boolean).join(" — ")}</p>
               </div>
-              <div className="flex gap-1 bg-white rounded-xl border border-slate-100 p-1">
+              <div className="flex flex-wrap gap-1 bg-white rounded-xl border border-slate-100 p-1">
                 {([
                   ["apprenants", tr("Apprenants ({n})", { n: (classe.apprenants || []).length })],
                   ...(d.droits?.appel ? [["appel", tr("📋 Appel")] as const] : []),

@@ -264,7 +264,7 @@ export default function EchangePublier() {
 
       {/* ══ HEADER ══ */}
       <header className="bg-white border-b border-gray-200 shadow-sm sticky top-0 z-20">
-        <div className="max-w-3xl mx-auto px-4 h-14 flex items-center gap-3">
+        <div className="max-w-3xl mx-auto px-4 min-h-14 py-1.5 flex items-center gap-3">
           <button
             onClick={() => publishMode === 'lot' ? resetForm() : navigate('/echange')}
             className="w-8 h-8 flex items-center justify-center rounded-lg text-gray-500 hover:bg-gray-100 hover:text-gray-800 transition-colors"

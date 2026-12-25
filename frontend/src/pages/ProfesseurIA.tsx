@@ -407,7 +407,7 @@ export default function ProfesseurIA() {
   };
 
   return (
-    <div className="flex h-screen overflow-hidden bg-white">
+    <div className="relative flex h-dvh overflow-hidden bg-white">
 
       {/* ── Overlay mobile (fond sombre) ── */}
       {sidebarOpen && (
@@ -418,15 +418,15 @@ export default function ProfesseurIA() {
         />
       )}
 
-      {/* ── Sidebar gauche (animation de largeur, pas de fixed) ── */}
+      {/* ── Sidebar gauche (par-dessus la page sur téléphone, colonne fixe sur grand écran) ── */}
       <aside
         className={`
-          flex-shrink-0 flex flex-col border-r border-gray-200
+          absolute inset-y-0 left-0 sm:relative flex-shrink-0 flex flex-col border-gray-200 sm:border-r
           transition-all duration-300 ease-in-out
-          ${sidebarOpen ? 'w-64' : 'w-0 overflow-hidden'}
+          ${sidebarOpen ? 'w-64 max-w-[85vw] overflow-y-auto shadow-xl' : 'w-0 overflow-hidden'}
           sm:w-56 sm:overflow-auto
         `}
-        style={{ background: '#f9f9f9', zIndex: 20, position: 'relative' }}
+        style={{ background: '#f9f9f9', zIndex: 20 }}
       >
         {/* Contenu sidebar — min-w force la largeur même pendant l'animation */}
         <div className="min-w-[256px] flex flex-col h-full">
@@ -511,7 +511,7 @@ export default function ProfesseurIA() {
             <div className="px-3 py-2.5 rounded-xl bg-cyan-50 border border-cyan-200">
               <p className="text-[11px] font-bold text-cyan-800 mb-1.5">📚 3 questions gratuites/jour</p>
               <p className="text-[10px] text-cyan-700 mb-2">Abonnez-vous pour un accès illimité</p>
-              <div className="flex gap-1.5">
+              <div className="flex flex-wrap gap-1.5">
                 <button
                   onClick={() => ouvrirAbonnementIA('mois')}
                   className="flex-1 px-2 py-1.5 bg-cyan-600 hover:bg-cyan-700 text-white text-[10px] font-bold rounded-lg transition-colors"
@@ -1001,7 +1001,7 @@ export default function ProfesseurIA() {
       {blocageIA && !iaAcces?.aAcces && (
         <div className="fixed bottom-0 left-0 right-0 z-30 bg-white border-t-2 border-cyan-400 shadow-2xl px-4 py-3 flex flex-wrap items-center gap-3 justify-center">
           <p className="text-sm font-semibold text-gray-800">{blocageIA}</p>
-          <div className="flex gap-2">
+          <div className="flex flex-wrap gap-2">
             <button
               onClick={() => ouvrirAbonnementIA('mois')}
               className="px-3 py-1.5 bg-cyan-600 hover:bg-cyan-700 text-white text-xs font-bold rounded-lg transition-colors"

@@ -68,7 +68,7 @@ export function AdCarousel({ fill = false, compact = false }: { fill?: boolean; 
   // même mécanisme de défilement automatique + flèches que sur l'accueil.
   if (compact) {
     return (
-      <div className="relative w-full h-full rounded-lg overflow-hidden bg-gray-100">
+      <div className="@container relative w-full h-full rounded-lg overflow-hidden bg-gray-100">
         {pubs.map((pub, i) => (
           <div
             key={pub.id}
@@ -84,13 +84,13 @@ export function AdCarousel({ fill = false, compact = false }: { fill?: boolean; 
           >
             {hasImage(pub) && <img src={imgUrl(pub.image_url)} alt="" className="absolute inset-0 w-full h-full object-cover" />}
             {(pub.titre || pub.description || pub.bouton_texte) && (
-              <div className="absolute inset-0 flex flex-col items-center justify-center text-center bg-black/50 px-2 py-1 gap-0.5">
-                {pub.titre && <p className="text-white font-extrabold leading-tight w-full break-words drop-shadow text-[clamp(12px,4.2vw,18px)]">{pub.titre}</p>}
+              <div className="absolute inset-0 flex flex-col items-center justify-center text-center bg-black/50 px-8 py-1 gap-0.5">
+                {pub.titre && <p className="text-white font-extrabold leading-tight w-full break-words drop-shadow text-[11px] @min-[230px]:text-[clamp(12px,4.2cqw,18px)]">{pub.titre}</p>}
                 {pub.description && (
-                  <p className="text-white/90 leading-tight w-full break-words drop-shadow text-[clamp(10px,3.2vw,14px)]">{pub.description}</p>
+                  <p className="hidden @min-[230px]:block text-white/90 leading-tight w-full break-words drop-shadow text-[clamp(10px,3.2cqw,14px)]">{pub.description}</p>
                 )}
                 {pub.bouton_texte && (
-                  <span className="mt-0.5 inline-block font-bold text-gray-900 bg-white/90 px-2 py-0.5 rounded-full text-[clamp(10px,3.2vw,14px)]">{pub.bouton_texte} ›</span>
+                  <span className="mt-0.5 hidden @min-[230px]:inline-block font-bold text-gray-900 bg-white/90 px-2 py-0.5 rounded-full text-[clamp(10px,3.2cqw,14px)]">{pub.bouton_texte} ›</span>
                 )}
               </div>
             )}
@@ -125,8 +125,8 @@ export function AdCarousel({ fill = false, compact = false }: { fill?: boolean; 
       <div
         // Accueil : sur un grand écran, la bannière garde sa forme mais ne dépasse pas
         // 22 % de la hauteur de l'écran, pour que toute la page tienne sans défiler.
-        className="relative rounded-2xl overflow-hidden bg-gray-100"
-        style={fill ? { aspectRatio: '4 / 1', width: 'min(100%, 88dvh)', marginTop: 'auto', marginBottom: 12, marginLeft: 'auto', marginRight: 'auto' } : { aspectRatio: '4 / 1' }}
+        className={`relative rounded-2xl overflow-hidden bg-gray-100${fill ? ' annonce-accueil' : ''}`}
+        style={fill ? { containerType: 'inline-size', aspectRatio: '4 / 1', marginTop: 'auto', marginBottom: 12, marginLeft: 'auto', marginRight: 'auto' } : { containerType: 'inline-size', aspectRatio: '4 / 1' }}
       >
         {pubs.map((pub, i) => (
           <div
@@ -149,15 +149,15 @@ export function AdCarousel({ fill = false, compact = false }: { fill?: boolean; 
               />
             )}
             {(pub.titre || pub.description || pub.bouton_texte) && (
-              <div className="absolute inset-0 flex flex-col items-center justify-center text-center bg-black/50 p-3 gap-1.5">
+              <div className="absolute inset-0 flex flex-col items-center justify-center text-center bg-black/50 px-11 gap-[0.8cqw]">
                 {pub.titre && (
-                  <p className={`text-white font-extrabold leading-tight drop-shadow w-full break-words ${fill ? 'text-[clamp(16px,min(5.5vw,27.5px),34px)]' : 'text-[clamp(16px,5.5vw,34px)]'}`}>{pub.titre}</p>
+                  <p className={`text-white font-extrabold leading-tight drop-shadow w-full break-words text-[clamp(12px,4.3cqw,34px)]`}>{pub.titre}</p>
                 )}
                 {pub.description && (
-                  <p className={`text-white/90 leading-tight drop-shadow w-full break-words ${fill ? 'text-[clamp(12px,min(3.6vw,18px),20px)]' : 'text-[clamp(12px,3.6vw,20px)]'}`}>{pub.description}</p>
+                  <p className={`hidden @min-[310px]:block text-white/90 leading-tight drop-shadow w-full break-words text-[clamp(9.5px,2.8cqw,20px)]`}>{pub.description}</p>
                 )}
                 {pub.bouton_texte && (
-                  <span className={`inline-flex items-center gap-1 mt-1 px-3 py-1.5 rounded-full bg-white/90 text-gray-900 font-bold ${fill ? 'text-[clamp(12px,min(3.4vw,17px),18px)]' : 'text-[clamp(12px,3.4vw,18px)]'}`}>
+                  <span className={`inline-flex items-center gap-1 px-3 py-[0.6cqw] rounded-full bg-white/90 text-gray-900 font-bold text-[clamp(10px,2.7cqw,18px)]`}>
                     {pub.bouton_texte} →
                   </span>
                 )}

@@ -243,7 +243,7 @@ export function QuickMediaCapture({
         >
           ✕
         </button>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           {allowedTypes.includes('photo') && (
             <button
               onClick={() => {
@@ -292,7 +292,7 @@ export function QuickMediaCapture({
         {!isCapturing && !previewUrl && (
           <div className="text-center text-white">
             <p className="text-xl mb-4">Appuyez pour capturer</p>
-            <div className="flex gap-4 justify-center">
+            <div className="flex flex-wrap gap-4 justify-center">
               <button
                 onClick={startCapture}
                 className="px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
@@ -381,7 +381,7 @@ export function QuickMediaCapture({
                 <audio src={previewUrl} controls className="w-full max-w-md mx-auto" />
               </div>
             )}
-            <div className="flex gap-4 justify-center mt-4">
+            <div className="flex flex-wrap gap-4 justify-center mt-4">
               <button
                 onClick={handlePublish}
                 className="px-6 py-3 bg-green-600 text-white rounded-lg hover:bg-green-700"

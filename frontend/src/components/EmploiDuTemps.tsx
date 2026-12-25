@@ -116,7 +116,7 @@ export default function EmploiDuTemps() {
           </div>
           <input type="text" value={edition.texte} maxLength={300} autoFocus onChange={(e) => setEdition({ ...edition, texte: e.target.value })}
             className="w-full rounded-lg border border-gray-300 dark:border-gray-600 dark:bg-gray-900 dark:text-white px-2 py-1.5 text-sm" />
-          <div className="flex gap-2">
+          <div className="flex flex-wrap gap-2">
             <button type="button" onClick={enregistrerEdition} disabled={envoi || !edition.heureDebut || !edition.texte.trim()}
               className="px-3 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-semibold disabled:opacity-50">Enregistrer</button>
             <button type="button" onClick={() => setEdition(null)}
@@ -131,7 +131,7 @@ export default function EmploiDuTemps() {
             {enCours(a) && <p className="text-[11px] font-semibold text-emerald-600">● En ce moment</p>}
           </div>
           {!compacte && (
-            <div className="flex gap-1 shrink-0">
+            <div className="flex flex-wrap gap-1 shrink-0">
               <button type="button" onClick={() => setEdition({ id: a.id, heureDebut: a.heureDebut, heureFin: a.heureFin || "", texte: a.texte })}
                 disabled={envoi} className="w-8 h-8 rounded-full text-gray-500 hover:bg-gray-100 dark:hover:bg-gray-700" aria-label="Modifier">✏️</button>
               <button type="button" onClick={() => supprimer(a)} disabled={envoi}
@@ -223,7 +223,7 @@ export default function EmploiDuTemps() {
                   </button>
                 ))}
               </div>
-              <div className="flex gap-3 mt-2 text-xs font-semibold text-emerald-700 dark:text-emerald-300">
+              <div className="flex flex-wrap gap-3 mt-2 text-xs font-semibold text-emerald-700 dark:text-emerald-300">
                 <button type="button" onClick={() => setJours([0, 1, 2, 3, 4])}>Lun → Ven</button>
                 <button type="button" onClick={() => setJours([0, 1, 2, 3, 4, 5, 6])}>Tous les jours</button>
                 <button type="button" onClick={() => setJours([jour])}>Ce jour seulement</button>

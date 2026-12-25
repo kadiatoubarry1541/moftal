@@ -66,11 +66,11 @@ export default function MesRendezVous() {
 
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
-      <div className="max-w-2xl mx-auto px-4 py-6">
+      <div className="w-full max-w-2xl lg:max-w-4xl mx-auto px-4 py-6">
         <div className="flex items-center gap-3 mb-5">
           <button
             onClick={() => navigate(-1)}
-            className="min-h-[44px] px-4 py-2 bg-gray-100 dark:bg-gray-700 hover:bg-gray-200 rounded-lg text-gray-700 dark:text-gray-200 font-medium"
+            className="min-h-[44px] px-4 py-2 bg-gray-100 dark:bg-gray-700 hover:bg-gray-200 rounded-lg text-gray-700 dark:text-gray-200 font-medium whitespace-nowrap shrink-0"
           >
             {tr("← Retour")}
           </button>

@@ -108,7 +108,7 @@ export function ForgotPassword() {
   }
 
   return (
-    <div className="stack max-w-lg mx-auto w-full px-4 xs:px-2 py-8 sm:py-12">
+    <div className="stack max-w-lg mx-auto w-full px-4 py-8 sm:py-12">
       <BoutonRetour vers="/login" className="self-start" />
       <h1 className="text-xl xs:text-2xl sm:text-3xl font-bold text-gray-900 dark:text-gray-100">
         Mot de passe oublié

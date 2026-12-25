@@ -67,7 +67,7 @@ export default function AdminResponsables() {
           devient l'un des 3 responsables du quartier (caisse et liste des membres).
         </p>
       </div>
-      <div className="flex gap-2">
+      <div className="flex flex-wrap gap-2">
         {([["en_attente", "⏳ En attente"], ["approuve", "✅ Validés"], ["refuse", "❌ Refusés"]] as const).map(([id, label]) => (
           <button key={id} type="button" onClick={() => setStatut(id)}
             className={`px-3 py-1.5 rounded-full text-sm font-semibold ${statut === id ? "bg-gray-900 text-white" : "bg-gray-100 text-gray-700"}`}>
@@ -93,7 +93,7 @@ export default function AdminResponsables() {
                 </div>
               </div>
               {d.statut === "en_attente" && (
-                <div className="flex gap-2 flex-shrink-0">
+                <div className="flex flex-wrap gap-2 flex-shrink-0">
                   <button type="button" disabled={enCours === d.id} onClick={() => void decider(d, "approuver")}
                     className="px-4 py-2 rounded-lg bg-green-600 text-white text-sm font-bold disabled:opacity-50">Valider</button>
                   <button type="button" disabled={enCours === d.id} onClick={() => void decider(d, "refuser")}

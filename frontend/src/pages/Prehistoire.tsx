@@ -230,7 +230,7 @@ Ces outils témoignent de l'adaptation des populations aux changements climatiqu
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
       <button
         onClick={() => window.history.back()}
-        className="mb-6 px-4 py-2 bg-gray-100 hover:bg-gray-200 text-gray-700 font-medium rounded-lg transition-colors duration-200 flex items-center gap-2"
+        className="mb-6 px-4 py-2 bg-gray-100 hover:bg-gray-200 text-gray-700 font-medium rounded-lg transition-colors duration-200 flex items-center gap-2 whitespace-nowrap shrink-0"
       >
         ← Retour
       </button>
@@ -266,24 +266,24 @@ Ces outils témoignent de l'adaptation des populations aux changements climatiqu
       </div>
 
       {/* Actions rapides */}
-      <div className="flex gap-4 mb-8">
+      <div className="flex flex-wrap gap-3 sm:gap-4 mb-8">
         <button
           onClick={() => isAdmin(userData) ? setShowCreateSection(true) : alert("Seul un administrateur peut ajouter une section d'histoire.")}
-          className="px-8 py-4 bg-amber-600 text-white rounded-xl hover:bg-amber-700 transition-all duration-200 flex items-center gap-3 shadow-lg hover:shadow-xl"
+          className="px-5 sm:px-8 py-3 sm:py-4 bg-amber-600 text-white rounded-xl hover:bg-amber-700 transition-all duration-200 flex items-center gap-3 shadow-lg hover:shadow-xl"
         >
           <span className="text-xl">➕</span>
           <span className="font-semibold">Ajouter une Section</span>
         </button>
         <button
           onClick={() => alert('La bibliographie arrive bientôt.')}
-          className="px-8 py-4 bg-blue-600 text-white rounded-xl hover:bg-blue-700 transition-all duration-200 flex items-center gap-3 shadow-lg hover:shadow-xl"
+          className="px-5 sm:px-8 py-3 sm:py-4 bg-blue-600 text-white rounded-xl hover:bg-blue-700 transition-all duration-200 flex items-center gap-3 shadow-lg hover:shadow-xl"
         >
           <span className="text-xl">📚</span>
           <span className="font-semibold">Bibliographie</span>
         </button>
         <button
           onClick={() => alert('La carte interactive arrive bientôt.')}
-          className="px-8 py-4 bg-green-600 text-white rounded-xl hover:bg-green-700 transition-all duration-200 flex items-center gap-3 shadow-lg hover:shadow-xl"
+          className="px-5 sm:px-8 py-3 sm:py-4 bg-green-600 text-white rounded-xl hover:bg-green-700 transition-all duration-200 flex items-center gap-3 shadow-lg hover:shadow-xl"
         >
           <span className="text-xl">🗺️</span>
           <span className="font-semibold">Carte Interactive</span>
@@ -363,16 +363,16 @@ Ces outils témoignent de l'adaptation des populations aux changements climatiqu
             </div>
           </div>
           
-          <div className="flex gap-4 mt-8">
+          <div className="flex flex-wrap gap-4 mt-8">
             <button
               onClick={createSection}
-              className="px-8 py-4 bg-amber-600 text-white rounded-xl hover:bg-amber-700 transition-all duration-200 font-semibold shadow-lg hover:shadow-xl"
+              className="px-5 sm:px-8 py-3 sm:py-4 bg-amber-600 text-white rounded-xl hover:bg-amber-700 transition-all duration-200 font-semibold shadow-lg hover:shadow-xl"
             >
               ✅ Créer la Section
             </button>
             <button
               onClick={() => setShowCreateSection(false)}
-              className="px-8 py-4 bg-gray-500 text-white rounded-xl hover:bg-gray-600 transition-all duration-200 font-semibold"
+              className="px-5 sm:px-8 py-3 sm:py-4 bg-gray-500 text-white rounded-xl hover:bg-gray-600 transition-all duration-200 font-semibold"
             >
               ❌ Annuler
             </button>
@@ -385,11 +385,11 @@ Ces outils témoignent de l'adaptation des populations aux changements climatiqu
         {sections.map((section) => (
           <div key={section.id} className="bg-white rounded-2xl shadow-xl border border-gray-200 overflow-hidden hover:shadow-2xl transition-all duration-300">
             {/* En-tête de section */}
-            <div className="bg-gradient-to-r from-amber-600 to-orange-600 text-white p-8">
-              <div className="flex justify-between items-start">
+            <div className="bg-gradient-to-r from-amber-600 to-orange-600 text-white p-5 sm:p-8">
+              <div className="flex flex-wrap justify-between items-start gap-3">
                 <div className="flex-1">
                   <h3 className="text-3xl font-bold mb-4">{section.title}</h3>
-                  <div className="flex items-center gap-6 text-sm">
+                  <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-sm">
                     <div className="flex items-center gap-2">
                       <span className="text-lg">📅</span>
                       <span className="font-medium">{section.period}</span>
@@ -419,12 +419,12 @@ Ces outils témoignent de l'adaptation des populations aux changements climatiqu
             </div>
             
             {/* Contenu de section */}
-            <div className="p-8">
+            <div className="p-5 sm:p-8">
               <p className="text-gray-700 text-lg leading-relaxed mb-6">{section.description}</p>
               
               {/* Métadonnées */}
-              <div className="flex items-center justify-between pt-6 border-t border-gray-200">
-                <div className="flex items-center gap-6 text-sm text-gray-500">
+              <div className="flex flex-wrap items-center justify-between gap-4 pt-6 border-t border-gray-200">
+                <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-sm text-gray-500">
                   <div className="flex items-center gap-2">
                     <span>📚</span>
                     <span>Section préhistorique</span>
@@ -439,7 +439,7 @@ Ces outils témoignent de l'adaptation des populations aux changements climatiqu
                   </div>
                 </div>
                 
-                <div className="flex gap-3">
+                <div className="flex flex-wrap gap-3">
                   <button onClick={() => setSelectedSection(section)} className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-all duration-200 text-sm font-medium">
                     📷 Images
                   </button>
@@ -461,11 +461,11 @@ Ces outils témoignent de l'adaptation des populations aux changements climatiqu
         <div className="fixed inset-0 bg-black bg-opacity-60 flex items-center justify-center z-50 p-4 backdrop-blur-sm">
           <div className="bg-white rounded-2xl shadow-2xl max-w-5xl w-full max-h-[90vh] overflow-y-auto">
             {/* En-tête modal */}
-            <div className="bg-gradient-to-r from-amber-600 to-orange-600 text-white p-8">
-              <div className="flex justify-between items-start">
+            <div className="bg-gradient-to-r from-amber-600 to-orange-600 text-white p-5 sm:p-8">
+              <div className="flex flex-wrap justify-between items-start gap-3">
                 <div>
                   <h2 className="text-4xl font-bold mb-4">{selectedSection.title}</h2>
-                  <div className="flex items-center gap-6 text-sm">
+                  <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-sm">
                     <span>📅 {selectedSection.period}</span>
                     <span>📍 {selectedSection.location}</span>
                     <span>🦕 Préhistoire</span>
@@ -481,7 +481,7 @@ Ces outils témoignent de l'adaptation des populations aux changements climatiqu
             </div>
             
             {/* Contenu modal */}
-            <div className="p-8">
+            <div className="p-5 sm:p-8">
               <div className="prose prose-lg max-w-none">
                 <div className="text-gray-700 text-lg leading-relaxed whitespace-pre-line">
                   {selectedSection.content}
@@ -524,7 +524,7 @@ Ces outils témoignent de l'adaptation des populations aux changements climatiqu
           <p className="text-lg mb-6">Soyez le premier à contribuer à l'histoire de la préhistoire guinéenne !</p>
           <button
             onClick={() => isAdmin(userData) ? setShowCreateSection(true) : alert("Seul un administrateur peut ajouter une section d'histoire.")}
-            className="px-8 py-4 bg-amber-600 text-white rounded-xl hover:bg-amber-700 transition-all duration-200 font-semibold shadow-lg"
+            className="px-5 sm:px-8 py-3 sm:py-4 bg-amber-600 text-white rounded-xl hover:bg-amber-700 transition-all duration-200 font-semibold shadow-lg"
           >
             ➕ Créer la première section
           </button>

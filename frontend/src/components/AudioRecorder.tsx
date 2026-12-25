@@ -118,7 +118,7 @@ export function AudioRecorder({ onAudioRecorded, maxDuration: maxDemande = 10, c
   /* ── Mode compact (barre de chat) ── */
   if (compact) {
     return (
-      <div className="flex items-center gap-2 flex-1">
+      <div className="flex flex-wrap items-center gap-2 flex-1">
         {!isRecording ? (
           <button
             type="button"

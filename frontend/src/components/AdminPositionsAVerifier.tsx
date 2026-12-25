@@ -58,7 +58,7 @@ export default function AdminPositionsAVerifier() {
               Adresse déclarée : <strong>{[c.address, c.city].filter(Boolean).join(", ") || "—"}</strong> · Quartier GPS : <strong>{c.quartierGps || "—"}</strong>
             </div>
             {c.repere && <div className="text-xs text-gray-600 mt-0.5">Repère : {c.repere}</div>}
-            <div className="flex gap-2 mt-2">
+            <div className="flex flex-wrap gap-2 mt-2">
               <button type="button" onClick={() => setOuvert(ouvert === c.id ? null : c.id)} className="px-3 py-1.5 rounded-lg bg-gray-100 text-sm font-semibold">
                 {ouvert === c.id ? "Fermer" : "Voir sur la carte"}
               </button>

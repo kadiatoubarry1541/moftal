@@ -271,7 +271,7 @@ export default function EchangeNourriture() {
       <BandeauLivraisonGratuite className="mb-4" />
       <button
         onClick={() => navigate('/echange')}
-        className="mb-4 px-3 py-2 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-lg transition-colors flex items-center gap-2"
+        className="shrink-0 whitespace-nowrap mb-4 px-3 py-2 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-lg transition-colors flex items-center gap-2"
       >
         {t('btn.back_arrow')}
       </button>
@@ -545,7 +545,7 @@ export default function EchangeNourriture() {
             </div>
           </div>
           
-          <div className="flex gap-4 mt-8">
+          <div className="flex flex-wrap gap-4 mt-8">
             <button
               onClick={createProduct}
               className="px-8 py-4 bg-green-600 text-white rounded-xl hover:bg-green-700 transition-all duration-200 font-semibold shadow-lg hover:shadow-xl"
@@ -621,7 +621,7 @@ export default function EchangeNourriture() {
             </div>
           </div>
 
-          <div className="flex gap-4 mt-6">
+          <div className="flex flex-wrap gap-4 mt-6">
             <button
               onClick={submitVendorRegistration}
               disabled={vendorSubmitting}
@@ -722,7 +722,7 @@ export default function EchangeNourriture() {
                   <span className="font-medium">{product.location}</span>
                 </div>
                 
-                <div className="flex gap-2">
+                <div className="flex flex-wrap gap-2">
                   <button
                     onClick={() => setSelectedProduct(product)}
                     className="flex-1 px-4 py-3 bg-gradient-to-r from-green-600 to-emerald-600 text-white rounded-xl hover:from-green-700 hover:to-emerald-700 transition-all duration-200 text-sm font-bold shadow-lg hover:shadow-xl transform hover:scale-105"

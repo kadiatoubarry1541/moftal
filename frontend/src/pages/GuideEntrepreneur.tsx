@@ -352,8 +352,8 @@ export default function GuideEntrepreneur() {
   ];
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-green-50">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <div className="break-words min-h-screen bg-gradient-to-br from-blue-50 via-white to-green-50">
+      <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-8">
         <BoutonRetour className="mb-4" />
         {/* Header */}
         <div className="text-center mb-8">
@@ -369,7 +369,7 @@ export default function GuideEntrepreneur() {
         </div>
 
         {/* Message d'encouragement */}
-        <div className="bg-gradient-to-r from-green-500 to-emerald-600 rounded-xl shadow-lg p-6 mb-8 text-white">
+        <div className="bg-gradient-to-r from-green-500 to-emerald-600 rounded-xl shadow-lg p-4 sm:p-6 mb-8 text-white">
           <h2 className="text-2xl font-bold mb-3">{tr("💪 Vous n'êtes pas seul !")}</h2>
           <p className="text-lg mb-2">
             {tr("Même sans argent ni compétences techniques, vous pouvez réussir. Ce guide vous montre exactement où aller et quoi faire.")}
@@ -380,9 +380,9 @@ export default function GuideEntrepreneur() {
         </div>
 
         {/* Message spécial : Comment présenter une idée large */}
-        <div className="bg-gradient-to-r from-red-600 to-orange-600 rounded-xl shadow-lg p-6 mb-8 text-white border-4 border-yellow-300">
+        <div className="bg-gradient-to-r from-red-600 to-orange-600 rounded-xl shadow-lg p-4 sm:p-6 mb-8 text-white border-4 border-yellow-300">
           <h2 className="text-3xl font-bold mb-4 text-center">{tr("⚠️ VOTRE INQUIÉTUDE EST NORMALE ⚠️")}</h2>
-          <div className="bg-white/20 rounded-lg p-5 space-y-4">
+          <div className="bg-white/20 rounded-lg p-3 sm:p-5 space-y-4">
             <div className="bg-yellow-400 text-gray-900 rounded-lg p-4">
               <p className="font-bold text-lg mb-2">{tr("💡 LA VÉRITÉ :")}</p>
               <p className="text-base mb-3">
@@ -394,7 +394,7 @@ export default function GuideEntrepreneur() {
               </p>
             </div>
             
-            <div className="bg-white/30 rounded-lg p-4">
+            <div className="bg-white/30 rounded-lg p-3 sm:p-4">
               <p className="font-bold text-lg mb-3">{tr("✅ COMMENT STRUCTURER VOTRE IDÉE LARGE :")}</p>
               <div className="space-y-3 text-sm">
                 <div className="flex items-start gap-2">
@@ -428,7 +428,7 @@ export default function GuideEntrepreneur() {
               </div>
             </div>
 
-            <div className="bg-white/30 rounded-lg p-4">
+            <div className="bg-white/30 rounded-lg p-3 sm:p-4">
               <p className="font-bold text-lg mb-3">{tr("🎯 CE QUE VOUS DEVEZ DIRE AU MINISTÈRE :")}</p>
               <div className="bg-gray-900 rounded-lg p-4 text-white text-sm space-y-2 italic">
                 <p>{tr("\"Bonjour, je m'appelle [Votre nom]. J'ai développé une plateforme numérique pour la communauté guinéenne.\"")}</p>
@@ -454,9 +454,9 @@ export default function GuideEntrepreneur() {
         </div>
 
         {/* Message important : Chemin le plus court */}
-        <div className="bg-gradient-to-r from-red-500 to-orange-600 rounded-xl shadow-lg p-6 mb-8 text-white border-4 border-yellow-300">
+        <div className="bg-gradient-to-r from-red-500 to-orange-600 rounded-xl shadow-lg p-4 sm:p-6 mb-8 text-white border-4 border-yellow-300">
           <h2 className="text-3xl font-bold mb-4 text-center">{tr("⚡ CHEMIN LE PLUS COURT ⚡")}</h2>
-          <div className="bg-white/20 rounded-lg p-5 space-y-3">
+          <div className="bg-white/20 rounded-lg p-3 sm:p-5 space-y-3">
             <div className="flex items-start gap-3">
               <span className="text-3xl">🎯</span>
               <div>
@@ -488,20 +488,20 @@ export default function GuideEntrepreneur() {
         </div>
 
         {/* Script de 5 minutes */}
-        <div className="bg-gradient-to-r from-purple-600 to-pink-600 rounded-xl shadow-lg p-6 mb-8 text-white border-4 border-yellow-300">
+        <div className="bg-gradient-to-r from-purple-600 to-pink-600 rounded-xl shadow-lg p-4 sm:p-6 mb-8 text-white border-4 border-yellow-300">
           <h2 className="text-3xl font-bold mb-4 text-center">{tr("⏱️ VOTRE SCRIPT DE 5 MINUTES ⏱️")}</h2>
           <p className="text-center text-lg mb-6 opacity-90">
             {tr("Mémorisez ce script et utilisez-le lors de votre rencontre au Ministère")}
           </p>
           
-          <div className="bg-white/10 rounded-lg p-6 space-y-6">
+          <div className="bg-white/10 rounded-lg p-4 sm:p-6 space-y-6">
             {/* Minute 1 */}
-            <div className="bg-white/20 rounded-lg p-5">
+            <div className="bg-white/20 rounded-lg p-3 sm:p-5">
               <div className="flex items-center gap-3 mb-3">
-                <span className="bg-yellow-400 text-gray-900 rounded-full w-10 h-10 flex items-center justify-center font-bold text-lg">1</span>
+                <span className="bg-yellow-400 text-gray-900 rounded-full w-10 h-10 shrink-0 flex items-center justify-center font-bold text-lg">1</span>
                 <h3 className="text-xl font-bold">{tr("MINUTE 1 : Présentation (30 secondes)")}</h3>
               </div>
-              <div className="bg-white/30 rounded-lg p-4">
+              <div className="bg-white/30 rounded-lg p-3 sm:p-4">
                 <p className="text-lg font-semibold mb-2">{tr("💬 Dites exactement :")}</p>
                 <p className="text-base leading-relaxed italic">
                   {tr("\"Bonjour, je m'appelle [Votre nom]. Je suis un jeune entrepreneur guinéen de Conakry. J'ai développé un projet qui peut aider ma communauté, et je cherche de l'aide pour le structurer et le financer.\"")}
@@ -510,12 +510,12 @@ export default function GuideEntrepreneur() {
             </div>
 
             {/* Minute 2-3 */}
-            <div className="bg-white/20 rounded-lg p-5">
+            <div className="bg-white/20 rounded-lg p-3 sm:p-5">
               <div className="flex items-center gap-3 mb-3">
-                <span className="bg-yellow-400 text-gray-900 rounded-full w-10 h-10 flex items-center justify-center font-bold text-lg">2-3</span>
+                <span className="bg-yellow-400 text-gray-900 rounded-full w-10 h-10 shrink-0 flex items-center justify-center font-bold text-lg">2-3</span>
                 <h3 className="text-xl font-bold">{tr("MINUTES 2-3 : Votre projet (2 minutes)")}</h3>
               </div>
-              <div className="bg-white/30 rounded-lg p-4">
+              <div className="bg-white/30 rounded-lg p-3 sm:p-4">
                 <p className="text-lg font-semibold mb-2">{tr("💬 Dites exactement :")}</p>
                 <p className="text-base leading-relaxed italic mb-3">
                   {tr("\"J'ai créé une plateforme numérique qui aide les Guinéens dans plusieurs domaines importants :")}
@@ -533,12 +533,12 @@ export default function GuideEntrepreneur() {
             </div>
 
             {/* Minute 4 */}
-            <div className="bg-white/20 rounded-lg p-5">
+            <div className="bg-white/20 rounded-lg p-3 sm:p-5">
               <div className="flex items-center gap-3 mb-3">
-                <span className="bg-yellow-400 text-gray-900 rounded-full w-10 h-10 flex items-center justify-center font-bold text-lg">4</span>
+                <span className="bg-yellow-400 text-gray-900 rounded-full w-10 h-10 shrink-0 flex items-center justify-center font-bold text-lg">4</span>
                 <h3 className="text-xl font-bold">{tr("MINUTE 4 : Votre situation (1 minute)")}</h3>
               </div>
-              <div className="bg-white/30 rounded-lg p-4">
+              <div className="bg-white/30 rounded-lg p-3 sm:p-4">
                 <p className="text-lg font-semibold mb-2">{tr("💬 Dites exactement :")}</p>
                 <p className="text-base leading-relaxed italic">
                   {tr("\"Je suis jeune, je n'ai pas d'argent pour développer ce projet complètement, mais j'ai une grande vision et beaucoup de passion. J'ai déjà fait beaucoup de travail seul, mais j'ai besoin d'aide pour structurer le projet professionnellement et trouver des financements. C'est pour ça que je suis venu vous voir - pour que vous m'aidiez à réussir.\"")}
@@ -547,12 +547,12 @@ export default function GuideEntrepreneur() {
             </div>
 
             {/* Minute 5 */}
-            <div className="bg-white/20 rounded-lg p-5">
+            <div className="bg-white/20 rounded-lg p-3 sm:p-5">
               <div className="flex items-center gap-3 mb-3">
-                <span className="bg-yellow-400 text-gray-900 rounded-full w-10 h-10 flex items-center justify-center font-bold text-lg">5</span>
+                <span className="bg-yellow-400 text-gray-900 rounded-full w-10 h-10 shrink-0 flex items-center justify-center font-bold text-lg">5</span>
                 <h3 className="text-xl font-bold">{tr("MINUTE 5 : Votre demande (1 minute)")}</h3>
               </div>
-              <div className="bg-white/30 rounded-lg p-4">
+              <div className="bg-white/30 rounded-lg p-3 sm:p-4">
                 <p className="text-lg font-semibold mb-2">{tr("💬 Dites exactement :")}</p>
                 <p className="text-base leading-relaxed italic mb-3">
                   {tr("\"Je voudrais savoir :")}
@@ -570,7 +570,7 @@ export default function GuideEntrepreneur() {
             </div>
 
             {/* Conseils supplémentaires */}
-            <div className="bg-yellow-400 text-gray-900 rounded-lg p-5 mt-6">
+            <div className="bg-yellow-400 text-gray-900 rounded-lg p-3 sm:p-5 mt-6">
               <h3 className="text-xl font-bold mb-3">{tr("💡 Conseils pour réussir votre présentation :")}</h3>
               <ul className="space-y-2 text-base">
                 <li>✓ <strong>{tr("Parlez avec passion")}</strong> {tr("- montrez que vous croyez en votre projet")}</li>
@@ -585,7 +585,7 @@ export default function GuideEntrepreneur() {
         </div>
 
         {/* Message de rassurance important */}
-        <div className="bg-gradient-to-r from-blue-500 to-indigo-600 rounded-xl shadow-lg p-6 mb-8 text-white">
+        <div className="bg-gradient-to-r from-blue-500 to-indigo-600 rounded-xl shadow-lg p-4 sm:p-6 mb-8 text-white">
           <h2 className="text-2xl font-bold mb-4">{tr("✅ OUI, ils vont vous accepter !")}</h2>
           <div className="space-y-3 text-lg">
             <div className="bg-white/20 rounded-lg p-4">
@@ -671,11 +671,11 @@ export default function GuideEntrepreneur() {
         {/* Section Priorités */}
         {activeSection === 'priorites' && (
           <div className="space-y-6">
-            <div className="bg-yellow-50 border-4 border-yellow-400 rounded-xl p-6 mb-6">
+            <div className="bg-yellow-50 border-4 border-yellow-400 rounded-xl p-4 sm:p-6 mb-6">
               <h3 className="text-3xl font-bold text-yellow-900 mb-4 text-center">
                 {tr("⚡ OÙ ALLER EN PREMIER ? ⚡")}
               </h3>
-              <div className="bg-gradient-to-r from-yellow-100 to-orange-100 rounded-lg p-5 border-2 border-yellow-400">
+              <div className="bg-gradient-to-r from-yellow-100 to-orange-100 rounded-lg p-3 sm:p-5 border-2 border-yellow-400">
                 <p className="text-2xl text-yellow-900 font-bold mb-3 text-center">
                   🎯 MINISTÈRE DE L'ÉCONOMIE = VOTRE PREMIER ET SEUL PAS NÉCESSAIRE
                 </p>
@@ -699,7 +699,7 @@ export default function GuideEntrepreneur() {
             </div>
 
             {/* Message spécial pour rassurer */}
-            <div className="bg-gradient-to-r from-green-400 to-blue-500 rounded-xl shadow-lg p-6 mb-6 text-white">
+            <div className="bg-gradient-to-r from-green-400 to-blue-500 rounded-xl shadow-lg p-4 sm:p-6 mb-6 text-white">
               <h3 className="text-xl font-bold mb-3">{tr("💬 Ce que vous devez dire au Ministère :")}</h3>
               <div className="bg-white/20 rounded-lg p-4 space-y-2">
                 <p className="font-semibold">{tr("\"Bonjour, je suis un jeune entrepreneur guinéen.\"")}</p>
@@ -713,10 +713,10 @@ export default function GuideEntrepreneur() {
             </div>
 
             {priorites.map((priorite) => (
-              <div key={priorite.id} className="bg-white rounded-xl shadow-lg p-6 border-l-4 border-blue-500">
-                <div className="flex items-start gap-4">
+              <div key={priorite.id} className="bg-white rounded-xl shadow-lg p-4 sm:p-6 border-l-4 border-blue-500">
+                <div className="flex items-start gap-3 sm:gap-4 flex-wrap sm:flex-nowrap">
                   <div className="text-4xl">{priorite.icon}</div>
-                  <div className="flex-1">
+                  <div className="flex-[1_1_12rem] min-w-0">
                     <h3 className="text-xl font-bold text-gray-900 mb-2">{tr(priorite.title)}</h3>
                     <p className="text-gray-700 mb-3">{tr(priorite.description)}</p>
                     {priorite.reassurance && (
@@ -747,7 +747,7 @@ export default function GuideEntrepreneur() {
         {activeSection === 'organisations' && (
           <div className="space-y-6">
             {organisations.map((org, index) => (
-              <div key={index} className="bg-white rounded-xl shadow-lg p-6">
+              <div key={index} className="bg-white rounded-xl shadow-lg p-4 sm:p-6">
                 <h3 className="text-2xl font-bold text-gray-900 mb-4 border-b-2 border-gray-200 pb-2">
                   {tr(org.category)}
                 </h3>
@@ -768,12 +768,12 @@ export default function GuideEntrepreneur() {
         {activeSection === 'etapes' && (
           <div className="space-y-6">
             {etapes.map((etape) => (
-              <div key={etape.step} className="bg-white rounded-xl shadow-lg p-6 border-l-4 border-green-500">
-                <div className="flex items-start gap-4">
+              <div key={etape.step} className="bg-white rounded-xl shadow-lg p-4 sm:p-6 border-l-4 border-green-500">
+                <div className="flex items-start gap-3 sm:gap-4 flex-wrap sm:flex-nowrap">
                   <div className="bg-green-600 text-white rounded-full w-12 h-12 flex items-center justify-center font-bold text-xl flex-shrink-0">
                     {etape.step}
                   </div>
-                  <div className="flex-1">
+                  <div className="flex-[1_1_12rem] min-w-0">
                     <h3 className="text-xl font-bold text-gray-900 mb-2">{tr(etape.title)}</h3>
                     <p className="text-gray-700 mb-4">{tr(etape.description)}</p>
                     <div className="bg-blue-50 rounded-lg p-4">
@@ -798,7 +798,7 @@ export default function GuideEntrepreneur() {
         {activeSection === 'ressources' && (
           <div className="grid md:grid-cols-2 gap-6">
             {ressources.map((ressource, index) => (
-              <div key={index} className="bg-white rounded-xl shadow-lg p-6">
+              <div key={index} className="bg-white rounded-xl shadow-lg p-4 sm:p-6">
                 <h3 className="text-xl font-bold text-gray-900 mb-4 border-b-2 border-gray-200 pb-2">
                   {tr(ressource.type)}
                 </h3>
@@ -819,14 +819,14 @@ export default function GuideEntrepreneur() {
         {activeSection === 'partenaires' && (
           <div className="space-y-6">
             {/* Message d'introduction */}
-            <div className="bg-gradient-to-r from-purple-600 to-pink-600 rounded-xl shadow-lg p-6 mb-8 text-white border-4 border-yellow-300">
+            <div className="bg-gradient-to-r from-purple-600 to-pink-600 rounded-xl shadow-lg p-4 sm:p-6 mb-8 text-white border-4 border-yellow-300">
               <h2 className="text-3xl font-bold mb-4 text-center">
                 {tr("🤝 TROUVER UN COMPAGNON SOLIDE")}
               </h2>
               <p className="text-lg text-center mb-4 opacity-95">
                 {tr("Vous n'êtes pas seul ! Voici comment trouver quelqu'un qui vous aidera à réaliser votre projet.")}
               </p>
-              <div className="bg-white/20 rounded-lg p-5">
+              <div className="bg-white/20 rounded-lg p-3 sm:p-5">
                 <p className="text-xl font-bold mb-3 text-center">{tr("🎯 OÙ ALLER EN PREMIER ?")}</p>
                 <p className="text-base opacity-95 text-center mb-4">
                   <strong>{tr("Le Ministère de l'Économie")}</strong> {tr("est votre meilleur point de départ.")}
@@ -841,17 +841,17 @@ export default function GuideEntrepreneur() {
             </div>
 
             {/* Où trouver un partenaire */}
-            <div className="bg-white rounded-xl shadow-lg p-6">
+            <div className="bg-white rounded-xl shadow-lg p-4 sm:p-6">
               <h3 className="text-2xl font-bold text-gray-900 mb-6 border-b-2 border-gray-200 pb-3">
                 {tr("📍 Où trouver un partenaire technique")}
               </h3>
               <div className="space-y-4">
                 {partenaires.map((partenaire) => (
-                  <div key={partenaire.id} className="bg-gradient-to-r from-blue-50 to-purple-50 rounded-lg p-5 border-l-4 border-blue-500">
-                    <div className="flex items-start gap-4">
+                  <div key={partenaire.id} className="bg-gradient-to-r from-blue-50 to-purple-50 rounded-lg p-3 sm:p-5 border-l-4 border-blue-500">
+                    <div className="flex items-start gap-3 sm:gap-4 flex-wrap sm:flex-nowrap">
                       <div className="text-3xl">{partenaire.icon}</div>
-                      <div className="flex-1">
-                        <div className="flex items-center gap-3 mb-2">
+                      <div className="flex-[1_1_12rem] min-w-0">
+                        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 mb-2">
                           <h4 className="text-xl font-bold text-gray-900">{tr(partenaire.title)}</h4>
                           <span className={`px-3 py-1 rounded-full text-xs font-bold ${
                             partenaire.priorite === 'HAUTE' 
@@ -878,7 +878,7 @@ export default function GuideEntrepreneur() {
             </div>
 
             {/* Qualités d'un bon partenaire */}
-            <div className="bg-white rounded-xl shadow-lg p-6">
+            <div className="bg-white rounded-xl shadow-lg p-4 sm:p-6">
               <h3 className="text-2xl font-bold text-gray-900 mb-6 border-b-2 border-gray-200 pb-3">
                 {tr("⭐ Qualités d'un bon partenaire")}
               </h3>
@@ -906,18 +906,18 @@ export default function GuideEntrepreneur() {
             </div>
 
             {/* Comment approcher un partenaire */}
-            <div className="bg-white rounded-xl shadow-lg p-6">
+            <div className="bg-white rounded-xl shadow-lg p-4 sm:p-6">
               <h3 className="text-2xl font-bold text-gray-900 mb-6 border-b-2 border-gray-200 pb-3">
                 {tr("💬 Comment approcher un partenaire")}
               </h3>
               <div className="space-y-4">
                 {commentApprocher.map((item) => (
-                  <div key={item.etape} className="bg-gradient-to-r from-green-50 to-blue-50 rounded-lg p-5 border-l-4 border-green-500">
-                    <div className="flex items-start gap-4">
-                      <div className="bg-green-600 text-white rounded-full w-10 h-10 flex items-center justify-center font-bold text-lg flex-shrink-0">
+                  <div key={item.etape} className="bg-gradient-to-r from-green-50 to-blue-50 rounded-lg p-3 sm:p-5 border-l-4 border-green-500">
+                    <div className="flex items-start gap-3 sm:gap-4 flex-wrap sm:flex-nowrap">
+                      <div className="bg-green-600 text-white rounded-full w-10 h-10 shrink-0 flex items-center justify-center font-bold text-lg flex-shrink-0">
                         {item.etape}
                       </div>
-                      <div className="flex-1">
+                      <div className="flex-[1_1_12rem] min-w-0">
                         <h4 className="text-lg font-bold text-gray-900 mb-3">{tr(item.titre)}</h4>
                         <ul className="space-y-2">
                           {item.details.map((detail, idx) => (
@@ -935,24 +935,24 @@ export default function GuideEntrepreneur() {
             </div>
 
             {/* Script pour demander un partenaire */}
-            <div className="bg-gradient-to-r from-indigo-600 to-purple-600 rounded-xl shadow-lg p-6 text-white">
+            <div className="bg-gradient-to-r from-indigo-600 to-purple-600 rounded-xl shadow-lg p-4 sm:p-6 text-white">
               <h3 className="text-2xl font-bold mb-4 text-center">
                 {tr("📝 Script pour demander un partenaire")}
               </h3>
-              <div className="bg-white/20 rounded-lg p-5 space-y-4">
-                <div className="bg-white/30 rounded-lg p-4">
+              <div className="bg-white/20 rounded-lg p-3 sm:p-5 space-y-4">
+                <div className="bg-white/30 rounded-lg p-3 sm:p-4">
                   <p className="font-semibold mb-2">{tr("💬 Ce que vous devez dire :")}</p>
                   <p className="text-sm italic leading-relaxed mb-3">
                     {tr("\"Bonjour, je m'appelle [Votre nom]. J'ai développé un projet qui peut aider la communauté guinéenne. J'ai déjà fait beaucoup de travail, mais j'ai besoin d'un partenaire technique qui peut m'aider à le développer complètement.\"")}
                   </p>
                 </div>
-                <div className="bg-white/30 rounded-lg p-4">
+                <div className="bg-white/30 rounded-lg p-3 sm:p-4">
                   <p className="font-semibold mb-2">{tr("💬 Continuez :")}</p>
                   <p className="text-sm italic leading-relaxed mb-3">
                     {tr("\"Je suis jeune et je n'ai pas toutes les compétences techniques, mais j'ai une grande vision et beaucoup de passion. Je cherche quelqu'un de fiable qui croit en mon projet et qui veut m'aider à le réaliser.\"")}
                   </p>
                 </div>
-                <div className="bg-white/30 rounded-lg p-4">
+                <div className="bg-white/30 rounded-lg p-3 sm:p-4">
                   <p className="font-semibold mb-2">{tr("💬 Demandez :")}</p>
                   <p className="text-sm italic leading-relaxed">
                     {tr("\"Pouvez-vous me mettre en contact avec quelqu'un qui pourrait être intéressé ? Ou connaissez-vous un développeur, un mentor ou un entrepreneur expérimenté qui pourrait m'aider ?\"")}
@@ -962,7 +962,7 @@ export default function GuideEntrepreneur() {
             </div>
 
             {/* Conseils finaux */}
-            <div className="bg-gradient-to-r from-orange-500 to-red-600 rounded-xl shadow-lg p-6 text-white">
+            <div className="bg-gradient-to-r from-orange-500 to-red-600 rounded-xl shadow-lg p-4 sm:p-6 text-white">
               <h3 className="text-2xl font-bold mb-4">{tr("💎 Conseils pour trouver le bon partenaire")}</h3>
               <div className="grid md:grid-cols-2 gap-4">
                 <div className="bg-white/20 rounded-lg p-4">
@@ -995,7 +995,7 @@ export default function GuideEntrepreneur() {
         )}
 
         {/* Section spéciale : Comment présenter votre idée large */}
-        <div className="mt-8 bg-gradient-to-r from-orange-500 to-red-600 rounded-xl shadow-lg p-6 text-white mb-6">
+        <div className="mt-8 bg-gradient-to-r from-orange-500 to-red-600 rounded-xl shadow-lg p-4 sm:p-6 text-white mb-6">
           <h3 className="text-2xl font-bold mb-4">{tr("📝 Comment présenter votre idée large au Ministère")}</h3>
           <div className="space-y-4">
             <div className="bg-white/20 rounded-lg p-4">
@@ -1026,7 +1026,7 @@ export default function GuideEntrepreneur() {
         </div>
 
         {/* Conseils finaux */}
-        <div className="mt-8 bg-gradient-to-r from-purple-500 to-pink-600 rounded-xl shadow-lg p-6 text-white">
+        <div className="mt-8 bg-gradient-to-r from-purple-500 to-pink-600 rounded-xl shadow-lg p-4 sm:p-6 text-white">
           <h3 className="text-2xl font-bold mb-4">{tr("💎 Conseils d'Or")}</h3>
           <div className="grid md:grid-cols-2 gap-4">
             <div>
@@ -1060,7 +1060,7 @@ export default function GuideEntrepreneur() {
         <div className="mt-8 text-center">
           <button
             onClick={() => navigate('/moi')}
-            className="px-6 py-3 bg-gray-600 text-white rounded-lg hover:bg-gray-700 transition-colors"
+            className="px-6 py-3 bg-gray-600 text-white rounded-lg hover:bg-gray-700 transition-colors whitespace-nowrap shrink-0"
           >
             {tr("← Retour")}
           </button>

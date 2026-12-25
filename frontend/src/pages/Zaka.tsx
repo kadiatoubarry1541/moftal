@@ -790,7 +790,7 @@ export default function Zaka() {
       {/* Header */}
       <div className="bg-white shadow-sm border-b">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex justify-between items-center py-6">
+          <div className="flex flex-wrap justify-between items-center py-6 gap-3">
             <div>
               <h1 className="text-3xl font-bold text-gray-900">🤲 {t('zaka.title')}</h1>
               <p className="mt-2 text-gray-600">
@@ -799,7 +799,7 @@ export default function Zaka() {
                   : t('zaka.subtitle')}
               </p>
             </div>
-            <div className="flex space-x-4">
+            <div className="flex flex-wrap gap-4">
               <button
                 onClick={() => setShowZakatForm(true)}
                 className="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-lg transition-colors"
@@ -808,7 +808,7 @@ export default function Zaka() {
               </button>
               <button
                 onClick={() => navigate('/moi')}
-                className="bg-gray-100 hover:bg-gray-200 text-gray-700 px-4 py-2 rounded-lg transition-colors"
+                className="shrink-0 whitespace-nowrap bg-gray-100 hover:bg-gray-200 text-gray-700 px-4 py-2 rounded-lg transition-colors"
               >
                 {t('btn.back_arrow')}
               </button>
@@ -1188,7 +1188,7 @@ export default function Zaka() {
             </a>
 
             <div className="bg-white rounded-lg shadow-sm p-6">
-              <div className="flex justify-between items-center mb-4">
+              <div className="flex flex-wrap justify-between items-center mb-4 gap-3">
                 <h2 className="text-2xl font-bold text-gray-900">
                 {userData && isAdmin(userData) ? t('zaka.all_communities_admin_title') : t('zaka.muslim_communities_title')}
               </h2>
@@ -1362,7 +1362,7 @@ export default function Zaka() {
                         <span className="text-sm font-medium">⭐ {stage.ratings}/5</span>
                       </div>
                     </div>
-                    <div className="flex space-x-2">
+                    <div className="flex flex-wrap gap-2">
                       <button
                         onClick={() => {
                           setSelectedStage(stage);
@@ -1644,7 +1644,7 @@ export default function Zaka() {
       {selectedCourse && (
         <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
           <div className="bg-white rounded-lg p-6 w-full max-w-2xl max-h-[90vh] overflow-y-auto">
-            <div className="flex justify-between items-center mb-4">
+            <div className="flex flex-wrap justify-between items-center mb-4 gap-3">
               <h3 className="text-xl font-bold text-gray-900">{selectedCourse.title}</h3>
               <button onClick={() => setSelectedCourse(null)} className="text-gray-500 hover:text-gray-700 text-2xl">
                 x
@@ -1798,7 +1798,7 @@ export default function Zaka() {
                 </p>
               </div>
             </div>
-            <div className="flex space-x-3 mt-6">
+            <div className="flex flex-wrap gap-3 mt-6">
               <button
                 onClick={() => setShowZakatForm(false)}
                 className="flex-1 bg-gray-300 hover:bg-gray-400 text-gray-700 py-2 px-4 rounded-lg transition-colors"
@@ -1859,7 +1859,7 @@ export default function Zaka() {
                 />
               </div>
             </div>
-            <div className="flex space-x-3 mt-6">
+            <div className="flex flex-wrap gap-3 mt-6">
               <button
                 onClick={() => setShowCreateCommunity(false)}
                 className="flex-1 bg-gray-300 hover:bg-gray-400 text-gray-700 py-2 px-4 rounded-lg transition-colors"
@@ -1913,7 +1913,7 @@ export default function Zaka() {
                 />
               </div>
             </div>
-            <div className="flex space-x-3 mt-6">
+            <div className="flex flex-wrap gap-3 mt-6">
               <button
                 onClick={() => setShowRegistrationForm(false)}
                 className="flex-1 bg-gray-300 hover:bg-gray-400 text-gray-700 py-2 px-4 rounded-lg transition-colors"
@@ -1976,7 +1976,7 @@ export default function Zaka() {
                 />
               </div>
             </div>
-            <div className="flex space-x-3 mt-6">
+            <div className="flex flex-wrap gap-3 mt-6">
               <button
                 onClick={() => setShowStageRequestForm(false)}
                 className="flex-1 bg-gray-300 hover:bg-gray-400 text-gray-700 py-2 px-4 rounded-lg transition-colors"

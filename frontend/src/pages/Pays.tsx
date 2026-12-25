@@ -883,7 +883,7 @@ export default function Pays() {
       {/* Header */}
       <div className="bg-white shadow-sm border-b">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex justify-between items-center py-6">
+          <div className="flex flex-wrap justify-between items-center py-6 gap-3">
             <div className="flex items-center gap-2 sm:gap-4">
               <div className="w-10 h-8 sm:w-14 sm:h-10 md:w-16 md:h-12 rounded-lg sm:rounded-xl flex items-center justify-center shadow-lg overflow-hidden flex-shrink-0">
                 <div className="w-full h-full flex rounded">
@@ -899,7 +899,7 @@ export default function Pays() {
             <div className="flex space-x-4">
       <button
                 onClick={() => navigate('/moi')}
-                className="bg-gray-100 hover:bg-gray-200 text-gray-700 px-4 py-2 rounded-lg transition-colors"
+                className="bg-gray-100 hover:bg-gray-200 text-gray-700 px-4 py-2 rounded-lg transition-colors whitespace-nowrap shrink-0"
       >
         ← Retour
       </button>
@@ -1110,7 +1110,7 @@ export default function Pays() {
                   </div>
                   
                       {/* Deuxième ligne : Sélecteur de média, champ de saisie et bouton d'envoi */}
-                      <div className="flex gap-2 items-center">
+                      <div className="flex flex-wrap gap-2 items-center">
                         {/* Sélecteur de média stylisé avec icône document/crayon */}
                         <div className="relative">
                         <select
@@ -1140,7 +1140,7 @@ export default function Pays() {
                         </div>
                         
                         {/* Zone de saisie ou sélection de fichier */}
-                        <div className="flex-1">
+                        <div className="flex-[1_1_5rem] min-w-0">
                           {newResidencePost.type === 'text' ? (
                             <input
                               type="text"
@@ -1343,7 +1343,7 @@ export default function Pays() {
                       </div>
 
                     {/* Deuxième ligne : Sélecteur de média, champ de saisie et bouton d'envoi */}
-                    <div className="flex gap-2 items-center">
+                    <div className="flex flex-wrap gap-2 items-center">
                       {/* Sélecteur de média stylisé avec icône document/crayon */}
                       <div className="relative">
                         <select
@@ -1373,7 +1373,7 @@ export default function Pays() {
               </div>
                       
                       {/* Zone de saisie ou sélection de fichier */}
-                      <div className="flex-1">
+                      <div className="flex-[1_1_5rem] min-w-0">
                         {newRegionPost.type === 'text' ? (
                           <input
                             type="text"

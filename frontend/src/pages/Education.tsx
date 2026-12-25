@@ -689,7 +689,7 @@ export default function Education() {
             {!integre && (
             <button
               onClick={() => navigate('/moi')}
-              className="bg-gray-100 hover:bg-gray-200 text-gray-700 px-4 py-2 rounded-lg transition-colors flex-shrink-0"
+              className="shrink-0 whitespace-nowrap bg-gray-100 hover:bg-gray-200 text-gray-700 px-4 py-2 rounded-lg transition-colors flex-shrink-0"
             >
               {t('btn.back_arrow')}
             </button>
@@ -951,7 +951,7 @@ export default function Education() {
                         <span className="text-sm font-medium">⭐ {professor.ratings}/5</span>
                       </div>
                     </div>
-                    <div className="flex space-x-2">
+                    <div className="flex flex-wrap gap-2">
                       <button
                         onClick={() => handleProfessorRequest(professor)}
                         className="flex-1 bg-green-600 hover:bg-green-700 text-white py-2 px-4 rounded-lg transition-colors"
@@ -986,7 +986,7 @@ export default function Education() {
                   )}
                 </div>
               </div>
-              <nav className="flex space-x-4 mb-6">
+              <nav className="flex flex-wrap gap-4 mb-6">
                 {[
                   { id: 'audio', label: t('education.tab_audio'), icon: '🎵' },
                   { id: 'video', label: t('education.tab_video'), icon: '🎥' },

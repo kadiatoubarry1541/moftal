@@ -5,11 +5,11 @@ import BoutonRetour from '../../components/BoutonRetour'
 export function DeceasedChoice() {
   const { t } = useI18n()
   return (
-    <div className="stack">
-      <BoutonRetour secours="/" className="self-start m-3 mb-0" />
+    <div className="stack max-w-lg mx-auto w-full px-4 py-4">
+      <BoutonRetour secours="/" className="self-start" />
       <h2>{t('choice.method.title')}</h2>
       <div className="card">
-        <div className="simple-options">
+        <div className="simple-options flex flex-col gap-3">
           <Link className="btn" to="/defunt/video">
             {t('choice.method.video')}
           </Link>

@@ -473,7 +473,7 @@ export default function Parents({ inline, focusNumeroH }: { inline?: boolean; fo
                     </p>
                   </div>
                 </div>
-                <div className="flex gap-2">
+                <div className="flex flex-wrap gap-2">
                   <button
                     onClick={() => handleConfirmLink(inv.id)}
                     disabled={submitting}
@@ -640,7 +640,7 @@ export default function Parents({ inline, focusNumeroH }: { inline?: boolean; fo
                         <div className="p-6">
 
                           {/* En-tête de la section active */}
-                          <div className="flex items-center justify-between gap-3 mb-4">
+                          <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
                             <div className="flex items-center gap-3 min-w-0">
                               <span className={`w-10 h-10 rounded-xl flex items-center justify-center text-xl ${active.activeBg} text-white flex-shrink-0`}>{active.icon}</span>
                               <div className="min-w-0">
