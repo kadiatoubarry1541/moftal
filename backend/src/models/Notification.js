@@ -71,7 +71,7 @@ class Notification extends Model {
 
     // Web Push — pour notifier même quand le navigateur est en arrière-plan
     try {
-      const webpush = (await import('web-push')).default;
+      const webpush = await import('web-push');
       const { preparerClesPush } = await import('../utils/clesPush.js');
       if (!(await preparerClesPush())) throw new Error('clés absentes');
       const { default: PushSubscription } = await import('./PushSubscription.js');
