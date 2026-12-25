@@ -56,6 +56,7 @@ router.get('/users', async (req, res) => {
     }
 
     if (role) where.role = role;
+    else where.role = { [Op.or]: [{ [Op.ne]: ROLE_SUPPRIME }, { [Op.is]: null }] }; // comptes effacés : plus rien à montrer
     if (type) where.type = type;
     // isActive : seulement si explicitement demandé — par défaut on voit TOUS les utilisateurs
     if (isActive === 'true')  where.isActive = true;
@@ -316,7 +317,7 @@ router.delete('/users/:numeroH', async (req, res) => {
     }
     
     // Supprimer l'utilisateur
-    await user.destroy();
+    await supprimerCompte(user);
     
     res.json({
       success: true,
@@ -658,6 +659,7 @@ router.get('/narrateurs-reci', async (req, res) => {
 // Liste tous les arbres avec statut d'activation (payé ou non)
 // ─────────────────────────────────────────────────────────────────
 import { FamilyTree } from '../models/additional.js';
+import { supprimerCompte, ROLE_SUPPRIME } from '../utils/supprimerCompte.js';
 
 router.get('/arbres-activation', async (req, res) => {
   try {

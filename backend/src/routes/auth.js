@@ -23,6 +23,7 @@ import { trouverPersonne } from '../utils/trouverPersonne.js';
 import { ouvrirSession, signerJeton, listerSessions, fermerSession, fermerAutresSessions } from '../services/sessionsAppareils.js';
 import { aEteAjoutee, preparerColonne as preparerColonnePremiereConnexion, empreinteCodePremiereConnexion, donnerCodePremiereConnexion } from '../services/comptesProvisoires.js';
 import { premiereActiviteBloquee, messageActiviteBloquee } from '../utils/activitesBloquees.js';
+import { supprimerCompte } from '../utils/supprimerCompte.js';
 
 const router = Router();
 
@@ -1792,7 +1793,7 @@ router.delete('/account', authenticate, async (req, res) => {
       });
     }
 
-    await user.destroy();
+    await supprimerCompte(user);
 
     res.json({
       success: true,
