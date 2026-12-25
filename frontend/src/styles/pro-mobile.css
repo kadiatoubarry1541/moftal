@@ -87,6 +87,18 @@
     row-gap: 8px;
   }
 
+  /* Vente : nom et produit sur toute la largeur, puis prix, quantité et × */
+  .pro-page .ligne-article {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 32px !important;
+  }
+  .pro-page .ligne-commande {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto !important;
+  }
+  .pro-page .ligne-commande > :first-child,
+  .pro-page .ligne-article > :nth-child(-n + 2) {
+    grid-column: 1 / -1;
+  }
+
   /* En-tête d'une gestion : logo + nom sur toute la largeur, boutons dessous
      (le nom n'est plus écrasé dans une colonne de 100 px) */
   .pro-page .gestion-entete {

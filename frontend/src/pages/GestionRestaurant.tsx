@@ -512,7 +512,7 @@ export default function GestionRestaurant() {
               </div>
               <div style={{ fontWeight: 600, fontSize: 13, marginBottom: 8, color: "#0f172a" }}>Articles commandés</div>
               {oForm.items.map((item, i) => (
-                <div key={i} style={{ display: "grid", gridTemplateColumns: "2fr 1fr 1fr auto", gap: 8, marginBottom: 8, alignItems: "center" }}>
+                <div key={i} className="ligne-commande" style={{ display: "grid", gridTemplateColumns: "2fr 1fr 1fr auto", gap: 8, marginBottom: 8, alignItems: "center" }}>
                   <select style={{ ...inp, padding: "7px 8px" }} value={item.dish_id} onChange={e => {
                     const dish = dishes.find(d => d.id === +e.target.value);
                     setOForm(f => { const items = [...f.items]; items[i] = { ...items[i], dish_id: e.target.value, nom: dish?.nom || "", prix: dish?.prix?.toString() || "" }; return { ...f, items }; });

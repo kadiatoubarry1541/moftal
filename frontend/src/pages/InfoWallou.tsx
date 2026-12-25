@@ -380,7 +380,7 @@ function CarreauBapteme({ card, setCard }: { card: CardState; setCard: React.Dis
       <div className="px-4 py-3 border-b border-white/15">
         <Section icon="👶" label="L'enfant" />
         <div className="flex items-center gap-4">
-          <div className="flex flex-col items-center gap-1">
+          <div className="flex flex-col items-center gap-1 w-20 shrink-0">
             <div className="relative">
               <Photo value={card.photoBebe} onChange={v => setCard(p => ({ ...p, photoBebe: v }))} label="Photo bebe" />
               {genre && (
@@ -394,11 +394,11 @@ function CarreauBapteme({ card, setCard }: { card: CardState; setCard: React.Dis
           <div className="flex-1 min-w-0 space-y-2">
             <div className="flex flex-wrap gap-2">
               <button onClick={() => setCard(p => ({ ...p, message: "fille" }))}
-                className={`flex-1 px-2 py-1.5 rounded-lg text-xs font-semibold border transition-all ${isFille ? "bg-pink-400 border-pink-300 text-white" : "bg-white/10 border-white/20 text-white/60"}`}>
+                className={`flex-1 whitespace-nowrap px-2 py-1.5 rounded-lg text-xs font-semibold border transition-all ${isFille ? "bg-pink-400 border-pink-300 text-white" : "bg-white/10 border-white/20 text-white/60"}`}>
                 🎀 Fille
               </button>
               <button onClick={() => setCard(p => ({ ...p, message: "garcon" }))}
-                className={`flex-1 px-2 py-1.5 rounded-lg text-xs font-semibold border transition-all ${isGarcon ? "bg-blue-400 border-blue-300 text-white" : "bg-white/10 border-white/20 text-white/60"}`}>
+                className={`flex-1 whitespace-nowrap px-2 py-1.5 rounded-lg text-xs font-semibold border transition-all ${isGarcon ? "bg-blue-400 border-blue-300 text-white" : "bg-white/10 border-white/20 text-white/60"}`}>
                 👦 Garcon
               </button>
             </div>
@@ -536,7 +536,7 @@ function CarreauFiancailles({ card, setCard }: { card: CardState; setCard: React
     <div className="rounded-xl overflow-hidden shadow-2xl" style={{ background: "linear-gradient(135deg,#78350f,#b45309,#92400e)" }}>
       <CardHeader title="Fiancailles" emoji="💛" subtitle="Annonce de fiancailles" />
       <div className="px-4 py-3 flex items-center justify-around border-b border-white/15">
-        <div className="flex flex-col items-center gap-1">
+        <div className="flex flex-col items-center gap-1 w-20 shrink-0">
           <Photo value={card.photoFF} onChange={v => setCard(p => ({ ...p, photoFF: v }))} label="Elle" />
           <Field value={card.epouse} onChange={v => setCard(p => ({ ...p, epouse: v }))} placeholder="Son prenom" className="text-center w-20 font-semibold" />
         </div>
@@ -544,7 +544,7 @@ function CarreauFiancailles({ card, setCard }: { card: CardState; setCard: React
           <span className="text-4xl">💛</span>
           <span className="text-white/30 text-xs">pour toujours</span>
         </div>
-        <div className="flex flex-col items-center gap-1">
+        <div className="flex flex-col items-center gap-1 w-20 shrink-0">
           <Photo value={card.photoFB} onChange={v => setCard(p => ({ ...p, photoFB: v }))} label="Lui" />
           <Field value={card.epoux} onChange={v => setCard(p => ({ ...p, epoux: v }))} placeholder="Son prenom" className="text-center w-20 font-semibold" />
         </div>
@@ -569,7 +569,7 @@ function CarreauNaissance({ card, setCard }: { card: CardState; setCard: React.D
     <div className="rounded-xl overflow-hidden shadow-2xl" style={{ background: "linear-gradient(135deg,#713f12,#ca8a04,#78350f)" }}>
       <CardHeader title="Naissance" emoji="🌟" subtitle="Annonce de naissance" />
       <div className="px-4 py-3 flex gap-4 items-start border-b border-white/15">
-        <div className="flex flex-col items-center gap-1">
+        <div className="flex flex-col items-center gap-1 w-20 shrink-0">
           <Photo value={card.photoBebe} onChange={v => setCard(p => ({ ...p, photoBebe: v }))} label="Photo bebe" />
           <Field value={card.prenomBebe} onChange={v => setCard(p => ({ ...p, prenomBebe: v }))} placeholder="Prenom" className="text-center w-20 font-bold text-sm" />
         </div>
@@ -778,11 +778,11 @@ function CarreauAnniversaire({ card, setCard }: { card: CardState; setCard: Reac
             </div>
             <div className="flex flex-wrap gap-2">
               <button onClick={() => setCard(p => ({ ...p, but: p.but === "fille" ? "" : "fille" }))}
-                className={`flex-1 px-2 py-1.5 rounded-lg text-xs font-semibold border transition-all ${isFille ? "bg-pink-400 border-pink-300 text-white" : "bg-white/10 border-white/20 text-white/60"}`}>
+                className={`flex-1 whitespace-nowrap px-2 py-1.5 rounded-lg text-xs font-semibold border transition-all ${isFille ? "bg-pink-400 border-pink-300 text-white" : "bg-white/10 border-white/20 text-white/60"}`}>
                 🎀 Fille
               </button>
               <button onClick={() => setCard(p => ({ ...p, but: p.but === "garcon" ? "" : "garcon" }))}
-                className={`flex-1 px-2 py-1.5 rounded-lg text-xs font-semibold border transition-all ${isGarcon ? "bg-blue-400 border-blue-300 text-white" : "bg-white/10 border-white/20 text-white/60"}`}>
+                className={`flex-1 whitespace-nowrap px-2 py-1.5 rounded-lg text-xs font-semibold border transition-all ${isGarcon ? "bg-blue-400 border-blue-300 text-white" : "bg-white/10 border-white/20 text-white/60"}`}>
                 👦 Garcon
               </button>
             </div>
