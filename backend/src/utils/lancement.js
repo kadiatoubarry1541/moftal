@@ -1,8 +1,9 @@
 // Lancement officiel de Moftal : règles décidées par la propriétaire.
 //  - Janvier 2027 est le premier mois ; les 3 mois d'essai gratuit ne commencent
 //    jamais avant (essai complet jusqu'au 1er avril 2027 pour les comptes déjà créés).
-//  - Les professionnels inscrits avant le lancement sont des testeurs : jamais
-//    bloqués automatiquement. Seul l'admin peut suspendre leur compte.
+//  - Les professionnels inscrits avant le lancement sont des testeurs : leur
+//    compteur repart à zéro. Aucun compte n'est bloqué par le code : seul l'admin
+//    peut suspendre (voir middleware/gestionAccessGuard.js pour un abonnement non payé).
 //  - Les vendeurs Échange (moftal_vendor) suivent les mêmes règles.
 import { sequelize } from '../config/database.js';
 
@@ -14,12 +15,6 @@ export function finEssaiGratuit(depuis = new Date()) {
   const fin = new Date(Math.max(new Date(depuis).getTime(), DATE_LANCEMENT.getTime()));
   fin.setUTCMonth(fin.getUTCMonth() + MOIS_ESSAI);
   return fin;
-}
-
-/** Compte professionnel créé avant le lancement : jamais bloqué automatiquement. */
-export function estTesteur(compte) {
-  const cree = compte?.created_at || compte?.createdAt;
-  return !!cree && new Date(cree) < DATE_LANCEMENT;
 }
 
 /**

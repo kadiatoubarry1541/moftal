@@ -1,3 +1,4 @@
+import { TYPE_LABELS } from "../utils/typesPro";
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import PaymentModal from "../components/PaymentModal";
@@ -27,22 +28,6 @@ interface ProAccount {
     proPaymentDetails?: string;
   } | null;
 }
-
-const TYPE_LABELS: Record<string, { label: string; icon: string }> = {
-  clinic:          { label: "Clinique / Hôpital",       icon: "🏥" },
-  security_agency: { label: "Agence de sécurité",        icon: "🛡️" },
-  journalist:      { label: "Journaliste / Média",        icon: "📰" },
-  enterprise:      { label: "Entreprise",                 icon: "🏢" },
-  school:          { label: "École / Professeur",         icon: "🎓" },
-  supplier:        { label: "Fournisseur / Grossiste",    icon: "📦" },
-  vendor:          { label: "Vendeur",                    icon: "🛒" },
-  producer:        { label: "Entreprise de production",   icon: "🏭" },
-  broker:          { label: "Démarcheur / Location",      icon: "🏘️" },
-  ngo:             { label: "ONG / Association",          icon: "🤝" },
-  scientist:       { label: "Chercheur / Scientifique",  icon: "🔬" },
-  lawyer:          { label: "Avocat / Cabinet d'avocats", icon: "⚖️" },
-  legal_advisor:   { label: "Conseil juridique",          icon: "📜" },
-};
 
 /* Couleur du bouton "Ouvrir le dashboard" selon le service */
 const TYPE_TO_BTN: Record<string, string> = {

@@ -93,6 +93,7 @@ import { mediasPrivesMiddleware, sortirMediasBase64, deplacerPrivesVersSeau } fr
 import codeOuvertureRoutes from './routes/codeOuverture.js';
 import { cleLimite, validationLimite, adresseVisiteur } from './utils/cleLimite.js';
 import { migrerPhotosDisque, deplacerFichiersHorsBase } from './services/fichiersBase.js';
+import { nombresGestion } from './middleware/nombresGestion.js';
 import { erreursDonnees, surPanneServeur } from './middleware/erreursDonnees.js';
 import { enregistrerErreur } from './services/journalErreurs.js';
 import { problemeCleJwt } from './utils/verifierCleJwt.js';
@@ -128,10 +129,10 @@ import Payment from './models/Payment.js';
 import { handleUploadError } from './middleware/upload.js';
 import { config } from '../config.js';
 import User from './models/User.js';
+import { reprendreDeblocages } from './routes/payment.js';
 import { startSubscriptionChecker } from './services/subscriptionChecker.js';
 import { startMessageCleanup } from './services/messageCleanup.js';
 import './utils/erreursAsync.js';
-import './utils/datesJson.js';
 import { relancerCompteurTesteurs } from './utils/lancement.js';
 import { creerIndexManquants } from './db/indexManquants.js';
 import { ensureAdmin, initAllTables, creerTablesManquantesSecondaires } from './db/miseAJourBase.js';
@@ -256,6 +257,10 @@ connectDB()
       console.log(`🔌 Socket.io activé (WebRTC signaling + temps réel)`);
       startIaServer();
       startSubscriptionChecker();
+      // Paiement encaissé juste avant un arrêt du serveur : son déblocage est repris
+      const reprendre = () => reprendreDeblocages().catch((e) => console.error('Reprise des déblocages :', e.message));
+      reprendre();
+      setInterval(reprendre, 10 * 60 * 1000);
       startMessageCleanup();
     });
 
@@ -322,7 +327,7 @@ app.use(cors({
     // dans CORS_ORIGIN si un aperçu en a besoin.
     if (rawOrigins.includes(origin)) return callback(null, true);
     if (/^https:\/\/([a-z0-9-]+\.)?moftal\.com$/.test(origin)) return callback(null, true);
-    return callback(new Error(`CORS: origine non autorisée — ${origin}`));
+    return callback(Object.assign(new Error(`CORS: origine non autorisée — ${origin}`), { status: 403 }));
   },
   credentials: true
 }));
@@ -417,6 +422,8 @@ app.use('/api', echecsSynchro);
 app.use('/api', erreursDonnees);
 app.use('/api', idempotence);
 app.use('/api', gestionStricte);
+// Montants et quantités des gestions internes : jamais négatifs ni illisibles
+app.use(/^\/api\/[a-z]+-mgmt(?=\/|$)/, nombresGestion);
 
 // Servir les fichiers uploads (photos, vidéos)
 app.use('/uploads', express.static(path.join(__dirname, '../uploads'), {

@@ -1,28 +1,27 @@
 import { useCallback } from "react";
 import { useI18n } from "./useI18n";
 
-// Dictionnaires chargés seulement pour la langue choisie : en français (la
-// plupart des visites), le téléphone ne télécharge plus aucune traduction.
-const DICOS: Record<string, Record<string, string>> = {};
-const enCours: Record<string, Promise<void>> = {};
-
-/** Charge les traductions d'une langue (une seule fois). Rien à faire en français. */
-export function chargerTraductions(lang: string): Promise<void> {
-  if (lang === "fr" || DICOS[lang]) return Promise.resolve();
-  const principal = lang === "ar" ? () => import("./ar-ecole") : lang === "en" ? () => import("./tr-en")
-    : lang === "man" ? () => import("./tr-man") : lang === "pul" ? () => import("./tr-pul") : null;
-  if (!principal) return Promise.resolve();
-  enCours[lang] ??= Promise.all([principal(), import("./lots")])
-    .then(([dico, { LOTS }]) => { DICOS[lang] = { ...LOTS[lang], ...dico.default }; })
-    .catch((e) => { delete enCours[lang]; throw e; });
-  return enCours[lang];
-}
-
 // Traduction des textes tr("…") : pages de l'école, gestions, sites des pros,
 // installation, hors connexion. La clé est le texte français lui-même : sans
 // traduction connue, le français s'affiche tel quel (jamais une clé technique).
 // Variables : tr("Supprimer {nom} ?", { nom }) — les {…} sont gardées dans la traduction.
 export type Tr = (fr: string, vars?: Record<string, string | number | null | undefined>) => string;
+
+// Une langue n'est téléchargée que par ceux qui la choisissent : le français (la
+// langue des textes eux-mêmes) n'a rien à charger, la page s'ouvre plus vite.
+const DICOS: Record<string, Record<string, string>> = {};
+const FICHIERS: Record<string, () => Promise<{ default: Record<string, string> }>> = {
+  en: () => import("./dicos/en"),
+  ar: () => import("./dicos/ar"),
+  man: () => import("./dicos/man"),
+  pul: () => import("./dicos/pul"),
+};
+
+/** À attendre avant d'afficher une langue. Sans réseau : le français reste affiché. */
+export async function chargerTraductions(lang: string): Promise<void> {
+  if (DICOS[lang] || !FICHIERS[lang]) return;
+  try { DICOS[lang] = (await FICHIERS[lang]()).default; } catch { /* on réessaiera au prochain choix */ }
+}
 
 function remplir(texte: string, vars?: Record<string, string | number | null | undefined>) {
   if (!vars) return texte;
@@ -30,11 +29,10 @@ function remplir(texte: string, vars?: Record<string, string | number | null | u
 }
 
 export function traduire(lang: string, fr: string, vars?: Record<string, string | number | null | undefined>) {
-  // Anglais, arabe, mandingue et pular : traduction complète. Sans traduction connue, le français s'affiche.
-  const dico = DICOS[lang];
-  // Champ vide venu de la base (tr(eleve.niveau)) : rien à traduire. Avant, la page
-  // entière plantait dans toutes les langues sauf le français.
+  // Champ vide venu de la base : rien à traduire (sinon la page entière plantait)
   if (fr == null) return "";
+  // Sans traduction connue, le français s'affiche
+  const dico = DICOS[lang];
   const base = dico ? (dico[fr] ?? dico[fr.trim()] ?? fr) : fr;
   return remplir(base, vars);
 }

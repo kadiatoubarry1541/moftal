@@ -1,15 +1,12 @@
 // Prix des professionnels, essai gratuit compté depuis le lancement (janvier 2027)
-// et testeurs jamais bloqués automatiquement.
+// et comptes jamais bloqués par le code.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { finEssaiGratuit, estTesteur, DATE_LANCEMENT } from '../src/utils/lancement.js';
+import { finEssaiGratuit, DATE_LANCEMENT } from '../src/utils/lancement.js';
 
 test('essai gratuit : 3 mois, jamais comptés avant le lancement', () => {
   assert.equal(finEssaiGratuit(new Date('2026-12-20T10:00:00Z')).toISOString().slice(0, 10), '2027-04-01');
   assert.equal(finEssaiGratuit(new Date('2027-02-10T10:00:00Z')).toISOString().slice(0, 10), '2027-05-10');
-  assert.equal(estTesteur({ type: 'clinic', created_at: '2026-06-01' }), true);
-  assert.equal(estTesteur({ type: 'clinic', created_at: '2027-01-02' }), false);
-  assert.equal(estTesteur({ type: 'moftal_vendor', created_at: '2026-06-01' }), true);
 });
 
 test('prix par métier et compteur des testeurs', { skip: !process.env.TEST_DB && 'TEST_DB non défini (pas de base de test)' }, async (t) => {
@@ -62,15 +59,15 @@ test('prix par métier et compteur des testeurs', { skip: !process.env.TEST_DB &
   assert.deepEqual(await etat(vendeur), ['active', '2027-04-01', true]);
   assert.equal(await relancerCompteurTesteurs(), 0, 'une seule fois');
 
-  // Impayé depuis longtemps : le testeur reste ouvert, un compte d'après le lancement est bloqué
+  // Pendant la période gratuite, tout est ouvert
+  await paye.update({ isActive: false }); await suspendu.update({ isActive: false }); await vendeur.update({ isActive: false });
+  assert.equal((await getGestionInterneAccess(N)).aAcces, true);
+  // Impayé depuis longtemps : jamais bloqué par le code, l'accès est seulement fermé jusqu'au paiement
   await bloque.update({ subscriptionStatus: 'overdue', subscriptionValidUntil: vieux });
-  await suspendu.update({ subscriptionStatus: 'overdue', subscriptionValidUntil: vieux });
-  await sequelize.query('UPDATE professional_accounts SET created_at = :d WHERE id = :id',
-    { replacements: { d: new Date(DATE_LANCEMENT.getTime() + 86400000), id: suspendu.id } });
   await runSubscriptionCheck();
   assert.equal((await etat(bloque))[0], 'overdue');
-  assert.equal((await etat(suspendu))[0], 'blocked');
-  await paye.update({ isActive: false }); await suspendu.update({ isActive: false }); await vendeur.update({ isActive: false });
+  assert.equal((await getGestionInterneAccess(N)).aAcces, false);
+  await bloque.update({ subscriptionStatus: 'active', subscriptionValidUntil: new Date('2030-01-01') });
   assert.equal((await getGestionInterneAccess(N)).aAcces, true);
   await bloque.update({ subscriptionStatus: 'blocked' });
   assert.equal((await getGestionInterneAccess(N)).aAcces, false, "l'admin garde le droit de suspendre");

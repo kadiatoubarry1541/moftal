@@ -19,7 +19,10 @@ import {
 import { getGestionInterneAccess } from '../middleware/gestionAccessGuard.js';
 import { fondsDe } from '../utils/fondsFamille.js';
 import { compteMoftalPayPro } from '../utils/compteMoftalPayPro.js';
-import { finAbonnementPaye, DUREES_IA } from '../utils/finAbonnement.js';
+import { finAbonnementPaye, DUREES_IA, DUREES_INFO, DUREES_GALERIE, DUREES_RECI } from '../utils/finAbonnement.js';
+import { assurerGestion } from '../utils/creerGestion.js';
+import { toutOuRien, apresEnregistrement } from '../utils/transactionCommune.js';
+import { enregistrerErreur } from '../services/journalErreurs.js';
 import { elevesLiesEcole } from './school-management.js';
 import { elevesLiesMadrasa } from './madrasa-management.js';
 
@@ -175,13 +178,14 @@ function calculerExpiration(periode, depuis = null) {
 }
 
 // ── Régularisation (compte bloqué pour impayé, Visibilité/Gestion Interne) ──
-// L'essai gratuit de 3 mois n'est jamais dû. Mais au-delà (mois payés ou
-// consommés pendant le délai de grâce sans être payés), TOUS les mois
-// consommés doivent être réglés avant de débloquer le compte — pas de
+// Seulement pour un compte bloqué par l'admin. L'essai gratuit de 3 mois n'est
+// jamais dû ; au-delà, TOUS les mois impayés doivent être réglés avant de débloquer le compte — pas de
 // nouvel abonnement "propre" tant que la dette n'est pas payée.
-function calculerMoisDus(proAccount) {
-  const depart = proAccount.subscriptionValidUntil ? new Date(proAccount.subscriptionValidUntil) : new Date();
-  const maintenant = new Date();
+// aLaDate : date de l'ouverture du paiement — les mois crédités sont ceux qui
+// ont été facturés, même si la confirmation arrive plus tard.
+function calculerMoisDus(proAccount, aLaDate = new Date()) {
+  const maintenant = new Date(aLaDate);
+  const depart = proAccount.subscriptionValidUntil ? new Date(proAccount.subscriptionValidUntil) : maintenant;
   if (depart > maintenant) return 0; // suspendu par l'admin pendant une période gratuite ou payée
   let mois = (maintenant.getFullYear() - depart.getFullYear()) * 12 + (maintenant.getMonth() - depart.getMonth());
   if (maintenant.getDate() > depart.getDate()) mois += 1;
@@ -241,30 +245,10 @@ const router = express.Router();
  */
 router.get('/acces-outils', authenticate, async (req, res) => {
   try {
-    const maintenant = new Date();
-    const unMoisAvant = new Date(maintenant); unMoisAvant.setMonth(unMoisAvant.getMonth() - 1);
-    const unAnAvant   = new Date(maintenant); unAnAvant.setFullYear(unAnAvant.getFullYear() - 1);
-
-    // Vérifier pass mensuel
-    const passMois = await Payment.findOne({
-      where: { payerNumeroH: req.user.numeroH, purpose: 'publication_outil_mois', status: 'completed', createdAt: { [Op.gte]: unMoisAvant } },
-      order: [['createdAt', 'DESC']]
-    });
-    // Vérifier pass annuel (nouveau nom + ancien nom pour compatibilité)
-    const passAn = await Payment.findOne({
-      where: { payerNumeroH: req.user.numeroH, purpose: { [Op.in]: ['publication_outil_an', 'publication_outil_pass'] }, status: 'completed', createdAt: { [Op.gte]: unAnAvant } },
-      order: [['createdAt', 'DESC']]
-    });
-
-    const paiement = passMois || passAn;
-    let expireAt = null;
-    if (passMois) {
-      expireAt = new Date(new Date(passMois.createdAt).setMonth(new Date(passMois.createdAt).getMonth() + 1));
-    } else if (passAn) {
-      expireAt = new Date(new Date(passAn.createdAt).setFullYear(new Date(passAn.createdAt).getFullYear() + 1));
-    }
-
-    res.json({ success: true, aAcces: !!paiement, expireAt, type: passMois ? 'mensuel' : passAn ? 'annuel' : null });
+    // Chaque paiement prolonge le précédent (renouveler en avance ne fait rien perdre)
+    const { fin, dernier } = await finAbonnementPaye(req.user.numeroH, DUREES_INFO);
+    const aAcces = !!fin && fin > new Date();
+    res.json({ success: true, aAcces, expireAt: aAcces ? fin : null, type: !aAcces ? null : dernier.purpose === 'publication_outil_mois' ? 'mensuel' : 'annuel' });
   } catch (e) { res.status(500).json({ success: false, message: e.message }); }
 });
 
@@ -409,28 +393,10 @@ router.get('/acces-gestion-interne', authenticate, async (req, res) => {
  */
 router.get('/acces-galerie', authenticate, async (req, res) => {
   try {
-    const maintenant = new Date();
-    const unMoisAvant = new Date(maintenant); unMoisAvant.setMonth(unMoisAvant.getMonth() - 1);
-    const unAnAvant   = new Date(maintenant); unAnAvant.setFullYear(unAnAvant.getFullYear() - 1);
-
-    const passMois = await Payment.findOne({
-      where: { payerNumeroH: req.user.numeroH, purpose: 'galerie_pass_mois', status: 'completed', createdAt: { [Op.gte]: unMoisAvant } },
-      order: [['createdAt', 'DESC']]
-    });
-    const passAn = await Payment.findOne({
-      where: { payerNumeroH: req.user.numeroH, purpose: 'galerie_pass_an', status: 'completed', createdAt: { [Op.gte]: unAnAvant } },
-      order: [['createdAt', 'DESC']]
-    });
-
-    const paiement = passMois || passAn;
-    let expireAt = null;
-    if (passMois) {
-      expireAt = new Date(new Date(passMois.createdAt).setMonth(new Date(passMois.createdAt).getMonth() + 1));
-    } else if (passAn) {
-      expireAt = new Date(new Date(passAn.createdAt).setFullYear(new Date(passAn.createdAt).getFullYear() + 1));
-    }
-
-    res.json({ success: true, aAcces: !!paiement, expireAt, type: passMois ? 'mensuel' : passAn ? 'annuel' : null });
+    // Chaque paiement prolonge le précédent (renouveler en avance ne fait rien perdre)
+    const { fin, dernier } = await finAbonnementPaye(req.user.numeroH, DUREES_GALERIE);
+    const aAcces = !!fin && fin > new Date();
+    res.json({ success: true, aAcces, expireAt: aAcces ? fin : null, type: !aAcces ? null : dernier.purpose === 'galerie_pass_mois' ? 'mensuel' : 'annuel' });
   } catch (e) { res.status(500).json({ success: false, message: e.message }); }
 });
 
@@ -456,28 +422,11 @@ router.get('/prix-reci', authenticate, (req, res) => {
  */
 router.get('/acces-reci', authenticate, async (req, res) => {
   try {
-    const unAnAvant = new Date();
-    unAnAvant.setFullYear(unAnAvant.getFullYear() - 1);
-
-    const paiement = await Payment.findOne({
-      where: {
-        payerNumeroH: req.user.numeroH,
-        purpose: 'acces_reci',
-        status: 'completed',
-        createdAt: { [Op.gte]: unAnAvant }
-      },
-      order: [['createdAt', 'DESC']]
-    });
-
-    const aAcces = !!paiement;
-    const expireAt = paiement
-      ? new Date(new Date(paiement.createdAt).setFullYear(new Date(paiement.createdAt).getFullYear() + 1))
-      : null;
-
-    res.json({ success: true, aAcces, expireAt });
-  } catch (e) {
-    res.status(500).json({ success: false, message: e.message });
-  }
+    // Chaque paiement prolonge le précédent (renouveler en avance ne fait rien perdre)
+    const { fin } = await finAbonnementPaye(req.user.numeroH, DUREES_RECI);
+    const aAcces = !!fin && fin > new Date();
+    res.json({ success: true, aAcces, expireAt: aAcces ? fin : null });
+  } catch (e) { res.status(500).json({ success: false, message: e.message }); }
 });
 
 /**
@@ -567,6 +516,10 @@ router.get('/prix-activation', authenticate, (req, res) => {
  * ne JAMAIS faire confiance au montant envoyé par le frontend.
  * Retourne { amount } ou { error: message }.
  */
+// Dépôt pro : relatedId = « montant » ou « montant:idDuCompte » (propriétaire de
+// plusieurs établissements : le dépôt va sur celui qui est affiché).
+const compteDuDepot = (relatedId) => String(relatedId || '').split(':')[1] || null;
+
 export async function computeAmountForPurpose(purpose, relatedId, user) {
   const pays = user?.pays || '';
   let amount = null;
@@ -679,7 +632,7 @@ export async function computeAmountForPurpose(purpose, relatedId, user) {
       if (!fund) return { error: 'Aucun compte famille actif : créez d\'abord le compte de votre famille.' };
     }
     if (purpose === 'wallet_depot_pro') {
-      const pro = await compteMoftalPayPro(user?.numeroH);
+      const pro = await compteMoftalPayPro(user?.numeroH, compteDuDepot(relatedId));
       if (!pro) return { error: 'Aucun compte Moftal Pay Pro (formule Visibilité + Gestion Interne) pour recevoir ce dépôt.' };
     }
     amount = montantDepot;
@@ -750,23 +703,49 @@ export async function computeAmountForPurpose(purpose, relatedId, user) {
   return { amount };
 }
 
+/** Marque posée en même temps que l'encaissement, effacée en même temps que le déblocage. */
+export const DEBLOCAGE_EN_COURS = 'Déblocage en cours';
+
 /**
- * Débloque ce qui a été payé ; si cela échoue, le paiement (déjà encaissé) est
- * marqué « à traiter » au lieu d'être oublié. Renvoie true si tout est débloqué.
+ * Débloque ce qui a été payé, une seule fois : le crédit et la marque « débloqué »
+ * sont enregistrés ensemble. Un arrêt du serveur au milieu ne laisse donc rien à
+ * moitié fait, et relancer est toujours sans danger.
+ * Renvoie true (débloqué), 'deja' (l'était déjà) ou false (échec : « à traiter »).
  */
 export async function debloquerPaiement(payment) {
   try {
-    await handlePostPayment(payment);
-    await sequelize.query(`UPDATE payments SET deblocage_erreur = NULL WHERE id = :id`, { replacements: { id: payment.id } }).catch(() => {});
-    return true;
+    return await toutOuRien(sequelize, async () => {
+      const [ligne] = await sequelize.query(
+        `SELECT deblocage_erreur FROM payments WHERE id = :id AND status = 'completed' FOR UPDATE`,
+        { replacements: { id: payment.id }, type: sequelize.QueryTypes.SELECT }
+      );
+      if (!ligne?.deblocage_erreur) return 'deja';
+      await handlePostPayment(payment);
+      await sequelize.query(`UPDATE payments SET deblocage_erreur = NULL WHERE id = :id`, { replacements: { id: payment.id } });
+      return true;
+    });
   } catch (err) {
-    console.error(`🚨 PAIEMENT ENCAISSÉ NON DÉBLOQUÉ — ${payment.txRef} (${payment.purpose}) : ${err.message}`);
+    const raison = String(err.message || err).slice(0, 1000);
+    console.error(`🚨 PAIEMENT ENCAISSÉ NON DÉBLOQUÉ — ${payment.txRef} (${payment.purpose}) : ${raison}`);
     await sequelize.query(
-      `UPDATE payments SET deblocage_erreur = :e WHERE id = :id`,
-      { replacements: { e: String(err.message || err).slice(0, 1000), id: payment.id } }
+      `UPDATE payments SET deblocage_erreur = :e WHERE id = :id AND deblocage_erreur IS NOT NULL`,
+      { replacements: { e: raison, id: payment.id } }
     ).catch(() => {});
+    // L'admin est prévenu (journal des erreurs + notification)
+    enregistrerErreur({ origine: 'serveur', message: `Paiement encaissé à traiter (${payment.purpose}) : ${raison}`, adresse: '/admin/diagnostic' })?.catch?.(() => {});
     return false;
   }
+}
+
+/** Déblocages coupés par un arrêt du serveur : repris tout seuls (rien n'avait été crédité). */
+export async function reprendreDeblocages() {
+  const lignes = await sequelize.query(
+    `SELECT id FROM payments WHERE status = 'completed' AND deblocage_erreur = :e
+        AND updated_at < NOW() - INTERVAL '5 minutes' ORDER BY updated_at LIMIT 50`,
+    { replacements: { e: DEBLOCAGE_EN_COURS }, type: sequelize.QueryTypes.SELECT }
+  );
+  for (const { id } of lignes) await debloquerPaiement(await Payment.findByPk(id));
+  return lignes.length;
 }
 
 // GET /api/payment/admin/a-traiter — paiements encaissés dont le déblocage a échoué
@@ -787,7 +766,24 @@ router.post('/admin/relancer/:id', authenticate, requireAdmin, async (req, res) 
     const payment = await Payment.findByPk(req.params.id);
     if (!payment || payment.status !== 'completed') return res.status(404).json({ success: false, message: 'Paiement encaissé introuvable.' });
     const ok = await debloquerPaiement(payment);
+    if (ok === 'deja') return res.status(409).json({ success: false, message: 'Ce paiement est déjà débloqué.' });
     res.status(ok ? 200 : 500).json({ success: ok, message: ok ? 'Déblocage effectué.' : 'Le déblocage a encore échoué (voir le message enregistré).' });
+  } catch (e) { res.status(500).json({ success: false, message: e.message }); }
+});
+
+// POST /api/payment/admin/regle/:id — réglé autrement (remboursé, activé à la
+// main…) : sort de la liste, avec le nom de l'admin et sa note gardés en base
+router.post('/admin/regle/:id', authenticate, requireAdmin, async (req, res) => {
+  try {
+    const note = String(req.body?.note || '').trim().slice(0, 500);
+    if (!note) return res.status(400).json({ success: false, message: 'Écrivez comment ce paiement a été réglé.' });
+    const [lignes] = await sequelize.query(
+      `UPDATE payments SET deblocage_regle = CONCAT(NOW()::date, ' — ', CAST(:qui AS TEXT), ' : ', CAST(:note AS TEXT), ' (', deblocage_erreur, ')'), deblocage_erreur = NULL
+        WHERE id = :id AND status = 'completed' AND deblocage_erreur IS NOT NULL AND deblocage_erreur <> :encours RETURNING id`,
+      { replacements: { qui: req.user.numeroH, note, id: req.params.id, encours: DEBLOCAGE_EN_COURS } }
+    );
+    if (!lignes?.length) return res.status(409).json({ success: false, message: 'Ce paiement n\'est plus à traiter.' });
+    res.json({ success: true });
   } catch (e) { res.status(500).json({ success: false, message: e.message }); }
 });
 
@@ -831,67 +827,40 @@ router.get('/history', authenticate, async (req, res) => {
 /**
  * Actions déclenchées automatiquement après un paiement réussi
  */
-const TENANT_PREFIX = {
-  clinic: 'CLIN', school: 'ECO', enterprise: 'ENT', mosque: 'MSQ',
-  madrasa: 'MDS', commerce: 'COM', ngo: 'NGO', journalist: 'JOUR',
-  scientist: 'SCIEN', supplier: 'FOUR', security_agency: 'SECU',
-  vendor: 'VENT', producer: 'PROD', broker: 'BROK',
-  restaurant: 'REST', transport: 'TRANS', beauty: 'BEAU', lawyer: 'AVOC', legal_advisor: 'JURI',
-  // Mêmes préfixes que la création de la gestion (professionals.js, ensure-tenant)
-  artisan: 'ARTIS', mairie: 'MAIR', immobilier: 'IMMO', reseau: 'RESEAU',
-};
-
 // Commission plateforme (1%) prélevée sur chaque dépôt externe Moftal Pay
 const TAUX_COMMISSION_PLATEFORME = 0.01;
 
-function calculerCommissionPlateforme(montantBrut) {
+function calculerCommissionPlateforme(montant) {
+  const montantBrut = Number(montant);
   const commission = Math.round(montantBrut * TAUX_COMMISSION_PLATEFORME);
   return { commission, montantNet: montantBrut - commission };
 }
 
+// Le montant arrive de la base écrit « 1000.00 » : sans arrondi, la ligne était
+// refusée et aucune commission de dépôt n'était enregistrée.
 async function enregistrerCommissionPlateforme(sourceType, sourceRef, montantBrut, commission, payeurNumeroH) {
   await sequelize.query(
     `INSERT INTO platform_commissions (source_type, source_ref, montant_brut, taux, commission, payeur_numero_h)
      VALUES (:sourceType, :sourceRef, :brut, :taux, :commission, :payeur)`,
-    { replacements: { sourceType, sourceRef, brut: montantBrut, taux: TAUX_COMMISSION_PLATEFORME * 100, commission, payeur: payeurNumeroH } }
-  ).catch(e => console.warn('Commission log:', e.message));
+    { replacements: { sourceType, sourceRef, brut: Math.round(Number(montantBrut)), taux: TAUX_COMMISSION_PLATEFORME * 100, commission, payeur: payeurNumeroH } }
+  );
 }
 
+// Appelée dans l'opération « tout ou rien » de debloquerPaiement
 export async function handlePostPayment(payment) {
   try {
     if (payment.purpose === 'subscription_pro' && payment.relatedId) {
-      const now = new Date();
-      const expiresAt = new Date(now);
-      expiresAt.setMonth(expiresAt.getMonth() + 1);
-
       const proAccount = await ProfessionalAccount.findByPk(payment.relatedId);
-      if (!proAccount) return;
+      // Encaissé sans compte à activer : à traiter par l'admin (jamais oublié)
+      if (!proAccount) throw new Error(`Compte pro ${payment.relatedId} introuvable`);
       const wasAlreadyActive = proAccount.subscriptionStatus === 'active';
+      // Payer en avance s'ajoute au temps restant (essai compris)
+      const expiresAt = calculerExpiration('mois', proAccount.subscriptionValidUntil);
 
-      // Générer tenant_code s'il manque
-      let tenantCode = proAccount.tenant_code;
-      if (!tenantCode) {
-        const prefix = TENANT_PREFIX[proAccount.type] || 'PRO';
-        tenantCode = `${prefix}-GN-${String(proAccount.id).padStart(5, '0')}`;
-        // Créer l'entrée dans management_tenants
-        await sequelize.query(
-          `INSERT INTO management_tenants (tenant_code, type, name, owner_numero_h)
-           VALUES (:code, :type, :name, :owner)
-           ON CONFLICT (tenant_code) DO NOTHING`,
-          { replacements: { code: tenantCode, type: proAccount.type, name: proAccount.name, owner: proAccount.ownerNumeroH } }
-        ).catch(e => console.warn('management_tenants insert:', e.message));
-      }
-
-      await ProfessionalAccount.update(
-        {
-          subscriptionStatus: 'active',
-          subscriptionValidUntil: expiresAt,
-          // Payer n'approuve jamais un compte : seule la validation de l'admin le fait
-          tenant_code: tenantCode,
-        },
-        { where: { id: payment.relatedId } }
-      );
-      console.log(`✅ Abonnement pro activé — ${proAccount.name} | tenant: ${tenantCode}`);
+      // Payer n'approuve jamais un compte : seule la validation de l'admin le fait
+      await proAccount.update({ subscriptionStatus: 'active', subscriptionValidUntil: expiresAt, isTrial: false });
+      const tenantCode = await assurerGestion(proAccount);
+      console.log(`✅ Abonnement pro activé — ${proAccount.name} | tenant: ${tenantCode || 'aucun'}`);
 
       let proEmail = proAccount?.email || '';
       let proName  = proAccount?.name  || '';
@@ -904,21 +873,21 @@ export async function handlePostPayment(payment) {
 
       if (proEmail) {
         if (wasAlreadyActive) {
-          sendSubscriptionRenewedEmail({
+          apresEnregistrement(() => sendSubscriptionRenewedEmail({
             proEmail,
             proName,
             expiresAt,
             txRef: payment.txRef,
-          }).catch(err => console.error('sendSubscriptionRenewedEmail:', err.message));
+          }));
         } else {
-          sendSubscriptionReceipt({
+          apresEnregistrement(() => sendSubscriptionReceipt({
             proEmail,
             proName,
             amount:    payment.amount,
             currency:  payment.currency || 'GNF',
             txRef:     payment.txRef,
             expiresAt,
-          }).catch(err => console.error('sendSubscriptionReceipt:', err.message));
+          }));
         }
       }
     }
@@ -926,6 +895,7 @@ export async function handlePostPayment(payment) {
     if (['visibilite_mois','visibilite_3mois','visibilite_an'].includes(payment.purpose) && payment.relatedId) {
       const periode = payment.purpose === 'visibilite_mois' ? 'mois' : payment.purpose === 'visibilite_3mois' ? 'troisMois' : 'an';
       const actuel = await ProfessionalAccount.findByPk(payment.relatedId);
+      if (!actuel) throw new Error(`Compte pro ${payment.relatedId} introuvable`);
       const expiration = calculerExpiration(periode, actuel?.subscriptionValidUntil);
       // Payer la Visibilité = formule Visibilité + Rendez-vous : un compte en
       // formule complète passe en Visibilité (avant, il gardait sa Gestion
@@ -942,6 +912,7 @@ export async function handlePostPayment(payment) {
     if (['gestion_mois','gestion_3mois','gestion_an'].includes(payment.purpose) && payment.relatedId) {
       const periode = payment.purpose === 'gestion_mois' ? 'mois' : payment.purpose === 'gestion_3mois' ? 'troisMois' : 'an';
       const actuel = await ProfessionalAccount.findByPk(payment.relatedId);
+      if (!actuel) throw new Error(`Compte pro ${payment.relatedId} introuvable`);
       const expiration = calculerExpiration(periode, actuel?.subscriptionValidUntil);
       // Active le compte pro ET la Gestion Interne jusqu'à la même date
       await ProfessionalAccount.update(
@@ -950,6 +921,8 @@ export async function handlePostPayment(payment) {
           subscriptionValidUntil: expiration,
           gestionInterneValidUntil: expiration,
           isTrial: false,
+          // Formule complète : même page, mêmes outils (Moftal Pay compris)
+          planType: 'full',
         },
         { where: { id: payment.relatedId } }
       );
@@ -959,8 +932,9 @@ export async function handlePostPayment(payment) {
     // ── Régularisation d'un compte bloqué (paie tous les mois consommés) ──
     if (payment.purpose === 'regularisation' && payment.relatedId) {
       const proAcc = await ProfessionalAccount.findByPk(payment.relatedId);
-      if (proAcc) {
-        const moisDus = calculerMoisDus(proAcc);
+      if (!proAcc) throw new Error(`Compte pro ${payment.relatedId} introuvable`);
+      {
+        const moisDus = calculerMoisDus(proAcc, payment.createdAt || new Date());
         const nouvelleDate = proAcc.subscriptionValidUntil ? new Date(proAcc.subscriptionValidUntil) : new Date();
         nouvelleDate.setMonth(nouvelleDate.getMonth() + moisDus);
         const maj = { subscriptionStatus: 'active', subscriptionValidUntil: nouvelleDate, isTrial: false };
@@ -970,10 +944,11 @@ export async function handlePostPayment(payment) {
       }
     }
 
-    // ── Abonnement vendeur Échange (mensuel) ──────────────────────────────────
+    // ── Abonnement vendeur Échange (mensuel) : les jours gratuits restants sont gardés ──
     if (payment.purpose === 'vendeur_mois' && payment.relatedId) {
       const vendeur = await ProfessionalAccount.findByPk(payment.relatedId);
-      const expiration = calculerExpiration('mois', vendeur?.subscriptionValidUntil); // les jours gratuits restants sont gardés
+      if (!vendeur) throw new Error(`Compte pro ${payment.relatedId} introuvable`);
+      const expiration = calculerExpiration('mois', vendeur.subscriptionValidUntil);
       await ProfessionalAccount.update(
         { subscriptionStatus: 'active', subscriptionValidUntil: expiration, isTrial: false },
         { where: { id: payment.relatedId } }
@@ -989,17 +964,19 @@ export async function handlePostPayment(payment) {
       const [lignes] = await sequelize.query(
         `UPDATE school_fees SET est_paye=true, montant_paye=montant, date_paiement=CURRENT_DATE WHERE id=:id AND est_paye IS NOT TRUE RETURNING id`,
         { replacements: { id: payment.relatedId } }
-      ).catch(e => { console.warn('school_fee update:', e.message); return [[{ id: null }]]; });
-      if (!lignes?.length) console.warn(`🚨 DOUBLE PAIEMENT à rembourser — frais scolaire ${payment.relatedId} déjà payé | txRef: ${payment.txRef} | payeur ${payment.payerNumeroH}`);
-      else console.log(`✅ Frais scolaire payé en ligne — frais ${payment.relatedId}`);
+      );
+      // Visible par l'admin dans « Paiements à traiter »
+      if (!lignes?.length) throw new Error(`DOUBLE PAIEMENT à rembourser : frais scolaire ${payment.relatedId} déjà payé`);
+      console.log(`✅ Frais scolaire payé en ligne — frais ${payment.relatedId}`);
     }
     if (payment.purpose === 'madrasa_fee' && payment.relatedId) {
       const [lignes] = await sequelize.query(
         `UPDATE madrasa_fees SET est_paye=true, date_paiement=NOW() WHERE id=:id AND est_paye IS NOT TRUE RETURNING id`,
         { replacements: { id: payment.relatedId } }
-      ).catch(e => { console.warn('madrasa_fee update:', e.message); return [[{ id: null }]]; });
-      if (!lignes?.length) console.warn(`🚨 DOUBLE PAIEMENT à rembourser — frais madrasa ${payment.relatedId} déjà payé | txRef: ${payment.txRef} | payeur ${payment.payerNumeroH}`);
-      else console.log(`✅ Frais madrasa payé en ligne — frais ${payment.relatedId}`);
+      );
+      // Visible par l'admin dans « Paiements à traiter »
+      if (!lignes?.length) throw new Error(`DOUBLE PAIEMENT à rembourser : frais madrasa ${payment.relatedId} déjà payé`);
+      console.log(`✅ Frais madrasa payé en ligne — frais ${payment.relatedId}`);
     }
 
     // ── Publication formation — activer l'annonce après paiement ─────
@@ -1011,7 +988,7 @@ export async function handlePostPayment(payment) {
                 expire_le = NOW() + (COALESCE(duree_jours, 7) || ' days')::interval
           WHERE id = :id`,
         { replacements: { ref: payment.txRef, id: payment.relatedId } }
-      ).catch(() => {});
+      );
       console.log(`✅ Annonce formation activée — id: ${payment.relatedId} | txRef: ${payment.txRef}`);
     }
 
@@ -1023,7 +1000,7 @@ export async function handlePostPayment(payment) {
         `UPDATE publicites SET is_active = true, expire_le = :expireLe, payment_ref = :ref
          WHERE id = :id AND numero_h = :numeroH`,
         { replacements: { expireLe, ref: payment.txRef, id: payment.relatedId, numeroH: payment.payerNumeroH } }
-      ).catch(() => {});
+      );
       console.log(`✅ Publicité activée — id: ${payment.relatedId} | expire: ${expireLe.toLocaleDateString()}`);
     }
 
@@ -1046,6 +1023,7 @@ export async function handlePostPayment(payment) {
 
     // ── Gestion Interne à vie ────────────────────────────────────────
     if (payment.purpose === 'gestion_interne_vie') {
+      if (payment.relatedId) await ProfessionalAccount.update({ planType: 'full' }, { where: { id: payment.relatedId, ownerNumeroH: payment.payerNumeroH } });
       console.log(`✅ Gestion Interne à vie activée — ${payment.payerNumeroH} | txRef: ${payment.txRef} | 3 000 000 GNF payés une seule fois`);
     }
 
@@ -1094,7 +1072,7 @@ export async function handlePostPayment(payment) {
       const { commission, montantNet } = calculerCommissionPlateforme(payment.amount);
       const user = await User.findOne({ where: { numeroH: payment.payerNumeroH } });
       // Compte de l'arbre familial du payeur, verrouillé pendant le crédit
-      const credite = await sequelize.transaction(async (transaction) => {
+      const credite = await toutOuRien(sequelize, async (transaction) => {
         const { fund } = await fondsDe(user, { transaction, lock: true });
         if (!fund) return false;
         const repartition = FamilyFund.repartir(montantNet);
@@ -1126,18 +1104,23 @@ export async function handlePostPayment(payment) {
     // ── Dépôt Moftal Pay — Compte Solidarité quartier/sous-préfecture ──────
     if (payment.purpose === 'wallet_depot_quartier_fund') {
       const [scope, location] = String(payment.relatedId || '').split(':');
-      const fund = (scope && location)
-        ? await QuartierFund.findOne({ where: { scope, location: location.toLowerCase(), isActive: true } })
-        : null;
-      if (fund) {
-        const { commission, montantNet } = calculerCommissionPlateforme(payment.amount);
+      const { commission, montantNet } = calculerCommissionPlateforme(payment.amount);
+      // Compte verrouillé : deux dépôts en même temps s'ajoutent toujours
+      const credite = (scope && location) && await toutOuRien(sequelize, async (transaction) => {
+        const fund = await QuartierFund.findOne({
+          where: { scope, location: location.toLowerCase(), isActive: true }, transaction, lock: transaction.LOCK.UPDATE
+        });
+        if (!fund) return false;
         const repartition = QuartierFund.repartir(montantNet);
         await fund.update({
           solde_sante:         Number(fund.solde_sante)         + repartition.sante,
           solde_orphelins:     Number(fund.solde_orphelins)     + repartition.orphelins,
           solde_developpement: Number(fund.solde_developpement) + repartition.developpement,
           total_depose:        Number(fund.total_depose)        + montantNet,
-        });
+        }, { transaction });
+        return true;
+      });
+      if (credite) {
         await enregistrerCommissionPlateforme('depot_quartier_fund', payment.txRef, payment.amount, commission, payment.payerNumeroH);
         console.log(`✅ Dépôt Compte Solidarité — ${montantNet.toLocaleString()} GNF crédités (50/20/30) | ${scope}/${location} | txRef: ${payment.txRef}`);
       } else {
@@ -1150,9 +1133,9 @@ export async function handlePostPayment(payment) {
       const { commission, montantNet } = calculerCommissionPlateforme(payment.amount);
       // Même compte que celui affiché dans Moftal Pay Pro ; crédit verrouillé
       // (un retrait validé en même temps ne fait plus perdre de dépôt)
-      const proAccount = await compteMoftalPayPro(payment.payerNumeroH);
+      const proAccount = await compteMoftalPayPro(payment.payerNumeroH, compteDuDepot(payment.relatedId));
       if (proAccount) {
-        await ProfessionalWallet.sequelize.transaction(async (transaction) => {
+        await toutOuRien(sequelize, async (transaction) => {
           let wallet = await ProfessionalWallet.findOne({ where: { proAccountId: proAccount.id }, transaction, lock: transaction.LOCK.UPDATE });
           if (!wallet) {
             wallet = await ProfessionalWallet.create({
@@ -1205,20 +1188,23 @@ export async function handlePostPayment(payment) {
     if (payment.purpose === 'wallet_depot_zakat') {
       const user = await User.findOne({ where: { numeroH: payment.payerNumeroH } });
       const nom = `${user?.prenom || ''} ${user?.nomFamille || ''}`.trim();
-      await sequelize.query(`
+      // Solde et historique : tout ou rien
+      await toutOuRien(sequelize, async (transaction) => {
+        await sequelize.query(`
         INSERT INTO zakat_comptes_donateurs (numero_h, nom_donateur, created_at, updated_at)
         VALUES (:numeroH, :nom, NOW(), NOW())
         ON CONFLICT (numero_h) DO NOTHING
-      `, { replacements: { numeroH: payment.payerNumeroH, nom } });
-      await sequelize.query(`
+      `, { replacements: { numeroH: payment.payerNumeroH, nom }, transaction });
+        await sequelize.query(`
         UPDATE zakat_comptes_donateurs
         SET solde = solde + :m, total_depose = total_depose + :m, updated_at = NOW()
         WHERE numero_h = :numeroH
-      `, { replacements: { m: payment.amount, numeroH: payment.payerNumeroH } });
-      await sequelize.query(`
+      `, { replacements: { m: payment.amount, numeroH: payment.payerNumeroH }, transaction });
+        await sequelize.query(`
         INSERT INTO zakat_operations (type, de_numero_h, de_nom, montant, currency, description, statut, created_at)
         VALUES ('depot', :numeroH, :nom, :m, 'GNF', :desc, 'confirme', NOW())
-      `, { replacements: { numeroH: payment.payerNumeroH, nom, m: payment.amount, desc: `Dépôt Zakat de ${Number(payment.amount).toLocaleString()} GNF — réf: ${payment.txRef}` } });
+      `, { replacements: { numeroH: payment.payerNumeroH, nom, m: payment.amount, desc: `Dépôt Zakat de ${Number(payment.amount).toLocaleString()} GNF — réf: ${payment.txRef}` }, transaction });
+      });
       console.log(`✅ Dépôt Zakat — ${Number(payment.amount).toLocaleString()} GNF crédités | ${payment.payerNumeroH} | txRef: ${payment.txRef}`);
     }
   } catch (err) {

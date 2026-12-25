@@ -6,6 +6,7 @@ import { authenticate, requireAdmin, MASTER_ADMIN_NUMEROS } from '../middleware/
 import { listerEchecsSynchro } from '../middleware/echecsSynchro.js';
 import { modePaiementDjomy } from './djomyPayment.js';
 import { telechargementsPlayStore } from '../utils/playStore.js';
+import { supprimerCompte, soldeMoftalPay } from '../services/suppressionCompte.js';
 
 const router = express.Router();
 
@@ -56,7 +57,6 @@ router.get('/users', async (req, res) => {
     }
 
     if (role) where.role = role;
-    else where.role = { [Op.or]: [{ [Op.ne]: ROLE_SUPPRIME }, { [Op.is]: null }] }; // comptes effacés : plus rien à montrer
     if (type) where.type = type;
     // isActive : seulement si explicitement demandé — par défaut on voit TOUS les utilisateurs
     if (isActive === 'true')  where.isActive = true;
@@ -316,7 +316,13 @@ router.delete('/users/:numeroH', async (req, res) => {
       });
     }
     
-    // Supprimer l'utilisateur
+    // Argent encore sur Moftal Pay : à retirer avant (sinon il serait perdu)
+    const solde = await soldeMoftalPay(user.numeroH);
+    if (solde > 0) {
+      return res.status(409).json({ success: false, message: `Ce membre a encore ${solde.toLocaleString('fr-FR')} GNF sur Moftal Pay : son argent doit être retiré avant de supprimer le compte.` });
+    }
+
+    // Supprimer l'utilisateur, ses liens et ses données personnelles
     await supprimerCompte(user);
     
     res.json({
@@ -659,7 +665,6 @@ router.get('/narrateurs-reci', async (req, res) => {
 // Liste tous les arbres avec statut d'activation (payé ou non)
 // ─────────────────────────────────────────────────────────────────
 import { FamilyTree } from '../models/additional.js';
-import { supprimerCompte, ROLE_SUPPRIME } from '../utils/supprimerCompte.js';
 
 router.get('/arbres-activation', async (req, res) => {
   try {

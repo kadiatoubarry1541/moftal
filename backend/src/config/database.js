@@ -3,6 +3,7 @@ import dotenv from 'dotenv';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import '../utils/causeErreurSql.js'; // avant toute connexion : garde la vraie cause d'une requête refusée
+import { renforcerRequetes } from './requetes.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -65,30 +66,7 @@ if (process.env.DATABASE_URL) {
 });
 }
 
-// Un champ facultatif laissé vide dans un formulaire arrive « undefined » :
-// Sequelize refuse alors toute la requête (« Named replacement … has no entry »)
-// et l'enregistrement échoue. On l'enregistre simplement comme vide (NULL).
-// Sequelize ne reconnaît pas une valeur « :nom » collée à un opérateur
-// (stock-:qty, total+:m, 5*:x…) : la requête part avec « :qty » brut et
-// PostgreSQL la refuse (« syntax error at or near ":" »). Des ventes, crédits,
-// stocks et achats échouaient ainsi. On ajoute l'espace manquant (les
-// conversions « ::type » ne sont pas touchées).
-const OPERATEUR_COLLE = /([-+*/%|<])(:[A-Za-z_])/g;
-const queryOriginale = sequelize.query.bind(sequelize);
-sequelize.query = (sql, options) => {
-  if (typeof sql === 'string' && options?.replacements && !Array.isArray(options.replacements)) {
-    sql = sql.replace(OPERATEUR_COLLE, '$1 $2');
-  }
-  const rep = options?.replacements;
-  // NaN (identifiant ou nombre illisible) : écrit tel quel il devenait un nom de colonne
-  const vide = (v) => v === undefined || Number.isNaN(v);
-  if (rep && typeof rep === 'object' && !Array.isArray(rep) && Object.values(rep).some(vide)) {
-    const propres = {};
-    for (const [cle, valeur] of Object.entries(rep)) propres[cle] = vide(valeur) ? null : valeur;
-    options = { ...options, replacements: propres };
-  }
-  return queryOriginale(sql, options);
-};
+renforcerRequetes(sequelize);
 
 // Fonction pour tester la connexion
 const connectDB = async () => {

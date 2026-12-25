@@ -23,13 +23,25 @@ export function prefixeNumeroH(numeroH) {
   return i > 0 && /^\d+$/.test(s.slice(i + 1)) ? s.slice(0, i) : s;
 }
 
+/** NuméroH des comptes supprimés : jamais redonnés à une autre personne (elle
+ *  hériterait de ce qui reste au nom de l'ancienne). */
+let supprimesPrets = false;
+export async function ensureNumerosSupprimes(sequelize) {
+  if (supprimesPrets) return;
+  await sequelize.query(`CREATE TABLE IF NOT EXISTS numeros_supprimes (
+    numero_h VARCHAR(100) PRIMARY KEY, supprime_le TIMESTAMPTZ NOT NULL DEFAULT NOW())`);
+  supprimesPrets = true;
+}
+
 /** Prochain NuméroH libre pour ce préfixe : le plus grand numéro d'ordre déjà
  *  attribué + 1 (les défunts ont leur propre numérotation DM…). Calculé par le serveur, jamais par le téléphone. */
 export async function prochainNumeroH(sequelize, prefixe, transaction) {
+  await ensureNumerosSupprimes(sequelize);
   const like = `${prefixe.replace(/[\\%_]/g, '\\$&')} %`;
   const [row] = await sequelize.query(
     `SELECT COALESCE(MAX(CAST(substring(numero_h from ' ([0-9]+)$') AS NUMERIC)), 0) AS dernier
-     FROM users WHERE numero_h LIKE :like AND numero_h ~ ' [0-9]+$'`,
+     FROM (SELECT numero_h FROM users UNION ALL SELECT numero_h FROM numeros_supprimes) n
+     WHERE numero_h LIKE :like AND numero_h ~ ' [0-9]+$'`,
     { replacements: { like }, type: 'SELECT', transaction }
   );
   return `${prefixe} ${(BigInt(String(row?.dernier ?? 0).split('.')[0]) + 1n).toString()}`;

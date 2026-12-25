@@ -1,8 +1,8 @@
 import express from 'express';
 import { publicationsEchangeDuSite } from '../services/syncEchange.js';
 import { fillTenantsFromAccounts } from '../utils/tenantSync.js';
-import { sequelize } from '../config/database.js';
 import { sansContacts } from '../utils/contactsPro.js';
+import { sequelize } from '../config/database.js';
 import { ensureTenantExtraColumns } from './clinic-management.js';
 import { ensureCommerceReviewsTable, ensureCommerceExtras } from './commerce-management.js';
 import { masquerContacts } from '../utils/filtreContacts.js';
