@@ -508,7 +508,7 @@ export default function Securite() {
                           )}
                           {agent.rating && (
                             <div>
-                              <span className="font-medium">⭐</span> {agent.rating.toFixed(1)}/5
+                              <span className="font-medium">⭐</span> {Number(agent.rating).toFixed(1)}/5
                             </div>
                           )}
                         </div>

@@ -514,10 +514,11 @@ router.get('/:region/:kind(events|announcements)', async (req, res) => {
   try {
     await ensureRegionPostsTable();
     const [rows] = await sequelize.query(`
-      SELECT id, region, type, title, content, date, details, author, created_at
-      FROM region_posts
-      WHERE region = :region AND type = :type
-      ORDER BY created_at DESC LIMIT 100
+      SELECT p.id, p.region, p.type, p.title, p.content, p.date, p.details, p.author, p.created_at,
+             TRIM(CONCAT(u.prenom, ' ', u.nom_famille)) AS auteur_nom
+      FROM region_posts p LEFT JOIN users u ON u.numero_h = p.author
+      WHERE p.region = :region AND p.type = :type
+      ORDER BY p.created_at DESC LIMIT 100
     `, { replacements: { region: req.params.region, type: REGION_POST_TYPES[req.params.kind] } });
     res.json({ success: true, items: rows });
   } catch (error) {

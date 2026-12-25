@@ -1384,11 +1384,10 @@ export default function GestionClinique() {
                                 </button>
                               )}
                               {!isPaid && f.p_tel && (
-                                <a href={`https://wa.me/${f.p_tel.replace(/[^0-9]/g, "")}?text=${encodeURIComponent(`Bonjour ${f.p_prenom || ""}, un rappel de ${tenant?.name || "notre clinique"} : la facture N° ${f.numero_facture} de ${fmtMoney(reste)} reste à régler. Merci de votre compréhension.`)}`}
-                                  target="_blank" rel="noopener noreferrer"
-                                  style={{ display: "flex", alignItems: "center", padding: "4px 10px", background: "#dcfce7", color: "#15803d", border: "1px solid #86efac", borderRadius: 6, cursor: "pointer", fontSize: 11, fontWeight: 600, textDecoration: "none" }}>
+                                <button onClick={() => envoyerRappel(f.p_tel, `Bonjour ${f.p_prenom || ""}, un rappel de ${tenant?.name || "notre clinique"} : la facture N° ${f.numero_facture} de ${fmtMoney(reste)} reste à régler. Merci de votre compréhension.`)}
+                                  style={{ display: "flex", alignItems: "center", padding: "4px 10px", background: "#dcfce7", color: "#15803d", border: "1px solid #86efac", borderRadius: 6, cursor: "pointer", fontSize: 11, fontWeight: 600 }}>
                                   💬 Relancer
-                                </a>
+                                </button>
                               )}
                             </div>
                           </td>

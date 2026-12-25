@@ -222,6 +222,10 @@ User.init({
   languesAutre: {
     type: DataTypes.STRING
   },
+  // « OUI » / « NON », donné par la personne elle-même (inscription, profil)
+  handicap: {
+    type: DataTypes.STRING(10)
+  },
   
   // Médias
   photo: {

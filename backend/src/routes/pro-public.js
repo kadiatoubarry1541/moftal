@@ -187,13 +187,14 @@ router.get('/:type/:tenantCode/data', async (req, res) => {
       }
 
       case 'imam': {
-        const [imamsCnt, predCnt, imams, predications] = await Promise.all([
+        const [imamsCnt, predCnt, imams, predications, announcements] = await Promise.all([
           q1(`SELECT COUNT(*) as c FROM imam_network_imams WHERE tenant_code=:code AND is_active=true`, { code }),
           q1(`SELECT COUNT(*) as c FROM imam_network_predications WHERE tenant_code=:code`, { code }),
           q(`SELECT nom,prenom,specialite FROM imam_network_imams WHERE tenant_code=:code AND is_active=true ORDER BY nom LIMIT 6`, { code }),
           q(`SELECT titre,type_pred AS theme,date_pred,imam_nom,mosquee FROM imam_network_predications WHERE tenant_code=:code ORDER BY date_pred DESC LIMIT 5`, { code }),
+          q(`SELECT titre,contenu,created_at FROM imam_network_announcements WHERE tenant_code=:code AND is_active=true ORDER BY created_at DESC LIMIT 5`, { code }),
         ]);
-        return res.json({ success: true, stats: { imams: +(imamsCnt.c||0), predications: +(predCnt.c||0) }, imams, predications });
+        return res.json({ success: true, stats: { imams: +(imamsCnt.c||0), predications: +(predCnt.c||0) }, imams, predications, announcements });
       }
 
       case 'ngo': {

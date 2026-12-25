@@ -1,4 +1,5 @@
 import BoutonRetour from '../components/BoutonRetour';
+import PublicationsRegion from "../components/PublicationsRegion";
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { AudioRecorder } from '../components/AudioRecorder';
@@ -71,6 +72,7 @@ export default function Guinee() {
       };
     });
   };
+  const [publications, setPublications] = useState(0); // relit la liste après une publication
   const [showEventForm, setShowEventForm] = useState(false);
   const [showAnnouncementForm, setShowAnnouncementForm] = useState(false);
   const navigate = useNavigate();
@@ -233,7 +235,8 @@ export default function Guinee() {
       const data = await response.json().catch(() => ({}));
       if (response.ok && data.success) {
         alert('Événement créé avec succès !');
-        setShowEventForm(false);
+        setPublications(n => n + 1);
+      setShowEventForm(false);
         setNewEvent({ title: '', description: '', date: '', time: '', location: '', maxParticipants: 50, type: 'cultural' });
         loadGroups();
       } else {
@@ -264,7 +267,8 @@ export default function Guinee() {
       const data = await response.json().catch(() => ({}));
       if (response.ok && data.success) {
         alert('Annonce créée avec succès !');
-        setShowAnnouncementForm(false);
+        setPublications(n => n + 1);
+      setShowAnnouncementForm(false);
         setNewAnnouncement({ title: '', content: '', priority: 'normal', category: 'general' });
         loadGroups();
       } else {
@@ -347,28 +351,30 @@ export default function Guinee() {
           </button>
         </div>
 
+        <PublicationsRegion region="guinee" version={publications} />
+
         {/* Informations sur la région */}
         <div className="bg-gradient-to-r from-blue-50 to-blue-100 rounded-lg p-6 mb-6">
-          <h3 className="text-lg font-semibold text-blue-900 mb-3">🌊 À propos de la Guinée</h3>
+          <h3 className="text-lg font-semibold text-blue-900 mb-3">🇬🇳 À propos de la Guinée</h3>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm text-blue-800">
             <div>
               <h4 className="font-medium mb-2">Villes principales :</h4>
               <ul className="space-y-1">
                 <li>• Conakry (capitale)</li>
+                <li>• Kankan</li>
+                <li>• Nzérékoré</li>
+                <li>• Labé</li>
                 <li>• Kindia</li>
-                <li>• Boké</li>
-                <li>• Coyah</li>
-                <li>• Dubréka</li>
               </ul>
             </div>
             <div>
               <h4 className="font-medium mb-2">Caractéristiques :</h4>
               <ul className="space-y-1">
-                <li>• Région côtière</li>
-                <li>• Climat tropical</li>
-                <li>• Activités portuaires</li>
-                <li>• Agriculture diversifiée</li>
-                <li>• Centre économique</li>
+                <li>• Quatre régions naturelles</li>
+                <li>• Côte atlantique</li>
+                <li>• Sources des fleuves Niger, Sénégal et Gambie</li>
+                <li>• Agriculture et mines</li>
+                <li>• Indépendance le 2 octobre 1958</li>
               </ul>
             </div>
           </div>

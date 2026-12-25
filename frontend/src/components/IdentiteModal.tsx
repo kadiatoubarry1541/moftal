@@ -271,7 +271,7 @@ export default function IdentiteModal({
                 </div>
                 <div>
                   <div className="font-semibold">Région</div>
-                  <div>{userData!.region || "—"}</div>
+                  <div>{String(userData!.regionOrigine || userData!.region || "—")}</div>
                 </div>
                 <div>
                   <div className="font-semibold">Ethnie</div>
