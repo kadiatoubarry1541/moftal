@@ -301,7 +301,7 @@ function SunDiagram({ agenda, setAgenda, but, setBut }: { agenda: string[]; setA
       <div className="absolute flex flex-col items-center justify-center" style={{ left: cx - 26, top: cy - 14, width: 52 }}>
         <span className="text-white text-[9px] font-black opacity-60">BUT</span>
         <input type="text" value={but} onChange={e => setBut(e.target.value)} placeholder="Objectif"
-          className="w-full bg-transparent text-white text-[8px] text-center outline-none placeholder-white/25 leading-tight" />
+          className="w-full bg-transparent text-white text-[10px] text-center outline-none placeholder-white/25 leading-tight" />
       </div>
       {pts.map((p, i) => (
         <div key={i} className="absolute" style={{ left: p.x - 32, top: p.y - 10, width: 64 }}>
@@ -1506,8 +1506,8 @@ function MiniCard({ saved, onView, onEdit, onDelete }: { saved: SavedCard; onVie
         {/* Badges media petits */}
         {(hasVideo || hasAudio) && (
           <div className="flex gap-1 mt-2">
-            {hasVideo && <span className="px-1.5 py-0.5 bg-white/15 backdrop-blur-sm rounded-full text-[8px] text-white/75 font-semibold border border-white/10">▶ Vidéo</span>}
-            {hasAudio && <span className="px-1.5 py-0.5 bg-white/15 backdrop-blur-sm rounded-full text-[8px] text-white/75 font-semibold border border-white/10">♫ Audio</span>}
+            {hasVideo && <span className="px-1.5 py-0.5 bg-white/15 backdrop-blur-sm rounded-full text-[10px] text-white/75 font-semibold border border-white/10">▶ Vidéo</span>}
+            {hasAudio && <span className="px-1.5 py-0.5 bg-white/15 backdrop-blur-sm rounded-full text-[10px] text-white/75 font-semibold border border-white/10">♫ Audio</span>}
           </div>
         )}
       </div>

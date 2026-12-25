@@ -967,3 +967,12 @@ html[data-langue="ar"] :is(p, h1, h2, h3, h4, h5, h6, li, dt, dd, label, td, th,
     max-width: 1360px !important;
   }
 }
+
+/* ── Fenêtres qui s'ouvrent par-dessus la page ── jamais plus hautes que l'écran : sur
+   petit téléphone ou téléphone couché, elles défilent et leurs boutons restent atteignables. */
+.fixed.inset-0.flex > [class*="max-w-"]:is([class*="bg-"], [class*="rounded-"]):not([class*="max-h-"]):not([class*="h-full"]):not(.absolute),
+[style*="position: fixed"][style*="inset: 0"][style*="display: flex"] > div[style*="max-width"]:not([style*="max-height"]):not([style*="height: 100"]) {
+  max-height: calc(100vh - 2rem);
+  max-height: calc(100dvh - 2rem);
+  overflow-y: auto !important;
+}

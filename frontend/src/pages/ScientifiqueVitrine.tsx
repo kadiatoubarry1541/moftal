@@ -228,7 +228,7 @@ export default function ScientifiqueVitrine() {
             <h2 style={{ fontSize: 30, fontWeight: 800, marginBottom: 8 }}>{tr("Collaborer avec nous")}</h2>
             <p style={{ color: "#334155", fontSize: 15 }}>{tr("Nous sommes ouverts aux collaborations scientifiques et aux partenariats de recherche.")}</p>
           </div>
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 24, maxWidth: 780, margin: "0 auto" }}>
+          <div className="grille-contacts" style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 24, maxWidth: 780, margin: "0 auto" }}>
             {[
               { icon: "📞", label: "Téléphone", val: lab.phone || tr("Après rendez-vous accepté") },
               { icon: "✉️", label: "Email", val: lab.email || tr("Après rendez-vous accepté") },

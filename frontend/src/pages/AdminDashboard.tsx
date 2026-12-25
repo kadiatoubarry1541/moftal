@@ -1357,7 +1357,7 @@ export default function AdminDashboard() {
                     {allPros.length} comptes au total
                   </span>
                 </div>
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-0 divide-y divide-gray-100 sm:divide-x sm:divide-y-0" style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(260px,1fr))" }}>
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-0 divide-y divide-gray-100 sm:divide-x sm:divide-y-0" style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(min(100%,260px),1fr))" }}>
                   {[
                     { type: "clinic",          icon: "🏥", label: "Clinique / Hôpital",          service: "Santé",       dashboard: true,  gestionInterne: true  },
                     { type: "school",           icon: "🎓", label: "École / Professeur",          service: "Éducation",   dashboard: true,  gestionInterne: true  },
@@ -1401,7 +1401,7 @@ export default function AdminDashboard() {
                               <span className="text-xs px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 border border-blue-200 font-medium">{active} actifs</span>
                             )}
                           </div>
-                          <div className="flex gap-1 mt-2">
+                          <div className="flex flex-wrap gap-1 mt-2">
                             <span className="text-xs px-2 py-0.5 rounded bg-indigo-50 text-indigo-600 font-medium">✓ Espace Pro</span>
                             {t.gestionInterne && (
                               <span className="text-xs px-2 py-0.5 rounded bg-teal-50 text-teal-700 font-medium">✓ Gestion Interne</span>
@@ -1523,7 +1523,7 @@ export default function AdminDashboard() {
               ) : (
                 <div className="space-y-3">
                   {(proFilter === "pending" ? pendingPros : allPros).map((pro) => (
-                    <div key={pro.id} className="flex flex-col sm:flex-row items-start sm:items-center gap-3 p-4 bg-gray-50 rounded-xl border border-gray-200">
+                    <div key={pro.id} className="flex flex-col lg:flex-row items-start lg:items-center gap-3 p-3 sm:p-4 bg-gray-50 rounded-xl border border-gray-200">
                       <div className="flex flex-col items-center gap-1 flex-shrink-0">
                         <div className="w-14 h-14 rounded-2xl overflow-hidden ring-1 ring-gray-200">
                           <LogoEtablissement src={pro.photo} name={pro.name} type={pro.type} fontSize={26} />
@@ -1608,7 +1608,7 @@ export default function AdminDashboard() {
                           </div>
                         )}
                       </div>
-                      <div className="flex flex-wrap gap-2 self-end sm:self-center">
+                      <div className="flex flex-wrap gap-2 lg:justify-end lg:max-w-[45%]">
                         {/* Bouton accorder/retirer visibilité — super admin G7 uniquement */}
                         {isSuperAdmin7(userData) && (
                           pro.grantedToSubAdmin ? (
@@ -1885,9 +1885,9 @@ export default function AdminDashboard() {
                       <span className="text-2xl">{typeLabels[pro.type]?.icon || "📄"}</span>
                       <span className="flex-1 min-w-0">
                         <span className="block font-semibold text-gray-900 truncate">{pro.name}</span>
-                        <span className="block text-xs text-gray-500 [overflow-wrap:anywhere]">{typeLabels[pro.type]?.label || pro.type} • {pro.city || "?"} • {pro.phone || ""}</span>
+                        <span className="block text-xs text-gray-500 break-words">{typeLabels[pro.type]?.label || pro.type} • {pro.city || "?"} • <span className="whitespace-nowrap">{pro.phone || ""}</span></span>
                       </span>
-                      <span className={`text-[11px] px-2 py-0.5 rounded-full font-semibold ${pro.status === "approved" ? "bg-green-100 text-green-700" : pro.status === "pending" ? "bg-orange-100 text-orange-700" : "bg-gray-200 text-gray-600"}`}>
+                      <span className={`flex-shrink-0 text-[11px] px-2 py-0.5 rounded-full font-semibold ${pro.status === "approved" ? "bg-green-100 text-green-700" : pro.status === "pending" ? "bg-orange-100 text-orange-700" : "bg-gray-200 text-gray-600"}`}>
                         {pro.status === "approved" ? "Validé" : pro.status === "pending" ? "En attente" : pro.status}
                       </span>
                     </button>
@@ -2060,9 +2060,9 @@ export default function AdminDashboard() {
                       <span className="text-2xl">{typeLabels[pro.type]?.icon || "📄"}</span>
                       <span className="flex-1 min-w-0">
                         <span className="block font-semibold text-gray-900 truncate">{pro.name}</span>
-                        <span className="block text-xs text-gray-500 [overflow-wrap:anywhere]">{typeLabels[pro.type]?.label || pro.type} • {pro.city || "?"} • {pro.phone || ""}</span>
+                        <span className="block text-xs text-gray-500 break-words">{typeLabels[pro.type]?.label || pro.type} • {pro.city || "?"} • <span className="whitespace-nowrap">{pro.phone || ""}</span></span>
                       </span>
-                      <span className={`text-[11px] px-2 py-0.5 rounded-full font-semibold ${pro.status === "approved" ? "bg-green-100 text-green-700" : pro.status === "pending" ? "bg-orange-100 text-orange-700" : "bg-gray-200 text-gray-600"}`}>
+                      <span className={`flex-shrink-0 text-[11px] px-2 py-0.5 rounded-full font-semibold ${pro.status === "approved" ? "bg-green-100 text-green-700" : pro.status === "pending" ? "bg-orange-100 text-orange-700" : "bg-gray-200 text-gray-600"}`}>
                         {pro.status === "approved" ? "Validé" : pro.status === "pending" ? "En attente" : pro.status}
                       </span>
                     </button>
@@ -2862,7 +2862,7 @@ function NarateursReciSection({ token, apiBase }: { token: string; apiBase: stri
       </div>
 
       {/* Stats */}
-      <div className="grid grid-cols-3 gap-3">
+      <div className="grid grid-cols-1 min-[360px]:grid-cols-3 gap-2 sm:gap-3">
         {[
           { label: 'Total narrateurs', val: narrateurs.length, cls: 'bg-indigo-50 border-indigo-200 text-indigo-700' },
           { label: 'Avec numéro ✅', val: avecContact.length, cls: 'bg-green-50 border-green-200 text-green-700' },
@@ -2963,7 +2963,7 @@ function ArbresActivationSection({ token, apiBase }: { token: string; apiBase: s
 
       {/* Stats */}
       {stats && (
-        <div className="grid grid-cols-3 gap-3">
+        <div className="grid grid-cols-1 min-[360px]:grid-cols-3 gap-2 sm:gap-3">
           {[
             { label: 'Arbres activés', val: stats.nbActives, color: 'bg-green-50 border-green-200 text-green-700' },
             { label: 'En attente (≥5 membres)', val: stats.nbInactives, color: 'bg-amber-50 border-amber-200 text-amber-700' },

@@ -689,7 +689,7 @@ export function FloatingGuideIA() {
       <button
         aria-label="Assistant IA - Guide du site"
         onClick={() => setOpen(o => !o)}
-        className="flex flex-col items-center justify-center gap-0 shrink-0 rounded-full w-12 h-12 text-[8px] leading-none font-semibold text-white transition-all hover:scale-105 active:scale-95 select-none overflow-hidden"
+        className="flex flex-col items-center justify-center gap-0 shrink-0 rounded-full w-12 h-12 text-[10px] leading-none font-semibold text-white transition-all hover:scale-105 active:scale-95 select-none overflow-hidden"
         style={{
           background: 'linear-gradient(135deg,#1a8f1a 0%,#156315 50%,#0f4b0f 100%)',
           boxShadow: open

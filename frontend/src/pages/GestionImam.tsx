@@ -502,7 +502,7 @@ export default function GestionImam() {
       </div>
       {/* ── PARAMÈTRES : identifiant, renseignements, langue, abonnement ── */}
       {tab === "settings" && (
-        <div style={{ animation: "fadeIn 0.2s ease", maxWidth: 640, display: "grid", gap: 16 }}>
+        <div style={{ animation: "fadeIn 0.2s ease", maxWidth: 640, display: "grid", gap: 16, padding: "0 16px", boxSizing: "border-box" }}>
           <TenantCodeCard code={tenantCode} />
           <RenseignementsEtablissement base={BASE(tenantCode!)} tenantCode={tenantCode} tenant={tenant} couleur={VIOLET} emoji="🕌"
             titre="Renseignements du réseau" nomLabel="Nom du réseau *" descriptionAide="Vos imams, vos prédications…"
