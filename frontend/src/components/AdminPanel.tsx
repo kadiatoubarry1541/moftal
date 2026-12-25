@@ -458,14 +458,14 @@ export function AdminPanel({ userData: _userData }: AdminPanelProps) {
                 { name: 'VIP', icon: '⭐', color: '#F59E0B' },
                 { name: 'Modérateur', icon: '🛡️', color: '#8B5CF6' }
               ].map((logo, index) => (
-                <div key={index} className="bg-white rounded-lg border border-gray-200 p-4 text-center hover:shadow-md transition-shadow duration-200">
+                <div key={index} className="bg-white rounded-lg border border-gray-200 px-1.5 py-4 sm:p-4 text-center hover:shadow-md transition-shadow duration-200">
                   <div 
                     className="text-2xl mb-2 mx-auto w-12 h-12 rounded-full flex items-center justify-center"
                     style={{ backgroundColor: `${logo.color}20`, color: logo.color }}
                   >
                     {logo.icon}
                   </div>
-                  <div className="text-xs font-medium text-gray-700">{logo.name}</div>
+                  <div className="text-xs font-medium text-gray-700 break-words">{logo.name}</div>
                 </div>
               ))}
             </div>

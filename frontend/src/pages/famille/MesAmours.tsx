@@ -736,7 +736,7 @@ const MesAmours = forwardRef<MesAmoursHandle, { embedded?: boolean }>(function M
         )}
       </div>
       <div className="flex-1 min-w-0">
-        <p className="font-semibold text-gray-900 text-sm truncate">
+        <p className="font-semibold text-gray-900 text-sm break-words">
           {friend.prenom} {friend.nomFamille}
           {friend.precieux && <span className="ml-1" aria-label={t('amitie.precieux.titre')}>💎</span>}
         </p>
@@ -1040,7 +1040,7 @@ const MesAmours = forwardRef<MesAmoursHandle, { embedded?: boolean }>(function M
 
       {/* Modal d'ajout d'ami */}
       {showAddFriend && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
+        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
           <div className="bg-white rounded-xl w-full max-w-md shadow-xl">
             {/* Header */}
             <div className="flex items-center justify-between px-6 pt-5 pb-3">
@@ -1287,7 +1287,7 @@ const MesAmours = forwardRef<MesAmoursHandle, { embedded?: boolean }>(function M
       {showInfoModal && selectedFriend && (() => {
         const isCurrentUser = userData?.numeroH && String(selectedFriend.numeroH).trim() === String(userData.numeroH).trim();
         return (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
           <div className="bg-white rounded-lg p-6 w-full max-w-lg">
             <h3 className="text-xl font-bold text-gray-900 mb-4">
               ℹ️ Informations de {selectedFriend.prenom} {selectedFriend.nomFamille}
@@ -1411,7 +1411,7 @@ const MesAmours = forwardRef<MesAmoursHandle, { embedded?: boolean }>(function M
 
       {/* Modal d'édition des informations */}
       {showEditInfo && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
           <div className="bg-white rounded-lg p-6 w-full max-w-2xl max-h-[90vh] overflow-y-auto">
             <h3 className="text-xl font-bold text-gray-900 mb-4">✏️ Modifier mes Informations</h3>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">

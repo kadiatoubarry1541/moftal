@@ -526,7 +526,7 @@ export default function ARetenir() {
                     <div className="text-4xl">{section.icon}</div>
                     <div>
                       <div className="flex items-center flex-wrap gap-2">
-                        <span className="text-white text-sm font-semibold bg-white bg-opacity-20 px-3 py-1 rounded-full">
+                        <span className="text-white text-sm font-semibold bg-white/20 px-3 py-1 rounded-full">
                           Étape {index + 1}
                         </span>
                         <h3 className="text-2xl font-bold text-white">{section.title}</h3>

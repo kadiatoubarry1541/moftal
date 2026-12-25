@@ -426,7 +426,7 @@ export const Modal: React.FC<
     <div className="fixed inset-0 z-50 overflow-y-auto">
       <div className="flex min-h-screen items-center justify-center p-4">
         <div
-          className="fixed inset-0 bg-slate-900 bg-opacity-75 transition-opacity"
+          className="fixed inset-0 bg-slate-900/75 transition-opacity"
           onClick={onClose}
         ></div>
         <div

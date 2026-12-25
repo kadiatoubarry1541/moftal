@@ -358,7 +358,7 @@ export default function GestionVendeur() {
               <div style={{ marginBottom: 12 }}>
                 <div style={{ fontWeight: 600, fontSize: 14, marginBottom: 8 }}>Articles</div>
                 {sForm.items.map((item, i) => (
-                  <div key={i} style={{ display: "grid", gridTemplateColumns: "1fr 1fr 80px 80px 32px", gap: 6, marginBottom: 6 }}>
+                  <div key={i} className="ligne-article" style={{ display: "grid", gridTemplateColumns: "1fr 1fr 80px 80px 32px", gap: 6, marginBottom: 6 }}>
                     <input style={inp} placeholder="Nom article" value={item.nom} onChange={e => { const items = [...sForm.items]; items[i] = { ...items[i], nom: e.target.value }; setSForm(f => ({ ...f, items })); }} />
                     <select style={inp} value={item.product_id} onChange={e => {
                       const p = products.find(p => p.id == +e.target.value);
