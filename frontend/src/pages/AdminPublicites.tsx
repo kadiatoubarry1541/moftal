@@ -141,7 +141,7 @@ export default function AdminPublicites() {
     <div className="min-h-screen bg-gray-50">
       {/* Header */}
       <div className="bg-gradient-to-r from-emerald-700 to-emerald-900 text-white px-6 py-5 flex items-center gap-4">
-        <button onClick={() => navigate("/admin")} className="text-white/80 hover:text-white transition-colors">
+        <button onClick={() => navigate("/admin")} className="text-white/80 hover:text-white transition-colors whitespace-nowrap shrink-0">
           ← Retour Admin
         </button>
         <div>
@@ -212,7 +212,7 @@ export default function AdminPublicites() {
                       <p className="text-xs text-red-500 mt-1">Raison : {p.raison_refus}</p>
                     )}
                     {p.statut === "en_attente" && (
-                      <div className="flex gap-2 mt-3">
+                      <div className="flex flex-wrap gap-2 mt-3">
                         <button
                           onClick={() => approuver(p.id)}
                           disabled={busyId === p.id}

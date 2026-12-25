@@ -74,7 +74,7 @@ export default function Info() {
 
       {/* Onglets */}
       <div className="max-w-4xl mx-auto px-4 pt-6">
-        <div className="flex gap-3 mb-6">
+        <div className="flex flex-wrap gap-3 mb-6">
           <button
             onClick={() => setActiveTab("info")}
             className={`flex items-center gap-2 px-5 py-2.5 rounded-xl font-semibold text-sm transition-all ${activeTab === "info" ? "bg-indigo-600 text-white shadow" : "bg-white text-slate-600 border hover:border-indigo-300"}`}

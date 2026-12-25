@@ -27,7 +27,7 @@ export default function BoutonRetour({ secours = "/compte", vers, forme = "bouto
   if (forme === "bouton") {
     return (
       <button type="button" onClick={retour}
-        className={`inline-flex shrink-0 whitespace-nowrap items-center min-h-[44px] px-4 py-2 rounded-lg font-medium bg-gray-100 hover:bg-gray-200 text-gray-700 dark:bg-gray-700 dark:hover:bg-gray-600 dark:text-gray-200 transition-colors ${className}`}>
+        className={`inline-flex items-center whitespace-nowrap flex-shrink-0 min-h-[44px] px-4 py-2 rounded-lg font-medium bg-gray-100 hover:bg-gray-200 text-gray-700 dark:bg-gray-700 dark:hover:bg-gray-600 dark:text-gray-200 transition-colors ${className}`}>
         {t("btn.back_arrow")}
       </button>
     );

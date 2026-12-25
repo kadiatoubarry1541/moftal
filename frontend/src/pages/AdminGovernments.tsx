@@ -297,7 +297,7 @@ export default function AdminGovernments() {
     <div className="min-h-screen bg-gray-50">
       <div className="bg-white shadow-sm border-b">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex justify-between items-center py-6">
+          <div className="flex flex-wrap justify-between items-center py-6 gap-3">
             <div>
               <h1 className="text-3xl font-bold text-gray-900">🏛️ Gestion des Gouvernements</h1>
               <p className="mt-2 text-gray-600">Créez et gérez les gouvernements avec leurs membres</p>
@@ -305,7 +305,7 @@ export default function AdminGovernments() {
             <div className="flex space-x-4">
               <button
                 onClick={() => navigate('/moi')}
-                className="shrink-0 whitespace-nowrap bg-gray-100 hover:bg-gray-200 text-gray-700 px-4 py-2 rounded-lg transition-colors"
+                className="bg-gray-100 hover:bg-gray-200 text-gray-700 px-4 py-2 rounded-lg transition-colors whitespace-nowrap shrink-0"
               >
                 ← Retour
               </button>
@@ -315,7 +315,7 @@ export default function AdminGovernments() {
       </div>
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        <div className="mb-6 flex justify-between items-center">
+        <div className="mb-6 flex flex-wrap gap-3 justify-between items-center">
           <h2 className="text-2xl font-bold text-gray-900">
             Gouvernements ({governments.length})
           </h2>
@@ -372,7 +372,7 @@ export default function AdminGovernments() {
 
         {selectedGovernment && (
           <div className="bg-white rounded-lg shadow-sm p-6">
-            <div className="flex justify-between items-center mb-6">
+            <div className="flex flex-wrap justify-between items-center mb-6 gap-3">
               <div>
                 <h3 className="text-2xl font-bold text-gray-900">🏛️ {selectedGovernment.name}</h3>
                 <p className="text-gray-600 mt-1">
@@ -510,7 +510,7 @@ export default function AdminGovernments() {
                 />
               </div>
             </div>
-            <div className="flex space-x-3 mt-6">
+            <div className="flex flex-wrap gap-3 mt-6">
               <button
                 onClick={() => setShowCreateForm(false)}
                 className="flex-1 bg-gray-300 hover:bg-gray-400 text-gray-700 py-2 px-4 rounded-lg transition-colors"
@@ -583,7 +583,7 @@ export default function AdminGovernments() {
                 />
               </div>
             </div>
-            <div className="flex space-x-3 mt-6">
+            <div className="flex flex-wrap gap-3 mt-6">
               <button
                 onClick={() => setShowAddMemberForm(false)}
                 className="flex-1 bg-gray-300 hover:bg-gray-400 text-gray-700 py-2 px-4 rounded-lg transition-colors"

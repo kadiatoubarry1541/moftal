@@ -356,7 +356,7 @@ export default function DeveloppementGouvernemental({ scope, location, locationN
       {/* Actualités — annonces, alerte sécurité et sensibilisation, toujours
           visibles directement, sans onglet ni bouton supplémentaire. */}
       <div className="space-y-3">
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             {canPublishActu && (
               <button
                 onClick={() => setShowActuForm(true)}
@@ -576,7 +576,7 @@ export default function DeveloppementGouvernemental({ scope, location, locationN
                 </div>
               )}
             </div>
-            <div className="px-5 pb-5 flex gap-3">
+            <div className="px-5 pb-5 flex flex-wrap gap-3">
               <button onClick={() => { setShowActuForm(false); removeActuMedia(); setSelectedPartages(new Set()); }} className="flex-1 py-2.5 bg-gray-100 hover:bg-gray-200 text-gray-700 font-semibold rounded-xl text-sm transition-colors">Annuler</button>
               <button
                 onClick={publierActualite}

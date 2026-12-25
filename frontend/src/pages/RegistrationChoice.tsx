@@ -26,7 +26,7 @@ export function RegistrationChoice() {
         <BoutonRetour secours="/" className="self-start" />
         <h2>{t('choice.title')}</h2>
         <div className="card">
-          <div className="simple-options">
+          <div className="simple-options flex flex-wrap gap-3">
             <Link className="btn" to="/vivant">
               {t('choice.living')}
             </Link>

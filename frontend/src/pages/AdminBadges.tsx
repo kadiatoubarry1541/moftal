@@ -734,7 +734,7 @@ export default function AdminBadges() {
     <div className="min-h-screen bg-gray-50">
       <div className="bg-white shadow-sm border-b">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex justify-between items-center py-6">
+          <div className="flex flex-wrap justify-between items-center py-6 gap-3">
             <div>
               <h1 className="text-3xl font-bold text-gray-900">🏆 Badges & Logos Professionnels</h1>
               <p className="mt-2 text-gray-600">Gestion des badges et logos professionnels pour distinguer vos utilisateurs</p>
@@ -742,7 +742,7 @@ export default function AdminBadges() {
             <div className="flex space-x-4">
               <button
                 onClick={() => navigate('/moi')}
-                className="shrink-0 whitespace-nowrap bg-gray-100 hover:bg-gray-200 text-gray-700 px-4 py-2 rounded-lg transition-colors"
+                className="bg-gray-100 hover:bg-gray-200 text-gray-700 px-4 py-2 rounded-lg transition-colors whitespace-nowrap shrink-0"
               >
                 ← Retour
               </button>
@@ -754,7 +754,7 @@ export default function AdminBadges() {
       {/* Navigation Tabs */}
       <div className="bg-white border-b">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <nav className="grid grid-cols-3 sm:flex sm:flex-wrap gap-1 py-2">
+          <nav className="grid grid-cols-2 min-[400px]:grid-cols-3 sm:flex sm:flex-wrap gap-1 py-2">
             {[
               { id: 'badges', label: 'Badges', icon: '🏆' },
               { id: 'logos', label: 'Logos Professionnels', icon: '💼' },
@@ -815,7 +815,7 @@ export default function AdminBadges() {
                 </select>
               </div>
             </div>
-            <div className="flex gap-3">
+            <div className="flex flex-wrap gap-3">
               <button
                 onClick={() => setShowBulkImport(true)}
                 className="bg-green-600 hover:bg-green-700 text-white px-6 py-2 rounded-lg transition-colors font-medium"
@@ -833,7 +833,7 @@ export default function AdminBadges() {
         )}
 
         <div className="bg-white rounded-lg shadow-sm p-6">
-          <div className="flex justify-between items-center mb-6">
+          <div className="flex flex-wrap justify-between items-center mb-6 gap-3">
             <h2 className="text-2xl font-bold text-gray-900">
               {activeTab === 'badges' ? '🏆 Badges' : 
                activeTab === 'logos' ? `💼 Logos Professionnels (${filteredLogos.length})` :
@@ -1021,7 +1021,7 @@ export default function AdminBadges() {
                 Les logos déjà existants seront ignorés. Cette action est irréversible.
               </p>
             </div>
-            <div className="flex space-x-3">
+            <div className="flex flex-wrap gap-3">
               <button
                 onClick={() => setShowBulkImport(false)}
                 disabled={importing}
@@ -1133,7 +1133,7 @@ export default function AdminBadges() {
                 </div>
               </div>
             </div>
-            <div className="flex space-x-3 mt-6">
+            <div className="flex flex-wrap gap-3 mt-6">
               <button
                 onClick={() => setShowCreateForm(false)}
                 className="flex-1 bg-gray-300 hover:bg-gray-400 text-gray-700 py-2 px-4 rounded-lg transition-colors"
@@ -1219,7 +1219,7 @@ export default function AdminBadges() {
                 </div>
               )}
             </div>
-            <div className="flex space-x-3 mt-6">
+            <div className="flex flex-wrap gap-3 mt-6">
               <button
                 onClick={() => setShowPageAdminForm(false)}
                 className="flex-1 bg-gray-300 hover:bg-gray-400 text-gray-700 py-2 px-4 rounded-lg transition-colors"
@@ -1284,7 +1284,7 @@ export default function AdminBadges() {
                 />
               </div>
             </div>
-            <div className="flex space-x-3 mt-6">
+            <div className="flex flex-wrap gap-3 mt-6">
               <button
                 onClick={() => {
                   setShowAssignBadge(false);
@@ -1397,7 +1397,7 @@ export default function AdminBadges() {
                 <p className="text-xs text-gray-400 mt-1">Ce texte s'affichera sur le profil de l'utilisateur</p>
               </div>
             </div>
-            <div className="flex space-x-3 mt-6">
+            <div className="flex flex-wrap gap-3 mt-6">
               <button
                 onClick={() => {
                   setShowAssignLogo(false);

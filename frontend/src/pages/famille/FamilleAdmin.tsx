@@ -182,7 +182,7 @@ export default function FamilleAdmin() {
   }
 
   return (
-    <div className="max-w-6xl mx-auto">
+    <div className="max-w-6xl mx-auto px-3 sm:px-6 py-3">
       <div className="mb-6 flex items-center justify-between flex-wrap gap-4">
         <Link
           to="/famille"
@@ -241,7 +241,7 @@ export default function FamilleAdmin() {
                           <span className="ml-2 text-sm text-gray-500">({link.parentType})</span>
                         )}
                       </div>
-                      <div className="flex gap-2">
+                      <div className="flex flex-wrap gap-2">
                         {link.status === 'pending' && (
                           <button
                             type="button"
@@ -294,7 +294,7 @@ export default function FamilleAdmin() {
                           {link.status}
                         </span>
                       </div>
-                      <div className="flex gap-2">
+                      <div className="flex flex-wrap gap-2">
                         {link.status === 'pending' && (
                           <button
                             type="button"

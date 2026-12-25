@@ -264,7 +264,7 @@ export default function InstallClientApp() {
           <div className="mt-5 text-center">
             <button
               onClick={() => navigate("/")}
-              className="text-gray-500 text-sm hover:text-gray-700 underline underline-offset-2"
+              className="text-gray-500 text-sm hover:text-gray-700 underline underline-offset-2 whitespace-nowrap shrink-0"
             >
               {tr("← Retour à Les Enfants d'Adam")}
             </button>

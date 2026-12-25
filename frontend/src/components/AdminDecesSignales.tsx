@@ -92,7 +92,7 @@ export default function AdminDecesSignales() {
       <p className="text-sm text-gray-600">
         Un proche a signalé le décès d'une personne. Son compte n'est fermé qu'après votre confirmation.
       </p>
-      <div className="flex gap-2">
+      <div className="flex flex-wrap gap-2">
         {onglets.map((o) => (
           <button
             key={o.id}
@@ -136,7 +136,7 @@ export default function AdminDecesSignales() {
                 </div>
               </div>
               {s.status === "pending" && (
-                <div className="flex gap-2 shrink-0">
+                <div className="flex flex-wrap gap-2 shrink-0">
                   <button
                     disabled={enCours === s.id}
                     onClick={() => void traiter(s, "confirmer")}

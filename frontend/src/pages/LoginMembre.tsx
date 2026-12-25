@@ -101,41 +101,41 @@ export function LoginMembre() {
         onDecline={() => navigate('/')}
       />
     )}
-    <div className="login-membre py-8 px-4">
-      <div className="login-container">
+    <div className="py-8 px-4">
+      <div className="max-w-lg mx-auto w-full space-y-5">
         <BoutonRetour vers="/" />
         <div className="flex justify-center mb-4">
           <img src="/logo-moftal.svg" alt="Moftal" style={{ width: 130, height: 130, display: 'block' }} />
         </div>
-        <div className="login-header">
-          <h1>{t('member.login.title')}</h1>
-          <p>{t('member.login.subtitle')}</p>
+        <div className="text-center">
+          <h1 className="text-xl sm:text-2xl font-bold text-gray-900">{t('member.login.title')}</h1>
+          <p className="text-sm text-gray-600 mt-1">{t('member.login.subtitle')}</p>
         </div>
         
-        <div className="login-form">
-          <div className="form-group">
+        <div className="card stack">
+          <div className="field">
             <label>{t('login.numeroh')}</label>
             <input 
               type="text"
               value={numeroH}
               onChange={(e) => setNumeroH(e.target.value)}
               placeholder="Téléphone, e-mail ou NuméroH"
-              className="form-input"
+              className="w-full"
             />
           </div>
           
-          <div className="form-group">
+          <div className="field">
             <label>{t('member.fullname')}</label>
             <input 
               type="text"
               value={nomComplet}
               onChange={(e) => setNomComplet(e.target.value)}
               placeholder="Ex: Fatoumata Barry"
-              className="form-input"
+              className="w-full"
             />
           </div>
           
-          <div className="form-group">
+          <div className="field">
             <label>{t('login.password')}</label>
             <div className="relative">
               <input
@@ -143,7 +143,7 @@ export function LoginMembre() {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="Votre mot de passe"
-                className="form-input pr-10 w-full"
+                className="pr-10 w-full"
               />
               <button
                 type="button"
@@ -167,14 +167,14 @@ export function LoginMembre() {
           </div>
           
           {error && (
-            <div className="error-message">
+            <div className="error">
               {error}
             </div>
           )}
           
-          <div className="form-actions">
+          <div className="actions">
             <button 
-              className="btn login-btn"
+              className="btn"
               onClick={onSubmit}
               disabled={isLoading}
             >
@@ -183,36 +183,36 @@ export function LoginMembre() {
           </div>
         </div>
         
-        <div className="login-info">
-          <h3>{t('member.info.how')}</h3>
-          <div className="info-steps">
-            <div className="step">
-              <div className="step-number">1</div>
-              <div className="step-content">
-                <h4>{t('member.info.invitation')}</h4>
+        <div className="bg-white rounded-xl border border-gray-200 p-4">
+          <h3 className="font-bold text-gray-900 mb-3">{t('member.info.how')}</h3>
+          <div className="space-y-3">
+            <div className="flex items-start gap-3">
+              <div className="w-7 h-7 rounded-full bg-emerald-600 text-white text-sm font-bold flex items-center justify-center flex-shrink-0">1</div>
+              <div className="flex-1 min-w-0 text-sm text-gray-600">
+                <h4 className="font-semibold text-gray-900">{t('member.info.invitation')}</h4>
                 <p>{t('member.info.invitation.desc')}</p>
               </div>
             </div>
             
-            <div className="step">
-              <div className="step-number">2</div>
-              <div className="step-content">
-                <h4>{t('member.info.login')}</h4>
+            <div className="flex items-start gap-3">
+              <div className="w-7 h-7 rounded-full bg-emerald-600 text-white text-sm font-bold flex items-center justify-center flex-shrink-0">2</div>
+              <div className="flex-1 min-w-0 text-sm text-gray-600">
+                <h4 className="font-semibold text-gray-900">{t('member.info.login')}</h4>
                 <p>{t('member.info.login.desc')}</p>
               </div>
             </div>
             
-            <div className="step">
-              <div className="step-number">3</div>
-              <div className="step-content">
-                <h4>{t('member.info.interaction')}</h4>
+            <div className="flex items-start gap-3">
+              <div className="w-7 h-7 rounded-full bg-emerald-600 text-white text-sm font-bold flex items-center justify-center flex-shrink-0">3</div>
+              <div className="flex-1 min-w-0 text-sm text-gray-600">
+                <h4 className="font-semibold text-gray-900">{t('member.info.interaction')}</h4>
                 <p>{t('member.info.interaction.desc')}</p>
               </div>
             </div>
           </div>
         </div>
         
-        <div className="login-footer">
+        <div className="text-center text-sm text-gray-600">
           <p>{t('member.footer.q')}</p>
           <p>{t('member.footer.a')}</p>
         </div>

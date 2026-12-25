@@ -205,7 +205,7 @@ export function DeceasedWizard() {
       <Route path="/video" element={<DeceasedVideoRegistration />} />
       <Route path="/formulaire" element={<DeceasedWrittenForm />} />
       <Route path="/ancien" element={
-        <div className="stack">
+        <div className="stack max-w-4xl mx-auto w-full px-4 py-4">
           <h2>{t('wiz.dec.title1')}</h2>
           <div className="card stack">
             <div className="row">
@@ -242,7 +242,7 @@ export function DeceasedWizard() {
         </div>
       }/>
       <Route path="page-2" element={
-        <div className="stack">
+        <div className="stack max-w-4xl mx-auto w-full px-4 py-4">
           <h2>{t('wiz.dec.title2')}</h2>
           <div className="card stack">
             <div className="row">
@@ -268,7 +268,7 @@ export function DeceasedWizard() {
         </div>
       }/>
       <Route path="page-3" element={
-        <div className="stack">
+        <div className="stack max-w-4xl mx-auto w-full px-4 py-4">
           <h2>{t('wiz.dec.title3')}</h2>
           <div className="card stack">
             <div className="row">
