@@ -2,6 +2,7 @@
 // Additionne, pour le mois choisi et le mois précédent, les recettes et les
 // dépenses de l'établissement, source par source (ventes, loyers, frais…).
 import { sequelize } from '../config/database.js';
+import { preparerEncaissements } from './encaissements.js';
 
 function bornes(mois) {
   const m = /^(\d{4})-(\d{2})$/.exec(mois || '');
@@ -34,6 +35,7 @@ export function ajouterRouteRapport(router, middlewares, { recettes = [], depens
     try {
       const code = req.params.tenantCode;
       const { debut, fin, prec, mois } = bornes(String(req.query.mois || ''));
+      await preparerEncaissements();
       const calc = async (a, b) => {
         const rec = await Promise.all(recettes.map(s => somme(s, code, a, b)));
         const dep = await Promise.all(depenses.map(s => somme(s, code, a, b)));

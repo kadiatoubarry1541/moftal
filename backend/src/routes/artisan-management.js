@@ -123,7 +123,7 @@ router.patch('/:tenantCode/interventions/:id', authenticate, verifyTenant, async
     if (statut) { updates.push('statut=:statut'); rep.statut = statut; }
     if (cout_reel != null) { updates.push('cout_reel=:cout'); rep.cout = +cout_reel; }
     if (notes != null) { updates.push('notes=:notes'); rep.notes = notes; }
-    if (statut === 'terminee') { updates.push('date_fin=NOW()'); }
+    if (statut === 'terminee') { updates.push("date_fin=CASE WHEN statut='terminee' THEN COALESCE(date_fin,NOW()) ELSE NOW() END"); }
     if (!updates.length) return res.json({ success: true });
     await sequelize.query(`UPDATE artisan_interventions SET ${updates.join(',')} WHERE id=:id AND tenant_code=:code`, { replacements: rep });
     res.json({ success: true });

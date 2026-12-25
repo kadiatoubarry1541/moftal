@@ -1,5 +1,7 @@
 import express from 'express';
 import { fillTenantsFromAccounts } from '../utils/tenantSync.js';
+import { sansContacts } from '../utils/contactsPro.js';
+import { ensureTenantExtraColumns } from './clinic-management.js';
 import { sequelize } from '../config/database.js';
 
 const router = express.Router();
@@ -9,12 +11,13 @@ router.get('/:code', async (req, res) => {
   try {
     // Le site client s'alimente de la gestion interne (et du compte pro si vide)
     await fillTenantsFromAccounts(req.params.code).catch(() => {});
+    await ensureTenantExtraColumns();
     const [tenant] = await sequelize.query(
-      `SELECT * FROM management_tenants WHERE tenant_code = :code AND is_active = true LIMIT 1`,
+      `SELECT tenant_code, type, name, logo_url, address, city, phone, email, description, horaires, phone_urgence, valeurs FROM management_tenants WHERE tenant_code = :code AND is_active = true LIMIT 1`,
       { replacements: { code: req.params.code }, type: sequelize.QueryTypes.SELECT }
     );
     if (!tenant) return res.status(404).json({ success: false, message: 'Mairie introuvable.' });
-    res.json({ success: true, mairie: tenant });
+    res.json({ success: true, mairie: sansContacts(tenant) });
   } catch (e) { res.status(500).json({ success: false, message: e.message }); }
 });
 

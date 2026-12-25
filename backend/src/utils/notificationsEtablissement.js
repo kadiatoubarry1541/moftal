@@ -52,7 +52,7 @@ const TITRES = {
 };
 
 // Demandes de clients : leur contenu n'est montré qu'à un établissement à jour de paiement
-const DEMANDES_CLIENTS = new Set(['commande', 'demande_site', 'demande_bien', 'inscription']);
+const DEMANDES_CLIENTS = new Set(['commande', 'demande_rdv', 'demande_site', 'demande_bien', 'inscription']);
 
 /** Notification à une personne (cloche + téléphone). Ne bloque jamais l'action en cours. */
 export async function notifierUtilisateur(numeroH, type, message, { titre, url } = {}) {

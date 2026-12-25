@@ -13,6 +13,7 @@ import express from 'express';
 import { authenticate } from '../middleware/auth.js';
 import { sequelize } from '../config/database.js';
 import { enforceGestionAccess } from '../middleware/gestionAccessGuard.js';
+import { noterEncaissement, preparerEncaissements, tableEncaissements } from '../utils/encaissements.js';
 import { ajouterRouteRapport } from '../utils/routeRapport.js';
 import { ajouterRouteParametres } from '../utils/routeParametres.js';
 import { avecAccesEmployes, ajouterRoutesAccesEmployes } from '../utils/accesEmployes.js';
@@ -380,18 +381,29 @@ router.patch('/:tenantCode/dossiers/:id', authenticate, verifyTenant, async (req
   try {
     const { statut, prochaine_etape, date_echeance, montant_paye } = req.body;
     if (statut !== undefined && !STATUTS_DOSSIER.includes(statut)) return res.status(400).json({ success: false, message: 'Statut invalide.' });
-    const [rows] = await sequelize.query(
+    const code = req.params.tenantCode;
+    await preparerEncaissements();
+    const trouve = await sequelize.transaction(async (t) => {
+      const [avant] = await sequelize.query(
+        `SELECT montant_paye, updated_at FROM juridique_dossiers WHERE id=:id AND tenant_code=:code FOR UPDATE`,
+        { replacements: { id: req.params.id, code }, type: sequelize.QueryTypes.SELECT, transaction: t }
+      );
+      if (!avant) return false;
+      const [rows] = await sequelize.query(
       `UPDATE juridique_dossiers SET
          statut=COALESCE(:statut,statut),
          prochaine_etape=COALESCE(:etape,prochaine_etape),
          date_echeance=CASE WHEN :changeEch THEN CAST(:ech AS DATE) ELSE date_echeance END,
          montant_paye=COALESCE(:paye,montant_paye),
          updated_at=NOW()
-       WHERE id=:id AND tenant_code=:code RETURNING id`,
-      { replacements: { statut: statut ?? null, etape: prochaine_etape ?? null, changeEch: date_echeance !== undefined, ech: date_echeance || null,
+       WHERE id=:id AND tenant_code=:code RETURNING montant_paye`,
+      { transaction: t, replacements: { statut: statut ?? null, etape: prochaine_etape ?? null, changeEch: date_echeance !== undefined, ech: date_echeance || null,
           paye: montant_paye !== undefined && montant_paye !== '' ? +montant_paye : null, id: req.params.id, code: req.params.tenantCode } }
     );
-    if (!rows.length) return res.status(404).json({ success: false, message: 'Dossier introuvable.' });
+      await noterEncaissement(t, { code, source: 'juridique_dossiers', id: req.params.id, avant: avant.montant_paye, dateAvant: avant.updated_at, apres: rows[0].montant_paye });
+      return true;
+    });
+    if (!trouve) return res.status(404).json({ success: false, message: 'Dossier introuvable.' });
     res.json({ success: true });
   } catch (e) { res.status(500).json({ success: false, message: e.message }); }
 });
@@ -427,7 +439,7 @@ router.delete('/:tenantCode/announcements/:id', authenticate, verifyTenant, asyn
 ajouterRouteRapport(router, [authenticate, verifyTenant], {
   recettes: [
     { label: 'Consultations terminées', table: 'juridique_bookings jb JOIN juridique_services js ON jb.service_id=js.id AND js.tenant_code=jb.tenant_code', alias: 'jb', montant: 'js.prix', date: 'jb.date_rdv', where: "jb.statut = 'termine'" },
-    { label: 'Honoraires des dossiers', table: 'juridique_dossiers', montant: 'montant_paye', date: 'updated_at', where: 'montant_paye > 0' },
+    { label: 'Honoraires des dossiers', table: tableEncaissements('juridique_dossiers', 'f.updated_at'), montant: 'montant', date: 'date_encaisse' },
   ],
 });
 

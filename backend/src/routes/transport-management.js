@@ -200,20 +200,42 @@ router.get('/:tenantCode/bookings', authenticate, verifyTenant, async (req, res)
   } catch (e) { res.status(500).json({ success: false, message: e.message }); }
 });
 
+// Retire des places au trajet ; renvoie le message de refus s'il n'en reste pas assez
+async function prendrePlaces(transaction, code, tripId, places) {
+  const [trajet] = await sequelize.query(
+    `SELECT places_restantes, statut FROM transport_trips WHERE id=:id AND tenant_code=:code FOR UPDATE`,
+    { replacements: { id: tripId, code }, type: sequelize.QueryTypes.SELECT, transaction }
+  );
+  if (!trajet) return 'Trajet introuvable.';
+  if (trajet.statut === 'annule') return 'Ce trajet est annulé.';
+  const reste = +trajet.places_restantes || 0;
+  if (places > reste) return reste ? `Il ne reste que ${reste} place(s) sur ce trajet.` : 'Ce trajet est complet.';
+  await sequelize.query(
+    `UPDATE transport_trips SET places_restantes=places_restantes-:p WHERE id=:id AND tenant_code=:code`,
+    { replacements: { p: places, id: tripId, code }, transaction }
+  );
+  return null;
+}
+
 router.post('/:tenantCode/bookings', authenticate, verifyTenant, async (req, res) => {
   try {
     const { trip_id, client_nom, client_telephone, places, montant, notes } = req.body;
-    const p = +places || 1;
-    await sequelize.query(
-      `INSERT INTO transport_bookings (tenant_code,trip_id,client_nom,client_telephone,places,montant,notes) VALUES(:code,:trip,:nom,:tel,:places,:montant,:notes)`,
-      { replacements: { code: req.params.tenantCode, trip: trip_id || null, nom: client_nom, tel: client_telephone || null, places: p, montant: +montant || 0, notes: notes || null } }
-    );
-    if (trip_id) {
+    const p = Math.round(+places) || 1;
+    const code = req.params.tenantCode;
+    if (!String(client_nom || '').trim()) return res.status(400).json({ success: false, message: 'Nom du client requis.' });
+    // Places retirées et réservation : ensemble, ou rien (jamais plus de places que le véhicule)
+    const refus = await sequelize.transaction(async (t) => {
+      if (trip_id) {
+        const erreur = await prendrePlaces(t, code, trip_id, p);
+        if (erreur) return erreur;
+      }
       await sequelize.query(
-        `UPDATE transport_trips SET places_restantes=GREATEST(0,places_restantes-:p) WHERE id=:id AND tenant_code=:code`,
-        { replacements: { p, id: trip_id, code: req.params.tenantCode } }
+        `INSERT INTO transport_bookings (tenant_code,trip_id,client_nom,client_telephone,places,montant,notes) VALUES(:code,:trip,:nom,:tel,:places,:montant,:notes)`,
+        { replacements: { code, trip: trip_id || null, nom: client_nom, tel: client_telephone || null, places: p, montant: +montant || 0, notes: notes || null }, transaction: t }
       );
-    }
+      return null;
+    });
+    if (refus) return res.status(409).json({ success: false, message: refus });
     res.json({ success: true });
   } catch (e) { res.status(500).json({ success: false, message: e.message }); }
 });
@@ -221,7 +243,28 @@ router.post('/:tenantCode/bookings', authenticate, verifyTenant, async (req, res
 router.patch('/:tenantCode/bookings/:id', authenticate, verifyTenant, async (req, res) => {
   try {
     const { statut } = req.body;
-    await sequelize.query(`UPDATE transport_bookings SET statut=:statut WHERE id=:id AND tenant_code=:code`, { replacements: { statut, id: req.params.id, code: req.params.tenantCode } });
+    if (!['en_attente', 'confirme', 'annule'].includes(statut)) return res.status(400).json({ success: false, message: 'Statut invalide.' });
+    const code = req.params.tenantCode;
+    // Réservation annulée : ses places reviennent au trajet ; rétablie : elles sont reprises
+    const refus = await sequelize.transaction(async (t) => {
+      const [avant] = await sequelize.query(
+        `SELECT statut, trip_id, places FROM transport_bookings WHERE id=:id AND tenant_code=:code FOR UPDATE`,
+        { replacements: { id: req.params.id, code }, type: sequelize.QueryTypes.SELECT, transaction: t }
+      );
+      if (!avant) return 'Réservation introuvable.';
+      if (avant.trip_id && statut === 'annule' && avant.statut !== 'annule') {
+        await sequelize.query(
+          `UPDATE transport_trips SET places_restantes=LEAST(places_total, places_restantes+:p) WHERE id=:id AND tenant_code=:code`,
+          { replacements: { p: +avant.places || 1, id: avant.trip_id, code }, transaction: t }
+        );
+      } else if (avant.trip_id && statut !== 'annule' && avant.statut === 'annule') {
+        const erreur = await prendrePlaces(t, code, avant.trip_id, +avant.places || 1);
+        if (erreur) return erreur;
+      }
+      await sequelize.query(`UPDATE transport_bookings SET statut=:statut WHERE id=:id AND tenant_code=:code`, { replacements: { statut, id: req.params.id, code }, transaction: t });
+      return null;
+    });
+    if (refus) return res.status(409).json({ success: false, message: refus });
     res.json({ success: true });
   } catch (e) { res.status(500).json({ success: false, message: e.message }); }
 });
@@ -296,8 +339,8 @@ router.delete('/:tenantCode/deliveries/:id', authenticate, verifyTenant, async (
 // ── Rapport du mois (recettes, dépenses, bénéfice) ──
 ajouterRouteRapport(router, [authenticate, verifyTenant], {
   recettes: [
-    { label: 'Réservations', table: 'transport_bookings', montant: 'montant', date: 'created_at', where: "statut <> 'annule'" },
-    { label: 'Livraisons', table: 'transport_deliveries', montant: 'montant', date: 'created_at', where: "statut <> 'annule'" },
+    { label: 'Réservations', table: 'transport_bookings', montant: 'montant', date: 'created_at', where: "statut = 'confirme'" },
+    { label: 'Livraisons', table: 'transport_deliveries', montant: 'montant', date: 'created_at', where: "statut = 'livre'" },
   ],
 });
 

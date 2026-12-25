@@ -62,6 +62,7 @@ router.get('/:tenantCode/members', authenticate, verifyTenant, async (req, res) 
 router.post('/:tenantCode/members', authenticate, verifyTenant, async (req, res) => {
   try {
     const { nom, prenom, telephone, numero_h, role, email } = req.body;
+    if (!String(nom || '').trim()) return res.status(400).json({ success: false, message: 'Nom requis.' });
     const [rows] = await sequelize.query(
       `INSERT INTO reseau_members (tenant_code,nom,prenom,telephone,numero_h,role,email) VALUES(:code,:nom,:prenom,:tel,:n,:role,:email) RETURNING *`,
       { replacements: { code: req.params.tenantCode, nom, prenom: prenom||null, tel: telephone||null, n: numero_h||null, role: role||'membre', email: email||null }, type: sequelize.QueryTypes.INSERT }

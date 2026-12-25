@@ -93,6 +93,7 @@ import { mediasPrivesMiddleware, sortirMediasBase64, deplacerPrivesVersSeau } fr
 import codeOuvertureRoutes from './routes/codeOuverture.js';
 import { cleLimite, validationLimite, adresseVisiteur } from './utils/cleLimite.js';
 import { migrerPhotosDisque, deplacerFichiersHorsBase } from './services/fichiersBase.js';
+import { nombresGestion } from './middleware/nombresGestion.js';
 import { erreursDonnees, surPanneServeur } from './middleware/erreursDonnees.js';
 import { enregistrerErreur } from './services/journalErreurs.js';
 import { problemeCleJwt } from './utils/verifierCleJwt.js';
@@ -406,6 +407,8 @@ app.use('/api', mediasPrivesMiddleware);
 app.use('/api', echecsSynchro);
 app.use('/api', erreursDonnees);
 app.use('/api', idempotence);
+// Montants et quantités des gestions internes : jamais négatifs ni illisibles
+app.use(/^\/api\/[a-z]+-mgmt(?=\/|$)/, nombresGestion);
 
 // Servir les fichiers uploads (photos, vidéos)
 app.use('/uploads', express.static(path.join(__dirname, '../uploads'), {
