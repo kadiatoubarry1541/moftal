@@ -97,7 +97,7 @@ export default defineConfig(({ mode }) => {
           globPatterns: ["**/*.{js,css,html,ico,webp,woff2}", "icones/*.svg"],
           // Téléchargés seulement par ceux qui les ouvrent (puis gardés, voir sw.ts) :
           // carte (≈1 Mo), icônes du choix de logo, pages d'administration, autres langues
-          globIgnores: ["**/carte-*", "**/iconLibrary-*", "**/Admin*", "**/langue-*"],
+          globIgnores: ["**/carte-*", "**/maplibre-gl-worker-*", "**/iconLibrary-*", "**/Admin*", "**/langue-*"],
         },
         devOptions: { enabled: false },
       }),
