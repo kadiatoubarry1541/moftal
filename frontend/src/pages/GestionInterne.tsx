@@ -475,9 +475,9 @@ export default function GestionInterne() {
             {/* L'admin voit toutes les commandes de l'Échange, sans limite */}
             <CommandesRecues tout toujoursVisible />
             {/* Header Super Admin */}
-            <div style={{ background:"linear-gradient(135deg,#1d4ed8,#4f46e5)", borderRadius:16, padding:"22px 28px", marginBottom:36, display:"flex", alignItems:"center", gap:16 }}>
+            <div style={{ background:"linear-gradient(135deg,#1d4ed8,#4f46e5)", borderRadius:16, padding:"22px 28px", marginBottom:36, display:"flex", flexWrap:"wrap", alignItems:"center", gap:16 }}>
               <div style={{ fontSize:40 }}>👑</div>
-              <div style={{ flex:1 }}>
+              <div style={{ flex:"1 1 180px" }}>
                 <div style={{ fontWeight:800, color:"white", fontSize:18 }}>Espace Administrateur</div>
                 <div style={{ fontSize:13, color:"rgba(255,255,255,0.8)", marginTop:4 }}>
                   {GESTION_SERVICES.length} services · {totalReal} établissement{totalReal !== 1 ? "s" : ""} enregistré{totalReal !== 1 ? "s" : ""}

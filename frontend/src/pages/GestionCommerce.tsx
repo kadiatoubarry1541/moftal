@@ -661,7 +661,7 @@ export default function GestionCommerce() {
 
               <div style={{ fontWeight: 600, fontSize: 13, marginBottom: 8 }}>Articles vendus</div>
               {sForm.items.map((item, i) => (
-                <div key={i} style={{ display: "grid", gridTemplateColumns: "2fr 1fr 1fr auto", gap: 8, marginBottom: 8, alignItems: "center" }}>
+                <div key={i} className="ligne-commande" style={{ display: "grid", gridTemplateColumns: "2fr 1fr 1fr auto", gap: 8, marginBottom: 8, alignItems: "center" }}>
                   <select value={item.product_id} onChange={e => {
                     const p = products.find(p => p.id === +e.target.value);
                     setSForm(f => { const items = [...f.items]; items[i] = { ...items[i], product_id: e.target.value, nom: p?.nom || "", prix_unitaire: p?.prix_vente?.toString() || "" }; return { ...f, items }; });
