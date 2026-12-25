@@ -23,6 +23,7 @@ test('rappel au client : dans la messagerie Moftal', { skip: !process.env.TEST_D
   await sequelize.query('ALTER TABLE users ADD COLUMN IF NOT EXISTS mot_de_passe_a_choisir BOOLEAN NOT NULL DEFAULT false');
 
   await (await import('../src/routes/friends.js')).ensureFriendMessagesTable();
+  await (await import('../src/models/Payment.js')).default.sync();
   const app = express();
   app.use(express.json());
   app.use('/m', (await import('../src/routes/messageClient.js')).default);

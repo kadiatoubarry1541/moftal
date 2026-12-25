@@ -44,7 +44,7 @@ const connectDB_IA = async () => {
   }
   try {
     if (process.env.NODE_ENV === 'development') {
-      await sequelizeIA.sync({ alter: true });
+      await sequelizeIA.sync({ alter: { drop: false } });
       console.log('✅ Modèles [IA] synchronisés');
     } else {
       await sequelizeIA.sync({ force: false });

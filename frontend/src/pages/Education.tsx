@@ -1,3 +1,7 @@
+import ProfesseurIndependant from '../components/ProfesseurIndependant';
+import { getPhotoUrl } from '../utils/auth';
+import LectureCours, { type ContenuCours } from "../components/LectureCours";
+import { imprimerCertificat, type Certificat } from "../utils/certificat";
 import BoutonRetour from '../components/BoutonRetour';
 import { useState, useEffect, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
@@ -35,6 +39,8 @@ interface Professor {
   ratings: number;
   // Renvoyés par le serveur (modèle Professor)
   specialty?: string;
+  photo?: string | null;
+  hourlyRate?: string | number | null;
   bio?: string;
   reviews: unknown[];
   createdBy: string;
@@ -45,7 +51,7 @@ interface Course {
   title: string;
   description: string;
   type: 'audio' | 'video' | 'written' | 'library' | 'test';
-  content: string | { mediaUrl?: string; text?: string };
+  content?: ContenuCours;
   duration: number;
   level: string;
   category: string;
@@ -78,64 +84,16 @@ interface ProfessorRequest {
   status: 'pending' | 'approved' | 'rejected';
   requestedAt: string;
   respondedAt?: string;
-}
-
-interface Stage {
-  id: string;
-  title: string;
-  description: string;
-  specialties: string[];
-  qualifications: string[];
-  experience: number;
-  city: string;
-  address: string;
-  phone: string;
-  email: string;
-  consultationFee: number;
-  availability: unknown;
-  languages: string[];
-  isActive: boolean;
-  isAvailable: boolean;
-  ratings: number;
-  reviews: unknown[];
-  createdBy: string;
-}
-
-interface StageRequest {
-  id: string;
-  studentNumeroH: string;
-  studentName: string;
-  stageId: string;
-  stageTitle: string;
-  subject: string;
-  message: string;
-  status: 'pending' | 'approved' | 'rejected';
-  requestedAt: string;
-  respondedAt?: string;
+  contact?: string | null;
 }
 
 interface Progress {
   id: string;
-  studentNumeroH: string;
-  courseId: string;
   courseTitle: string;
   progress: number;
-  completedLessons: string[];
   lastAccessed: string;
-  totalTimeSpent: number;
 }
 
-interface Certificate {
-  id: string;
-  studentNumeroH: string;
-  studentName: string;
-  courseId: string;
-  courseTitle: string;
-  issuedAt: string;
-  issuedBy: string;
-  badgeUrl: string;
-  isValid: boolean;
-}
 
 interface School {
   id: string;
@@ -153,26 +111,23 @@ export default function Education() {
   const [erreurChargement, setErreurChargement] = useState(false);
   const [userData, setUserData] = useState<UserData | null>(null);
   const [selectedCourse, setSelectedCourse] = useState<Course | null>(null);
-  const [activeTab, setActiveTab] = useState<'ecoles' | 'inscription-suivi' | 'profs-disponibles' | 'defi-educatif'>('ecoles');
+  const [activeTab, setActiveTab] = useState<'ecoles' | 'inscription-suivi' | 'profs-disponibles' | 'defi-educatif'>(() =>
+    new URLSearchParams(window.location.search).get('onglet') === 'professeurs' ? 'profs-disponibles' : 'ecoles');
   const [rawProfessors, setRawProfessors] = useState<Professor[]>([]);
   const [, setRawSchoolsList] = useState<School[]>([]);
   const [userGeo, setUserGeo] = useState<UserGeoContext>(getUserGeoContext());
   const professors = useMemo(() => sortByProximity(rawProfessors, userGeo), [rawProfessors, userGeo]);
-  const [, setStages] = useState<Stage[]>([]);
   const [courses, setCourses] = useState<Course[]>([]);
   const [linkedCourses, setLinkedCourses] = useState<Course[]>([]);
   const [linkedStudents, setLinkedStudents] = useState<Array<{ numeroH: string; name: string }>>([]);
   const [publishAssignedStudents, setPublishAssignedStudents] = useState<string[]>([]);
   const [myRegistrations, setMyRegistrations] = useState<FormationRegistration[]>([]);
   const [myRequests, setMyRequests] = useState<ProfessorRequest[]>([]);
-  const [, setMyStageRequests] = useState<StageRequest[]>([]);
   const [myProgress, setMyProgress] = useState<Progress[]>([]);
-  const [myCertificates, setMyCertificates] = useState<Certificate[]>([]);
+  const [myCertificates, setMyCertificates] = useState<Certificat[]>([]);
   const [loading, setLoading] = useState(true);
   const [showProfessorRequestForm, setShowProfessorRequestForm] = useState(false);
-  const [showStageRequestForm, setShowStageRequestForm] = useState(false);
   const [selectedProfessor, setSelectedProfessor] = useState<Professor | null>(null);
-  const [selectedStage] = useState<Stage | null>(null);
   const [activeCourseTab, setActiveCourseTab] = useState<'audio' | 'video' | 'written' | 'exercice' | 'library' | 'progress' | 'certificates' | 'publier'>('audio');
   const [publishLoading, setPublishLoading] = useState(false);
   const [publishSuccess, setPublishSuccess] = useState<string | null>(null);
@@ -201,11 +156,6 @@ export default function Education() {
     message: ''
   });
 
-  const [stageRequestForm, setStageRequestForm] = useState({
-    numeroH: '',
-    subject: '',
-    message: ''
-  });
 
   useEffect(() => {
     const session = localStorage.getItem("session_user");
@@ -244,10 +194,8 @@ export default function Education() {
     setLoading(false);
     // Charger le reste en arrière-plan sans bloquer l'affichage
     Promise.allSettled([
-      loadStages(),
       loadMyRegistrations(),
       loadMyRequests(),
-      loadMyStageRequests(),
       loadMyProfessorProfile(),
       loadChildrenProgress(),
       loadSchools()
@@ -392,12 +340,12 @@ export default function Education() {
       });
       if (response.ok) {
         const data = await response.json();
-        setRawProfessors(data.professors || []);
+        setRawProfessors((data.professors || []).filter((p: Professor) => p.isAvailable !== false));
       } else {
-        setRawProfessors([]);
+        setRawProfessors([]); setErreurChargement(true);
       }
     } catch {
-      setRawProfessors([]);
+      setRawProfessors([]); setErreurChargement(true);
     }
   };
 
@@ -411,10 +359,10 @@ export default function Education() {
         const data = await response.json();
         setCourses(data.courses || []);
       } else {
-        setCourses([]);
+        setCourses([]); setErreurChargement(true);
       }
     } catch {
-      setCourses([]);
+      setCourses([]); setErreurChargement(true);
     }
   };
 
@@ -512,47 +460,6 @@ export default function Education() {
     }
   };
 
-  const loadStages = async () => {
-    try {
-      const token = localStorage.getItem("token");
-      const response = await fetch(`${config.API_BASE_URL}/education/stages`, {
-        headers: {
-          'Authorization': `Bearer ${token}`,
-          'Content-Type': 'application/json'
-        }
-      });
-      
-      if (response.ok) {
-        const data = await response.json();
-        setStages(data.stages || []);
-      } else {
-        setStages([]); setErreurChargement(true);
-      }
-    } catch (error) {
-      console.error('Erreur lors du chargement des stages:', error);
-      setStages([]); setErreurChargement(true);
-    }
-  };
-
-  const loadMyStageRequests = async () => {
-    try {
-      const token = localStorage.getItem("token");
-      const response = await fetch(`${config.API_BASE_URL}/education/my-stage-requests`, {
-        headers: {
-          'Authorization': `Bearer ${token}`,
-          'Content-Type': 'application/json'
-        }
-      });
-      
-      if (response.ok) {
-        const data = await response.json();
-        setMyStageRequests(data.requests || []);
-      }
-    } catch (error) {
-      console.error('Erreur lors du chargement des demandes de stages:', error);
-    }
-  };
-
   const loadMyProgress = async () => {
     try {
       const token = localStorage.getItem("token");
@@ -632,41 +539,6 @@ export default function Education() {
     }
   };
 
-
-  const submitStageRequest = async () => {
-    const numeroH = userData?.numeroH || stageRequestForm.numeroH;
-    if (!selectedStage || !numeroH) return;
-
-    try {
-      const token = localStorage.getItem("token");
-      const response = await fetch(`${config.API_BASE_URL}/education/stages/${encodeURIComponent(selectedStage.id)}/request`, {
-        method: 'POST',
-        headers: {
-          'Authorization': `Bearer ${token}`,
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify({
-          motivation: [stageRequestForm.subject, stageRequestForm.message].filter(Boolean).join(' — ')
-        })
-      });
-      
-      if (response.ok) {
-        alert('Demande de stage envoyée avec succès !');
-        setShowStageRequestForm(false);
-        loadMyStageRequests();
-      } else {
-        const d = await response.json().catch((): null => null);
-        alert(d?.message || 'Erreur lors de l\'envoi de la demande');
-      }
-    } catch (error) {
-      console.error('Erreur lors de la demande de stage:', error);
-      alert('Erreur lors de l\'envoi de la demande');
-    }
-  };
-
-
-
-
   if (loading) {
     return (
       <div className="relative min-h-screen bg-gray-50 flex items-center justify-center">
@@ -681,7 +553,7 @@ export default function Education() {
 
   return (
     <div className="min-h-screen bg-gray-50">
-      <ErreurChargement visible={erreurChargement} onRetry={() => { setErreurChargement(false); loadStages(); }} />
+      <ErreurChargement visible={erreurChargement} onRetry={() => { setErreurChargement(false); loadProfessors(); loadCourses(); }} />
       {/* Header */}
       <div className="bg-white shadow-sm">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -860,11 +732,11 @@ export default function Education() {
                           <p className="text-sm text-gray-600">{t('education.registered_on')} {new Date(registration.registeredAt).toLocaleDateString()}</p>
                         </div>
                         <span className={`px-3 py-1 rounded-full text-sm font-medium ${
-                          registration.status === 'approved' ? 'bg-green-100 text-green-800' :
+                          ['approved', 'completed'].includes(registration.status) ? 'bg-green-100 text-green-800' :
                           registration.status === 'pending' ? 'bg-yellow-100 text-yellow-800' :
                           'bg-red-100 text-red-800'
                         }`}>
-                          {registration.status === 'approved' ? t('education.status_approved') :
+                          {['approved', 'completed'].includes(registration.status) ? t('education.status_approved') :
                            registration.status === 'pending' ? t('education.status_pending') : t('education.status_rejected')}
                         </span>
                   </div>
@@ -889,15 +761,16 @@ export default function Education() {
                       <div className="flex justify-between items-start">
                         <div>
                           <h4 className="font-semibold text-gray-900">{request.professorName}</h4>
-                          <p className="text-sm text-gray-600">{t('education.subject_colon')} {request.subject}</p>
+                          <p className="text-sm text-gray-600">{request.message}</p>
+                          {request.contact && <p className="text-sm font-medium text-green-700">📞 {request.contact}</p>}
                           <p className="text-sm text-gray-600">{t('education.requested_on')} {new Date(request.requestedAt).toLocaleDateString()}</p>
                         </div>
                         <span className={`px-3 py-1 rounded-full text-sm font-medium ${
-                          request.status === 'approved' ? 'bg-green-100 text-green-800' :
+                          ['approved', 'completed'].includes(request.status) ? 'bg-green-100 text-green-800' :
                           request.status === 'pending' ? 'bg-yellow-100 text-yellow-800' :
                           'bg-red-100 text-red-800'
                         }`}>
-                          {request.status === 'approved' ? t('education.status_approved') :
+                          {['approved', 'completed'].includes(request.status) ? t('education.status_approved') :
                            request.status === 'pending' ? t('education.status_pending') : t('education.status_rejected')}
                         </span>
                       </div>
@@ -912,6 +785,7 @@ export default function Education() {
 
         {activeTab === 'profs-disponibles' && (
           <div className="space-y-8">
+            <ProfesseurIndependant onChange={() => { loadProfessors(); loadMyProfessorProfile(); }} />
             {/* Professeurs Disponibles — chaque professeur avec les matières qu'il
                 est capable d'enseigner et sa localisation, comme les médecins sur
                 la page Santé (un seul professeur = une seule carte, une seule liste) */}
@@ -928,28 +802,23 @@ export default function Education() {
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 {professors.map((professor) => (
                   <div key={professor.id} className="border rounded-lg p-6 hover:shadow-md transition-shadow">
-                    <h3 className="text-xl font-semibold text-gray-900 mb-2">{professor.name}</h3>
+                    <div className="flex items-center gap-3 mb-2">
+                      {professor.photo && <img src={getPhotoUrl(professor.photo) || undefined} alt="" className="w-14 h-14 rounded-full object-cover border" />}
+                      <h3 className="text-xl font-semibold text-gray-900 break-words min-w-0">{professor.name}</h3>
+                    </div>
+                    {professor.city && <p className="text-sm text-gray-600 mb-2">📍 {professor.city}</p>}
                     <div className="space-y-2 mb-4">
-                      <div className="flex justify-between">
-                        <span className="text-sm text-gray-500">{t('education.formations_taught_label')}</span>
-                        <span className="text-sm font-medium">{professor.specialties.join(', ')}</span>
-                    </div>
-                      <div className="flex justify-between">
-                        <span className="text-sm text-gray-500">{t('education.experience_label')}</span>
-                        <span className="text-sm font-medium">{professor.experience} {t('education.years_suffix')}</span>
-                    </div>
-                      <div className="flex justify-between">
-                        <span className="text-sm text-gray-500">{t('education.city_label')}</span>
-                        <span className="text-sm font-medium">{professor.city}</span>
-                  </div>
-                      <div className="flex justify-between">
-                        <span className="text-sm text-gray-500">{t('education.rate_label')}</span>
-                        <span className="text-sm font-medium">{professor.consultationFee.toLocaleString()} FG</span>
-                      </div>
-                      <div className="flex justify-between">
-                        <span className="text-sm text-gray-500">{t('education.note_label')}</span>
-                        <span className="text-sm font-medium">⭐ {professor.ratings}/5</span>
-                      </div>
+                      {([
+                        [t('education.formations_taught_label'), professor.specialty],
+                        [t('education.experience_label'), professor.experience ? `${professor.experience} ${t('education.years_suffix')}` : ''],
+                        [t('education.rate_label'), Number(professor.hourlyRate) > 0 ? `${Number(professor.hourlyRate).toLocaleString('fr-FR')} FG / h` : ''],
+                      ] as [string, string | undefined][]).filter(([, valeur]) => valeur).map(([nom, valeur]) => (
+                        <div key={nom} className="flex justify-between gap-3">
+                          <span className="text-sm text-gray-500">{nom}</span>
+                          <span className="text-sm font-medium text-right">{valeur}</span>
+                        </div>
+                      ))}
+                      {professor.bio && <p className="text-sm text-gray-600">{professor.bio}</p>}
                     </div>
                     <div className="flex flex-wrap gap-2">
                       <button
@@ -958,9 +827,6 @@ export default function Education() {
                       >
                         {t('education.request_btn')}
                       </button>
-                      <a href={`tel:${professor.phone}`} className="bg-blue-600 hover:bg-blue-700 text-white py-2 px-4 rounded-lg transition-colors text-center">
-                        {t('sante.contact_btn')}
-                      </a>
                     </div>
                   </div>
                       ))}
@@ -1359,7 +1225,6 @@ export default function Education() {
                             ></div>
                   </div>
                           <div className="flex justify-between text-sm text-gray-500">
-                            <span>{t('education.time_spent')} {progress.totalTimeSpent} {t('education.minutes_suffix')}</span>
                             <span>{t('education.last_time')} {new Date(progress.lastAccessed).toLocaleDateString()}</span>
                 </div>
                         </div>
@@ -1375,28 +1240,20 @@ export default function Education() {
                       {myCertificates.map((certificate) => (
                         <div key={certificate.id} className="border rounded-lg p-4">
                           <div className="flex justify-between items-start mb-2">
-                            <h4 className="font-semibold text-gray-900">{certificate.courseTitle}</h4>
-                            <span className={`px-2 py-1 rounded text-xs font-medium ${
-                              certificate.isValid ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'
-                            }`}>
-                              {certificate.isValid ? t('education.valid') : t('education.expired')}
-                            </span>
-                    </div>
+                            <h4 className="font-semibold text-gray-900">{certificate.title}</h4>
+                          </div>
                           <p className="text-sm text-gray-600 mb-2">
-                            {t('education.issued_on')} {new Date(certificate.issuedAt).toLocaleDateString()}
+                            {t('education.issued_on')} {new Date(certificate.receivedDate).toLocaleDateString()}
                           </p>
                           <p className="text-sm text-gray-600 mb-3">
                             {t('education.issued_by')} {certificate.issuedBy}
                           </p>
-                          <a
-                            href={certificate.badgeUrl}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            download
-                            className="block text-center w-full bg-blue-600 hover:bg-blue-700 text-white py-2 px-4 rounded text-sm"
+                          <button
+                            onClick={() => imprimerCertificat(certificate, `${userData?.prenom || ''} ${userData?.nomFamille || ''}`.trim())}
+                            className="w-full bg-blue-600 hover:bg-blue-700 text-white py-2 px-4 rounded text-sm"
                           >
                             {t('education.download_btn')}
-                          </a>
+                          </button>
                   </div>
                       ))}
                 </div>
@@ -1414,42 +1271,7 @@ export default function Education() {
       </div>
 
       {/* Modal de consultation d'un cours */}
-      {selectedCourse && (() => {
-        const c = selectedCourse.content;
-        const mediaUrl = typeof c === 'string' ? c : c?.mediaUrl;
-        const text = typeof c === 'string' ? undefined : c?.text;
-        return (
-          <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
-            <div className="bg-white rounded-lg p-6 w-full max-w-2xl max-h-[90vh] overflow-y-auto">
-              <div className="flex justify-between items-center mb-4">
-                <h3 className="text-xl font-bold text-gray-900">{selectedCourse.title}</h3>
-                <button onClick={() => setSelectedCourse(null)} className="text-gray-500 hover:text-gray-700 text-2xl">
-                  x
-                </button>
-              </div>
-              {selectedCourse.instructor && <p className="text-sm text-gray-500 mb-4">{t('education.by_instructor')} {selectedCourse.instructor}</p>}
-              {selectedCourse.type === 'audio' && mediaUrl && (
-                <audio controls className="w-full mb-4"><source src={mediaUrl} /></audio>
-              )}
-              {selectedCourse.type === 'video' && mediaUrl && (
-                <video controls className="w-full rounded-lg mb-4"><source src={mediaUrl} /></video>
-              )}
-              {(selectedCourse.type === 'written' || selectedCourse.type === 'library' || selectedCourse.type === 'test') && text && (
-                <div className="whitespace-pre-wrap text-gray-700 leading-relaxed mb-4">{text}</div>
-              )}
-              {!mediaUrl && !text && (
-                <p className="text-center text-gray-500 py-8">{t('education.content_not_available')}</p>
-              )}
-              <button
-                onClick={() => setSelectedCourse(null)}
-                className="w-full bg-gray-600 hover:bg-gray-700 text-white py-2 rounded-lg transition-colors"
-              >
-                {t('btn.close')}
-              </button>
-            </div>
-          </div>
-        );
-      })()}
+      {selectedCourse && <LectureCours cours={selectedCourse} onClose={() => setSelectedCourse(null)} />}
 
       {/* Modal de demande de professeur */}
       {showProfessorRequestForm && selectedProfessor && (
@@ -1513,67 +1335,6 @@ export default function Education() {
           </div>
         )}
 
-      {/* Modal de demande de stage */}
-      {showStageRequestForm && selectedStage && (
-          <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
-          <div className="bg-white rounded-lg p-6 w-full max-w-md">
-            <h3 className="text-xl font-bold text-gray-900 mb-4">
-              Demander: {selectedStage.title}
-              </h3>
-              <div className="space-y-4">
-                <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">
-                  Votre NumeroH (compte connecté)
-                </label>
-                  <input
-                    type="text"
-                  value={userData?.numeroH ?? stageRequestForm.numeroH}
-                  readOnly
-                  className="w-full border border-gray-200 rounded-lg px-3 py-2 bg-gray-50 text-gray-700"
-                  />
-                </div>
-                <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">
-                  Sujet
-                </label>
-                <input
-                  type="text"
-                  value={stageRequestForm.subject}
-                  onChange={(e) => setStageRequestForm({...stageRequestForm, subject: e.target.value})}
-                  className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
-                  placeholder="Sujet de votre demande"
-                />
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">
-                  Message
-                </label>
-                  <textarea
-                  value={stageRequestForm.message}
-                  onChange={(e) => setStageRequestForm({...stageRequestForm, message: e.target.value})}
-                  className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
-                    rows={3}
-                    placeholder="Décrivez votre demande..."
-                  />
-                </div>
-              </div>
-            <div className="flex space-x-3 mt-6">
-                <button
-                onClick={() => setShowStageRequestForm(false)}
-                className="flex-1 bg-gray-300 hover:bg-gray-400 text-gray-700 py-2 px-4 rounded-lg transition-colors"
-                >
-                Annuler
-                </button>
-                <button
-                onClick={submitStageRequest}
-                className="flex-1 bg-green-600 hover:bg-green-700 text-white py-2 px-4 rounded-lg transition-colors"
-                >
-                Envoyer la demande
-                </button>
-              </div>
-            </div>
-          </div>
-        )}
     </div>
   );
 }

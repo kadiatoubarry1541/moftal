@@ -13,7 +13,8 @@ router.get('/:code', async (req, res) => {
     await fillTenantsFromAccounts(req.params.code).catch(() => {});
     await ensureTenantExtraColumns();
     const [tenant] = await sequelize.query(
-      `SELECT tenant_code, type, name, logo_url, address, city, phone, email, description, horaires, phone_urgence, valeurs FROM management_tenants WHERE tenant_code = :code AND is_active = true LIMIT 1`,
+      `SELECT tenant_code, type, name, logo_url, address, city, phone, description, horaires, phone_urgence, valeurs
+       FROM management_tenants WHERE tenant_code = :code AND type = 'mairie' AND is_active = true LIMIT 1`,
       { replacements: { code: req.params.code }, type: sequelize.QueryTypes.SELECT }
     );
     if (!tenant) return res.status(404).json({ success: false, message: 'Mairie introuvable.' });

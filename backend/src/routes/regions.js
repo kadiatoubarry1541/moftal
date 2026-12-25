@@ -11,6 +11,7 @@ import { uploadToImageKit } from '../services/imagekitStorage.js';
 import { uploadToR2 } from '../services/r2Storage.js';
 import { uploadToIDrive } from '../services/idriveStorage.js';
 import { sequelize } from '../config/database.js';
+import { lirePersonne } from '../utils/lirePersonne.js';
 
 const router = express.Router();
 
@@ -186,10 +187,10 @@ router.get('/groups/:id/messages', async (req, res) => {
     
     // Récupérer les informations des utilisateurs
     const messagesWithUsers = await Promise.all(messages.map(async (msg) => {
-      const user = await User.findOne({ where: { numero_h: msg.numeroH } });
+      const user = await lirePersonne(msg.numeroH, ['numeroH', 'prenom', 'nomFamille']);
       return {
         ...msg.toJSON(),
-        authorName: user ? `${user.prenom} ${user.nomFamille}` : 'Utilisateur inconnu'
+        authorName: user ? `${user.prenom || ''} ${user.nomFamille || ''}`.trim() : 'Utilisateur inconnu'
       };
     }));
     
@@ -288,7 +289,7 @@ router.post('/groups/:id/messages', upload.single('media'), async (req, res) => 
       success: true,
       message: {
         ...message.toJSON(),
-        authorName: user ? `${user.prenom} ${user.nomFamille}` : 'Utilisateur inconnu'
+        authorName: user ? `${user.prenom || ''} ${user.nomFamille || ''}`.trim() : 'Utilisateur inconnu'
       }
     });
   } catch (error) {
@@ -328,11 +329,11 @@ router.get('/groups/:id/permissions', async (req, res) => {
     
     // Récupérer les informations des utilisateurs
     const permissionsWithUsers = await Promise.all(permissions.map(async (perm) => {
-      const user = await User.findOne({ where: { numero_h: perm.numeroH } });
+      const user = await lirePersonne(perm.numeroH, ['numeroH', 'prenom', 'nomFamille']);
       return {
         ...perm.toJSON(),
-        userName: user ? `${user.prenom} ${user.nomFamille}` : 'Utilisateur inconnu',
-        numeroH: user ? user.numero_h : perm.numeroH
+        userName: user ? `${user.prenom || ''} ${user.nomFamille || ''}`.trim() : 'Utilisateur inconnu',
+        numeroH: perm.numeroH
       };
     }));
     
@@ -513,10 +514,11 @@ router.get('/:region/:kind(events|announcements)', async (req, res) => {
   try {
     await ensureRegionPostsTable();
     const [rows] = await sequelize.query(`
-      SELECT id, region, type, title, content, date, details, author, created_at
-      FROM region_posts
-      WHERE region = :region AND type = :type
-      ORDER BY created_at DESC LIMIT 100
+      SELECT p.id, p.region, p.type, p.title, p.content, p.date, p.details, p.author, p.created_at,
+             TRIM(CONCAT(u.prenom, ' ', u.nom_famille)) AS auteur_nom
+      FROM region_posts p LEFT JOIN users u ON u.numero_h = p.author
+      WHERE p.region = :region AND p.type = :type
+      ORDER BY p.created_at DESC LIMIT 100
     `, { replacements: { region: req.params.region, type: REGION_POST_TYPES[req.params.kind] } });
     res.json({ success: true, items: rows });
   } catch (error) {

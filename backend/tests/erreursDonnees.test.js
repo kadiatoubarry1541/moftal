@@ -64,7 +64,7 @@ test('une donnée refusée par la base, cachée par la route, devient un refus c
     res.json({ success: false, message: 'Erreur serveur' });
   });
   assert.equal(res.statusCode, 400);
-  assert.equal(envoye.message, 'Une information envoyée est incorrecte.');
+  assert.equal(envoye.message, 'Élément introuvable : identifiant invalide.');
   assert.deepEqual(req.query, { offset: '20' }); // pagination illisible ignorée
 });
 

@@ -1,4 +1,5 @@
 import BoutonRetour from '../components/BoutonRetour';
+import PublicationsRegion from "../components/PublicationsRegion";
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { AudioRecorder } from '../components/AudioRecorder';
@@ -57,6 +58,7 @@ export default function BasseGuinee() {
   const [groups, setGroups] = useState<RegionGroup[]>([]);
   const [loading, setLoading] = useState(true);
   const [selectedGroup, setSelectedGroup] = useState<RegionGroup | null>(null);
+  const [publications, setPublications] = useState(0); // relit la liste après une publication
   const [showEventForm, setShowEventForm] = useState(false);
   const [showAnnouncementForm, setShowAnnouncementForm] = useState(false);
   const [messages, setMessages] = useState<MessageGroupe[]>([]);
@@ -361,6 +363,7 @@ export default function BasseGuinee() {
         throw new Error(data.message || 'Erreur lors de la création de l\'événement');
       }
       alert('Événement créé avec succès !');
+      setPublications(n => n + 1);
       setShowEventForm(false);
       setNewEvent({ title: '', description: '', date: '', time: '', location: '', maxParticipants: 50, type: 'cultural' });
       loadGroups();
@@ -391,6 +394,7 @@ export default function BasseGuinee() {
         throw new Error(data.message || 'Erreur lors de la création de l\'annonce');
       }
       alert('Annonce créée avec succès !');
+      setPublications(n => n + 1);
       setShowAnnouncementForm(false);
       setNewAnnouncement({ title: '', content: '', priority: 'normal', category: 'general' });
       loadGroups();
@@ -470,6 +474,8 @@ export default function BasseGuinee() {
             📢 Publier une Annonce
           </button>
         </div>
+
+        <PublicationsRegion region="basse-guinee" version={publications} />
 
         {/* Informations sur la région */}
         <div className="bg-gradient-to-r from-blue-50 to-blue-100 rounded-lg p-6 mb-6">

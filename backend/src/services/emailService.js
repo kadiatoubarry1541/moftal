@@ -393,7 +393,7 @@ export async function sendSubscriptionRenewedEmail({ proEmail, proName = '', exp
 
 // ─── Alerte 3 jours avant expiration (Brevo → MailerSend secours) ────────────
 
-export async function sendSubscriptionExpiringSoonEmail({ proEmail, proName = '', expiresAt }) {
+export async function sendSubscriptionExpiringSoonEmail({ proEmail, proName = '', expiresAt, resteOuvert = false }) {
   if (!proEmail) return;
   const subject = '⏰ Action requise : votre abonnement expire dans 3 jours';
   const renewLink = `${FRONTEND_URL}/mes-comptes-pro`;
@@ -405,7 +405,7 @@ export async function sendSubscriptionExpiringSoonEmail({ proEmail, proName = ''
       <p style="color:#374151;">Bonjour <strong>${proName}</strong>,</p>
       <p style="color:#374151;">Votre abonnement expire le <strong>${formatDate(expiresAt)}</strong>, soit dans <strong>3 jours</strong>.</p>
       <div style="background:#fffbeb;border:1px solid #fde68a;border-radius:6px;padding:14px 18px;margin:20px 0;">
-        <p style="color:#92400e;margin:0;font-weight:bold;">Sans renouvellement, votre compte ne sera plus visible par les utilisateurs.</p>
+        <p style="color:#92400e;margin:0;font-weight:bold;">${resteOuvert ? 'Renouvelez-le pour rester en règle.' : 'Sans renouvellement, votre compte ne sera plus visible par les utilisateurs.'}</p>
       </div>
       <div style="text-align:center;margin:32px 0;">
         <a href="${renewLink}"

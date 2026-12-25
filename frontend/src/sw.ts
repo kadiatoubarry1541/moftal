@@ -85,6 +85,21 @@ registerRoute(
   )
 )
 
+// Fichiers du site non téléchargés d'avance (carte, administration, langues…) :
+// gardés dès la première utilisation. Leur nom change à chaque version.
+registerRoute(
+  ({ url, sameOrigin }) => sameOrigin && url.pathname.startsWith('/assets/'),
+  new CacheFirst({
+    cacheName: 'fichiers-du-site',
+    plugins: [
+      // Fichier d'une ancienne version : l'hébergeur répond la page du site (HTML),
+      // à ne jamais garder à la place du vrai fichier
+      { cacheWillUpdate: async ({ response }) => (response.ok && !(response.headers.get('content-type') || '').includes('text/html') ? response : null) },
+      new ExpirationPlugin({ maxEntries: 40, maxAgeSeconds: 90 * 24 * 60 * 60, purgeOnQuotaError: true }),
+    ],
+  })
+)
+
 // Google Fonts : Cache First (1 an)
 registerRoute(
   /^https:\/\/fonts\.googleapis\.com\/.*/i,

@@ -1,4 +1,5 @@
-﻿import MediasArticle from "../components/MediasArticle";
+﻿import { envoyerRappel } from "../utils/rappelMessage";
+import MediasArticle from "../components/MediasArticle";
 import { useState, useEffect } from "react";
 import AccesRefuseGestion from "../components/AccesRefuseGestion";
 import { useParams, useNavigate } from "react-router-dom";
@@ -10,7 +11,6 @@ import InstallAppButton from "../components/InstallAppButton";
 import ParametresEspacePro from "../components/ParametresEspacePro";
 import { normaliserLogo } from "../utils/logoImage";
 import { imprimerRecu } from "../utils/imprimerRecu";
-import { envoyerRappel } from "../utils/rappelMessage";
 import BarreRecherche from "../components/BarreRecherche";
 import { filtrer } from "../utils/filtrer";
 import { BoutonRapport } from "../components/RapportMois";

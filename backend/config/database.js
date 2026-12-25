@@ -96,7 +96,9 @@ const connectDB = async () => {
       console.log('PostgreSQL connecte avec succes');
       try {
         if (process.env.NODE_ENV === 'development') {
-          await creerTablesUneParUne({ alter: true });
+          // Jamais de colonne supprimée (drop: false) : une colonne absente des modèles
+          // contient de vraies données, surtout si DATABASE_URL vise la base en ligne
+          await creerTablesUneParUne({ alter: { drop: false } });
           console.log('Modeles synchronises avec la base de donnees');
         } else {
           await creerTablesUneParUne({ force: false });

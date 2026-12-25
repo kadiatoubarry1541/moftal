@@ -248,7 +248,10 @@ export default function MesComptesPro() {
               const daysLeft    = expiry ? Math.ceil((expiry.getTime() - now.getTime()) / (1000 * 60 * 60 * 24)) : null;
               const expiringSoon = daysLeft !== null && daysLeft >= 0 && daysLeft <= 7;
               const isExpired    = expiry ? expiry < now : false;
-              const hasVisibilite = acc.status === "approved" && subStatus === "active" && !isExpired;
+              // Abonnement expiré mais compte pas bloqué (« overdue ») : l'espace reste ouvert,
+              // vendeurs Échange compris.
+              const resteOuvert = subStatus === "active" || subStatus === "overdue";
+              const hasVisibilite = acc.status === "approved" && resteOuvert;
 
               // ── Gestion Interne (Niveau 2) ───────────────────────────────────
               const giExpiry   = acc.gestionInterneValidUntil ? new Date(acc.gestionInterneValidUntil) : null;
@@ -258,6 +261,8 @@ export default function MesComptesPro() {
               const giDaysLeft = giExpiry ? Math.ceil((giExpiry.getTime() - now.getTime()) / (1000 * 60 * 60 * 24)) : null;
 
               const canOpenDashboard = hasVisibilite || hasGI;
+              // Espace encore ouvert, mais la période gratuite ou payée est finie
+              const aRenouveler = isExpired && !(giExpiry && giExpiry > now);
 
               return (
                 <div
@@ -322,7 +327,7 @@ export default function MesComptesPro() {
                           {giDaysLeft <= 7 ? tr("⚠️ GI expire dans {n}j", { n: giDaysLeft }) : tr("⚡ GI valide {n}j", { n: giDaysLeft })}
                         </span>
                       )}
-                      {acc.status === "approved" && hasVisibilite && !(hasGI && giDaysLeft !== null) && expiry && (
+                      {acc.status === "approved" && hasVisibilite && !isExpired && !(hasGI && giDaysLeft !== null) && expiry && (
                         <>
                           <span className={`px-3 py-1 text-[11px] font-medium rounded-full ${
                             expiringSoon ? "bg-orange-100 text-orange-700" : "bg-blue-100 text-blue-700"
@@ -331,7 +336,7 @@ export default function MesComptesPro() {
                           </span>
                         </>
                       )}
-                      {acc.status === "approved" && !hasVisibilite && !hasGI && (
+                      {acc.status === "approved" && ((!hasVisibilite && !hasGI) || aRenouveler) && (
                         <span className={`px-3 py-1 text-[11px] font-medium rounded-full ${
                           isExpired ? "bg-red-100 text-red-700" : "bg-gray-100 dark:bg-gray-700 text-gray-500"
                         }`}>
@@ -366,13 +371,15 @@ export default function MesComptesPro() {
                     <div className="mt-3 border-t border-gray-100 dark:border-gray-700 pt-3">
                       <div className="flex items-center justify-between gap-2 px-3 py-2.5 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-xl">
                         <p className="text-xs text-red-700 dark:text-red-300 font-semibold">
-                          {regul[acc.id]
+                          {regul[acc.id] && !regul[acc.id].moisDus
+                            ? tr("⛔ Compte suspendu par l'administrateur : contactez-le, rien à payer.")
+                            : regul[acc.id]
                             ? tr(regul[acc.id].moisDus > 1 ? "⛔ Compte bloqué — {n} mois impayés : {montant} GNF" : "⛔ Compte bloqué — {n} mois impayé : {montant} GNF", { n: regul[acc.id].moisDus, montant: regul[acc.id].montant.toLocaleString('fr-GN') })
                             : tr("⛔ Compte bloqué — calcul du montant dû...")}
                         </p>
                         <button
                           onClick={() => handlePayRegularisation(acc)}
-                          disabled={!regul[acc.id] || paying === acc.id}
+                          disabled={!regul[acc.id]?.moisDus || paying === acc.id}
                           className="flex-shrink-0 bg-red-600 hover:bg-red-700 text-white text-xs font-bold px-3 py-1.5 rounded-lg transition-colors disabled:opacity-50"
                         >
                           {tr("Payer et débloquer")}
@@ -382,7 +389,7 @@ export default function MesComptesPro() {
                   )}
 
                   {/* Paywall — formules d'abonnement */}
-                  {acc.status === "approved" && !canOpenDashboard && subStatus !== "blocked" && (
+                  {acc.status === "approved" && (!canOpenDashboard || aRenouveler) && subStatus !== "blocked" && (
                     <div className="mt-3 border-t border-gray-100 dark:border-gray-700 pt-3">
                       {isExpired ? (
                         <p className="text-xs font-bold text-red-600 mb-3">{tr("⛔ Abonnement expiré — choisissez une formule pour réactiver")}</p>
