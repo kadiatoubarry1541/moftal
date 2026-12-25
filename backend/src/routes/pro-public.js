@@ -268,7 +268,7 @@ router.get('/:type/:tenantCode/data', async (req, res) => {
           q1(`SELECT COUNT(*) as c FROM transport_vehicles WHERE tenant_code=:code AND statut='actif'`, { code }),
           q1(`SELECT COUNT(*) as c FROM transport_drivers WHERE tenant_code=:code AND statut='disponible'`, { code }),
           q1(`SELECT COUNT(*) as c FROM transport_trips WHERE tenant_code=:code AND date_depart >= CURRENT_DATE`, { code }),
-          q(`SELECT lieu_depart,lieu_arrivee,date_depart,heure_depart,prix,places_restantes FROM transport_trips WHERE tenant_code=:code AND date_depart >= CURRENT_DATE ORDER BY date_depart LIMIT 10`, { code }),
+          q(`SELECT lieu_depart,lieu_arrivee,date_depart,heure_depart,prix,places_restantes FROM transport_trips WHERE tenant_code=:code AND date_depart >= CURRENT_DATE AND COALESCE(statut,'prevu')='prevu' ORDER BY date_depart LIMIT 10`, { code }),
         ]);
         return res.json({ success: true, stats: { vehicles: +(vehicleCnt.c||0), drivers: +(driverCnt.c||0), trips: +(tripCnt.c||0) }, trips });
       }

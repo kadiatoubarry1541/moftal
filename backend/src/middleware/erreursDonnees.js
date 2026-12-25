@@ -61,7 +61,7 @@ export function erreursDonnees(req, res, next) {
       suivi.refus = null;
       res.status(400);
       const clair = MESSAGES.find(([r]) => r.test(refus));
-      console.warn(`Donnée refusée — ${req.method} ${req.originalUrl} :`, refus);
+      console.warn('Donnée refusée — %s %s :', req.method, req.originalUrl, refus);
       return json({ ...corps, success: false, message: clair ? clair[1] : 'Une information envoyée est incorrecte.' });
     }
     if (res.statusCode === 500 && corps && typeof corps.message === 'string'
@@ -85,7 +85,7 @@ export function erreursDonnees(req, res, next) {
     // Panne du serveur : le détail va dans le journal, l'utilisateur lit « Erreur serveur »
     if (res.statusCode >= 500 && corps && typeof corps === 'object' && 'message' in corps
         && estMessageTechnique(corps.message)) {
-      console.error(`❌ ${req.method} ${req.originalUrl} → ${res.statusCode} :`, corps.message);
+      console.error('❌ %s %s → %s :', req.method, req.originalUrl, res.statusCode, corps.message);
       const { error: _e, details: _d, ...reste } = corps;
       corps = { ...reste, message: 'Erreur serveur' };
     }
