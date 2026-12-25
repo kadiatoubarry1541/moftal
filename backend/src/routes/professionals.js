@@ -31,6 +31,10 @@ import { mesAccesEmploye } from '../utils/accesEmployes.js';
 import { SECTEURS_ECHANGE, tousLesDroits, enregistrerDroits } from '../utils/droitsEchange.js';
 import { PRIX_VENDEUR_ECHANGE } from './payment.js';
 import { notifier } from '../utils/notifier.js';
+
+/** Métiers qui ont une gestion interne, et le début du code de leur établissement. */
+const PREFIXES_GESTION = { clinic: 'CLIN', school: 'ECO', enterprise: 'ENT', mosque: 'MSQ', madrasa: 'MDS', commerce: 'COM', ngo: 'NGO', journalist: 'JOUR', scientist: 'SCIEN', supplier: 'FOUR', security_agency: 'SECU', vendor: 'VENT', producer: 'PROD', broker: 'BROK', restaurant: 'REST', transport: 'TRANS', mairie: 'MAIR', beauty: 'BEAU', artisan: 'ARTIS', lawyer: 'AVOC', legal_advisor: 'JURI', immobilier: 'IMMO', reseau: 'RESEAU' };
+
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
@@ -143,13 +147,11 @@ function withValidation(account) {
  * pour pouvoir publier (voir exchange.js / PRIX_VENDEUR_ECHANGE).
  */
 export async function finalizeApproval(account, approverUserId) {
-  const mgmtTypes = ['clinic', 'school', 'enterprise', 'mosque', 'madrasa', 'commerce', 'ngo', 'journalist', 'scientist', 'supplier', 'security_agency', 'lawyer', 'legal_advisor'];
   let tenantCode = account.tenant_code || null;
   // Formule « Visibilité + Rendez-vous » : pas de gestion interne ni de site client
   // (sauf Gestion Interne payée à part) → aucun établissement créé.
-  if (mgmtTypes.includes(account.type) && !tenantCode && await compteAGestionInterne(account)) {
-    const prefixMap = { clinic: 'CLIN', school: 'ECO', enterprise: 'ENT', mosque: 'MSQ', madrasa: 'MDS', commerce: 'COM', ngo: 'NGO', journalist: 'JOUR', scientist: 'SCIEN', supplier: 'FOUR', security_agency: 'SECU', lawyer: 'AVOC', legal_advisor: 'JURI' };
-    const prefix = prefixMap[account.type] || 'PRO';
+  if (PREFIXES_GESTION[account.type] && !tenantCode && await compteAGestionInterne(account)) {
+    const prefix = PREFIXES_GESTION[account.type] || 'PRO';
     tenantCode = `${prefix}-GN-${String(account.id).padStart(5, '0')}`;
     await sequelize.query(
       `INSERT INTO management_tenants (tenant_code, type, name, owner_numero_h, logo_url) VALUES (:code, :type, :name, :owner, :logo) ON CONFLICT (tenant_code) DO NOTHING`,
@@ -809,8 +811,7 @@ router.post('/:id/ensure-tenant', authenticate, async (req, res) => {
       });
     }
 
-    const prefixMap = { clinic:'CLIN', school:'ECO', enterprise:'ENT', mosque:'MSQ', madrasa:'MDS', commerce:'COM', ngo:'NGO', journalist:'JOUR', scientist:'SCIEN', supplier:'FOUR', security_agency:'SECU', vendor:'VENT', producer:'PROD', broker:'BROK', restaurant:'REST', transport:'TRANS', mairie:'MAIR', beauty:'BEAU', artisan:'ARTIS', lawyer:'AVOC', legal_advisor:'JURI', immobilier:'IMMO', reseau:'RESEAU' };
-    const prefix = prefixMap[account.type] || 'PRO';
+    const prefix = PREFIXES_GESTION[account.type] || 'PRO';
     const tenantCode = account.tenant_code || `${prefix}-GN-${String(account.id).padStart(5, '0')}`;
 
     await sequelize.query(
@@ -1231,10 +1232,8 @@ router.post('/admin/subscription/:id', authenticate, requireAdmin, async (req, r
 
     // Créer le tenant_code et l'entrée management si manquant lors d'une activation
     if (status === 'active' && !account.tenant_code) {
-      const mgmtTypes = ['clinic', 'school', 'enterprise', 'mosque', 'madrasa', 'commerce', 'ngo', 'journalist', 'scientist', 'supplier', 'security_agency', 'lawyer', 'legal_advisor'];
-      if (mgmtTypes.includes(account.type)) {
-        const prefixMap = { clinic: 'CLIN', school: 'ECO', enterprise: 'ENT', mosque: 'MSQ', madrasa: 'MDS', commerce: 'COM', ngo: 'NGO', journalist: 'JOUR', scientist: 'SCIEN', supplier: 'FOUR', security_agency: 'SECU', lawyer: 'AVOC', legal_advisor: 'JURI' };
-        const prefix = prefixMap[account.type] || 'PRO';
+      if (PREFIXES_GESTION[account.type]) {
+        const prefix = PREFIXES_GESTION[account.type];
         const newTenantCode = `${prefix}-GN-${String(account.id).padStart(5, '0')}`;
         await sequelize.query(
           `INSERT INTO management_tenants (tenant_code, type, name, owner_numero_h) VALUES (:code, :type, :name, :owner) ON CONFLICT (tenant_code) DO NOTHING`,

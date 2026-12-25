@@ -32,6 +32,9 @@ function remplir(texte: string, vars?: Record<string, string | number | null | u
 export function traduire(lang: string, fr: string, vars?: Record<string, string | number | null | undefined>) {
   // Anglais, arabe, mandingue et pular : traduction complète. Sans traduction connue, le français s'affiche.
   const dico = DICOS[lang];
+  // Champ vide venu de la base (tr(eleve.niveau)) : rien à traduire. Avant, la page
+  // entière plantait dans toutes les langues sauf le français.
+  if (fr == null) return "";
   const base = dico ? (dico[fr] ?? dico[fr.trim()] ?? fr) : fr;
   return remplir(base, vars);
 }

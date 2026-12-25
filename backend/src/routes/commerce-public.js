@@ -5,8 +5,16 @@ import { sequelize } from '../config/database.js';
 import { sansContacts } from '../utils/contactsPro.js';
 import { ensureTenantExtraColumns } from './clinic-management.js';
 import { ensureCommerceReviewsTable, ensureCommerceExtras } from './commerce-management.js';
+import { masquerContacts } from '../utils/filtreContacts.js';
 
 const router = express.Router();
+
+// Un numéro ou un e-mail glissé dans une annonce ou un article n'est jamais montré au public (règle 5)
+router.use((req, res, next) => {
+  const envoyer = res.json.bind(res);
+  res.json = (corps) => envoyer(masquerContacts(corps));
+  next();
+});
 
 // GET /api/commerce-public/:tenantCode — infos publiques de la boutique
 router.get('/:tenantCode', async (req, res) => {
