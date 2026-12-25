@@ -222,7 +222,7 @@ export default function Activite1() {
   if (!loading && !myGroup && !activityValue) {
     return (
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        <button onClick={() => window.history.back()} className="mb-6 px-4 py-2 bg-gray-100 hover:bg-gray-200 text-gray-700 font-medium rounded-lg transition-colors flex items-center gap-2">← Retour</button>
+        <button onClick={() => window.history.back()} className="mb-6 px-4 py-2 bg-gray-100 hover:bg-gray-200 text-gray-700 font-medium rounded-lg transition-colors flex items-center gap-2 whitespace-nowrap shrink-0">← Retour</button>
         <div className="bg-amber-50 border border-amber-200 rounded-xl p-8 text-center">
           <div className="text-4xl mb-3">💼</div>
           <h2 className="text-xl font-bold text-amber-800 mb-2">Activité 1 non renseignée</h2>
@@ -236,7 +236,7 @@ export default function Activite1() {
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
       <button
         onClick={() => window.history.back()}
-        className="mb-6 px-4 py-2 bg-gray-100 hover:bg-gray-200 text-gray-700 font-medium rounded-lg transition-colors duration-200 flex items-center gap-2"
+        className="mb-6 px-4 py-2 bg-gray-100 hover:bg-gray-200 text-gray-700 font-medium rounded-lg transition-colors duration-200 flex items-center gap-2 whitespace-nowrap shrink-0"
       >
         ← Retour
       </button>
@@ -357,7 +357,7 @@ export default function Activite1() {
                 />
               </div>
             </div>
-            <div className="flex gap-4 mt-4">
+            <div className="flex flex-wrap gap-4 mt-4">
               <button
                 onClick={() => {
                   setNewPost({...newPost, type: 'meeting'});
@@ -431,7 +431,7 @@ export default function Activite1() {
         {/* Interface de discussion */}
         {selectedGroup && (
           <div className="mt-8 bg-gray-50 rounded-lg p-6">
-            <div className="flex justify-between items-center mb-4">
+            <div className="flex flex-wrap justify-between items-center mb-4 gap-3">
               <h3 className="text-lg font-semibold text-gray-900">
                 💬 Discussions - {selectedGroup.name}
               </h3>
@@ -516,7 +516,7 @@ export default function Activite1() {
                       <h5 className="font-medium text-gray-900">{post.authorName}</h5>
                       <p className="text-sm text-gray-500">{new Date(post.createdAt).toLocaleString()}</p>
                     </div>
-                    <div className="flex items-center gap-2">
+                    <div className="flex flex-wrap items-center gap-2">
                       <button
                         onClick={() => toggleLikePost(post.id)}
                         className={`p-1 ${post.likes.includes(userData?.numeroH || '') ? 'text-red-500' : 'text-gray-400 hover:text-red-500'}`}

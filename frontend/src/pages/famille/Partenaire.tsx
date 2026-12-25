@@ -888,7 +888,7 @@ export default function Partenaire({ inline, focusNumeroH }: { inline?: boolean;
               />
             </div>
           </div>
-          <div className="mt-4 flex gap-3">
+          <div className="mt-4 flex flex-wrap gap-3">
             <button
               onClick={handleCreateLink}
               disabled={submitting}
@@ -944,7 +944,7 @@ export default function Partenaire({ inline, focusNumeroH }: { inline?: boolean;
                     <p className="text-sm text-slate-500">Numéro mairie : {inv.numeroMariageMairie}</p>
                   </div>
                 </div>
-                <div className="flex gap-2">
+                <div className="flex flex-wrap gap-2">
                   <button
                     onClick={() => handleConfirmLink(inv.id)}
                     disabled={submitting}
@@ -1070,7 +1070,7 @@ export default function Partenaire({ inline, focusNumeroH }: { inline?: boolean;
                   <div className="p-6">
                     {openSection !== 'notes' ? (
                       <>
-                        <div className="flex items-center justify-between mb-4">
+                        <div className="flex flex-wrap items-center justify-between mb-4 gap-3">
                           <div className="flex items-center gap-3">
                             <span className={`w-10 h-10 rounded-xl flex items-center justify-center text-xl ${active.activeBg} text-white`}>{active.icon}</span>
                             <div>
@@ -1149,7 +1149,7 @@ export default function Partenaire({ inline, focusNumeroH }: { inline?: boolean;
                                     />
                                   </td>
                                   <td className="px-4 py-3">
-                                    <div className="flex gap-0.5 items-center">
+                                    <div className="flex flex-wrap gap-0.5 items-center">
                                       {[1, 2, 3, 4, 5].map((star) => (
                                         <button
                                           key={star}

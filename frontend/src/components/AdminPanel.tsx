@@ -217,7 +217,7 @@ export function AdminPanel({ userData: _userData }: AdminPanelProps) {
         </div>
       </div>
       <div className="px-6 pt-3">
-        <div className="flex gap-2 border-b border-gray-200">
+        <div className="flex gap-1 sm:gap-2 border-b border-gray-200 overflow-x-auto">
           {([
             { key: 'users', label: 'Utilisateurs' },
             { key: 'families', label: 'Familles' },
@@ -230,7 +230,7 @@ export function AdminPanel({ userData: _userData }: AdminPanelProps) {
               key={tab.key}
               data-tab={tab.key}
               onClick={() => setActiveTab(tab.key)}
-              className={`-mb-px px-4 py-2 text-sm font-medium transition-colors ${
+              className={`px-3 sm:px-4 py-2 whitespace-nowrap flex-shrink-0 text-sm font-medium transition-colors ${
                 activeTab === tab.key
                   ? 'border-b-2 border-emerald-500 text-emerald-700'
                   : 'text-gray-500 hover:text-gray-700'
@@ -312,7 +312,7 @@ export function AdminPanel({ userData: _userData }: AdminPanelProps) {
                         {user.lastLogin ? new Date(user.lastLogin).toLocaleDateString('fr-FR') : 'Jamais'}
                       </td>
                       <td className="px-4 py-3">
-                        <div className="flex items-center gap-2">
+                        <div className="flex flex-wrap items-center gap-2">
                           <button
                             className="inline-flex items-center rounded-lg bg-white px-3 py-1.5 text-xs font-medium text-gray-700 ring-1 ring-gray-300 hover:bg-gray-50"
                             onClick={() => setSelectedUser(user)}
@@ -437,7 +437,7 @@ export function AdminPanel({ userData: _userData }: AdminPanelProps) {
 
         {activeTab === 'logos' && (
           <div className="space-y-4">
-            <div className="flex items-center justify-between">
+            <div className="flex flex-wrap items-center justify-between gap-3">
               <h4 className="text-base font-semibold text-gray-800">Gestion des Logos</h4>
               <button
                 onClick={() => window.open('/admin/logos', '_blank')}

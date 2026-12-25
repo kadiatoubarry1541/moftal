@@ -392,7 +392,7 @@ function CarreauBapteme({ card, setCard }: { card: CardState; setCard: React.Dis
             <Field value={card.prenomBebe} onChange={v => setCard(p => ({ ...p, prenomBebe: v }))} placeholder="Prenom" className="text-center w-20 font-bold" />
           </div>
           <div className="flex-1 space-y-2">
-            <div className="flex gap-2">
+            <div className="flex flex-wrap gap-2">
               <button onClick={() => setCard(p => ({ ...p, message: "fille" }))}
                 className={`flex-1 px-2 py-1.5 rounded-lg text-xs font-semibold border transition-all ${isFille ? "bg-pink-400 border-pink-300 text-white" : "bg-white/10 border-white/20 text-white/60"}`}>
                 🎀 Fille
@@ -776,7 +776,7 @@ function CarreauAnniversaire({ card, setCard }: { card: CardState; setCard: Reac
                 className="bg-transparent outline-none text-white placeholder-white/30 text-sm flex-1 w-12" />
               <span className="text-white/50 text-xs">ans</span>
             </div>
-            <div className="flex gap-2">
+            <div className="flex flex-wrap gap-2">
               <button onClick={() => setCard(p => ({ ...p, but: p.but === "fille" ? "" : "fille" }))}
                 className={`flex-1 px-2 py-1.5 rounded-lg text-xs font-semibold border transition-all ${isFille ? "bg-pink-400 border-pink-300 text-white" : "bg-white/10 border-white/20 text-white/60"}`}>
                 🎀 Fille
@@ -914,7 +914,7 @@ function CarreauAide({ card, setCard }: { card: CardState; setCard: React.Dispat
 
       <div className="px-4 py-2 border-b border-white/15">
         <Section icon="⚠️" label="Niveau d'urgence" />
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           {niveaux.map(n => (
             <button key={n} onClick={() => setCard(p => ({ ...p, typeEvenement: p.typeEvenement === n ? "" : n }))}
               className={`flex-1 py-2 rounded-lg text-xs border font-semibold transition-all ${card.typeEvenement === n ? "bg-white/35 border-white/60 text-white" : "bg-white/10 border-white/25 text-white/55"}`}>
@@ -2046,7 +2046,7 @@ export default function InfoWallou() {
                   <button key={t.type} onClick={() => handleSelect(t.type)}
                     className={`bg-gradient-to-br ${t.bg} rounded-2xl overflow-hidden border border-white/8 active:scale-95 transition-all duration-200 group`}
                     style={{ boxShadow: "0 4px 20px rgba(0,0,0,0.4)" }}>
-                    <div className="px-4 py-5 flex flex-col items-start gap-2">
+                    <div className="px-3 sm:px-4 py-5 flex flex-col items-start gap-2">
                       <span className="text-4xl group-hover:scale-110 transition-transform duration-200">{t.emoji}</span>
                       <span className="text-white font-bold text-sm leading-tight text-left">{t.label}</span>
                     </div>
@@ -2088,7 +2088,7 @@ export default function InfoWallou() {
                   <span className="text-indigo-300 font-black text-base">10 000 FG</span>
                 </div>
               </div>
-              <div className="flex gap-3">
+              <div className="flex flex-wrap gap-3">
                 <button onClick={() => setShowAcheterPoints(false)}
                   className="flex-1 py-2.5 rounded-xl text-sm font-semibold text-gray-400 hover:text-white transition-colors"
                   style={{ background: "rgba(255,255,255,0.06)" }}>
@@ -2280,7 +2280,7 @@ export default function InfoWallou() {
               <p className="text-gray-600 text-xs mb-4">
                 Contactez l'administrateur par message pour acheter vos points.
               </p>
-              <div className="flex gap-3">
+              <div className="flex flex-wrap gap-3">
                 <button onClick={() => setShowAcheterPoints(false)}
                   className="flex-1 py-2.5 rounded-xl text-sm font-semibold text-gray-400 hover:text-white transition-colors"
                   style={{ background: "rgba(255,255,255,0.06)" }}>

@@ -219,13 +219,13 @@ export default function GestionNgo() {
 
       {/* ── Header ── */}
       <div style={{ background: "linear-gradient(135deg,#be123c,#e11d48)", padding: "28px 28px 0" }}>
-        <div style={{ display: "flex", alignItems: "center", gap: 14, marginBottom: 20 }}>
+        <div className="gestion-entete" style={{ display: "flex", alignItems: "center", gap: 14, marginBottom: 20 }}>
           <TenantLogo tenantCode={tenantCode} logoUrl={tenant?.logo_url} fallback="🤝" size={56} radius={12} style={{ background: "rgba(255,255,255,0.15)" }} />
           <div style={{ flex: 1, minWidth: 0, overflow: "hidden" }}>
             <div style={{ fontWeight: 800, color: "white", fontSize: 20, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{tenant?.name || "ONG & Associations"}</div>
             <div style={{ fontSize: 12, color: "rgba(255,255,255,0.75)", marginTop: 2 }}>ONG & Associations</div>
           </div>
-          <div style={{ display: "flex", gap: 8, flexShrink: 0 }}>
+          <div className="gestion-entete-actions" style={{ display: "flex", gap: 8, flexShrink: 0 }}>
             <InstallAppButton name={tenant?.name} logoUrl={tenant?.logo_url} themeColor={ROSE} />
             <button className="gestion-btn-secondary" onClick={() => navigate(`/ngo/${tenantCode}`)} style={{ background: "rgba(255,255,255,0.15)", color: "white", border: "1px solid rgba(255,255,255,0.3)", borderRadius: 8, padding: "8px 14px", cursor: "pointer", fontWeight: 600, fontSize: 13 }}>🌐 Vitrine</button>
             <button onClick={() => goToMoftal(navigate)} title="Retour sur Moftal" style={{ display: "inline-flex", alignItems: "center", gap: 6, whiteSpace: "nowrap", background: "rgba(255,255,255,0.15)", color: "white", border: "none", borderRadius: 8, padding: "8px 16px", cursor: "pointer", fontWeight: 600, fontSize: 13 }}><MoftalMark /> Moftal</button>
@@ -364,9 +364,9 @@ export default function GestionNgo() {
             <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
               {members.length === 0 && <div style={{ textAlign: "center", padding: "40px", color: "#94a3b8" }}>Aucun membre enregistré</div>}
               {filtrer(members, recherche).map((m) => (
-                <div key={m.id} style={{ background: "white", border: `1px solid ${ROSE_BORDER}`, borderRadius: 10, padding: "14px 18px", display: "flex", alignItems: "center", gap: 14 }}>
+                <div key={m.id} style={{ background: "white", border: `1px solid ${ROSE_BORDER}`, borderRadius: 10, padding: "14px 18px", display: "flex", flexWrap: "wrap", alignItems: "center", gap: 14 }}>
                   <div style={{ width: 42, height: 42, borderRadius: 10, background: ROSE_BG, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 22 }}>🤝</div>
-                  <div style={{ flex: 1 }}>
+                  <div style={{ flex: "1 1 150px" }}>
                     <div style={{ fontWeight: 700, color: "#0f172a", fontSize: 14 }}>{m.nom} {m.prenom}</div>
                     <div style={{ fontSize: 12, color: "#64748b", marginTop: 2 }}>
                       <span style={{ padding: "1px 8px", background: ROSE_BG, color: ROSE, borderRadius: 12, fontSize: 11, fontWeight: 600, marginRight: 6 }}>{m.role}</span>
@@ -418,9 +418,9 @@ export default function GestionNgo() {
                 const sc = STATUT_COLORS[p.statut] || STATUT_COLORS.en_cours;
                 return (
                   <div key={p.id} style={{ background: "white", border: `1px solid ${ROSE_BORDER}`, borderRadius: 12, padding: "16px 20px" }}>
-                    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: 8 }}>
+                    <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "flex-start", marginBottom: 8 }}>
                       <div style={{ fontWeight: 700, color: "#0f172a", fontSize: 15 }}>{p.titre}</div>
-                      <div style={{ display: "flex", gap: 6, alignItems: "center" }}>
+                      <div style={{ display: "flex", flexWrap: "wrap", gap: 6, alignItems: "center" }}>
                         <select value={p.statut} onChange={e => updateStatut(p.id, e.target.value)} style={{ padding: "3px 8px", border: `1px solid ${sc.color}33`, borderRadius: 8, fontSize: 12, color: sc.color, background: sc.bg, fontWeight: 600, cursor: "pointer" }}>
                           <option value="planifie">Planifié</option><option value="en_cours">En cours</option><option value="termine">Terminé</option><option value="suspendu">Suspendu</option>
                         </select>
@@ -479,9 +479,9 @@ export default function GestionNgo() {
             <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
               {donations.length === 0 && <div style={{ textAlign: "center", padding: "40px", color: "#94a3b8" }}>Aucun don enregistré</div>}
               {filtrer(donations, recherche).map((d) => (
-                <div key={d.id} style={{ background: "white", border: `1px solid ${ROSE_BORDER}`, borderRadius: 10, padding: "14px 18px", display: "flex", alignItems: "center", gap: 14 }}>
+                <div key={d.id} style={{ background: "white", border: `1px solid ${ROSE_BORDER}`, borderRadius: 10, padding: "14px 18px", display: "flex", flexWrap: "wrap", alignItems: "center", gap: 14 }}>
                   <div style={{ width: 42, height: 42, borderRadius: 10, background: ROSE_BG, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 22 }}>💰</div>
-                  <div style={{ flex: 1 }}>
+                  <div style={{ flex: "1 1 150px" }}>
                     <div style={{ fontWeight: 700, color: "#0f172a", fontSize: 15 }}>{fmtMoney(+d.montant)}</div>
                     <div style={{ fontSize: 12, color: "#64748b", marginTop: 2 }}>
                       {d.donateur_nom || "Anonyme"} · {fmtDate(d.date_don)} {d.projet_titre ? `· ${d.projet_titre}` : ""}
@@ -527,12 +527,12 @@ export default function GestionNgo() {
               {announcements.length === 0 && <div style={{ textAlign: "center", padding: "40px", color: "#94a3b8" }}>Aucune annonce publiée</div>}
               {filtrer(announcements, recherche).map((a) => (
                 <div key={a.id} style={{ background: "white", border: `1px solid ${ROSE_BORDER}`, borderRadius: 12, padding: "16px 20px" }}>
-                  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: 8 }}>
+                  <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "flex-start", marginBottom: 8 }}>
                     <div>
                       <div style={{ fontWeight: 700, color: "#0f172a", fontSize: 15 }}>{a.titre}</div>
                       <div style={{ fontSize: 11, color: "#94a3b8", marginTop: 2 }}>{fmtDate(a.created_at)}</div>
                     </div>
-                    <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
+                    <div style={{ display: "flex", flexWrap: "wrap", gap: 8, alignItems: "center" }}>
                       <span style={{ padding: "2px 10px", background: ROSE_BG, color: ROSE, borderRadius: 20, fontSize: 11, fontWeight: 600 }}>{a.type}</span>
                       {peutGerer && <button onClick={() => setEdition({ titre: "Modifier", url: `${BASE(tenantCode!)}/announcements/${a.id}`, item: a, colonnes: ["titre", "contenu", "type"], onSaved: () => { loadAnnouncements(); loadAll(); } })} style={{ background: "none", border: "1px solid #e2e8f0", borderRadius: 6, padding: "3px 8px", cursor: "pointer", fontSize: 12, color: "#475569", marginRight: 6 }}>✏️ Modifier</button>}
                       {peutGerer && <button onClick={() => deleteAnn(a.id)} style={{ background: "#fee2e2", color: "#dc2626", border: "none", borderRadius: 6, padding: "4px 10px", cursor: "pointer", fontSize: 12, fontWeight: 600 }}>Suppr.</button>}

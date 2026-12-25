@@ -782,7 +782,7 @@ export default function HistoireHumanite({ estAbonne = true }: { estAbonne?: boo
           <section>
             <div className="flex items-center gap-3 mb-2">
               <div className="flex-1 h-px bg-gray-300"></div>
-              <h2 className="text-lg font-bold text-gray-800 flex items-center gap-2 whitespace-nowrap">
+              <h2 className="text-lg font-bold text-gray-800 flex flex-wrap items-center justify-center gap-x-2 gap-y-1">
                 📜 {t('recit.historical_heritage_title')}
                 <span className="text-sm font-normal bg-gray-100 text-gray-700 px-2 py-0.5 rounded-full">
                   {filteredHistorical.length} {t('recit.generation_word')}{filteredHistorical.length > 1 ? 's' : ''}
@@ -861,7 +861,7 @@ export default function HistoireHumanite({ estAbonne = true }: { estAbonne?: boo
         <section>
           <div className="flex items-center gap-3 mb-2">
             <div className="flex-1 h-px bg-gray-300"></div>
-            <h2 className="text-lg font-bold text-black flex items-center gap-2 whitespace-nowrap">
+            <h2 className="text-lg font-bold text-black flex flex-wrap items-center justify-center gap-x-2 gap-y-1">
               📖 {t('recit.personal_stories_title')}
               {!estAbonne && <span className="text-xs bg-gray-100 text-gray-700 px-2 py-0.5 rounded-full font-semibold">🔒 {t('recit.subscription_required')}</span>}
               {!loading && (

@@ -1127,7 +1127,7 @@ export default function EditProfileModal({
           </div>
 
           {/* Actions */}
-          <div className="flex gap-3 pt-4 border-t">
+          <div className="flex flex-wrap gap-3 pt-4 border-t">
             <button
               type="button"
               onClick={onClose}

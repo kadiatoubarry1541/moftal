@@ -146,7 +146,7 @@ const LivreQuartier = forwardRef<LivreQuartierHandle, Props>(function LivreQuart
                   onChange={e => setFichier(e.target.files?.[0] || null)}
                   className="w-full text-sm"
                 />
-                <div className="flex gap-2">
+                <div className="flex flex-wrap gap-2">
                   <button onClick={() => setShowAjouter(false)} className="flex-1 py-2 bg-gray-100 hover:bg-gray-200 text-gray-700 text-sm font-semibold rounded-lg transition-colors">
                     Annuler
                   </button>

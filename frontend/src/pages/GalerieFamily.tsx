@@ -210,8 +210,8 @@ export default function GalerieFamily() {
 
       {/* ══════════ TOPBAR ══════════ */}
       <header className="bg-white border-b border-gray-200 shadow-sm sticky top-0 z-30">
-        <div className="max-w-7xl mx-auto px-4 h-14 flex items-center justify-between gap-4">
-          <div className="flex items-center gap-3">
+        <div className="max-w-7xl mx-auto px-4 min-h-14 py-1.5 flex flex-wrap items-center justify-between gap-2 sm:gap-4">
+          <div className="flex items-center gap-2 sm:gap-3 min-w-0">
             <button
               onClick={() => navigate(-1)}
               className="flex items-center justify-center w-8 h-8 rounded-lg text-gray-500 hover:bg-gray-100 hover:text-gray-800 transition-colors"
@@ -222,7 +222,7 @@ export default function GalerieFamily() {
             <div className="h-5 w-px bg-gray-200" />
             <div className="flex items-center gap-2">
               <span className="text-xl">🖼️</span>
-              <h1 className="text-base font-bold text-gray-800">Galerie Familiale</h1>
+              <h1 className="text-base font-bold text-gray-800 leading-tight">Galerie Familiale</h1>
             </div>
           </div>
           <div className="flex items-center gap-2">
@@ -242,7 +242,7 @@ export default function GalerieFamily() {
             )}
             <button
               onClick={() => setShowUploadPanel(v => !v)}
-              className="flex items-center gap-1.5 px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold rounded-lg shadow-sm transition-colors"
+              className="flex items-center gap-1.5 px-3 sm:px-4 py-2 whitespace-nowrap bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold rounded-lg shadow-sm transition-colors"
             >
               <span className="text-base leading-none font-bold">+</span>
               Ajouter
@@ -576,7 +576,7 @@ export default function GalerieFamily() {
                   <div className="bg-red-950/90 border border-red-600 rounded-2xl p-4 flex flex-col items-center gap-3">
                     <p className="text-red-200 text-sm font-bold text-center">⚠️ Supprimer définitivement cette photo ?</p>
                     <p className="text-red-300/60 text-xs text-center">Cette action est irréversible. La photo sera perdue pour toute la famille.</p>
-                    <div className="flex gap-3 mt-1">
+                    <div className="flex flex-wrap gap-3 mt-1">
                       <button
                         onClick={() => setDeleteConfirmId(null)}
                         className="px-6 py-2.5 bg-white/10 hover:bg-white/20 text-white text-sm font-semibold rounded-xl transition-colors"

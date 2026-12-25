@@ -576,6 +576,7 @@ function App() {
                     {langOpen && (
                       <div
                         role="listbox"
+                        style={{ maxWidth: "none" }}
                         className="absolute right-0 top-11 w-40 bg-white dark:bg-gray-800 rounded-xl shadow-2xl ring-1 ring-gray-200 dark:ring-gray-700 z-50 overflow-hidden py-1"
                       >
                         <div className="px-3 py-2 text-xs font-semibold text-gray-500 dark:text-gray-400 border-b border-gray-100 dark:border-gray-700">

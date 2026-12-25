@@ -228,7 +228,7 @@ export default function CallModal({ socket, currentUser, outgoingCall, incomingC
         <div className="px-6 py-6">
           {callState === 'receiving' ? (
             // Boutons répondre / refuser
-            <div className="flex justify-around">
+            <div className="flex flex-wrap justify-around">
               <button onClick={rejectCall}
                 className="w-16 h-16 rounded-full bg-red-500 hover:bg-red-600 flex items-center justify-center text-2xl shadow-lg transition-transform active:scale-90">
                 📵
@@ -240,7 +240,7 @@ export default function CallModal({ socket, currentUser, outgoingCall, incomingC
             </div>
           ) : (
             // Contrôles pendant l'appel
-            <div className="flex justify-around items-center">
+            <div className="flex flex-wrap justify-around items-center">
               <button onClick={toggleMute}
                 className={`w-12 h-12 rounded-full flex items-center justify-center text-xl transition-all ${isMuted ? 'bg-red-500' : 'bg-gray-700 hover:bg-gray-600'}`}>
                 {isMuted ? '🔇' : '🎤'}

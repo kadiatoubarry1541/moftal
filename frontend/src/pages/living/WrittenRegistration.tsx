@@ -480,7 +480,7 @@ export function WrittenRegistration() {
           <div className="col-6">
             <div className="field">
               <label>Genre *</label>
-              <div className="flex gap-3">
+              <div className="flex flex-wrap gap-3">
                 {[
                   { val: 'HOMME', label: '👨 Homme' },
                   { val: 'FEMME', label: '👩 Femme' },

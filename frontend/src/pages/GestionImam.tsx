@@ -224,13 +224,13 @@ export default function GestionImam() {
 
       {/* ── Header ── */}
       <div style={{ background: "linear-gradient(135deg, #6d28d9, #7c3aed)", padding: "28px 28px 0", borderBottom: "none" }}>
-        <div style={{ display: "flex", alignItems: "center", gap: 14, marginBottom: 20 }}>
+        <div className="gestion-entete" style={{ display: "flex", alignItems: "center", gap: 14, marginBottom: 20 }}>
           <TenantLogo tenantCode={tenantCode} logoUrl={tenant?.logo_url} fallback="🕋" size={56} radius={14} style={{ background: "rgba(255,255,255,0.2)" }} />
           <div style={{ flex: 1, minWidth: 0, overflow: "hidden" }}>
             <div style={{ fontWeight: 800, color: "white", fontSize: 20, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{tenant?.name || "Réseau Imam"}</div>
             <div style={{ fontSize: 12, color: "rgba(255,255,255,0.75)", marginTop: 2 }}>Réseau Imam</div>
           </div>
-          <div style={{ display: "flex", gap: 8, flexShrink: 0 }}>
+          <div className="gestion-entete-actions" style={{ display: "flex", gap: 8, flexShrink: 0 }}>
             <InstallAppButton name={tenant?.name} logoUrl={tenant?.logo_url} themeColor={VIOLET} />
             <button onClick={() => goToMoftal(navigate)} title="Retour sur Moftal" style={{ display: "inline-flex", alignItems: "center", gap: 6, whiteSpace: "nowrap", background: "rgba(255,255,255,0.15)", color: "white", border: "none", borderRadius: 8, padding: "8px 16px", cursor: "pointer", fontWeight: 600, fontSize: 13 }}><MoftalMark /> Moftal</button>
           </div>
@@ -329,9 +329,9 @@ export default function GestionImam() {
             <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
               {imams.length === 0 && <div style={{ textAlign: "center", padding: "40px", color: "#94a3b8" }}>Aucun imam enregistré</div>}
               {filtrer(imams, recherche).map((imam) => (
-                <div key={imam.id} style={{ background: "white", border: `1px solid ${VIOLET_BORDER}`, borderRadius: 10, padding: "14px 18px", display: "flex", alignItems: "center", gap: 14 }}>
+                <div key={imam.id} style={{ background: "white", border: `1px solid ${VIOLET_BORDER}`, borderRadius: 10, padding: "14px 18px", display: "flex", flexWrap: "wrap", alignItems: "center", gap: 14 }}>
                   <div style={{ width: 42, height: 42, borderRadius: 10, background: VIOLET_BG, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 22 }}>🕋</div>
-                  <div style={{ flex: 1 }}>
+                  <div style={{ flex: "1 1 150px" }}>
                     <div style={{ fontWeight: 700, color: "#0f172a", fontSize: 14 }}>{imam.nom} {imam.prenom}</div>
                     <div style={{ fontSize: 12, color: "#64748b", marginTop: 2 }}>
                       {imam.specialite} {imam.mosquee ? `· ${imam.mosquee}` : ""} {imam.telephone ? `· ${imam.telephone}` : ""}
@@ -387,9 +387,9 @@ export default function GestionImam() {
             <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
               {predications.length === 0 && <div style={{ textAlign: "center", padding: "40px", color: "#94a3b8" }}>Aucune prédication enregistrée</div>}
               {filtrer(predications, recherche).map((p) => (
-                <div key={p.id} style={{ background: "white", border: `1px solid ${VIOLET_BORDER}`, borderRadius: 10, padding: "14px 18px", display: "flex", alignItems: "center", gap: 14 }}>
+                <div key={p.id} style={{ background: "white", border: `1px solid ${VIOLET_BORDER}`, borderRadius: 10, padding: "14px 18px", display: "flex", flexWrap: "wrap", alignItems: "center", gap: 14 }}>
                   <div style={{ width: 42, height: 42, borderRadius: 10, background: VIOLET_BG, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 22 }}>📢</div>
-                  <div style={{ flex: 1 }}>
+                  <div style={{ flex: "1 1 150px" }}>
                     <div style={{ fontWeight: 700, color: "#0f172a", fontSize: 14 }}>{p.titre}</div>
                     <div style={{ fontSize: 12, color: "#64748b", marginTop: 2 }}>
                       {p.imam_nom || "Imam non précisé"} · {fmtDate(p.date_pred)} {p.mosquee ? `· ${p.mosquee}` : ""}
@@ -481,12 +481,12 @@ export default function GestionImam() {
               {announcements.length === 0 && <div style={{ textAlign: "center", padding: "40px", color: "#94a3b8" }}>Aucune annonce publiée</div>}
               {filtrer(announcements, recherche).map((a) => (
                 <div key={a.id} style={{ background: "white", border: `1px solid ${VIOLET_BORDER}`, borderRadius: 12, padding: "16px 20px" }}>
-                  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: 8 }}>
+                  <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "flex-start", marginBottom: 8 }}>
                     <div>
                       <div style={{ fontWeight: 700, color: "#0f172a", fontSize: 15 }}>{a.titre}</div>
                       <div style={{ fontSize: 11, color: "#94a3b8", marginTop: 2 }}>{fmtDate(a.created_at)}</div>
                     </div>
-                    <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
+                    <div style={{ display: "flex", flexWrap: "wrap", gap: 8, alignItems: "center" }}>
                       <span style={{ padding: "2px 10px", background: VIOLET_BG, color: VIOLET, borderRadius: 20, fontSize: 11, fontWeight: 600 }}>{a.type}</span>
                       {peutGerer && <button onClick={() => setEdition({ titre: "Modifier", url: `${BASE(tenantCode!)}/announcements/${a.id}`, item: a, colonnes: ["titre", "contenu", "type"], onSaved: () => { loadAnnouncements(); loadAll(); } })} style={{ background: "none", border: "1px solid #e2e8f0", borderRadius: 6, padding: "3px 8px", cursor: "pointer", fontSize: 12, color: "#475569", marginRight: 6 }}>✏️ Modifier</button>}
                       {peutGerer && <button onClick={() => deleteAnn(a.id)} style={{ background: "#fee2e2", color: "#dc2626", border: "none", borderRadius: 6, padding: "4px 10px", cursor: "pointer", fontSize: 12, fontWeight: 600 }}>Suppr.</button>}
