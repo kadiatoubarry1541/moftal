@@ -200,7 +200,7 @@ export default function Services({ espace = 'services' }: { espace?: Espace }) {
     setConnecte(true)
     if (espace !== 'services') return
     ;(async () => {
-      const r = await api.lireFavorisServices()
+      const r = await api.lireFavorisServices().catch(() => ({ success: false, message: 'Connexion coupée : favoris indisponibles.' }) as Awaited<ReturnType<typeof api.lireFavorisServices>>)
       if (annule) return
       if (!r.success) { setErreurFavoris(r.message || 'Favoris indisponibles.'); return }
       if (r.favoris) {
