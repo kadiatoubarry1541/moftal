@@ -1238,8 +1238,8 @@ export default function GestionEnseignement({ mode }: Props) {
           {/* ── APPRENANTS ── */}
           {section === "apprenants" && (
             <div style={{ display:"flex",flexDirection:"column",gap:16,animation:"fadeIn 0.2s ease" }}>
-              <div style={{ display:"flex",gap:10 }}>
-                <div style={{ flex:1,position:"relative" }}>
+              <div style={{ display:"flex",flexWrap:"wrap",gap:10 }}>
+                <div style={{ flex:"1 1 180px",position:"relative" }}>
                   <svg style={{ position:"absolute",insetInlineStart:10,top:"50%",transform:"translateY(-50%)" }} width="14" height="14" fill="none" stroke="#94a3b8" strokeWidth={2} viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" /></svg>
                   <input value={search} onChange={e=>setSearch(e.target.value)} placeholder={tr("Rechercher…")} style={{ width:"100%",border:"1px solid #e2e8f0",borderRadius:8,padding:"8px 12px",paddingInlineStart:32,fontSize:13,color:"#0f172a",outline:"none",boxSizing:"border-box" }} />
                 </div>

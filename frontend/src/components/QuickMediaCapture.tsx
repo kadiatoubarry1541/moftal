@@ -234,9 +234,9 @@ export function QuickMediaCapture({
   };
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-90 z-50 flex flex-col">
+    <div className="fixed inset-0 bg-black/90 z-50 flex flex-col">
       {/* Header */}
-      <div className="flex items-center justify-between p-4 bg-black bg-opacity-50">
+      <div className="flex items-center justify-between p-4 bg-black/50">
         <button
           onClick={onClose || handleReset}
           className="text-white text-xl font-bold"

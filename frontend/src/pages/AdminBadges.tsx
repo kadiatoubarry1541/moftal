@@ -1001,7 +1001,7 @@ export default function AdminBadges() {
 
       {/* Modal d'import en masse */}
       {showBulkImport && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
+        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
           <div className="bg-white rounded-lg p-6 w-full max-w-2xl max-h-[80vh] overflow-y-auto">
             <h3 className="text-2xl font-bold text-gray-900 mb-4">📥 Importer tous les logos professionnels</h3>
             <div className="mb-4 p-4 bg-blue-50 rounded-lg">
@@ -1050,7 +1050,7 @@ export default function AdminBadges() {
 
       {/* Modal de création */}
       {showCreateForm && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
+        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
           <div className="bg-white rounded-lg p-6 w-full max-w-md">
             <h3 className="text-xl font-bold text-gray-900 mb-4">
               Créer {activeTab === 'badges' ? 'un Badge' : 'un Logo Professionnel'}
@@ -1153,7 +1153,7 @@ export default function AdminBadges() {
 
       {/* Modal pour assigner un chef de page */}
       {showPageAdminForm && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
+        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
           <div className="bg-white rounded-lg p-6 w-full max-w-md">
             <h3 className="text-xl font-bold text-gray-900 mb-2">
               👑 Assigner un Chef de Page
@@ -1239,7 +1239,7 @@ export default function AdminBadges() {
 
       {/* Modal d'attribution de badge */}
       {showAssignBadge && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
+        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
           <div className="bg-white rounded-lg p-6 w-full max-w-md">
             <h3 className="text-xl font-bold text-gray-900 mb-4">🎯 Attribuer un Badge</h3>
             <div className="space-y-4">
@@ -1309,7 +1309,7 @@ export default function AdminBadges() {
 
       {/* Modal d'attribution de logo à un utilisateur */}
       {showAssignLogo && selectedLogoForAssign && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
+        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
           <div className="bg-white rounded-2xl p-6 w-full max-w-lg shadow-2xl">
             <div className="text-center mb-5">
               <div

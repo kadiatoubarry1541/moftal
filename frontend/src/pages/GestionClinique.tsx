@@ -2002,14 +2002,14 @@ export default function GestionClinique() {
                 <div>
                   <label style={labelStyle}>Lignes de facturation</label>
                   <div style={{ marginTop: 8 }}>
-                    <div style={{ display: "grid", gridTemplateColumns: "3fr 1fr 2fr 28px", gap: 6, marginBottom: 4 }}>
+                    <div style={{ display: "grid", gridTemplateColumns: "minmax(0,3fr) minmax(52px,1fr) minmax(0,2fr) 28px", gap: 6, marginBottom: 4 }}>
                       <span style={{ ...labelStyle, fontSize: 10 }}>Description</span>
                       <span style={{ ...labelStyle, fontSize: 10 }}>Qté</span>
                       <span style={{ ...labelStyle, fontSize: 10 }}>Prix (GNF)</span>
                       <span />
                     </div>
                     {(form.lignes || []).map((l, i) => (
-                      <div key={i} style={{ display: "grid", gridTemplateColumns: "3fr 1fr 2fr 28px", gap: 6, marginBottom: 7 }}>
+                      <div key={i} style={{ display: "grid", gridTemplateColumns: "minmax(0,3fr) minmax(52px,1fr) minmax(0,2fr) 28px", gap: 6, marginBottom: 7 }}>
                         <input value={l.description} onChange={e => updateLine(i, "description", e.target.value)} placeholder="Ex: Consultation générale" style={{ border: "1px solid #e2e8f0", borderRadius: 6, padding: "6px 10px", fontSize: 12, color: "#0f172a", outline: "none" }} />
                         <input type="number" min={1} value={l.quantite} onChange={e => updateLine(i, "quantite", +e.target.value || 1)} style={{ border: "1px solid #e2e8f0", borderRadius: 6, padding: "6px 8px", fontSize: 12, color: "#0f172a", outline: "none", textAlign: "center" }} />
                         <input type="number" min={0} value={l.prix_unitaire} onChange={e => updateLine(i, "prix_unitaire", +e.target.value || 0)} style={{ border: "1px solid #e2e8f0", borderRadius: 6, padding: "6px 10px", fontSize: 12, color: "#0f172a", outline: "none" }} />
