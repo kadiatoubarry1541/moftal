@@ -60,7 +60,7 @@ export function FicheEnfantActions({ fiche, user, onChange }: { fiche: FicheEnfa
           </button>
         </div>
       ))}
-      <div className="flex justify-end gap-4">
+      <div className="flex flex-wrap justify-end gap-4">
         <button type="button" onClick={() => setModifier(true)} className="text-sm text-emerald-700 font-semibold">{tr("✏️ Modifier")}</button>
         <button type="button" disabled={occupe} onClick={retirer} className="text-sm text-red-600 disabled:opacity-50">{tr("Retirer")}</button>
       </div>
@@ -206,7 +206,7 @@ export function DemandesFichesEnfants({ onChange }: { onChange?: () => void }) {
             {" "}{tr("dit être votre enfant « {enfant} » et demande à récupérer sa fiche.", { enfant: d.fichePrenom })}
             {d.demandeur.dateNaissance && <> {tr("Né(e) le")} {String(d.demandeur.dateNaissance).slice(0, 10)}.</>}
           </p>
-          <div className="flex gap-2 mt-2">
+          <div className="flex flex-wrap gap-2 mt-2">
             <button type="button" disabled={occupe === d.ficheId} onClick={() => repondre(d, "accepter")} className="flex-1 py-2 rounded-lg bg-emerald-600 text-white text-sm font-semibold disabled:opacity-60">
               {tr("✓ C'est mon enfant")}
             </button>

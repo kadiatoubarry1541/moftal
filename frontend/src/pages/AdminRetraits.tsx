@@ -109,7 +109,7 @@ export default function AdminRetraits() {
     <div className="min-h-screen bg-gray-50">
       {/* HEADER */}
       <div className="bg-gradient-to-r from-emerald-700 to-emerald-500 text-white px-4 py-5">
-        <button onClick={() => navigate(-1)} className="text-white/80 text-sm mb-3 flex items-center gap-1">
+        <button onClick={() => navigate(-1)} className="text-white/80 text-sm mb-3 flex items-center gap-1 whitespace-nowrap shrink-0">
           ← Retour
         </button>
         <h1 className="text-2xl font-bold">Demandes de retrait</h1>
@@ -128,15 +128,15 @@ export default function AdminRetraits() {
 
         {/* STATS */}
         <div className="grid grid-cols-3 gap-3 mb-6">
-          <div className="bg-white rounded-xl p-4 text-center shadow-sm border">
+          <div className="bg-white rounded-xl px-1.5 py-4 sm:p-4 text-center shadow-sm border">
             <div className="text-2xl font-bold text-orange-500">{nbAttente}</div>
             <div className="text-xs text-gray-500 mt-1">En attente</div>
           </div>
-          <div className="bg-white rounded-xl p-4 text-center shadow-sm border">
+          <div className="bg-white rounded-xl px-1.5 py-4 sm:p-4 text-center shadow-sm border">
             <div className="text-2xl font-bold text-emerald-600">{demandes.filter(d => d.statut === "valide").length}</div>
             <div className="text-xs text-gray-500 mt-1">Approuvés</div>
           </div>
-          <div className="bg-white rounded-xl p-4 text-center shadow-sm border">
+          <div className="bg-white rounded-xl px-1.5 py-4 sm:p-4 text-center shadow-sm border">
             <div className="text-2xl font-bold text-red-500">{demandes.filter(d => d.statut === "rejete").length}</div>
             <div className="text-xs text-gray-500 mt-1">Refusés</div>
           </div>
@@ -218,7 +218,7 @@ export default function AdminRetraits() {
 
                   {/* Boutons action */}
                   {d.statut === "en_attente" && (
-                    <div className="flex gap-3">
+                    <div className="flex flex-wrap gap-3">
                       <button
                         onClick={() => approuver(d)}
                         disabled={actionLoading === d.id}
@@ -255,7 +255,7 @@ export default function AdminRetraits() {
               rows={3}
               className="w-full border rounded-xl p-3 text-sm resize-none mb-4 focus:outline-none focus:ring-2 focus:ring-red-300"
             />
-            <div className="flex gap-3">
+            <div className="flex flex-wrap gap-3">
               <button onClick={() => setModalRejet(null)} className="flex-1 py-3 border rounded-xl text-gray-600 font-medium">Annuler</button>
               <button
                 onClick={rejeter}

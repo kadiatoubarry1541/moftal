@@ -596,10 +596,10 @@ export default function Services({ espace = 'services' }: { espace?: Espace }) {
                       <LogoEtablissement src={pro.photo} name={pro.name} type={pro.type} fontSize={28} radius={14} />
                     </div>
                     <div className="flex-1 min-w-0 flex flex-col gap-1">
-                      <h2 className="text-[15px] font-extrabold text-gray-900 dark:text-gray-100 leading-snug truncate">
+                      <h2 className="text-[15px] font-extrabold text-gray-900 dark:text-gray-100 leading-snug line-clamp-2 break-words">
                         {favori && '⭐ '}
                         {site
-                          ? <button type="button" onClick={() => navigate(site)} className="text-left hover:underline">{pro.name || tr('Nom non renseigné')}</button>
+                          ? <button type="button" onClick={() => navigate(site)} className="no-touch-target inline text-left hover:underline">{pro.name || tr('Nom non renseigné')}</button>
                           : (pro.name || tr('Nom non renseigné'))}
                       </h2>
                       {cat && (

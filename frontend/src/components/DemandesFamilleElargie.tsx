@@ -63,7 +63,7 @@ export default function DemandesFamilleElargie({ onChange }: { onChange?: () => 
                 </p>
                 {d.demandeur && <p className="text-xs text-slate-400">{getNumeroHForDisplay(d.demandeur.numeroH, false)}</p>}
               </div>
-              <div className="flex gap-2">
+              <div className="flex flex-wrap gap-2">
                 <button onClick={() => repondre(d.id, 'confirmer')} disabled={envoi}
                   className="px-4 py-2 bg-green-600 hover:bg-green-700 disabled:opacity-50 text-white font-medium rounded-lg">
                   ✓ Confirmer

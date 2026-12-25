@@ -284,7 +284,7 @@ export default function EchangeTertiaire() {
       <div className="bg-white dark:bg-gray-800 rounded-xl shadow border border-gray-200 dark:border-gray-700 p-4 mb-6">
         <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-3">{t('echange_tertiaire.what_looking_for')}</p>
         <div className="overflow-x-auto pb-2 -mx-1">
-          <div className="flex gap-2 px-1 min-w-max">
+          <div className="flex flex-wrap gap-2 px-1 min-w-max">
             {MATERIAUX_TABS.map(tab => (
               <button
                 key={tab.key}
@@ -470,7 +470,7 @@ export default function EchangeTertiaire() {
             )}
           </div>
 
-          <div className="flex gap-4 mt-6">
+          <div className="flex flex-wrap gap-4 mt-6">
             <button onClick={createProduct} className="px-6 py-3 bg-amber-600 text-white rounded-xl hover:bg-amber-700 font-semibold">{t('echange_tertiaire.publish_btn')}</button>
             <button onClick={() => { setShowCreateProduct(false); setPublishMode(null); }} className="px-6 py-3 bg-gray-500 text-white rounded-xl hover:bg-gray-600 font-semibold">{t('btn.cancel')}</button>
           </div>

@@ -46,7 +46,7 @@ export function LangButton() {
                 role="option"
                 aria-selected={lang === code}
                 onClick={() => { setLang(code as 'fr' | 'en' | 'ar' | 'man' | 'pul'); setOpen(false) }}
-                className={`w-full flex items-center gap-2 px-3 py-2 text-sm text-left transition-colors ${
+                className={`w-full flex items-center gap-2 px-2.5 py-2 text-sm text-left transition-colors ${
                   lang === code
                     ? 'bg-blue-50 text-blue-700 font-semibold'
                     : 'text-gray-700 hover:bg-gray-50'

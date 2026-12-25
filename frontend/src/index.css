@@ -1,5 +1,47 @@
 @import "tailwindcss";
 
+/* Taille d'écran « xs: » (téléphones de 375 px et plus). Tailwind 4 ne lit pas
+   tailwind.config.js : sans cette ligne, toutes les classes xs:… étaient ignorées. */
+@theme {
+  --breakpoint-xs: 23.4375rem;
+
+  /* max-w-md … max-w-7xl : jamais plus large que la place disponible. Sinon, sur
+     tablette, une page avec une longue barre d'onglets s'élargissait jusqu'à
+     1280 px et sortait de l'écran à droite. */
+  --container-3xs: min(16rem, 100%);
+  --container-2xs: min(18rem, 100%);
+  --container-xs: min(20rem, 100%);
+  --container-sm: min(24rem, 100%);
+  --container-md: min(28rem, 100%);
+  --container-lg: min(32rem, 100%);
+  --container-xl: min(36rem, 100%);
+  --container-2xl: min(42rem, 100%);
+  --container-3xl: min(48rem, 100%);
+  --container-4xl: min(56rem, 100%);
+  --container-5xl: min(64rem, 100%);
+  --container-6xl: min(72rem, 100%);
+  --container-7xl: min(80rem, 100%);
+}
+
+/* Base responsive : un champ rétrécit au lieu de pousser son bouton hors de l'écran ;
+   une fenêtre plus haute que l'écran défile au lieu d'être coupée en haut et en bas.
+   (couche de base : toute classe ou style de la page garde la priorité) */
+@layer base {
+  input, select, textarea {
+    min-width: 0;
+  }
+  /* La page prend la largeur de l'écran, jamais celle de son contenu (sinon une longue
+     barre d'onglets poussait toute la gestion hors de l'écran sur tablette) */
+  main > div:not(.fixed):not(.absolute):not([style*="position: fixed"]) {
+    width: 100%;
+  }
+  .fixed.inset-0.flex > div,
+  [style*="position: fixed"][style*="inset: 0"][style*="display: flex"] > div {
+    max-height: 100%;
+    overflow-y: auto;
+  }
+}
+
 /* Force le dark mode à n'être activé QUE par la classe .dark sur l'élément racine.
    Sans cette ligne, Tailwind v4 réagit automatiquement à prefers-color-scheme:dark (OS).
    Le ThemeContext ne met jamais la classe "dark", donc le site reste toujours en clair. */

@@ -110,7 +110,7 @@ export default function AdminModifierIdentitePro({ pro, onClose, onSaved }: {
 
         {error && <div className="mt-3 p-3 bg-red-50 text-red-700 rounded-lg text-sm font-semibold">⚠️ {error}</div>}
 
-        <div className="flex gap-2 mt-4">
+        <div className="flex flex-wrap gap-2 mt-4">
           <button type="button" onClick={enregistrer} disabled={saving}
             className="flex-1 min-h-[44px] px-4 py-2 rounded-lg bg-green-600 hover:bg-green-700 disabled:bg-gray-400 text-white font-bold">
             {saving ? tr("Enregistrement…") : tr("✅ Enregistrer")}

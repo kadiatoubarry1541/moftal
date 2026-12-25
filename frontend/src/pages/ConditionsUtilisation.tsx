@@ -88,7 +88,7 @@ export default function ConditionsUtilisation() {
         <div className="flex items-center justify-between pt-2">
           <button
             onClick={() => navigate(-1)}
-            className="flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-semibold transition-all hover:shadow-md"
+            className="flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-semibold transition-all hover:shadow-md whitespace-nowrap shrink-0"
             style={{ background: '#fff', border: '2px solid #e0e7ff', color: '#1e40af' }}
           >
             {tr("← Retour")}

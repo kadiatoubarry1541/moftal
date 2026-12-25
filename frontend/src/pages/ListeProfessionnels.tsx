@@ -194,7 +194,7 @@ export default function ListeProfessionnels() {
 
         {/* Header */}
         <div className="flex items-center gap-3 mb-6">
-          <button onClick={() => navigate("/compte")} className="min-h-[44px] px-4 py-2 bg-gray-100 dark:bg-gray-700 hover:bg-gray-200 dark:hover:bg-gray-600 rounded-lg text-gray-700 dark:text-gray-200 font-medium transition-colors">
+          <button onClick={() => navigate("/compte")} className="min-h-[44px] px-4 py-2 bg-gray-100 dark:bg-gray-700 hover:bg-gray-200 dark:hover:bg-gray-600 rounded-lg text-gray-700 dark:text-gray-200 font-medium transition-colors whitespace-nowrap shrink-0">
             ← Retour
           </button>
           <h1 className="text-xl sm:text-2xl font-bold text-gray-900 dark:text-gray-100">Professionnels & Services</h1>
@@ -521,7 +521,7 @@ export default function ListeProfessionnels() {
                           <div className="flex items-start gap-1.5 text-sm text-gray-600 dark:text-gray-400 mb-2"><span className="mt-0.5 flex-shrink-0">📍</span><span>{location || "Localisation non renseignée"}</span></div>
                           {pro.phone && <div className="flex items-center gap-1.5 mb-3"><span className="text-sm flex-shrink-0">📞</span><a href={`tel:${pro.phone}`} className="text-sm font-semibold text-green-600 dark:text-green-400 hover:underline">{pro.phone}</a></div>}
                           <div className="flex-1" />
-                          <div className="flex gap-2 mt-2">
+                          <div className="flex flex-wrap gap-2 mt-2">
                             {pro.phone && <a href={`tel:${pro.phone}`} className="flex-1 flex items-center justify-center gap-1 min-h-[38px] px-3 py-2 bg-green-600 hover:bg-green-700 text-white text-xs font-semibold rounded-xl transition-colors">📞 Appeler</a>}
                             <button onClick={() => setExpandedId(isExpanded ? null : pro.id)} className={`flex items-center justify-center gap-1 min-h-[38px] px-3 py-2 text-xs font-semibold rounded-xl transition-colors border ${isExpanded ? "bg-gray-200 dark:bg-gray-600 text-gray-700 dark:text-gray-200 border-gray-300 dark:border-gray-500" : "bg-white dark:bg-gray-700 text-gray-700 dark:text-gray-200 border-gray-300 dark:border-gray-600 hover:bg-gray-50 dark:hover:bg-gray-600"}`}>{isExpanded ? "✕ Fermer" : "＋ Plus d'infos"}</button>
                           </div>
@@ -561,7 +561,7 @@ export default function ListeProfessionnels() {
                     <div className="flex items-start gap-1.5 text-sm text-gray-600 dark:text-gray-400 mb-2"><span className="mt-0.5 flex-shrink-0">📍</span><span>{location || "Localisation non renseignée"}</span></div>
                     {pro.phone && <div className="flex items-center gap-1.5 mb-3"><span className="text-sm flex-shrink-0">📞</span><a href={`tel:${pro.phone}`} className="text-sm font-semibold text-green-600 dark:text-green-400 hover:underline">{pro.phone}</a></div>}
                     <div className="flex-1" />
-                    <div className="flex gap-2 mt-2">
+                    <div className="flex flex-wrap gap-2 mt-2">
                       {pro.phone && <a href={`tel:${pro.phone}`} className="flex-1 flex items-center justify-center gap-1 min-h-[38px] px-3 py-2 bg-green-600 hover:bg-green-700 text-white text-xs font-semibold rounded-xl transition-colors">📞 Appeler</a>}
                       <button onClick={() => setExpandedId(isExpanded ? null : pro.id)} className={`flex items-center justify-center gap-1 min-h-[38px] px-3 py-2 text-xs font-semibold rounded-xl transition-colors border ${isExpanded ? "bg-gray-200 dark:bg-gray-600 text-gray-700 dark:text-gray-200 border-gray-300 dark:border-gray-500" : "bg-white dark:bg-gray-700 text-gray-700 dark:text-gray-200 border-gray-300 dark:border-gray-600 hover:bg-gray-50 dark:hover:bg-gray-600"}`}>{isExpanded ? "✕ Fermer" : "＋ Plus d'infos"}</button>
                     </div>

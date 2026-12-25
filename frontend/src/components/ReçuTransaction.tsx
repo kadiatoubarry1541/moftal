@@ -149,7 +149,7 @@ export function ReçuTransaction({
         </div>
 
         {/* Boutons actions */}
-        <div className="flex gap-3 p-4">
+        <div className="flex flex-wrap gap-3 p-4">
           <button
             onClick={handlePrint}
             className="flex-1 py-3 rounded-xl text-white font-bold text-sm"

@@ -222,13 +222,13 @@ export default function GestionArtisan() {
 
       {/* HEADER */}
       <div style={{ background: GRADIENT, borderRadius: 16, padding: "24px 28px", marginBottom: 24, color: "white" }}>
-        <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
+        <div className="gestion-entete" style={{ display: "flex", alignItems: "center", gap: 12 }}>
           <TenantLogo tenantCode={tenantCode} logoUrl={tenant?.logo_url} fallback="🔧" size={48} radius={12} style={{ background: "rgba(255,255,255,0.15)" }} />
           <div style={{ flex: 1, minWidth: 0, overflow: "hidden" }}>
             <h1 style={{ margin: 0, fontSize: 22, fontWeight: 700, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{tenant?.name || "Artisanat & Services"}</h1>
             <p style={{ margin: 0, opacity: 0.85, fontSize: 14 }}>Gestion Interne — Artisan</p>
           </div>
-          <div style={{ display: "flex", gap: 8, marginLeft: "auto", flexShrink: 0 }}>
+          <div className="gestion-entete-actions" style={{ display: "flex", gap: 8, marginLeft: "auto", flexShrink: 0 }}>
             <InstallAppButton name={tenant?.name} logoUrl={tenant?.logo_url} themeColor={COLOR} />
             <button onClick={() => goToMoftal(navigate)} title="Retour sur Moftal" style={{ display: "inline-flex", alignItems: "center", gap: 6, whiteSpace: "nowrap", ...btn("rgba(255,255,255,0.2)"), fontSize: 13 }}><MoftalMark /> Moftal</button>
           </div>
@@ -413,7 +413,7 @@ export default function GestionArtisan() {
                 <CarreauPhoto tenantCode={tenantCode!} articleId={s.id} imageUrl={s.image_url} couleur={COLOR}
                   onChange={url => setServices(xs => xs.map(x => x.id === s.id ? { ...x, image_url: url } : x))}
                   style={{ float: "left", marginInlineEnd: 12 }} />
-                <div style={{ display: "flex", justifyContent: "space-between" }}>
+                <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between" }}>
                   <div>
                     <div style={{ fontWeight: 600 }}>{s.nom}</div>
                     <div style={{ fontSize: 12, color: COLOR, fontWeight: 600 }}>{s.categorie}</div>

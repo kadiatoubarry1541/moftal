@@ -852,7 +852,7 @@ export default function TerreAdam() {
                         {/* Filtre admin en chips */}
                         {isAdmin && (
                           <div className="flex items-center justify-end px-0.5">
-                            <div className="flex gap-1">
+                            <div className="flex flex-wrap gap-1">
                               <button
                                 type="button"
                                 onClick={() => { setFilterScope('all'); loadGroups(); }}

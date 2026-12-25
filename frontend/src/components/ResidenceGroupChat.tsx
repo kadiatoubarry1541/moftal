@@ -387,7 +387,7 @@ export function ResidenceGroupChat({ group, myNumeroH, userData }: Props) {
                         </span>
                       </div>
                     )}
-                    <div className="flex items-center justify-end gap-2 mt-2">
+                    <div className="flex flex-wrap items-center justify-end gap-2 mt-2">
                       {(msg.type === 'text' || msg.messageType === 'text') && msg.content && (
                         <button onClick={() => openShare(msg)} className="text-[10px] text-gray-400 hover:text-emerald-600 font-semibold" title={t('terre_adam.share_to_level')}>
                           ↗️ Partager
@@ -570,7 +570,7 @@ export function ResidenceGroupChat({ group, myNumeroH, userData }: Props) {
             ) : sousPrefectureLevel && canShareToSousPrefecture ? (
               <>
                 <p className="text-sm text-gray-600 mb-4">Envoyer ce message au niveau {sousPrefectureLevel.label} ?</p>
-                <div className="flex gap-2">
+                <div className="flex flex-wrap gap-2">
                   <button onClick={() => setShareMsg(null)} className="flex-1 py-2.5 rounded-xl border border-gray-200 text-gray-700 font-semibold text-sm">Annuler</button>
                   <button onClick={confirmShare} disabled={shareSending} className="flex-1 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm disabled:opacity-50">
                     {shareSending ? '...' : 'Partager'}

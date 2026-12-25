@@ -763,9 +763,9 @@ export default function GestionClinique() {
                 {recentPatients.length === 0 ? (
                   <div style={{ padding: "32px 20px", textAlign: "center", color: "#94a3b8", fontSize: 13 }}>Aucun patient enregistré pour le moment</div>
                 ) : recentPatients.map(p => (
-                  <div key={p.id} style={{ display: "flex", alignItems: "center", gap: 12, padding: "12px 20px", borderBottom: "1px solid #f8fafc" }}>
+                  <div key={p.id} style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 12, padding: "12px 20px", borderBottom: "1px solid #f8fafc" }}>
                     <div style={{ width: 36, height: 36, borderRadius: "50%", background: `linear-gradient(135deg,${TEAL},${TEAL_LIGHT})`, display: "flex", alignItems: "center", justifyContent: "center", color: "white", fontWeight: 700, fontSize: 13, flexShrink: 0 }}>{p.prenom?.charAt(0)}</div>
-                    <div style={{ flex: 1, minWidth: 0 }}>
+                    <div style={{ flex: "1 1 150px", minWidth: 0 }}>
                       <div style={{ fontWeight: 600, color: "#0f172a", fontSize: 13 }}>{p.prenom} {p.nom}</div>
                       <div style={{ fontSize: 11, color: "#94a3b8" }}>{p.numero_matricule}{p.telephone ? ` · ${p.telephone}` : ""}</div>
                     </div>
@@ -810,7 +810,7 @@ export default function GestionClinique() {
                         <td style={{ padding: "11px 16px" }}>
                           <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
                             <div style={{ width: 36, height: 36, borderRadius: "50%", background: `linear-gradient(135deg,${TEAL},${TEAL_LIGHT})`, display: "flex", alignItems: "center", justifyContent: "center", color: "white", fontSize: 12, fontWeight: 700, flexShrink: 0, overflow: "hidden" }}>{p.photo_url ? <img src={getPhotoUrl(p.photo_url) || ""} alt="" style={{ width: "100%", height: "100%", objectFit: "cover" }} /> : p.prenom?.charAt(0)}</div>
-                            <span style={{ fontWeight: 600, color: "#0f172a" }}>{p.prenom} {p.nom}</span>
+                            <span style={{ fontWeight: 600, color: "#0f172a", minWidth: 120 }}>{p.prenom} {p.nom}</span>
                           </div>
                         </td>
                         <td style={{ padding: "11px 16px", color: "#64748b" }}>{p.sexe || "—"}</td>
@@ -1498,7 +1498,7 @@ export default function GestionClinique() {
                             <td style={{ padding: "11px 14px", color: TEAL_DARK, fontWeight: 600 }}>{fmtMoney(m.prix_unitaire)}</td>
                             <td style={{ padding: "11px 14px", color: m.date_expiration && new Date(m.date_expiration) < new Date() ? "#ef4444" : "#64748b" }}>{fmtDate(m.date_expiration)}</td>
                             <td style={{ padding: "11px 14px" }}>
-                              <div style={{ display: "flex", gap: 6 }}>
+                              <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
                                 <button onClick={() => { setForm({ ...m }); setModal("edit-stock"); }} style={{ padding: "4px 10px", background: "#eff6ff", color: "#0369a1", border: "1px solid #bfdbfe", borderRadius: 6, cursor: "pointer", fontSize: 11, fontWeight: 600 }}>Modifier</button>
                                 <button onClick={async () => { if (confirm(`Supprimer ${m.nom} du stock ?`)) { const d = await del(`/pharmacy/stock/${m.id}`); if (d.success) { reloadPharmacy(); showToast("Médicament supprimé"); } else showToast(d.message || "Erreur", false); }}} style={{ padding: "4px 10px", background: "#fef2f2", color: "#ef4444", border: "1px solid #fecaca", borderRadius: 6, cursor: "pointer", fontSize: 11, fontWeight: 600 }}>Supprimer</button>
                               </div>

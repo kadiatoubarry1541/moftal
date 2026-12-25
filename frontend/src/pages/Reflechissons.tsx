@@ -221,7 +221,7 @@ export default function Reflechissons() {
       <ErreurChargement visible={erreurChargement} onRetry={() => { setErreurChargement(false); loadReflections(); }} />
       <button
         onClick={() => window.history.back()}
-        className="mb-6 px-4 py-2 bg-gray-100 hover:bg-gray-200 text-gray-700 font-medium rounded-lg transition-colors duration-200 flex items-center gap-2"
+        className="mb-6 px-4 py-2 bg-gray-100 hover:bg-gray-200 text-gray-700 font-medium rounded-lg transition-colors duration-200 flex items-center gap-2 whitespace-nowrap shrink-0"
       >
         ← Retour
       </button>
@@ -401,7 +401,7 @@ export default function Reflechissons() {
                 )}
               </div>
               
-              <div className="flex gap-2">
+              <div className="flex flex-wrap gap-2">
                 <button
                   onClick={() => setSelectedReflection(reflection)}
                   className="flex-1 px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition-colors duration-200 text-sm"
@@ -503,7 +503,7 @@ export default function Reflechissons() {
                   />
                 </div>
               </div>
-              <div className="flex gap-4 mt-6">
+              <div className="flex flex-wrap gap-4 mt-6">
                 <button
                   onClick={createReflection}
                   className="flex-1 px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition-colors duration-200"
@@ -525,7 +525,7 @@ export default function Reflechissons() {
         {selectedReflection && (
           <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
             <div className="bg-white rounded-xl shadow-lg p-6 max-w-4xl w-full mx-4 max-h-[90vh] overflow-y-auto">
-              <div className="flex justify-between items-center mb-4">
+              <div className="flex flex-wrap justify-between items-center mb-4 gap-3">
                 <h3 className="text-xl font-semibold text-gray-900">{selectedReflection.title}</h3>
                 <button
                   onClick={() => setSelectedReflection(null)}
@@ -591,7 +591,7 @@ export default function Reflechissons() {
               )}
               
               {/* Actions */}
-              <div className="flex gap-4">
+              <div className="flex flex-wrap gap-4">
                 <button
                   onClick={() => toggleLikeReflection(selectedReflection.id)}
                   className={`px-6 py-2 text-white rounded-lg transition-colors duration-200 ${likedReflections.has(selectedReflection.id) ? 'bg-pink-600 hover:bg-pink-700' : 'bg-indigo-600 hover:bg-indigo-700'}`}

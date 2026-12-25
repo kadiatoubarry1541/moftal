@@ -162,7 +162,7 @@ export default function Identite() {
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
       <button
         onClick={() => window.history.back()}
-        className="mb-6 px-4 py-2 bg-gray-100 hover:bg-gray-200 text-gray-700 font-medium rounded-lg transition-colors duration-200 flex items-center gap-2"
+        className="mb-6 px-4 py-2 bg-gray-100 hover:bg-gray-200 text-gray-700 font-medium rounded-lg transition-colors duration-200 flex items-center gap-2 whitespace-nowrap shrink-0"
       >
         ← Retour
       </button>
@@ -172,7 +172,7 @@ export default function Identite() {
           <h3 className="text-xl font-semibold text-slate-700 flex items-center gap-2">
             🆔 Mon Identité
           </h3>
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"
               onClick={() => {
@@ -348,7 +348,7 @@ export default function Identite() {
             {passwordSuccess && (
               <p className="text-sm text-green-600">{passwordSuccess}</p>
             )}
-            <div className="flex justify-end gap-2 pt-2">
+            <div className="flex flex-wrap justify-end gap-2 pt-2">
               <button
                 type="button"
                 onClick={() => !passwordLoading && setShowPasswordModal(false)}
@@ -433,7 +433,7 @@ export default function Identite() {
             {deleteError && (
               <p className="text-sm text-red-600">{deleteError}</p>
             )}
-            <div className="flex justify-end gap-2 pt-2">
+            <div className="flex flex-wrap justify-end gap-2 pt-2">
               <button
                 type="button"
                 onClick={() => !deleteLoading && setShowDeleteModal(false)}

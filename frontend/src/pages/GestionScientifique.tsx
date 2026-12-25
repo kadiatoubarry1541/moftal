@@ -159,13 +159,13 @@ export default function GestionScientifique() {
       <style>{`@keyframes spin{to{transform:rotate(360deg)}} @keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}} @media(max-width:640px){.gestion-btn-secondary{display:none!important}}`}</style>
 
       <div style={{ background:"linear-gradient(135deg,#3730a3,#4338ca)", padding:"28px 28px 0" }}>
-        <div style={{ display:"flex", alignItems:"center", gap:14, marginBottom:20 }}>
+        <div className="gestion-entete" style={{ display:"flex", alignItems:"center", gap:14, marginBottom:20 }}>
           <TenantLogo tenantCode={tenantCode} logoUrl={tenant?.logo_url} fallback="🔬" size={56} radius={12} style={{ background: "rgba(255,255,255,0.15)" }} />
           <div style={{ flex:1, minWidth:0, overflow:"hidden" }}>
             <div style={{ fontWeight:800, color:"white", fontSize:20, overflow:"hidden", textOverflow:"ellipsis", whiteSpace:"nowrap" }}>{tenant?.name || "Scientifiques"}</div>
             <div style={{ fontSize:12, color:"rgba(255,255,255,0.75)", marginTop:2 }}>Scientifiques & Recherche</div>
           </div>
-          <div style={{ display:"flex", gap:8, flexShrink:0 }}>
+          <div className="gestion-entete-actions" style={{ display:"flex", gap:8, flexShrink:0 }}>
             <InstallAppButton name={tenant?.name} logoUrl={tenant?.logo_url} themeColor={INDIGO} />
             <button className="gestion-btn-secondary" onClick={() => navigate(`/scientifique/${tenantCode}`)} style={{ background:"rgba(255,255,255,0.15)", color:"white", border:"1px solid rgba(255,255,255,0.3)", borderRadius:8, padding:"8px 14px", cursor:"pointer", fontWeight:600, fontSize:13 }}>🌐 Vitrine</button>
             <button onClick={() => goToMoftal(navigate)} title="Retour sur Moftal" style={{ display: "inline-flex", alignItems: "center", gap: 6, whiteSpace: "nowrap", background:"rgba(255,255,255,0.15)", color:"white", border:"none", borderRadius:8, padding:"8px 16px", cursor:"pointer", fontWeight:600, fontSize:13 }}><MoftalMark /> Moftal</button>

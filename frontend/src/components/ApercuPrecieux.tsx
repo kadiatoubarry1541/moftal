@@ -73,7 +73,7 @@ export default function ApercuPrecieux() {
 
   return (
     <div className="bg-white border border-amber-200 rounded-2xl p-4 mb-5">
-      <div className="flex items-start justify-between gap-2 mb-1">
+      <div className="flex flex-wrap items-start justify-between gap-2 mb-1">
         <h2 className="font-bold text-gray-900">💎 {tr('Aperçu : la page Amitié d\'un membre')}</h2>
         <button type="button" onClick={() => { setAmis(AMIS_EXEMPLE); setGalerie(null); }}
           className="shrink-0 text-xs text-amber-700 border border-amber-200 rounded-lg px-2 py-1">↺ {tr('Recommencer')}</button>

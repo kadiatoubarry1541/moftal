@@ -174,7 +174,7 @@ export function CommanderProduitModal({ product, couleur = "#16a34a", onClose }:
           )}
           {erreur && <p className="mt-3 text-sm text-red-600">{erreur}</p>}
 
-          <div className="flex gap-3 mt-5">
+          <div className="flex flex-wrap gap-3 mt-5">
             <button onClick={commander} disabled={envoi} className="flex-1 py-3 text-white rounded-xl font-semibold disabled:opacity-60" style={{ background: couleur }}>
               {envoi ? tr("Envoi…") : tr("🛒 Envoyer ma commande")}
             </button>

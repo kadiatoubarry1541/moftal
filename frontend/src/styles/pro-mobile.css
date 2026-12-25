@@ -10,6 +10,16 @@
   --pro-gutter: 12px;
 }
 
+/* Barre du haut des sites vitrines : elle grandit avec le nom de l'établissement
+   (hauteur fixe : un nom long sortait de la barre sur tablette) */
+.pro-page nav[style*="sticky"] > div {
+  height: auto !important;
+  min-height: 60px;
+  gap: 8px 16px;
+  padding-top: 6px !important;
+  padding-bottom: 6px !important;
+}
+
 @media (max-width: 640px) {
   /* Sections pleine largeur : 12 px de marge de chaque côté */
   .pro-page section,
@@ -77,8 +87,20 @@
     row-gap: 8px;
   }
 
+  /* En-tête d'une gestion : logo + nom sur toute la largeur, boutons dessous
+     (le nom n'est plus écrasé dans une colonne de 100 px) */
+  .pro-page .gestion-entete {
+    flex-wrap: wrap;
+    row-gap: 10px;
+  }
+  .pro-page .gestion-entete-actions {
+    flex: 1 0 100% !important;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+  }
+
   /* Barres de navigation des sites vitrines : tout reste visible (retour à la ligne) */
-  .pro-page nav > div {
+  .pro-page nav[style*="sticky"] > div {
     height: auto !important;
     min-height: 56px;
     flex-wrap: wrap !important;
@@ -88,21 +110,21 @@
     padding-left: var(--pro-gutter) !important;
     padding-right: var(--pro-gutter) !important;
   }
-  .pro-page nav > div > div {
+  .pro-page nav[style*="sticky"] > div > div {
     min-width: 0;
   }
   /* Liens du menu + bouton : une seule ligne qui défile au doigt */
-  .pro-page nav > div > div:last-child {
+  .pro-page nav[style*="sticky"] > div > div:last-child {
     width: 100%;
     flex-wrap: nowrap !important;
     overflow-x: auto;
     scrollbar-width: none;
     gap: 16px !important;
   }
-  .pro-page nav > div > div:last-child::-webkit-scrollbar {
+  .pro-page nav[style*="sticky"] > div > div:last-child::-webkit-scrollbar {
     display: none;
   }
-  .pro-page nav > div > div:last-child > * {
+  .pro-page nav[style*="sticky"] > div > div:last-child > * {
     flex-shrink: 0;
   }
 
