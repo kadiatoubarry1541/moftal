@@ -64,7 +64,7 @@ async function checkDatabase() {
     // 4. Synchroniser les modèles (créer les tables si elles n'existent pas)
     console.log('4️⃣ Synchronisation des modèles avec la base de données...');
     try {
-      await syncGameModels({ alter: true });
+      await syncGameModels({ alter: { drop: false } });
       console.log('   ✅ Synchronisation réussie\n');
     } catch (error) {
       console.log(`   ⚠️  Erreur lors de la synchronisation: ${error.message}`);

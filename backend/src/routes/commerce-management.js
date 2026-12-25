@@ -1,3 +1,5 @@
+import { refusArticles } from '../utils/articlesVente.js';
+import { uneSeuleFois } from '../utils/uneSeuleFois.js';
 import express from 'express';
 import { suivreProduitsDansEchange } from '../services/syncEchange.js';
 import { syncAccountFromTenant } from '../utils/tenantSync.js';
@@ -16,6 +18,7 @@ router.use('/:tenantCode/products', suivreProduitsDansEchange('commerce_products
 const verifyTenant = avecAccesEmployes(verifyTenantProprietaire);
 
 export async function ensureStaffTable() {
+  return uneSeuleFois('commerce-management:ensureStaffTable', async () => {
   await sequelize.query(`
     CREATE TABLE IF NOT EXISTS commerce_staff (
       id           SERIAL PRIMARY KEY,
@@ -29,6 +32,7 @@ export async function ensureStaffTable() {
       created_at   TIMESTAMPTZ DEFAULT NOW()
     );
   `);
+  });
 }
 
 // Vérifie que le tenant appartient à l'utilisateur connecté (propriétaire, membre du
@@ -79,6 +83,7 @@ function pasCaissier(req, res, next) {
 
 // ─── EXTRAS (traçabilité stock, annulation de vente) ───────────────────────────
 export async function ensureCommerceExtras() {
+  return uneSeuleFois('commerce-management:ensureCommerceExtras', async () => {
   await sequelize.query(`
     CREATE TABLE IF NOT EXISTS commerce_stock_movements (
       id           SERIAL PRIMARY KEY,
@@ -103,10 +108,12 @@ export async function ensureCommerceExtras() {
       created_at   TIMESTAMPTZ DEFAULT NOW()
     );
   `);
+  });
 }
 
 // ─── FOURNISSEURS & ACHATS ──────────────────────────────────────────────────────
 async function ensureSuppliersTables() {
+  return uneSeuleFois('commerce-management:ensureSuppliersTables', async () => {
   await sequelize.query(`
     CREATE TABLE IF NOT EXISTS commerce_suppliers (
       id           SERIAL PRIMARY KEY,
@@ -128,6 +135,7 @@ async function ensureSuppliersTables() {
       created_at    TIMESTAMPTZ DEFAULT NOW()
     );
   `);
+  });
 }
 
 // Avec une transaction, une erreur fait tout annuler (rien de perdu en silence).
@@ -192,6 +200,7 @@ router.delete('/:tenantCode/staff/:id', authenticate, verifyTenant, pasCaissier,
 
 // ─── AVIS CLIENTS ────────────────────────────────────────────────────────────────
 export async function ensureCommerceReviewsTable() {
+  return uneSeuleFois('commerce-management:ensureCommerceReviewsTable', async () => {
   await sequelize.query(`
     CREATE TABLE IF NOT EXISTS commerce_reviews (
       id           SERIAL PRIMARY KEY,
@@ -203,6 +212,7 @@ export async function ensureCommerceReviewsTable() {
       created_at   TIMESTAMPTZ DEFAULT NOW()
     );
   `);
+  });
 }
 
 router.get('/:tenantCode/reviews', authenticate, verifyTenant, async (req, res) => {
@@ -397,6 +407,8 @@ router.post('/:tenantCode/sales', authenticate, verifyTenant, async (req, res) =
     const code = req.params.tenantCode;
     if (!Array.isArray(items) || items.length === 0) return res.status(400).json({ success: false, message: 'Ajoutez au moins un article.' });
     if (est_credit && !String(client_nom || '').trim()) return res.status(400).json({ success: false, message: 'Nom du client obligatoire pour une vente à crédit.' });
+    const refus = refusArticles(items);
+    if (refus) return res.status(400).json({ success: false, message: refus });
     const brut = (items || []).reduce((s, i) => s + (+i.prix_unitaire || 0) * (+i.quantite || 1), 0);
     const total = Math.max(0, brut - (+remise || 0));
     // Argent reçu : ce qui est saisi ; sinon tout (vente comptant) ou rien (crédit)

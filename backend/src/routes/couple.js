@@ -1,3 +1,4 @@
+import { uneSeuleFois } from '../utils/uneSeuleFois.js';
 import express from 'express';
 import { relationsConfirmees, lienDeSang, lienDeclare, ontDesEnfantsEnsemble } from '../utils/liensFamille.js';
 import multer from 'multer';
@@ -28,6 +29,7 @@ router.use(authenticate);
 
 // Crée la table couple_activities si elle n'existe pas (dev ET production)
 async function ensureCoupleActivityTable() {
+  return uneSeuleFois('couple:ensureCoupleActivityTable', async () => {
   try {
     await sequelize.query(`
       CREATE TABLE IF NOT EXISTS "couple_activities" (
@@ -49,11 +51,14 @@ async function ensureCoupleActivityTable() {
     await sequelize.query(`ALTER TABLE "couple_activities" ALTER COLUMN "media_url" TYPE TEXT;`).catch(() => {});
   } catch (err) {
     console.warn('⚠️ ensureCoupleActivityTable:', err.message);
+    throw err; // réessayé à la prochaine requête
   }
+  }).catch(() => {});
 }
 
 // Crée la table couple_messages si elle n'existe pas (dev ET production)
 async function ensureCoupleMessagesTable() {
+  return uneSeuleFois('couple:ensureCoupleMessagesTable', async () => {
   try {
     await sequelize.query(`
       CREATE TABLE IF NOT EXISTS "couple_messages" (
@@ -71,7 +76,9 @@ async function ensureCoupleMessagesTable() {
     await sequelize.query(`CREATE INDEX IF NOT EXISTS idx_cm_link ON "couple_messages" ("link_id");`).catch(() => {});
   } catch (err) {
     console.warn('⚠️ ensureCoupleMessagesTable:', err.message);
+    throw err; // réessayé à la prochaine requête
   }
+  }).catch(() => {});
 }
 
 /** Vérifie que l'utilisateur fait bien partie de ce lien de couple. */

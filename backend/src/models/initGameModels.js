@@ -44,7 +44,7 @@ export const initGameModels = () => {
 export const syncGameModels = async (options = {}) => {
   try {
     const syncOptions = {
-      alter: true,
+      alter: { drop: false },
       ...options
     };
 

@@ -6,6 +6,7 @@
  * Matières : Coran, Tajwid, Hadith, Fiqh, Arabe, Histoire islamique, Morale
  */
 
+import { uneSeuleFois } from '../utils/uneSeuleFois.js';
 import express from 'express';
 import { notifierMembreEtablissement, ajouterRouteNotificationsApp } from '../utils/notificationsEtablissement.js';
 import { ajouterRoutesPhotosSite } from './photosSiteEtablissement.js';
@@ -22,14 +23,13 @@ import { ajouterRoutesCoursEtBibliotheque, personnelRelie, nomPersonnel, prepare
 import { photoDepuisFormulaire } from '../services/fichiersBase.js';
 
 // Photo facultative des apprenants et des enseignants
-let colonnesPhotoPretes = false;
 async function ensureColonnesPhoto() {
-  if (colonnesPhotoPretes) return;
+  return uneSeuleFois('madrasa-management:ensureColonnesPhoto', async () => {
   await sequelize.query(`
     ALTER TABLE madrasa_students ADD COLUMN IF NOT EXISTS photo_url TEXT;
     ALTER TABLE madrasa_staff    ADD COLUMN IF NOT EXISTS photo_url TEXT;
   `);
-  colonnesPhotoPretes = true;
+  });
 }
 
 const router = attraperErreursAsync(express.Router());
@@ -67,9 +67,8 @@ for (const methode of ['get', 'post', 'put', 'delete']) {
 // une ligne de madrasa_member_students. L'ancienne colonne
 // madrasa_members.linked_student_id reste remplie (dernier enfant relié) et
 // ses valeurs existantes sont recopiées une fois dans la table de liens.
-let liensMadrasaPrets = false;
 export async function ensureLiensParentsMadrasa() {
-  if (liensMadrasaPrets) return;
+  return uneSeuleFois('madrasa-management:ensureLiensParentsMadrasa', async () => {
   await sequelize.query(`
     CREATE TABLE IF NOT EXISTS madrasa_member_students (
       id          SERIAL PRIMARY KEY,
@@ -86,7 +85,7 @@ export async function ensureLiensParentsMadrasa() {
       WHERE m.linked_student_id IS NOT NULL AND m.is_active = true
     ON CONFLICT (tenant_code, numero_h, student_id) DO NOTHING;
   `);
-  liensMadrasaPrets = true;
+  });
 }
 
 // Étudiants de l'institut suivis par ce membre actif : enfants reliés par la

@@ -1,3 +1,4 @@
+import { uneSeuleFois } from '../utils/uneSeuleFois.js';
 import express from 'express';
 import multer from 'multer';
 import { Op } from 'sequelize';
@@ -30,6 +31,7 @@ router.use(authenticate);
 
 // Crée la table friend_messages si elle n'existe pas (dev ET production)
 async function ensureFriendMessagesTable() {
+  return uneSeuleFois('friends:ensureFriendMessagesTable', async () => {
   try {
     await sequelize.query(`
       CREATE TABLE IF NOT EXISTS "friend_messages" (
@@ -47,7 +49,9 @@ async function ensureFriendMessagesTable() {
     await sequelize.query(`CREATE INDEX IF NOT EXISTS idx_fm_link ON "friend_messages" ("link_id");`).catch(() => {});
   } catch (err) {
     console.warn('⚠️ ensureFriendMessagesTable:', err.message);
+    throw err; // réessayé à la prochaine requête
   }
+  }).catch(() => {});
 }
 
 /** Vérifie que l'utilisateur fait bien partie de cette amitié. */
@@ -96,6 +100,7 @@ async function estAmitiePrecieuse(friend) {
 }
 
 async function ensureFriendSouvenirsTable() {
+  return uneSeuleFois('friends:ensureFriendSouvenirsTable', async () => {
   try {
     await sequelize.query(`
       CREATE TABLE IF NOT EXISTS "friend_souvenirs" (
@@ -110,7 +115,9 @@ async function ensureFriendSouvenirsTable() {
     `);
   } catch (err) {
     console.warn('⚠️ ensureFriendSouvenirsTable:', err.message);
+    throw err; // réessayé à la prochaine requête
   }
+  }).catch(() => {});
 }
 
 /**

@@ -39,7 +39,7 @@ const connectDB_Temps = async () => {
     await sequelizeTemps.authenticate();
     console.log('✅ PostgreSQL [temps → enfants_adam_eve] connecté');
     if (process.env.NODE_ENV === 'development') {
-      await sequelizeTemps.sync({ alter: true });
+      await sequelizeTemps.sync({ alter: { drop: false } });
       console.log('✅ Modèles [temps] synchronisés');
     } else {
       await sequelizeTemps.sync({ force: false });

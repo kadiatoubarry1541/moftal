@@ -98,7 +98,8 @@ router.post('/', async (req, res) => {
       if (!gratuite) {
         const [debit] = await sequelize.query(
           `UPDATE gallery_points SET points_disponibles = points_disponibles - :prix, updated_at = NOW()
-           WHERE numero_h = :numeroH AND points_disponibles >= :prix RETURNING points_disponibles`,
+           WHERE numero_h = :numeroH AND points_disponibles >= :prix
+             AND (expires_at IS NULL OR expires_at >= NOW()) RETURNING points_disponibles`,
           { replacements: { numeroH, prix: PRIX_POINTS }, transaction }
         );
         if (!debit || debit.length === 0) return { refus: true };
