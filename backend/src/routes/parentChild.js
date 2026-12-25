@@ -1,3 +1,4 @@
+import { uneSeuleFois } from '../utils/uneSeuleFois.js';
 import express from 'express';
 import multer from 'multer';
 import { authenticate } from '../middleware/auth.js';
@@ -40,6 +41,7 @@ setTimeout(() => { ensureTableFiches().catch((e) => console.warn('⚠️ enfants
 
 // Crée la table parent_child_activities si elle n'existe pas (dev ET production)
 async function ensureParentChildActivityTable() {
+  return uneSeuleFois('parentChild:ensureParentChildActivityTable', async () => {
   try {
     await sequelize.query(`
       CREATE TABLE IF NOT EXISTS "parent_child_activities" (
@@ -61,11 +63,14 @@ async function ensureParentChildActivityTable() {
     await sequelize.query(`ALTER TABLE "parent_child_activities" ALTER COLUMN "media_url" TYPE TEXT;`).catch(() => {});
   } catch (err) {
     console.warn('⚠️ ensureParentChildActivityTable:', err.message);
+    throw err; // réessayé à la prochaine requête
   }
+  }).catch(() => {});
 }
 
 // Crée la table parent_child_messages si elle n'existe pas (dev ET production)
 async function ensureParentChildMessagesTable() {
+  return uneSeuleFois('parentChild:ensureParentChildMessagesTable', async () => {
   try {
     await sequelize.query(`
       CREATE TABLE IF NOT EXISTS "parent_child_messages" (
@@ -83,7 +88,9 @@ async function ensureParentChildMessagesTable() {
     await sequelize.query(`CREATE INDEX IF NOT EXISTS idx_pcm_link ON "parent_child_messages" ("link_id");`).catch(() => {});
   } catch (err) {
     console.warn('⚠️ ensureParentChildMessagesTable:', err.message);
+    throw err; // réessayé à la prochaine requête
   }
+  }).catch(() => {});
 }
 
 /**
@@ -862,6 +869,7 @@ async function verifierOffrePaire(res, { parentNumeroH, childNumeroH, genre, num
 router.get('/gallery-offer', async (req, res) => {
   try {
     const { parentNumeroH, childNumeroH } = req.query;
+    if (!parentNumeroH || !childNumeroH) return res.status(400).json({ success: false, message: 'parentNumeroH et childNumeroH requis' });
     if (req.user.numeroH !== parentNumeroH && req.user.numeroH !== childNumeroH && !isAdmin(req.user)) {
       return res.status(403).json({ success: false, message: 'Accès non autorisé' });
     }

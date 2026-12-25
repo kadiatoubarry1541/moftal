@@ -39,7 +39,7 @@ const connectDB_Diangou = async () => {
     await sequelizeDiangou.authenticate();
     console.log('✅ PostgreSQL [diangou → enfants_adam_eve] connecté');
     if (process.env.NODE_ENV === 'development') {
-      await sequelizeDiangou.sync({ alter: true });
+      await sequelizeDiangou.sync({ alter: { drop: false } });
       console.log('✅ Modèles [diangou] synchronisés');
     } else {
       await sequelizeDiangou.sync({ force: false });

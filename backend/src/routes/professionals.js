@@ -1,3 +1,4 @@
+import { uneSeuleFois } from '../utils/uneSeuleFois.js';
 import express from 'express';
 import { sansContacts, estUrgence } from '../utils/contactsPro.js';
 import { refusContact } from '../utils/filtreContacts.js';
@@ -606,14 +607,13 @@ router.get('/tenant-icon-badged/:tenantCode', async (req, res) => {
 // gestion qui dessine l'icône (logo, ou initiale sur la couleur du secteur) en PNG
 // 512×512 et l'enregistre ici. « source » dit à partir de quoi elle a été dessinée,
 // pour la redessiner quand le logo change.
-let tenantIconColumnsReady = false;
 async function ensureTenantIconColumns() {
-  if (tenantIconColumnsReady) return;
+  return uneSeuleFois('professionals:ensureTenantIconColumns', async () => {
   await sequelize.query(`
     ALTER TABLE management_tenants ADD COLUMN IF NOT EXISTS icon_png TEXT;
     ALTER TABLE management_tenants ADD COLUMN IF NOT EXISTS icon_source VARCHAR(200);
   `);
-  tenantIconColumnsReady = true;
+  });
 }
 
 // GET /api/professionals/tenant-icon-png/:tenantCode/source — d'où vient l'icône actuelle

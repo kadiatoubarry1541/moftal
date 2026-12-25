@@ -2,6 +2,7 @@ import { Sequelize } from 'sequelize';
 import dotenv from 'dotenv';
 import path from 'path';
 import { fileURLToPath } from 'url';
+import '../utils/causeErreurSql.js'; // avant toute connexion : garde la vraie cause d'une requête refusée
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -79,9 +80,11 @@ sequelize.query = (sql, options) => {
     sql = sql.replace(OPERATEUR_COLLE, '$1 $2');
   }
   const rep = options?.replacements;
-  if (rep && typeof rep === 'object' && !Array.isArray(rep) && Object.values(rep).includes(undefined)) {
+  // NaN (identifiant ou nombre illisible) : écrit tel quel il devenait un nom de colonne
+  const vide = (v) => v === undefined || Number.isNaN(v);
+  if (rep && typeof rep === 'object' && !Array.isArray(rep) && Object.values(rep).some(vide)) {
     const propres = {};
-    for (const [cle, valeur] of Object.entries(rep)) propres[cle] = valeur === undefined ? null : valeur;
+    for (const [cle, valeur] of Object.entries(rep)) propres[cle] = vide(valeur) ? null : valeur;
     options = { ...options, replacements: propres };
   }
   return queryOriginale(sql, options);
@@ -114,8 +117,7 @@ const connectDB = async () => {
       console.log('💡 Les tables seront créées automatiquement au premier usage');
       console.log('💡 Pour vérifier manuellement, exécutez: npm run check-db');
       // Continuer même si les modèles Game ne sont pas initialisés
-      // Les tables seront créées automatiquement avec alter: true
-    }
+      }
     
     return sequelize;
   } catch (error) {

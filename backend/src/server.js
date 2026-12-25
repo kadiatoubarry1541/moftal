@@ -98,6 +98,8 @@ import { enregistrerErreur } from './services/journalErreurs.js';
 import { problemeCleJwt } from './utils/verifierCleJwt.js';
 import erreursRoutes from './routes/erreurs.js';
 import sitemapRoutes from './routes/sitemap.js';
+import { suivreErreursSql } from './utils/causeErreurSql.js';
+import { gestionStricte } from './middleware/gestionStricte.js';
 import { idempotence } from './middleware/idempotence.js';
 import { echecsSynchro } from './middleware/echecsSynchro.js';
 import quotasRoutes from './routes/quotas.js';
@@ -398,9 +400,11 @@ app.use('/api', mediasPrivesMiddleware);
 // n'est enregistré qu'une seule fois, même s'il arrive plusieurs fois
 // Envoi hors ligne refusé : enregistré et signalé (personne, responsable, admins).
 // Placé avant erreursDonnees pour lire le statut et le message déjà corrigés.
+app.use('/api', suivreErreursSql);
 app.use('/api', echecsSynchro);
 app.use('/api', erreursDonnees);
 app.use('/api', idempotence);
+app.use('/api', gestionStricte);
 
 // Servir les fichiers uploads (photos, vidéos)
 app.use('/uploads', express.static(path.join(__dirname, '../uploads'), {
@@ -589,6 +593,9 @@ app.get('/api/files/:filename', (req, res) => {
     }
   });
 });
+
+// Adresse d'API inconnue : réponse JSON 404, jamais la page du site (HTML, code 200)
+app.use('/api', (req, res) => res.status(404).json({ success: false, message: 'Route non trouvée' }));
 
 // Middleware pour gérer les erreurs d'upload (multer) - DOIT être APRÈS les routes
 app.use(handleUploadError);

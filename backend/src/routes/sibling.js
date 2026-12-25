@@ -1,3 +1,4 @@
+import { uneSeuleFois } from '../utils/uneSeuleFois.js';
 import express from 'express';
 import { authenticate } from '../middleware/auth.js';
 import User from '../models/User.js';
@@ -16,6 +17,7 @@ router.use(authenticate);
  * frères/sœurs se valident directement entre eux.
  */
 async function ensureSiblingLinksTable() {
+  return uneSeuleFois('sibling:ensureSiblingLinksTable', async () => {
   try {
     await sequelize.query(`
       CREATE TABLE IF NOT EXISTS "sibling_links" (
@@ -34,7 +36,9 @@ async function ensureSiblingLinksTable() {
     await sequelize.query(`CREATE INDEX IF NOT EXISTS idx_sl_h2 ON "sibling_links" ("numero_h2");`).catch(() => {});
   } catch (err) {
     console.warn('⚠️ ensureSiblingLinksTable:', err.message);
+    throw err; // réessayé à la prochaine requête
   }
+  }).catch(() => {});
 }
 
 /** Admin : aucune condition, tout voir et tout gérer. */

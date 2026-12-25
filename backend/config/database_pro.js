@@ -44,7 +44,7 @@ const connectDB_Pro = async () => {
   }
   try {
     if (process.env.NODE_ENV === 'development') {
-      await sequelizePro.sync({ alter: true });
+      await sequelizePro.sync({ alter: { drop: false } });
       console.log('✅ Modèles [pro] synchronisés');
     } else {
       await sequelizePro.sync({ force: false });

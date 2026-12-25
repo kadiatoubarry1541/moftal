@@ -1,3 +1,4 @@
+import { uneSeuleFois } from '../utils/uneSeuleFois.js';
 import express from 'express';
 import { Op } from 'sequelize';
 import { membresDeMaFamille } from '../utils/familleArbre.js';
@@ -42,6 +43,7 @@ router.use(authenticate);
 
 // S'assurer que les colonnes photos de famille existent en TEXT
 async function ensureFamilyPhotoColumns() {
+  return uneSeuleFois('family:ensureFamilyPhotoColumns', async () => {
   try {
     const q = sequelize.getQueryInterface();
     const desc = await q.describeTable('users');
@@ -58,12 +60,15 @@ async function ensureFamilyPhotoColumns() {
     }
   } catch (err) {
     console.warn('⚠️ ensureFamilyPhotoColumns:', err.message);
+    throw err; // réessayé à la prochaine requête
   }
+  }).catch(() => {});
 }
 
 // Crée la table family_gallery si elle n'existe pas (dev ET production)
 // et s'assure que la colonne url est de type TEXT pour les base64
 async function ensureGalleryTable() {
+  return uneSeuleFois('family:ensureGalleryTable', async () => {
   try {
     // 1. Créer la table si elle n'existe pas (sans transaction — compatible PostgreSQL)
     await sequelize.query(`
@@ -87,11 +92,14 @@ async function ensureGalleryTable() {
     await sequelize.query(`ALTER TABLE "family_gallery" ALTER COLUMN "url" TYPE TEXT;`).catch(() => {});
   } catch (err) {
     console.warn('⚠️ ensureGalleryTable:', err.message);
+    throw err; // réessayé à la prochaine requête
   }
+  }).catch(() => {});
 }
 
 // Crée la table family_problem_media si elle n'existe pas
 async function ensureFamilyProblemTable() {
+  return uneSeuleFois('family:ensureFamilyProblemTable', async () => {
   try {
     await sequelize.query(`
       CREATE TABLE IF NOT EXISTS "family_problem_media" (
@@ -110,7 +118,9 @@ async function ensureFamilyProblemTable() {
     await sequelize.query(`CREATE INDEX IF NOT EXISTS idx_fpm_created_at ON "family_problem_media" ("created_at");`).catch(() => {});
   } catch (err) {
     console.warn('⚠️ ensureFamilyProblemTable:', err.message);
+    throw err; // réessayé à la prochaine requête
   }
+  }).catch(() => {});
 }
 
 // @route   GET /api/family/photos
@@ -235,6 +245,7 @@ function parseAlbums(raw) {
 }
 
 async function ensureGalleryColumn() {
+  return uneSeuleFois('family:ensureGalleryColumn', async () => {
   try {
     const q = sequelize.getQueryInterface();
     const desc = await q.describeTable('users');
@@ -243,7 +254,9 @@ async function ensureGalleryColumn() {
     }
   } catch (err) {
     console.warn('⚠️ ensureGalleryColumn:', err.message);
+    throw err; // réessayé à la prochaine requête
   }
+  }).catch(() => {});
 }
 
 // GET /api/family/gallery → retourne les albums privés de l'utilisateur
@@ -515,6 +528,7 @@ router.put('/shared-gallery/:id', upload.single('media'), async (req, res) => {
 // ─────────────────────────────────────────────────────────────────────────────
 
 async function ensureGaleriePersonnelle() {
+  return uneSeuleFois('family:ensureGaleriePersonnelle', async () => {
   await sequelize.query(`
     CREATE TABLE IF NOT EXISTS "galerie_personnelle" (
       "id"          UUID         PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -526,6 +540,7 @@ async function ensureGaleriePersonnelle() {
     );
   `);
   await sequelize.query(`CREATE INDEX IF NOT EXISTS idx_gp_numero_h ON "galerie_personnelle" ("numero_h");`).catch(() => {});
+  });
 }
 
 async function lireGaleriePersonnelle(numeroH) {

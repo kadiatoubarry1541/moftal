@@ -4,6 +4,8 @@
  * Tables   : retailer_products, retailer_sales, retailer_sale_items, retailer_clients, retailer_expenses
  */
 
+import { refusArticles } from '../utils/articlesVente.js';
+import { uneSeuleFois } from '../utils/uneSeuleFois.js';
 import express from 'express';
 import { suivreProduitsDansEchange } from '../services/syncEchange.js';
 import { authenticate } from '../middleware/auth.js';
@@ -146,6 +148,8 @@ router.get('/:tenantCode/sales', authenticate, verifyTenant, async (req, res) =>
 router.post('/:tenantCode/sales', authenticate, verifyTenant, async (req, res) => {
   try {
     const { client_nom, type_paiement, est_credit, notes, items } = req.body;
+    const refus = refusArticles(items || []);
+    if (refus) return res.status(400).json({ success: false, message: refus });
     const validItems = (items || []).filter(i => i.nom && i.prix_unitaire);
     if (!validItems.length) return res.status(400).json({ success: false, message: 'Au moins un article requis.' });
     const nomClient = String(client_nom || '').trim();
@@ -218,6 +222,7 @@ router.post('/:tenantCode/clients', authenticate, verifyTenant, async (req, res)
 
 // Remboursements de crédit : l'argent encaissé est enregistré en base
 async function ensureRetailerCreditPayments() {
+  return uneSeuleFois('retailer-management:ensureRetailerCreditPayments', async () => {
   await sequelize.query(`
     CREATE TABLE IF NOT EXISTS retailer_credit_payments (
       id           SERIAL PRIMARY KEY,
@@ -227,6 +232,7 @@ async function ensureRetailerCreditPayments() {
       created_at   TIMESTAMPTZ DEFAULT NOW()
     );
   `);
+  });
 }
 
 router.put('/:tenantCode/clients/:id/pay-credit', authenticate, verifyTenant, async (req, res) => {

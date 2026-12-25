@@ -1,3 +1,4 @@
+import { uneSeuleFois } from '../utils/uneSeuleFois.js';
 import express from 'express';
 import { notifierMembreEtablissement, ajouterRouteNotificationsApp } from '../utils/notificationsEtablissement.js';
 import { ajouterRoutesPhotosSite } from './photosSiteEtablissement.js';
@@ -21,15 +22,16 @@ const verifyTenant = avecAccesEmployes(verifyTenantProprietaire);
 const verifyMember = avecAccesEmployes(verifyMemberProprietaire);
 
 async function ensureStaffPhotoColumn() {
+  return uneSeuleFois('school-management:ensureStaffPhotoColumn', async () => {
   await sequelize.query(`ALTER TABLE school_staff ADD COLUMN IF NOT EXISTS photo_url TEXT;`);
+  });
 }
 
 // Colonnes que la page de gestion envoie et affiche : niveau de l'élève (sert à
 // former les classes et l'appel), matière et NuméroH du personnel, statut de
 // présence (présent / absent / retard), échéance des frais.
-let colonnesEcolePretes = false;
 async function ensureSchoolColumns() {
-  if (colonnesEcolePretes) return;
+  return uneSeuleFois('school-management:ensureSchoolColumns', async () => {
   await sequelize.query(`
     ALTER TABLE school_students   ADD COLUMN IF NOT EXISTS niveau VARCHAR(80);
     ALTER TABLE school_students   ADD COLUMN IF NOT EXISTS numero_h VARCHAR(60);
@@ -45,7 +47,7 @@ async function ensureSchoolColumns() {
   `);
   await preparerDroitsEnseignant();
   await migrerAnneeScolaire();
-  colonnesEcolePretes = true;
+  });
 }
 
 // Année scolaire (septembre → août) d'une date SQL, ex. « 2025-2026 »
@@ -129,9 +131,8 @@ async function nouveauMatricule(code) {
 }
 
 // Plusieurs enseignants par classe (le professeur principal en fait partie)
-let enseignantsClassesPrets = false;
 export async function ensureEnseignantsClasses() {
-  if (enseignantsClassesPrets) return;
+  return uneSeuleFois('school-management:ensureEnseignantsClasses', async () => {
   await sequelize.query(`
     CREATE TABLE IF NOT EXISTS school_classroom_teachers (
       id           SERIAL PRIMARY KEY,
@@ -142,7 +143,7 @@ export async function ensureEnseignantsClasses() {
       UNIQUE (classroom_id, staff_id)
     );
   `);
-  enseignantsClassesPrets = true;
+  });
 }
 
 /** Remplace la liste des enseignants d'une classe (seulement le personnel de l'établissement). */
@@ -164,9 +165,8 @@ async function enregistrerEnseignantsClasse(code, classroomId, ids, principalId)
 // est une ligne de school_member_students. L'ancienne colonne
 // school_members.linked_student_id reste remplie (dernier enfant relié) et ses
 // valeurs existantes sont recopiées une fois dans la table de liens.
-let liensEcolePrets = false;
 export async function ensureLiensParentsEcole() {
-  if (liensEcolePrets) return;
+  return uneSeuleFois('school-management:ensureLiensParentsEcole', async () => {
   await sequelize.query(`
     CREATE TABLE IF NOT EXISTS school_member_students (
       id          SERIAL PRIMARY KEY,
@@ -183,7 +183,7 @@ export async function ensureLiensParentsEcole() {
       WHERE m.linked_student_id IS NOT NULL AND m.is_active = true
     ON CONFLICT (tenant_code, numero_h, student_id) DO NOTHING;
   `);
-  liensEcolePrets = true;
+  });
 }
 
 // Élèves de l'établissement suivis par ce membre actif : enfants reliés par la
@@ -1028,6 +1028,7 @@ router.put('/:tenantCode/bulletins/:id/publish', authenticate, verifyTenant, asy
 // ─── DEMANDES DE PRÉ-INSCRIPTION (vitrine publique) ────────────────────────
 
 export async function ensureEnrollRequestsTable() {
+  return uneSeuleFois('school-management:ensureEnrollRequestsTable', async () => {
   await sequelize.query(`
     CREATE TABLE IF NOT EXISTS school_enroll_requests (
       id SERIAL PRIMARY KEY,
@@ -1041,6 +1042,7 @@ export async function ensureEnrollRequestsTable() {
       created_at TIMESTAMPTZ DEFAULT NOW()
     )
   `);
+  });
 }
 
 router.get('/:tenantCode/enroll-requests', authenticate, verifyTenant, async (req, res) => {
@@ -1084,6 +1086,7 @@ router.put('/:tenantCode/enroll-requests/:id/reject', authenticate, verifyTenant
 // ─── AVIS PARENTS / ÉLÈVES ──────────────────────────────────────────────────
 
 export async function ensureSchoolReviewsTable() {
+  return uneSeuleFois('school-management:ensureSchoolReviewsTable', async () => {
   await sequelize.query(`
     CREATE TABLE IF NOT EXISTS school_reviews (
       id SERIAL PRIMARY KEY,
@@ -1096,6 +1099,7 @@ export async function ensureSchoolReviewsTable() {
       created_at TIMESTAMPTZ DEFAULT NOW()
     )
   `);
+  });
 }
 
 router.get('/:tenantCode/reviews', authenticate, verifyTenant, async (req, res) => {
