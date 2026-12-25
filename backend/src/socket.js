@@ -64,6 +64,22 @@ export function initSocket(httpServer, corsOrigins) {
     }
   }
 
+  // On n'appelle que ses proches : famille, conjoint(e), ami(e) accepté(e).
+  // (Avant : n'importe quel inscrit pouvait faire sonner n'importe qui.)
+  async function peutAppeler(a, b) {
+    if (typeof b !== 'string' || !b || a === b) return false;
+    try {
+      const { estDeMaFamilleElargie } = await import('./utils/liensFamille.js');
+      if (await estDeMaFamilleElargie(a, b)) return true;
+    } catch { /* on regarde encore les amis */ }
+    try {
+      const { default: Friend } = await import('./models/Friend.js');
+      return !!(await Friend.findOne({ where: { status: 'accepted', userNumeroH: [a, b], friendNumeroH: [a, b] } }));
+    } catch {
+      return false;
+    }
+  }
+
   io.on('connection', (socket) => {
     const { numeroH, prenom, nomFamille } = socket.user;
     if (!onlineUsers.has(numeroH)) onlineUsers.set(numeroH, new Set());
@@ -100,37 +116,46 @@ export function initSocket(httpServer, corsOrigins) {
 
     // ──── Signaling WebRTC ────────────────────────────────────────────────────
 
+    // Vérifié une fois par correspondant ; tous les messages d'un appel attendent
+    // la même réponse, donc ils repartent dans l'ordre où ils sont arrivés.
+    const autorises = new Map();
+    const siAutorise = (to, faire) => {
+      if (!autorises.has(to)) autorises.set(to, peutAppeler(numeroH, to));
+      autorises.get(to).then((ok) => { if (ok) faire(); });
+    };
+
     // Appel sortant : l'appelant envoie une offre SDP
     socket.on('call-offer', ({ to, offer, callType }) => {
-      envoyerA(to, 'incoming-call', {
+      autorises.delete(to); // nouvel appel : le lien est revérifié
+      siAutorise(to, () => envoyerA(to, 'incoming-call', {
         from: numeroH,
         // Nom fixé par le serveur : un appelant ne peut pas se faire passer pour un autre
         callerName: `${prenom || ''} ${nomFamille || ''}`.trim() || 'Membre Moftal',
         offer,
         callType: callType || 'audio'
-      });
+      }));
     });
 
     // Réponse de l'appelé
     socket.on('call-answer', ({ to, answer }) => {
-      envoyerA(to, 'call-answered', { from: numeroH, answer });
+      siAutorise(to, () => envoyerA(to, 'call-answered', { from: numeroH, answer }));
       // Décroché ici : ses autres appareils arrêtent de sonner
       socket.to(`user-${numeroH}`).emit('call-ended', { from: to });
     });
 
     // Échange de candidats ICE
     socket.on('ice-candidate', ({ to, candidate }) => {
-      envoyerA(to, 'ice-candidate', { from: numeroH, candidate });
+      siAutorise(to, () => envoyerA(to, 'ice-candidate', { from: numeroH, candidate }));
     });
 
     // Fin d'appel
     socket.on('call-end', ({ to }) => {
-      envoyerA(to, 'call-ended', { from: numeroH });
+      siAutorise(to, () => envoyerA(to, 'call-ended', { from: numeroH }));
     });
 
     // Appel refusé
     socket.on('call-rejected', ({ to }) => {
-      envoyerA(to, 'call-rejected', { from: numeroH });
+      siAutorise(to, () => envoyerA(to, 'call-rejected', { from: numeroH }));
       socket.to(`user-${numeroH}`).emit('call-ended', { from: to });
     });
 

@@ -1,5 +1,7 @@
 import { useState, useEffect, useRef, useCallback } from 'react'
+import { createPortal } from 'react-dom'
 import type { Socket } from 'socket.io-client'
+import { appelEnCours } from '../utils/appelEnCours'
 
 interface CallModalProps {
   socket: Socket
@@ -8,6 +10,8 @@ interface CallModalProps {
   outgoingCall?: { to: string; toName: string; callType: 'audio' | 'video' } | null
   // Appel entrant
   incomingCall?: { from: string; callerName: string; offer: RTCSessionDescriptionInit; callType: 'audio' | 'video' } | null
+  // Adresses de connexion déjà reçues avant l'ouverture de cette fenêtre
+  adressesRecues?: RTCIceCandidateInit[]
   onClose: () => void
 }
 
@@ -19,7 +23,7 @@ const ICE_SERVERS = [
 
 type CallState = 'calling' | 'receiving' | 'connected' | 'ended'
 
-export default function CallModal({ socket, currentUser, outgoingCall, incomingCall, onClose }: CallModalProps) {
+export default function CallModal({ socket, currentUser, outgoingCall, incomingCall, adressesRecues, onClose }: CallModalProps) {
   const [callState, setCallState] = useState<CallState>(outgoingCall ? 'calling' : 'receiving')
   const [enCommunication, setEnCommunication] = useState(false) // a décroché, connexion en cours
   const [isMuted, setIsMuted] = useState(false)
@@ -34,7 +38,7 @@ export default function CallModal({ socket, currentUser, outgoingCall, incomingC
   const remoteAudioRef = useRef<HTMLAudioElement>(null)
   const remoteStreamRef = useRef<MediaStream | null>(null)
   // Adresses de connexion reçues avant de décrocher : gardées, puis utilisées
-  const iceEnAttenteRef = useRef<RTCIceCandidateInit[]>([])
+  const iceEnAttenteRef = useRef<RTCIceCandidateInit[]>([...(adressesRecues || [])])
   const pcRef = useRef<RTCPeerConnection | null>(null)
   const localStreamRef = useRef<MediaStream | null>(null)
   const durationRef = useRef<ReturnType<typeof setInterval> | null>(null)
@@ -201,9 +205,18 @@ export default function CallModal({ socket, currentUser, outgoingCall, incomingC
     }
   }, [socket, endCall, viderIceEnAttente])
 
+  // Personne ne décroche : l'appel s'arrête seul après 45 secondes
+  useEffect(() => {
+    if (callState === 'connected' || callState === 'ended') return
+    const id = setTimeout(() => endCall(true), 45000)
+    return () => clearTimeout(id)
+  }, [callState, endCall])
+
   // Nettoyage à la fermeture
   useEffect(() => {
+    appelEnCours.ouvert = true
     return () => {
+      appelEnCours.ouvert = false
       if (durationRef.current) clearInterval(durationRef.current)
       localStreamRef.current?.getTracks().forEach(t => t.stop())
       pcRef.current?.close()
@@ -229,8 +242,10 @@ export default function CallModal({ socket, currentUser, outgoingCall, incomingC
   const remoteName = remoteNameRef.current
 
   // ── UI ─────────────────────────────────────────────────────────────────────
-  return (
-    <div className="fixed inset-0 z-[200] flex items-center justify-center bg-black/80">
+  // Directement dans la page et devant tout : une autre fenêtre (installation de
+  // l'application…) ne doit jamais empêcher de décrocher ou de raccrocher
+  return createPortal(
+    <div className="fixed inset-0 z-[2147483000] flex items-center justify-center bg-black/80">
       <div className="bg-gray-900 rounded-3xl shadow-2xl w-full max-w-sm mx-4 overflow-hidden">
 
         {/* Header */}
@@ -267,11 +282,11 @@ export default function CallModal({ socket, currentUser, outgoingCall, incomingC
           {callState === 'receiving' ? (
             // Boutons répondre / refuser
             <div className="flex justify-around">
-              <button onClick={rejectCall}
+              <button aria-label="Refuser l'appel" onClick={rejectCall}
                 className="w-16 h-16 rounded-full bg-red-500 hover:bg-red-600 flex items-center justify-center text-2xl shadow-lg transition-transform active:scale-90">
                 📵
               </button>
-              <button onClick={answerCall}
+              <button aria-label="Décrocher" onClick={answerCall}
                 className="w-16 h-16 rounded-full bg-green-500 hover:bg-green-600 flex items-center justify-center text-2xl shadow-lg transition-transform active:scale-90">
                 📞
               </button>
@@ -279,19 +294,19 @@ export default function CallModal({ socket, currentUser, outgoingCall, incomingC
           ) : (
             // Contrôles pendant l'appel
             <div className="flex justify-around items-center">
-              <button onClick={toggleMute}
+              <button aria-label={isMuted ? 'Remettre le micro' : 'Couper le micro'} onClick={toggleMute}
                 className={`w-12 h-12 rounded-full flex items-center justify-center text-xl transition-all ${isMuted ? 'bg-red-500' : 'bg-gray-700 hover:bg-gray-600'}`}>
                 {isMuted ? '🔇' : '🎤'}
               </button>
 
               {callType === 'video' && (
-                <button onClick={toggleVideo}
+                <button aria-label={isVideoOff ? 'Remettre la caméra' : 'Couper la caméra'} onClick={toggleVideo}
                   className={`w-12 h-12 rounded-full flex items-center justify-center text-xl transition-all ${isVideoOff ? 'bg-red-500' : 'bg-gray-700 hover:bg-gray-600'}`}>
                   {isVideoOff ? '📷' : '📹'}
                 </button>
               )}
 
-              <button onClick={() => endCall(true)}
+              <button aria-label="Raccrocher" onClick={() => endCall(true)}
                 className="w-16 h-16 rounded-full bg-red-500 hover:bg-red-600 flex items-center justify-center text-2xl shadow-lg transition-transform active:scale-90">
                 📵
               </button>
@@ -300,6 +315,7 @@ export default function CallModal({ socket, currentUser, outgoingCall, incomingC
         </div>
 
       </div>
-    </div>
+    </div>,
+    document.body
   )
 }
