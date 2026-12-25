@@ -3,6 +3,7 @@
 // n'étaient posées que sur une, et la moitié des écrans en était privée.
 import { Model } from 'sequelize';
 import { noterResultat, noterValidation } from '../utils/suiviRequete.js';
+import { transactionEnCours } from '../utils/transactionCommune.js';
 
 // Selon les modèles, la date s'appelle « createdAt » ou « created_at » : les
 // écrans qui attendaient l'autre nom affichaient « Invalid Date ». Les réponses
@@ -65,6 +66,9 @@ export function renforcerRequetes(sequelize) {
   const queryOriginale = sequelize.query.bind(sequelize);
   sequelize.addHook('validationFailed', (_objet, _options, erreur) => noterValidation(erreur));
   sequelize.query = (sql, options) => {
+    // Opération « tout ou rien » en cours : la requête en fait partie
+    const commune = transactionEnCours();
+    if (commune && !options?.transaction) options = { ...options, transaction: commune };
     if (typeof sql === 'string' && options?.replacements && !Array.isArray(options.replacements)) {
       sql = sql.replace(OPERATEUR_COLLE, '$1 $2');
     }

@@ -218,14 +218,14 @@ export default function Probleme() {
       {/* Header : titre, une phrase, et l'accès aux explications */}
       <div className="bg-white shadow-sm border-b">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex justify-between items-start gap-3 py-4">
+          <div className="flex flex-wrap justify-between items-start gap-3 py-4">
             <div>
               <h1 className="text-2xl font-bold text-gray-900">💰 Caisse</h1>
               <p className="mt-1 text-sm text-gray-600">Aider ensemble un membre de la famille malade.</p>
             </div>
             <button
               onClick={() => navigate("/famille/moi/arbre")}
-              className="shrink-0 bg-gray-100 hover:bg-gray-200 text-gray-700 text-sm px-3 py-2 rounded-lg transition-colors"
+              className="shrink-0 bg-gray-100 hover:bg-gray-200 text-gray-700 text-sm px-3 py-2 rounded-lg transition-colors whitespace-nowrap shrink-0"
             >
               ← Mon arbre
             </button>

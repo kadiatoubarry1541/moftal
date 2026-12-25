@@ -477,7 +477,7 @@ function App() {
               <div className="flex items-center gap-2 flex-shrink-0 mt-1">
                 {isAccueilConnecte && (
                   <Link to="/" className="flex-shrink-0 hover:opacity-80 transition-opacity" aria-label="Accueil">
-                    <img src="/logo-moftal.svg" alt="Moftal" width="66" height="66" style={{ width: 66, height: 66, display: "block" }}/>
+                    <img src="/logo-moftal.svg" alt="Moftal" width="66" height="66" className="block w-[50px] h-[50px] min-[360px]:w-[66px] min-[360px]:h-[66px]"/>
                   </Link>
                 )}
               </div>
@@ -497,7 +497,7 @@ function App() {
                       currentUser.photo || currentUser.manPhoto || currentUser.familyPhoto
                     );
                     return (
-                      <span className="w-[94px] h-[94px] rounded-full overflow-hidden flex-shrink-0 block">
+                      <span className="w-[58px] h-[58px] min-[360px]:w-[94px] min-[360px]:h-[94px] rounded-full overflow-hidden flex-shrink-0 block">
                         <img
                           src={photoUrl || DefaultAvatar}
                           alt="Photo de profil"
@@ -578,6 +578,7 @@ function App() {
                     {langOpen && (
                       <div
                         role="listbox"
+                        style={{ maxWidth: "none" }}
                         className="absolute right-0 top-11 w-40 bg-white dark:bg-gray-800 rounded-xl shadow-2xl ring-1 ring-gray-200 dark:ring-gray-700 z-50 overflow-hidden py-1"
                       >
                         <div className="px-3 py-2 text-xs font-semibold text-gray-500 dark:text-gray-400 border-b border-gray-100 dark:border-gray-700">

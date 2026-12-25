@@ -201,13 +201,13 @@ export default function GestionTransport() {
       />
       {/* Header */}
       <div style={{ background: `linear-gradient(135deg, ${BLUE}, #1d4ed8)`, color: "white", padding: "20px 24px" }}>
-        <div style={{ maxWidth: 980, margin: "0 auto", display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: 12 }}>
+        <div className="gestion-entete" style={{ maxWidth: 980, margin: "0 auto", display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: 12 }}>
           <TenantLogo tenantCode={tenantCode} logoUrl={tenant?.logo_url} fallback="🚌" size={48} radius={12} style={{ background: "rgba(255,255,255,0.2)" }} />
           <div style={{ minWidth: 0, flex: 1, overflow: "hidden" }}>
             <div style={{ fontSize: 13, opacity: 0.7, marginBottom: 4 }}>{tr("Gestion Interne · Transport & Livraison")}</div>
             <h1 style={{ margin: 0, fontSize: 22, fontWeight: 800, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{tenant?.name || tr("Transport & Livraison")}</h1>
           </div>
-          <div style={{ flexShrink: 0, display: "flex", gap: 8 }}>
+          <div className="gestion-entete-actions" style={{ flexShrink: 0, display: "flex", gap: 8 }}>
             <InstallAppButton name={tenant?.name} logoUrl={tenant?.logo_url} themeColor={BLUE} />
             <button onClick={() => goToMoftal(navigate)} title={tr("Retour sur Moftal")} style={{ display: "inline-flex", alignItems: "center", gap: 6, whiteSpace: "nowrap", padding: "8px 14px", background: "rgba(255,255,255,0.2)", color: "white", border: "1px solid rgba(255,255,255,0.3)", borderRadius: 8, cursor: "pointer", fontSize: 13, fontWeight: 600 }}><MoftalMark /> Moftal</button>
           </div>

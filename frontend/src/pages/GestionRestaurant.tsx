@@ -180,13 +180,13 @@ export default function GestionRestaurant() {
       <style>{`@keyframes spin{to{transform:rotate(360deg)}} @keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}} @media(max-width:640px){.gestion-btn-secondary{display:none!important}}`}</style>
 
       {/* Header */}
-      <div style={{ background: "linear-gradient(135deg,#c2410c,#ea580c)", borderRadius: 16, padding: "20px 24px", marginBottom: 24, display: "flex", alignItems: "center", gap: 16 }}>
+      <div className="gestion-entete" style={{ background: "linear-gradient(135deg,#c2410c,#ea580c)", borderRadius: 16, padding: "20px 24px", marginBottom: 24, display: "flex", alignItems: "center", gap: 16 }}>
         <TenantLogo tenantCode={tenantCode} logoUrl={tenant?.logo_url} fallback="🍽️" size={52} radius={12} style={{ background: "rgba(255,255,255,0.15)" }} />
         <div style={{ flex: 1, minWidth: 0, overflow: "hidden" }}>
           <div style={{ fontWeight: 800, color: "white", fontSize: 20, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{tenant?.name || "Gestion Restaurant"}</div>
           <div style={{ fontSize: 12, color: "rgba(255,255,255,0.8)", marginTop: 4 }}>Gestion Interne</div>
         </div>
-        <div style={{ display: "flex", gap: 8, flexShrink: 0 }}>
+        <div className="gestion-entete-actions" style={{ display: "flex", gap: 8, flexShrink: 0 }}>
           <InstallAppButton name={tenant?.name} logoUrl={tenant?.logo_url} themeColor={ORANGE} />
           <button className="gestion-btn-secondary" onClick={() => navigate(`/restaurant/${tenantCode}`)} style={{ background: "rgba(255,255,255,0.15)", color: "white", border: "1px solid rgba(255,255,255,0.3)", borderRadius: 8, padding: "8px 14px", cursor: "pointer", fontSize: 13, fontWeight: 600 }}>🌐 Vitrine</button>
           <button onClick={() => goToMoftal(navigate)} title="Retour sur Moftal" style={{ display: "inline-flex", alignItems: "center", gap: 6, whiteSpace: "nowrap", background: "rgba(255,255,255,0.2)", color: "white", border: "1px solid rgba(255,255,255,0.3)", borderRadius: 8, padding: "8px 14px", cursor: "pointer", fontSize: 13, fontWeight: 600 }}><MoftalMark /> Moftal</button>
@@ -228,7 +228,7 @@ export default function GestionRestaurant() {
             ))}
           </div>
           {/* CA Banner */}
-          <div style={{ background: "linear-gradient(135deg,#9a3412,#ea580c)", borderRadius: 14, padding: "20px 24px", marginBottom: 20, display: "flex", alignItems: "center", gap: 20, color: "white" }}>
+          <div style={{ background: "linear-gradient(135deg,#9a3412,#ea580c)", borderRadius: 14, padding: "20px 24px", marginBottom: 20, display: "flex", flexWrap: "wrap", alignItems: "center", gap: "12px 20px", color: "white" }}>
             <div style={{ width: 52, height: 52, borderRadius: 12, background: "rgba(255,255,255,0.15)", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
               <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
             </div>
@@ -392,7 +392,7 @@ export default function GestionRestaurant() {
                 <div style={{ fontSize: 13, fontWeight: 700, color: ORANGE, marginBottom: 8, textTransform: "uppercase", letterSpacing: "0.05em" }}>{cat}</div>
                 <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
                   {catDishes.map(d => (
-                    <div key={d.id} style={{ background: "white", border: `1px solid ${ORANGE_BORDER}`, borderRadius: 10, padding: "12px 16px", display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12 }}>
+                    <div key={d.id} style={{ background: "white", border: `1px solid ${ORANGE_BORDER}`, borderRadius: 10, padding: "12px 16px", display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "center", gap: 12 }}>
                       <label title="Photo du plat" style={{ flexShrink: 0, cursor: "pointer" }}>
                         {d.image_url
                           ? <img src={getPhotoUrl(d.image_url) || ""} alt="" style={{ width: 56, height: 56, borderRadius: 10, objectFit: "cover", display: "block" }} />
@@ -414,7 +414,7 @@ export default function GestionRestaurant() {
                           }
                         }} />
                       </label>
-                      <div style={{ flex: 1, minWidth: 0 }}>
+                      <div style={{ flex: "1 1 150px", minWidth: 0 }}>
                         <div style={{ fontWeight: 700, fontSize: 14, color: "#0f172a" }}>{d.nom}</div>
                         {d.description && <div style={{ fontSize: 12, color: "#64748b", marginTop: 2 }}>{d.description}</div>}
                         <div style={{ fontSize: 13, fontWeight: 700, color: ORANGE, marginTop: 4 }}>{fmtMoney(+d.prix)}</div>
@@ -423,7 +423,7 @@ export default function GestionRestaurant() {
                           <MediasArticle tenantCode={tenantCode!} articleId={d.id} videoUrl={d.video_url} audioUrl={d.audio_url} couleur={ORANGE} taille={44} />
                         </div>
                       </div>
-                      <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
+                      <div style={{ display: "flex", flexWrap: "wrap", gap: 8, alignItems: "center" }}>
                         <span style={{ fontSize: 11, fontWeight: 700, background: d.disponible ? "#f0fdf0" : "#f1f5f9", color: d.disponible ? "#1a8f1a" : "#94a3b8", padding: "3px 10px", borderRadius: 20, cursor: "pointer" }}
                           onClick={async () => { const r = await patch(`${BASE(tenantCode!)}/dishes/${d.id}`, { disponible: !d.disponible }).catch((): null => null); if (!r?.ok) return; const h = { Authorization: `Bearer ${localStorage.getItem("token")}` }; fetch(`${BASE(tenantCode!)}/dishes`, { headers: h }).then(r => r.json()).then(dd => dd.success && setDishes(dd.dishes || [])); }}>
                           {d.disponible ? "✓ Disponible" : "Indisponible"}
@@ -512,7 +512,7 @@ export default function GestionRestaurant() {
               </div>
               <div style={{ fontWeight: 600, fontSize: 13, marginBottom: 8, color: "#0f172a" }}>Articles commandés</div>
               {oForm.items.map((item, i) => (
-                <div key={i} style={{ display: "grid", gridTemplateColumns: "2fr 1fr 1fr auto", gap: 8, marginBottom: 8, alignItems: "center" }}>
+                <div key={i} className="ligne-commande" style={{ display: "grid", gridTemplateColumns: "2fr 1fr 1fr auto", gap: 8, marginBottom: 8, alignItems: "center" }}>
                   <select style={{ ...inp, padding: "7px 8px" }} value={item.dish_id} onChange={e => {
                     const dish = dishes.find(d => d.id === +e.target.value);
                     setOForm(f => { const items = [...f.items]; items[i] = { ...items[i], dish_id: e.target.value, nom: dish?.nom || "", prix: dish?.prix?.toString() || "" }; return { ...f, items }; });
@@ -615,7 +615,7 @@ export default function GestionRestaurant() {
           <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
             {staff.length === 0 ? <div style={{ textAlign: "center", padding: "40px 0", color: "#94a3b8" }}>Aucun membre d'équipe</div> :
               filtrer(staff, recherche).map(s => (
-                <div key={s.id} style={{ background: "white", border: `1px solid ${ORANGE_BORDER}`, borderRadius: 10, padding: "14px 16px", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                <div key={s.id} style={{ background: "white", border: `1px solid ${ORANGE_BORDER}`, borderRadius: 10, padding: "14px 16px", display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "center" }}>
                   <div>
                     <div style={{ fontWeight: 700, fontSize: 14, color: "#0f172a" }}>{s.prenom ? `${s.prenom} ${s.nom}` : s.nom}</div>
                     <div style={{ fontSize: 12, color: "#64748b" }}>{s.poste}{s.telephone ? ` · 📞 ${s.telephone}` : ""}</div>
@@ -657,7 +657,7 @@ export default function GestionRestaurant() {
             {announcements.length === 0 ? <div style={{ textAlign: "center", padding: "40px 0", color: "#94a3b8" }}>Aucune annonce</div> :
               filtrer(announcements, recherche).map(a => (
                 <div key={a.id} style={{ background: "white", border: `1px solid ${ORANGE_BORDER}`, borderRadius: 12, padding: "16px 18px" }}>
-                  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
+                  <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "flex-start" }}>
                     <div>
                       <div style={{ fontWeight: 700, fontSize: 14, color: "#0f172a" }}>{a.titre}</div>
                       <div style={{ fontSize: 13, color: "#64748b", marginTop: 4 }}>{a.contenu}</div>

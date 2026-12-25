@@ -52,5 +52,10 @@
     "vite": "^7.1.2",
     "vite-plugin-compression": "^0.5.1",
     "vite-plugin-pwa": "^1.2.0"
+  },
+  "overrides": {
+    "workbox-build": {
+      "glob": "^15.0.12"
+    }
   }
 }

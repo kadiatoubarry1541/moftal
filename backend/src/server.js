@@ -126,6 +126,7 @@ import Payment from './models/Payment.js';
 import { handleUploadError } from './middleware/upload.js';
 import { config } from '../config.js';
 import User from './models/User.js';
+import { reprendreDeblocages } from './routes/payment.js';
 import { startSubscriptionChecker } from './services/subscriptionChecker.js';
 import { startMessageCleanup } from './services/messageCleanup.js';
 import { ensureAdmin, initAllTables, creerTablesManquantesSecondaires } from './db/miseAJourBase.js';
@@ -246,6 +247,10 @@ connectDB()
       console.log(`🔌 Socket.io activé (WebRTC signaling + temps réel)`);
       startIaServer();
       startSubscriptionChecker();
+      // Paiement encaissé juste avant un arrêt du serveur : son déblocage est repris
+      const reprendre = () => reprendreDeblocages().catch((e) => console.error('Reprise des déblocages :', e.message));
+      reprendre();
+      setInterval(reprendre, 10 * 60 * 1000);
       startMessageCleanup();
     });
 

@@ -225,7 +225,7 @@ export default function LieuRendezVous({ rdvId, nom, position }: { rdvId: string
           )}
         </div>
       ) : (
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           <button type="button" onClick={() => setVoix((v) => !v)} className="flex-1 py-2.5 rounded-lg bg-gray-100 text-sm font-semibold">
             {voix ? "🔊 Voix activée" : "🔇 Voix coupée"}
           </button>

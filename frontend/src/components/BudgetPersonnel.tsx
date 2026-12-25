@@ -369,7 +369,7 @@ export default function BudgetPersonnel() {
                       </p>
                     </div>
                   )}
-                  <div className="flex gap-2 mt-3">
+                  <div className="flex flex-wrap gap-2 mt-3">
                     <button type="button" onClick={() => ouvrirAction(p, "depot")}
                       className="flex-1 py-2 rounded-xl bg-emerald-50 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-200 text-sm font-semibold">＋ Mettre</button>
                     <button type="button" onClick={() => ouvrirAction(p, "retrait")} disabled={solde <= 0}
@@ -457,7 +457,7 @@ export default function BudgetPersonnel() {
                 </label>
               </div>
             )}
-            <div className="flex gap-2">
+            <div className="flex flex-wrap gap-2">
               <button type="submit"
                 disabled={envoi || !chiffres(saisie.montant) || (action.type === "retrait" && action.part.intouchable && !saisie.confirme)}
                 className={`flex-1 py-3 rounded-xl text-white font-semibold disabled:opacity-50 ${action.type === "depot" ? "bg-emerald-600" : "bg-red-600"}`}>

@@ -1,10 +1,5 @@
 import { useCallback } from "react";
 import { useI18n } from "./useI18n";
-import AR_ECOLE from "./ar-ecole";
-import EN_TR from "./tr-en";
-import MAN_TR from "./tr-man";
-import PUL_TR from "./tr-pul";
-import { LOTS } from "./lots";
 
 // Traduction des textes tr("…") : pages de l'école, gestions, sites des pros,
 // installation, hors connexion. La clé est le texte français lui-même : sans
@@ -12,16 +7,31 @@ import { LOTS } from "./lots";
 // Variables : tr("Supprimer {nom} ?", { nom }) — les {…} sont gardées dans la traduction.
 export type Tr = (fr: string, vars?: Record<string, string | number | null | undefined>) => string;
 
+// Une langue n'est téléchargée que par ceux qui la choisissent : le français (la
+// langue des textes eux-mêmes) n'a rien à charger, la page s'ouvre plus vite.
+const DICOS: Record<string, Record<string, string>> = {};
+const FICHIERS: Record<string, () => Promise<{ default: Record<string, string> }>> = {
+  en: () => import("./dicos/en"),
+  ar: () => import("./dicos/ar"),
+  man: () => import("./dicos/man"),
+  pul: () => import("./dicos/pul"),
+};
+
+/** À attendre avant d'afficher une langue. Sans réseau : le français reste affiché. */
+export async function chargerTraductions(lang: string): Promise<void> {
+  if (DICOS[lang] || !FICHIERS[lang]) return;
+  try { DICOS[lang] = (await FICHIERS[lang]()).default; } catch { /* on réessaiera au prochain choix */ }
+}
+
 function remplir(texte: string, vars?: Record<string, string | number | null | undefined>) {
   if (!vars) return texte;
   return texte.replace(/\{(\w+)\}/g, (m, k) => (k in vars ? String(vars[k] ?? "") : m));
 }
 
 export function traduire(lang: string, fr: string, vars?: Record<string, string | number | null | undefined>) {
-  // Anglais, arabe, mandingue et pular : traduction complète. Sans traduction connue, le français s'affiche.
-  const dico = lang === "ar" ? AR_ECOLE : lang === "en" ? EN_TR : lang === "man" ? MAN_TR : lang === "pul" ? PUL_TR : null;
-  const lot = LOTS[lang];
-  const base = dico ? (dico[fr] ?? dico[fr.trim()] ?? lot?.[fr] ?? lot?.[fr.trim()] ?? fr) : fr;
+  // Sans traduction connue, le français s'affiche
+  const dico = DICOS[lang];
+  const base = dico ? (dico[fr] ?? dico[fr.trim()] ?? fr) : fr;
   return remplir(base, vars);
 }
 

@@ -236,7 +236,7 @@ export default function BadgeManager() {
       </div>
 
       {/* Navigation par onglets */}
-      <div className="flex space-x-1 bg-gray-100 p-1 rounded-lg">
+      <div className="flex flex-wrap gap-1 bg-gray-100 p-1 rounded-lg">
         {[
           { id: 'create', label: 'Créer Badge', icon: '➕' },
           { id: 'award', label: 'Attribuer', icon: '🎖️' },

@@ -270,7 +270,7 @@ export function FamilyGroupChat({ myNumeroH, prenom, nomFamille }: Props) {
             <h3 className="font-bold text-sm truncate">{groupes.find(g => g.conjoint === groupeConjoint)?.titre || 'Ma famille'}</h3>
           </div>
           {partner && (
-            <div className="flex items-center gap-2 flex-shrink-0">
+            <div className="flex flex-wrap items-center gap-2 flex-shrink-0">
               <button
                 onClick={() => startCall(partner.numeroH, `${partner.prenom} ${partner.nomFamille}`, 'audio')}
                 className="w-9 h-9 rounded-full bg-gray-700 hover:bg-gray-600 flex items-center justify-center text-lg transition-colors"

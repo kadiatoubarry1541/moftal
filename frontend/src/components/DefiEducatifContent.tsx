@@ -722,8 +722,8 @@ export default function DefiEducatifContent({ userData }: DefiEducatifContentPro
             <p className="text-white/80 mb-2">
               {allPlayers.map(p => p.numeroH).join(', ')} - Partagez les 50 000 points selon vos performances éducatives
             </p>
-            <div className="inline-flex items-center gap-2 bg-white/20 border border-yellow-400/50 rounded-lg px-4 py-2">
-              <span className="text-white/70 text-sm">ID du défi :</span>
+            <div className="inline-flex flex-wrap justify-center items-center gap-x-2 gap-y-1 bg-white/20 border border-yellow-400/50 rounded-lg px-4 py-2">
+              <span className="text-white/70 text-sm whitespace-nowrap">ID du défi :</span>
               <span className="text-yellow-400 font-bold text-lg">{game.id}</span>
               <button
                 onClick={() => { navigator.clipboard?.writeText(String(game.id)); }}
@@ -813,7 +813,7 @@ export default function DefiEducatifContent({ userData }: DefiEducatifContentPro
                 <h2 className="text-xl font-bold text-yellow-400">{userData?.numeroH} - Pose la question</h2>
               </div>
               
-              <div className="flex gap-2 mb-4">
+              <div className="flex flex-wrap gap-2 mb-4">
                 <button
                   onClick={() => setQuestionMode('text')}
                   className={`px-4 py-2 rounded-lg ${questionMode === 'text' ? 'bg-white text-gray-900' : 'bg-white/10 text-white'}`}
@@ -989,7 +989,7 @@ export default function DefiEducatifContent({ userData }: DefiEducatifContentPro
                 </div>
               </div>
 
-              <div className="flex gap-2 mb-4">
+              <div className="flex flex-wrap gap-2 mb-4">
                 <button
                   onClick={() => setResponseMode('text')}
                   className={`px-4 py-2 rounded-lg ${responseMode === 'text' ? 'bg-white text-gray-900' : 'bg-white/10 text-white'}`}
@@ -1106,7 +1106,7 @@ export default function DefiEducatifContent({ userData }: DefiEducatifContentPro
                 </div>
               )}
 
-              <div className="flex gap-2">
+              <div className="flex flex-wrap gap-2">
                 <button
                   onClick={() => submitAnswer(currentQuestion.id, false)}
                   disabled={loading || 
@@ -1163,7 +1163,7 @@ export default function DefiEducatifContent({ userData }: DefiEducatifContentPro
                         <div className="text-white/60 text-sm mt-1">De: {answer.numeroH}</div>
                       </div>
                       
-                      <div className="flex gap-2">
+                      <div className="flex flex-wrap gap-2">
                         <button
                           onClick={() => validateAnswer(answer.id, 'correct')}
                           disabled={loading}
@@ -1232,7 +1232,7 @@ export default function DefiEducatifContent({ userData }: DefiEducatifContentPro
 
           <button
             onClick={() => setCurrentView('menu')}
-            className="shrink-0 whitespace-nowrap w-full bg-gray-600 hover:bg-gray-700 text-white py-2 px-4 rounded-lg"
+            className="w-full bg-gray-600 hover:bg-gray-700 text-white py-2 px-4 rounded-lg whitespace-nowrap shrink-0"
           >
             ← Retour
           </button>
@@ -1250,7 +1250,7 @@ export default function DefiEducatifContent({ userData }: DefiEducatifContentPro
       <div className="min-h-screen bg-gradient-to-br from-gray-900 via-green-900 to-emerald-900 p-4">
         <div className="max-w-7xl mx-auto space-y-6">
           <div className="bg-white/10 backdrop-blur-lg rounded-xl p-6 border border-white/20">
-            <div className="flex justify-between items-center mb-4">
+            <div className="flex flex-wrap justify-between items-center mb-4 gap-3">
               <h2 className="text-2xl font-bold text-white">⚖️ Vue Jury</h2>
               <button
                 onClick={() => setCurrentView('menu')}
@@ -1324,7 +1324,7 @@ export default function DefiEducatifContent({ userData }: DefiEducatifContentPro
                         )}
                       </div>
                     </div>
-                    <div className="flex gap-2">
+                    <div className="flex flex-wrap gap-2">
                       <button
                         onClick={() => validateAnswer(answer.id, 'correct')}
                         disabled={loading}

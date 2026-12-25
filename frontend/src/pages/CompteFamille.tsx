@@ -231,7 +231,7 @@ export default function CompteFamille() {
   if (loading) return (
     <div className="min-h-screen flex flex-col" style={{ background: '#0d2040' }}>
       <div style={{ background:"linear-gradient(135deg,#0d2040,#1e3a5f)", padding:"0 16px", height:56, display:"flex", alignItems:"center", justifyContent:"space-between", position:"sticky", top:0, zIndex:100 }}>
-        <button onClick={() => navigate(-1)} style={{ background:"none", border:"none", color:"rgba(255,255,255,0.8)", fontSize:14, cursor:"pointer", display:"flex", alignItems:"center", gap:6, padding:"8px 12px", borderRadius:8 }}>
+        <button onClick={() => navigate(-1)} style={{ whiteSpace: "nowrap", flexShrink: 0, background:"none", border:"none", color:"rgba(255,255,255,0.8)", fontSize:14, cursor:"pointer", display:"flex", alignItems:"center", gap:6, padding:"8px 12px", borderRadius:8 }}>
           ← Retour
         </button>
         <img src="/logo-moftal-pay.svg" alt="Moftal Pay" style={{ height:40, width:"auto" }} />
@@ -251,7 +251,7 @@ export default function CompteFamille() {
 
       {/* Header Moftal Pay */}
       <div style={{ background:"linear-gradient(135deg,#0d2040,#1e3a5f)", padding:"0 16px", height:56, display:"flex", alignItems:"center", justifyContent:"space-between", position:"sticky", top:0, zIndex:100, boxShadow:"0 2px 12px rgba(0,0,0,0.3)" }}>
-        <button onClick={() => navigate(-1)} style={{ background:"none", border:"none", color:"rgba(255,255,255,0.8)", fontSize:14, cursor:"pointer", display:"flex", alignItems:"center", gap:6, padding:"8px 12px", borderRadius:8, transition:"all 0.15s" }}
+        <button onClick={() => navigate(-1)} style={{ whiteSpace: "nowrap", flexShrink: 0, background:"none", border:"none", color:"rgba(255,255,255,0.8)", fontSize:14, cursor:"pointer", display:"flex", alignItems:"center", gap:6, padding:"8px 12px", borderRadius:8, transition:"all 0.15s" }}
           onMouseEnter={e => (e.currentTarget.style.background="rgba(255,255,255,0.1)")}
           onMouseLeave={e => (e.currentTarget.style.background="none")}>
           ← Retour
@@ -747,7 +747,7 @@ export default function CompteFamille() {
         </div>
 
         <button onClick={() => navigate(-1)}
-          className="shrink-0 whitespace-nowrap w-full py-3 rounded-2xl text-blue-700 font-semibold text-sm bg-white border border-blue-100 shadow-sm">
+          className="w-full py-3 rounded-2xl text-blue-700 font-semibold text-sm bg-white border border-blue-100 shadow-sm whitespace-nowrap shrink-0">
           ← Retour
         </button>
       </div>

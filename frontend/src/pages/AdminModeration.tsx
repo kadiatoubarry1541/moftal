@@ -114,7 +114,7 @@ export default function AdminModeration() {
     <div className="min-h-screen bg-gray-50">
       {/* Header */}
       <div className="bg-gradient-to-r from-red-700 to-red-900 text-white px-6 py-5 flex items-center gap-4">
-        <button onClick={() => navigate("/admin")} className="text-white/80 hover:text-white transition-colors">
+        <button onClick={() => navigate("/admin")} className="text-white/80 hover:text-white transition-colors whitespace-nowrap shrink-0">
           ← Retour Admin
         </button>
         <div>

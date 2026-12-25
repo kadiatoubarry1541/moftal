@@ -15,7 +15,7 @@ test('déblocage des paiements', { skip: !process.env.TEST_DB && 'TEST_DB non d�
   });
 
   await import('../src/models/index.js').catch(() => {});
-  const { default: router, handlePostPayment, computeAmountForPurpose } = await import('../src/routes/payment.js');
+  const { default: router, handlePostPayment, debloquerPaiement, reprendreDeblocages, DEBLOCAGE_EN_COURS, computeAmountForPurpose } = await import('../src/routes/payment.js');
   const { default: moftalPay } = await import('../src/routes/MoftalPay.js');
   const { default: Payment } = await import('../src/models/Payment.js');
   const { default: Compte } = await import('../src/models/ProfessionalAccount.js');
@@ -24,7 +24,7 @@ test('déblocage des paiements', { skip: !process.env.TEST_DB && 'TEST_DB non d�
   const { sequelize } = await import('../src/config/database.js');
   const { default: User } = await import('../src/models/User.js');
   for (const M of [User, Payment, Compte, Portefeuille, Quartier]) await M.sync();
-  await sequelize.query(`ALTER TABLE payments ADD COLUMN IF NOT EXISTS deblocage_erreur TEXT`);
+  await sequelize.query(`ALTER TABLE payments ADD COLUMN IF NOT EXISTS deblocage_erreur TEXT, ADD COLUMN IF NOT EXISTS deblocage_regle TEXT`);
   await sequelize.query(`CREATE TABLE IF NOT EXISTS management_tenants (
     tenant_code VARCHAR(80) PRIMARY KEY, type VARCHAR(40), name VARCHAR(200), is_active BOOLEAN DEFAULT true)`);
   for (const colonne of ['is_active BOOLEAN DEFAULT true', 'owner_numero_h VARCHAR(100)', 'logo_url TEXT']) {
@@ -34,6 +34,7 @@ test('déblocage des paiements', { skip: !process.env.TEST_DB && 'TEST_DB non d�
     montant_brut BIGINT, taux DECIMAL(5,2), commission BIGINT, payeur_numero_h VARCHAR(255), created_at TIMESTAMPTZ DEFAULT NOW())`);
 
   const nettoyer = async () => {
+    await sequelize.query(`DELETE FROM platform_commissions WHERE payeur_numero_h = :n`, { replacements: { n: moi.numeroH } });
     await Payment.destroy({ where: { payerNumeroH: moi.numeroH } });
     await Portefeuille.destroy({ where: { ownerNumeroH: moi.numeroH } });
     await sequelize.query(`DELETE FROM management_tenants WHERE owner_numero_h = :n`, { replacements: { n: moi.numeroH } });
@@ -102,9 +103,38 @@ test('déblocage des paiements', { skip: !process.env.TEST_DB && 'TEST_DB non d�
   assert.deepEqual(relances.map((r) => r.statut).sort(), [200, 409]);
   assert.equal(Number((await Portefeuille.findOne({ where: { proAccountId: complet.id } })).solde), 990);
 
+  const [[com]] = await sequelize.query(`SELECT commission c FROM platform_commissions WHERE source_ref = :r`, { replacements: { r: depot.txRef } });
+  assert.equal(Number(com.c), 10, 'commission de 1 % enregistrée');
+
+  // 5 bis. Le crédit et la marque « débloqué » vont ensemble : une panne au milieu
+  // annule tout, et la reprise automatique crédite une seule fois
+  const solde = async () => Number((await Portefeuille.findOne({ where: { proAccountId: complet.id } })).solde);
+  const marquer = (p, marque) => sequelize.query(`UPDATE payments SET deblocage_erreur = :marque, updated_at = NOW() - INTERVAL '1 hour' WHERE id = :id`, { replacements: { marque, id: p.id } });
+  const erreurDe = async (p) => (await sequelize.query(`SELECT deblocage_erreur e FROM payments WHERE id = :id`, { replacements: { id: p.id } }))[0][0].e;
+  const coupe = await payer('wallet_depot_pro', `1000:${complet.id}`);
+  await marquer(coupe, DEBLOCAGE_EN_COURS);
+  await sequelize.query('ALTER TABLE platform_commissions RENAME TO platform_commissions_absente');
+  try { assert.equal(await debloquerPaiement(coupe), false); }
+  finally { await sequelize.query('ALTER TABLE platform_commissions_absente RENAME TO platform_commissions'); }
+  assert.equal(await solde(), 990, 'panne au milieu : rien de crédité');
+  assert.ok(await erreurDe(coupe));
+  await marquer(coupe, DEBLOCAGE_EN_COURS);
+  await Promise.all([reprendreDeblocages(), reprendreDeblocages()]);
+  assert.equal(await solde(), 1980);
+  assert.equal(await erreurDe(coupe), null);
+  assert.equal(await debloquerPaiement(coupe), 'deja');
+
+  // 5 ter. Réglé à la main : note obligatoire, puis sorti de la liste
+  const manuel = await payer('subscription_pro', '00000000-0000-4000-8000-000000000000');
+  await marquer(manuel, 'panne');
+  const regler = (note) => appel(`/pay/admin/regle/${manuel.id}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ note }) });
+  assert.equal((await regler('')).statut, 400);
+  assert.equal((await regler('Remboursé')).statut, 200);
+  assert.equal((await regler('Remboursé')).statut, 409);
+
   // 6. Plusieurs établissements : chacun voit son propre Moftal Pay
   const vue = await appel(`/mp/mon-moftal-pay-pro?compte=${complet.id}`);
-  assert.equal(vue.corps.comptePro.solde, 990);
+  assert.equal(vue.corps.comptePro.solde, 1980);
   assert.ok(vue.corps.comptes.length > 1);
   assert.equal((await computeAmountForPurpose('wallet_depot_pro', `5000:${complet.id}`, moi)).amount, 5000);
   assert.ok((await computeAmountForPurpose('wallet_depot_pro', '5000:autre', moi)).error);

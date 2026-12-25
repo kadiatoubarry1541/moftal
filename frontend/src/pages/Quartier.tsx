@@ -251,7 +251,7 @@ export default function Quartier() {
                 <strong>Règle :</strong> 1 seul chef de quartier + 1 gestionnaire de caisse par quartier. Le gestionnaire gère les cotisations de la caisse de développement.
               </div>
             </div>
-            <div className="px-6 pb-6 flex gap-3">
+            <div className="px-6 pb-6 flex flex-wrap gap-3">
               <button
                 onClick={() => setShowGestion(false)}
                 className="flex-1 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold rounded-xl text-sm transition-colors"

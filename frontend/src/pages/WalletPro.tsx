@@ -175,7 +175,7 @@ export default function WalletPro() {
         </p>
         <button
           onClick={() => navigate(-1)}
-          className="shrink-0 whitespace-nowrap w-full py-3 rounded-xl font-bold text-white text-sm"
+          className="w-full py-3 rounded-xl font-bold text-white text-sm whitespace-nowrap shrink-0"
           style={{ background: 'linear-gradient(135deg,#1e3a5f,#2563eb)' }}>
           ← Retour
         </button>
@@ -209,7 +209,7 @@ export default function WalletPro() {
       <div className="px-4 pt-6 pb-4" style={{ background: 'linear-gradient(135deg,#1e3a5f,#2563eb)' }}>
         <div className="max-w-lg mx-auto">
           <div className="flex items-center gap-3 mb-4">
-            <button onClick={() => navigate(-1)} className="shrink-0 whitespace-nowrap text-white/70 hover:text-white text-sm">← Retour</button>
+            <button onClick={() => navigate(-1)} className="text-white/70 hover:text-white text-sm whitespace-nowrap shrink-0">← Retour</button>
           </div>
           {comptes.length > 1 && (
             <select
@@ -252,7 +252,7 @@ export default function WalletPro() {
           </div>
 
           {/* Boutons d'action */}
-          <div className="flex gap-3 mt-4">
+          <div className="flex flex-wrap gap-3 mt-4">
             <button
               onClick={() => { setShowDepot(!showDepot); setShowRetrait(false); }}
               className="flex-1 py-2.5 rounded-xl font-bold text-sm transition-all"
@@ -411,7 +411,7 @@ export default function WalletPro() {
         {/* Lien vers mon espace pro */}
         <button
           onClick={() => navigate('/mon-espace-pro')}
-          className="w-full py-3 rounded-xl border-2 border-gray-200 font-semibold text-sm text-gray-500 hover:bg-gray-50 transition-all">
+          className="w-full py-3 rounded-xl border-2 border-gray-200 font-semibold text-sm text-gray-500 hover:bg-gray-50 transition-all whitespace-nowrap shrink-0">
           ← Retour à mon espace professionnel
         </button>
       </div>

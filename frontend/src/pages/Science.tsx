@@ -362,12 +362,12 @@ export default function Science() {
       {/* Header */}
       <div className="bg-white shadow-sm border-b">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex justify-between items-center py-6">
+          <div className="flex flex-wrap justify-between items-center gap-3 py-4 sm:py-6">
             <div>
               <h1 className="text-3xl font-bold text-gray-900">⚛️ {t('science.title')}</h1>
               <p className="mt-2 text-gray-600">{t('science.subtitle')}</p>
             </div>
-            <div className="flex space-x-4 items-center">
+            <div className="flex flex-wrap gap-2 sm:gap-4 items-center">
               {hasPermission && (
                 <button
                   onClick={handleCreatePost}
@@ -394,7 +394,7 @@ export default function Science() {
               {!integre && (
               <button
                 onClick={() => navigate('/moi')}
-                className="shrink-0 whitespace-nowrap bg-gray-100 hover:bg-gray-200 text-gray-700 px-4 py-2 rounded-lg transition-colors"
+                className="bg-gray-100 hover:bg-gray-200 text-gray-700 px-4 py-2 rounded-lg transition-colors whitespace-nowrap shrink-0"
               >
                 ← Retour
               </button>
@@ -507,7 +507,7 @@ export default function Science() {
 
                       {/* Actions */}
                       <div className="flex items-center justify-between pt-3 border-t border-gray-100">
-                        <div className="flex items-center space-x-4">
+                        <div className="flex flex-wrap items-center gap-4">
                           <button
                             onClick={() => toggleLike(post.id)}
                             className={`flex items-center space-x-1 transition-colors ${post.likes.includes(userData?.numeroH || '') ? 'text-blue-600' : 'text-gray-600 hover:text-blue-600'}`}
@@ -592,7 +592,7 @@ export default function Science() {
 
       {/* Modal de création de post */}
       {showCreatePost && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
+        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
           <div className="bg-white rounded-lg p-6 w-full max-w-3xl max-h-[90vh] overflow-y-auto">
             <div className="flex justify-between items-center mb-6">
               <h3 className="text-2xl font-bold text-gray-900">
@@ -738,7 +738,7 @@ export default function Science() {
                 />
               </div>
             </div>
-            <div className="flex space-x-3 mt-6 pt-6 border-t border-gray-200">
+            <div className="flex flex-wrap gap-3 mt-6 pt-6 border-t border-gray-200">
               <button
                 onClick={() => {
                   setShowCreatePost(false);
@@ -790,7 +790,7 @@ export default function Science() {
 
       {/* Formulaire d'octroi de permission (Admin uniquement) */}
       {showPermissionForm && isAdmin && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
+        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
           <div className="bg-white rounded-lg p-6 w-full max-w-md">
             <div className="flex justify-between items-center mb-4">
               <h3 className="text-xl font-bold text-gray-900">{t('science.grant_permission_title')}</h3>
@@ -829,7 +829,7 @@ export default function Science() {
                   placeholder={t('science.notes_placeholder')}
                 />
               </div>
-              <div className="flex gap-4 mt-6">
+              <div className="flex flex-wrap gap-4 mt-6">
                 <button
                   onClick={grantPermission}
                   className="px-6 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors duration-200"

@@ -489,7 +489,7 @@ export default function ARetenir() {
               </button>
               <button
                 onClick={() => navigate('/moi')}
-                className="shrink-0 whitespace-nowrap bg-white/20 hover:bg-white/30 text-white px-5 py-2.5 rounded-lg font-semibold transition-colors shadow-lg text-sm border border-white/30"
+                className="bg-white/20 hover:bg-white/30 text-white px-5 py-2.5 rounded-lg font-semibold transition-colors shadow-lg text-sm border border-white/30 whitespace-nowrap shrink-0"
               >
                 ← Retour
               </button>
@@ -526,7 +526,7 @@ export default function ARetenir() {
                     <div className="text-4xl">{section.icon}</div>
                     <div>
                       <div className="flex items-center flex-wrap gap-2">
-                        <span className="text-white text-sm font-semibold bg-white bg-opacity-20 px-3 py-1 rounded-full">
+                        <span className="text-white text-sm font-semibold bg-white/20 px-3 py-1 rounded-full">
                           Étape {index + 1}
                         </span>
                         <h3 className="text-2xl font-bold text-white">{section.title}</h3>

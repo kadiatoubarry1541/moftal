@@ -215,7 +215,7 @@ export function DevenirVendeurButton({ secteur, className }: Props) {
                   />
                   {message && <p className="text-sm text-center text-emerald-700">{message}</p>}
                 </div>
-                <div className="flex gap-3 mt-5">
+                <div className="flex flex-wrap gap-3 mt-5">
                   <button onClick={() => setChoix('menu')} className="flex-1 py-2.5 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-xl font-semibold transition-colors">
                     {tr("Retour")}
                   </button>
@@ -283,7 +283,7 @@ export function DevenirVendeurButton({ secteur, className }: Props) {
                       />
                       {message && <p className="text-sm text-center text-red-600">{message}</p>}
                     </div>
-                    <div className="flex gap-3 mt-5">
+                    <div className="flex flex-wrap gap-3 mt-5">
                       <button onClick={() => setChoix('menu')} className="flex-1 py-2.5 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-xl font-semibold transition-colors">
                         {tr("Retour")}
                       </button>

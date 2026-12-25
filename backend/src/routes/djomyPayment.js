@@ -1,9 +1,8 @@
 import express from 'express';
-import { Op } from 'sequelize';
 import crypto from 'crypto';
 import { authenticate } from '../middleware/auth.js';
 import Payment from '../models/Payment.js';
-import { computeAmountForPurpose, debloquerPaiement } from './payment.js';
+import { computeAmountForPurpose, debloquerPaiement, DEBLOCAGE_EN_COURS } from './payment.js';
 
 const router = express.Router();
 
@@ -104,19 +103,16 @@ function formatPhone(phone) {
 async function completeIfNeeded(payment) {
   if (!payment || payment.status === 'completed') return;
   // Passage à « completed » atomique : si le webhook et le suivi de statut
-  // arrivent en même temps, un seul des deux crédite (jamais deux fois).
-  const [nb] = await Payment.update(
-    { status: 'completed' },
-    { where: { id: payment.id, status: { [Op.ne]: 'completed' } } }
+  // arrivent en même temps, un seul des deux crédite (jamais deux fois). La marque
+  // « en cours » est posée en même temps : un arrêt du serveur juste après ne fait
+  // rien oublier, le déblocage est repris au démarrage suivant.
+  const [lignes] = await Payment.sequelize.query(
+    `UPDATE payments SET status = 'completed', deblocage_erreur = :marque, updated_at = NOW()
+      WHERE id = :id AND status <> 'completed' RETURNING id`,
+    { replacements: { id: payment.id, marque: DEBLOCAGE_EN_COURS } }
   );
   payment.status = 'completed';
-  if (nb !== 1) return;
-  // Trace tant que le déblocage n'est pas fini : si le serveur s'arrête au
-  // milieu, le paiement reste dans « à traiter » (effacé en cas de succès).
-  await Payment.sequelize.query(
-    `UPDATE payments SET deblocage_erreur = 'Déblocage interrompu : vérifier avant de relancer' WHERE id = :id`,
-    { replacements: { id: payment.id } }
-  ).catch(() => {});
+  if (!lignes?.length) return;
   await debloquerPaiement(payment);
 }
 

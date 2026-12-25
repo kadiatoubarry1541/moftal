@@ -77,12 +77,12 @@ export default function Ecoles() {
     <div className="min-h-screen bg-gray-50">
       {/* Header */}
       <div className="bg-white shadow-sm border-b">
-        <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-wrap gap-3 justify-between items-center">
+        <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-wrap justify-between items-center gap-3">
           <div>
             <h1 className="text-3xl font-bold text-gray-900">{tr("🏫 Écoles & Établissements")}</h1>
             <p className="text-gray-600 mt-1">{tr("Liste des écoles partenaires de la communauté")}</p>
           </div>
-          <div className="flex gap-2 items-center">
+          <div className="flex flex-wrap gap-2 items-center">
             <button
               onClick={() => setShowForm(!showForm)}
               className="px-4 py-2 bg-violet-600 hover:bg-violet-700 text-white font-semibold rounded-lg transition-colors shadow-sm"
@@ -157,7 +157,7 @@ export default function Ecoles() {
                   {tr(message.text)}
                 </p>
               )}
-              <div className="flex gap-3">
+              <div className="flex flex-wrap gap-3">
                 <button
                   type="submit"
                   disabled={formLoading}

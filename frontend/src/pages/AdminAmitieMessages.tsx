@@ -61,7 +61,7 @@ export default function AdminAmitieMessages() {
     <div className="min-h-screen bg-gray-50">
       <div className="bg-gradient-to-r from-pink-600 to-rose-600 text-white px-4 py-4">
         <div className="max-w-lg mx-auto flex items-center gap-3">
-          <button onClick={() => navigate("/admin")} className="shrink-0 whitespace-nowrap px-3 py-1.5 bg-white/20 hover:bg-white/30 rounded-lg text-sm">
+          <button onClick={() => navigate("/admin")} className="px-3 py-1.5 bg-white/20 hover:bg-white/30 rounded-lg text-sm whitespace-nowrap shrink-0">
             {tr("← Retour")}
           </button>
           <div>
@@ -97,10 +97,10 @@ export default function AdminAmitieMessages() {
             {filteredLinks.map((link) => (
               <div key={link.id} className="bg-white border border-gray-200 rounded-xl p-3 flex items-center gap-3">
                 <div className="flex-1 min-w-0">
-                  <p className="font-semibold text-gray-900 text-sm truncate">
+                  <p className="font-semibold text-gray-900 text-sm break-words">
                     {label(link.userA)} ↔ {label(link.userB)}{link.precieux && <span className="ml-1">💎</span>}
                   </p>
-                  <p className="text-xs text-gray-400">{link.userA.numeroH} · {link.userB.numeroH}</p>
+                  <p className="text-xs text-gray-400 break-words">{link.userA.numeroH} · {link.userB.numeroH}</p>
                 </div>
               </div>
             ))}

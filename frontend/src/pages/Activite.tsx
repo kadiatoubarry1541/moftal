@@ -158,7 +158,7 @@ export default function Activite({ embedded = false }: { embedded?: boolean } = 
     <div className={embedded ? 'bg-gray-50 dark:bg-gray-900' : 'min-h-screen bg-gray-50 dark:bg-gray-900'}>
       <div className="max-w-3xl mx-auto px-4 py-4 space-y-3">
         {!embedded && <BoutonRetour />}
-        <div className="flex items-center justify-between gap-3">
+        <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="min-w-0">
             <h1 className="text-xl font-bold text-gray-900 dark:text-gray-100">🛠️ {tr('Outils de travail')}</h1>
             {mesMetiers.length > 0 && <p className="text-sm text-amber-700 dark:text-amber-400 font-medium">{mesMetiers.join(' · ')}</p>}
