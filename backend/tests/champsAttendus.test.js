@@ -73,14 +73,18 @@ test('Éducation et Zakat', { skip: !process.env.TEST_DB && 'TEST_DB non défini
   assert.deepEqual(vue.poorPeople.find((p) => p.id === ajout.id).needs, ['riz', 'loyer']);
   assert.equal((await appel('POST', '/zakat/admin/ajouter-pauvre', { ...fiche, numeroH: 'INCONNU' })).success, false);
 
-  // Zakat payée : elle arrive directement à la personne choisie
-  const { computeAmountForPurpose, handlePostPayment } = await import('../src/routes/payment.js');
-  const membre = { numeroH: N, pays: 'Guinée' };
-  assert.ok((await computeAmountForPurpose('zakat_don_pauvre', `${ajout.id}:500`, membre)).error, 'minimum 1 000');
-  assert.ok((await computeAmountForPurpose('zakat_don_pauvre', 'inconnu:5000', membre)).error);
-  assert.equal((await computeAmountForPurpose('zakat_don_pauvre', `${ajout.id}:5000`, membre)).amount, 5000);
-  await handlePostPayment({ purpose: 'zakat_don_pauvre', relatedId: `${ajout.id}:5000`, amount: 5000, payerNumeroH: N, txRef: 'T1' });
-  assert.equal((await appel('GET', '/zakat/admin/pauvres')).personnes.find((p) => p.id === ajout.id).totalRecu, 5000);
+  // Le donateur reçoit le contact (si la personne est d'accord), donne lui-même, puis le note
+  const contact = async () => (await appel('GET', `/zakat/pauvre/${ajout.id}/contact`)).contact;
+  assert.equal(await contact(), null, 'pas d’accord : pas de contact');
+  assert.equal((await appel('PUT', `/zakat/admin/pauvre/${ajout.id}`, { ...fiche, phone: '', contactPartage: true })).success, false);
+  assert.equal((await appel('PUT', `/zakat/admin/pauvre/${ajout.id}`, { ...fiche, contactPartage: true })).success, true);
+  assert.equal((await contact()).phone, '622001122');
+  assert.equal((await appel('POST', `/zakat/don-direct/${ajout.id}`, { montant: -5 })).success, false);
+  assert.equal((await appel('POST', `/zakat/don-direct/${ajout.id}`, { montant: 5000 })).success, true);
+  const apres = (await appel('GET', '/zakat/admin/pauvres')).personnes.find((p) => p.id === ajout.id);
+  assert.deepEqual([apres.totalRecu, apres.solde], [5000, 0], 'noté, mais aucun argent ne passe par Moftal');
+  const { computeAmountForPurpose } = await import('../src/routes/payment.js');
+  assert.ok((await computeAmountForPurpose('zakat_don_pauvre', `${ajout.id}:5000`, { numeroH: N, pays: 'Guinée' })).error, 'plus de paiement par Moftal');
   assert.equal((await appel('GET', '/zakat/mes-dons')).success, true);
 
   // Professeur indépendant : inscription → refus → correction → validation → demande acceptée
