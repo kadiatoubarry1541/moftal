@@ -81,6 +81,10 @@ On montre uniquement ce que le modèle montre, rien de plus.
 - Jamais de lien qui envoie le client vers une autre application de cartes : le guidage
   jusqu'au lieu du rendez-vous se fait dans Moftal.
 
+- Rappels et messages d'un établissement à ses clients : toujours dans la messagerie Moftal
+  (`envoyerRappel`, `frontend/src/utils/rappelMessage.ts` → `backend/src/routes/messageClient.js`),
+  jamais par une autre application. Les appels se font dans la discussion Moftal (📞 / 📹).
+
 ## 6. Abonnement non payé : accès limité, jamais bloqué par le code
 
 - Un compte pro non payé (Visibilité, Gestion Interne, vendeur Échange) **reste visible** et

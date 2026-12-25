@@ -488,12 +488,13 @@ export default function Sante() {
                     </div>
 
                     <div className="flex flex-wrap gap-2">
-                      <a
-                        href={`sms:${doctor.phone}?body=${encodeURIComponent(t('sante.appointment_msg'))}`}
+                      <button
+                        type="button"
+                        onClick={() => navigate('/professionnels?type=health_worker')}
                         className="flex-1 text-center bg-blue-600 hover:bg-blue-700 text-white py-2 px-4 rounded-lg transition-colors"
                       >
                         {t('sante.book_appointment_btn')}
-                      </a>
+                      </button>
                       <a href={`tel:${doctor.phone}`} className="flex-1 text-center bg-green-600 hover:bg-green-700 text-white py-2 px-4 rounded-lg transition-colors">
                         {t('sante.contact_btn')}
                       </a>

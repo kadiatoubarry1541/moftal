@@ -1,4 +1,7 @@
 import { IconeMessage } from './IconeMessage'
+import CallModal from './CallModal'
+import { getSocket } from '../services/socket'
+import { trHors } from '../i18n/traduction'
 import { useState, useEffect, useRef } from 'react'
 import { FriendChat } from './FriendChat'
 import { CoupleChat } from './CoupleChat'
@@ -204,7 +207,8 @@ export function FloatingMessenger() {
   const [contacts, setContacts] = useState<Contact[]>([])
   const [loading, setLoading] = useState(false)
   const [starting, setStarting] = useState<string | null>(null)
-  const [chat, setChat] = useState<{ type: ChatType; linkId: string; label: string } | null>(null)
+  const [chat, setChat] = useState<{ type: ChatType; linkId: string; label: string; numeroH?: string } | null>(null)
+  const [appel, setAppel] = useState<{ to: string; toName: string; callType: 'audio' | 'video' } | null>(null)
   const [nonLus, setNonLus] = useState<MessagesNonLus>({ total: 0, conversations: {} })
 
   // Bouton « retour » du téléphone : la messagerie occupe une entrée de
@@ -545,7 +549,7 @@ export function FloatingMessenger() {
     marquerConversationLue(cleNonLus(conv.type, conv.linkId))
     depuisListe.current = true
     setOpen(false)
-    setChat({ type: conv.type, linkId: conv.linkId, label: conv.label })
+    setChat({ type: conv.type, linkId: conv.linkId, label: conv.label, numeroH: conv.numeroH })
   }
 
   const startConversation = async (contact: Contact) => {
@@ -561,7 +565,7 @@ export function FloatingMessenger() {
       if (data.success) {
         depuisListe.current = true
         setOpen(false)
-        setChat({ type: 'friend', linkId: data.linkId, label: `${contact.prenom || ''} ${contact.nomFamille || ''}`.trim() })
+        setChat({ type: 'friend', linkId: data.linkId, label: `${contact.prenom || ''} ${contact.nomFamille || ''}`.trim(), numeroH: contact.numeroH })
       } else {
         alert(data.message || "Impossible d'ouvrir cette conversation")
       }
@@ -704,8 +708,18 @@ export function FloatingMessenger() {
         <div className="fixed inset-0 z-50 flex items-center justify-center p-0 sm:p-4" onClick={fermerMessagerie}>
           <div className="bg-white rounded-none sm:rounded-lg w-full h-full sm:h-auto sm:max-w-lg overflow-hidden" onClick={e => e.stopPropagation()}>
             <div className="bg-violet-600 px-4 py-3 flex items-center justify-between">
-              <h3 className="text-white font-bold text-base flex items-center gap-1.5"><IconeMessage taille={20} /> {chat.label}</h3>
-              <button onClick={fermerMessagerie} aria-label="Fermer la discussion" className="text-white/80 hover:text-white text-xl leading-none">✕</button>
+              <h3 className="text-white font-bold text-base flex items-center gap-1.5 min-w-0"><IconeMessage taille={20} /> <span className="truncate">{chat.label}</span></h3>
+              <div className="flex items-center gap-2 flex-shrink-0">
+                {/* Discussion à deux : appel audio ou vidéo, dans Moftal */}
+                {chat.numeroH && (['audio', 'video'] as const).map(callType => (
+                  <button key={callType} onClick={() => setAppel({ to: chat.numeroH!, toName: chat.label, callType })}
+                    aria-label={trHors(callType === 'audio' ? 'Appeler' : 'Appel vidéo')}
+                    className="w-10 h-10 rounded-full bg-white/20 hover:bg-white/30 flex items-center justify-center text-lg">
+                    {callType === 'audio' ? '📞' : '📹'}
+                  </button>
+                ))}
+                <button onClick={fermerMessagerie} aria-label="Fermer la discussion" className="w-10 h-10 text-white/80 hover:text-white text-xl leading-none">✕</button>
+              </div>
             </div>
             <div className="p-3">
               {chat.type === 'friend' && <FriendChat linkId={chat.linkId} myNumeroH={userData.numeroH} partnerLabel={chat.label} />}
@@ -721,6 +735,15 @@ export function FloatingMessenger() {
             </div>
           </div>
         </div>
+      )}
+
+      {appel && userData && (
+        <CallModal
+          socket={getSocket()}
+          currentUser={{ numeroH: userData.numeroH, prenom: userData.prenom || '', nomFamille: userData.nomFamille || '' }}
+          outgoingCall={appel}
+          onClose={() => setAppel(null)}
+        />
       )}
     </>
   )

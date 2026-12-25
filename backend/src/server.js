@@ -99,6 +99,7 @@ import { enregistrerErreur } from './services/journalErreurs.js';
 import { problemeCleJwt } from './utils/verifierCleJwt.js';
 import erreursRoutes from './routes/erreurs.js';
 import sitemapRoutes from './routes/sitemap.js';
+import messageClientRoutes from './routes/messageClient.js';
 import { idempotence } from './middleware/idempotence.js';
 import { echecsSynchro } from './middleware/echecsSynchro.js';
 import quotasRoutes from './routes/quotas.js';
@@ -470,6 +471,7 @@ app.use('/api/page-admins', pageAdminRoutes);
 app.use('/api/activities', activityRoutes);
 app.use('/api/residences', residenceRoutes);
 app.use('/api/erreurs', erreursRoutes); // journal des erreurs (site → serveur, et liste pour l'admin)
+app.use('/api/message-client', messageClientRoutes); // rappels aux clients, dans la messagerie Moftal
 app.use('/api/sitemap.xml', sitemapRoutes); // plan du site (moteurs de recherche)
 app.use('/api/education', educationRoutes);
 app.use('/api/regions', regionRoutes);
