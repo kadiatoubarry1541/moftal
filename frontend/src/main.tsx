@@ -6,6 +6,7 @@ import "./styles/globals.css";
 import "./styles/pro-mobile.css";
 import App from "./App.tsx";
 import { I18nProvider } from "./i18n/I18nProvider";
+import { chargerTraductions, langueCourante } from "./i18n/traduction";
 import { ThemeProvider } from "./contexts/ThemeContext";
 import { ErrorBoundary } from "./components/ErrorBoundary";
 import PWAUpdatePrompt from "./components/PWAUpdatePrompt";
@@ -193,4 +194,10 @@ function initAndRender() {
   );
 }
 
-void preparerSessionGestion().finally(initAndRender);
+// Autre langue que le français : ses textes d'abord (3 s au plus, sinon le site
+// s'affiche en français et se traduit dès qu'ils arrivent)
+const traductionsPretes = Promise.race([
+  chargerTraductions(langueCourante()).catch(() => {}),
+  new Promise((fini) => setTimeout(fini, 3000)),
+]);
+void Promise.allSettled([preparerSessionGestion(), traductionsPretes]).then(initAndRender);

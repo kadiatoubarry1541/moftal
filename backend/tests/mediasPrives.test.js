@@ -34,6 +34,9 @@ test('médias privés : repère en base, lien signé, anciens base64 déplacés'
   await PublishedStory.sync();
   const { sequelize } = await import('../src/config/database.js');
   await User.sync();
+  // Le contrôle de la famille lit les arbres : la table doit exister, même si ce fichier tourne seul
+  const { FamilyTree } = await import('../src/models/additional.js');
+  await FamilyTree.sync();
   await User.findOrCreate({ where: { numeroH: moi.numeroH }, defaults: { ...moi, password: 'x', generation: 'G1', type: 'vivant', isActive: true } });
 
   const app = express();

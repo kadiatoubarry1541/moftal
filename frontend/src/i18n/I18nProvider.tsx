@@ -2,9 +2,11 @@ import React, { useCallback, useMemo, useState, useEffect } from "react";
 import { LANG_LABELS, type LangCode } from "./strings";
 import frStrings from "./langs/fr";
 import { I18nContext } from "./I18nContext";
+import { chargerTraductions } from "./traduction";
 
 async function loadStrings(lang: LangCode): Promise<Record<string, string>> {
   if (lang === 'fr') return frStrings;
+  await chargerTraductions(lang);
   switch (lang) {
     case 'en': return (await import('./langs/en')).default;
     case 'ar': return (await import('./langs/ar')).default;
@@ -33,17 +35,18 @@ export function I18nProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     if (stored !== 'fr') {
-      loadStrings(stored).then(setDict);
+      // Connexion coupée : le français reste affiché
+      loadStrings(stored).then(setDict).catch(() => {});
     }
     appliquerLangue(stored);
   // eslint-disable-next-line react-hooks/exhaustive-deps -- relancé seulement quand ces valeurs changent (voulu)
   }, []);
 
   const setLang = useCallback((l: LangCode) => {
-    setLangState(l);
     localStorage.setItem("lang", l);
     appliquerLangue(l);
-    loadStrings(l).then(setDict);
+    // Les textes d'abord, la langue ensuite : jamais de page à moitié traduite
+    loadStrings(l).then(setDict).catch(() => {}).finally(() => setLangState(l));
   }, []);
 
   const t = useCallback(

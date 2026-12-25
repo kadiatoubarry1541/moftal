@@ -15,27 +15,16 @@ interface UserData {
 interface Professor {
   id: string;
   name: string;
-  specialties: string[];
+  specialty: string;
   qualifications: string[];
-  experience: number;
-  city: string;
-  address: string;
-  phone: string;
-  email: string;
-  consultationFee: number;
-  availability: unknown;
-  languages: string[];
-  isActive: boolean;
+  experience: number | null;
+  /** Tarif horaire (le serveur envoie un texte) */
+  hourlyRate: string | number | null;
   isAvailable: boolean;
-  ratings: unknown[];
-  reviews: unknown[];
-  createdBy: string;
   bio?: string;
-  education?: string[];
-  certifications?: string[];
-  teachingStyle?: string;
-  subjects?: string[];
 }
+
+const tarif = (p: Professor) => Number(p.hourlyRate) > 0 ? `${Number(p.hourlyRate).toLocaleString('fr-FR')} FG / heure` : 'À convenir';
 
 
 export default function TrouverProfesseur() {
@@ -48,12 +37,10 @@ export default function TrouverProfesseur() {
   const [selectedProfessor, setSelectedProfessor] = useState<Professor | null>(null);
   const [searchTerm, setSearchTerm] = useState('');
   const [filterSpecialty, setFilterSpecialty] = useState('all');
-  const [filterCity, setFilterCity] = useState('all');
   const [filterExperience, setFilterExperience] = useState('all');
   const navigate = useNavigate();
 
   const [professorRequest, setProfessorRequest] = useState({
-    numeroH: '',
     message: '',
     subject: '',
     preferredTime: '',
@@ -94,7 +81,7 @@ export default function TrouverProfesseur() {
       
       if (response.ok) {
         const data = await response.json();
-        setProfesseurs(data.professors || []);
+        setProfesseurs((data.professors || []).map((p: Professor) => ({ ...p, qualifications: Array.isArray(p.qualifications) ? p.qualifications : [] })));
       } else {
         setProfesseurs([]); setErreurChargement(true);
       }
@@ -108,8 +95,8 @@ export default function TrouverProfesseur() {
 
 
   const requestProfessor = async () => {
-    if (!selectedProfessor || !professorRequest.numeroH.trim()) {
-      alert('Veuillez remplir tous les champs obligatoires');
+    if (!selectedProfessor || !professorRequest.message.trim()) {
+      alert('Écrivez votre message au professeur.');
       return;
     }
 
@@ -121,22 +108,25 @@ export default function TrouverProfesseur() {
           'Authorization': `Bearer ${token}`,
           'Content-Type': 'application/json'
         },
+        // Le serveur garde un seul texte : tout ce qui est saisi y figure
         body: JSON.stringify({
-          numeroH: professorRequest.numeroH,
-          message: professorRequest.message,
-          subject: professorRequest.subject,
-          preferredTime: professorRequest.preferredTime,
-          budget: professorRequest.budget
+          requestMessage: [
+            professorRequest.subject && `Matière : ${professorRequest.subject}`,
+            professorRequest.preferredTime && `Horaire préféré : ${professorRequest.preferredTime}`,
+            professorRequest.budget && `Budget : ${professorRequest.budget}`,
+            professorRequest.message,
+          ].filter(Boolean).join('\n')
         })
       });
       
       if (response.ok) {
         alert('Demande envoyée avec succès !');
         setShowRequestForm(false);
-        setProfessorRequest({ numeroH: '', message: '', subject: '', preferredTime: '', budget: '' });
+        setProfessorRequest({ message: '', subject: '', preferredTime: '', budget: '' });
         setSelectedProfessor(null);
       } else {
-        alert('Erreur lors de l\'envoi de la demande');
+        const data = await response.json().catch((): null => null);
+        alert(data?.message || 'Erreur lors de l\'envoi de la demande');
       }
     } catch (error) {
       console.error('Erreur lors de l\'envoi de la demande:', error);
@@ -146,31 +136,18 @@ export default function TrouverProfesseur() {
 
   const filteredProfessors = professeurs.filter(professor => {
     const matchesSearch = professor.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                         professor.specialties.some(s => s.toLowerCase().includes(searchTerm.toLowerCase())) ||
-                         professor.city.toLowerCase().includes(searchTerm.toLowerCase());
-    const matchesSpecialty = filterSpecialty === 'all' || professor.specialties.includes(filterSpecialty);
-    const matchesCity = filterCity === 'all' || professor.city === filterCity;
+                         professor.specialty.toLowerCase().includes(searchTerm.toLowerCase());
+    const matchesSpecialty = filterSpecialty === 'all' || professor.specialty === filterSpecialty;
+    const experience = Number(professor.experience) || 0;
     const matchesExperience = filterExperience === 'all' || 
-      (filterExperience === 'junior' && professor.experience < 5) ||
-      (filterExperience === 'senior' && professor.experience >= 5 && professor.experience < 10) ||
-      (filterExperience === 'expert' && professor.experience >= 10);
+      (filterExperience === 'junior' && experience < 5) ||
+      (filterExperience === 'senior' && experience >= 5 && experience < 10) ||
+      (filterExperience === 'expert' && experience >= 10);
     
-    return matchesSearch && matchesSpecialty && matchesCity && matchesExperience;
+    return matchesSearch && matchesSpecialty && matchesExperience;
   });
 
-  const getAllSpecialties = () => {
-    const specialties = new Set<string>();
-    professeurs.forEach(professor => {
-      professor.specialties.forEach(specialty => specialties.add(specialty));
-    });
-    return Array.from(specialties);
-  };
-
-  const getAllCities = () => {
-    const cities = new Set<string>();
-    professeurs.forEach(professor => cities.add(professor.city));
-    return Array.from(cities);
-  };
+  const getAllSpecialties = () => [...new Set(professeurs.map(p => p.specialty).filter(Boolean))];
 
 
   if (loading) {
@@ -201,7 +178,7 @@ export default function TrouverProfesseur() {
           <div className="text-4xl">👨‍🏫</div>
           <div>
             <h1 className="text-3xl font-bold text-gray-900">Trouver un Professeur</h1>
-            <p className="text-gray-600">Recherchez et contactez des professeurs qualifiés</p>
+            <p className="text-gray-600">Recherchez un professeur et envoyez-lui votre demande dans Moftal</p>
           </div>
         </div>
         
@@ -234,7 +211,7 @@ export default function TrouverProfesseur() {
         {/* Filtres et recherche */}
         <div className="bg-gray-50 rounded-lg p-6 mb-6">
           <h3 className="text-lg font-semibold text-gray-900 mb-4">Rechercher un professeur</h3>
-          <div className="grid grid-cols-1 md:grid-cols-5 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-2">Recherche</label>
               <input
@@ -259,19 +236,6 @@ export default function TrouverProfesseur() {
               </select>
             </div>
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">Ville</label>
-              <select
-                value={filterCity}
-                onChange={(e) => setFilterCity(e.target.value)}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-              >
-                <option value="all">Toutes les villes</option>
-                {getAllCities().map(city => (
-                  <option key={city} value={city}>{city}</option>
-                ))}
-              </select>
-            </div>
-            <div>
               <label className="block text-sm font-medium text-gray-700 mb-2">Expérience</label>
               <select
                 value={filterExperience}
@@ -289,7 +253,6 @@ export default function TrouverProfesseur() {
                 onClick={() => {
                   setSearchTerm('');
                   setFilterSpecialty('all');
-                  setFilterCity('all');
                   setFilterExperience('all');
                 }}
                 className="w-full px-4 py-2 bg-gray-500 text-white rounded-lg hover:bg-gray-600 transition-colors duration-200"
@@ -307,7 +270,6 @@ export default function TrouverProfesseur() {
               <div className="flex justify-between items-start mb-4">
                 <div>
                   <h3 className="font-semibold text-gray-900">{professor.name}</h3>
-                  <p className="text-sm text-gray-600">{professor.city}</p>
                 </div>
                 <div className="flex items-center gap-2">
                   <div className={`px-2 py-1 rounded-full text-xs font-medium ${
@@ -316,7 +278,7 @@ export default function TrouverProfesseur() {
                     {professor.isAvailable ? '✅ Disponible' : '❌ Indisponible'}
                   </div>
                   <div className="text-sm text-gray-500">
-                    {professor.experience} ans
+                    {Number(professor.experience) || 0} ans
                   </div>
                 </div>
               </div>
@@ -326,14 +288,8 @@ export default function TrouverProfesseur() {
               )}
               
               <div className="mb-4">
-                <h4 className="font-medium text-gray-900 mb-2 text-sm">Spécialités :</h4>
-                <div className="flex flex-wrap gap-1">
-                  {professor.specialties.map((specialty, index) => (
-                    <span key={index} className="px-2 py-1 bg-blue-100 text-blue-800 rounded-full text-xs">
-                      {specialty}
-                    </span>
-                  ))}
-                </div>
+                <h4 className="font-medium text-gray-900 mb-2 text-sm">Spécialité :</h4>
+                <span className="px-2 py-1 bg-blue-100 text-blue-800 rounded-full text-xs">{professor.specialty}</span>
               </div>
               
               <div className="mb-4">
@@ -353,35 +309,13 @@ export default function TrouverProfesseur() {
                 </ul>
               </div>
               
-              <div className="mb-4">
-                <h4 className="font-medium text-gray-900 mb-2 text-sm">Langues :</h4>
-                <div className="flex flex-wrap gap-1">
-                  {professor.languages.map((language, index) => (
-                    <span key={index} className="px-2 py-1 bg-green-100 text-green-800 rounded-full text-xs">
-                      {language}
-                    </span>
-                  ))}
-                </div>
-              </div>
-              
-              <div className="mb-4">
-                <p className="text-sm text-gray-600">
-                  <strong>Téléphone :</strong> {professor.phone}
-                </p>
-                <p className="text-sm text-gray-600">
-                  <strong>Email :</strong> {professor.email}
-                </p>
-                <p className="text-sm text-gray-600">
-                  <strong>Frais de consultation :</strong> {professor.consultationFee.toLocaleString()} FG
-                </p>
-              </div>
-              
+              <p className="mb-4 text-sm text-gray-600"><strong>Tarif :</strong> {tarif(professor)}</p>
+
               <div className="flex gap-2">
                 <button
                   onClick={() => {
                     setSelectedProfessor(professor);
                     setProfessorRequest({ 
-                      numeroH: userData.numeroH, 
                       message: '', 
                       subject: '',
                       preferredTime: '',
@@ -391,12 +325,12 @@ export default function TrouverProfesseur() {
                   }}
                   className="flex-1 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors duration-200 text-sm"
                 >
-                  📞 Contacter
+                  ✉️ Faire une demande
                 </button>
                 <button
                   onClick={() => {
                     // Afficher plus de détails
-                    alert(`Plus de détails sur ${professor.name}\n\nBio: ${professor.bio || 'Non disponible'}\n\nStyle d'enseignement: ${professor.teachingStyle || 'Non spécifié'}`);
+                    alert(`Plus de détails sur ${professor.name}\n\nBio: ${professor.bio || 'Non disponible'}\n\nTarif : ${tarif(professor)}`);
                   }}
                   className="px-4 py-2 bg-gray-500 text-white rounded-lg hover:bg-gray-600 transition-colors duration-200 text-sm"
                 >
@@ -420,31 +354,20 @@ export default function TrouverProfesseur() {
           <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
             <div className="bg-white rounded-xl shadow-lg p-6 max-w-md w-full mx-4 max-h-[90vh] overflow-y-auto">
               <h3 className="text-lg font-semibold text-gray-900 mb-4">
-                Contacter : {selectedProfessor.name}
+                Demande à : {selectedProfessor.name}
               </h3>
               
               {/* Informations du professeur */}
               <div className="bg-gray-50 rounded-lg p-4 mb-4">
                 <h4 className="font-medium text-gray-900 mb-2">Informations du professeur</h4>
                 <div className="text-sm text-gray-600 space-y-1">
-                  <div><strong>Spécialités:</strong> {selectedProfessor.specialties.join(', ')}</div>
-                  <div><strong>Expérience:</strong> {selectedProfessor.experience} ans</div>
-                  <div><strong>Frais:</strong> {selectedProfessor.consultationFee.toLocaleString()} FG</div>
-                  <div><strong>Contact:</strong> {selectedProfessor.phone}</div>
+                  <div><strong>Spécialité:</strong> {selectedProfessor.specialty}</div>
+                  <div><strong>Expérience:</strong> {Number(selectedProfessor.experience) || 0} ans</div>
+                  <div><strong>Tarif:</strong> {tarif(selectedProfessor)}</div>
                 </div>
               </div>
               
               <div className="space-y-4">
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">NumeroH *</label>
-                  <input
-                    type="text"
-                    value={professorRequest.numeroH}
-                    onChange={(e) => setProfessorRequest({...professorRequest, numeroH: e.target.value})}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                    placeholder="Votre NumeroH"
-                  />
-                </div>
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-2">Sujet/Matière</label>
                   <input

@@ -1,6 +1,7 @@
 import express from 'express';
 import { fillTenantsFromAccounts } from '../utils/tenantSync.js';
 import { authenticate } from '../middleware/auth.js';
+import { sansContacts } from '../utils/contactsPro.js';
 import { sequelize } from '../config/database.js';
 import { ensurePharmacyTable, ensureAppointmentRequestsTable, ensureTenantExtraColumns, ensureReviewsTable, preparerEnvoisPatient, ensureExamsTable } from './clinic-management.js';
 
@@ -23,7 +24,7 @@ router.get('/:tenantCode', async (req, res) => {
       { replacements: { code: tenantCode }, type: sequelize.QueryTypes.SELECT }
     );
     if (!tenant) return res.status(404).json({ success: false, message: 'Clinique introuvable.' });
-    res.json({ success: true, clinic: tenant });
+    res.json({ success: true, clinic: sansContacts(tenant) });
   } catch (e) {
     res.status(500).json({ success: false, message: e.message });
   }
