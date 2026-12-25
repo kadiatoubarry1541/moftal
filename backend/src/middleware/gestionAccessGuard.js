@@ -5,6 +5,7 @@ import { Op } from 'sequelize';
 import ProfessionalAccount from '../models/ProfessionalAccount.js';
 import Payment from '../models/Payment.js';
 import { sequelize } from '../config/database.js';
+import { estTesteur } from '../utils/lancement.js';
 
 export const ADMIN_OWNER_MARKER = 'ADMIN-G7';
 
@@ -101,7 +102,8 @@ export async function getGestionInterneAccess(ownerNumeroH, tenantCode = null) {
   // même si la période payée (ou l'essai) est déjà expirée — c'est là le délai de grâce.
   const nonBloque = proAccount.subscriptionStatus !== 'blocked';
   const finGrace = finDeGrace(validUntil);
-  const subscriptionOk = nonBloque && (!validUntil || maintenant < finGrace);
+  // Testeur (inscrit avant le lancement) : seul l'admin peut fermer l'accès.
+  const subscriptionOk = nonBloque && (estTesteur(proAccount) || !validUntil || maintenant < finGrace);
   const enRetard = subscriptionOk && !!validUntil && maintenant > validUntil;
 
   const giValidUntil = proAccount.gestionInterneValidUntil ? new Date(proAccount.gestionInterneValidUntil) : null;
@@ -143,6 +145,12 @@ export async function enforceGestionAccess(req, res, next) {
         return res.status(402).json({
           ...PAYMENT_REQUIRED_RESPONSE,
           message: "Votre formule Visibilité + Rendez-vous n'inclut pas la Gestion Interne. Passez à la Gestion Interne pour y accéder.",
+        });
+      }
+      if (access.proAccount?.subscriptionStatus === 'blocked' && access.validUntil > new Date()) {
+        return res.status(402).json({
+          ...PAYMENT_REQUIRED_RESPONSE,
+          message: "Ce compte a été suspendu par l'administrateur de Moftal. Contactez-le — vos données sont conservées.",
         });
       }
       return res.status(402).json(PAYMENT_REQUIRED_RESPONSE);

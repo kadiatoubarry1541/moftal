@@ -318,17 +318,19 @@ export default function GestionInterne() {
             <span style={{ fontSize:20 }}>⛔</span>
             <div>
               <p style={{ margin:0, fontSize:13, color:"#991b1b", fontWeight:700 }}>
-                Compte bloqué — 3 mois sans paiement
+                {regul && !regul.moisDus ? "Compte suspendu par l'administrateur" : "Compte bloqué — abonnement non payé"}
               </p>
               <p style={{ margin:"2px 0 0", fontSize:11, color:"#b91c1c" }}>
-                {regul
+                {regul && !regul.moisDus
+                  ? "Rien à payer : contactez l'administrateur de Moftal."
+                  : regul
                   ? `${regul.moisDus} mois consommé${regul.moisDus > 1 ? "s" : ""} impayé${regul.moisDus > 1 ? "s" : ""} à régler : ${regul.montant.toLocaleString("fr-GN")} GNF`
                   : "Calcul du montant à régler..."}
               </p>
             </div>
           </div>
-          <button onClick={() => setShowRegulPayment(true)} disabled={!regul}
-            style={{ padding:"7px 14px", background:"#dc2626", color:"white", border:"none", borderRadius:8, cursor:"pointer", fontSize:12, fontWeight:700, whiteSpace:"nowrap", opacity: regul ? 1 : 0.6 }}>
+          <button onClick={() => setShowRegulPayment(true)} disabled={!regul?.moisDus}
+            style={{ padding:"7px 14px", background:"#dc2626", color:"white", border:"none", borderRadius:8, cursor:"pointer", fontSize:12, fontWeight:700, whiteSpace:"nowrap", opacity: regul?.moisDus ? 1 : 0.6 }}>
             Payer et débloquer
           </button>
         </div>

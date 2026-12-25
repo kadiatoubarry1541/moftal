@@ -14,6 +14,7 @@ import { uploadToR2 } from '../services/r2Storage.js';
 import { uploadToIDrive } from '../services/idriveStorage.js';
 import { notifierUtilisateur } from '../utils/notificationsEtablissement.js';
 import { GRACE_MOIS_VISIBILITE } from '../middleware/gestionAccessGuard.js';
+import { estTesteur } from '../utils/lancement.js';
 import { contactsDe } from '../utils/contactsPro.js';
 import { refusContact } from '../utils/filtreContacts.js';
 
@@ -53,6 +54,7 @@ async function getCompteCommercantActif(numeroH) {
   const maintenant = new Date();
   const compte = comptes.find(c => {
     if (c.subscriptionStatus === 'blocked') return false;
+    if (estTesteur(c)) return true;
     if (!c.subscriptionValidUntil) return true;
     const finGrace = new Date(c.subscriptionValidUntil);
     finGrace.setMonth(finGrace.getMonth() + GRACE_MOIS_VISIBILITE);

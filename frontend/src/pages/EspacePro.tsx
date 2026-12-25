@@ -32,6 +32,8 @@ interface ProAccount {
   ownerNumeroH: string;
   subscriptionStatus?: "never_paid" | "active" | "overdue" | "blocked";
   subscriptionValidUntil?: string | null;
+  /** Inscrit avant le lancement : seul l'admin peut suspendre ce compte */
+  sansBlocageAuto?: boolean;
   isTrial?: boolean;
   photo?: string | null;
   // Calculé par le serveur : false = formule Visibilité + Rendez-vous (Gestion Interne non payée)
@@ -462,14 +464,16 @@ function SubscriptionPaymentWall({
       <div className="min-h-screen bg-gray-50 dark:bg-gray-900 flex items-center justify-center px-4 py-8">
         <div className="max-w-lg w-full bg-white dark:bg-gray-800 rounded-2xl shadow-lg border border-red-200 dark:border-red-800 p-6 text-center">
           <div className="text-5xl mb-2">⛔</div>
-          <h1 className="text-xl font-bold text-gray-900 dark:text-gray-100 mb-1">Compte bloqué — 3 mois sans paiement</h1>
+          <h1 className="text-xl font-bold text-gray-900 dark:text-gray-100 mb-1">{regul && !regul.moisDus ? "Compte suspendu" : "Compte bloqué — abonnement non payé"}</h1>
           <p className="text-sm text-gray-500 dark:text-gray-400 mb-4">
-            Tous les mois consommés impayés doivent être réglés pour débloquer votre compte.
+            {regul && !regul.moisDus
+              ? "Votre compte a été suspendu par l'administrateur de Moftal. Contactez-le : vous n'avez rien à payer."
+              : "Tous les mois consommés impayés doivent être réglés pour débloquer votre compte."}
           </p>
           <div className="bg-red-50 dark:bg-red-900/20 border border-red-100 dark:border-red-800 rounded-xl p-4 mb-4">
             {regul ? (
               <p className="text-lg font-bold text-red-700 dark:text-red-300">
-                {regul.moisDus} mois impayé{regul.moisDus > 1 ? "s" : ""} — {regul.montant.toLocaleString("fr-GN")} GNF
+                {regul.moisDus ? `${regul.moisDus} mois impayé${regul.moisDus > 1 ? "s" : ""} — ${regul.montant.toLocaleString("fr-GN")} GNF` : "Rien à payer"}
               </p>
             ) : (
               <p className="text-sm text-gray-400 animate-pulse">Calcul du montant à régler...</p>
@@ -477,7 +481,7 @@ function SubscriptionPaymentWall({
           </div>
           <button
             onClick={() => setShowRegulPayment(true)}
-            disabled={!regul}
+            disabled={!regul?.moisDus}
             className="w-full py-3 bg-red-600 hover:bg-red-700 disabled:bg-gray-300 disabled:cursor-not-allowed text-white font-bold rounded-xl transition-colors mb-2"
           >
             💳 Payer et débloquer
@@ -1345,7 +1349,7 @@ export default function EspacePro() {
   // (le serveur ne bloque qu'ensuite) — un bandeau propose de payer. Le mur ne
   // s'affiche d'office que pour un compte bloqué ou jamais payé.
   const enDelaiDeGrace = account.subscriptionStatus === "overdue";
-  const finDeGrace = enDelaiDeGrace && account.subscriptionValidUntil
+  const finDeGrace = enDelaiDeGrace && !account.sansBlocageAuto && account.subscriptionValidUntil
     ? (() => { const d = new Date(account.subscriptionValidUntil); d.setMonth(d.getMonth() + 3); return d; })()
     : null;
   if (!isAdminViewing && account.status === "approved" && account.subscriptionStatus && account.subscriptionStatus !== "active"
@@ -1381,7 +1385,7 @@ export default function EspacePro() {
       )}
       {enDelaiDeGrace && !isAdminViewing && (
         <div className="bg-amber-100 border-b border-amber-300 text-amber-900 px-4 py-2.5 text-sm flex flex-wrap items-center justify-between gap-2">
-          <span>⚠️ Votre abonnement a expiré.{finDeGrace ? ` Votre espace reste ouvert jusqu'au ${finDeGrace.toLocaleDateString("fr-FR")} ; sans paiement, il sera bloqué.` : " Réglez-le pour éviter le blocage."}</span>
+          <span>⚠️ Votre abonnement a expiré.{finDeGrace ? ` Votre espace reste ouvert jusqu'au ${finDeGrace.toLocaleDateString("fr-FR")} ; sans paiement, il sera bloqué.` : " Votre espace reste ouvert : réglez-le pour rester en règle."}</span>
           <button onClick={() => setVoirPaiementAbonnement(true)} className="px-3 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-700 text-white font-semibold">
             Régler maintenant
           </button>

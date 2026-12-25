@@ -132,6 +132,7 @@ import { startSubscriptionChecker } from './services/subscriptionChecker.js';
 import { startMessageCleanup } from './services/messageCleanup.js';
 import './utils/erreursAsync.js';
 import './utils/datesJson.js';
+import { relancerCompteurTesteurs } from './utils/lancement.js';
 import { creerIndexManquants } from './db/indexManquants.js';
 import { ensureAdmin, initAllTables, creerTablesManquantesSecondaires } from './db/miseAJourBase.js';
 
@@ -229,6 +230,8 @@ connectDB()
   .then(() => creerTablesManquantesSecondaires())
   .then(() => initAllTables())
   .then(() => ensureAdmin())
+  // Avant la vérification des abonnements ; en cas d'échec, réessayé au prochain démarrage
+  .then(() => relancerCompteurTesteurs().catch((e) => console.error('❌ Compteur des testeurs :', e.message)))
   // En arrière-plan : le site répond déjà pendant ce temps
   .then(() => { creerIndexManquants().catch((e) => console.warn('⚠️ Index manquants :', e.message)); })
   // Produits déjà présents dans les gestions des commerçants → visibles dans Échange
