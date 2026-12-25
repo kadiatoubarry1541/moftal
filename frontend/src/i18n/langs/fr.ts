@@ -485,7 +485,7 @@ const fr: Record<string, string> = {
   'echange.sub_sector_techno_vehicules': 'Technologie & Véhicules',
   'echange.sub_sector_restaurants': 'Restaurants',
   'echange.vendor_subscription_unpaid_before': '⚠️ Abonnement vendeur (',
-  'echange.vendor_subscription_unpaid_after': ') non payé — publication bloquée.',
+  'echange.vendor_subscription_unpaid_after': ') à renouveler.',
   'echange.pay_btn': 'Payer',
   'echange.no_product_in': 'Aucun produit pour l\'instant dans',
   'echange.contact_seller': 'Contacter le vendeur',

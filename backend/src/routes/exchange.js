@@ -72,21 +72,20 @@ async function getCompteCommercantActif(numeroH) {
 
 /**
  * Vérifie qu'un vendeur Échange est approuvé ET à jour de paiement pour son secteur.
- * Aucun essai gratuit ni délai de grâce pour les vendeurs : dès que l'abonnement
- * mensuel n'est plus payé, la publication est bloquée.
+ * 3 mois gratuits, puis même règle que les autres professionnels : un mois impayé
+ * n'arrête rien, seul un compte bloqué ne peut plus publier.
  */
 async function getVendorSubscriptionStatus(numeroH, subSector) {
   const commercant = await getCompteCommercantActif(numeroH);
   if (commercant) return { approved: true, aAcces: true, accountId: commercant.id };
   const [acc] = await sequelize.query(
-    `SELECT id, subscription_status, subscription_valid_until
+    `SELECT id, subscription_status
      FROM professional_accounts
      WHERE owner_numero_h=:n AND type='moftal_vendor' AND status='approved' AND is_active IS NOT FALSE AND sub_sector=:s LIMIT 1`,
     { replacements: { n: numeroH, s: subSector }, type: sequelize.QueryTypes.SELECT }
   ).catch(() => [null]);
   if (!acc) return { approved: false, aAcces: false, accountId: null };
-  const validUntil = acc.subscription_valid_until ? new Date(acc.subscription_valid_until) : null;
-  const aAcces = acc.subscription_status === 'active' && !!validUntil && validUntil > new Date();
+  const aAcces = acc.subscription_status !== 'blocked';
   return { approved: true, aAcces, accountId: acc.id };
 }
 
@@ -158,8 +157,9 @@ router.get('/vendor-status', async (req, res) => {
     const maintenant = new Date();
     let approvedAccounts = accounts.filter(a => a.status === 'approved').map(a => {
       const validUntil = a.subscription_valid_until ? new Date(a.subscription_valid_until) : null;
-      const aAcces = a.subscription_status === 'active' && !!validUntil && validUntil > maintenant;
-      return { id: a.id, subSector: a.sub_sector, aAcces, subscriptionValidUntil: a.subscription_valid_until };
+      const aAcces = a.subscription_status !== 'blocked';
+      const aPayer = !(a.subscription_status === 'active' && !!validUntil && validUntil > maintenant);
+      return { id: a.id, subSector: a.sub_sector, aAcces, aPayer, subscriptionValidUntil: a.subscription_valid_until };
     });
     const pendingSectors = accounts.filter(a => a.status === 'pending').map(a => a.sub_sector);
     let accountName = accounts.find(a => a.status === 'approved')?.name;

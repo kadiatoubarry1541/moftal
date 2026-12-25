@@ -9,16 +9,19 @@ test('essai gratuit : 3 mois, jamais comptés avant le lancement', () => {
   assert.equal(finEssaiGratuit(new Date('2027-02-10T10:00:00Z')).toISOString().slice(0, 10), '2027-05-10');
   assert.equal(estTesteur({ type: 'clinic', created_at: '2026-06-01' }), true);
   assert.equal(estTesteur({ type: 'clinic', created_at: '2027-01-02' }), false);
-  assert.equal(estTesteur({ type: 'moftal_vendor', created_at: '2026-06-01' }), false);
+  assert.equal(estTesteur({ type: 'moftal_vendor', created_at: '2026-06-01' }), true);
 });
 
 test('prix par métier et compteur des testeurs', { skip: !process.env.TEST_DB && 'TEST_DB non défini (pas de base de test)' }, async (t) => {
   const { getPrixPro } = await import('../src/routes/payment.js');
-  const prix = (type) => ['mois', 'troisMois', 'an'].map((p) => getPrixPro(type, p, 'Guinée'));
-  assert.deepEqual(prix('clinic'), [30000, 90000, 300000]);
-  assert.deepEqual(prix('health_worker'), [30000, 90000, 300000]);
+  const prix = (type, formule) => ['mois', 'troisMois', 'an'].map((p) => getPrixPro(type, p, 'Guinée', formule));
+  assert.deepEqual(prix('restaurant', 'visibility'), [10000, 30000, 100000]);
+  assert.deepEqual(prix('clinic', 'visibility'), [20000, 60000, 200000]);
+  assert.deepEqual(prix('ngo', 'visibility'), [1000, 3000, 10000]);
+  // La Visibilité ne coûte jamais plus que la formule complète
+  for (const t of ['clinic', 'school', 'madrasa', 'supplier', 'enterprise', 'ngo', 'artisan']) assert.ok(prix(t, 'visibility')[0] <= prix(t)[0], t);
   assert.deepEqual(prix('school'), [15000, 45000, 150000]);
-  for (const autre of ['enterprise', 'ngo', 'restaurant', 'supplier', 'lawyer']) assert.deepEqual(prix(autre), [20000, 60000, 200000]);
+  for (const autre of ['clinic', 'health_worker', 'enterprise', 'ngo', 'restaurant', 'supplier', 'lawyer']) assert.deepEqual(prix(autre), [20000, 60000, 200000]);
 
   const { default: ProfessionalAccount } = await import('../src/models/ProfessionalAccount.js');
   const { default: Notification } = await import('../src/models/Notification.js');
@@ -56,7 +59,7 @@ test('prix par métier et compteur des testeurs', { skip: !process.env.TEST_DB &
   assert.deepEqual(await etat(bloque), ['active', '2027-04-01', true]);
   assert.deepEqual(await etat(suspendu), ['blocked', '2027-04-01', true]);
   assert.deepEqual(await etat(paye), ['active', '2028-01-01', false]);
-  assert.deepEqual(await etat(vendeur), ['never_paid', null, false]);
+  assert.deepEqual(await etat(vendeur), ['active', '2027-04-01', true]);
   assert.equal(await relancerCompteurTesteurs(), 0, 'une seule fois');
 
   // Impayé depuis longtemps : le testeur reste ouvert, un compte d'après le lancement est bloqué

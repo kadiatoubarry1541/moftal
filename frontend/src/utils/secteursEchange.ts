@@ -13,4 +13,4 @@ export const PRIX_SECTEUR_ECHANGE: Record<string, number> = {
 };
 
 /** Un secteur d'Échange ouvert à une personne, et l'état de son paiement */
-export interface DroitEchange { secteur: string; paye: boolean; jusquau?: string | null; prix?: number | null }
+export interface DroitEchange { secteur: string; paye: boolean; essai?: boolean; jusquau?: string | null; prix?: number | null }

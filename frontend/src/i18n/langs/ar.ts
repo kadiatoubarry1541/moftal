@@ -482,7 +482,7 @@ const ar: Record<string, string> = {
   'echange.sub_sector_techno_vehicules': 'تقنية ومركبات',
   'echange.sub_sector_restaurants': 'مطاعم',
   'echange.vendor_subscription_unpaid_before': '⚠️ اشتراك البائع (',
-  'echange.vendor_subscription_unpaid_after': ') غير مدفوع — النشر محظور.',
+  'echange.vendor_subscription_unpaid_after': ') يحتاج إلى تجديد.',
   'echange.pay_btn': 'دفع',
   'echange.no_product_in': 'لا منتج حاليًا في',
   'echange.contact_seller': 'التواصل مع البائع',
