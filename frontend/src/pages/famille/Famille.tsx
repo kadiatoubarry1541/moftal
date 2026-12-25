@@ -145,7 +145,7 @@ export default function Famille() {
       {/* ── Contenu ── */}
       <div ref={contentRef}>
         {activeTab === null ? (
-          <div className="grid grid-cols-2 gap-3 p-4 max-w-2xl mx-auto">
+          <div className="grid grid-cols-2 gap-3 p-4 max-w-2xl lg:max-w-5xl mx-auto">
             {MENU_ITEMS.map(item => (
               <button
                 key={item.id}

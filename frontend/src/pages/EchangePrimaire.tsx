@@ -417,7 +417,7 @@ export default function EchangePrimaire() {
       <ErreurChargement visible={erreurChargement} onRetry={() => { setErreurChargement(false); loadData(); }} />
       <button
         onClick={() => navigate('/echange')}
-        className="mb-4 px-3 py-2 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-lg transition-colors flex items-center gap-2"
+        className="shrink-0 whitespace-nowrap mb-4 px-3 py-2 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-lg transition-colors flex items-center gap-2"
       >
         {t('btn.back_arrow')}
       </button>

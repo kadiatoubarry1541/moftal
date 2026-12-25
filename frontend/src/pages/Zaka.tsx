@@ -808,7 +808,7 @@ export default function Zaka() {
               </button>
               <button
                 onClick={() => navigate('/moi')}
-                className="bg-gray-100 hover:bg-gray-200 text-gray-700 px-4 py-2 rounded-lg transition-colors"
+                className="shrink-0 whitespace-nowrap bg-gray-100 hover:bg-gray-200 text-gray-700 px-4 py-2 rounded-lg transition-colors"
               >
                 {t('btn.back_arrow')}
               </button>

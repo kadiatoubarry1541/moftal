@@ -689,7 +689,7 @@ export default function Education() {
             {!integre && (
             <button
               onClick={() => navigate('/moi')}
-              className="bg-gray-100 hover:bg-gray-200 text-gray-700 px-4 py-2 rounded-lg transition-colors flex-shrink-0"
+              className="shrink-0 whitespace-nowrap bg-gray-100 hover:bg-gray-200 text-gray-700 px-4 py-2 rounded-lg transition-colors flex-shrink-0"
             >
               {t('btn.back_arrow')}
             </button>

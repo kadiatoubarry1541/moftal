@@ -294,7 +294,7 @@ export default function Solidarite({ embedded = false }: { embedded?: boolean } 
               <h1 className="text-xl font-bold text-gray-900">🤝 {t('nav.dons')}</h1>
               <button
                 onClick={() => navigate('/moi')}
-                className="bg-gray-100 hover:bg-gray-200 text-gray-700 px-3 py-1.5 rounded-lg text-sm transition-colors"
+                className="shrink-0 whitespace-nowrap bg-gray-100 hover:bg-gray-200 text-gray-700 px-3 py-1.5 rounded-lg text-sm transition-colors"
               >
                 {t('btn.back_arrow')}
               </button>
