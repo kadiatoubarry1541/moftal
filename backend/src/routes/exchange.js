@@ -13,7 +13,7 @@ import { uploadToImageKit } from '../services/imagekitStorage.js';
 import { uploadToR2 } from '../services/r2Storage.js';
 import { uploadToIDrive } from '../services/idriveStorage.js';
 import { notifierUtilisateur } from '../utils/notificationsEtablissement.js';
-import { GRACE_MOIS_VISIBILITE } from '../middleware/gestionAccessGuard.js';
+import { abonnementAJour } from '../middleware/gestionAccessGuard.js';
 import { contactsDe } from '../utils/contactsPro.js';
 import { refusContact } from '../utils/filtreContacts.js';
 
@@ -40,7 +40,7 @@ const router = express.Router();
 // Commerçants et fournisseurs de Moftal = vendeurs d'Échange. Une fois approuvés
 // par l'admin (compte pro de commerçant, ou inscription fournisseur), ils publient
 // directement dans tous les secteurs, sans créer de compte vendeur en plus
-// (pour un compte pro : son abonnement suffit, avec le délai de grâce de la gestion).
+// (pour un compte pro : son abonnement à jour suffit).
 const TYPES_COMMERCANTS = ['commerce', 'vendor', 'supplier', 'producer'];
 const SECTEURS_ECHANGE = ['primaire', 'secondaire', 'tertiaire', 'quaternaire', 'nourriture'];
 
@@ -50,15 +50,7 @@ async function getCompteCommercantActif(numeroH) {
     where: { ownerNumeroH: numeroH, type: TYPES_COMMERCANTS, status: 'approved', isActive: true },
     order: [['approvedAt', 'DESC']],
   }).catch(() => []);
-  const maintenant = new Date();
-  const compte = comptes.find(c => {
-    if (c.subscriptionStatus === 'blocked') return false;
-    if (!c.subscriptionValidUntil) return true;
-    const finGrace = new Date(c.subscriptionValidUntil);
-    finGrace.setMonth(finGrace.getMonth() + GRACE_MOIS_VISIBILITE);
-    return maintenant < finGrace;
-  });
-  if (compte) return compte;
+  for (const compte of comptes) if (await abonnementAJour(compte)) return compte;
 
   // Fournisseur inscrit et approuvé dans Échange : publie aussi librement
   const fournisseur = await Supplier.findOne({
@@ -70,7 +62,7 @@ async function getCompteCommercantActif(numeroH) {
 
 /**
  * Vérifie qu'un vendeur Échange est approuvé ET à jour de paiement pour son secteur.
- * Aucun essai gratuit ni délai de grâce pour les vendeurs : dès que l'abonnement
+ * Aucun essai gratuit pour les vendeurs : dès que l'abonnement
  * mensuel n'est plus payé, la publication est bloquée.
  */
 async function getVendorSubscriptionStatus(numeroH, subSector) {
@@ -87,6 +79,19 @@ async function getVendorSubscriptionStatus(numeroH, subSector) {
   const aAcces = acc.subscription_status === 'active' && !!validUntil && validUntil > new Date();
   return { approved: true, aAcces, accountId: acc.id };
 }
+
+/**
+ * Vendeur dont l'abonnement n'est pas payé : il continue de recevoir des commandes,
+ * mais ne voit pas qui commande tant qu'il n'a pas réglé. Une personne sans compte
+ * vendeur (publication de l'admin…) n'est pas concernée.
+ */
+async function vendeurImpaye(numeroH, secteur) {
+  if ((await getVendorSubscriptionStatus(numeroH, secteur)).aAcces) return false;
+  return (await ProfessionalAccount.count({
+    where: { ownerNumeroH: numeroH, type: [...TYPES_COMMERCANTS, 'moftal_vendor'], status: 'approved' },
+  })) > 0;
+}
+const COMMANDE_VERROUILLEE = 'Votre abonnement est terminé : réglez-le pour voir cette commande et y répondre. Elle est gardée.';
 
 // Configuration multer pour l'upload des fichiers — en mémoire, jamais sur disque
 // (le disque du serveur est effacé à chaque redémarrage/redéploiement)
@@ -1013,7 +1018,7 @@ router.post('/products/:id/commander', async (req, res) => {
     if (product.isAvailable === false) {
       return res.status(409).json({ success: false, message: 'Ce produit n\'est plus disponible.' });
     }
-    // Vendeur Échange bloqué pour impayé : il ne reçoit plus de commandes
+    // Vendeur Échange bloqué par l'admin : il ne reçoit plus de commandes
     const [vendeurBloque] = await sequelize.query(
       `SELECT 1 FROM professional_accounts WHERE owner_numero_h = :v AND type = 'moftal_vendor' AND subscription_status = 'blocked' LIMIT 1`,
       { replacements: { v: vendeur }, type: sequelize.QueryTypes.SELECT }
@@ -1053,8 +1058,9 @@ router.post('/products/:id/commander', async (req, res) => {
       }
     );
 
+    const verrouillee = await vendeurImpaye(vendeur, product.category);
     await notifierUtilisateur(vendeur, 'commande',
-      `${nom} (${telephone}) commande ${quantite} × « ${product.title} » — ${(prix * quantite).toLocaleString('fr-FR')} ${devise}`,
+      verrouillee ? `Nouvelle commande de « ${product.title} ». Réglez votre abonnement pour voir le client et lui répondre.` : `${nom} (${telephone}) commande ${quantite} × « ${product.title} » — ${(prix * quantite).toLocaleString('fr-FR')} ${devise}`,
       { url: '/mes-comptes-pro?commandes=1' });
 
     res.status(201).json({ success: true, message: 'Commande envoyée au vendeur.', commande });
@@ -1079,7 +1085,19 @@ router.get('/orders/received', async (req, res) => {
        ORDER BY o.created_at DESC LIMIT 500`,
       { replacements: { moi }, type: sequelize.QueryTypes.SELECT }
     );
-    res.json({ success: true, commandes, tout });
+    if (tout) return res.json({ success: true, commandes, tout });
+    // Abonnement non payé : une nouvelle commande est annoncée, sans le client
+    const impayes = new Map();
+    const vues = [];
+    for (const c of commandes) {
+      if (c.statut !== 'nouvelle') { vues.push(c); continue; }
+      if (!impayes.has(c.category)) impayes.set(c.category, await vendeurImpaye(moi, c.category));
+      vues.push(!impayes.get(c.category) ? c : {
+        id: c.id, product_title: c.product_title, category: c.category, quantite: c.quantite, total: c.total,
+        currency: c.currency, statut: c.statut, created_at: c.created_at, verrouillee: true,
+      });
+    }
+    res.json({ success: true, commandes: vues, tout });
   } catch (e) {
     console.error('Commandes reçues :', e);
     res.status(500).json({ success: false, message: 'Impossible de charger les commandes.' });
@@ -1131,6 +1149,9 @@ router.patch('/orders/:id', async (req, res) => {
     const annulationAcheteur = commande.buyer_numero_h === moi && statut === 'annulee' && commande.statut === 'nouvelle';
     if (!estVendeur && !annulationAcheteur) {
       return res.status(403).json({ success: false, message: 'Accès refusé à cette commande.' });
+    }
+    if (!annulationAcheteur && !isGlobalAdmin(req.user) && commande.statut === 'nouvelle' && await vendeurImpaye(moi, commande.category)) {
+      return res.status(402).json({ success: false, message: COMMANDE_VERROUILLEE });
     }
     await sequelize.query(
       `UPDATE exchange_orders SET statut = :statut, updated_at = NOW() WHERE id = :id`,

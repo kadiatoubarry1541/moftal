@@ -1,8 +1,8 @@
 import { DataTypes, Model, Op } from 'sequelize';
 import { sequelize } from '../../config/database.js';
 
-// Visible publiquement : abonnement actif, ou expiré mais encore dans le délai
-// de grâce (« overdue » : le compte n'est bloqué qu'après 3 mois sans paiement)
+// Visible publiquement : abonnement actif, ou pas encore réglé
+// (« overdue » : visible, mais accès limité ; seul l'admin bloque un compte)
 export const STATUTS_VISIBLES = ['active', 'overdue'];
 
 class ProfessionalAccount extends Model {

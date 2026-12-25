@@ -201,9 +201,8 @@ function calculerExpiration(periode, depuis = null) {
 }
 
 // ── Régularisation (compte bloqué pour impayé, Visibilité/Gestion Interne) ──
-// L'essai gratuit de 3 mois n'est jamais dû. Mais au-delà (mois payés ou
-// consommés pendant le délai de grâce sans être payés), TOUS les mois
-// consommés doivent être réglés avant de débloquer le compte — pas de
+// Seulement pour un compte bloqué par l'admin. L'essai gratuit de 3 mois n'est
+// jamais dû ; au-delà, TOUS les mois impayés doivent être réglés avant de débloquer le compte — pas de
 // nouvel abonnement "propre" tant que la dette n'est pas payée.
 // aLaDate : date de l'ouverture du paiement — les mois crédités sont ceux qui
 // ont été facturés, même si la confirmation arrive plus tard.
@@ -215,9 +214,13 @@ function calculerMoisDus(proAccount, aLaDate = new Date()) {
   return Math.max(1, mois);
 }
 
-function estTierGestionInterne(proAccount) {
-  if (!proAccount.gestionInterneValidUntil || !proAccount.subscriptionValidUntil) return false;
-  return new Date(proAccount.gestionInterneValidUntil).getTime() >= new Date(proAccount.subscriptionValidUntil).getTime();
+// Prix d'un mois dû : celui de la formule choisie par le pro à l'inscription
+// (Visibilité + Rendez-vous, ou Visibilité + Gestion Interne)
+function tarifMensuelDu(compte, pays) {
+  if (compte.type === 'moftal_vendor') return getPrixVendeurEchange(compte.subSector, pays);
+  return compte.planType === 'visibility'
+    ? getPrixVisibilite(compte.type, 'mois', pays)
+    : getPrixGestionInterne(compte.type, 'mois', pays);
 }
 
 // Tous les pays africains (nom complet et codes ISO courants)
@@ -338,9 +341,7 @@ router.get('/prix-regularisation', authenticate, async (req, res) => {
 
     const pays = req.user?.pays || '';
     const moisDus = calculerMoisDus(proAcc);
-    const tarifMensuel = estTierGestionInterne(proAcc)
-      ? getPrixGestionInterne(proAcc.type, 'mois', pays)
-      : getPrixVisibilite(proAcc.type, 'mois', pays);
+    const tarifMensuel = tarifMensuelDu(proAcc, pays);
 
     res.json({ success: true, bloque: true, moisDus, tarifMensuel, montant: tarifMensuel * moisDus });
   } catch (e) {
@@ -630,9 +631,7 @@ export async function computeAmountForPurpose(purpose, relatedId, user) {
     if (!proAcc) return { error: 'Compte professionnel requis.' };
     if (proAcc.subscriptionStatus !== 'blocked') return { error: 'Ce compte n\'est pas bloqué.' };
     const moisDus = calculerMoisDus(proAcc);
-    const tarifMensuel = estTierGestionInterne(proAcc)
-      ? getPrixGestionInterne(proAcc.type, 'mois', pays)
-      : getPrixVisibilite(proAcc.type, 'mois', pays);
+    const tarifMensuel = tarifMensuelDu(proAcc, pays);
     amount = tarifMensuel * moisDus;
   }
 
@@ -979,7 +978,7 @@ export async function handlePostPayment(payment) {
       }
     }
 
-    // ── Abonnement vendeur Échange (mensuel, sans essai, sans délai de grâce) ──
+    // ── Abonnement vendeur Échange (mensuel, sans essai) ──
     if (payment.purpose === 'vendeur_mois' && payment.relatedId) {
       const vendeur = await ProfessionalAccount.findByPk(payment.relatedId);
       if (!vendeur) throw new Error(`Compte pro ${payment.relatedId} introuvable`);

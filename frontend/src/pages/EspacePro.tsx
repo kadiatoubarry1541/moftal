@@ -40,6 +40,7 @@ interface ProAccount {
   planType?: "visibility" | "full" | null;
   tenant_code?: string | null;
   gestionInterneValidUntil?: string | null;
+  abonnementAJour?: boolean;
   // Position de l'établissement (vue du propriétaire seulement)
   latitude?: number | null;
   longitude?: number | null;
@@ -412,7 +413,7 @@ function SubscriptionPaymentWall({
   const [regul, setRegul] = useState<{ moisDus: number; montant: number } | null>(null);
   const [showRegulPayment, setShowRegulPayment] = useState(false);
 
-  const isOverdue   = account.subscriptionStatus === "overdue";
+  const isOverdue   = account.subscriptionStatus === "overdue" || account.abonnementAJour === false;
   const isNeverPaid = account.subscriptionStatus === "never_paid";
   const isBlocked   = account.subscriptionStatus === "blocked";
 
@@ -443,9 +444,9 @@ function SubscriptionPaymentWall({
       <div className="min-h-screen bg-gray-50 dark:bg-gray-900 flex items-center justify-center px-4 py-8">
         <div className="max-w-lg w-full bg-white dark:bg-gray-800 rounded-2xl shadow-lg border border-red-200 dark:border-red-800 p-6 text-center">
           <div className="text-5xl mb-2">⛔</div>
-          <h1 className="text-xl font-bold text-gray-900 dark:text-gray-100 mb-1">Compte bloqué — 3 mois sans paiement</h1>
+          <h1 className="text-xl font-bold text-gray-900 dark:text-gray-100 mb-1">Compte bloqué par l'administration</h1>
           <p className="text-sm text-gray-500 dark:text-gray-400 mb-4">
-            Tous les mois consommés impayés doivent être réglés pour débloquer votre compte.
+            Tous les mois impayés doivent être réglés pour débloquer votre compte.
           </p>
           <div className="bg-red-50 dark:bg-red-900/20 border border-red-100 dark:border-red-800 rounded-xl p-4 mb-4">
             {regul ? (
@@ -530,7 +531,7 @@ function SubscriptionPaymentWall({
             <p className="text-sm text-gray-500 dark:text-gray-400">
               {isNeverPaid
                 ? "Votre compte est approuvé. Choisissez une formule pour être visible et recevoir des rendez-vous."
-                : "Votre abonnement a expiré. Renouvelez pour rester visible et accessible."}
+                : "Votre abonnement est terminé. Votre compte reste visible et reçoit toujours des demandes : réglez pour les voir et retrouver vos données. Tout est gardé."}
             </p>
           </div>
 
@@ -657,8 +658,10 @@ export default function EspacePro() {
   const [account, setAccount]           = useState<ProAccount | null>(null);
   const [appointments, setAppointments] = useState<Appointment[]>([]);
   const [tab, setTab]                   = useState<TabType>("pending");
-  // Abonnement expiré mais encore dans le délai de grâce : le pro choisit d'ouvrir le paiement
+  // Abonnement non payé (formule Visibilité) : le pro choisit d'ouvrir le paiement
   const [voirPaiementAbonnement, setVoirPaiementAbonnement] = useState(false);
+  // Abonnement non payé : nombre de demandes en attente (sans leur contenu)
+  const [demandesVerrouillees, setDemandesVerrouillees] = useState(0);
   const [historyFilter, setHistoryFilter] = useState<HistoryFilter>("all");
   const [loading, setLoading]           = useState(true);
   const [actionLoading, setActionLoading] = useState<string | null>(null);
@@ -1059,7 +1062,7 @@ export default function EspacePro() {
         headers: { Authorization: `Bearer ${token}` },
       });
       const data = await res.json();
-      if (data.success) setAppointments(data.appointments || []);
+      if (data.success) { setAppointments(data.appointments || []); setDemandesVerrouillees(data.demandesEnAttente || 0); }
     } catch (err) {
       console.error(err);
     }
@@ -1278,8 +1281,8 @@ export default function EspacePro() {
     ? handledApts
     : handledApts.filter((a) => a.status === historyFilter);
   const stats = {
-    total:    appointments.length,
-    pending:  pendingApts.length,
+    total:    appointments.length + demandesVerrouillees,
+    pending:  pendingApts.length + demandesVerrouillees,
     accepted: appointments.filter((a) => a.status === "accepted").length,
     rejected: appointments.filter((a) => a.status === "rejected").length,
   };
@@ -1322,15 +1325,13 @@ export default function EspacePro() {
   const showMoftalPay = hasGestionInterne && account.planType !== "visibility";
 
   // Mur d'abonnement — bypassé pour les admins (ils doivent pouvoir inspecter n'importe quel dashboard)
-  // Délai de grâce (« overdue ») : 3 mois après l'expiration, l'espace reste ouvert
-  // (le serveur ne bloque qu'ensuite) — un bandeau propose de payer. Le mur ne
-  // s'affiche d'office que pour un compte bloqué ou jamais payé.
-  const enDelaiDeGrace = account.subscriptionStatus === "overdue";
-  const finDeGrace = enDelaiDeGrace && account.subscriptionValidUntil
-    ? (() => { const d = new Date(account.subscriptionValidUntil); d.setMonth(d.getMonth() + 3); return d; })()
-    : null;
-  if (!isAdminViewing && account.status === "approved" && account.subscriptionStatus && account.subscriptionStatus !== "active"
-      && (!enDelaiDeGrace || voirPaiementAbonnement)) {
+  // Abonnement non payé : le compte reste visible, mais ses demandes et ses données
+  // sont fermées (par le serveur) jusqu'au paiement. Formule Visibilité : la page
+  // reste ouverte avec un bandeau ; Gestion Interne : tout passe par le paiement.
+  const impaye = account.abonnementAJour === false && account.subscriptionStatus !== "blocked" && account.subscriptionStatus !== "never_paid";
+  if (!isAdminViewing && account.status === "approved" && account.subscriptionStatus
+      && (account.subscriptionStatus === "blocked" || account.subscriptionStatus === "never_paid"
+        || (impaye && (account.planType !== "visibility" || voirPaiementAbonnement)))) {
     return (
       <SubscriptionPaymentWall account={account} userData={userData} onSuccess={() => window.location.reload()} />
     );
@@ -1360,9 +1361,11 @@ export default function EspacePro() {
           <span className="text-xs bg-white/20 px-2 py-0.5 rounded-full">Profil modifiable par l'admin</span>
         </div>
       )}
-      {enDelaiDeGrace && !isAdminViewing && (
+      {impaye && !isAdminViewing && (
         <div className="bg-amber-100 border-b border-amber-300 text-amber-900 px-4 py-2.5 text-sm flex flex-wrap items-center justify-between gap-2">
-          <span>⚠️ Votre abonnement a expiré.{finDeGrace ? ` Votre espace reste ouvert jusqu'au ${finDeGrace.toLocaleDateString("fr-FR")} ; sans paiement, il sera bloqué.` : " Réglez-le pour éviter le blocage."}</span>
+          <span>🔒 {demandesVerrouillees > 0
+            ? `${demandesVerrouillees} demande${demandesVerrouillees > 1 ? "s" : ""} de client${demandesVerrouillees > 1 ? "s" : ""} en attente. Réglez votre abonnement pour ${demandesVerrouillees > 1 ? "les" : "la"} voir et répondre.`
+            : "Votre abonnement est terminé. Réglez-le pour voir vos prochaines demandes et y répondre."} Votre compte reste visible et tout est gardé.</span>
           <button onClick={() => setVoirPaiementAbonnement(true)} className="px-3 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-700 text-white font-semibold">
             Régler maintenant
           </button>
@@ -1552,9 +1555,11 @@ export default function EspacePro() {
             {pendingApts.length === 0 ? (
               <div className="text-center py-20">
                 <div className="text-6xl mb-4">📭</div>
-                <h3 className="text-lg font-semibold text-gray-700 dark:text-gray-300">Aucune demande en attente</h3>
+                <h3 className="text-lg font-semibold text-gray-700 dark:text-gray-300">
+                  {demandesVerrouillees > 0 ? `🔒 ${demandesVerrouillees} demande${demandesVerrouillees > 1 ? "s" : ""} à voir après paiement` : "Aucune demande en attente"}
+                </h3>
                 <p className="text-gray-500 dark:text-gray-400 mt-1 text-sm">
-                  Les nouvelles demandes de rendez-vous apparaîtront ici
+                  {demandesVerrouillees > 0 ? "Elles s'ouvriront ici dès que votre abonnement sera réglé." : "Les nouvelles demandes de rendez-vous apparaîtront ici"}
                 </p>
                 <button
                   onClick={() => account && loadAppointments(account.id)}
