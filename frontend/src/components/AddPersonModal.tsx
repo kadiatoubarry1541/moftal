@@ -432,7 +432,7 @@ export function AddPersonModal({ title, onSelect, onClose, myNumeroH, myPrenom, 
           {/* ── QR Code ── */}
           {mode === 'qr' && (
             <>
-              <button onClick={() => switchMode('numeroh')} className="text-sm font-semibold text-emerald-700 hover:underline">← Retour</button>
+              <button onClick={() => switchMode('numeroh')} className="shrink-0 whitespace-nowrap text-sm font-semibold text-emerald-700 hover:underline">← Retour</button>
               <div className="flex rounded-xl overflow-hidden border border-gray-200">
                 <button onClick={() => { stopLiveScanner(); setQrSub('show'); setQrFound(null); setQrError(''); }}
                   className={`flex-1 py-2 text-sm font-semibold transition-colors ${qrSub === 'show' ? 'bg-emerald-600 text-white' : 'bg-gray-50 text-gray-600 hover:bg-gray-100'}`}>

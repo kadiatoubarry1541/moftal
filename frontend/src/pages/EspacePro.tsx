@@ -1322,7 +1322,7 @@ export default function EspacePro() {
         <div className="text-5xl mb-4">⚠️</div>
         <p className="text-red-500 font-medium mb-4">Compte professionnel non trouvé</p>
         <button onClick={() => navigate("/compte")}
-          className="px-5 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-xl font-medium">
+          className="shrink-0 whitespace-nowrap px-5 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-xl font-medium">
           ← Retour
         </button>
       </div>
@@ -1400,7 +1400,7 @@ export default function EspacePro() {
           <div className="flex items-center gap-3 mb-5">
             <button
               onClick={() => navigate("/compte")}
-              className="flex items-center gap-1.5 px-3 py-1.5 bg-white/20 hover:bg-white/30 rounded-lg text-sm font-medium transition-colors min-h-[36px]"
+              className="shrink-0 whitespace-nowrap flex items-center gap-1.5 px-3 py-1.5 bg-white/20 hover:bg-white/30 rounded-lg text-sm font-medium transition-colors min-h-[36px]"
             >
               ← Retour
             </button>

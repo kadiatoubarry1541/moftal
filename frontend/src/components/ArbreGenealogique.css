@@ -345,6 +345,64 @@
   padding: 0 4px 10px;
 }
 
+/* Très petit téléphone : le titre et « Voir plus » ne se touchent pas */
+@media (max-width: 349px) {
+  .arbre-genealogique-accueil .tree-progress-titre { font-size: 0.75rem; }
+  .arbre-genealogique-accueil .tree-progress-voir-plus { font-size: 0.7rem; padding: 3px 8px; }
+  .arbre-genealogique-accueil .view-controls-accueil .view-btn { font-size: 0.6rem; letter-spacing: -0.02em; }
+}
+
+/* Accueil sur ordinateur : toute la largeur de l'écran, et le rectangle bleu sur une
+   seule ligne — la place gagnée en hauteur va à l'arbre. */
+@media (min-width: 1024px) {
+  .arbre-genealogique-accueil {
+    max-width: none;
+    padding: 0 10px 10px;
+  }
+
+  .arbre-genealogique-accueil .tree-view-accueil {
+    margin: 0 -10px;
+  }
+
+  .arbre-genealogique-accueil .tree-progress {
+    flex-direction: row;
+    align-items: center;
+    gap: 16px;
+    padding: 8px 14px;
+  }
+
+  .arbre-genealogique-accueil .tree-progress-ligne-accueil {
+    display: contents;
+  }
+
+  .arbre-genealogique-accueil .tree-progress-titre {
+    font-size: 1.1rem;
+  }
+
+  .arbre-genealogique-accueil .view-controls-accueil {
+    flex: 1;
+  }
+
+  .arbre-genealogique-accueil .view-controls-accueil .view-btn {
+    padding: 6px 8px;
+    font-size: 0.9rem;
+  }
+
+  .arbre-genealogique-accueil .tree-progress-voir-plus {
+    order: 1;
+    font-size: 0.9rem;
+  }
+
+  /* Le bouton Zoom se pose au-dessus de l'arbre, à droite, sans prendre une ligne */
+  .arbre-genealogique-accueil .arbre-zoom {
+    height: 0;
+    margin: 0;
+    z-index: 5;
+    align-items: flex-start;
+    top: 6px;
+  }
+}
+
 .tree-svg {
   display: block;
   max-width: none;
