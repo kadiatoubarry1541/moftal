@@ -20,17 +20,25 @@ export function estAdminPlateforme(user) {
   return !!(user && (user.role === 'admin' || user.role === 'super-admin' || user.isMasterAdmin || user.canViewAll));
 }
 
-/** NuméroH des chefs de la caisse du quartier (location comparée sans accents). */
-export async function chefsDuQuartier(location, scope = 'quartier') {
-  const loc = normaliserLieu(location);
-  if (!loc) return [];
+/** Les chefs de chaque caisse, lus en une fois : lieu normalisé → NuméroH. Pour une liste de quartiers. */
+export async function chefsParQuartier(scope = 'quartier') {
   const lignes = await sequelize.query(
     `SELECT location, chef1_numero_h AS c1, chef2_numero_h AS c2, chef3_numero_h AS c3
        FROM quartier_funds WHERE scope = :scope AND is_active = true`,
     { replacements: { scope }, type: sequelize.QueryTypes.SELECT }
   ).catch(() => []);
-  const fonds = lignes.find((l) => normaliserLieu(l.location) === loc);
-  return fonds ? [fonds.c1, fonds.c2, fonds.c3].filter(Boolean) : [];
+  const chefs = new Map();
+  for (const l of lignes) {
+    const lieu = normaliserLieu(l.location);
+    if (lieu && !chefs.has(lieu)) chefs.set(lieu, [l.c1, l.c2, l.c3].filter(Boolean));
+  }
+  return chefs;
+}
+
+/** NuméroH des chefs de la caisse du quartier (location comparée sans accents). */
+export async function chefsDuQuartier(location, scope = 'quartier') {
+  const loc = normaliserLieu(location);
+  return loc ? (await chefsParQuartier(scope)).get(loc) || [] : [];
 }
 
 /** La personne est-elle l'un des 3 responsables de ce quartier (ou admin Moftal) ? */

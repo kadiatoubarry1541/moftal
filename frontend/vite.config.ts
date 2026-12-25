@@ -80,7 +80,7 @@ export default defineConfig(({ mode }) => {
             },
             {
               name: "Mon Profil",
-              url: "/profil",
+              url: "/moi/profil",
               icons: [{ src: "/logo-moftal.svg", sizes: "any", type: "image/svg+xml" }],
             },
             {
@@ -95,8 +95,9 @@ export default defineConfig(({ mode }) => {
         injectManifest: {
           // PNG exclus du précache : logo.png (227KB) + armoiries (325KB) = 552KB économisés
           globPatterns: ["**/*.{js,css,html,ico,webp,woff2}", "icones/*.svg"],
-          // La carte (≈1 Mo) n'est téléchargée que par ceux qui l'ouvrent
-          globIgnores: ["**/carte-*"],
+          // Téléchargés seulement par ceux qui les ouvrent (puis gardés, voir sw.ts) :
+          // carte (≈1 Mo), icônes du choix de logo, pages d'administration, autres langues
+          globIgnores: ["**/carte-*", "**/iconLibrary-*", "**/Admin*", "**/langue-*"],
         },
         devOptions: { enabled: false },
       }),
@@ -131,13 +132,19 @@ export default defineConfig(({ mode }) => {
           // Fonction granulaire : chaque bibliothèque dans son propre chunk
           // → bundle initial plus petit → moins de JS à parser → TBT réduit
           manualChunks(id) {
+            // Traductions : un fichier par langue, chargé seulement si elle est choisie
+            if (id.includes("/src/i18n/lots/")) return "langue-communes";
+            const langue = id.match(/\/src\/i18n\/(?:langs\/|tr-)(en|ar|man|pul)\.ts/)?.[1] || (id.includes("/src/i18n/ar-ecole/") ? "ar" : null);
+            if (langue) return `langue-${langue}`;
             if (!id.includes("node_modules")) return undefined;
             // socket.io est lourd et uniquement utilisé dans Arbre.tsx (lazy)
             if (id.includes("/socket.io") || id.includes("/engine.io")) return "socketio";
             // Bibliothèque de carte (lourde) : chargée seulement quand une carte s'ouvre
             if (id.includes("/maplibre-gl/") || id.includes("/@maplibre/")) return "carte";
-            // Tout le reste dans vendor pour éviter les conflits d'initialisation entre chunks
-            return "vendor";
+            // Base commune à toutes les pages. Le reste (PDF, capture, lecteur QR, texte
+            // mis en forme…) suit la page qui s'en sert : il ne ralentit plus l'accueil.
+            if (/node_modules\/(react|react-dom|scheduler|react-router|react-router-dom|cookie|set-cookie-parser|react-hot-toast|goober|lucide-react)\//.test(id)) return "vendor";
+            return undefined;
           },
         },
       },

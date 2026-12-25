@@ -130,6 +130,9 @@ import { config } from '../config.js';
 import User from './models/User.js';
 import { startSubscriptionChecker } from './services/subscriptionChecker.js';
 import { startMessageCleanup } from './services/messageCleanup.js';
+import './utils/erreursAsync.js';
+import './utils/datesJson.js';
+import { creerIndexManquants } from './db/indexManquants.js';
 import { ensureAdmin, initAllTables, creerTablesManquantesSecondaires } from './db/miseAJourBase.js';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -226,6 +229,8 @@ connectDB()
   .then(() => creerTablesManquantesSecondaires())
   .then(() => initAllTables())
   .then(() => ensureAdmin())
+  // En arrière-plan : le site répond déjà pendant ce temps
+  .then(() => { creerIndexManquants().catch((e) => console.warn('⚠️ Index manquants :', e.message)); })
   // Produits déjà présents dans les gestions des commerçants → visibles dans Échange
   .then(() => import('./services/syncEchange.js').then((m) => { m.synchroniserTout(); }))
   .then(() => {
@@ -272,14 +277,18 @@ app.use(helmet({
   contentSecurityPolicy: {
     directives: {
       defaultSrc: ["'self'"],
-      scriptSrc: ["'self'", "'unsafe-inline'", "'unsafe-eval'"],
-      styleSrc: ["'self'", "'unsafe-inline'"],
+      // Mêmes services que ceux du site (index.html, anti-robot, polices N'Ko et Adlam) :
+      // sans eux, le site ouvert depuis le serveur perdait ses polices et son suivi d'erreurs
+      scriptSrc: ["'self'", "'unsafe-inline'", "'unsafe-eval'", "https://challenges.cloudflare.com", "https://cdn.logr-in.com"],
+      scriptSrcAttr: ["'unsafe-inline'"],
+      workerSrc: ["'self'", "blob:"],
+      styleSrc: ["'self'", "'unsafe-inline'", "https://fonts.googleapis.com"],
       imgSrc: ["'self'", "data:", "blob:", "https:"],
-      connectSrc: ["'self'", "wss:", "ws:", "https://api.moftal.com", "https://moftal.com", "https://gestion.moftal.com", "https://gestions.moftal.com", "http://localhost:5002", "http://localhost:7777", "http://localhost:3000", "http://localhost:3001", "http://localhost:3002"],
-      fontSrc: ["'self'", "data:"],
+      connectSrc: ["'self'", "wss:", "ws:", "https://api.moftal.com", "https://moftal.com", "https://gestion.moftal.com", "https://gestions.moftal.com", "https://*.logr-in.com", "https://fonts.googleapis.com", "https://fonts.gstatic.com", "https://tiles.openfreemap.org", "https://tile.openstreetmap.org", "http://localhost:5002", "http://localhost:7777", "http://localhost:3000", "http://localhost:3001", "http://localhost:3002"],
+      fontSrc: ["'self'", "data:", "https://fonts.gstatic.com"],
       objectSrc: ["'none'"],
-      mediaSrc: ["'self'", "data:", "blob:"],
-      frameSrc: ["'none'"],
+      mediaSrc: ["'self'", "data:", "blob:", "https:"],
+      frameSrc: ["https://challenges.cloudflare.com"],
     },
   },
   crossOriginEmbedderPolicy: false,

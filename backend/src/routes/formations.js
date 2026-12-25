@@ -66,7 +66,7 @@ router.get('/actives', async (req, res) => {
     const [annonces] = await sequelize.query(`
       SELECT
         id, prof_nom, titre, description, matiere, niveau,
-        lieu, date_debut, nb_places, prix_info, contact,
+        lieu, date_debut, nb_places, prix_info,
         expire_le, created_at
       FROM formation_annonces
       WHERE is_active = true

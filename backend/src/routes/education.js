@@ -10,7 +10,9 @@ import CoursePermission from '../models/CoursePermission.js';
 import User from '../models/User.js';
 import ParentChildLink from '../models/ParentChildLink.js';
 import School from '../models/School.js';
-import { authenticate, requireAdmin } from '../middleware/auth.js';
+import { notifier } from '../utils/notifier.js';
+import { authenticate, requireAdmin, estAdminUtilisateur } from '../middleware/auth.js';
+import { refusContact } from '../utils/filtreContacts.js';
 
 // Liens entre formations / inscriptions et professeurs / demandes (lecture seule :
 // aucune contrainte ajoutée en base). Sans eux, « Mes formations », « Mes demandes »
@@ -282,6 +284,9 @@ router.post('/register-school', async (req, res) => {
         message: 'Le nom de l\'établissement est obligatoire'
       });
     }
+    // Règle des contacts : jamais de numéro ni d'e-mail dans les textes publics
+    const refus = refusContact(name, address, description);
+    if (refus) return res.status(400).json({ success: false, message: refus });
     const school = await School.create({
       name: String(name).trim(),
       address: address ? String(address).trim() : null,
@@ -310,9 +315,15 @@ router.post('/register-school', async (req, res) => {
 router.get('/schools', async (req, res) => {
   try {
     const schools = await School.getVisibleSchools();
+    // Le contact d'une école n'est donné qu'à l'administrateur et à la personne qui l'a inscrite
+    const admin = estAdminUtilisateur(req.user);
     res.json({
       success: true,
-      schools
+      schools: schools.map((ecole) => {
+        const e = ecole.get({ plain: true });
+        if (!admin && e.createdByNumeroH !== req.user.numeroH) { delete e.contact; delete e.createdByNumeroH; }
+        return e;
+      })
     });
   } catch (error) {
     console.error('Erreur liste écoles:', error);
@@ -392,6 +403,8 @@ router.get('/professors', async (req, res) => {
     
     const professors = await Professor.findAll({
       where,
+      // Ni téléphone ni e-mail pour le public : on passe par Moftal
+      attributes: { exclude: ['contactInfo'] },
       order: [['created_at', 'DESC']]
     });
     
@@ -450,6 +463,7 @@ router.post('/professors/:id/request', async (req, res) => {
   try {
     const { id } = req.params;
     const { requestMessage, scheduledDate, duration } = req.body;
+    if (!String(requestMessage || '').trim()) return res.status(400).json({ success: false, message: 'Écrivez votre message au professeur.' });
     
     const professor = await Professor.findByPk(id);
     if (!professor) {
@@ -474,6 +488,10 @@ router.post('/professors/:id/request', async (req, res) => {
       duration: duration ? parseInt(duration) : null,
       status: 'pending'
     });
+    // Sans avertir personne, la demande restait dans la base sans être vue
+    const eleve = [req.user.prenom, req.user.nomFamille].filter(Boolean).join(' ') || 'Un membre';
+    notifier(professor.numeroH || professor.createdBy, 'demande_professeur',
+      `${eleve} souhaite un cours avec ${professor.name} : ${String(requestMessage).trim().slice(0, 300)}`, 'Demande de cours');
     
     res.json({
       success: true,
@@ -1039,7 +1057,7 @@ router.get('/my-progress', async (req, res) => {
       formationId: r.formationId,
       status: r.status,
       progress: r.progress ?? 0,
-      registeredAt: r.registeredAt || r.createdAt
+      registeredAt: r.registeredAt || r.created_at
     }));
 
     res.json({ success: true, progress });

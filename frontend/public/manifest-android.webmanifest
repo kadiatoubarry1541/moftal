@@ -49,7 +49,7 @@
     },
     {
       "name": "Mon Profil",
-      "url": "/profil",
+      "url": "/moi/profil",
       "icons": [
         {
           "src": "/logo-moftal.svg",

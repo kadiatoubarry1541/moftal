@@ -1,10 +1,12 @@
 import { useState, useEffect, useMemo } from 'react';
+import { jetonSession } from '../utils/auth';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { config } from '../config/api';
 import { DevenirVendeurButton } from './DevenirVendeurButton';
 import PaymentModal from './PaymentModal';
 import { useI18n } from '../i18n/useI18n';
 import { BandeauLivraisonGratuite, CommanderProduitModal, CommandesRecues, MesCommandes } from './CommanderProduit';
+import InvitationConnexion from './InvitationConnexion';
 import { useTraduction } from '../i18n/traduction';
 import { useServicesIntegre } from './ServicesIntegre';
 
@@ -102,19 +104,15 @@ export function EchangesProfessionnel() {
   // Affichée dans Services (filtre Échange) : la flèche de Services remplace la sienne.
   const integre = useServicesIntegre();
   const [recherche, setRecherche] = useState(() => searchParams.get('q') || '');
+  const connecte = !!jetonSession();
   const [canPublish, setCanPublish] = useState(false);
   const [unpaidVendorAccounts, setUnpaidVendorAccounts] = useState<{ id: string; subSector: string }[]>([]);
   const [payingAccount, setPayingAccount] = useState<{ id: string; subSector: string; amount: number } | null>(null);
 
   // Charge les produits réels de chaque catégorie (mêmes routes que les pages détaillées)
   useEffect(() => {
-    const getToken = () => {
-      try {
-        const s = localStorage.getItem('session_user');
-        return s ? JSON.parse(s).token : null;
-      } catch { return null; }
-    };
-    const token = getToken();
+    const token = jetonSession();
+    if (!token) return; // visiteur : invitation à se connecter, aucun appel refusé
     const headers: HeadersInit = { 'Content-Type': 'application/json' };
     if (token) headers['Authorization'] = `Bearer ${token}`;
 
@@ -172,8 +170,7 @@ export function EchangesProfessionnel() {
 
   const openVendorPayment = async (account: { id: string; subSector: string }) => {
     try {
-      const s = localStorage.getItem('session_user');
-      const token = s ? JSON.parse(s).token : null;
+      const token = jetonSession();
       const headers: HeadersInit = { 'Content-Type': 'application/json' };
       if (token) headers['Authorization'] = `Bearer ${token}`;
       const res = await fetch(`${config.API_BASE_URL}/payment/prix-vendeur-echange?proId=${account.id}`, { headers });
@@ -271,10 +268,9 @@ export function EchangesProfessionnel() {
         {/* Commandes : celles reçues (vendeur) et celles passées (acheteur) — vides, rien ne s'affiche */}
         <div className="pt-3">
           <BandeauLivraisonGratuite className="mb-3" />
-          <CommandesRecues />
-          <MesCommandes />
+          {connecte ? <><CommandesRecues /><MesCommandes /></> : <InvitationConnexion />}
         </div>
-        {q && !chargementEnCours && sectionsAffichees.length === 0 && (
+        {connecte && q && !chargementEnCours && sectionsAffichees.length === 0 && (
           <div className="mt-6 rounded-xl border border-gray-200 bg-gray-50 p-6 text-center">
             <p className="text-sm text-gray-600">{tr("Aucun produit trouvé pour")} « {recherche.trim()} ».</p>
             <button type="button" onClick={() => setRecherche('')} className="mt-3 text-sm font-semibold text-green-700">
@@ -282,7 +278,7 @@ export function EchangesProfessionnel() {
             </button>
           </div>
         )}
-        {sectionsAffichees.map(({ section, produits: products }) => {
+        {connecte && sectionsAffichees.map(({ section, produits: products }) => {
           const loading = loadingBySection[section.id];
           return (
             <div

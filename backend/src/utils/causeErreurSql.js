@@ -41,6 +41,10 @@ Sequelize.prototype.query = async function query(...args) {
       if (origine?.code === '42601' && rep && Object.values(rep).some((v) => v && typeof v === 'object' && !(v instanceof Date))) {
         memoire.derniere = { code: '22TAB', message: `cannot be an array or an object — ${origine.message}` };
       }
+      // Un nombre reçu à la place d'un texte (« type: 7 ») : donnée invalide, pas une panne
+      if (origine?.code === '42883' && /operator does not exist: (character varying|text) = (integer|numeric|boolean)/.test(origine.message || '')) {
+        memoire.derniere = { code: '22TYP', message: origine.message };
+      }
     }
     throw e;
   }

@@ -9,6 +9,7 @@ import { sequelize } from '../config/database.js';
 import FamilyGallery from '../models/FamilyGallery.js';
 import { membresDeMaFamille } from '../utils/familleArbre.js';
 import { OFFRES_GALERIES, genreMedia, resumeOffre } from '../utils/offreGaleries.js';
+import { lirePersonne } from '../utils/lirePersonne.js';
 
 const router = express.Router();
 
@@ -249,10 +250,7 @@ router.get('/admin/points', requireAdmin, async (req, res) => {
     });
     // Joindre les prénoms depuis users
     const enriched = await Promise.all(rows.map(async (r) => {
-      const u = await User.findOne({
-        where: { numeroH: r.numeroH },
-        attributes: ['prenom', 'nomFamille']
-      });
+      const u = await lirePersonne(r.numeroH, ['prenom', 'nomFamille']);
       return {
         numeroH: r.numeroH,
         prenom: u?.prenom || '',

@@ -5,7 +5,7 @@ import toast from 'react-hot-toast';
 import { hideIncrement } from '../utils/formatNumeroH';
 import { useI18n } from '../i18n/useI18n';
 import LivresSaints from '../components/LivresSaints';
-import { getSessionUser } from '../utils/auth';
+import { getSessionUser, jetonSession } from '../utils/auth';
 
 // ── Calcul automatique des périodes (Adam = 4004 av. J.-C., 63 ans/génération)
 const ADAM_YEAR = -4004;
@@ -611,8 +611,7 @@ export default function HistoireHumanite({ estAbonne = true }: { estAbonne?: boo
     if (!currentUserNumeroH) { navigate('/login'); return; }
     setTestifyingId(storyId);
     try {
-      const session = localStorage.getItem("session_user");
-      const token = session ? JSON.parse(session).token : null;
+      const token = jetonSession();
       const res = await fetch(`${import.meta.env.VITE_API_URL || 'http://localhost:5002'}/api/user-stories/testify/${storyId}`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) }

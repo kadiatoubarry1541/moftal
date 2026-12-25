@@ -16,24 +16,12 @@ class ResidenceGroup extends Model {
   }
 
   static async getLocationStats() {
-    const locations = await this.findAll({
-      attributes: ['location'],
-      group: ['location']
+    const lignes = await this.findAll({
+      attributes: ['location', [this.sequelize.fn('COUNT', this.sequelize.col('id')), 'total']],
+      group: ['location'],
+      raw: true
     });
-
-    const stats = await Promise.all(
-      locations.map(async (location) => {
-        const count = await this.count({
-          where: { location: location.location }
-        });
-        return {
-          location: location.location,
-          groupCount: count
-        };
-      })
-    );
-
-    return stats;
+    return lignes.map((l) => ({ location: l.location, groupCount: Number(l.total) }));
   }
 }
 

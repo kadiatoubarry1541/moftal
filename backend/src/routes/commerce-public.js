@@ -2,6 +2,7 @@ import express from 'express';
 import { publicationsEchangeDuSite } from '../services/syncEchange.js';
 import { fillTenantsFromAccounts } from '../utils/tenantSync.js';
 import { sequelize } from '../config/database.js';
+import { sansContacts } from '../utils/contactsPro.js';
 import { ensureTenantExtraColumns } from './clinic-management.js';
 import { ensureCommerceReviewsTable, ensureCommerceExtras } from './commerce-management.js';
 
@@ -24,7 +25,7 @@ router.get('/:tenantCode', async (req, res) => {
       { replacements: { code: tenantCode }, type: sequelize.QueryTypes.SELECT }
     );
     if (!tenant) return res.status(404).json({ success: false, message: 'Boutique introuvable.' });
-    res.json({ success: true, store: tenant });
+    res.json({ success: true, store: sansContacts(tenant) });
   } catch (e) {
     res.status(500).json({ success: false, message: e.message });
   }
@@ -97,6 +98,11 @@ router.post('/:tenantCode/reviews', async (req, res) => {
     const { nom_auteur, commentaire } = req.body || {};
     const note = Number(req.body?.note);
     if (!Number.isInteger(note) || note < 1 || note > 5) return res.status(400).json({ success: false, message: 'Note invalide (1 à 5).' });
+    const [boutique] = await sequelize.query(
+      'SELECT 1 AS ok FROM management_tenants WHERE tenant_code = :code AND is_active = true LIMIT 1',
+      { replacements: { code: tenantCode }, type: sequelize.QueryTypes.SELECT }
+    );
+    if (!boutique) return res.status(404).json({ success: false, message: 'Boutique introuvable.' });
     await sequelize.query(
       `INSERT INTO commerce_reviews (tenant_code, nom_auteur, note, commentaire) VALUES (:code,:nom,:note,:com)`,
       { replacements: { code: tenantCode, nom: String(nom_auteur || 'Anonyme').slice(0, 100), note, com: commentaire ? String(commentaire).slice(0, 2000) : null } }
