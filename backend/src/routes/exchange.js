@@ -131,6 +131,9 @@ router.use(authenticate);
 
 // ========== VENDEURS MARKETPLACE MOFTAL ==========
 
+/** Prix d'un produit : jamais négatif, ni un texte. */
+const prixValide = (v) => Number.isFinite(parseFloat(v)) && parseFloat(v) >= 0;
+
 // @route   GET /api/exchange/vendor-status
 // @desc    Vérifie si l'utilisateur est un vendeur Moftal approuvé — un secteur à la fois,
 //          un vendeur peut avoir plusieurs comptes vendeur (un par secteur), chacun approuvé séparément
@@ -329,6 +332,7 @@ router.post('/primaire/products', upload.any(), async (req, res) => {
       // Ni numéro ni e-mail dans un produit : l'acheteur les reçoit quand la commande est acceptée
       const refus = refusContact(title, description);
       if (refus) return res.status(400).json({ success: false, message: refus });
+      if (!prixValide(price)) return res.status(400).json({ success: false, message: 'Le prix doit être un nombre positif.' });
     }
     if (!String(title || '').trim()) return res.status(400).json({ success: false, message: 'Le nom du produit est obligatoire.' });
     const user = req.user;
@@ -399,6 +403,7 @@ router.post('/secondaire/products', upload.any(), async (req, res) => {
       // Ni numéro ni e-mail dans un produit : l'acheteur les reçoit quand la commande est acceptée
       const refus = refusContact(title, description);
       if (refus) return res.status(400).json({ success: false, message: refus });
+      if (!prixValide(price)) return res.status(400).json({ success: false, message: 'Le prix doit être un nombre positif.' });
     }
     if (!String(title || '').trim()) return res.status(400).json({ success: false, message: 'Le nom du produit est obligatoire.' });
 
@@ -460,6 +465,7 @@ router.post('/tertiaire/products', upload.any(), async (req, res) => {
       // Ni numéro ni e-mail dans un produit : l'acheteur les reçoit quand la commande est acceptée
       const refus = refusContact(title, description);
       if (refus) return res.status(400).json({ success: false, message: refus });
+      if (!prixValide(price)) return res.status(400).json({ success: false, message: 'Le prix doit être un nombre positif.' });
     }
     if (!String(title || '').trim()) return res.status(400).json({ success: false, message: 'Le nom du produit est obligatoire.' });
 
@@ -547,6 +553,7 @@ router.post('/quaternaire/products', upload.any(), async (req, res) => {
       // Ni numéro ni e-mail dans un produit : l'acheteur les reçoit quand la commande est acceptée
       const refus = refusContact(title, description);
       if (refus) return res.status(400).json({ success: false, message: refus });
+      if (!prixValide(price)) return res.status(400).json({ success: false, message: 'Le prix doit être un nombre positif.' });
     }
 
     const user = req.user;
@@ -633,6 +640,7 @@ router.post('/nourriture/products', upload.any(), async (req, res) => {
       // Ni numéro ni e-mail dans un produit : l'acheteur les reçoit quand la commande est acceptée
       const refus = refusContact(title, description);
       if (refus) return res.status(400).json({ success: false, message: refus });
+      if (!prixValide(price)) return res.status(400).json({ success: false, message: 'Le prix doit être un nombre positif.' });
     }
 
     const user = req.user;
@@ -1132,10 +1140,16 @@ router.patch('/orders/:id', async (req, res) => {
     if (!estVendeur && !annulationAcheteur) {
       return res.status(403).json({ success: false, message: 'Accès refusé à cette commande.' });
     }
-    await sequelize.query(
-      `UPDATE exchange_orders SET statut = :statut, updated_at = NOW() WHERE id = :id`,
-      { replacements: { statut, id: commande.id } }
+    // Une commande annulée ou livrée est terminée. La condition sur l'ancien statut
+    // évite aussi qu'une annulation et une acceptation simultanées passent toutes les deux.
+    const [[modifiee]] = await sequelize.query(
+      `UPDATE exchange_orders SET statut = :statut, updated_at = NOW()
+       WHERE id = :id AND statut = :avant AND statut NOT IN ('annulee', 'livree') RETURNING id`,
+      { replacements: { statut, id: commande.id, avant: commande.statut } }
     );
+    if (!modifiee) {
+      return res.status(409).json({ success: false, message: 'Cette commande est déjà terminée ou vient de changer. Rechargez la page.' });
+    }
     const destinataire = estVendeur ? commande.buyer_numero_h : commande.seller_numero_h;
     if (destinataire !== moi) {
       // Commande acceptée : l'acheteur reçoit les contacts du vendeur

@@ -5,6 +5,7 @@ import FaithCommunity from '../models/FaithCommunity.js';
 import HolyBook from '../models/HolyBook.js';
 import { authenticate } from '../middleware/auth.js';
 import upload from '../middleware/upload.js';
+import { uneSeuleFois } from '../utils/uneSeuleFois.js';
 import { urlDurable } from '../services/stockageDurable.js';
 
 const router = express.Router();
@@ -18,6 +19,13 @@ router.use(authenticate);
 // Les réflexions sont des contenus de foi marqués « reflechissons » : même table,
 // rien de nouveau à créer en base.
 const ESPACE_REFLEXIONS = 'reflechissons';
+// « J'aime » et « Sauvegarder » : une ligne par personne et par réflexion
+const preparerReactions = () => uneSeuleFois('reflexions_reactions', () => FaithContent.sequelize.query(
+  `CREATE TABLE IF NOT EXISTS reflexions_reactions (
+     reflexion_id VARCHAR(64) NOT NULL, numero_h VARCHAR(255) NOT NULL, genre VARCHAR(12) NOT NULL,
+     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(), PRIMARY KEY (reflexion_id, genre, numero_h))`));
+const REACTIONS = { like: 'like', sauvegarde: 'sauvegarde' };
+
 const enReflexion = (c) => {
   const contenu = c.content || {};
   return {
@@ -43,7 +51,19 @@ router.get('/reflections', async (req, res) => {
       order: [['created_at', 'DESC']],
       limit: 500,
     });
-    res.json({ success: true, reflections: rows.map(enReflexion) });
+    await preparerReactions();
+    const ids = rows.map((r) => String(r.id));
+    const comptes = ids.length ? await FaithContent.sequelize.query(
+      `SELECT reflexion_id, COUNT(*) FILTER (WHERE genre = 'like')::int AS likes,
+              BOOL_OR(genre = 'like' AND numero_h = :moi) AS aime,
+              BOOL_OR(genre = 'sauvegarde' AND numero_h = :moi) AS sauvegarde
+       FROM reflexions_reactions WHERE reflexion_id IN (:ids) GROUP BY reflexion_id`,
+      { replacements: { ids, moi: req.user.numeroH }, type: 'SELECT' }) : [];
+    const parId = new Map(comptes.map((c) => [c.reflexion_id, c]));
+    res.json({ success: true, reflections: rows.map((r) => {
+      const c = parId.get(String(r.id));
+      return { ...enReflexion(r), likes: c?.likes || 0, aime: !!c?.aime, sauvegarde: !!c?.sauvegarde };
+    }) });
   } catch (error) {
     console.error('faith/reflections GET:', error);
     res.status(500).json({ success: false, message: 'Erreur serveur' });
@@ -58,6 +78,9 @@ router.post('/reflections', async (req, res) => {
     const texte = String(content || '').trim();
     const genre = ['message', 'video', 'audio'].includes(type) ? type : 'message';
     if (!titre || !texte) return res.status(400).json({ success: false, message: 'Titre et contenu requis.' });
+    if (genre !== 'message' && !/^https?:\/\/\S+$/i.test(texte)) {
+      return res.status(400).json({ success: false, message: "L'adresse de la vidéo ou de l'audio doit commencer par https://." });
+    }
     const contenu = { espace: ESPACE_REFLEXIONS, tags: (Array.isArray(tags) ? tags : []).map(String).map(t => t.trim()).filter(Boolean).slice(0, 20) };
     if (genre === 'video') contenu.videoUrl = texte;
     else if (genre === 'audio') contenu.audioUrl = texte;
@@ -78,6 +101,29 @@ router.post('/reflections', async (req, res) => {
   }
 });
 
+
+// @route   PUT /api/faith/reflections/:id/:genre — { actif } : genre « like » ou « sauvegarde »
+router.put('/reflections/:id/:genre', async (req, res) => {
+  try {
+    const genre = Object.hasOwn(REACTIONS, req.params.genre) ? REACTIONS[req.params.genre] : null;
+    if (!genre) return res.status(404).json({ success: false, message: 'Action inconnue.' });
+    const c = await FaithContent.findByPk(req.params.id);
+    if (!c || !c.isActive || c.content?.espace !== ESPACE_REFLEXIONS) {
+      return res.status(404).json({ success: false, message: "Cette réflexion n'existe plus." });
+    }
+    await preparerReactions();
+    const replacements = { id: String(c.id), moi: req.user.numeroH, genre };
+    await FaithContent.sequelize.query(
+      req.body?.actif === false
+        ? 'DELETE FROM reflexions_reactions WHERE reflexion_id = :id AND numero_h = :moi AND genre = :genre'
+        : 'INSERT INTO reflexions_reactions (reflexion_id, numero_h, genre) VALUES (:id, :moi, :genre) ON CONFLICT DO NOTHING',
+      { replacements });
+    res.json({ success: true, actif: req.body?.actif !== false });
+  } catch (error) {
+    console.error('faith/reflections réaction:', error);
+    res.status(500).json({ success: false, message: "Votre choix n'a pas été enregistré. Réessayez." });
+  }
+});
 
 // @route   GET /api/faith/content
 // @desc    Récupérer le contenu de foi

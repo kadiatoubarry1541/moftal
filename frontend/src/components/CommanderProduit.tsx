@@ -286,9 +286,9 @@ export function MesCommandes() {
   useEffect(charger, []);
 
   const annuler = async (id: number) => {
-    const r = await fetch(`${API}/orders/${id}`, { method: "PATCH", headers: entetes(), body: JSON.stringify({ statut: "annulee" }) });
-    const d = await r.json().catch(() => ({}));
-    if (!r.ok || !d.success) { alert(d.message || tr("La commande n'a pas pu être annulée.")); return; }
+    const r = await fetch(`${API}/orders/${id}`, { method: "PATCH", headers: entetes(), body: JSON.stringify({ statut: "annulee" }) }).catch((): null => null);
+    const d = await r?.json().catch(() => ({})) || {};
+    if (!r?.ok || !d.success) { alert(d.message || tr("La commande n'a pas pu être annulée.")); return; }
     charger();
   };
 
