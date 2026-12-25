@@ -6,6 +6,7 @@ import { authenticate, requireAdmin, MASTER_ADMIN_NUMEROS } from '../middleware/
 import { listerEchecsSynchro } from '../middleware/echecsSynchro.js';
 import { modePaiementDjomy } from './djomyPayment.js';
 import { telechargementsPlayStore } from '../utils/playStore.js';
+import { supprimerCompte, soldeMoftalPay } from '../services/suppressionCompte.js';
 
 const router = express.Router();
 
@@ -314,8 +315,14 @@ router.delete('/users/:numeroH', async (req, res) => {
       });
     }
     
-    // Supprimer l'utilisateur
-    await user.destroy();
+    // Argent encore sur Moftal Pay : à retirer avant (sinon il serait perdu)
+    const solde = await soldeMoftalPay(user.numeroH);
+    if (solde > 0) {
+      return res.status(409).json({ success: false, message: `Ce membre a encore ${solde.toLocaleString('fr-FR')} GNF sur Moftal Pay : son argent doit être retiré avant de supprimer le compte.` });
+    }
+
+    // Supprimer l'utilisateur, ses liens et ses données personnelles
+    await supprimerCompte(user);
     
     res.json({
       success: true,

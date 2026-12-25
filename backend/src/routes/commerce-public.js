@@ -1,6 +1,7 @@
 import express from 'express';
 import { publicationsEchangeDuSite } from '../services/syncEchange.js';
 import { fillTenantsFromAccounts } from '../utils/tenantSync.js';
+import { sansContacts } from '../utils/contactsPro.js';
 import { sequelize } from '../config/database.js';
 import { ensureTenantExtraColumns } from './clinic-management.js';
 import { ensureCommerceReviewsTable, ensureCommerceExtras } from './commerce-management.js';
@@ -24,7 +25,7 @@ router.get('/:tenantCode', async (req, res) => {
       { replacements: { code: tenantCode }, type: sequelize.QueryTypes.SELECT }
     );
     if (!tenant) return res.status(404).json({ success: false, message: 'Boutique introuvable.' });
-    res.json({ success: true, store: tenant });
+    res.json({ success: true, store: sansContacts(tenant) });
   } catch (e) {
     res.status(500).json({ success: false, message: e.message });
   }

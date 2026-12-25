@@ -456,7 +456,7 @@ router.post('/respond-request', async (req, res) => {
           friendNumeroH: request.toUser,
           status: 'accepted',
           origine: 'invitation',
-          requestedAt: request.createdAt,
+          requestedAt: request.created_at,
           acceptedAt: new Date(),
           mutualFriends: 0,
           commonInterests: []

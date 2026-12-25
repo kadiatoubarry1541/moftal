@@ -89,7 +89,7 @@ class UserBadge extends Model {
     });
 
     if (existingBadge) {
-      throw new Error('L\'utilisateur possède déjà ce badge');
+      throw Object.assign(new Error('L\'utilisateur possède déjà ce badge'), { statut: 409 });
     }
 
     return await this.create({
@@ -106,7 +106,7 @@ class UserBadge extends Model {
     });
 
     if (!userBadge) {
-      throw new Error('Badge non trouvé pour cet utilisateur');
+      throw Object.assign(new Error('Badge non trouvé pour cet utilisateur'), { statut: 404 });
     }
 
     return await userBadge.destroy();

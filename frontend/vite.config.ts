@@ -136,8 +136,11 @@ export default defineConfig(({ mode }) => {
             if (id.includes("/socket.io") || id.includes("/engine.io")) return "socketio";
             // Bibliothèque de carte (lourde) : chargée seulement quand une carte s'ouvre
             if (id.includes("/maplibre-gl/") || id.includes("/@maplibre/")) return "carte";
-            // Tout le reste dans vendor pour éviter les conflits d'initialisation entre chunks
-            return "vendor";
+            // Le socle, utilisé par toutes les pages
+            if (/node_modules\/(react|react-dom|scheduler|react-router|react-router-dom|react-hot-toast|goober)\//.test(id)) return "vendor";
+            // Le reste (PDF, QR code, recadrage, textes de l'IA…) : avec les pages qui
+            // s'en servent (avant, tout était téléchargé dès l'accueil)
+            return undefined;
           },
         },
       },

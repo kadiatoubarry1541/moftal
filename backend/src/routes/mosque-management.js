@@ -341,7 +341,7 @@ ajouterRoutesModifier(router, [authenticate, verifyTenant], {
   'announcements': { table: 'mosque_announcements', colonnes: ['titre', 'contenu', 'type'] },
   'donations': { table: 'mosque_donations', colonnes: ['donateur_nom', 'montant', 'type_don'] },
   'quran-students': { table: 'mosque_quran_students', colonnes: ['nom', 'prenom', 'niveau_coran', 'telephone_parent', 'enseignant_id'] },
-  'imams': { table: 'mosque_imams', colonnes: ['rang', 'nom', 'prenom', 'telephone', 'numero_h'] },
+  'imams': { table: 'mosque_imams', colonnes: ['nom', 'prenom', 'telephone', 'numero_h'] },
   'predications': { table: 'mosque_predications', colonnes: ['titre', 'type', 'contenu', 'sourate', 'date_pred'] },
   'partenaires': { table: 'mosque_partenaires', colonnes: ['nom_mosquee', 'ville', 'imam_nom', 'telephone'] },
 });

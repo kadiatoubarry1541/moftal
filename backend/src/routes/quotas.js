@@ -56,8 +56,11 @@ async function ensureQuotaTables() {
     await sequelize.query(`CREATE INDEX IF NOT EXISTS idx_pts_numero_h ON "points_transactions" ("numero_h");`).catch(() => {});
     // Ajouter la contrainte CHECK sur points_disponibles si la table existait déjà sans elle
     await sequelize.query(`
-      ALTER TABLE "gallery_points"
-        ADD CONSTRAINT IF NOT EXISTS chk_points_non_negatif CHECK (points_disponibles >= 0);
+      DO $$ BEGIN
+        IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'chk_points_non_negatif') THEN
+          ALTER TABLE "gallery_points" ADD CONSTRAINT chk_points_non_negatif CHECK (points_disponibles >= 0);
+        END IF;
+      END $$;
     `).catch(() => {});
   } catch (err) {
     console.warn('⚠️ ensureQuotaTables:', err.message);

@@ -862,6 +862,7 @@ async function verifierOffrePaire(res, { parentNumeroH, childNumeroH, genre, num
 router.get('/gallery-offer', async (req, res) => {
   try {
     const { parentNumeroH, childNumeroH } = req.query;
+    if (!parentNumeroH || !childNumeroH) return res.status(400).json({ success: false, message: 'Parent et enfant requis.' });
     if (req.user.numeroH !== parentNumeroH && req.user.numeroH !== childNumeroH && !isAdmin(req.user)) {
       return res.status(403).json({ success: false, message: 'Accès non autorisé' });
     }

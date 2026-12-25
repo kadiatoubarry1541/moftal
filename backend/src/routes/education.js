@@ -1039,7 +1039,7 @@ router.get('/my-progress', async (req, res) => {
       formationId: r.formationId,
       status: r.status,
       progress: r.progress ?? 0,
-      registeredAt: r.registeredAt || r.createdAt
+      registeredAt: r.registeredAt || r.created_at
     }));
 
     res.json({ success: true, progress });
@@ -1067,7 +1067,7 @@ router.get('/my-certificates', async (req, res) => {
     const parId = new Map(formations.map(f => [String(f.id), f]));
     const certificates = termines.map(r => {
       const f = parId.get(String(r.formationId));
-      const date = r.completedAt || r.approvedAt || r.updatedAt;
+      const date = r.completedAt || r.approvedAt || r.updated_at;
       return {
         id: r.id,
         formationId: r.formationId,
