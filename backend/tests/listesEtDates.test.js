@@ -5,7 +5,6 @@ import assert from 'node:assert/strict';
 
 test('listes, dates et contacts publics', { skip: !process.env.TEST_DB && 'TEST_DB non défini (pas de base de test)' }, async (t) => {
   const { sequelize } = await import('../src/config/database.js');
-  await import('../src/utils/datesJson.js');
   await import('../src/utils/erreursAsync.js');
   const { default: User } = await import('../src/models/User.js');
   const { lirePersonne } = await import('../src/utils/lirePersonne.js');

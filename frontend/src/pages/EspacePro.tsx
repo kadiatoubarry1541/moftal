@@ -1,4 +1,5 @@
-﻿import { useState, useEffect, useRef, useCallback } from "react";
+﻿import { TYPE_LABELS, nomSecteur } from "../utils/typesPro";
+import { useState, useEffect, useRef, useCallback } from "react";
 import BoutonRetour from "../components/BoutonRetour";
 import PositionEtablissement from "../components/PositionEtablissement";
 import { useNavigate, useParams } from "react-router-dom";
@@ -33,7 +34,6 @@ interface ProAccount {
   subscriptionStatus?: "never_paid" | "active" | "overdue" | "blocked";
   subscriptionValidUntil?: string | null;
   /** Inscrit avant le lancement : seul l'admin peut suspendre ce compte */
-  sansBlocageAuto?: boolean;
   isTrial?: boolean;
   photo?: string | null;
   // Calculé par le serveur : false = formule Visibilité + Rendez-vous (Gestion Interne non payée)
@@ -41,6 +41,7 @@ interface ProAccount {
   planType?: "visibility" | "full" | null;
   tenant_code?: string | null;
   gestionInterneValidUntil?: string | null;
+  abonnementAJour?: boolean;
   // Position de l'établissement (vue du propriétaire seulement)
   latitude?: number | null;
   longitude?: number | null;
@@ -383,26 +384,6 @@ const ROLE_DISPLAY: Record<string, string> = {
   client: "🧑 Client",
 };
 
-const TYPE_LABELS: Record<string, { label: string; icon: string }> = {
-  clinic:          { label: "Clinique / Hôpital",          icon: "🏥" },
-  security_agency: { label: "Agence de sécurité",           icon: "🛡️" },
-  journalist:      { label: "Journaliste / Média",           icon: "📰" },
-  enterprise:      { label: "Entreprise",                    icon: "🏢" },
-  school:          { label: "École / Professeur",            icon: "🎓" },
-  supplier:        { label: "Fournisseur / Grossiste",       icon: "📦" },
-  vendor:          { label: "Vendeur",                       icon: "🛒" },
-  producer:        { label: "Entreprise de production",      icon: "🏭" },
-  broker:          { label: "Démarcheur / Immobilier",        icon: "🏘️" },
-  scientist:       { label: "Chercheur / Scientifique",      icon: "🔬" },
-  ngo:             { label: "ONG / Association",             icon: "🤝" },
-  restaurant:      { label: "Restaurant",                    icon: "🍽️" },
-  transport:       { label: "Transport & Livraison",          icon: "🚗" },
-  beauty:          { label: "Beauté & Bien-être",             icon: "💈" },
-  artisan:         { label: "Artisanat & Services",           icon: "🔧" },
-  lawyer:          { label: "Avocat / Cabinet d'avocats",     icon: "⚖️" },
-  legal_advisor:   { label: "Conseil juridique",              icon: "📜" },
-};
-
 import { config } from "../config/api";
 import { CommandesRecues } from "../components/CommanderProduit";
 import type { DemandeRetrait } from "../types/moftalPay";
@@ -433,7 +414,7 @@ function SubscriptionPaymentWall({
   const [regul, setRegul] = useState<{ moisDus: number; montant: number } | null>(null);
   const [showRegulPayment, setShowRegulPayment] = useState(false);
 
-  const isOverdue   = account.subscriptionStatus === "overdue";
+  const isOverdue   = account.subscriptionStatus === "overdue" || account.abonnementAJour === false;
   const isNeverPaid = account.subscriptionStatus === "never_paid";
   const isBlocked   = account.subscriptionStatus === "blocked";
 
@@ -464,11 +445,11 @@ function SubscriptionPaymentWall({
       <div className="min-h-screen bg-gray-50 dark:bg-gray-900 flex items-center justify-center px-4 py-8">
         <div className="max-w-lg w-full bg-white dark:bg-gray-800 rounded-2xl shadow-lg border border-red-200 dark:border-red-800 p-6 text-center">
           <div className="text-5xl mb-2">⛔</div>
-          <h1 className="text-xl font-bold text-gray-900 dark:text-gray-100 mb-1">{regul && !regul.moisDus ? "Compte suspendu" : "Compte bloqué — abonnement non payé"}</h1>
+          <h1 className="text-xl font-bold text-gray-900 dark:text-gray-100 mb-1">Compte bloqué par l'administration</h1>
           <p className="text-sm text-gray-500 dark:text-gray-400 mb-4">
             {regul && !regul.moisDus
-              ? "Votre compte a été suspendu par l'administrateur de Moftal. Contactez-le : vous n'avez rien à payer."
-              : "Tous les mois consommés impayés doivent être réglés pour débloquer votre compte."}
+              ? "Vous n'avez rien à payer : contactez l'administrateur de Moftal pour le rouvrir."
+              : "Tous les mois impayés doivent être réglés pour débloquer votre compte."}
           </p>
           <div className="bg-red-50 dark:bg-red-900/20 border border-red-100 dark:border-red-800 rounded-xl p-4 mb-4">
             {regul ? (
@@ -553,7 +534,7 @@ function SubscriptionPaymentWall({
             <p className="text-sm text-gray-500 dark:text-gray-400">
               {isNeverPaid
                 ? "Votre compte est approuvé. Choisissez une formule pour être visible et recevoir des rendez-vous."
-                : "Votre abonnement a expiré. Renouvelez pour rester visible et accessible."}
+                : "Votre abonnement est terminé. Votre compte reste visible et reçoit toujours des demandes : réglez pour les voir et retrouver vos données. Tout est gardé."}
             </p>
           </div>
 
@@ -680,8 +661,10 @@ export default function EspacePro() {
   const [account, setAccount]           = useState<ProAccount | null>(null);
   const [appointments, setAppointments] = useState<Appointment[]>([]);
   const [tab, setTab]                   = useState<TabType>("pending");
-  // Abonnement expiré mais encore dans le délai de grâce : le pro choisit d'ouvrir le paiement
+  // Abonnement non payé (formule Visibilité) : le pro choisit d'ouvrir le paiement
   const [voirPaiementAbonnement, setVoirPaiementAbonnement] = useState(false);
+  // Abonnement non payé : nombre de demandes en attente (sans leur contenu)
+  const [demandesVerrouillees, setDemandesVerrouillees] = useState(0);
   const [historyFilter, setHistoryFilter] = useState<HistoryFilter>("all");
   const [loading, setLoading]           = useState(true);
   const [actionLoading, setActionLoading] = useState<string | null>(null);
@@ -1050,7 +1033,7 @@ export default function EspacePro() {
   const soumettreRetrait = async () => {
     if (!account) return;
     const montant = parseInt(retraitMontant);
-    if (!montant || montant < 1000) return setRetraitMsg('Montant minimum : 1 000 GNF');
+    if (!montant || montant < 1_000_000) return setRetraitMsg('Montant minimum : 1 000 000 GNF');
     if (!retraitCoord) return setRetraitMsg('Indiquez vos coordonnées de paiement (Orange Money...)');
     setRetraitLoading(true);
     setRetraitMsg('');
@@ -1082,7 +1065,7 @@ export default function EspacePro() {
         headers: { Authorization: `Bearer ${token}` },
       });
       const data = await res.json();
-      if (data.success) setAppointments(data.appointments || []);
+      if (data.success) { setAppointments(data.appointments || []); setDemandesVerrouillees(data.demandesEnAttente || 0); }
     } catch (err) {
       console.error(err);
     }
@@ -1301,8 +1284,8 @@ export default function EspacePro() {
     ? handledApts
     : handledApts.filter((a) => a.status === historyFilter);
   const stats = {
-    total:    appointments.length,
-    pending:  pendingApts.length,
+    total:    appointments.length + demandesVerrouillees,
+    pending:  pendingApts.length + demandesVerrouillees,
     accepted: appointments.filter((a) => a.status === "accepted").length,
     rejected: appointments.filter((a) => a.status === "rejected").length,
   };
@@ -1345,15 +1328,13 @@ export default function EspacePro() {
   const showMoftalPay = hasGestionInterne && account.planType !== "visibility";
 
   // Mur d'abonnement — bypassé pour les admins (ils doivent pouvoir inspecter n'importe quel dashboard)
-  // Délai de grâce (« overdue ») : 3 mois après l'expiration, l'espace reste ouvert
-  // (le serveur ne bloque qu'ensuite) — un bandeau propose de payer. Le mur ne
-  // s'affiche d'office que pour un compte bloqué ou jamais payé.
-  const enDelaiDeGrace = account.subscriptionStatus === "overdue";
-  const finDeGrace = enDelaiDeGrace && !account.sansBlocageAuto && account.subscriptionValidUntil
-    ? (() => { const d = new Date(account.subscriptionValidUntil); d.setMonth(d.getMonth() + 3); return d; })()
-    : null;
-  if (!isAdminViewing && account.status === "approved" && account.subscriptionStatus && account.subscriptionStatus !== "active"
-      && (!enDelaiDeGrace || voirPaiementAbonnement)) {
+  // Abonnement non payé : le compte reste visible, mais ses demandes et ses données
+  // sont fermées (par le serveur) jusqu'au paiement. Formule Visibilité : la page
+  // reste ouverte avec un bandeau ; Gestion Interne : tout passe par le paiement.
+  const impaye = account.abonnementAJour === false && account.subscriptionStatus !== "blocked" && account.subscriptionStatus !== "never_paid";
+  if (!isAdminViewing && account.status === "approved" && account.subscriptionStatus
+      && (account.subscriptionStatus === "blocked" || account.subscriptionStatus === "never_paid"
+        || (impaye && (account.planType !== "visibility" || voirPaiementAbonnement)))) {
     return (
       <SubscriptionPaymentWall account={account} userData={userData} onSuccess={() => window.location.reload()} />
     );
@@ -1383,9 +1364,11 @@ export default function EspacePro() {
           <span className="text-xs bg-white/20 px-2 py-0.5 rounded-full">Profil modifiable par l'admin</span>
         </div>
       )}
-      {enDelaiDeGrace && !isAdminViewing && (
+      {impaye && !isAdminViewing && (
         <div className="bg-amber-100 border-b border-amber-300 text-amber-900 px-4 py-2.5 text-sm flex flex-wrap items-center justify-between gap-2">
-          <span>⚠️ Votre abonnement a expiré.{finDeGrace ? ` Votre espace reste ouvert jusqu'au ${finDeGrace.toLocaleDateString("fr-FR")} ; sans paiement, il sera bloqué.` : " Votre espace reste ouvert : réglez-le pour rester en règle."}</span>
+          <span>🔒 {demandesVerrouillees > 0
+            ? `${demandesVerrouillees} demande${demandesVerrouillees > 1 ? "s" : ""} de client${demandesVerrouillees > 1 ? "s" : ""} en attente. Réglez votre abonnement pour ${demandesVerrouillees > 1 ? "les" : "la"} voir et répondre.`
+            : "Votre abonnement est terminé. Réglez-le pour voir vos prochaines demandes et y répondre."} Votre compte reste visible et tout est gardé.</span>
           <button onClick={() => setVoirPaiementAbonnement(true)} className="px-3 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-700 text-white font-semibold">
             Régler maintenant
           </button>
@@ -1415,7 +1398,7 @@ export default function EspacePro() {
             {showMoftalPay && (
               <div className="ml-auto flex items-center gap-2">
                 <button
-                  onClick={() => navigate("/moftal-pay-pro")}
+                  onClick={() => navigate(`/moftal-pay-pro?compte=${account.id}`)}
                   className="flex items-center gap-1.5 px-3 py-1.5 bg-white/20 hover:bg-white/30 rounded-lg text-sm font-medium transition-colors min-h-[36px]"
                 >
                   💰 Moftal Pay
@@ -1575,9 +1558,11 @@ export default function EspacePro() {
             {pendingApts.length === 0 ? (
               <div className="text-center py-20">
                 <div className="text-6xl mb-4">📭</div>
-                <h3 className="text-lg font-semibold text-gray-700 dark:text-gray-300">Aucune demande en attente</h3>
+                <h3 className="text-lg font-semibold text-gray-700 dark:text-gray-300">
+                  {demandesVerrouillees > 0 ? `🔒 ${demandesVerrouillees} demande${demandesVerrouillees > 1 ? "s" : ""} à voir après paiement` : "Aucune demande en attente"}
+                </h3>
                 <p className="text-gray-500 dark:text-gray-400 mt-1 text-sm">
-                  Les nouvelles demandes de rendez-vous apparaîtront ici
+                  {demandesVerrouillees > 0 ? "Elles s'ouvriront ici dès que votre abonnement sera réglé." : "Les nouvelles demandes de rendez-vous apparaîtront ici"}
                 </p>
                 <button
                   onClick={() => account && loadAppointments(account.id)}
@@ -2054,7 +2039,7 @@ export default function EspacePro() {
                     <img src={account.photo} alt={account.name} className="w-12 h-12 rounded-xl object-cover border border-gray-200" onError={e => { (e.currentTarget as HTMLImageElement).style.visibility = "hidden"; }} />
                     <div>
                       <p className="font-bold text-sm text-gray-900">{account.name}</p>
-                      <p className="text-xs text-gray-500">{account.type}</p>
+                      <p className="text-xs text-gray-500">{nomSecteur(account.type)}</p>
                     </div>
                   </div>
                 )}
@@ -2063,8 +2048,8 @@ export default function EspacePro() {
                   type="number"
                   value={retraitMontant}
                   onChange={e => setRetraitMontant(e.target.value)}
-                  placeholder="Montant à retirer en GNF (min 1 000)"
-                  min="1000"
+                  placeholder="Montant à retirer en GNF (min 1 000 000)"
+                  min="1000000"
                   className="w-full rounded-xl border border-gray-200 px-4 py-2.5 text-sm outline-none focus:border-blue-400"
                 />
                 <input
@@ -2789,7 +2774,7 @@ export default function EspacePro() {
                             : "Encaissez les paiements de vos clients familles et suivez votre Moftal Pay facilement."}
                         </p>
                         <button
-                          onClick={() => navigate("/moftal-pay-pro")}
+                          onClick={() => navigate(`/moftal-pay-pro?compte=${account.id}`)}
                           className="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-white text-xs font-bold"
                           style={{ background: 'linear-gradient(135deg,#1a8f1a,#0891b2)' }}
                         >

@@ -9,6 +9,7 @@ import { sequelize } from '../config/database.js';
 import { enforceGestionAccess } from '../middleware/gestionAccessGuard.js';
 import { ensureTenantExtraColumns } from './clinic-management.js';
 import { attraperErreursAsync } from '../utils/routerAsync.js';
+import { noterEncaissement, preparerEncaissements, tableEncaissements } from '../utils/encaissements.js';
 import { ajouterRouteRapport } from '../utils/routeRapport.js';
 import { avecAccesEmployes, ajouterRoutesAccesEmployes, accesDuPersonnel, definirAccesPersonnel, retirerAccesPersonnel, employesDansLePersonnel } from '../utils/accesEmployes.js';
 import { ajouterRoutesCoursEtBibliotheque, personnelRelie, nomPersonnel, preparerColonnesSite, champsSitePersonnel, enregistrerDroitsEnseignant, preparerDroitsEnseignant, numeroHComplet } from './schoolCoursBibliotheque.js';
@@ -291,6 +292,7 @@ router.put('/:tenantCode/settings', authenticate, verifyTenant, enregistrerParam
 router.get('/:tenantCode/dashboard', authenticate, verifyTenant, async (req, res) => {
   try {
     const code = req.params.tenantCode;
+    await preparerEncaissements();
     const q = (sql, rep) => sequelize.query(sql, { replacements: rep, type: sequelize.QueryTypes.SELECT }).then(r => r[0]).catch(() => ({ c: 0, t: 0 }));
     const [stu, sta, cls, fees, recent, pres, encaisse, impayes] = await Promise.all([
       q(`SELECT COUNT(*) as c FROM school_students WHERE tenant_code=:code AND statut='actif'`, { code }),
@@ -299,7 +301,7 @@ router.get('/:tenantCode/dashboard', authenticate, verifyTenant, async (req, res
       q(`SELECT COALESCE(SUM(montant-COALESCE(montant_paye,0)),0) as t FROM school_fees WHERE tenant_code=:code AND est_paye=false`, { code }),
       sequelize.query(`SELECT * FROM school_students WHERE tenant_code=:code ORDER BY created_at DESC LIMIT 6`, { replacements: { code }, type: sequelize.QueryTypes.SELECT }).catch(() => []),
       q(`SELECT COUNT(*) as c FROM school_attendance WHERE tenant_code=:code AND date_presence=CURRENT_DATE AND est_present=true`, { code }),
-      q(`SELECT COALESCE(SUM(montant_paye),0) as t FROM school_fees WHERE tenant_code=:code AND montant_paye>0 AND date_paiement>=date_trunc('month',CURRENT_DATE)`, { code }),
+      q(`SELECT COALESCE(SUM(montant),0) as t FROM ${tableEncaissements('school_fees', 'f.date_paiement')} WHERE tenant_code=:code AND date_encaisse>=date_trunc('month',CURRENT_DATE)`, { code }),
       q(`SELECT COUNT(*) as c FROM school_fees WHERE tenant_code=:code AND est_paye=false`, { code }),
     ]);
     // Noms lus par la page de gestion (totalStudents…), plus l'ancien format « stats »
@@ -643,6 +645,7 @@ router.post('/:tenantCode/grades', authenticate, verifyTenant, async (req, res) 
     if (!student_id || !matiere || note === undefined || note === null || note === '' || Number.isNaN(+note)) {
       return res.status(400).json({ success: false, message: 'Élève, matière et note obligatoires.' });
     }
+    if (+note < 0 || +note > (+note_max || 20)) return res.status(400).json({ success: false, message: `La note doit être entre 0 et ${+note_max || 20}.` });
     const [rows] = await sequelize.query(
       `INSERT INTO school_grades (tenant_code,student_id,classroom_id,matiere,note,note_max,coefficient,periode,commentaire,annee_scolaire) VALUES(:code,:sid,:cid,:mat,:note,:nmax,:coeff,:periode,:comm,:annee) RETURNING *`,
       { replacements: { code: req.params.tenantCode, sid: student_id, cid: classroom_id || null, mat: matiere, note, nmax: note_max || 20, coeff: coefficient || 1, periode, comm: commentaire, annee: anneeValide(annee_scolaire) || anneeScolaireEnCours() }, type: sequelize.QueryTypes.INSERT }
@@ -657,6 +660,7 @@ router.put('/:tenantCode/grades/:id', authenticate, verifyTenant, async (req, re
     if (!matiere || note === undefined || note === null || note === '' || Number.isNaN(+note)) {
       return res.status(400).json({ success: false, message: 'Matière et note obligatoires.' });
     }
+    if (+note < 0 || +note > (+note_max || 20)) return res.status(400).json({ success: false, message: `La note doit être entre 0 et ${+note_max || 20}.` });
     await sequelize.query(
       `UPDATE school_grades SET matiere=:mat,note=:note,note_max=:nmax,coefficient=:coeff,periode=:periode,commentaire=:comm,annee_scolaire=COALESCE(:annee,annee_scolaire) WHERE id=:id AND tenant_code=:code`,
       { replacements: { annee: anneeValide(annee_scolaire), mat: matiere, note, nmax: note_max || 20, coeff: coefficient || 1, periode, comm: commentaire, id: req.params.id, code: req.params.tenantCode } }
@@ -725,14 +729,27 @@ router.put('/:tenantCode/fees/:id/pay', authenticate, verifyTenant, async (req, 
     if (v !== null && (Number.isNaN(v) || v <= 0)) return res.status(400).json({ success: false, message: 'Montant du versement invalide.' });
     // « versement » : somme reçue aujourd'hui, ajoutée à ce qui est déjà payé
     // (jamais plus que le montant dû) ; sans montant précisé, le frais est réglé en entier
-    const [fee] = await sequelize.query(
+    await preparerEncaissements();
+    const code = req.params.tenantCode;
+    // Le versement et sa date : enregistrés ensemble, ou rien
+    const fee = await sequelize.transaction(async (t) => {
+      const [avant] = await sequelize.query(
+        `SELECT * FROM school_fees WHERE id=:id AND tenant_code=:code FOR UPDATE`,
+        { replacements: { id: req.params.id, code }, type: sequelize.QueryTypes.SELECT, transaction: t }
+      );
+      // Déjà soldé (double clic) : rien ne change, surtout pas la date du paiement
+      if (!avant || avant.est_paye) return avant;
+      const [apres] = await sequelize.query(
       `UPDATE school_fees SET
          montant_paye = CASE WHEN :v::numeric IS NOT NULL THEN LEAST(montant, COALESCE(montant_paye,0) + :v::numeric) ELSE COALESCE(:mp::numeric, montant) END,
          est_paye     = (CASE WHEN :v::numeric IS NOT NULL THEN LEAST(montant, COALESCE(montant_paye,0) + :v::numeric) ELSE COALESCE(:mp::numeric, montant) END) >= montant,
          date_paiement = CURRENT_DATE
        WHERE id=:id AND tenant_code=:code RETURNING *`,
-      { replacements: { v, mp: montant_paye === undefined || montant_paye === '' ? null : montant_paye, id: req.params.id, code: req.params.tenantCode }, type: sequelize.QueryTypes.SELECT }
-    );
+      { replacements: { v, mp: montant_paye === undefined || montant_paye === '' ? null : montant_paye, id: req.params.id, code }, type: sequelize.QueryTypes.SELECT, transaction: t }
+      );
+      await noterEncaissement(t, { code, source: 'school_fees', id: avant.id, avant: avant.montant_paye, dateAvant: avant.date_paiement, apres: apres.montant_paye });
+      return apres;
+    });
     if (!fee) return res.status(404).json({ success: false, message: 'Frais introuvable.' });
     res.json({ success: true, fee });
   } catch (e) { res.status(500).json({ success: false, message: e.message }); }
@@ -951,7 +968,7 @@ router.post('/:tenantCode/bulletins/generate', authenticate, verifyTenant, async
       `SELECT * FROM school_students WHERE tenant_code=:code AND statut='actif'`,
       { replacements: { code }, type: sequelize.QueryTypes.SELECT }
     );
-    const calcMention = (m) => !m ? '—' : m >= 18 ? 'Excellent' : m >= 16 ? 'Très bien' : m >= 14 ? 'Bien' : m >= 12 ? 'Assez bien' : m >= 10 ? 'Passable' : 'Insuffisant';
+    const calcMention = (m) => m == null ? '—' : m >= 18 ? 'Excellent' : m >= 16 ? 'Très bien' : m >= 14 ? 'Bien' : m >= 12 ? 'Assez bien' : m >= 10 ? 'Passable' : 'Insuffisant';
     const generated = [];
     for (const student of students) {
       const grades = await sequelize.query(
@@ -963,6 +980,8 @@ router.post('/:tenantCode/bulletins/generate', authenticate, verifyTenant, async
         if (g.note != null && g.note_max) { pts += (g.note / g.note_max) * 20 * (g.coefficient || 1); coeff += (g.coefficient || 1); }
       }
       const moy = coeff > 0 ? Math.round((pts / coeff) * 100) / 100 : null;
+      // Aucune note pour cette période : pas de bulletin vide envoyé aux parents
+      if (moy === null) continue;
       // Un bulletin déjà publié le reste : le régénérer ne le retire pas aux familles
       const [rows] = await sequelize.query(
         `INSERT INTO school_bulletins (tenant_code,student_id,periode,annee_scolaire,moyenne_generale,mention,is_published,published_at,effectif)
@@ -1105,7 +1124,7 @@ router.delete('/:tenantCode/reviews/:id', authenticate, verifyTenant, async (req
 
 // ── Rapport du mois (recettes, dépenses, bénéfice) ──
 ajouterRouteRapport(router, [authenticate, verifyTenant], {
-  recettes: [{ label: 'Frais encaissés', table: 'school_fees', montant: 'montant_paye', date: 'date_paiement', where: 'montant_paye > 0' }],
+  recettes: [{ label: 'Frais encaissés', table: tableEncaissements('school_fees', 'f.date_paiement'), montant: 'montant', date: 'date_encaisse' }],
 });
 
 // ── Pointage des cours (enseignants) et bibliothèque de l'école ──

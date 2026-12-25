@@ -1,11 +1,19 @@
 import express from 'express';
 import { fillTenantsFromAccounts } from '../utils/tenantSync.js';
+import { notifierMembreEtablissement } from '../utils/notificationsEtablissement.js';
 import { authenticate } from '../middleware/auth.js';
 import { sansContacts } from '../utils/contactsPro.js';
 import { sequelize } from '../config/database.js';
 import { ensurePharmacyTable, ensureAppointmentRequestsTable, ensureTenantExtraColumns, ensureReviewsTable, preparerEnvoisPatient, ensureExamsTable } from './clinic-management.js';
 
 const router = express.Router();
+
+// La clinique est prévenue d'une nouvelle demande de rendez-vous (cloche + téléphone)
+async function prevenirClinique(tenantCode, message) {
+  const [t] = await sequelize.query('SELECT owner_numero_h FROM management_tenants WHERE tenant_code=:code LIMIT 1',
+    { replacements: { code: tenantCode }, type: sequelize.QueryTypes.SELECT });
+  if (t?.owner_numero_h) await notifierMembreEtablissement(tenantCode, t.owner_numero_h, 'demande_rdv', message, { titre: '📅 Nouvelle demande de rendez-vous', url: `/gestion-clinique/${tenantCode}` });
+}
 
 // ─── ROUTES PUBLIQUES (sans auth) ──────────────────────────────────────────
 
@@ -203,6 +211,7 @@ router.post('/:tenantCode/request-appointment', authenticate, async (req, res) =
        RETURNING *`,
       { replacements: { code: tenantCode, pid: patient.id, svc: service || null, date: date_rdv, heure: heure || null, motif: motif || null }, type: sequelize.QueryTypes.INSERT }
     );
+    await prevenirClinique(tenantCode, `${[patient.prenom, patient.nom].filter(Boolean).join(' ')} — ${service || 'rendez-vous'} le ${String(date_rdv).slice(0, 10).split('-').reverse().join('/')}`);
     res.json({ success: true, appointment: rows[0] });
   } catch (e) {
     res.status(500).json({ success: false, message: e.message });
@@ -228,6 +237,7 @@ router.post('/:tenantCode/quick-request', async (req, res) => {
        VALUES (:code, :nom, :tel, :svc, :date, :motif) RETURNING *`,
       { replacements: { code: tenantCode, nom, tel: telephone, svc: service || null, date: date_souhaitee || null, motif: motif || null }, type: sequelize.QueryTypes.INSERT }
     );
+    await prevenirClinique(tenantCode, `${nom} (${telephone}) — ${service || 'rendez-vous'}`);
     res.json({ success: true, request: rows[0] });
   } catch (e) {
     res.status(500).json({ success: false, message: e.message });

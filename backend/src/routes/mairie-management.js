@@ -398,11 +398,12 @@ router.delete('/:tenantCode/residences/:id', authenticate, verifyTenant, async (
 // ─── VALIDATION CHEF DE QUARTIER ─────────────────────────────────────────────
 router.patch('/:tenantCode/residences/:id/chef-validation', authenticate, verifyTenant, async (req, res) => {
   try {
-    const { chef_quartier_nom, chef_quartier_telephone, valide } = req.body;
+    const { chef_quartier_nom, chef_quartier_telephone } = req.body;
+    const valide = req.body.valide !== false && req.body.valide !== 'false';
     const newStatut = valide ? 'valide_chef' : 'en_attente';
     await sequelize.query(
       `UPDATE mairie_residences SET chef_quartier_nom=:cnom, chef_quartier_telephone=:ctel, chef_quartier_valide=:valide, chef_quartier_date=CASE WHEN :valide2 THEN NOW() ELSE NULL END, statut=:statut, updated_at=NOW() WHERE id=:id AND tenant_code=:code`,
-      { replacements: { cnom: chef_quartier_nom || null, ctel: chef_quartier_telephone || null, valide: valide !== false, valide2: valide !== false, statut: newStatut, id: req.params.id, code: req.params.tenantCode } }
+      { replacements: { cnom: chef_quartier_nom || null, ctel: chef_quartier_telephone || null, valide, valide2: valide, statut: newStatut, id: req.params.id, code: req.params.tenantCode } }
     );
     res.json({ success: true });
   } catch (e) { res.status(500).json({ success: false, message: e.message }); }

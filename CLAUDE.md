@@ -80,3 +80,15 @@ On montre uniquement ce que le modèle montre, rien de plus.
   page « Mes rendez-vous »). Commande Échanges acceptée → l'acheteur reçoit ceux du vendeur.
 - Jamais de lien qui envoie le client vers une autre application de cartes : le guidage
   jusqu'au lieu du rendez-vous se fait dans Moftal.
+
+## 6. Abonnement non payé : accès limité, jamais bloqué par le code
+
+- Un compte pro non payé (Visibilité, Gestion Interne, vendeur Échange) **reste visible** et
+  continue de recevoir des rendez-vous, commandes et messages, enregistrés en base.
+- Tant qu'il n'a pas payé, le pro ne voit pas ces demandes, n'y répond pas et n'accède pas à
+  ses données : le serveur refuse (`abonnementAJour`,
+  `backend/src/middleware/gestionAccessGuard.js`) et lui dit seulement que des demandes
+  l'attendent. Tout se rouvre dès le paiement.
+- **Le code ne bloque jamais un compte.** Après 3 mois d'impayé, l'admin est prévenu ;
+  lui seul bloque ou débloque, à la main.
+- Le prix dû suit la formule choisie à l'inscription (`planType`).

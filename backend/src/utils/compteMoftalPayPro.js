@@ -8,9 +8,10 @@ import ProfessionalAccount from '../models/ProfessionalAccount.js';
 // (jamais la formule Visibilité + Rendez-vous) — CLAUDE.md, règle 1.
 export const formuleAvecMoftalPay = (planType) => planType !== 'visibility';
 
-export async function compteMoftalPayPro(ownerNumeroH, options = {}) {
-  if (!ownerNumeroH) return null;
-  return ProfessionalAccount.findOne({
+/** Tous les comptes du propriétaire qui ont Moftal Pay, le plus ancien d'abord. */
+export async function comptesMoftalPayPro(ownerNumeroH) {
+  if (!ownerNumeroH) return [];
+  return ProfessionalAccount.findAll({
     where: {
       ownerNumeroH,
       status: 'approved',
@@ -18,6 +19,12 @@ export async function compteMoftalPayPro(ownerNumeroH, options = {}) {
       planType: { [Op.or]: [{ [Op.ne]: 'visibility' }, { [Op.is]: null }] },
     },
     order: [['created_at', 'ASC']],
-    ...options,
   });
+}
+
+/** Le compte demandé (proAccountId), sinon le plus ancien. null si aucun. */
+export async function compteMoftalPayPro(ownerNumeroH, proAccountId = null) {
+  const comptes = await comptesMoftalPayPro(ownerNumeroH);
+  if (proAccountId) return comptes.find((c) => String(c.id) === String(proAccountId)) || null;
+  return comptes[0] || null;
 }

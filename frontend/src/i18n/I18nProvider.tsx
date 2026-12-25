@@ -1,4 +1,4 @@
-import React, { useCallback, useMemo, useState, useEffect } from "react";
+import React, { useCallback, useMemo, useState, useEffect, useRef } from "react";
 import { LANG_LABELS, type LangCode } from "./strings";
 import frStrings from "./langs/fr";
 import { I18nContext } from "./I18nContext";
@@ -42,11 +42,17 @@ export function I18nProvider({ children }: { children: React.ReactNode }) {
   // eslint-disable-next-line react-hooks/exhaustive-deps -- relancé seulement quand ces valeurs changent (voulu)
   }, []);
 
+  const demande = useRef(stored);
   const setLang = useCallback((l: LangCode) => {
+    demande.current = l;
     localStorage.setItem("lang", l);
-    appliquerLangue(l);
-    // Les textes d'abord, la langue ensuite : jamais de page à moitié traduite
-    loadStrings(l).then(setDict).catch(() => {}).finally(() => setLangState(l));
+    // Les textes d'abord, puis l'affichage : la page change de langue d'un seul coup
+    Promise.all([chargerTraductions(l), loadStrings(l).catch(() => frStrings)]).then(([, textes]) => {
+      if (demande.current !== l) return; // une autre langue a été choisie entre-temps
+      setDict(textes);
+      setLangState(l);
+      appliquerLangue(l);
+    });
   }, []);
 
   const t = useCallback(

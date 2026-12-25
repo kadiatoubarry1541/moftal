@@ -11,7 +11,8 @@ import FamilyTreeConfirmation from '../models/FamilyTreeConfirmation.js';
 import Notification from '../models/Notification.js';
 import { FamilyTree } from '../models/additional.js';
 import { addUserToFamilyTree, addDeceasedToFamilyTree, defuntDejaDeclare } from './familyTree.js';
-import { normalizeNumeroH, prefixeNumeroH, avecNumeroHLibre } from '../utils/numeroH.js';
+import { normalizeNumeroH, prefixeNumeroH, avecNumeroHLibre, prochainNumeroH } from '../utils/numeroH.js';
+import { supprimerCompte, soldeMoftalPay } from '../services/suppressionCompte.js';
 import ActivityGroup from '../models/ActivityGroup.js';
 import { config } from '../../config.js';
 import upload from '../middleware/upload.js';
@@ -23,7 +24,6 @@ import { trouverPersonne } from '../utils/trouverPersonne.js';
 import { ouvrirSession, signerJeton, listerSessions, fermerSession, fermerAutresSessions } from '../services/sessionsAppareils.js';
 import { aEteAjoutee, preparerColonne as preparerColonnePremiereConnexion, empreinteCodePremiereConnexion, donnerCodePremiereConnexion } from '../services/comptesProvisoires.js';
 import { premiereActiviteBloquee, messageActiviteBloquee } from '../utils/activitesBloquees.js';
-import { supprimerCompte } from '../utils/supprimerCompte.js';
 
 const router = Router();
 
@@ -1180,33 +1180,10 @@ router.get('/last-numero', async (req, res) => {
     }
     
     try {
-      // Chercher dans la base de données tous les NumeroH qui commencent par ce préfixe
-      const users = await User.findAll({
-        where: {
-          numeroH: {
-            // Exactement ce préfixe, suivi d'un espace (F2 ≠ F21)
-            [Op.like]: `${String(prefix).replace(/[\\%_]/g, '\\$&')} %`
-          }
-        },
-        attributes: ['numeroH']
-      });
-      
-      let maxNumber = 0;
-      
-      // Extraire le numéro le plus élevé
-      users.forEach(user => {
-        const numeroH = user.numeroH;
-        if (numeroH && numeroH.startsWith(prefix)) {
-          const parts = numeroH.split(' ');
-          if (parts.length > 1) {
-            const number = parseInt(parts[parts.length - 1], 10);
-            if (!isNaN(number) && number > maxNumber) {
-              maxNumber = number;
-            }
-          }
-        }
-      });
-      
+      // Même calcul que l'inscription (« préfixe 12 » → 11 déjà attribués)
+      const prochain = await prochainNumeroH(User.sequelize, String(prefix));
+      const maxNumber = Number(prochain.slice(prochain.lastIndexOf(' ') + 1)) - 1;
+
       res.json({
         success: true,
         lastNumber: maxNumber,
@@ -1790,6 +1767,15 @@ router.delete('/account', authenticate, async (req, res) => {
       return res.status(401).json({
         success: false,
         message: 'Mot de passe incorrect'
+      });
+    }
+
+    // Argent encore sur Moftal Pay : à retirer avant (sinon il serait perdu)
+    const solde = await soldeMoftalPay(user.numeroH);
+    if (solde > 0) {
+      return res.status(409).json({
+        success: false,
+        message: `Il vous reste ${solde.toLocaleString('fr-FR')} GNF sur Moftal Pay : retirez-les avant de supprimer votre compte.`
       });
     }
 

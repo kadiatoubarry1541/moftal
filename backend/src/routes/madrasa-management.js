@@ -24,6 +24,29 @@ import { photoDepuisFormulaire } from '../services/fichiersBase.js';
 import { enregistrerParametres } from '../utils/routeParametres.js';
 
 // Photo facultative des apprenants et des enseignants
+// Notes et bulletins rangés par année scolaire : avant, le bulletin du
+// « Trim 1 » de cette année écrasait celui de l'année passée, et la moyenne
+// mélangeait les notes de plusieurs années.
+const ANNEE_DE = (col) => `CASE WHEN EXTRACT(MONTH FROM ${col}) >= 9
+  THEN EXTRACT(YEAR FROM ${col})::int || '-' || (EXTRACT(YEAR FROM ${col})::int + 1)
+  ELSE (EXTRACT(YEAR FROM ${col})::int - 1) || '-' || EXTRACT(YEAR FROM ${col})::int END`;
+let anneesPretes = null;
+const preparerAnnees = () => (anneesPretes ||= sequelize.query(`
+  ALTER TABLE madrasa_grades ADD COLUMN IF NOT EXISTS annee_scolaire VARCHAR(20);
+  UPDATE madrasa_grades SET annee_scolaire = ${ANNEE_DE('created_at')} WHERE annee_scolaire IS NULL OR annee_scolaire = '';
+  UPDATE madrasa_bulletins SET annee_scolaire = ${ANNEE_DE('created_at')} WHERE annee_scolaire IS NULL OR annee_scolaire = '';
+  DO $$ DECLARE c text; BEGIN
+    SELECT con.conname INTO c FROM pg_constraint con
+     WHERE con.conrelid = 'madrasa_bulletins'::regclass AND con.contype = 'u'
+       AND (SELECT array_agg(a.attname::text ORDER BY a.attname) FROM pg_attribute a
+             WHERE a.attrelid = con.conrelid AND a.attnum = ANY(con.conkey)) = ARRAY['periode','student_id','tenant_code'];
+    IF c IS NOT NULL THEN EXECUTE 'ALTER TABLE madrasa_bulletins DROP CONSTRAINT ' || quote_ident(c); END IF;
+  END $$;
+  CREATE UNIQUE INDEX IF NOT EXISTS madrasa_bulletins_eleve_periode_annee
+    ON madrasa_bulletins (tenant_code, student_id, periode, annee_scolaire);
+`).catch((e) => { anneesPretes = null; throw e; }));
+const anneeValide = (v) => (/^\d{4}-\d{4}$/.test(String(v || '').trim()) ? String(v).trim() : null);
+
 async function ensureColonnesPhoto() {
   return uneSeuleFois('madrasa-management:ensureColonnesPhoto', async () => {
   await sequelize.query(`
@@ -457,7 +480,8 @@ router.post('/:tenantCode/attendance', authenticate, verifyTenant, async (req, r
 // ── Notes / Progression ───────────────────────────────────────────────────────
 router.get('/:tenantCode/grades', authenticate, verifyTenant, async (req, res) => {
   const tc = req.params.tenantCode;
-  const [grades] = await sequelize.query(
+  await preparerAnnees();
+    const [grades] = await sequelize.query(
     `SELECT g.*, s.prenom AS student_prenom, s.nom AS student_nom
      FROM madrasa_grades g
      JOIN madrasa_students s ON s.id = g.student_id AND s.tenant_code = g.tenant_code
@@ -471,10 +495,13 @@ router.post('/:tenantCode/grades', authenticate, verifyTenant, async (req, res) 
   const tc = req.params.tenantCode;
   const { student_id, matiere, note, note_max, periode, sourate, commentaire } = req.body;
   if (!student_id) return res.status(400).json({ message: 'Étudiant requis.' });
+  if (note === undefined || note === null || note === '' || Number.isNaN(+note)) return res.status(400).json({ success: false, message: 'Note requise.' });
+  if (+note < 0 || +note > (+note_max || 20)) return res.status(400).json({ success: false, message: `La note doit être entre 0 et ${+note_max || 20}.` });
+  await preparerAnnees();
   const [rows] = await sequelize.query(
-    `INSERT INTO madrasa_grades (tenant_code, student_id, matiere, note, note_max, periode, sourate, commentaire)
-     VALUES (:tc, :sid, :mat, :note, :nm, :per, :srt, :com) RETURNING *`,
-    { replacements: { tc, sid: student_id, mat: matiere || 'Coran', note: parseFloat(note) || 0, nm: parseFloat(note_max) || 20, per: periode || 'Trim 1', srt: sourate || '', com: commentaire || '' } }
+    `INSERT INTO madrasa_grades (tenant_code, student_id, matiere, note, note_max, periode, sourate, commentaire, annee_scolaire)
+     VALUES (:tc, :sid, :mat, :note, :nm, :per, :srt, :com, :ann) RETURNING *`,
+    { replacements: { tc, sid: student_id, mat: matiere || 'Coran', note: parseFloat(note) || 0, nm: parseFloat(note_max) || 20, per: periode || 'Trim 1', srt: sourate || '', com: commentaire || '', ann: anneeValide(req.body.annee_scolaire) || anneeScolaireCourante() } }
   );
   res.json({ success: true, grade: rows[0] });
 });
@@ -482,6 +509,7 @@ router.post('/:tenantCode/grades', authenticate, verifyTenant, async (req, res) 
 router.put('/:tenantCode/grades/:id', authenticate, verifyTenant, async (req, res) => {
   const { matiere, note, note_max, periode, sourate, commentaire } = req.body;
   if (note === undefined || note === null || note === '' || Number.isNaN(+note)) return res.status(400).json({ success: false, message: 'Note requise.' });
+  if (+note < 0 || +note > (+note_max || 20)) return res.status(400).json({ success: false, message: `La note doit être entre 0 et ${+note_max || 20}.` });
   await sequelize.query(
     `UPDATE madrasa_grades SET matiere = COALESCE(:mat, matiere), note = :note, note_max = :nm, periode = COALESCE(:per, periode),
        sourate = :srt, commentaire = :com
@@ -526,7 +554,7 @@ router.post('/:tenantCode/fees', authenticate, verifyTenant, async (req, res) =>
 
 router.put('/:tenantCode/fees/:id/pay', authenticate, verifyTenant, async (req, res) => {
   await sequelize.query(
-    `UPDATE madrasa_fees SET est_paye = true, date_paiement = NOW() WHERE id = :id AND tenant_code = :tc`,
+    `UPDATE madrasa_fees SET est_paye = true, date_paiement = NOW() WHERE id = :id AND tenant_code = :tc AND est_paye IS NOT TRUE`,
     { replacements: { id: req.params.id, tc: req.params.tenantCode } }
   );
   res.json({ success: true });
@@ -698,6 +726,8 @@ router.get('/:tenantCode/bulletins', authenticate, verifyTenant, async (req, res
 router.post('/:tenantCode/bulletins/generate', authenticate, verifyTenant, async (req, res) => {
   const tc = req.params.tenantCode;
   const { periode, annee, publish } = req.body;
+  const anneeSaisie = anneeValide(annee) || anneeScolaireCourante();
+  await preparerAnnees();
   if (!periode) return res.status(400).json({ message: 'Période requise.' });
 
   const MENTIONS = [
@@ -717,8 +747,8 @@ router.post('/:tenantCode/bulletins/generate', authenticate, verifyTenant, async
   let generated = 0;
   for (const s of students) {
     const [grades] = await sequelize.query(
-      `SELECT * FROM madrasa_grades WHERE tenant_code = :tc AND student_id = :sid AND periode = :per`,
-      { replacements: { tc, sid: s.id, per: periode } }
+      `SELECT * FROM madrasa_grades WHERE tenant_code = :tc AND student_id = :sid AND periode = :per AND annee_scolaire = :ann`,
+      { replacements: { tc, sid: s.id, per: periode, ann: anneeSaisie } }
     );
     if (!grades.length) continue;
 
@@ -729,10 +759,10 @@ router.post('/:tenantCode/bulletins/generate', authenticate, verifyTenant, async
     await sequelize.query(
       `INSERT INTO madrasa_bulletins (tenant_code, student_id, periode, annee_scolaire, moyenne_generale, mention, is_published, published_at)
        VALUES (:tc, :sid, :per, :ann, :moy, :men, :pub, :pat)
-       ON CONFLICT (tenant_code, student_id, periode) DO UPDATE
+       ON CONFLICT (tenant_code, student_id, periode, annee_scolaire) DO UPDATE
        SET moyenne_generale = EXCLUDED.moyenne_generale, mention = EXCLUDED.mention,
-           is_published = EXCLUDED.is_published, published_at = EXCLUDED.published_at`,
-      { replacements: { tc, sid: s.id, per: periode, ann: annee || anneeScolaireCourante(), moy: moyenne, men: mention, pub: !!publish, pat: publish ? new Date() : null } }
+           is_published = (madrasa_bulletins.is_published OR EXCLUDED.is_published), published_at = COALESCE(EXCLUDED.published_at, madrasa_bulletins.published_at)`,
+      { replacements: { tc, sid: s.id, per: periode, ann: anneeSaisie, moy: moyenne, men: mention, pub: !!publish, pat: publish ? new Date() : null } }
     );
 
     if (publish) {

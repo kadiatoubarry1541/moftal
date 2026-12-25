@@ -158,6 +158,7 @@ router.patch('/:tenantCode/properties/:id', authenticate, verifyTenant, async (r
 
 router.delete('/:tenantCode/properties/:id', authenticate, verifyTenant, async (req, res) => {
   try {
+    await sequelize.query(`UPDATE immo_tenants SET property_id=NULL WHERE property_id=:id AND tenant_code=:code`, { replacements: { id: req.params.id, code: req.params.tenantCode } });
     await sequelize.query(`DELETE FROM immo_properties WHERE id=:id AND tenant_code=:code`, { replacements: { id: req.params.id, code: req.params.tenantCode } });
     res.json({ success: true });
   } catch (e) { res.status(500).json({ success: false, message: e.message }); }
@@ -225,12 +226,13 @@ router.post('/:tenantCode/tenants', authenticate, verifyTenant, async (req, res)
     const code = req.params.tenantCode;
     const erreur = await verifierAppartenance(code, { property_id });
     if (erreur) return res.status(400).json({ success: false, message: erreur });
+    if (!String(nom || '').trim()) return res.status(400).json({ success: false, message: 'Nom du locataire requis.' });
     await sequelize.query(
       `INSERT INTO immo_tenants (tenant_code,nom,prenom,telephone,email,cni,property_id,date_entree,loyer,caution) VALUES(:code,:nom,:prenom,:tel,:email,:cni,:prop,:entree,:loyer,:caution)`,
       { replacements: { code, nom, prenom: prenom || '', tel: telephone || '', email: email || null, cni: cni || null, prop: property_id || null, entree: date_entree || null, loyer: loyer || 0, caution: caution || 0 } }
     );
     if (property_id) {
-      await sequelize.query(`UPDATE immo_properties SET statut='occupe' WHERE id=:id AND tenant_code=:code`, { replacements: { id: property_id, code } }).catch(() => {});
+      await sequelize.query(`UPDATE immo_properties SET statut='occupe' WHERE id=:id AND tenant_code=:code`, { replacements: { id: property_id, code } });
     }
     res.json({ success: true });
   } catch (e) { res.status(500).json({ success: false, message: e.message }); }
@@ -241,7 +243,12 @@ router.delete('/:tenantCode/tenants/:id', authenticate, verifyTenant, async (req
     const [loc] = await sequelize.query(`SELECT property_id FROM immo_tenants WHERE id=:id AND tenant_code=:code`, { replacements: { id: req.params.id, code: req.params.tenantCode }, type: sequelize.QueryTypes.SELECT });
     await sequelize.query(`DELETE FROM immo_tenants WHERE id=:id AND tenant_code=:code`, { replacements: { id: req.params.id, code: req.params.tenantCode } });
     if (loc?.property_id) {
-      await sequelize.query(`UPDATE immo_properties SET statut='vacant' WHERE id=:id AND tenant_code=:code`, { replacements: { id: loc.property_id, code: req.params.tenantCode } }).catch(() => {});
+      // Le bien n'est libre que s'il n'a plus aucun locataire
+      await sequelize.query(
+        `UPDATE immo_properties SET statut='vacant' WHERE id=:id AND tenant_code=:code
+           AND NOT EXISTS (SELECT 1 FROM immo_tenants WHERE property_id=:id AND tenant_code=:code)`,
+        { replacements: { id: loc.property_id, code: req.params.tenantCode } }
+      );
     }
     res.json({ success: true });
   } catch (e) { res.status(500).json({ success: false, message: e.message }); }

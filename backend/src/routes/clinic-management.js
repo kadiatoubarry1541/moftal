@@ -5,6 +5,7 @@ import { authenticate } from '../middleware/auth.js';
 import { sequelize } from '../config/database.js';
 import { enforceGestionAccess } from '../middleware/gestionAccessGuard.js';
 import { attraperErreursAsync } from '../utils/routerAsync.js';
+import { noterEncaissement, preparerEncaissements, tableEncaissements } from '../utils/encaissements.js';
 import { ajouterRouteRapport } from '../utils/routeRapport.js';
 import { avecAccesEmployes, ajouterRoutesAccesEmployes } from '../utils/accesEmployes.js';
 import { numeroHComplet } from './schoolCoursBibliotheque.js';
@@ -620,6 +621,8 @@ async function ensureInvoicesTable() {
       created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
     );
     ALTER TABLE clinic_invoices ADD COLUMN IF NOT EXISTS montant_paye NUMERIC(12,2) DEFAULT 0;
+    -- Anciennes factures créées « payées » : leur montant payé était resté à 0
+    UPDATE clinic_invoices SET montant_paye = total WHERE statut = 'paye' AND COALESCE(montant_paye, 0) = 0 AND total > 0;
   `);
   });
 }
@@ -641,11 +644,18 @@ router.post('/:tenantCode/invoices', authenticate, verifyTenant, async (req, res
     const { patient_id, staff_id, lignes, sous_total, remise, total, statut, mode_paiement, notes, date_facture } = req.body;
     if (!(Array.isArray(lignes) && lignes.length) && !(Number(total) > 0)) return res.status(400).json({ success: false, message: 'Ajoutez au moins une ligne à la facture.' });
     const code = req.params.tenantCode;
+    await preparerEncaissements();
+    // Le serveur recalcule les totaux à partir des lignes
+    const st = Array.isArray(lignes) && lignes.length ? lignes.reduce((s, l) => s + (+l?.prix_unitaire || 0) * (+l?.quantite || 1), 0) : (+sous_total || +total || 0);
+    const tot = Math.max(0, st - (+remise || 0));
+    const etat = statut === 'paye' ? 'paye' : 'impaye';
+    const paye = etat === 'paye' ? tot : 0;
     const num = await prochainNumero('clinic_invoices', code, `FAC-${new Date().getFullYear()}-`, 4);
     const [rows] = await sequelize.query(
-      `INSERT INTO clinic_invoices (tenant_code,patient_id,staff_id,numero_facture,lignes,sous_total,remise,total,statut,mode_paiement,notes,date_facture) VALUES(:code,:pid,:sid,:num,:lignes::jsonb,:st,:rem,:tot,:statut,:mode,:notes,:date) RETURNING *`,
-      { replacements: { code, pid: patient_id || null, sid: staff_id || null, num, lignes: JSON.stringify(lignes || []), st: sous_total || 0, rem: remise || 0, tot: total || 0, statut: statut || 'impaye', mode: mode_paiement || 'especes', notes: notes || null, date: date_facture || null }, type: sequelize.QueryTypes.INSERT }
+      `INSERT INTO clinic_invoices (tenant_code,patient_id,staff_id,numero_facture,lignes,sous_total,remise,total,montant_paye,statut,mode_paiement,notes,date_facture) VALUES(:code,:pid,:sid,:num,:lignes::jsonb,:st,:rem,:tot,:paye,:statut,:mode,:notes,:date) RETURNING *`,
+      { replacements: { code, pid: patient_id || null, sid: staff_id || null, num, lignes: JSON.stringify(lignes || []), st, rem: remise || 0, tot, paye, statut: etat, mode: mode_paiement || 'especes', notes: notes || null, date: date_facture || null }, type: sequelize.QueryTypes.INSERT }
     );
+    if (paye) await noterEncaissement(undefined, { code, source: 'clinic_invoices', id: rows[0].id, avant: 0, apres: paye });
     res.json({ success: true, invoice: rows[0] });
   } catch (e) { res.status(500).json({ success: false, message: e.message }); }
 });
@@ -654,19 +664,29 @@ router.put('/:tenantCode/invoices/:id', authenticate, verifyTenant, async (req, 
   try {
     await ensureInvoicesTable();
     const code = req.params.tenantCode;
-    let { statut, mode_paiement, montant_paye } = req.body;
-    // Paiement échelonné : si un montant partiel est fourni, on déduit le statut automatiquement
-    if (montant_paye != null) {
-      const [inv] = await sequelize.query(`SELECT total FROM clinic_invoices WHERE id=:id AND tenant_code=:code LIMIT 1`, { replacements: { id: req.params.id, code }, type: sequelize.QueryTypes.SELECT });
-      const total = +(inv?.total || 0);
-      const paye = Math.max(0, +montant_paye || 0);
-      statut = paye <= 0 ? 'impaye' : paye >= total ? 'paye' : 'partiel';
-      await sequelize.query(`UPDATE clinic_invoices SET statut=:statut,montant_paye=:paye,mode_paiement=COALESCE(:mode, mode_paiement, 'especes') WHERE id=:id AND tenant_code=:code`, { replacements: { statut, paye, mode: mode_paiement || null, id: req.params.id, code } });
-    } else {
-      // Facture réglée : le montant payé devient le total
-      const montantPaye = statut === 'paye' ? 'total' : 'montant_paye';
-      await sequelize.query(`UPDATE clinic_invoices SET statut=:statut,mode_paiement=COALESCE(:mode, mode_paiement, 'especes'),montant_paye=${montantPaye} WHERE id=:id AND tenant_code=:code`, { replacements: { statut, mode: mode_paiement || null, id: req.params.id, code } });
-    }
+    const { statut, mode_paiement, montant_paye } = req.body;
+    if (montant_paye == null && !['paye', 'impaye', 'partiel'].includes(statut)) return res.status(400).json({ success: false, message: 'Statut invalide.' });
+    await preparerEncaissements();
+    // Paiement et date du versement : enregistrés ensemble, ou rien
+    const facture = await sequelize.transaction(async (t) => {
+      const [avant] = await sequelize.query(
+        `SELECT * FROM clinic_invoices WHERE id=:id AND tenant_code=:code FOR UPDATE`,
+        { replacements: { id: req.params.id, code }, type: sequelize.QueryTypes.SELECT, transaction: t }
+      );
+      if (!avant) return null;
+      const total = +avant.total || 0;
+      // Acompte : montant déjà payé en tout. « Payée » : le total. « Impayée » : rien.
+      const paye = montant_paye != null && montant_paye !== '' ? Math.min(total, Math.max(0, +montant_paye || 0))
+        : statut === 'paye' ? total : statut === 'impaye' ? 0 : +avant.montant_paye || 0;
+      const etat = paye >= total && (paye > 0 || statut === 'paye') ? 'paye' : paye > 0 ? 'partiel' : 'impaye';
+      const [[apres]] = await sequelize.query(
+        `UPDATE clinic_invoices SET statut=:etat,montant_paye=:paye,mode_paiement=COALESCE(:mode, mode_paiement, 'especes') WHERE id=:id AND tenant_code=:code RETURNING *`,
+        { replacements: { etat, paye, mode: mode_paiement || null, id: req.params.id, code }, transaction: t }
+      );
+      await noterEncaissement(t, { code, source: 'clinic_invoices', id: avant.id, avant: avant.montant_paye, dateAvant: avant.date_facture || avant.created_at, apres: paye });
+      return apres;
+    });
+    if (!facture) return res.status(404).json({ success: false, message: 'Facture introuvable.' });
     res.json({ success: true });
   } catch (e) { res.status(500).json({ success: false, message: e.message }); }
 });
@@ -724,7 +744,7 @@ router.post('/:tenantCode/pharmacy/stock', authenticate, verifyTenant, async (re
     const [rows] = await sequelize.query(
       `INSERT INTO clinic_pharmacy_stock (tenant_code,nom,forme,dosage,quantite,quantite_min,prix_unitaire,date_expiration)
        VALUES(:code,:nom,:forme,:dosage,:qte,:min,:prix,:exp) RETURNING *`,
-      { replacements: { code: req.params.tenantCode, nom, forme: forme || 'comprimé', dosage: dosage || null, qte: +quantite || 0, min: +quantite_min || 5, prix: +prix_unitaire || 0, exp: date_expiration || null }, type: sequelize.QueryTypes.INSERT }
+      { replacements: { code: req.params.tenantCode, nom, forme: forme || 'comprimé', dosage: dosage || null, qte: +quantite || 0, min: quantite_min === undefined || quantite_min === null || quantite_min === '' ? 5 : +quantite_min || 0, prix: +prix_unitaire || 0, exp: date_expiration || null }, type: sequelize.QueryTypes.INSERT }
     );
     res.json({ success: true, item: rows[0] });
   } catch (e) { res.status(500).json({ success: false, message: e.message }); }
@@ -738,7 +758,7 @@ router.put('/:tenantCode/pharmacy/stock/:id', authenticate, verifyTenant, async 
     await sequelize.query(
       `UPDATE clinic_pharmacy_stock SET nom=:nom,forme=:forme,dosage=:dosage,quantite=:qte,quantite_min=:min,prix_unitaire=:prix,date_expiration=:exp,updated_at=NOW()
        WHERE id=:id AND tenant_code=:code`,
-      { replacements: { nom, forme, dosage: dosage || null, qte: +quantite || 0, min: +quantite_min || 5, prix: +prix_unitaire || 0, exp: date_expiration || null, id: req.params.id, code: req.params.tenantCode } }
+      { replacements: { nom, forme, dosage: dosage || null, qte: +quantite || 0, min: quantite_min === undefined || quantite_min === null || quantite_min === '' ? 5 : +quantite_min || 0, prix: +prix_unitaire || 0, exp: date_expiration || null, id: req.params.id, code: req.params.tenantCode } }
     );
     res.json({ success: true });
   } catch (e) { res.status(500).json({ success: false, message: e.message }); }
@@ -909,6 +929,8 @@ router.post('/:tenantCode/beds', authenticate, verifyTenant, async (req, res) =>
 
 router.delete('/:tenantCode/beds/:id', authenticate, verifyTenant, async (req, res) => {
   try {
+    const [lit] = await sequelize.query(`SELECT statut FROM clinic_beds WHERE id=:id AND tenant_code=:code`, { replacements: { id: req.params.id, code: req.params.tenantCode }, type: sequelize.QueryTypes.SELECT });
+    if (lit?.statut === 'occupe') return res.status(400).json({ success: false, message: 'Ce lit est occupé : faites d\'abord sortir le patient.' });
     await sequelize.query(`DELETE FROM clinic_beds WHERE id=:id AND tenant_code=:code`, { replacements: { id: req.params.id, code: req.params.tenantCode } });
     res.json({ success: true });
   } catch (e) { res.status(500).json({ success: false, message: e.message }); }
@@ -934,16 +956,20 @@ router.post('/:tenantCode/admissions', authenticate, verifyTenant, async (req, r
     const { patient_id, bed_id, staff_id, motif_admission } = req.body;
     const code = req.params.tenantCode;
     if (!patient_id) return res.status(400).json({ success: false, message: 'Patient requis.' });
-    if (bed_id) {
-      const [bed] = await sequelize.query(`SELECT statut FROM clinic_beds WHERE id=:id AND tenant_code=:code LIMIT 1`, { replacements: { id: bed_id, code }, type: sequelize.QueryTypes.SELECT });
-      if (bed?.statut === 'occupe') return res.status(409).json({ success: false, message: 'Ce lit est déjà occupé.' });
-    }
-    const [rows] = await sequelize.query(
+    // Le lit est réservé avec l'admission : deux personnes ne peuvent pas le donner en même temps
+    const admission = await sequelize.transaction(async (t) => {
+      if (bed_id) {
+        const [lits] = await sequelize.query(`UPDATE clinic_beds SET statut='occupe' WHERE id=:id AND tenant_code=:code AND statut<>'occupe' RETURNING id`, { replacements: { id: bed_id, code }, transaction: t });
+        if (!lits.length) return null;
+      }
+      const [rows] = await sequelize.query(
       `INSERT INTO clinic_admissions (tenant_code,patient_id,bed_id,staff_id,motif_admission) VALUES(:code,:pid,:bid,:sid,:motif) RETURNING *`,
-      { replacements: { code, pid: patient_id, bid: bed_id || null, sid: staff_id || null, motif: motif_admission || null }, type: sequelize.QueryTypes.INSERT }
-    );
-    if (bed_id) await sequelize.query(`UPDATE clinic_beds SET statut='occupe' WHERE id=:id AND tenant_code=:code`, { replacements: { id: bed_id, code } });
-    res.json({ success: true, admission: rows[0] });
+      { replacements: { code, pid: patient_id, bid: bed_id || null, sid: staff_id || null, motif: motif_admission || null }, type: sequelize.QueryTypes.INSERT, transaction: t }
+      );
+      return rows[0];
+    });
+    if (!admission) return res.status(409).json({ success: false, message: 'Ce lit est déjà occupé ou n\'existe plus.' });
+    res.json({ success: true, admission });
   } catch (e) { res.status(500).json({ success: false, message: e.message }); }
 });
 
@@ -955,6 +981,8 @@ router.put('/:tenantCode/admissions/:id/discharge', authenticate, verifyTenant, 
     const { notes_sortie } = req.body;
     const [admission] = await sequelize.query(`SELECT * FROM clinic_admissions WHERE id=:id AND tenant_code=:code LIMIT 1`, { replacements: { id: req.params.id, code }, type: sequelize.QueryTypes.SELECT });
     if (!admission) return res.status(404).json({ success: false, message: 'Admission introuvable.' });
+    // Déjà sorti (double clic) : le lit a pu être donné à un autre patient
+    if (admission.statut === 'sorti') return res.status(400).json({ success: false, message: 'Ce patient est déjà sorti.' });
     await sequelize.query(`UPDATE clinic_admissions SET statut='sorti',date_sortie=NOW(),notes_sortie=:notes WHERE id=:id AND tenant_code=:code`, { replacements: { notes: notes_sortie || null, id: req.params.id, code } });
     if (admission.bed_id) await sequelize.query(`UPDATE clinic_beds SET statut='libre' WHERE id=:id AND tenant_code=:code`, { replacements: { id: admission.bed_id, code } });
     res.json({ success: true });
@@ -1088,7 +1116,7 @@ router.put('/:tenantCode/appointment-requests/:id/reject', authenticate, verifyT
 ajouterRouteRapport(router, [authenticate, verifyTenant], {
   recettes: [
     { label: 'Paiements enregistrés', table: 'clinic_payments_mgmt', montant: 'montant', date: 'COALESCE(date_paiement, created_at)' },
-    { label: 'Factures encaissées', table: 'clinic_invoices', montant: 'montant_paye', date: 'date_facture' },
+    { label: 'Factures encaissées', table: tableEncaissements('clinic_invoices', 'COALESCE(f.date_facture, f.created_at)'), montant: 'montant', date: 'date_encaisse' },
   ],
 });
 

@@ -1168,7 +1168,9 @@ router.get('/my-certificates', async (req, res) => {
       formationId: r.formationId,
       title: r.formationTitle,
       description: r.formationDescription,
+      completedAt: r.completedAt || r.approvedAt || r.updated_at || r.updatedAt,
       receivedDate: r.completedAt || r.approvedAt || r.updated_at || r.updatedAt,
+      progress: r.progress,
       issuedBy: 'Moftal'
     }));
 
