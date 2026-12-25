@@ -1930,7 +1930,7 @@ export default function InfoWallou() {
         <div className="absolute -top-16 -right-16 w-64 h-64 rounded-full opacity-10" style={{ background: "radial-gradient(circle, #818cf8, transparent 70%)" }} />
         <div className="absolute -bottom-8 -left-8 w-40 h-40 rounded-full opacity-8" style={{ background: "radial-gradient(circle, #06b6d4, transparent 70%)" }} />
 
-        <div className="relative max-w-lg mx-auto">
+        <div className="relative max-w-lg md:max-w-3xl lg:max-w-6xl mx-auto">
           <div className="flex items-center gap-3 mb-4">
             <div className="w-10 h-10 rounded-2xl flex items-center justify-center text-xl" style={{ background: "linear-gradient(135deg, #6366f1, #8b5cf6)" }}>
               📢
@@ -1994,7 +1994,7 @@ export default function InfoWallou() {
         </div>
       </div>
 
-      <div className="max-w-lg mx-auto px-4">
+      <div className="max-w-lg md:max-w-3xl lg:max-w-6xl mx-auto px-4">
 
         {/* ── Galerie carousel ── */}
         <ErreurChargement visible={erreurCartes} />
@@ -2041,14 +2041,14 @@ export default function InfoWallou() {
                   <p className="text-gray-600 text-[11px]">{g.desc}</p>
                 </div>
               </div>
-              <div className="grid grid-cols-2 gap-2.5">
+              <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-2.5">
                 {g.items.map(t => (
                   <button key={t.type} onClick={() => handleSelect(t.type)}
                     className={`bg-gradient-to-br ${t.bg} rounded-2xl overflow-hidden border border-white/8 active:scale-95 transition-all duration-200 group`}
                     style={{ boxShadow: "0 4px 20px rgba(0,0,0,0.4)" }}>
                     <div className="px-4 py-5 flex flex-col items-start gap-2">
                       <span className="text-4xl group-hover:scale-110 transition-transform duration-200">{t.emoji}</span>
-                      <span className="text-white font-bold text-sm leading-tight text-left">{t.label}</span>
+                      <span className="text-white font-bold text-[11px] min-[375px]:text-sm leading-tight text-left">{t.label}</span>
                     </div>
                     <div className="px-4 pb-3">
                       <div className="h-px w-full bg-white/10 mb-2" />

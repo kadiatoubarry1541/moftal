@@ -1232,7 +1232,7 @@ export default function DefiEducatifContent({ userData }: DefiEducatifContentPro
 
           <button
             onClick={() => setCurrentView('menu')}
-            className="w-full bg-gray-600 hover:bg-gray-700 text-white py-2 px-4 rounded-lg"
+            className="shrink-0 whitespace-nowrap w-full bg-gray-600 hover:bg-gray-700 text-white py-2 px-4 rounded-lg"
           >
             ← Retour
           </button>

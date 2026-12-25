@@ -460,16 +460,17 @@ function App() {
     {!isFullscreenPage && <AvertissementDoubleInstallation />}
     {/* Accueil connecté : une seule page, sans défiler, sur ordinateur comme sur
         téléphone — hauteur de l'écran ; les cartes Famille se resserrent si la place manque. */}
-    <div className={`flex flex-col bg-stone-50 dark:bg-gray-900${!isFullscreenPage ? ' w-full min-h-dvh' : ''}${isHome ? ' h-dvh overflow-hidden' : ''}${isAccueilConnecte && !isFullscreenPage ? ' h-dvh' : ''}`} style={{ overflowX: isHome ? undefined : 'clip' }}>
+    <div className={`flex flex-col bg-stone-50 dark:bg-gray-900${!isFullscreenPage ? ' w-full min-h-dvh' : ''}${isHome ? ' h-dvh overflow-hidden' : ''}${isAccueilConnecte && !isFullscreenPage ? ' accueil-ecran' : ''}`} style={{ overflowX: isHome ? undefined : 'clip' }}>
       {/* Header site principal — masqué en mode Espace Gestion ou Vitrine, et sur les
           pages qui n'ont rien à y afficher (Famille/Terre ADAM/Échanges/Services ont
           leur propre en-tête) : sinon la barre restait affichée vide, blanche. */}
       {/* ══ MASTHEAD STICKY — Logo + Carte Profil + Navigation (reste collé en haut) ══ */}
       {!isFullscreenPage && (isAccueilConnecte || showFullHeader) && (
-        <div ref={mastheadRef} className={`sticky top-0 z-50 bg-white dark:bg-gray-900 safe-area-inset-top${familyMenuOpen ? '' : ' shadow-sm'}${isAccueilConnecte ? ' min-h-0 flex flex-col' : ''}`}>
+        <div ref={mastheadRef} className={`${isAccueilConnecte ? 'accueil-entete ' : ''}sticky top-0 z-50 bg-white dark:bg-gray-900 safe-area-inset-top${familyMenuOpen ? '' : ' shadow-sm'}${isAccueilConnecte ? ' shrink-0 flex flex-col' : ''}`}>
 
           {/* Ligne 1 : Logo + Carte profil (compacte) + Cloche */}
-          <div className="max-w-7xl mx-auto pl-1.5 shrink-0 w-full pr-3 xs:pr-4 sm:pr-6 pt-0 pb-1">
+          {/* Accueil connecté sur ordinateur : toute la largeur de l'écran */}
+          <div className={`${isAccueilConnecte ? "lg:pl-5" : "max-w-7xl"} mx-auto pl-1.5 shrink-0 w-full pr-3 xs:pr-4 sm:pr-6 pt-0 pb-1`}>
             <div className="flex items-center justify-between gap-2">
               {/* Gauche : Logo — même taille et même place qu'avant (mt-1 compense
                   le carreau profil agrandi vers le haut) */}
@@ -706,7 +707,7 @@ function App() {
           <LangButton />
         </div>
       )}
-      <main className="w-full flex-1 flex flex-col" style={{ overflowX: 'clip' }}>
+      <main className={`page-moftal w-full flex-1 flex flex-col${isAccueilConnecte && !isFullscreenPage ? " min-h-0" : ""}`} style={{ overflowX: 'clip' }}>
         <Suspense fallback={<LoadingBar />}>
         <Routes>
           <Route path="/" element={<Home />} />
@@ -965,7 +966,7 @@ function App() {
       {/* Accueil connecté : les 6 boutons en barre tout en bas (le pied de page est dans
           « Aide », sur la page du profil ; le Guide IA est au-dessus de l'annonce). */}
       {isAccueilConnecte && !isFullscreenPage && (
-        <nav aria-label="Menu principal" className="shrink-0 bg-white dark:bg-gray-900" style={{ paddingBottom: 'max(0.25rem, env(safe-area-inset-bottom, 0px))' }}>
+        <nav aria-label="Menu principal" className="accueil-menu shrink-0 bg-white dark:bg-gray-900" style={{ paddingBottom: 'max(0.25rem, env(safe-area-inset-bottom, 0px))' }}>
           <div className="grid grid-cols-6 gap-0.5 px-1 pt-1 pb-1">
             {([
               { id: "heritage",   label: t('famille.menu.heritage'),                path: "/famille",    pastille: nouveautes.galerie },
@@ -998,7 +999,7 @@ function App() {
                         : <img src={`/icones/${item.id}.svg`} alt="" width={26} height={26} className="h-[26px] w-[26px] object-contain" />
                   }
                   <span className={`max-w-full whitespace-nowrap text-center leading-tight ${
-                    item.id === "terre-adam" ? "text-[9.5px] tracking-tight" : "text-[10.5px] min-[380px]:text-[11px]"
+                    item.id === "terre-adam" ? "text-[8px] min-[350px]:text-[9.5px] tracking-tight lg:text-[13px] lg:tracking-normal" : "text-[8.5px] min-[350px]:text-[10.5px] min-[380px]:text-[11px] lg:text-[13px]"
                   } ${actif ? "font-extrabold text-emerald-800 dark:text-emerald-300" : "font-semibold text-gray-700 dark:text-gray-300"}`}>
                     {item.label}
                   </span>

@@ -16,7 +16,7 @@ export default function Journalistes() {
       <button
         type="button"
         onClick={() => navigate('/services')}
-        className="mb-4 inline-flex items-center gap-2 px-3 py-1.5 bg-gray-100 hover:bg-gray-200 text-gray-600 rounded-lg transition-colors text-sm border border-gray-200"
+        className="shrink-0 whitespace-nowrap mb-4 inline-flex items-center gap-2 px-3 py-1.5 bg-gray-100 hover:bg-gray-200 text-gray-600 rounded-lg transition-colors text-sm border border-gray-200"
       >
         {tr("← Retour")}
       </button>

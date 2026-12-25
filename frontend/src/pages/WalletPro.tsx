@@ -175,7 +175,7 @@ export default function WalletPro() {
         </p>
         <button
           onClick={() => navigate(-1)}
-          className="w-full py-3 rounded-xl font-bold text-white text-sm"
+          className="shrink-0 whitespace-nowrap w-full py-3 rounded-xl font-bold text-white text-sm"
           style={{ background: 'linear-gradient(135deg,#1e3a5f,#2563eb)' }}>
           ← Retour
         </button>
@@ -209,7 +209,7 @@ export default function WalletPro() {
       <div className="px-4 pt-6 pb-4" style={{ background: 'linear-gradient(135deg,#1e3a5f,#2563eb)' }}>
         <div className="max-w-lg mx-auto">
           <div className="flex items-center gap-3 mb-4">
-            <button onClick={() => navigate(-1)} className="text-white/70 hover:text-white text-sm">← Retour</button>
+            <button onClick={() => navigate(-1)} className="shrink-0 whitespace-nowrap text-white/70 hover:text-white text-sm">← Retour</button>
           </div>
           {comptes.length > 1 && (
             <select
