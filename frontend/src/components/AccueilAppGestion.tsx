@@ -128,7 +128,7 @@ export default function AccueilAppGestion({ account, couleur }: { account: Pick<
         </div>
 
       </div>
-      <button onClick={() => navigate("/")} className="mt-6 text-sm text-gray-500">{tr("← Retour à Moftal")}</button>
+      <button onClick={() => navigate("/")} className="mt-6 text-sm text-gray-500 whitespace-nowrap shrink-0">{tr("← Retour à Moftal")}</button>
     </div>
   );
 }

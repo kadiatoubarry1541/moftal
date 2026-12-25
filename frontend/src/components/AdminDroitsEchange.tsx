@@ -60,7 +60,7 @@ export default function AdminDroitsEchange({ pro, droits, onClose, onSaved }: {
             </label>
           ))}
         </div>
-        <div className="flex gap-2 mt-3">
+        <div className="flex flex-wrap gap-2 mt-3">
           <button type="button" onClick={() => setChoix(SECTEURS_ECHANGE.map((s) => s.id))} className="text-xs font-semibold text-emerald-700 hover:underline">Tout cocher</button>
           <button type="button" onClick={() => setChoix([])} className="text-xs font-semibold text-gray-500 hover:underline">Tout décocher</button>
         </div>
@@ -70,7 +70,7 @@ export default function AdminDroitsEchange({ pro, droits, onClose, onSaved }: {
           <span className="block text-gray-500 mt-1">Tarifs Afrique ; le double hors d'Afrique.</span>
         </p>
         {erreur && <p className="text-sm text-red-700 bg-red-50 rounded-lg px-3 py-2 mt-3">{erreur}</p>}
-        <div className="flex gap-2 mt-5">
+        <div className="flex flex-wrap gap-2 mt-5">
           <button type="button" disabled={envoi} onClick={enregistrer}
             className="flex-1 py-2.5 bg-emerald-600 hover:bg-emerald-700 disabled:opacity-60 text-white text-sm font-bold rounded-xl">
             {envoi ? "Enregistrement…" : choix.length ? "Enregistrer" : "Retirer le droit"}

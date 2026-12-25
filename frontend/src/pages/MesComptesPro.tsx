@@ -205,7 +205,7 @@ export default function MesComptesPro() {
         <div className="flex items-center gap-3 mb-6">
           <button
             onClick={() => navigate("/compte")}
-            className="shrink-0 whitespace-nowrap min-h-[44px] px-4 py-2 bg-gray-100 dark:bg-gray-700 hover:bg-gray-200 dark:hover:bg-gray-600 rounded-xl text-gray-700 dark:text-gray-200 font-medium transition-colors"
+            className="min-h-[44px] px-4 py-2 bg-gray-100 dark:bg-gray-700 hover:bg-gray-200 dark:hover:bg-gray-600 rounded-xl text-gray-700 dark:text-gray-200 font-medium transition-colors whitespace-nowrap shrink-0"
           >
             {tr("← Retour")}
           </button>

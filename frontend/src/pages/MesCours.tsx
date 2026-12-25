@@ -397,7 +397,7 @@ export default function MesCours() {
       <ErreurChargement visible={erreurChargement} onRetry={() => { setErreurChargement(false); loadCourses(); }} />
       <button
         onClick={() => navigate('/compte')}
-        className="shrink-0 whitespace-nowrap mb-6 px-4 py-2 bg-gray-100 hover:bg-gray-200 text-gray-700 font-medium rounded-lg transition-colors duration-200 flex items-center gap-2"
+        className="mb-6 px-4 py-2 bg-gray-100 hover:bg-gray-200 text-gray-700 font-medium rounded-lg transition-colors duration-200 flex items-center gap-2 whitespace-nowrap shrink-0"
       >
         ← Retour
       </button>
@@ -702,7 +702,7 @@ export default function MesCours() {
                   className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                 />
               </div>
-              <div className="flex gap-4 pt-4">
+              <div className="flex flex-wrap gap-4 pt-4">
                 <button
                   onClick={publishContent}
                   className="px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors duration-200 font-medium"
@@ -828,7 +828,7 @@ export default function MesCours() {
                         <p className="text-sm text-gray-600">{content.description}</p>
                       </div>
                     </div>
-                    <div className="flex items-center gap-3">
+                    <div className="flex flex-wrap items-center gap-3">
                       {content.completed && <span className="text-green-600">✅</span>}
                       <button
                         onClick={() => updateProgress(selectedCourse.id, content.id)}
@@ -943,7 +943,7 @@ export default function MesCours() {
                     className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent"
                   />
                 </div>
-                <div className="flex gap-4 mt-6">
+                <div className="flex flex-wrap gap-4 mt-6">
                   <button
                     onClick={createCourse}
                     className="px-6 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors duration-200"
@@ -1016,7 +1016,7 @@ export default function MesCours() {
                     placeholder="Notes sur la permission..."
                   />
                 </div>
-                <div className="flex gap-4 mt-6">
+                <div className="flex flex-wrap gap-4 mt-6">
                   <button
                     onClick={grantPermission}
                     className="px-6 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors duration-200"

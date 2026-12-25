@@ -964,7 +964,7 @@ export default function GestionMairie() {
               </div>
               {c.telephone && <div style={{ fontSize: 11, color: "#64748b", marginBottom: 3 }}>📞 {c.telephone}</div>}
               {c.date_prise_fonction && <div style={{ fontSize: 11, color: "#94a3b8", marginBottom: 10 }}>En fonction depuis : {fmtDate(c.date_prise_fonction)}</div>}
-              <div style={{ display: "flex", gap: 6, marginTop: 10 }}>
+              <div style={{ display: "flex", flexWrap: "wrap", gap: 6, marginTop: 10 }}>
                 <button onClick={() => openChefForm(c)} style={{ flex: 1, padding: "5px 0", borderRadius: 6, border: "1px solid #e2e8f0", background: "#fff", color: "#64748b", cursor: "pointer", fontSize: 11, fontWeight: 600 }}>Modifier</button>
                 <button onClick={() => deleteChef(c.id)} style={{ padding: "5px 10px", borderRadius: 6, border: "1px solid #fee2e2", background: "#fff", color: "#dc2626", cursor: "pointer", fontSize: 11 }}>✕</button>
               </div>
@@ -1029,7 +1029,7 @@ export default function GestionMairie() {
               </div>
               {a.telephone && <div style={{ fontSize: 11, color: "#64748b", marginBottom: 3 }}>📞 {a.telephone}</div>}
               {a.email && <div style={{ fontSize: 11, color: "#64748b", marginBottom: 10 }}>✉️ {a.email}</div>}
-              <div style={{ display: "flex", gap: 6 }}>
+              <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
                 <button onClick={() => openAgentForm(a)} style={{ flex: 1, padding: "5px 0", borderRadius: 6, border: "1px solid #e2e8f0", background: "#fff", color: "#64748b", cursor: "pointer", fontSize: 11, fontWeight: 600 }}>Modifier</button>
                 <button onClick={() => deleteAgent(a.id)} style={{ padding: "5px 10px", borderRadius: 6, border: "1px solid #fee2e2", background: "#fff", color: "#dc2626", cursor: "pointer", fontSize: 11 }}>✕</button>
               </div>

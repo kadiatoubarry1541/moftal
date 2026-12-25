@@ -488,7 +488,7 @@ export function DeceasedVideoRegistration() {
           )}
 
           <div style={{ marginTop: '12px' }}>
-            <button className="btn secondary" onClick={() => setCurrentStep('form')}>
+            <button className="btn secondary whitespace-nowrap shrink-0" onClick={() => setCurrentStep('form')}>
               ← Retour au formulaire
             </button>
           </div>

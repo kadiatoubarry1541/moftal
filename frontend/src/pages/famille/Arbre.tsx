@@ -1033,7 +1033,7 @@ const enhancedUser: UserData = useMemo(() => {
               </p>
             )}
 
-            <div className="flex gap-2">
+            <div className="flex flex-wrap gap-2">
               <button
                 onClick={() => { setShowDecesModal(false); setMsgDeces(''); setDateDeces(''); setAnneeDeces(''); setCauseDeces('') }}
                 disabled={submittingDeces}
@@ -1203,7 +1203,7 @@ function FamilleConjoint({ partner, onRetour }: { partner: PartnerInfo; onRetour
   return (
     <div>
       <div className="flex items-center gap-3 mb-4">
-        <button type="button" onClick={onRetour} className="text-sm font-semibold text-emerald-700">← Mon arbre</button>
+        <button type="button" onClick={onRetour} className="text-sm font-semibold text-emerald-700 whitespace-nowrap shrink-0">← Mon arbre</button>
       </div>
       <div className="flex items-center gap-3 mb-4">
         {partner.photo && <img src={partner.photo} alt={partner.prenom} className="w-12 h-12 rounded-full object-cover border-2 border-pink-400" />}

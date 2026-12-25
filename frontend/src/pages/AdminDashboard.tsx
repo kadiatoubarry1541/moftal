@@ -848,7 +848,7 @@ export default function AdminDashboard() {
                 : `Rôle: ${userData.role || "admin"}`}
             </p>
           </div>
-          <button onClick={() => navigate("/compte")} className="shrink-0 whitespace-nowrap px-4 py-2 bg-white/20 hover:bg-white/30 rounded-lg text-sm font-medium transition-colors">
+          <button onClick={() => navigate("/compte")} className="px-4 py-2 bg-white/20 hover:bg-white/30 rounded-lg text-sm font-medium transition-colors whitespace-nowrap shrink-0">
             ← Retour
           </button>
         </div>
@@ -1115,11 +1115,11 @@ export default function AdminDashboard() {
             <div className="space-y-4">
               <div className="flex items-center justify-between flex-wrap gap-3">
                 <h2 className="text-xl font-bold text-gray-800">👨‍👩‍👧‍👦 Toutes les Familles ({families.length})</h2>
-                <div className="flex gap-2">
+                <div className="flex gap-2 w-full sm:w-auto">
                   <input
                     type="text" value={searchFamily} onChange={e => setSearchFamily(e.target.value)}
                     placeholder="Rechercher une famille..."
-                    className="px-3 py-2 border border-gray-300 rounded-lg text-sm min-w-[200px]"
+                    className="px-3 py-2 border border-gray-300 rounded-lg text-sm flex-1 min-w-0 sm:min-w-[200px]"
                   />
                   <button onClick={loadFamilies} className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 text-sm">Actualiser</button>
                 </div>
@@ -1171,11 +1171,11 @@ export default function AdminDashboard() {
             <div className="space-y-4">
               <div className="flex items-center justify-between flex-wrap gap-3">
                 <h2 className="text-xl font-bold text-gray-800">💑 Tous les Couples ({couples.length})</h2>
-                <div className="flex gap-2">
+                <div className="flex gap-2 w-full sm:w-auto">
                   <input
                     type="text" value={searchCouple} onChange={e => setSearchCouple(e.target.value)}
                     placeholder="Rechercher un couple..."
-                    className="px-3 py-2 border border-gray-300 rounded-lg text-sm min-w-[200px]"
+                    className="px-3 py-2 border border-gray-300 rounded-lg text-sm flex-1 min-w-0 sm:min-w-[200px]"
                   />
                   <button onClick={loadCouples} className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 text-sm">Actualiser</button>
                 </div>
@@ -1253,11 +1253,11 @@ export default function AdminDashboard() {
             <div className="space-y-4">
               <div className="flex items-center justify-between flex-wrap gap-3">
                 <h2 className="text-xl font-bold text-gray-800">👶 Liens Parent-Enfant ({parentChildLinks.length})</h2>
-                <div className="flex gap-2">
+                <div className="flex gap-2 w-full sm:w-auto">
                   <input
                     type="text" value={searchPC} onChange={e => setSearchPC(e.target.value)}
                     placeholder="Rechercher..."
-                    className="px-3 py-2 border border-gray-300 rounded-lg text-sm min-w-[200px]"
+                    className="px-3 py-2 border border-gray-300 rounded-lg text-sm flex-1 min-w-0 sm:min-w-[200px]"
                   />
                   <button onClick={loadParentChildLinks} className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 text-sm">Actualiser</button>
                 </div>
@@ -1490,7 +1490,7 @@ export default function AdminDashboard() {
                                 {expiry && <span className="ml-2">· Expiré le {expiry.toLocaleDateString("fr-FR")}</span>}
                               </div>
                             </div>
-                            <div className="flex gap-2 flex-shrink-0">
+                            <div className="flex flex-wrap gap-2 flex-shrink-0">
                               <button
                                 onClick={() => updateSubscriptionStatus(pro.id, "active", false)}
                                 className="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-lg"
@@ -1732,7 +1732,7 @@ export default function AdminDashboard() {
                   {publications.map((pub) => (
                     <div key={pub.id} className="bg-white border border-gray-200 rounded-xl p-4 hover:shadow-md transition-shadow">
                       <div className="flex items-start justify-between gap-3 flex-wrap">
-                        <div className="min-w-[200px]">
+                        <div className="min-w-0 flex-[1_1_200px] break-words">
                           <div className="flex items-center gap-2 flex-wrap">
                             <span className="font-semibold text-gray-900">{pub.titre}</span>
                             <span className="px-2 py-0.5 text-xs font-medium rounded-full bg-indigo-100 text-indigo-700">{pub.type}</span>
@@ -1885,7 +1885,7 @@ export default function AdminDashboard() {
                       <span className="text-2xl">{typeLabels[pro.type]?.icon || "📄"}</span>
                       <span className="flex-1 min-w-0">
                         <span className="block font-semibold text-gray-900 truncate">{pro.name}</span>
-                        <span className="block text-xs text-gray-500">{typeLabels[pro.type]?.label || pro.type} • {pro.city || "?"} • {pro.phone || ""}</span>
+                        <span className="block text-xs text-gray-500 [overflow-wrap:anywhere]">{typeLabels[pro.type]?.label || pro.type} • {pro.city || "?"} • {pro.phone || ""}</span>
                       </span>
                       <span className={`text-[11px] px-2 py-0.5 rounded-full font-semibold ${pro.status === "approved" ? "bg-green-100 text-green-700" : pro.status === "pending" ? "bg-orange-100 text-orange-700" : "bg-gray-200 text-gray-600"}`}>
                         {pro.status === "approved" ? "Validé" : pro.status === "pending" ? "En attente" : pro.status}
@@ -1995,7 +1995,7 @@ export default function AdminDashboard() {
                   </div>
 
                   {/* Statistiques */}
-                  <div className={`${svc.bg} px-5 py-3 grid grid-cols-4 gap-3 border-b ${svc.border}`}>
+                  <div className={`${svc.bg} px-3 sm:px-5 py-3 grid grid-cols-2 sm:grid-cols-4 gap-3 border-b ${svc.border}`}>
                     {svc.stats.map((s, i) => (
                       <div key={i} className="bg-white rounded-xl p-3 text-center shadow-sm">
                         <div className={`text-2xl font-bold ${s.c}`}>{s.v}</div>
@@ -2005,9 +2005,9 @@ export default function AdminDashboard() {
                   </div>
 
                   {/* Barre d'onglets */}
-                  <div className="bg-white border-b border-gray-100 flex">
+                  <div className="bg-white border-b border-gray-100 flex overflow-x-auto">
                     {["📋 Demandes", "📜 Historique", "👤 Profil"].map((tab, i) => (
-                      <div key={i} className={`px-5 py-3 text-sm font-medium border-b-2 ${i === 0 ? "border-blue-600 text-blue-600 bg-blue-50/40" : "border-transparent text-gray-400"}`}>
+                      <div key={i} className={`px-3 sm:px-5 py-3 whitespace-nowrap text-sm font-medium border-b-2 ${i === 0 ? "border-blue-600 text-blue-600 bg-blue-50/40" : "border-transparent text-gray-400"}`}>
                         {tab}
                       </div>
                     ))}
@@ -2060,7 +2060,7 @@ export default function AdminDashboard() {
                       <span className="text-2xl">{typeLabels[pro.type]?.icon || "📄"}</span>
                       <span className="flex-1 min-w-0">
                         <span className="block font-semibold text-gray-900 truncate">{pro.name}</span>
-                        <span className="block text-xs text-gray-500">{typeLabels[pro.type]?.label || pro.type} • {pro.city || "?"} • {pro.phone || ""}</span>
+                        <span className="block text-xs text-gray-500 [overflow-wrap:anywhere]">{typeLabels[pro.type]?.label || pro.type} • {pro.city || "?"} • {pro.phone || ""}</span>
                       </span>
                       <span className={`text-[11px] px-2 py-0.5 rounded-full font-semibold ${pro.status === "approved" ? "bg-green-100 text-green-700" : pro.status === "pending" ? "bg-orange-100 text-orange-700" : "bg-gray-200 text-gray-600"}`}>
                         {pro.status === "approved" ? "Validé" : pro.status === "pending" ? "En attente" : pro.status}
@@ -2085,7 +2085,7 @@ export default function AdminDashboard() {
                     </div>
                     <div className="bg-white p-4">
                       <p className="text-xs text-gray-500 mb-3">Espace fonctionnel complet — identique à ce qu'achète une clinique cliente (3 000 000 GNF — paiement unique, à vie).</p>
-                      <div className="flex gap-2">
+                      <div className="flex flex-wrap gap-2">
                         <button
                           onClick={() => navigate("/gestion-clinique/DEMO-REF-CLIN")}
                           className="flex-1 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl font-semibold text-sm transition-colors"
@@ -2116,7 +2116,7 @@ export default function AdminDashboard() {
                     </div>
                     <div className="bg-white p-4">
                       <p className="text-xs text-gray-500 mb-3">Espace fonctionnel complet — identique à ce qu'achète une école cliente (3 000 000 GNF — paiement unique, à vie).</p>
-                      <div className="flex gap-2">
+                      <div className="flex flex-wrap gap-2">
                         <button
                           onClick={() => navigate("/gestion-ecole/DEMO-REF-ECO")}
                           className="flex-1 py-2.5 bg-amber-500 hover:bg-amber-600 text-white rounded-xl font-semibold text-sm transition-colors"
@@ -2147,7 +2147,7 @@ export default function AdminDashboard() {
                     </div>
                     <div className="bg-white p-4">
                       <p className="text-xs text-gray-500 mb-3">Espace fonctionnel complet — identique à ce qu'achète une mosquée cliente (3 000 000 GNF — paiement unique, à vie).</p>
-                      <div className="flex gap-2">
+                      <div className="flex flex-wrap gap-2">
                         <button
                           onClick={() => navigate("/gestion-mosquee/DEMO-REF-MSQ")}
                           className="flex-1 py-2.5 bg-green-700 hover:bg-green-800 text-white rounded-xl font-semibold text-sm transition-colors"
@@ -2178,7 +2178,7 @@ export default function AdminDashboard() {
                     </div>
                     <div className="bg-white p-4">
                       <p className="text-xs text-gray-500 mb-3">Espace fonctionnel complet — identique à ce qu'achète une madrasa cliente (3 000 000 GNF — paiement unique, à vie).</p>
-                      <div className="flex gap-2">
+                      <div className="flex flex-wrap gap-2">
                         <button
                           onClick={() => navigate("/gestion-madrasa/DEMO-REF-MDS")}
                           className="flex-1 py-2.5 bg-cyan-600 hover:bg-cyan-700 text-white rounded-xl font-semibold text-sm transition-colors"
@@ -2209,7 +2209,7 @@ export default function AdminDashboard() {
                     </div>
                     <div className="bg-white p-4">
                       <p className="text-xs text-gray-500 mb-3">Espace fonctionnel complet — identique à ce qu'achète une boutique ou entreprise cliente (3 000 000 GNF — paiement unique, à vie).</p>
-                      <div className="flex gap-2">
+                      <div className="flex flex-wrap gap-2">
                         <button
                           onClick={() => navigate("/gestion-commerce/DEMO-REF-COM")}
                           className="flex-1 py-2.5 bg-orange-500 hover:bg-orange-600 text-white rounded-xl font-semibold text-sm transition-colors"
@@ -2240,7 +2240,7 @@ export default function AdminDashboard() {
                     </div>
                     <div className="bg-white p-4">
                       <p className="text-xs text-gray-500 mb-3">Espace fonctionnel complet — identique à ce que voit une entreprise cliente (3 000 000 GNF — paiement unique, à vie).</p>
-                      <div className="flex gap-2">
+                      <div className="flex flex-wrap gap-2">
                         <button
                           onClick={() => navigate("/gestion-entreprise/DEMO-REF-ENT")}
                           className="flex-1 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl font-semibold text-sm transition-colors"
@@ -2271,7 +2271,7 @@ export default function AdminDashboard() {
                     </div>
                     <div className="bg-white p-4">
                       <p className="text-xs text-gray-500 mb-3">Espace fonctionnel complet — identique à ce que voit un réseau imam client (3 000 000 GNF — paiement unique, à vie).</p>
-                      <div className="flex gap-2">
+                      <div className="flex flex-wrap gap-2">
                         <button
                           onClick={() => navigate("/gestion-imam/DEMO-REF-IMAM")}
                           className="flex-1 py-2.5 bg-violet-700 hover:bg-violet-800 text-white rounded-xl font-semibold text-sm transition-colors"
@@ -2302,7 +2302,7 @@ export default function AdminDashboard() {
                     </div>
                     <div className="bg-white p-4">
                       <p className="text-xs text-gray-500 mb-3">Espace fonctionnel complet — identique à ce que voit une ONG cliente (3 000 000 GNF — paiement unique, à vie).</p>
-                      <div className="flex gap-2">
+                      <div className="flex flex-wrap gap-2">
                         <button
                           onClick={() => navigate("/gestion-ngo/DEMO-REF-NGO")}
                           className="flex-1 py-2.5 bg-rose-600 hover:bg-rose-700 text-white rounded-xl font-semibold text-sm transition-colors"
@@ -2333,7 +2333,7 @@ export default function AdminDashboard() {
                     </div>
                     <div className="bg-white p-4">
                       <p className="text-xs text-gray-500 mb-3">Espace fonctionnel complet — identique à ce que voit un média client (3 000 000 GNF — paiement unique, à vie).</p>
-                      <div className="flex gap-2">
+                      <div className="flex flex-wrap gap-2">
                         <button
                           onClick={() => navigate("/gestion-journaliste/DEMO-REF-JOUR")}
                           className="flex-1 py-2.5 bg-red-600 hover:bg-red-700 text-white rounded-xl font-semibold text-sm transition-colors"
@@ -2364,7 +2364,7 @@ export default function AdminDashboard() {
                     </div>
                     <div className="bg-white p-4">
                       <p className="text-xs text-gray-500 mb-3">Espace fonctionnel complet — identique à ce que voit un laboratoire ou centre de recherche client (3 000 000 GNF — paiement unique, à vie).</p>
-                      <div className="flex gap-2">
+                      <div className="flex flex-wrap gap-2">
                         <button
                           onClick={() => navigate("/gestion-scientifique/DEMO-REF-SCIEN")}
                           className="flex-1 py-2.5 bg-indigo-700 hover:bg-indigo-800 text-white rounded-xl font-semibold text-sm transition-colors"
@@ -2395,7 +2395,7 @@ export default function AdminDashboard() {
                     </div>
                     <div className="bg-white p-4">
                       <p className="text-xs text-gray-500 mb-3">Espace fonctionnel complet — identique à ce que voit un grossiste ou fournisseur client (3 000 000 GNF — paiement unique, à vie).</p>
-                      <div className="flex gap-2">
+                      <div className="flex flex-wrap gap-2">
                         <button
                           onClick={() => navigate("/gestion-fournisseur/DEMO-REF-FOUR")}
                           className="flex-1 py-2.5 bg-cyan-700 hover:bg-cyan-800 text-white rounded-xl font-semibold text-sm transition-colors"
@@ -2426,7 +2426,7 @@ export default function AdminDashboard() {
                     </div>
                     <div className="bg-white p-4">
                       <p className="text-xs text-gray-500 mb-3">Espace fonctionnel complet — identique à ce que voit une agence de sécurité cliente (3 000 000 GNF — paiement unique, à vie).</p>
-                      <div className="flex gap-2">
+                      <div className="flex flex-wrap gap-2">
                         <button
                           onClick={() => navigate("/gestion-securite/DEMO-REF-SECU")}
                           className="flex-1 py-2.5 bg-slate-600 hover:bg-slate-700 text-white rounded-xl font-semibold text-sm transition-colors"
@@ -2457,7 +2457,7 @@ export default function AdminDashboard() {
                     </div>
                     <div className="bg-white p-4">
                       <p className="text-xs text-gray-500 mb-3">Espace fonctionnel complet — identique à ce que voit une entreprise de transport ou de livraison cliente.</p>
-                      <div className="flex gap-2">
+                      <div className="flex flex-wrap gap-2">
                         <button
                           onClick={() => navigate("/gestion-transport/DEMO-REF-TRANS")}
                           className="flex-1 py-2.5 bg-blue-700 hover:bg-blue-800 text-white rounded-xl font-semibold text-sm transition-colors"
@@ -2488,7 +2488,7 @@ export default function AdminDashboard() {
                     </div>
                     <div className="bg-white p-4">
                       <p className="text-xs text-gray-500 mb-3">Rempli d'exemples (dossiers, rendez-vous, clients, équipe) pour voir la gestion et le site d'un cabinet avec des données.</p>
-                      <div className="flex gap-2">
+                      <div className="flex flex-wrap gap-2">
                         <button
                           onClick={() => navigate("/gestion-juridique/DEMO-REF-JURI")}
                           className="flex-1 py-2.5 bg-red-900 hover:bg-red-950 text-white rounded-xl font-semibold text-sm transition-colors"
@@ -3000,13 +3000,13 @@ function ArbresActivationSection({ token, apiBase }: { token: string; apiBase: s
       ) : (
         <div className="space-y-3">
           {filtrés.map(a => (
-            <div key={a.id} className={`rounded-2xl border p-4 flex items-center gap-4 ${a.arbreActive ? 'border-green-200 bg-green-50' : 'border-amber-200 bg-amber-50'}`}>
+            <div key={a.id} className={`rounded-2xl border p-4 flex flex-wrap items-center gap-3 sm:gap-4 ${a.arbreActive ? 'border-green-200 bg-green-50' : 'border-amber-200 bg-amber-50'}`}>
               <div className={`w-10 h-10 rounded-xl flex items-center justify-center text-xl flex-shrink-0 ${a.arbreActive ? 'bg-green-100' : 'bg-amber-100'}`}>
                 {a.arbreActive ? '✅' : '🔒'}
               </div>
-              <div className="flex-1 min-w-0">
+              <div className="flex-[1_1_11rem] min-w-0">
                 <div className="flex items-center gap-2 flex-wrap">
-                  <p className="font-black text-gray-900">Famille {a.familyName}</p>
+                  <p className="font-black text-gray-900 min-w-0 break-words">Famille {a.familyName}</p>
                   {a.familyCode && (
                     <span className="font-mono text-sm font-bold text-indigo-700 bg-indigo-100 px-2 py-0.5 rounded-full">🩸 {a.familyCode}</span>
                   )}
@@ -3019,7 +3019,7 @@ function ArbresActivationSection({ token, apiBase }: { token: string; apiBase: s
                   <p className="text-xs text-orange-500 mt-0.5">⚠️ Pas encore éligible (moins de 5 membres)</p>
                 )}
               </div>
-              <div className="flex-shrink-0">
+              <div className="flex-shrink-0 ml-auto">
                 {a.arbreActive ? (
                   <button onClick={() => activer(a.id, false)} disabled={actionId === a.id}
                     className="px-3 py-1.5 rounded-lg text-xs font-bold bg-red-100 text-red-600 hover:bg-red-200 disabled:opacity-50">
