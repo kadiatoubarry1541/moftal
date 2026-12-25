@@ -3,7 +3,7 @@
 //    jamais avant (essai complet jusqu'au 1er avril 2027 pour les comptes déjà créés).
 //  - Les professionnels inscrits avant le lancement sont des testeurs : jamais
 //    bloqués automatiquement. Seul l'admin peut suspendre leur compte.
-//  - Les vendeurs Échange (moftal_vendor) ont leurs propres règles : pas concernés.
+//  - Les vendeurs Échange (moftal_vendor) suivent les mêmes règles.
 import { sequelize } from '../config/database.js';
 
 export const DATE_LANCEMENT = new Date('2027-01-01T00:00:00Z'); // minuit à Conakry
@@ -19,7 +19,7 @@ export function finEssaiGratuit(depuis = new Date()) {
 /** Compte professionnel créé avant le lancement : jamais bloqué automatiquement. */
 export function estTesteur(compte) {
   const cree = compte?.created_at || compte?.createdAt;
-  return !!cree && compte.type !== 'moftal_vendor' && new Date(cree) < DATE_LANCEMENT;
+  return !!cree && new Date(cree) < DATE_LANCEMENT;
 }
 
 /**
@@ -48,7 +48,7 @@ export async function relancerCompteurTesteurs() {
               is_trial = CASE WHEN pa.subscription_valid_until > :fin THEN pa.is_trial ELSE true END,
               subscription_valid_until = GREATEST(pa.subscription_valid_until, :fin),
               updated_at = NOW()
-        WHERE pa.status = 'approved' AND pa.type <> 'moftal_vendor' AND pa.created_at < :lancement
+        WHERE pa.status = 'approved' AND pa.created_at < :lancement
         RETURNING pa.id`,
       { replacements: { fin: finEssaiGratuit(DATE_LANCEMENT), lancement: DATE_LANCEMENT }, transaction }
     );

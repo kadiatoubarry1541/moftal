@@ -67,14 +67,16 @@ export const PRIX_OUTILS_AFRIQUE      = PRIX_INFO_MOFTAL_AFRIQUE_AN;
 export const PRIX_OUTILS_HORS_AFRIQUE = PRIX_INFO_MOFTAL_HORS_AFRIQUE_AN;
 
 // ─── Abonnement des professionnels (page Services) — après 3 mois gratuits ────
-// Un seul prix par mois selon le métier, fixé par la propriétaire, pour les deux
-// formules : santé 30 000, écoles 15 000, tous les autres 20 000 GNF.
-export const PRIX_PRO_MOIS = { sante: 30000, ecole: 15000, autre: 20000 };
-const TYPES_SANTE = ['clinic', 'health_worker'];
+// Prix par mois (GNF), fixés par la propriétaire :
+//  - Visibilité + Gestion Interne : écoles 15 000, tous les autres (santé comprise) 20 000 ;
+//  - Visibilité + Rendez-vous : tarifs d'origine (10 000 ; 20 000 pour les grands
+//    établissements ; 1 000 pour les ONG), jamais plus que la formule complète.
+export const PRIX_PRO_MOIS = { ecole: 15000, autre: 20000 };
+export const PRIX_VISIBILITE_MOIS = { ngo: 1000, clinic: 20000, supplier: 20000, enterprise: 20000, school: 15000, madrasa: 15000, autre: 10000 };
 const TYPES_ECOLE = ['school', 'madrasa'];
 
-// ─── Vendeurs Échange (moftal_vendor) — paiement mensuel obligatoire, ────────
-// aucun essai gratuit : bloqués dès que le mois n'est pas payé.
+// ─── Vendeurs Échange (moftal_vendor) — prix par mois et par secteur ─────────
+// (3 mois gratuits et mêmes règles que les autres professionnels, voir utils/lancement.js)
 export const PRIX_VENDEUR_ECHANGE = {
   primaire:    20000,
   nourriture:  20000, // rattaché au secteur primaire
@@ -128,15 +130,28 @@ function getPrixIA(pays, periode) {
 }
 
 function getSecteur(type) {
-  if (TYPES_SANTE.includes(type)) return 'sante';
   return TYPES_ECOLE.includes(type) ? 'ecole' : 'autre';
 }
 
-/** Prix d'une période : 3 mois = 3 × le mois ; un an = 10 mois (2 mois offerts). */
-export function getPrixPro(type, periode, pays) {
+/** Prix d'une période selon la formule : 3 mois = 3 × le mois ; un an = 10 mois (2 mois offerts). */
+export function getPrixPro(type, periode, pays, formule = 'full') {
   const nbMois = { mois: 1, troisMois: 3, an: 10 }[periode] || 1;
-  return PRIX_PRO_MOIS[getSecteur(type)] * nbMois * (estAfricain(pays) ? 1 : 2);
+  const mois = formule === 'visibility'
+    ? PRIX_VISIBILITE_MOIS[type] ?? PRIX_VISIBILITE_MOIS.autre
+    : PRIX_PRO_MOIS[getSecteur(type)];
+  return mois * nbMois * (estAfricain(pays) ? 1 : 2);
 }
+
+/** Formule facturée à un compte : la sienne, ou la complète s'il l'a payée à part. */
+const formuleDe = (compte) => {
+  const { gestionInterneValidUntil: gi, subscriptionValidUntil: vis } = compte;
+  return compte.planType === 'visibility' && !(gi && vis && new Date(gi) >= new Date(vis)) ? 'visibility' : 'full';
+};
+
+/** Prix du mois d'un compte (un vendeur Échange paie le prix de son secteur). */
+const prixMoisCompte = (compte, pays) => compte.type === 'moftal_vendor'
+  ? getPrixVendeurEchange(compte.subSector, pays)
+  : getPrixPro(compte.type, 'mois', pays, formuleDe(compte));
 
 function getPrixVendeurEchange(subSector, pays) {
   const base = PRIX_VENDEUR_ECHANGE[subSector] || PRIX_VENDEUR_ECHANGE.secondaire;
@@ -275,9 +290,9 @@ router.get('/prix-compte-pro', authenticate, async (req, res) => {
       zone: afrique ? 'afrique' : 'hors_afrique',
       type: proAcc.type,
       visibilite: {
-        mois:      getPrixPro(proAcc.type, 'mois', pays),
-        troisMois: getPrixPro(proAcc.type, 'troisMois', pays),
-        an:        getPrixPro(proAcc.type, 'an', pays),
+        mois:      getPrixPro(proAcc.type, 'mois', pays, 'visibility'),
+        troisMois: getPrixPro(proAcc.type, 'troisMois', pays, 'visibility'),
+        an:        getPrixPro(proAcc.type, 'an', pays, 'visibility'),
       },
       gestionInterne: {
         mois:      getPrixPro(proAcc.type, 'mois', pays),
@@ -308,7 +323,7 @@ router.get('/prix-regularisation', authenticate, async (req, res) => {
 
     const pays = req.user?.pays || '';
     const moisDus = calculerMoisDus(proAcc);
-    const tarifMensuel = getPrixPro(proAcc.type, 'mois', pays);
+    const tarifMensuel = prixMoisCompte(proAcc, pays);
 
     res.json({ success: true, bloque: true, moisDus, tarifMensuel, montant: tarifMensuel * moisDus });
   } catch (e) {
@@ -606,7 +621,7 @@ export async function computeAmountForPurpose(purpose, relatedId, user) {
   if (purpose === 'subscription_pro') {
     const proAcc = relatedId ? await ProfessionalAccount.findByPk(relatedId) : null;
     if (!proAcc) return { error: 'Compte professionnel requis.' };
-    amount = getPrixPro(proAcc.type, 'mois', pays);
+    amount = prixMoisCompte(proAcc, pays);
   }
 
   // ── Visibilité seulement (profil public) — relatedId = ID du compte pro ──
@@ -614,7 +629,7 @@ export async function computeAmountForPurpose(purpose, relatedId, user) {
     const proAcc = relatedId ? await ProfessionalAccount.findByPk(relatedId) : null;
     if (!proAcc) return { error: 'Compte professionnel requis.' };
     const periode = purpose === 'visibilite_mois' ? 'mois' : purpose === 'visibilite_3mois' ? 'troisMois' : 'an';
-    amount = getPrixPro(proAcc.type, periode, pays);
+    amount = getPrixPro(proAcc.type, periode, pays, 'visibility');
   }
 
   // ── Gestion Interne (inclut visibilité) ───────────────────────────────────
@@ -634,11 +649,11 @@ export async function computeAmountForPurpose(purpose, relatedId, user) {
     if (proAcc.subscriptionStatus !== 'blocked') return { error: 'Ce compte n\'est pas bloqué.' };
     const moisDus = calculerMoisDus(proAcc);
     if (!moisDus) return { error: "Ce compte a été suspendu par l'administrateur : il n'y a rien à payer, contactez-le." };
-    const tarifMensuel = getPrixPro(proAcc.type, 'mois', pays);
+    const tarifMensuel = prixMoisCompte(proAcc, pays);
     amount = tarifMensuel * moisDus;
   }
 
-  // ── Abonnement vendeur Échange (mensuel obligatoire, sans essai) ──────────
+  // ── Abonnement vendeur Échange (mensuel) ──────────────────────────────────
   if (purpose === 'vendeur_mois') {
     const vendorAcc = relatedId ? await ProfessionalAccount.findByPk(relatedId) : null;
     if (!vendorAcc || vendorAcc.type !== 'moftal_vendor') return { error: 'Compte vendeur Échange requis.' };
@@ -960,9 +975,10 @@ export async function handlePostPayment(payment) {
       }
     }
 
-    // ── Abonnement vendeur Échange (mensuel, sans essai, sans délai de grâce) ──
+    // ── Abonnement vendeur Échange (mensuel) ──────────────────────────────────
     if (payment.purpose === 'vendeur_mois' && payment.relatedId) {
-      const expiration = calculerExpiration('mois');
+      const vendeur = await ProfessionalAccount.findByPk(payment.relatedId);
+      const expiration = calculerExpiration('mois', vendeur?.subscriptionValidUntil); // les jours gratuits restants sont gardés
       await ProfessionalAccount.update(
         { subscriptionStatus: 'active', subscriptionValidUntil: expiration, isTrial: false },
         { where: { id: payment.relatedId } }

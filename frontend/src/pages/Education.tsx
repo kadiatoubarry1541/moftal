@@ -35,6 +35,7 @@ interface Professor {
   ratings: number;
   // Renvoyés par le serveur (modèle Professor)
   specialty?: string;
+  hourlyRate?: string | number | null;
   bio?: string;
   reviews: unknown[];
   createdBy: string;
@@ -153,7 +154,8 @@ export default function Education() {
   const [erreurChargement, setErreurChargement] = useState(false);
   const [userData, setUserData] = useState<UserData | null>(null);
   const [selectedCourse, setSelectedCourse] = useState<Course | null>(null);
-  const [activeTab, setActiveTab] = useState<'ecoles' | 'inscription-suivi' | 'profs-disponibles' | 'defi-educatif'>('ecoles');
+  const [activeTab, setActiveTab] = useState<'ecoles' | 'inscription-suivi' | 'profs-disponibles' | 'defi-educatif'>(() =>
+    new URLSearchParams(window.location.search).get('onglet') === 'professeurs' ? 'profs-disponibles' : 'ecoles');
   const [rawProfessors, setRawProfessors] = useState<Professor[]>([]);
   const [, setRawSchoolsList] = useState<School[]>([]);
   const [userGeo, setUserGeo] = useState<UserGeoContext>(getUserGeoContext());
@@ -392,7 +394,7 @@ export default function Education() {
       });
       if (response.ok) {
         const data = await response.json();
-        setRawProfessors(data.professors || []);
+        setRawProfessors((data.professors || []).filter((p: Professor) => p.isAvailable !== false));
       } else {
         setRawProfessors([]);
       }
@@ -930,26 +932,17 @@ export default function Education() {
                   <div key={professor.id} className="border rounded-lg p-6 hover:shadow-md transition-shadow">
                     <h3 className="text-xl font-semibold text-gray-900 mb-2">{professor.name}</h3>
                     <div className="space-y-2 mb-4">
-                      <div className="flex justify-between">
-                        <span className="text-sm text-gray-500">{t('education.formations_taught_label')}</span>
-                        <span className="text-sm font-medium">{professor.specialties.join(', ')}</span>
-                    </div>
-                      <div className="flex justify-between">
-                        <span className="text-sm text-gray-500">{t('education.experience_label')}</span>
-                        <span className="text-sm font-medium">{professor.experience} {t('education.years_suffix')}</span>
-                    </div>
-                      <div className="flex justify-between">
-                        <span className="text-sm text-gray-500">{t('education.city_label')}</span>
-                        <span className="text-sm font-medium">{professor.city}</span>
-                  </div>
-                      <div className="flex justify-between">
-                        <span className="text-sm text-gray-500">{t('education.rate_label')}</span>
-                        <span className="text-sm font-medium">{professor.consultationFee.toLocaleString()} FG</span>
-                      </div>
-                      <div className="flex justify-between">
-                        <span className="text-sm text-gray-500">{t('education.note_label')}</span>
-                        <span className="text-sm font-medium">⭐ {professor.ratings}/5</span>
-                      </div>
+                      {([
+                        [t('education.formations_taught_label'), professor.specialty],
+                        [t('education.experience_label'), professor.experience ? `${professor.experience} ${t('education.years_suffix')}` : ''],
+                        [t('education.rate_label'), Number(professor.hourlyRate) > 0 ? `${Number(professor.hourlyRate).toLocaleString('fr-FR')} FG / h` : ''],
+                      ] as [string, string | undefined][]).filter(([, valeur]) => valeur).map(([nom, valeur]) => (
+                        <div key={nom} className="flex justify-between gap-3">
+                          <span className="text-sm text-gray-500">{nom}</span>
+                          <span className="text-sm font-medium text-right">{valeur}</span>
+                        </div>
+                      ))}
+                      {professor.bio && <p className="text-sm text-gray-600">{professor.bio}</p>}
                     </div>
                     <div className="flex flex-wrap gap-2">
                       <button
@@ -958,9 +951,6 @@ export default function Education() {
                       >
                         {t('education.request_btn')}
                       </button>
-                      <a href={`tel:${professor.phone}`} className="bg-blue-600 hover:bg-blue-700 text-white py-2 px-4 rounded-lg transition-colors text-center">
-                        {t('sante.contact_btn')}
-                      </a>
                     </div>
                   </div>
                       ))}

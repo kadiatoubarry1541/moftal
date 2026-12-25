@@ -143,9 +143,7 @@ function withValidation(account) {
  * gratuit de 3 mois. Utilisé aussi bien par l'endpoint d'approbation que par
  * l'inscription directe d'un admin global (qui n'a personne pour l'approuver).
  *
- * Exception : les vendeurs Échange (moftal_vendor) n'ont AUCUN essai gratuit —
- * ils doivent payer leur abonnement mensuel immédiatement après approbation
- * pour pouvoir publier (voir exchange.js / PRIX_VENDEUR_ECHANGE).
+ * Les vendeurs Échange (moftal_vendor) ont le même essai gratuit.
  */
 export async function finalizeApproval(account, approverUserId) {
   let tenantCode = account.tenant_code || null;
@@ -158,18 +156,6 @@ export async function finalizeApproval(account, approverUserId) {
       `INSERT INTO management_tenants (tenant_code, type, name, owner_numero_h, logo_url) VALUES (:code, :type, :name, :owner, :logo) ON CONFLICT (tenant_code) DO NOTHING`,
       { replacements: { code: tenantCode, type: account.type, name: account.name, owner: account.ownerNumeroH, logo: account.photo || null } }
     );
-  }
-
-  if (account.type === 'moftal_vendor') {
-    // Pas d'essai gratuit : le vendeur doit payer son premier mois pour publier.
-    await account.update({
-      status: 'approved',
-      approvedAt: new Date(),
-      approvedBy: approverUserId,
-      isTrial: false,
-      ...(tenantCode ? { tenant_code: tenantCode } : {})
-    });
-    return account;
   }
 
   // 3 mois gratuits, jamais comptés avant le lancement officiel
@@ -221,7 +207,9 @@ router.get('/verifier-nom', authenticate, async (req, res) => {
 // POST /api/professionals/register - Inscription d'un compte professionnel
 router.post('/register', authenticate, async (req, res) => {
   try {
-    const { type, subSector, name, description, address, city, country, phone, email, services, specialties, photo, justificatifDocument, planType } = req.body;
+    const { subSector, name, description, address, city, country, phone, email, services, specialties, photo, justificatifDocument, planType } = req.body;
+    // Une madrasa s'inscrit comme école (même gestion, plus complète)
+    const type = req.body.type === 'madrasa' ? 'school' : req.body.type;
     // Ni numéro ni e-mail dans les textes publics (règle 5 ; sauf urgences)
     const refusInscription = estUrgence(type) ? null : refusContact(name, description, services, specialties);
     if (refusInscription) return res.status(400).json({ success: false, message: refusInscription });
@@ -1419,7 +1407,7 @@ router.put('/admin/:id/droits-echange', authenticate, requireAdmin, async (req, 
       const LIBELLES = { primaire: 'Alimentation', secondaire: 'Mode & Beauté', tertiaire: 'Maison & Construction', quaternaire: 'Technologie & Véhicules', nourriture: 'Restaurants' };
       const detail = ouverts.map((s) => `${LIBELLES[s]} (${Number(PRIX_VENDEUR_ECHANGE[s]).toLocaleString('fr-FR')} GNF/mois)`).join(', ');
       await notifier(account.ownerNumeroH, 'echange_droit',
-        `🛒 Vous pouvez publier dans la page Échange : ${detail}. Payez l'abonnement vendeur de chaque secteur depuis la page Échange pour commencer à publier.`);
+        `🛒 Vous pouvez publier dans la page Échange : ${detail}, après l'essai. C'est gratuit pendant 3 mois : vous pouvez commencer à publier tout de suite.`);
     }
     const droits = (await tousLesDroits())[account.ownerNumeroH] || [];
     res.json({ success: true, ouverts, droits });

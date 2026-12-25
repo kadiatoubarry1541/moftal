@@ -264,9 +264,9 @@ export default function MesComptesPro() {
               const expiringSoon = daysLeft !== null && daysLeft >= 0 && daysLeft <= 7;
               const isExpired    = expiry ? expiry < now : false;
               // Abonnement expiré mais compte pas bloqué (« overdue ») : l'espace reste ouvert,
-              // sauf pour un vendeur Échange qui paie chaque mois avant de publier.
-              const resteOuvert = acc.type !== "moftal_vendor" && (subStatus === "active" || subStatus === "overdue");
-              const hasVisibilite = acc.status === "approved" && (resteOuvert || (subStatus === "active" && !isExpired));
+              // vendeurs Échange compris.
+              const resteOuvert = subStatus === "active" || subStatus === "overdue";
+              const hasVisibilite = acc.status === "approved" && resteOuvert;
 
               // ── Gestion Interne (Niveau 2) ───────────────────────────────────
               const giExpiry   = acc.gestionInterneValidUntil ? new Date(acc.gestionInterneValidUntil) : null;

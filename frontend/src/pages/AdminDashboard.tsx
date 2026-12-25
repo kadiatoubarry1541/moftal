@@ -1415,7 +1415,7 @@ export default function AdminDashboard() {
                 <div className="px-5 py-3 bg-blue-50 border-t border-blue-100 flex flex-wrap gap-4 text-xs text-blue-700">
                   <span>✓ <strong>Espace Pro</strong> : dashboard rendez-vous, historique, profil (tous les 15 types)</span>
                   <span>✓ <strong>Gestion Interne</strong> : patients/élèves, personnel, facturation, ordonnances </span>
-                  <span>💰 <strong>Abonnement par mois</strong>, après 3 mois gratuits : santé 30 000 GNF · écoles 15 000 GNF · tous les autres 20 000 GNF</span>
+                  <span>💰 <strong>Abonnement par mois</strong>, après 3 mois gratuits : Gestion Interne 20 000 GNF (écoles 15 000) · Visibilité 10 000 à 20 000 GNF · ONG 1 000</span>
                 </div>
               </div>
 
@@ -1561,7 +1561,7 @@ export default function AdminDashboard() {
                               {droits.length
                                 ? SECTEURS_ECHANGE.filter((s) => droits.some((d) => d.secteur === s.id)).map((s) => {
                                     const d = droits.find((x) => x.secteur === s.id)!;
-                                    return <strong key={s.id} className={d.paye ? "text-emerald-700" : "text-amber-700"}>{s.label} {d.paye ? "✓ payé" : "(à payer)"}</strong>;
+                                    return <strong key={s.id} className={d.paye ? "text-emerald-700" : "text-amber-700"}>{s.label} {d.paye ? (d.essai ? "✓ 3 mois gratuits" : "✓ payé") : "(à payer)"}</strong>;
                                   })
                                 : <strong className="text-gray-500">non autorisé</strong>}
                               <button type="button" onClick={() => setDroitsAModifier(pro)}
@@ -2158,37 +2158,6 @@ export default function AdminDashboard() {
                         <button
                           onClick={() => navigate("/mosquee/DEMO-REF-MSQ")}
                           className="flex-1 py-2.5 bg-green-50 hover:bg-green-100 text-green-700 border border-green-200 rounded-xl font-semibold text-sm transition-colors"
-                        >
-                          Vitrine publique →
-                        </button>
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* Référence Madrasa */}
-                  <div className="border border-cyan-200 rounded-2xl overflow-hidden shadow-sm">
-                    <div className="bg-gradient-to-r from-cyan-600 to-blue-600 px-5 py-4 flex items-center gap-3">
-                      <span className="text-4xl">📖</span>
-                      <div className="text-white">
-                        <h3 className="font-bold text-base">Madrasa Référence Admin</h3>
-                        <p className="text-xs opacity-75">Code : DEMO-REF-MDS</p>
-                      </div>
-                    </div>
-                    <div className="bg-cyan-50 px-5 py-3 text-sm text-cyan-800 border-b border-cyan-100">
-                      Élèves · Enseignants · Cours religieux · Présences · Certificats
-                    </div>
-                    <div className="bg-white p-4">
-                      <p className="text-xs text-gray-500 mb-3">Espace fonctionnel complet — identique à ce qu'achète une madrasa cliente (3 000 000 GNF — paiement unique, à vie).</p>
-                      <div className="flex flex-wrap gap-2">
-                        <button
-                          onClick={() => navigate("/gestion-madrasa/DEMO-REF-MDS")}
-                          className="flex-1 py-2.5 bg-cyan-600 hover:bg-cyan-700 text-white rounded-xl font-semibold text-sm transition-colors"
-                        >
-                          Gestion interne →
-                        </button>
-                        <button
-                          onClick={() => navigate("/madrasa/DEMO-REF-MDS")}
-                          className="flex-1 py-2.5 bg-cyan-50 hover:bg-cyan-100 text-cyan-700 border border-cyan-200 rounded-xl font-semibold text-sm transition-colors"
                         >
                           Vitrine publique →
                         </button>

@@ -106,7 +106,7 @@ export function EchangesProfessionnel() {
   const [recherche, setRecherche] = useState(() => searchParams.get('q') || '');
   const connecte = !!jetonSession();
   const [canPublish, setCanPublish] = useState(false);
-  const [unpaidVendorAccounts, setUnpaidVendorAccounts] = useState<{ id: string; subSector: string }[]>([]);
+  const [unpaidVendorAccounts, setUnpaidVendorAccounts] = useState<{ id: string; subSector: string; bloque: boolean }[]>([]);
   const [payingAccount, setPayingAccount] = useState<{ id: string; subSector: string; amount: number } | null>(null);
 
   // Charge les produits réels de chaque catégorie (mêmes routes que les pages détaillées)
@@ -122,9 +122,9 @@ export function EchangesProfessionnel() {
       .then(res => res.ok ? res.json() : null)
       .then(data => {
         if (!data?.success) return;
-        const approvedAccounts: { id: string; subSector: string; aAcces: boolean }[] = data.approvedAccounts || [];
-        const unpaid = approvedAccounts.filter(a => !a.aAcces);
-        setUnpaidVendorAccounts(unpaid.map(a => ({ id: a.id, subSector: a.subSector })));
+        const approvedAccounts: { id: string; subSector: string; aAcces: boolean; aPayer: boolean }[] = data.approvedAccounts || [];
+        const unpaid = approvedAccounts.filter(a => a.aPayer);
+        setUnpaidVendorAccounts(unpaid.map(a => ({ id: a.id, subSector: a.subSector, bloque: !a.aAcces })));
         setCanPublish(!!(data.isAdmin || approvedAccounts.some(a => a.aAcces)));
       })
       .catch(() => {});
@@ -253,7 +253,8 @@ export function EchangesProfessionnel() {
               </p>
               <button
                 type="button"
-                onClick={() => openVendorPayment(a)}
+                // Bloqué : les mois dus se règlent dans « Mes comptes professionnels »
+                onClick={() => a.bloque ? navigate('/mes-comptes-pro') : openVendorPayment(a)}
                 className="flex-shrink-0 bg-red-600 hover:bg-red-700 text-white text-xs font-bold px-3 py-1.5 rounded-lg transition-colors"
               >
                 {t('echange.pay_btn')}

@@ -629,5 +629,11 @@ const lot: Lot = {
   "Connexion impossible : rien n'a été enregistré. Réessayez.": ["Connection failed: nothing was saved. Try again.", "تعذّر الاتصال: لم يُحفظ أي شيء. أعد المحاولة.", "Jɛɲɔgɔnya ma se ka kɛ : foyi ma mara. A kɛ tugun.", "Seŋaade waawaaka : alaa ko danndaa. Fuɗɗito."],
   "L'action n'a pas pu être enregistrée. Réessayez.": ["The action could not be saved. Try again.", "تعذّر حفظ الإجراء. أعد المحاولة.", "Baara in ma se ka mara. A kɛ tugun.", "Golle ngal waawaa danndeede. Fuɗɗito."],
   "Vérifiez votre connexion et réessayez.": ["Check your connection and try again.", "تحقّق من اتصالك وأعد المحاولة.", "I ka ɛntɛrinɛti sɛgɛsɛgɛ ka a kɛ tugun.", "Ƴeewto enternet maa, fuɗɗito."],
+  "Préhistoire": ["Prehistory", "ما قبل التاريخ", "Tariku ɲɛfɛ waati", "Ko adii taariika"],
+  "Les temps les plus anciens, racontés par les archéologues.": ["The most ancient times, told by archaeologists.", "أقدم العصور كما يرويها علماء الآثار.", "Waati kɔrɔbaw, arkewologiw ka fɔlen.", "Jamaanuuji ɓurɗi ɓooyde, arkewolooji haalata."],
+  "Réfléchissons": ["Let's reflect", "لنتأمل", "An ka miiri", "Miijo-ɗen"],
+  "Messages, audios et vidéos pour méditer": ["Messages, audio and videos for reflection", "رسائل وتسجيلات صوتية ومقاطع فيديو للتأمل", "Bataki, kan ani wideyow miirili kama", "Ɓatakeeji, sawtuuji e wideyooji ngam miijaade"],
+  "École / Madrasa / Franco-arabe": ["School / Madrasa / French-Arabic", "مدرسة / مدرسة قرآنية / فرنسية عربية", "Lakɔli / Madarasa / Faransi-Arabu", "Jaŋde / Madarasa / Farayse-Arab"],
+  "École, université, daroul ou école coranique : gérez élèves, notes, bulletins, frais et membres — en français ou en arabe": ["School, university, daroul or Quranic school: manage students, grades, reports, fees and members — in French or Arabic", "مدرسة أو جامعة أو دار أو مدرسة قرآنية: أدِر الطلاب والدرجات والكشوف والرسوم والأعضاء — بالفرنسية أو العربية", "Lakɔli, iniwɛrisite, daroul walima kuranɛ kalanso: kalandenw, nɔtiw, buletɛnw, wariw ani tɔndenw ɲɛnabɔ — faransi walima arabu kan na", "Jaŋde, duɗal mawngal, daroul walla jaŋde Quraana: jiilo janngooɓe, nootuuji, buletinaaji, njoɓdi e tergal — e Farayse walla Arab"],
 };
 export default lot;
