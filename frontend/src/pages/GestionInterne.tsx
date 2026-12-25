@@ -729,7 +729,7 @@ export default function GestionInterne() {
   } else if (sansAcces) {
     espacePro = {
       emoji: "🔒", titre: "Espace Pro",
-      desc: "Votre essai gratuit est terminé. Débloquez l'accès pour continuer.",
+      desc: "Votre abonnement est terminé. Votre compte reste visible : réglez pour retrouver vos demandes et vos données.",
       label: "Débloquer mon Espace Pro",
       onClick: () => setShowPaywall(v => !v),
     };

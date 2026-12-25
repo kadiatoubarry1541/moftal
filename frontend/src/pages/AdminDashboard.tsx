@@ -1470,7 +1470,7 @@ export default function AdminDashboard() {
                         Essais expirés — À facturer
                         <span className="ml-2 inline-flex items-center justify-center w-6 h-6 text-xs font-bold text-white bg-red-600 rounded-full">{expiredTrials.length}</span>
                       </h3>
-                      <span className="ml-auto text-xs text-red-600 font-medium">Ces comptes ne sont plus visibles publiquement</span>
+                      <span className="ml-auto text-xs text-red-600 font-medium">Visibles, mais accès limité jusqu'au paiement. Vous seul décidez de bloquer.</span>
                     </div>
                     <div className="space-y-2">
                       {expiredTrials.map(pro => {
@@ -1588,7 +1588,7 @@ export default function AdminDashboard() {
                                 {pro.subscriptionStatus === "active"
                                   ? expiringSoon ? `⚠️ ${pro.isTrial ? "Essai" : "Actif"} – expire dans ${daysLeft}j` : pro.isTrial ? "🎁 Essai gratuit" : "✅ Actif"
                                   : pro.subscriptionStatus === "blocked" ? "⛔ Suspendu (impayé)"
-                                  : pro.subscriptionStatus === "overdue" ? (pro.isTrial ? "💰 Essai expiré — À facturer" : "⚠️ En retard de paiement")
+                                  : pro.subscriptionStatus === "overdue" ? (expiry && now.getTime() - expiry.getTime() > 90 * 86400000 ? "⏰ Plus de 3 mois d'impayé — à vous de décider" : pro.isTrial ? "💰 Essai expiré — À facturer" : "⚠️ En retard de paiement")
                                   : "🧾 Jamais payé"}
                               </strong>
                               {expiry && (

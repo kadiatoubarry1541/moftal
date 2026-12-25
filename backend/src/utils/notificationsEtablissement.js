@@ -51,6 +51,9 @@ const TITRES = {
   demande_bien: '🏠 Nouvelle demande de bien',
 };
 
+// Demandes de clients : leur contenu n'est montré qu'à un établissement à jour de paiement
+const DEMANDES_CLIENTS = new Set(['commande', 'demande_site', 'demande_bien', 'inscription']);
+
 /** Notification à une personne (cloche + téléphone). Ne bloque jamais l'action en cours. */
 export async function notifierUtilisateur(numeroH, type, message, { titre, url } = {}) {
   if (!numeroH || !message) return false;
@@ -67,6 +70,13 @@ export async function notifierUtilisateur(numeroH, type, message, { titre, url }
 export async function notifierMembreEtablissement(tenantCode, numeroH, type, message, { titre, url } = {}) {
   if (!tenantCode || !numeroH || !message) return false;
   const t = titre || TITRES[type] || 'Notification';
+  if (DEMANDES_CLIENTS.has(type)) {
+    const { etablissementImpaye } = await import('../middleware/gestionAccessGuard.js');
+    if (await etablissementImpaye(tenantCode).catch(() => false)) {
+      message = 'Un client vous a écrit. Réglez votre abonnement pour voir sa demande et lui répondre : elle est gardée.';
+      url = '/mes-comptes-pro';
+    }
+  }
   try {
     await preparerTable();
     await sequelize.query(

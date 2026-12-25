@@ -16,7 +16,7 @@ import ProfessionalAccount, { STATUTS_VISIBLES } from '../models/ProfessionalAcc
 import User from '../models/User.js';
 import Notification from '../models/Notification.js';
 import PageAdmin, { preparerPageAdmin } from '../models/PageAdmin.js';
-import { compteAGestionInterne } from '../middleware/gestionAccessGuard.js';
+import { abonnementAJour, compteAGestionInterne } from '../middleware/gestionAccessGuard.js';
 import { sequelize } from '../config/database.js';
 import {
   isGlobalAdmin,
@@ -318,7 +318,7 @@ router.get('/approved', async (req, res) => {
       accounts = await ProfessionalAccount.getApprovedByType(type);
     } else {
       accounts = await ProfessionalAccount.findAll({
-        // Visible publiquement si approuvé + actif + abonnement actif ou en délai de grâce
+        // Visible publiquement si approuvé + actif + abonnement actif ou en attente de paiement
         where: { status: 'approved', isActive: true, subscriptionStatus: { [Op.in]: STATUTS_VISIBLES } },
         order: [['name', 'ASC']]
       });
@@ -406,7 +406,7 @@ router.get('/detail/:id', async (req, res) => {
     const vue = (estProprietaire || estAdmin) ? sanitizeAccountForOwner(account) : sanitizeAccountForPublic(account);
     res.json({
       success: true,
-      account: { ...vue, hasGestionInterne: await compteAGestionInterne(account) },
+      account: { ...vue, hasGestionInterne: await compteAGestionInterne(account), ...((estProprietaire || estAdmin) ? { abonnementAJour: await abonnementAJour(account) } : {}) },
     });
   } catch (error) {
     res.status(500).json({ success: false, message: 'Erreur serveur' });
@@ -1268,9 +1268,7 @@ router.post('/admin/check-expired', authenticate, requireAdmin, async (req, res)
         recipientNumeroH: account.ownerNumeroH,
         type: 'subscription_expired',
         title: account.isTrial ? 'Essai gratuit terminé' : 'Abonnement expiré',
-        message: account.isTrial
-          ? `Votre essai gratuit de 3 mois pour "${account.name}" est terminé. Votre compte reste ouvert encore 3 mois : réglez votre abonnement avant pour ne pas être bloqué.`
-          : `Votre abonnement pour "${account.name}" a expiré. Veuillez contacter l'administrateur pour renouveler et conserver l'accès à votre dashboard.`,
+        message: `« ${account.name} » reste visible et reçoit toujours des demandes. Réglez votre abonnement pour les voir et retrouver vos données : tout est gardé.`,
         relatedId: account.id
       });
 

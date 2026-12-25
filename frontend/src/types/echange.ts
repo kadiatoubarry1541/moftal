@@ -15,6 +15,8 @@ export interface AdresseEchange {
 
 /** Commande passée sur une publication de l'Échange (table exchange_orders) */
 export interface CommandeEchange {
+  /** Abonnement non payé : le client n'est pas montré */
+  verrouillee?: boolean;
   id: number;
   product_id?: string | null;
   product_title: string;
