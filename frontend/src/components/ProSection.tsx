@@ -185,19 +185,19 @@ export default function ProSection({ type, title, icon, description, hideEmptyMe
         <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,21rem),1fr))] gap-4">
           {/* Espaces Gestion Interne — entreprises abonnées, leur site vitrine complet */}
           {vitrinePath && filteredTenants.map((t) => (
-            <div key={t.tenant_code} className="bg-white dark:bg-gray-800 rounded-2xl shadow-sm ring-1 ring-indigo-200 dark:ring-indigo-800 overflow-hidden hover:shadow-lg transition-shadow flex">
-              <div className="flex flex-col items-stretch w-32 sm:w-40 bg-gray-50 dark:bg-gray-800 flex-shrink-0">
-                <div className="relative w-full h-28 sm:h-32 bg-gray-100 dark:bg-gray-700">
+            <div key={t.tenant_code} className="bg-white dark:bg-gray-800 rounded-2xl shadow-sm ring-1 ring-indigo-200 dark:ring-indigo-800 overflow-hidden hover:shadow-lg transition-shadow flex flex-wrap sm:flex-nowrap content-start">
+              <div className="contents sm:flex sm:flex-col sm:items-stretch sm:w-40 bg-gray-50 dark:bg-gray-800 flex-shrink-0">
+                <div className="relative w-20 h-20 mt-3 ms-3 rounded-xl overflow-hidden sm:w-full sm:h-32 sm:m-0 sm:rounded-none bg-gray-100 dark:bg-gray-700 flex-shrink-0">
                   <LogoEtablissement src={t.logo_url} name={t.name} type={t.type} fontSize={40} />
                 </div>
                 <button
                   onClick={() => navigate(`/${vitrinePath}/${t.tenant_code}`)}
-                  className="mt-2 mx-1 mb-2 flex items-center justify-center gap-1 min-h-[32px] px-2 py-1 bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] sm:text-xs font-semibold rounded-xl transition-colors"
+                  className="order-last grow mx-2 mb-3 sm:order-none sm:grow-0 sm:mt-2 sm:mx-1 sm:mb-2 flex items-center justify-center gap-1 min-h-[32px] px-2 py-1 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold rounded-xl transition-colors"
                 >
                   {tr("🌐 Voir le site")}
                 </button>
               </div>
-              <div className="p-3 sm:p-4 flex flex-col flex-1 min-w-0">
+              <div className="p-3 sm:p-4 flex flex-col flex-1 basis-[calc(100%-5.75rem)] max-w-[calc(100%-5.75rem)] sm:basis-0 sm:max-w-none min-w-0">
                 <div className="flex items-center gap-1.5 mb-1 flex-wrap">
                   <h3 className="font-bold text-sm sm:text-base text-gray-900 dark:text-gray-100 leading-snug break-words">
                     {t.name}
@@ -228,31 +228,31 @@ export default function ProSection({ type, title, icon, description, hideEmptyMe
             const site = siteDe(pro);
 
             return (
-              <div key={pro.id} className="bg-white dark:bg-gray-800 rounded-2xl shadow-sm ring-1 ring-gray-200 dark:ring-gray-700 overflow-hidden hover:shadow-lg transition-shadow flex">
+              <div key={pro.id} className="bg-white dark:bg-gray-800 rounded-2xl shadow-sm ring-1 ring-gray-200 dark:ring-gray-700 overflow-hidden hover:shadow-lg transition-shadow flex flex-wrap sm:flex-nowrap content-start">
 
                 {/* ── COLONNE GAUCHE : PHOTO + BOUTON RDV ── */}
-                <div className="flex flex-col items-stretch w-32 sm:w-40 bg-gray-50 dark:bg-gray-800 flex-shrink-0">
-                  <div className="relative w-full h-28 sm:h-32 bg-gray-100 dark:bg-gray-700">
+                <div className="contents sm:flex sm:flex-col sm:items-stretch sm:w-40 bg-gray-50 dark:bg-gray-800 flex-shrink-0">
+                  <div className="relative w-20 h-20 mt-3 ms-3 rounded-xl overflow-hidden sm:w-full sm:h-32 sm:m-0 sm:rounded-none bg-gray-100 dark:bg-gray-700 flex-shrink-0">
                     <LogoEtablissement src={pro.photo || site?.logo_url} name={pro.name} type={pro.type || type} fontSize={40} />
                   </div>
                   {site && vitrinePath && (
                     <button
                       onClick={() => navigate(`/${vitrinePath}/${site.tenant_code}`)}
-                      className="mt-2 mx-1 flex items-center justify-center gap-1 min-h-[32px] px-2 py-1 bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] sm:text-xs font-semibold rounded-xl transition-colors"
+                      className="order-last grow mx-2 mb-3 sm:order-none sm:grow-0 sm:mt-2 sm:mx-1 sm:mb-0 flex items-center justify-center gap-1 min-h-[32px] px-2 py-1 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold rounded-xl transition-colors"
                     >
                       {tr("🌐 Voir le site")}
                     </button>
                   )}
                   <button
                     onClick={() => navigate(`/rendez-vous/${pro.id}`)}
-                    className="mt-2 mx-1 mb-2 flex items-center justify-center gap-1 min-h-[32px] px-2 py-1 bg-green-600 hover:bg-green-700 text-white text-[11px] sm:text-xs font-semibold rounded-xl transition-colors"
+                    className="order-last grow mx-2 mb-3 sm:order-none sm:grow-0 sm:mt-2 sm:mx-1 sm:mb-2 flex items-center justify-center gap-1 min-h-[32px] px-2 py-1 bg-green-600 hover:bg-green-700 text-white text-xs font-semibold rounded-xl transition-colors"
                   >
                     {tr("📅 Prendre rendez-vous")}
                   </button>
                 </div>
 
                 {/* ── INFOS PRINCIPALES ── */}
-                <div className="p-3 sm:p-4 flex flex-col flex-1 min-w-0">
+                <div className="p-3 sm:p-4 flex flex-col flex-1 basis-[calc(100%-5.75rem)] max-w-[calc(100%-5.75rem)] sm:basis-0 sm:max-w-none min-w-0">
 
                   {/* Nom */}
                   <div className="flex items-center gap-1.5 mb-1 flex-wrap">

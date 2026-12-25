@@ -474,7 +474,7 @@ export default function CliniqueVitrine() {
             <h2 style={{ fontSize: 30, fontWeight: 800, color: "#0f172a", marginBottom: 8 }}>{tr("Nous Contacter")}</h2>
             <p style={{ color: "#64748b", fontSize: 15 }}>{tr("Nos équipes sont disponibles pour répondre à vos questions.")}</p>
           </div>
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 24, maxWidth: 1000, margin: "0 auto" }} className="services-grid">
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 24, maxWidth: 1000, margin: "0 auto" }} className="grille-contacts services-grid">
             {[
               { icon: "📞", label: "Téléphone", val: clinic.phone || tr("Après rendez-vous accepté") },
               { icon: "✉️", label: "Email", val: clinic.email || tr("Après rendez-vous accepté") },

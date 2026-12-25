@@ -20,6 +20,18 @@
   padding-bottom: 6px !important;
 }
 
+/* Un e-mail ou un mot très long revient à la ligne dans sa carte */
+.pro-page div {
+  overflow-wrap: break-word;
+}
+
+/* En-tête d'une gestion : le nom de l'établissement s'affiche en entier, à la ligne si
+   besoin, sur tablette et ordinateur comme sur téléphone */
+.pro-page .gestion-entete :is(h1, [style*="font-weight: 800"][style*="text-overflow: ellipsis"]) {
+  white-space: normal !important;
+  overflow-wrap: break-word;
+}
+
 @media (max-width: 640px) {
   /* Sections pleine largeur : 12 px de marge de chaque côté */
   .pro-page section,
@@ -56,6 +68,51 @@
   .pro-page [style*="grid-template-columns: repeat(2, 1fr) repeat(2, 1fr)"],
   .pro-page [style*="grid-template-columns: repeat(2,1fr) repeat(2,1fr)"] {
     grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+
+  /* Coordonnées d'un site : une par ligne, l'e-mail et le téléphone ne sont plus coupés */
+  .pro-page .grille-contacts {
+    grid-template-columns: minmax(0, 1fr) !important;
+    gap: 12px !important;
+  }
+
+  /* Choix courts (type de publication…) : 3 petits boutons côte à côte */
+  .pro-page .grille-choix {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  }
+
+  /* Petites cartes (chiffres clés, lits, tables…) : 2 par ligne au lieu d'une seule */
+  .pro-page [style*="minmax(130px"],
+  .pro-page [style*="minmax(145px"],
+  .pro-page [style*="minmax(150px"],
+  .pro-page [style*="minmax(160px"],
+  .pro-page [style*="minmax(170px"],
+  .pro-page [style*="minmax(180px"] {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+  .pro-page [style*="minmax(1"][style*="gap: 1"] {
+    gap: 10px !important;
+  }
+
+  /* Chiffres clés avec une icône à gauche : l'icône passe au-dessus, le montant tient en entier */
+  .pro-page .cartes-chiffres > div {
+    flex-direction: column;
+    align-items: flex-start !important;
+    gap: 8px !important;
+    padding: 12px !important;
+  }
+  .pro-page .cartes-chiffres > div > :last-child > :last-child {
+    font-size: 17px !important;
+    line-height: 1.2 !important;
+  }
+
+  /* Tableaux : les colonnes gardent une largeur lisible, le tableau défile au doigt
+     (les noms ne sont plus écrits un mot par ligne) */
+  .pro-page :is(th, td) {
+    min-width: 96px;
+  }
+  .pro-page :is(th, td):first-child {
+    min-width: 132px;
   }
 
   /* Grilles « auto-fill minmax(240px+) » : jamais plus large que l'écran */
@@ -104,6 +161,10 @@
   .pro-page .gestion-entete {
     flex-wrap: wrap;
     row-gap: 10px;
+  }
+  .pro-page .gestion-entete :is(h1, [style*="font-weight: 800"][style*="text-overflow: ellipsis"]) {
+    font-size: 18px !important;
+    line-height: 1.25;
   }
   .pro-page .gestion-entete-actions {
     flex: 1 0 100% !important;
@@ -178,5 +239,24 @@
   .pro-page video,
   .pro-page iframe {
     max-width: 100%;
+  }
+}
+
+/* Très petit téléphone : les cartes à deux par ligne laissent plus de place au texte */
+@media (max-width: 350px) {
+  .pro-page [style*="grid-template-columns: repeat(4,"] > div,
+  .pro-page [style*="minmax(1"] > div {
+    padding-left: 8px !important;
+    padding-right: 8px !important;
+  }
+  .pro-page .grille-choix {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+  .pro-page [style*="display: grid"] [style*="text-transform: uppercase"] {
+    font-size: 10px !important;
+    letter-spacing: 0 !important;
+  }
+  .pro-page [style*="grid-template-columns: repeat(4,"] > div > [style*="font-size: 22px"][style*="font-weight: 800"] {
+    font-size: 15px !important;
   }
 }

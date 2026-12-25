@@ -1,6 +1,7 @@
 ﻿import { Fragment, useState, useEffect, useCallback } from "react";
 import AccesRefuseGestion from "../components/AccesRefuseGestion";
 import { useParams, useNavigate } from "react-router-dom";
+import { useEcranTelephone } from "../hooks/useEcranTelephone";
 import { getSessionUser, isAdmin, getPhotoUrl } from "../utils/auth";
 import CartePatient from "../components/CartePatient";
 import { useImpressionCarte } from "../utils/impressionCarte";
@@ -157,6 +158,7 @@ export default function GestionClinique() {
   const navigate = useNavigate();
   const [section, setSection] = useState<Section>("dashboard");
   const [collapsed, setCollapsed] = useState(() => window.innerWidth < 768);
+  const isMobile = useEcranTelephone(setCollapsed);
   const [tenant, setTenant] = useState<EtablissementClinique | null>(null);
   const [myRole, setMyRole] = useState<string>("Admin");
   const [stats, setStats] = useState<StatsClinique | null>(null);
@@ -484,7 +486,6 @@ export default function GestionClinique() {
   // Espaces de référence (propriétaire « ADMIN-G7 ») : ce sont ceux de l'administrateur,
   // il les utilise comme un pro (Paramètres, bouton « Installer l'application »…)
   const isAdminViewing = isAdmin(currentUser) && tenant.owner_numero_h !== "ADMIN-G7" && currentUser?.numeroH !== tenant.owner_numero_h;
-  const isMobile = window.innerWidth < 768;
   const filteredPatients = patients
     .filter(p => !search || `${p.nom} ${p.prenom} ${p.numero_matricule}`.toLowerCase().includes(search.toLowerCase()))
     .filter(p => !bloodFilter || p.groupe_sanguin === bloodFilter);
@@ -538,7 +539,7 @@ export default function GestionClinique() {
             const isUrgent = n.id === "appointments" && stats?.urgences > 0;
             return (
               <button key={n.id} onClick={() => loadSection(n.id)} title={collapsed ? n.label : undefined}
-                style={{ display: "flex", alignItems: "center", gap: 9, width: "100%", padding: "9px 11px", borderRadius: 8, marginBottom: 2, border: "none", cursor: "pointer", fontSize: 13, fontWeight: active ? 600 : 500, transition: "all 0.15s", justifyContent: collapsed ? "center" : "flex-start", background: active ? "rgba(13,148,136,0.1)" : "transparent", color: active ? "#0f766e" : "#334155", boxShadow: active ? `inset 2px 0 0 ${TEAL}` : "none" }}>
+                style={{ display: "flex", alignItems: "center", gap: 9, width: "100%", padding: collapsed ? "9px 0" : "9px 11px", borderRadius: 8, marginBottom: 2, border: "none", cursor: "pointer", fontSize: 13, fontWeight: active ? 600 : 500, transition: "all 0.15s", justifyContent: collapsed ? "center" : "flex-start", background: active ? "rgba(13,148,136,0.1)" : "transparent", color: active ? "#0f766e" : "#334155", boxShadow: active ? `inset 2px 0 0 ${TEAL}` : "none" }}>
                 <svg width="16" height="16" fill="none" stroke={active ? TEAL : "#64748b"} strokeWidth={active ? 2.2 : 1.8} viewBox="0 0 24 24" style={{ flexShrink: 0 }}>
                   <path strokeLinecap="round" strokeLinejoin="round" d={n.icon} />
                 </svg>
@@ -550,7 +551,7 @@ export default function GestionClinique() {
         </nav>
         <div style={{ borderTop: "1px solid #e2e8f0", padding: 8, flexShrink: 0 }}>
           <button onClick={() => goToMoftal(navigate)} title={collapsed ? "Retour sur Moftal" : undefined}
-            style={{ display: "flex", alignItems: "center", gap: 9, width: "100%", padding: "8px 11px", borderRadius: 8, border: "none", cursor: "pointer", background: "transparent", color: "#475569", fontSize: 12, justifyContent: collapsed ? "center" : "flex-start" }}
+            style={{ display: "flex", alignItems: "center", gap: 9, width: "100%", padding: collapsed ? "8px 0" : "8px 11px", borderRadius: 8, border: "none", cursor: "pointer", background: "transparent", color: "#475569", fontSize: 12, justifyContent: collapsed ? "center" : "flex-start" }}
             onMouseEnter={e => { (e.currentTarget as HTMLElement).style.color = "#0f172a"; }}
             onMouseLeave={e => { (e.currentTarget as HTMLElement).style.color = "#475569"; }}>
             <MoftalMark />
@@ -589,7 +590,7 @@ export default function GestionClinique() {
             {/* Hamburger visible uniquement sur mobile quand sidebar fermée */}
             {collapsed && (
               <button onClick={() => setCollapsed(false)}
-                style={{ border: "none", background: "transparent", cursor: "pointer", padding: 4, color: "#64748b", display: "flex", alignItems: "center" }}>
+                style={{ border: "none", background: "transparent", cursor: "pointer", padding: 4, flexShrink: 0, color: "#64748b", display: "flex", alignItems: "center" }}>
                 <svg width="22" height="22" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" d="M4 6h16M4 12h16M4 18h16" />
                 </svg>
@@ -889,7 +890,7 @@ export default function GestionClinique() {
                   { id: "requests", label: "Demandes en ligne", badge: appointmentRequests.filter(r => r.statut === "nouvelle").length },
                 ] as { id: "list"|"requests"; label: string; badge?: number }[]).map(t => (
                   <button key={t.id} onClick={() => setAppointmentsTab(t.id)}
-                    style={{ flex: 1, display: "flex", alignItems: "center", justifyContent: "center", gap: 7, padding: "9px 10px", borderRadius: 7, border: "none", cursor: "pointer", fontSize: 13, fontWeight: appointmentsTab === t.id ? 700 : 500, background: appointmentsTab === t.id ? TEAL : "transparent", color: appointmentsTab === t.id ? "white" : "#64748b", transition: "all 0.15s" }}>
+                    style={{ flex: "1 1 auto", display: "flex", alignItems: "center", justifyContent: "center", gap: 7, padding: "9px 10px", borderRadius: 7, border: "none", cursor: "pointer", fontSize: 13, fontWeight: appointmentsTab === t.id ? 700 : 500, background: appointmentsTab === t.id ? TEAL : "transparent", color: appointmentsTab === t.id ? "white" : "#64748b", transition: "all 0.15s" }}>
                     {t.label}
                     {!!t.badge && (
                       <span style={{ background: appointmentsTab === t.id ? "rgba(255,255,255,0.25)" : "#ef4444", color: "white", fontSize: 10, fontWeight: 700, padding: "1px 7px", borderRadius: 10 }}>{t.badge}</span>
@@ -1010,12 +1011,12 @@ export default function GestionClinique() {
                 </div>
               ) : prescriptions.map(p => (
                 <div key={p.id} style={{ background: "white", borderRadius: 12, border: "1px solid #e2e8f0", padding: 20, boxShadow: "0 1px 3px rgba(0,0,0,0.06)" }}>
-                  <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", marginBottom: 12 }}>
-                    <div>
+                  <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", flexWrap: "wrap", gap: 10, marginBottom: 12 }}>
+                    <div style={{ minWidth: 0 }}>
                       <div style={{ fontWeight: 700, color: "#0f172a", fontSize: 15 }}>{p.p_prenom} {p.p_nom}</div>
                       <div style={{ fontSize: 12, color: "#64748b", marginTop: 2 }}>{fmtDate(p.date_prescription || p.created_at)} · Dr. {p.s_nom || "?"}</div>
                     </div>
-                    <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
+                    <div style={{ display: "flex", flexWrap: "wrap", gap: 8, alignItems: "center" }}>
                       <span style={{ padding: "3px 10px", background: "#f0fdfa", color: TEAL_DARK, borderRadius: 20, fontSize: 11, fontWeight: 600, fontFamily: "monospace" }}>N° {p.numero_ordo}</span>
                       <button onClick={() => printPrescription(p, tenant.name, tenant.logo_url)} style={{ display: "flex", alignItems: "center", gap: 5, padding: "5px 12px", background: "#f0fdfa", color: TEAL_DARK, border: `1px solid #99f6e4`, borderRadius: 8, cursor: "pointer", fontSize: 12, fontWeight: 600 }}>
                         <svg width="12" height="12" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" /></svg>
@@ -1445,14 +1446,14 @@ export default function GestionClinique() {
               </div>
 
               {/* Sous-onglets */}
-              <div style={{ display: "flex", gap: 4, background: "white", borderRadius: 10, padding: 5, border: "1px solid #e2e8f0" }}>
+              <div style={{ display: "flex", flexWrap: "wrap", gap: 4, background: "white", borderRadius: 10, padding: 5, border: "1px solid #e2e8f0" }}>
                 {([
                   { id: "pending", label: "Ordonnances en attente", badge: pharmacyStats?.pending },
                   { id: "stock",   label: "Stock médicaments",      badge: pharmacyStats?.rupture ? `${pharmacyStats.rupture} rupture${pharmacyStats.rupture>1?"s":""}` : null },
                   { id: "history", label: "Historique dispensation" },
                 ] as { id: "pending"|"stock"|"history"; label: string; badge?: number }[]).map(t => (
                   <button key={t.id} onClick={() => setPharmacyTab(t.id)}
-                    style={{ flex: 1, display: "flex", alignItems: "center", justifyContent: "center", gap: 7, padding: "9px 10px", borderRadius: 7, border: "none", cursor: "pointer", fontSize: 13, fontWeight: pharmacyTab === t.id ? 700 : 500, background: pharmacyTab === t.id ? TEAL : "transparent", color: pharmacyTab === t.id ? "white" : "#64748b", transition: "all 0.15s" }}>
+                    style={{ flex: "1 1 auto", display: "flex", alignItems: "center", justifyContent: "center", gap: 7, padding: "9px 10px", borderRadius: 7, border: "none", cursor: "pointer", fontSize: 13, fontWeight: pharmacyTab === t.id ? 700 : 500, background: pharmacyTab === t.id ? TEAL : "transparent", color: pharmacyTab === t.id ? "white" : "#64748b", transition: "all 0.15s" }}>
                     {t.label}
                     {t.badge != null && t.badge !== 0 && (
                       <span style={{ background: pharmacyTab === t.id ? "rgba(255,255,255,0.25)" : "#ef4444", color: pharmacyTab === t.id ? "white" : "white", fontSize: 10, fontWeight: 700, padding: "1px 7px", borderRadius: 10 }}>{t.badge}</span>

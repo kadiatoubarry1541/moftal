@@ -807,7 +807,7 @@ export default function Enfants({ inline, focusNumeroH }: { inline?: boolean; fo
                                           </span>
                                         )}
                                       </div>
-                                      <p className={`text-[9px] sm:text-[10px] font-extrabold leading-tight text-center truncate w-full transition-colors ${isActive ? tile.activeText : 'text-slate-700'}`}>{tile.label}</p>
+                                      <p className={`text-[10px] sm:text-[11px] font-extrabold leading-tight text-center line-clamp-2 break-words w-full transition-colors ${isActive ? tile.activeText : 'text-slate-700'}`}>{tile.label}</p>
                                     </button>
                                   )
                                 })}

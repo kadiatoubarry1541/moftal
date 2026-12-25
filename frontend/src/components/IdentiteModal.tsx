@@ -107,7 +107,7 @@ export default function IdentiteModal({
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center justify-between gap-2">
-          <h3 className="text-lg sm:text-2xl font-bold truncate">Identité</h3>
+          <h3 className="text-base min-[360px]:text-lg sm:text-2xl font-bold">Identité</h3>
           <div className="flex items-center gap-1 sm:gap-2 flex-shrink-0">
             {/* Bouton Paramètres ⚙️ */}
             <div className="relative">

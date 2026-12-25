@@ -196,12 +196,12 @@ export default function PrendreRendezVous() {
     <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
       <div className="max-w-2xl mx-auto px-4 py-6">
         {/* Header */}
-        <div className="flex items-center gap-3 mb-6">
+        <div className="flex flex-wrap items-center gap-3 mb-6">
           <button onClick={() => mode === "choose" ? navigate(-1) : setMode("choose")} className="min-h-[44px] px-4 py-2 bg-gray-100 dark:bg-gray-700 hover:bg-gray-200 dark:hover:bg-gray-600 rounded-lg text-gray-700 dark:text-gray-200 font-medium transition-colors whitespace-nowrap shrink-0">
             {tr("← Retour")}
           </button>
           <span className="text-2xl">{typeInfo.icon}</span>
-          <div>
+          <div className="w-full sm:w-auto sm:flex-1 min-w-0">
             <h1 className="text-lg sm:text-xl font-bold text-gray-900 dark:text-gray-100">{account.name}</h1>
             <p className="text-sm text-gray-500">{tr(typeInfo.label)} • {account.city}</p>
           </div>

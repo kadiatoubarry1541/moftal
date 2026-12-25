@@ -386,20 +386,20 @@ export default function GestionBeauty() {
                     </div>
                   </div>
                   {bk.statut === "en_attente" && (
-                    <div style={{ display: "flex", gap: 6, marginTop: 8 }}>
+                    <div style={{ display: "flex", flexWrap: "wrap", gap: 6, marginTop: 8 }}>
                       <button onClick={() => patchBooking(bk.id, "confirme")}  style={btn("#eff6ff", "#2563eb")}>Confirmer</button>
                       <button onClick={() => patchBooking(bk.id, "en_cours")}  style={btn("#f0fdf0", "#1a8f1a")}>Démarrer</button>
                       <button onClick={() => patchBooking(bk.id, "annule")}    style={btn("#fef2f2", "#dc2626")}>Annuler</button>
                     </div>
                   )}
                   {bk.statut === "confirme" && (
-                    <div style={{ display: "flex", gap: 6, marginTop: 8 }}>
+                    <div style={{ display: "flex", flexWrap: "wrap", gap: 6, marginTop: 8 }}>
                       <button onClick={() => patchBooking(bk.id, "en_cours")}  style={btn("#f0fdf0", "#1a8f1a")}>Démarrer</button>
                       <button onClick={() => patchBooking(bk.id, "annule")}    style={btn("#fef2f2", "#dc2626")}>Annuler</button>
                     </div>
                   )}
                   {bk.statut === "en_cours" && (
-                    <div style={{ display: "flex", gap: 6, marginTop: 8 }}>
+                    <div style={{ display: "flex", flexWrap: "wrap", gap: 6, marginTop: 8 }}>
                       <button onClick={() => patchBooking(bk.id, "termine")}   style={btn(COLOR)}>Terminé ✓</button>
                     </div>
                   )}
