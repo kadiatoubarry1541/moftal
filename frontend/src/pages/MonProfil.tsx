@@ -193,7 +193,7 @@ export default function MonProfil() {
 
       {/* Barre de navigation dédiée */}
       <header className="sticky top-0 z-50 bg-white border-b border-gray-200 shadow-sm">
-        <div className="max-w-3xl mx-auto px-4 min-h-14 py-1.5 flex items-center gap-3">
+        <div className="max-w-3xl lg:max-w-5xl mx-auto px-4 min-h-14 py-1.5 flex items-center gap-3">
           <button
             onClick={() => navigate(-1)}
             className="w-10 h-10 rounded-full bg-gray-100 hover:bg-gray-200 flex items-center justify-center transition-colors flex-shrink-0"
@@ -212,7 +212,7 @@ export default function MonProfil() {
         </div>
       </header>
 
-    <div className="max-w-3xl mx-auto px-4 sm:px-6 py-6">
+    <div className="w-full max-w-3xl lg:max-w-5xl mx-auto px-4 sm:px-6 py-6">
 
       {/* Header Principal */}
       <div

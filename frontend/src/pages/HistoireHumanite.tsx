@@ -712,7 +712,7 @@ export default function HistoireHumanite({ estAbonne = true }: { estAbonne?: boo
                 ✍️ {t('recit.write_my_story')} (G96)
               </button>
               <button onClick={() => navigate(-1)}
-                className="bg-white text-black px-5 py-2.5 rounded-lg font-semibold hover:bg-gray-100 transition-colors shadow-md text-sm border-2 border-white">
+                className="shrink-0 whitespace-nowrap bg-white text-black px-5 py-2.5 rounded-lg font-semibold hover:bg-gray-100 transition-colors shadow-md text-sm border-2 border-white">
                 {t('btn.back_arrow')}
               </button>
             </div>

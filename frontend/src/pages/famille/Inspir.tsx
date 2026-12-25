@@ -457,7 +457,7 @@ export default function Inspir() {
 
       {/* ── Header ── */}
       <div className="bg-white shadow-sm border-b sticky top-0 z-20">
-        <div className="max-w-3xl mx-auto px-4 py-3 flex items-center gap-1">
+        <div className="max-w-3xl lg:max-w-6xl mx-auto px-4 py-3 flex items-center gap-1">
           <BoutonRetour forme="sombre" secours="/famille" className="-ml-3" />
           <div className="min-w-0 flex-1">
             <h1 className="text-xl font-black text-gray-900">🤝 Inspir</h1>
@@ -482,7 +482,7 @@ export default function Inspir() {
       {/* ── Sections : Tout + celles ouvertes à la personne (comme la messagerie familiale) ── */}
       {sections.length > 1 && (
         <div className="bg-white border-b">
-          <div className="max-w-3xl mx-auto px-4">
+          <div className="max-w-3xl lg:max-w-6xl mx-auto px-4">
             <div className="flex gap-2 py-2.5 overflow-x-auto" style={{ scrollbarWidth: 'none' }}>
               {(['tout', ...sections] as SectionTab[]).map(id => {
                 const active = sectionTab === id;
@@ -501,7 +501,7 @@ export default function Inspir() {
         </div>
       )}
 
-      <div className="max-w-3xl mx-auto px-4 py-5 space-y-5">
+      <div className="max-w-3xl lg:max-w-6xl mx-auto px-4 py-5 space-y-5">
 
 
         {/* ════════════ FIL : vidéos, photos et audio ensemble ════════════ */}
@@ -592,7 +592,7 @@ export default function Inspir() {
                 <p className="text-gray-300 text-xs mt-1">Soyez le premier à publier !</p>
               </div>
             ) : (
-              <div className="-mx-4 sm:mx-0 space-y-3" style={{ maxWidth: 'none' }}>
+              <div className="-mx-4 sm:mx-0 grid grid-cols-1 gap-3 lg:grid-cols-2 items-start" style={{ maxWidth: 'none' }}>
                 {feedPosts.map(post => {
                   const mediaUrl = mediaSrc(post.mediaUrl);
                   const author = post.authorName || post.author || post.numeroH || 'Membre';

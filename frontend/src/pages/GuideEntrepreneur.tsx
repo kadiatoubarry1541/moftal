@@ -352,7 +352,7 @@ export default function GuideEntrepreneur() {
   ];
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-green-50">
+    <div className="break-words min-h-screen bg-gradient-to-br from-blue-50 via-white to-green-50">
       <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-8">
         <BoutonRetour className="mb-4" />
         {/* Header */}
