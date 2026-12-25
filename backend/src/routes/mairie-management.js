@@ -4,6 +4,7 @@ import { authenticate } from '../middleware/auth.js';
 import { sequelize } from '../config/database.js';
 import { enforceGestionAccess } from '../middleware/gestionAccessGuard.js';
 import { avecAccesEmployes, ajouterRoutesAccesEmployes } from '../utils/accesEmployes.js';
+import { enregistrerParametres } from '../utils/routeParametres.js';
 
 const router = express.Router();
 
@@ -79,29 +80,7 @@ router.get('/:tenantCode/info', authenticate, verifyTenant, (req, res) => {
 });
 
 // PUT /api/mairie-mgmt/:tenantCode/settings
-router.put('/:tenantCode/settings', authenticate, verifyTenant, async (req, res) => {
-  try {
-    const { name, logo_url, address, phone, email, description } = req.body;
-    const code = req.params.tenantCode;
-    await sequelize.query(
-      `UPDATE management_tenants SET
-        name        = COALESCE(:name, name),
-        logo_url    = COALESCE(NULLIF(:logo, ''), logo_url),
-        address     = :address,
-        phone       = :phone,
-        email       = :email,
-        description = :desc
-       WHERE tenant_code = :code`,
-      { replacements: { name: name || null, hasLogo: logo_url !== undefined, logo: logo_url || null, address: address || null, phone: phone || null, email: email || null, desc: description || null, code } }
-    );
-    const [updated] = await sequelize.query(
-      `SELECT * FROM management_tenants WHERE tenant_code = :code LIMIT 1`,
-      { replacements: { code }, type: sequelize.QueryTypes.SELECT }
-    );
-    await syncAccountFromTenant(req.params.tenantCode);
-    res.json({ success: true, tenant: updated });
-  } catch (e) { res.status(500).json({ success: false, message: e.message }); }
-});
+router.put('/:tenantCode/settings', authenticate, verifyTenant, enregistrerParametres);
 
 // GET /api/mairie-mgmt/:tenantCode/dashboard
 router.get('/:tenantCode/dashboard', authenticate, verifyTenant, async (req, res) => {

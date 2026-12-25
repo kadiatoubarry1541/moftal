@@ -14,6 +14,7 @@ import { avecAccesEmployes, ajouterRoutesAccesEmployes, accesDuPersonnel, defini
 import { ajouterRoutesCoursEtBibliotheque, personnelRelie, nomPersonnel, preparerColonnesSite, champsSitePersonnel, enregistrerDroitsEnseignant, preparerDroitsEnseignant, numeroHComplet } from './schoolCoursBibliotheque.js';
 import { photoDepuisFormulaire } from '../services/fichiersBase.js';
 import { prochainNumero } from '../utils/prochainNumero.js';
+import { enregistrerParametres } from '../utils/routeParametres.js';
 
 const router = attraperErreursAsync(express.Router());
 
@@ -284,32 +285,7 @@ router.get('/:tenantCode/info', authenticate, verifyTenant, async (req, res) => 
 });
 
 // PUT /:tenantCode/settings — mise à jour nom, logo, contact
-router.put('/:tenantCode/settings', authenticate, verifyTenant, async (req, res) => {
-  try {
-    await ensureTenantExtraColumns();
-    const { name, logo_url, address, phone, email, description, horaires, phone_urgence } = req.body;
-    const code = req.params.tenantCode;
-    await sequelize.query(
-      `UPDATE management_tenants SET
-        name          = COALESCE(:name, name),
-        logo_url      = COALESCE(NULLIF(:logo, ''), logo_url),
-        address       = :address,
-        phone         = :phone,
-        email         = :email,
-        description   = :desc,
-        horaires      = :horaires,
-        phone_urgence = :phone_urgence
-       WHERE tenant_code = :code`,
-      { replacements: { name: name || null, hasLogo: logo_url !== undefined, logo: logo_url || null, address: address || null, phone: phone || null, email: email || null, desc: description || null, horaires: horaires || null, phone_urgence: phone_urgence || null, code } }
-    );
-    const [updated] = await sequelize.query(
-      `SELECT * FROM management_tenants WHERE tenant_code = :code LIMIT 1`,
-      { replacements: { code }, type: sequelize.QueryTypes.SELECT }
-    );
-    await syncAccountFromTenant(req.params.tenantCode);
-    res.json({ success: true, tenant: updated });
-  } catch (e) { res.status(500).json({ success: false, message: e.message }); }
-});
+router.put('/:tenantCode/settings', authenticate, verifyTenant, enregistrerParametres);
 
 // GET /dashboard
 router.get('/:tenantCode/dashboard', authenticate, verifyTenant, async (req, res) => {

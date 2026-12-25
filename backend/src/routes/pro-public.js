@@ -9,8 +9,17 @@ import { authenticate } from '../middleware/auth.js';
 import { ensureTenantExtraColumns } from './clinic-management.js';
 import { ensureEnrollRequestsTable, ensureSchoolReviewsTable } from './school-management.js';
 import { preparerDemandesImmo, preparerMediaBien } from './immo-management.js';
+import { masquerContacts } from '../utils/filtreContacts.js';
+import { estUrgence } from '../utils/contactsPro.js';
 
 const router = express.Router();
+
+// Un numéro ou un e-mail glissé dans une annonce ou un article n'est jamais montré au public (règle 5)
+router.use((req, res, next) => {
+  const envoyer = res.json.bind(res);
+  res.json = (corps) => envoyer(typesEnBase(req.path.split('/').filter((x) => x && x !== 'list')[0]).some(estUrgence) ? corps : masquerContacts(corps));
+  next();
+});
 
 // Type dans l'URL du site client → type(s) réellement enregistrés dans
 // management_tenants.type (= professional_accounts.type). Ex. : l'immobilier est
