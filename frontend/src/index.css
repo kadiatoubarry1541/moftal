@@ -942,7 +942,7 @@ html[data-langue="ar"] :is(p, h1, h2, h3, h4, h5, h6, li, dt, dd, label, td, th,
 @media (max-height: 500px) and (orientation: landscape) {
   .accueil-ecran { height: auto; }
   .accueil-entete { position: relative !important; }
-  .accueil-ecran { padding-bottom: 68px; }
+  .accueil-ecran { padding-bottom: 86px; }
   .accueil-menu { position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; }
   .annonce-accueil { width: min(100%, 480px); }
 }
