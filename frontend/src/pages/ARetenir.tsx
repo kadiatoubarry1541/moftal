@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { jetonSession } from '../utils/auth';
 import { useNavigate } from 'react-router-dom';
 import toast from 'react-hot-toast';
 
@@ -160,8 +161,7 @@ export default function ARetenir() {
 
   const loadUserStories = async (numeroH: string) => {
     try {
-      const session = localStorage.getItem("session_user");
-      const token = session ? JSON.parse(session).token : null;
+      const token = jetonSession();
       const response = await fetch(`${import.meta.env.VITE_API_URL || 'http://localhost:5002'}/api/user-stories/${numeroH}`, {
         headers: token ? { 'Authorization': `Bearer ${token}` } : {}
       });
@@ -225,9 +225,7 @@ export default function ARetenir() {
         photos: section.photos || [],
         videos: section.videos || []
       };
-
-      const session2 = localStorage.getItem("session_user");
-      const authToken = session2 ? JSON.parse(session2).token : null;
+      const authToken = jetonSession();
       const response = await fetch(`${import.meta.env.VITE_API_URL || 'http://localhost:5002'}/api/user-stories`, {
         method: 'POST',
         headers: {
@@ -277,8 +275,7 @@ export default function ARetenir() {
     setSaving(true);
     try {
       await handleSave(sectionId);
-      const session = localStorage.getItem("session_user");
-      const token = session ? JSON.parse(session).token : null;
+      const token = jetonSession();
       const response = await fetch(`${import.meta.env.VITE_API_URL || 'http://localhost:5002'}/api/user-stories/publish`, {
         method: 'POST',
         headers: {
@@ -316,8 +313,7 @@ export default function ARetenir() {
     if (!userData) return;
     if (!window.confirm('Voulez-vous vraiment supprimer cette publication ? Elle sera retirée de l\'Histoire de l\'Humanité.')) return;
     try {
-      const session = localStorage.getItem("session_user");
-      const token = session ? JSON.parse(session).token : null;
+      const token = jetonSession();
       const response = await fetch(`${import.meta.env.VITE_API_URL || 'http://localhost:5002'}/api/user-stories/publish/${sectionId}`, {
         method: 'DELETE',
         headers: {
@@ -355,9 +351,7 @@ export default function ARetenir() {
       formData.append('sectionId', sectionId);
       formData.append('type', type);
       formData.append('numeroH', userData.numeroH);
-
-      const sessionUpload = localStorage.getItem("session_user");
-      const token = sessionUpload ? JSON.parse(sessionUpload).token : null;
+      const token = jetonSession();
       const response = await fetch(`${import.meta.env.VITE_API_URL || 'http://localhost:5002'}/api/user-stories/upload`, {
         method: 'POST',
         headers: { ...(token ? { 'Authorization': `Bearer ${token}` } : {}) },
@@ -422,9 +416,7 @@ export default function ARetenir() {
           videos: section.videos || []
         };
       });
-
-      const sessionAll = localStorage.getItem("session_user");
-      const authTokenAll = sessionAll ? JSON.parse(sessionAll).token : null;
+      const authTokenAll = jetonSession();
       const response = await fetch(`${import.meta.env.VITE_API_URL || 'http://localhost:5002'}/api/user-stories/all`, {
         method: 'POST',
         headers: {

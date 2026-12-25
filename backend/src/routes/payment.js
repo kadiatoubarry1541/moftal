@@ -69,30 +69,17 @@ export const PRIX_GALERIE_HORS_AFRIQUE_AN   = 100000; // GNF/an  (double)
 export const PRIX_OUTILS_AFRIQUE      = PRIX_INFO_MOFTAL_AFRIQUE_AN;
 export const PRIX_OUTILS_HORS_AFRIQUE = PRIX_INFO_MOFTAL_HORS_AFRIQUE_AN;
 
-// ─── Types du GRAND secteur (prix plus élevés) ───────────────────────────────
-export const GRAND_SECTEUR = ['clinic', 'school', 'supplier', 'enterprise'];
-// Tout ce qui n'est pas dans GRAND_SECTEUR = PETIT SECTEUR
+// ─── Abonnement des professionnels (page Services) — après 3 mois gratuits ────
+// Prix par mois (GNF), fixés par la propriétaire :
+//  - Visibilité + Gestion Interne : écoles 15 000, tous les autres (santé comprise) 20 000 ;
+//  - Visibilité + Rendez-vous : tarifs d'origine (10 000 ; 20 000 pour les grands
+//    établissements ; 1 000 pour les ONG), jamais plus que la formule complète.
+export const PRIX_PRO_MOIS = { ecole: 15000, autre: 20000 };
+export const PRIX_VISIBILITE_MOIS = { ngo: 1000, clinic: 20000, supplier: 20000, enterprise: 20000, school: 15000, madrasa: 15000, autre: 10000 };
+const TYPES_ECOLE = ['school', 'madrasa'];
 
-// ─── ONG — tarif humanitaire spécial (10 000 GNF/an) ─────────────────────────
-export const PRIX_NGO = { mois: 1000, an: 10000 };
-
-// ─── Visibilité seulement (profil public sur la plateforme) ──────────────────
-// Périodes : mois (mensuel), troisMois (3 mois = 3x le tarif mensuel), an (annuel)
-//                          Petit       Grand
-export const PRIX_VISIBILITE = {
-  petit: { mois:   10000, troisMois:  30000, an:  240000 },
-  grand: { mois:   20000, troisMois:  60000, an:  490000 },
-};
-
-// ─── Gestion Interne (inclut visibilité automatiquement) ─────────────────────
-//                          Petit       Grand
-export const PRIX_GESTION_INTERNE = {
-  petit: { mois:   15000, troisMois:  45000, an:  490000 },
-  grand: { mois:   30000, troisMois:  90000, an:  740000 },
-};
-
-// ─── Vendeurs Échange (moftal_vendor) — paiement mensuel obligatoire, ────────
-// aucun essai gratuit : bloqués dès que le mois n'est pas payé.
+// ─── Vendeurs Échange (moftal_vendor) — prix par mois et par secteur ─────────
+// (3 mois gratuits et mêmes règles que les autres professionnels, voir utils/lancement.js)
 export const PRIX_VENDEUR_ECHANGE = {
   primaire:    20000,
   nourriture:  20000, // rattaché au secteur primaire
@@ -104,10 +91,6 @@ export const PRIX_VENDEUR_ECHANGE = {
 // ─── Abonnement Bibliothèque (lire les livres publiés sur Inspir) ─────────────
 export const PRIX_LIVRES_AFRIQUE_AN      = 5000;  // GNF/an
 export const PRIX_LIVRES_HORS_AFRIQUE_AN = 10000; // GNF/an (double)
-
-// Anciens prix abonnement (compatibilité — remplacés par le nouveau système)
-export const PRIX_ABONNEMENT_PRO_AFRIQUE      = 50000;
-export const PRIX_ABONNEMENT_PRO_HORS_AFRIQUE = 100000;
 
 // ─── Packs de points Galerie Familiale ───────────────────────────────────────
 // Clé = nombre de points. Prix Afrique / prix hors Afrique (double).
@@ -149,35 +132,29 @@ function getPrixIA(pays, periode) {
   return estAfricain(pays) ? PRIX_IA_AFRIQUE_AN : PRIX_IA_HORS_AFRIQUE_AN;
 }
 
-function getPrixAbonnementPro(pays) {
-  return estAfricain(pays) ? PRIX_ABONNEMENT_PRO_AFRIQUE : PRIX_ABONNEMENT_PRO_HORS_AFRIQUE;
-}
-
 function getSecteur(type) {
-  return GRAND_SECTEUR.includes(type) ? 'grand' : 'petit';
+  return TYPES_ECOLE.includes(type) ? 'ecole' : 'autre';
 }
 
-function getPrixVisibilite(type, periode, pays) {
-  // Tarif humanitaire spécial pour les ONG
-  if (type === 'ngo') {
-    const base = PRIX_NGO[periode] || PRIX_NGO.an;
-    return estAfricain(pays) ? base : base * 2;
-  }
-  const secteur = getSecteur(type);
-  const base = PRIX_VISIBILITE[secteur][periode]; // mois | an
-  return estAfricain(pays) ? base : base * 2;
+/** Prix d'une période selon la formule : 3 mois = 3 × le mois ; un an = 10 mois (2 mois offerts). */
+export function getPrixPro(type, periode, pays, formule = 'full') {
+  const nbMois = { mois: 1, troisMois: 3, an: 10 }[periode] || 1;
+  const mois = formule === 'visibility'
+    ? PRIX_VISIBILITE_MOIS[type] ?? PRIX_VISIBILITE_MOIS.autre
+    : PRIX_PRO_MOIS[getSecteur(type)];
+  return mois * nbMois * (estAfricain(pays) ? 1 : 2);
 }
 
-function getPrixGestionInterne(type, periode, pays) {
-  // Tarif humanitaire spécial pour les ONG
-  if (type === 'ngo') {
-    const base = PRIX_NGO[periode] || PRIX_NGO.an;
-    return estAfricain(pays) ? base : base * 2;
-  }
-  const secteur = getSecteur(type);
-  const base = PRIX_GESTION_INTERNE[secteur][periode];
-  return estAfricain(pays) ? base : base * 2;
-}
+/** Formule facturée à un compte : la sienne, ou la complète s'il l'a payée à part. */
+const formuleDe = (compte) => {
+  const { gestionInterneValidUntil: gi, subscriptionValidUntil: vis } = compte;
+  return compte.planType === 'visibility' && !(gi && vis && new Date(gi) >= new Date(vis)) ? 'visibility' : 'full';
+};
+
+/** Prix du mois d'un compte (un vendeur Échange paie le prix de son secteur). */
+const prixMoisCompte = (compte, pays) => compte.type === 'moftal_vendor'
+  ? getPrixVendeurEchange(compte.subSector, pays)
+  : getPrixPro(compte.type, 'mois', pays, formuleDe(compte));
 
 function getPrixVendeurEchange(subSector, pays) {
   const base = PRIX_VENDEUR_ECHANGE[subSector] || PRIX_VENDEUR_ECHANGE.secondaire;
@@ -209,18 +186,10 @@ function calculerExpiration(periode, depuis = null) {
 function calculerMoisDus(proAccount, aLaDate = new Date()) {
   const maintenant = new Date(aLaDate);
   const depart = proAccount.subscriptionValidUntil ? new Date(proAccount.subscriptionValidUntil) : maintenant;
+  if (depart > maintenant) return 0; // suspendu par l'admin pendant une période gratuite ou payée
   let mois = (maintenant.getFullYear() - depart.getFullYear()) * 12 + (maintenant.getMonth() - depart.getMonth());
   if (maintenant.getDate() > depart.getDate()) mois += 1;
   return Math.max(1, mois);
-}
-
-// Prix d'un mois dû : celui de la formule choisie par le pro à l'inscription
-// (Visibilité + Rendez-vous, ou Visibilité + Gestion Interne)
-function tarifMensuelDu(compte, pays) {
-  if (compte.type === 'moftal_vendor') return getPrixVendeurEchange(compte.subSector, pays);
-  return compte.planType === 'visibility'
-    ? getPrixVisibilite(compte.type, 'mois', pays)
-    : getPrixGestionInterne(compte.type, 'mois', pays);
 }
 
 // Tous les pays africains (nom complet et codes ISO courants)
@@ -298,24 +267,21 @@ router.get('/prix-compte-pro', authenticate, async (req, res) => {
     const pays = req.user?.pays || '';
     const secteur = getSecteur(proAcc.type);
     const afrique = estAfricain(pays);
-    const multiply = afrique ? 1 : 2;
-    const isNgo = proAcc.type === 'ngo';
 
     res.json({
       success: true,
-      secteur: isNgo ? 'humanitaire' : secteur,
+      secteur,
       zone: afrique ? 'afrique' : 'hors_afrique',
       type: proAcc.type,
-      tarif_humanitaire: isNgo,
       visibilite: {
-        mois:      getPrixVisibilite(proAcc.type, 'mois', pays),
-        troisMois: getPrixVisibilite(proAcc.type, 'troisMois', pays),
-        an:        getPrixVisibilite(proAcc.type, 'an', pays),
+        mois:      getPrixPro(proAcc.type, 'mois', pays, 'visibility'),
+        troisMois: getPrixPro(proAcc.type, 'troisMois', pays, 'visibility'),
+        an:        getPrixPro(proAcc.type, 'an', pays, 'visibility'),
       },
       gestionInterne: {
-        mois:      getPrixGestionInterne(proAcc.type, 'mois', pays),
-        troisMois: getPrixGestionInterne(proAcc.type, 'troisMois', pays),
-        an:        getPrixGestionInterne(proAcc.type, 'an', pays),
+        mois:      getPrixPro(proAcc.type, 'mois', pays),
+        troisMois: getPrixPro(proAcc.type, 'troisMois', pays),
+        an:        getPrixPro(proAcc.type, 'an', pays),
       },
     });
   } catch (e) {
@@ -341,7 +307,7 @@ router.get('/prix-regularisation', authenticate, async (req, res) => {
 
     const pays = req.user?.pays || '';
     const moisDus = calculerMoisDus(proAcc);
-    const tarifMensuel = tarifMensuelDu(proAcc, pays);
+    const tarifMensuel = prixMoisCompte(proAcc, pays);
 
     res.json({ success: true, bloque: true, moisDus, tarifMensuel, montant: tarifMensuel * moisDus });
   } catch (e) {
@@ -410,10 +376,10 @@ router.get('/acces-gestion-interne', authenticate, async (req, res) => {
       finEssai: proAccount.isTrial ? access.validUntil : null,
       finGestionInterne: access.giValidUntil,
       prixVie: 3000000,
-      // Exactement le prix qui sera encaissé (tarif ONG, tarif hors Afrique)
-      prixMois: getPrixGestionInterne(proAccount.type, 'mois', req.user?.pays),
-      prixTroisMois: getPrixGestionInterne(proAccount.type, 'troisMois', req.user?.pays),
-      prixAn: getPrixGestionInterne(proAccount.type, 'an', req.user?.pays),
+      // Exactement le prix qui sera encaissé (selon le métier, double hors Afrique)
+      prixMois: getPrixPro(proAccount.type, 'mois', req.user?.pays),
+      prixTroisMois: getPrixPro(proAccount.type, 'troisMois', req.user?.pays),
+      prixAn: getPrixPro(proAccount.type, 'an', req.user?.pays),
       proId: proAccount.id,
     });
   } catch (e) {
@@ -461,22 +427,6 @@ router.get('/acces-reci', authenticate, async (req, res) => {
     const aAcces = !!fin && fin > new Date();
     res.json({ success: true, aAcces, expireAt: aAcces ? fin : null });
   } catch (e) { res.status(500).json({ success: false, message: e.message }); }
-});
-
-/**
- * GET /api/payment/prix-abonnement
- * Retourne le prix mensuel d'abonnement pro selon le pays de l'utilisateur
- */
-router.get('/prix-abonnement', authenticate, (req, res) => {
-  const pays = req.user?.pays || '';
-  const prix = getPrixAbonnementPro(pays);
-  const estAf = estAfricain(pays);
-  res.json({
-    success: true,
-    prix,
-    zone: estAf ? 'afrique' : 'hors_afrique',
-    label: estAf ? 'Tarif Afrique' : 'Tarif international',
-  });
 });
 
 /**
@@ -605,14 +555,18 @@ export async function computeAmountForPurpose(purpose, relatedId, user) {
   }
 
   // Ancien abonnement mensuel simple (compatibilité)
-  if (purpose === 'subscription_pro') amount = getPrixAbonnementPro(pays);
+  if (purpose === 'subscription_pro') {
+    const proAcc = relatedId ? await ProfessionalAccount.findByPk(relatedId) : null;
+    if (!proAcc) return { error: 'Compte professionnel requis.' };
+    amount = prixMoisCompte(proAcc, pays);
+  }
 
   // ── Visibilité seulement (profil public) — relatedId = ID du compte pro ──
   if (['visibilite_mois', 'visibilite_3mois', 'visibilite_an'].includes(purpose)) {
     const proAcc = relatedId ? await ProfessionalAccount.findByPk(relatedId) : null;
     if (!proAcc) return { error: 'Compte professionnel requis.' };
     const periode = purpose === 'visibilite_mois' ? 'mois' : purpose === 'visibilite_3mois' ? 'troisMois' : 'an';
-    amount = getPrixVisibilite(proAcc.type, periode, pays);
+    amount = getPrixPro(proAcc.type, periode, pays, 'visibility');
   }
 
   // ── Gestion Interne (inclut visibilité) ───────────────────────────────────
@@ -620,7 +574,7 @@ export async function computeAmountForPurpose(purpose, relatedId, user) {
     const proAcc = relatedId ? await ProfessionalAccount.findByPk(relatedId) : null;
     if (!proAcc) return { error: 'Compte professionnel requis.' };
     const periode = purpose === 'gestion_mois' ? 'mois' : purpose === 'gestion_3mois' ? 'troisMois' : 'an';
-    amount = getPrixGestionInterne(proAcc.type, periode, pays);
+    amount = getPrixPro(proAcc.type, periode, pays);
   }
 
   // ── Régularisation d'un compte bloqué (Visibilité/Gestion Interne) ────────
@@ -631,11 +585,12 @@ export async function computeAmountForPurpose(purpose, relatedId, user) {
     if (!proAcc) return { error: 'Compte professionnel requis.' };
     if (proAcc.subscriptionStatus !== 'blocked') return { error: 'Ce compte n\'est pas bloqué.' };
     const moisDus = calculerMoisDus(proAcc);
-    const tarifMensuel = tarifMensuelDu(proAcc, pays);
+    if (!moisDus) return { error: "Ce compte a été suspendu par l'administrateur : il n'y a rien à payer, contactez-le." };
+    const tarifMensuel = prixMoisCompte(proAcc, pays);
     amount = tarifMensuel * moisDus;
   }
 
-  // ── Abonnement vendeur Échange (mensuel obligatoire, sans essai) ──────────
+  // ── Abonnement vendeur Échange (mensuel) ──────────────────────────────────
   if (purpose === 'vendeur_mois') {
     const vendorAcc = relatedId ? await ProfessionalAccount.findByPk(relatedId) : null;
     if (!vendorAcc || vendorAcc.type !== 'moftal_vendor') return { error: 'Compte vendeur Échange requis.' };
@@ -681,6 +636,17 @@ export async function computeAmountForPurpose(purpose, relatedId, user) {
       if (!pro) return { error: 'Aucun compte Moftal Pay Pro (formule Visibilité + Gestion Interne) pour recevoir ce dépôt.' };
     }
     amount = montantDepot;
+  }
+
+  // Zakat donnée directement à la personne choisie dans la liste —
+  // relatedId = "idPersonne:montant"
+  if (purpose === 'zakat_don_pauvre') {
+    const [idPauvre, m] = String(relatedId || '').split(':');
+    const montantDon = parseInt(m, 10);
+    if (!montantDon || montantDon < 1000) return { error: 'Montant minimum : 1 000 GNF.' };
+    const [[pauvre]] = await sequelize.query('SELECT 1 AS ok FROM zakat_poor_people WHERE CAST(id AS TEXT) = :idPauvre AND is_active = true', { replacements: { idPauvre } });
+    if (!pauvre) return { error: 'Cette personne n\'est plus dans la liste.' };
+    amount = montantDon;
   }
 
   // Dépôt Compte Solidarité (quartier/sous-préfecture) — relatedId encodé
@@ -978,11 +944,11 @@ export async function handlePostPayment(payment) {
       }
     }
 
-    // ── Abonnement vendeur Échange (mensuel, sans essai) ──
+    // ── Abonnement vendeur Échange (mensuel) : les jours gratuits restants sont gardés ──
     if (payment.purpose === 'vendeur_mois' && payment.relatedId) {
       const vendeur = await ProfessionalAccount.findByPk(payment.relatedId);
       if (!vendeur) throw new Error(`Compte pro ${payment.relatedId} introuvable`);
-      const expiration = calculerExpiration('mois', vendeur?.subscriptionValidUntil);
+      const expiration = calculerExpiration('mois', vendeur.subscriptionValidUntil);
       await ProfessionalAccount.update(
         { subscriptionStatus: 'active', subscriptionValidUntil: expiration, isTrial: false },
         { where: { id: payment.relatedId } }
@@ -1197,6 +1163,25 @@ export async function handlePostPayment(payment) {
         { where: { id: payment.relatedId, statut: { [Op.ne]: 'paye' } } }
       );
       console.log(`✅ Don développement payé — ${payment.relatedId} | txRef: ${payment.txRef}`);
+    }
+
+    // ── Zakat versée directement à la personne choisie — pas de commission ──
+    if (payment.purpose === 'zakat_don_pauvre') {
+      const idPauvre = String(payment.relatedId || '').split(':')[0];
+      const user = await User.findOne({ where: { numeroH: payment.payerNumeroH } });
+      const nom = `${user?.prenom || ''} ${user?.nomFamille || ''}`.trim();
+      await sequelize.transaction(async (transaction) => {
+        const [[p]] = await sequelize.query(`
+          UPDATE zakat_poor_people SET solde_recu = solde_recu + :m, total_recu = total_recu + :m, updated_at = NOW()
+          WHERE CAST(id AS TEXT) = :idPauvre RETURNING prenom, nom_famille
+        `, { replacements: { m: payment.amount, idPauvre }, transaction });
+        if (!p) throw new Error('Bénéficiaire de la Zakat introuvable');
+        const vers = `${p.prenom} ${p.nom_famille}`;
+        await sequelize.query(`
+          INSERT INTO zakat_operations (type, de_numero_h, de_nom, vers_id, vers_nom, montant, currency, description, statut, created_at)
+          VALUES ('don_au_pauvre', :numeroH, :nom, :idPauvre, :vers, :m, 'GNF', :desc, 'confirme', NOW())
+        `, { replacements: { numeroH: payment.payerNumeroH, nom, idPauvre, vers, m: payment.amount, desc: `Zakat de ${nom} → ${vers}` }, transaction });
+      });
     }
 
     // ── Dépôt compte Zakat — pas de commission plateforme (argent religieux) ──

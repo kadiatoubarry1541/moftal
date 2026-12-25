@@ -1,3 +1,4 @@
+import { uneSeuleFois } from '../utils/uneSeuleFois.js';
 import express from 'express';
 import { syncAccountFromTenant } from '../utils/tenantSync.js';
 import { authenticate } from '../middleware/auth.js';
@@ -12,6 +13,7 @@ import { photoDepuisFormulaire } from '../services/fichiersBase.js';
 import { trouverOuPreparerPersonne, nommerComptePrepare } from '../services/comptesProvisoires.js';
 import { notifierMembreEtablissement } from '../utils/notificationsEtablissement.js';
 import { prochainNumero } from '../utils/prochainNumero.js';
+import { enregistrerParametres } from '../utils/routeParametres.js';
 
 const router = attraperErreursAsync(express.Router());
 
@@ -19,7 +21,9 @@ const router = attraperErreursAsync(express.Router());
 const verifyTenant = avecAccesEmployes(verifyTenantProprietaire);
 
 export async function ensureStaffExtraColumns() {
+  return uneSeuleFois('clinic-management:ensureStaffExtraColumns', async () => {
   await sequelize.query(`ALTER TABLE clinic_staff ADD COLUMN IF NOT EXISTS numero_h VARCHAR(50);`);
+  });
 }
 
 // Vérifie que le tenant appartient à l'utilisateur connecté (propriétaire, membre du
@@ -90,40 +94,17 @@ router.get('/:tenantCode/info', authenticate, verifyTenant, async (req, res) => 
 
 // Ajoute les colonnes horaires/téléphone d'urgence si elles n'existent pas encore
 export async function ensureTenantExtraColumns() {
+  return uneSeuleFois('clinic-management:ensureTenantExtraColumns', async () => {
   await sequelize.query(`
     ALTER TABLE management_tenants ADD COLUMN IF NOT EXISTS horaires TEXT;
     ALTER TABLE management_tenants ADD COLUMN IF NOT EXISTS phone_urgence VARCHAR(50);
     ALTER TABLE management_tenants ADD COLUMN IF NOT EXISTS valeurs JSONB;
   `);
+  });
 }
 
 // PUT /api/clinic-mgmt/:tenantCode/settings — mise à jour nom, logo, contact
-router.put('/:tenantCode/settings', authenticate, verifyTenant, exigerProprietaire, async (req, res) => {
-  try {
-    await ensureTenantExtraColumns();
-    const { name, logo_url, address, phone, email, description, horaires, phone_urgence } = req.body;
-    const code = req.params.tenantCode;
-    await sequelize.query(
-      `UPDATE management_tenants SET
-        name          = COALESCE(:name, name),
-        logo_url      = COALESCE(NULLIF(:logo, ''), logo_url),
-        address       = :address,
-        phone         = :phone,
-        email         = :email,
-        description   = :desc,
-        horaires      = :horaires,
-        phone_urgence = :phone_urgence
-       WHERE tenant_code = :code`,
-      { replacements: { name: name || null, hasLogo: logo_url !== undefined, logo: logo_url || null, address: address || null, phone: phone || null, email: email || null, desc: description || null, horaires: horaires || null, phone_urgence: phone_urgence || null, code } }
-    );
-    const [updated] = await sequelize.query(
-      `SELECT * FROM management_tenants WHERE tenant_code = :code LIMIT 1`,
-      { replacements: { code }, type: sequelize.QueryTypes.SELECT }
-    );
-    await syncAccountFromTenant(req.params.tenantCode);
-    res.json({ success: true, tenant: updated });
-  } catch (e) { res.status(500).json({ success: false, message: e.message }); }
-});
+router.put('/:tenantCode/settings', authenticate, verifyTenant, exigerProprietaire, enregistrerParametres);
 
 // GET /api/clinic-mgmt/:tenantCode/dashboard
 router.get('/:tenantCode/dashboard', authenticate, verifyTenant, async (req, res) => {
@@ -470,6 +451,7 @@ router.post('/:tenantCode/records', authenticate, verifyTenant, async (req, res)
 // ─── EXAMENS : LABORATOIRE & IMAGERIE MÉDICALE ─────────────────────────────
 
 export async function ensureExamsTable() {
+  return uneSeuleFois('clinic-management:ensureExamsTable', async () => {
   await sequelize.query(`
     CREATE TABLE IF NOT EXISTS clinic_exams (
       id SERIAL PRIMARY KEY,
@@ -486,6 +468,7 @@ export async function ensureExamsTable() {
       created_at TIMESTAMPTZ DEFAULT NOW()
     )
   `);
+  });
 }
 
 router.get('/:tenantCode/exams', authenticate, verifyTenant, async (req, res) => {
@@ -539,6 +522,7 @@ router.delete('/:tenantCode/exams/:id', authenticate, verifyTenant, async (req, 
 // ─── CARNET DE VACCINATION ──────────────────────────────────────────────────
 
 async function ensureVaccinationsTable() {
+  return uneSeuleFois('clinic-management:ensureVaccinationsTable', async () => {
   await sequelize.query(`
     CREATE TABLE IF NOT EXISTS clinic_vaccinations (
       id SERIAL PRIMARY KEY,
@@ -553,6 +537,7 @@ async function ensureVaccinationsTable() {
       created_at TIMESTAMPTZ DEFAULT NOW()
     )
   `);
+  });
 }
 
 router.get('/:tenantCode/vaccinations', authenticate, verifyTenant, async (req, res) => {
@@ -616,6 +601,7 @@ router.post('/:tenantCode/payments', authenticate, verifyTenant, async (req, res
 // ─── FACTURES ────────────────────────────────────────────────────────────────
 
 async function ensureInvoicesTable() {
+  return uneSeuleFois('clinic-management:ensureInvoicesTable', async () => {
   await sequelize.query(`
     CREATE TABLE IF NOT EXISTS clinic_invoices (
       id SERIAL PRIMARY KEY,
@@ -638,6 +624,7 @@ async function ensureInvoicesTable() {
     -- Anciennes factures créées « payées » : leur montant payé était resté à 0
     UPDATE clinic_invoices SET montant_paye = total WHERE statut = 'paye' AND COALESCE(montant_paye, 0) = 0 AND total > 0;
   `);
+  });
 }
 
 router.get('/:tenantCode/invoices', authenticate, verifyTenant, async (req, res) => {
@@ -707,6 +694,7 @@ router.put('/:tenantCode/invoices/:id', authenticate, verifyTenant, async (req, 
 // ─── PHARMACIE : STOCK ──────────────────────────────────────────────────────
 
 export async function ensurePharmacyTable() {
+  return uneSeuleFois('clinic-management:ensurePharmacyTable', async () => {
   await sequelize.query(`
     CREATE TABLE IF NOT EXISTS clinic_pharmacy_stock (
       id               SERIAL PRIMARY KEY,
@@ -732,6 +720,7 @@ export async function ensurePharmacyTable() {
       dispense_at     TIMESTAMPTZ DEFAULT NOW()
     );
   `);
+  });
 }
 
 // GET stock
@@ -890,6 +879,7 @@ router.post('/:tenantCode/pharmacy/dispense/:prescriptionId', authenticate, veri
 // ─── HOSPITALISATION : CHAMBRES/LITS & ADMISSIONS ──────────────────────────
 
 async function ensureHospitalisationTables() {
+  return uneSeuleFois('clinic-management:ensureHospitalisationTables', async () => {
   await sequelize.query(`
     CREATE TABLE IF NOT EXISTS clinic_beds (
       id SERIAL PRIMARY KEY,
@@ -913,6 +903,7 @@ async function ensureHospitalisationTables() {
       created_at TIMESTAMPTZ DEFAULT NOW()
     );
   `);
+  });
 }
 
 router.get('/:tenantCode/beds', authenticate, verifyTenant, async (req, res) => {
@@ -1001,6 +992,7 @@ router.put('/:tenantCode/admissions/:id/discharge', authenticate, verifyTenant, 
 // ─── AVIS PATIENTS ──────────────────────────────────────────────────────────
 
 export async function ensureReviewsTable() {
+  return uneSeuleFois('clinic-management:ensureReviewsTable', async () => {
   await sequelize.query(`
     CREATE TABLE IF NOT EXISTS clinic_reviews (
       id SERIAL PRIMARY KEY,
@@ -1013,6 +1005,7 @@ export async function ensureReviewsTable() {
       created_at TIMESTAMPTZ DEFAULT NOW()
     )
   `);
+  });
 }
 
 router.get('/:tenantCode/reviews', authenticate, verifyTenant, async (req, res) => {
@@ -1042,6 +1035,7 @@ router.delete('/:tenantCode/reviews/:id', authenticate, verifyTenant, async (req
 // ─── DEMANDES DE RDV EN LIGNE (vitrine publique, visiteurs non-patients) ────
 
 export async function ensureAppointmentRequestsTable() {
+  return uneSeuleFois('clinic-management:ensureAppointmentRequestsTable', async () => {
   await sequelize.query(`
     CREATE TABLE IF NOT EXISTS clinic_appointment_requests (
       id SERIAL PRIMARY KEY,
@@ -1055,6 +1049,7 @@ export async function ensureAppointmentRequestsTable() {
       created_at TIMESTAMPTZ DEFAULT NOW()
     )
   `);
+  });
 }
 
 // GET les demandes reçues depuis la vitrine

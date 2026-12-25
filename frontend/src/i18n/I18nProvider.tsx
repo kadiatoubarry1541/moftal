@@ -6,6 +6,7 @@ import { chargerTraductions } from "./traduction";
 
 async function loadStrings(lang: LangCode): Promise<Record<string, string>> {
   if (lang === 'fr') return frStrings;
+  await chargerTraductions(lang);
   switch (lang) {
     case 'en': return (await import('./langs/en')).default;
     case 'ar': return (await import('./langs/ar')).default;
@@ -34,6 +35,7 @@ export function I18nProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     if (stored !== 'fr') {
+      // Connexion coupée : le français reste affiché
       loadStrings(stored).then(setDict).catch(() => {});
     }
     appliquerLangue(stored);

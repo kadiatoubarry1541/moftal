@@ -123,6 +123,7 @@ router.get('/health/products', authenticateToken, async (req, res) => {
   try {
     const products = await HealthProduct.findAll({
       where: { isActive: true },
+      attributes: { exclude: ['contactInfo'] }, // contacts d'un vendeur : jamais au public
       order: [['created_at', 'DESC']]
     });
     res.json({ products });

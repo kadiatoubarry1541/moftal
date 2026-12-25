@@ -139,7 +139,7 @@ router.get('/notifications', async (req, res) => {
         fromNumeroH: r.from_numero_h,
         fromName: r.from_name,
         fromPhoto: r.from_photo || undefined,
-        message: `${r.from_name} vous invite à rejoindre son site en tant que ${r.relation}`,
+        message: `${r.from_name || 'Un proche'} vous invite à rejoindre son site en tant que ${r.relation}`,
         date: r.created_at,
         read: r.receiver_seen,
       })),

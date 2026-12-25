@@ -1,3 +1,4 @@
+import { useTraduction } from "../i18n/traduction";
 import BoutonRetour from '../components/BoutonRetour';
 import { useState, useEffect, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
@@ -57,8 +58,13 @@ interface Doctor {
 
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5002';
 
+// Les avis arrivent en liste : on en affiche la moyenne
+const moyenne = (avis: unknown) => (Array.isArray(avis) && avis.length
+  ? avis.reduce((a: number, r: { value?: number }) => a + (Number(r?.value) || 0), 0) / avis.length : 0);
+
 export default function Sante() {
   const { t } = useI18n();
+  const { tr } = useTraduction();
   const [, setUserData] = useState<UserData | null>(null);
   const [activeTab, setActiveTab] = useState<'hopitaux' | 'medecins'>('hopitaux');
   const [rawHospitals, setRawHospitals] = useState<Hospital[]>([]);
@@ -162,7 +168,7 @@ export default function Sante() {
 
       const data = await response.json().catch(() => ({}));
       if (response.ok && data.success !== false) {
-        setRawDoctors(data.doctors || []);
+        setRawDoctors((data.doctors || []).map((d: Doctor) => ({ ...d, specialties: d.specialties || [], qualifications: d.qualifications || [], ratings: moyenne(d.ratings) })));
         setLoadErrors(prev => ({ ...prev, doctors: '' }));
       } else {
         // Jamais d'établissements ni de numéros inventés affichés comme réels
@@ -459,11 +465,11 @@ export default function Sante() {
                       </div>
                       <div className="flex items-center text-sm text-gray-600">
                         <span className="mr-2">⭐</span>
-                        <span>{doctor.ratings}/5 ({doctor.experience} {t('sante.years_experience')})</span>
+                        <span>{doctor.ratings ? `${doctor.ratings.toFixed(1)}/5 ` : ''}({doctor.experience} {t('sante.years_experience')})</span>
                       </div>
                       <div className="flex items-center text-sm text-gray-600">
                         <span className="mr-2">💰</span>
-                        <span>{doctor.consultationFee.toLocaleString()} {doctor.currency}</span>
+                        <span>{Number(doctor.consultationFee) > 0 ? `${Number(doctor.consultationFee).toLocaleString('fr-FR')} GNF` : '—'}</span>
                       </div>
                     </div>
 
@@ -513,6 +519,7 @@ export default function Sante() {
           icon="🏥"
           description=""
         />
+        <ProSection type="health_worker" title={tr("Médecins et agents de santé")} icon="👨‍⚕️" description="" />
 
       </div>
     </div>

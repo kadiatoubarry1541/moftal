@@ -24,6 +24,11 @@ GalleryPoints.init({
     type: DataTypes.INTEGER,
     defaultValue: 0,
     field: 'total_achete'
+  },
+  // Fin de validité des points achetés (vide : sans limite)
+  expiresAt: {
+    type: DataTypes.DATE,
+    field: 'expires_at'
   }
 }, {
   sequelize,
@@ -33,5 +38,9 @@ GalleryPoints.init({
   createdAt: 'created_at',
   updatedAt: 'updated_at'
 });
+
+/** Points encore utilisables : 0 quand leur validité est dépassée (comme à la dépense). */
+export const pointsUtilisables = (pts) =>
+  (!pts || (pts.expiresAt && new Date(pts.expiresAt) < new Date()) ? 0 : pts.pointsDisponibles || 0);
 
 export default GalleryPoints;

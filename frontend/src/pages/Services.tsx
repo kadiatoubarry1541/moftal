@@ -24,7 +24,6 @@ const Securite = lazy(() => import('./Securite'))
 const Juridique = lazy(() => import('./Juridique'))
 const Immobilier = lazy(() => import('./Immobilier'))
 const Education = lazy(() => import('./Education'))
-const Madrasa = lazy(() => import('./Madrasa'))
 const Commerce = lazy(() => import('./Commerce'))
 const Entreprise = lazy(() => import('./Entreprise'))
 const Journalistes = lazy(() => import('./Journalistes'))
@@ -62,11 +61,10 @@ const CATEGORIES: Categorie[] = [
   { id: 'echange', emoji: '🔄', cle: 'nav.echanges', types: [], Page: Echange, rechercheDansLaPage: true },
   { id: 'sante', emoji: '🏥', cle: 'services.cat_sante', types: ['clinic', 'health_worker'], Page: Sante },
   { id: 'transport', emoji: '🚌', cle: 'services.cat_transport', types: ['transport'], Page: Transport },
-  { id: 'education', emoji: '🎓', cle: 'services.cat_education', types: ['school'], Page: Education },
+  { id: 'education', emoji: '🎓', cle: 'services.cat_education', types: ['school', 'madrasa'], Page: Education },
   { id: 'securite', emoji: '🛡️', cle: 'services.cat_securite', types: ['security_agency'], Page: Securite },
   { id: 'juridique', emoji: '⚖️', cle: 'services.cat_juridique', types: ['lawyer', 'legal_advisor'], Page: Juridique },
   { id: 'immobilier', emoji: '🏠', cle: 'services.cat_immobilier', types: ['broker'], Page: Immobilier },
-  { id: 'madrasa', emoji: '📖', cle: 'services.cat_madrasa', types: ['madrasa'], Page: Madrasa },
   { id: 'commerce', emoji: '🏪', cle: 'services.cat_commerce', types: ['commerce'], Page: Commerce },
   { id: 'entreprise', emoji: '🏢', cle: 'services.cat_entreprise', types: ['enterprise'], Page: Entreprise },
   { id: 'journalistes', emoji: '📰', cle: 'services.cat_journalistes', types: ['journalist'], Page: Journalistes },
@@ -165,7 +163,8 @@ export default function Services({ espace = 'services' }: { espace?: Espace }) {
   const [favoriteIds, setFavoriteIds] = useState<string[]>([])
   const [erreurFavoris, setErreurFavoris] = useState('')
 
-  const catId = searchParams.get('cat') || ''
+  // Les madrasas sont réunies avec les écoles (anciens liens)
+  const catId = (searchParams.get('cat') || '').replace('madrasa', 'education')
   const ville = (searchParams.get('ville') || '').trim()
   // Les secteurs de cet espace (filtres) et celui qu'il montre par défaut
   const secteurs = CATEGORIES.filter(c => espaceDe(c.id) === espace && c.id !== PAR_DEFAUT[espace])
@@ -200,7 +199,7 @@ export default function Services({ espace = 'services' }: { espace?: Espace }) {
     setConnecte(true)
     if (espace !== 'services') return
     ;(async () => {
-      const r = await api.lireFavorisServices()
+      const r = await api.lireFavorisServices().catch(() => ({ success: false, message: 'Connexion coupée : favoris indisponibles.' }) as Awaited<ReturnType<typeof api.lireFavorisServices>>)
       if (annule) return
       if (!r.success) { setErreurFavoris(r.message || 'Favoris indisponibles.'); return }
       if (r.favoris) {

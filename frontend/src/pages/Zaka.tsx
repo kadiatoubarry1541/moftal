@@ -1,8 +1,10 @@
-﻿import { useState, useEffect } from 'react';
+import LectureCours, { type ContenuCours } from "../components/LectureCours";
+import { imprimerCertificat, type Certificat } from "../utils/certificat";
+import { useState, useEffect } from 'react';
 import BoutonRetour from '../components/BoutonRetour';
 import { useNavigate } from 'react-router-dom';
 import { isAdmin } from '../utils/auth';
-import PaymentModal from '../components/PaymentModal';
+import DonDirect from '../components/DonDirect';
 import { useI18n } from '../i18n/useI18n';
 
 const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:5002';
@@ -43,24 +45,17 @@ interface PoorPerson {
 
 interface Donation {
   id: string;
-  donor: string;
-  donorName: string;
-  recipient: string;
   recipientName: string;
   amount: number;
   currency: string;
   type: 'money' | 'food' | 'clothing' | 'medicine' | 'other';
-  donationType: 'zakat' | 'sadaqah';
   description: string;
   status: 'pending' | 'completed' | 'cancelled';
   createdAt: string;
-  completedAt?: string;
 }
 
 interface ZakatCalculation {
   id: string;
-  user: string;
-  userName: string;
   totalWealth: number;
   zakatAmount: number;
   currency: string;
@@ -98,25 +93,13 @@ interface Formation {
   endDate: string;
 }
 
-interface Stage {
+interface Oustaz {
   id: string;
-  title: string;
-  description: string;
-  specialties: string[];
-  qualifications: string[];
-  experience: number;
-  city: string;
-  address: string;
-  phone: string;
-  email: string;
-  consultationFee: number;
-  availability: unknown;
-  languages: string[];
-  isActive: boolean;
-  isAvailable: boolean;
-  ratings: number;
-  reviews: unknown[];
-  createdBy: string;
+  name: string;
+  specialty: string;
+  bio?: string | null;
+  experience?: number | null;
+  hourlyRate?: string | number | null;
 }
 
 interface Course {
@@ -124,7 +107,7 @@ interface Course {
   title: string;
   description: string;
   type: 'audio' | 'video' | 'written' | 'library';
-  content: string;
+  content?: ContenuCours;
   duration: number;
   level: string;
   category: string;
@@ -146,41 +129,25 @@ interface FormationRegistration {
   approvedBy?: string;
 }
 
-interface StageRequest {
+interface DemandeOustaz {
   id: string;
-  studentNumeroH: string;
-  studentName: string;
-  stageId: string;
-  stageTitle: string;
-  subject: string;
+  professorName: string;
+  professorSpecialty: string;
   message: string;
-  status: 'pending' | 'approved' | 'rejected';
+  status: string;
   requestedAt: string;
-  respondedAt?: string;
 }
+
+// La matière dit si c'est un enseignement religieux
+const EST_RELIGIEUX = /relig|islam|coran|quran|arabe|fiqh|hadith|tawhid|tajwid|daroul|madrasa/i;
 
 interface Progress {
   id: string;
-  studentNumeroH: string;
-  courseId: string;
   courseTitle: string;
   progress: number;
-  completedLessons: string[];
   lastAccessed: string;
-  totalTimeSpent: number;
 }
 
-interface Certificate {
-  id: string;
-  studentNumeroH: string;
-  studentName: string;
-  courseId: string;
-  courseTitle: string;
-  issuedAt: string;
-  issuedBy: string;
-  badgeUrl: string;
-  isValid: boolean;
-}
 
 export default function Zaka() {
   const { t } = useI18n();
@@ -195,24 +162,21 @@ export default function Zaka() {
 
   // Compte Zakat du donateur
   const [monCompteZakat, setMonCompteZakat] = useState<{ solde: number; totalDepose: number; totalDonne: number } | null>(null);
-  const [montantDepotZakat, setMontantDepotZakat] = useState('');
-  const [showDepotZakatPayment, setShowDepotZakatPayment] = useState(false);
   const [formations, setFormations] = useState<Formation[]>([]);
-  const [stages, setStages] = useState<Stage[]>([]);
+  const [stages, setStages] = useState<Oustaz[]>([]);
   const [courses, setCourses] = useState<Course[]>([]);
   const [myRegistrations, setMyRegistrations] = useState<FormationRegistration[]>([]);
-  const [myStageRequests, setMyStageRequests] = useState<StageRequest[]>([]);
+  const [myStageRequests, setMyStageRequests] = useState<DemandeOustaz[]>([]);
   const [myProgress, setMyProgress] = useState<Progress[]>([]);
-  const [myCertificates, setMyCertificates] = useState<Certificate[]>([]);
+  const [myCertificates, setMyCertificates] = useState<Certificat[]>([]);
   const [loading, setLoading] = useState(true);
-  const [showDonationForm, setShowDonationForm] = useState(false);
   const [showZakatForm, setShowZakatForm] = useState(false);
   const [showCreateCommunity, setShowCreateCommunity] = useState(false);
   const [showRegistrationForm, setShowRegistrationForm] = useState(false);
   const [showStageRequestForm, setShowStageRequestForm] = useState(false);
-  const [selectedPoorPerson, setSelectedPoorPerson] = useState<PoorPerson | null>(null);
+  const [donA, setDonA] = useState<PoorPerson | null>(null); // personne choisie pour un dépôt
   const [selectedFormation, setSelectedFormation] = useState<Formation | null>(null);
-  const [selectedStage, setSelectedStage] = useState<Stage | null>(null);
+  const [selectedStage, setSelectedStage] = useState<Oustaz | null>(null);
   const [activeCourseTab, setActiveCourseTab] = useState<'audio' | 'video' | 'written' | 'exercice' | 'library' | 'progress' | 'certificates'>('audio');
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedUrgency, setSelectedUrgency] = useState('');
@@ -236,13 +200,6 @@ export default function Zaka() {
     message: ''
   });
 
-  const [donationForm, setDonationForm] = useState({
-    amount: '',
-    currency: 'FG',
-    type: 'money' as 'money' | 'food' | 'clothing' | 'medicine' | 'other',
-    description: '',
-    recipient: ''
-  });
 
   const [zakatForm, setZakatForm] = useState({
     totalWealth: '',
@@ -311,18 +268,6 @@ export default function Zaka() {
     } catch { /* non bloquant */ }
   };
 
-  const deposerDansCompteZakat = () => {
-    const montant = parseInt(montantDepotZakat);
-    if (!montant || montant < 1000) return alert('Montant minimum : 1 000 GNF');
-    setShowDepotZakatPayment(true);
-  };
-
-  const onDepotZakatSuccess = () => {
-    setShowDepotZakatPayment(false);
-    setMontantDepotZakat('');
-    loadMonCompteZakat();
-  };
-  
   const loadCommunities = async () => {
     try {
       const token = localStorage.getItem("token");
@@ -398,7 +343,7 @@ export default function Zaka() {
   const loadStages = async () => {
     try {
       const token = localStorage.getItem("token");
-      const response = await fetch(`${API_BASE}/api/education/stages?category=religieux`, {
+      const response = await fetch(`${API_BASE}/api/education/professors`, {
         headers: {
           'Authorization': `Bearer ${token}`,
           'Content-Type': 'application/json'
@@ -406,7 +351,7 @@ export default function Zaka() {
       });
       if (response.ok) {
         const data = await response.json();
-        setStages(data.stages || []);
+        setStages((data.professors || []).filter((p: Oustaz) => EST_RELIGIEUX.test(`${p.specialty} ${p.bio || ''}`)));
       } else {
         setStages([]);
       }
@@ -461,7 +406,7 @@ export default function Zaka() {
   const loadMyStageRequests = async () => {
     try {
       const token = localStorage.getItem("token");
-      const response = await fetch(`${API_BASE}/api/education/my-stage-requests`, {
+      const response = await fetch(`${API_BASE}/api/education/my-requests`, {
         headers: {
           'Authorization': `Bearer ${token}`,
           'Content-Type': 'application/json'
@@ -469,7 +414,7 @@ export default function Zaka() {
       });
       if (response.ok) {
         const data = await response.json();
-        setMyStageRequests(data.requests || []);
+        setMyStageRequests((data.requests || []).filter((r: DemandeOustaz) => EST_RELIGIEUX.test(r.professorSpecialty || '')));
       }
     } catch (error) {
       console.error('Erreur lors du chargement des demandes de stage:', error);
@@ -542,7 +487,7 @@ export default function Zaka() {
   };
   
   const submitFormationRegistration = async () => {
-    if (!selectedFormation || !registrationForm.numeroH) return;
+    if (!selectedFormation) return;
 
     try {
       const token = localStorage.getItem("token");
@@ -553,8 +498,7 @@ export default function Zaka() {
           'Content-Type': 'application/json'
         },
         body: JSON.stringify({
-          numeroH: registrationForm.numeroH,
-          motivation: registrationForm.motivation
+                    motivation: registrationForm.motivation
         })
       });
       
@@ -564,7 +508,7 @@ export default function Zaka() {
         setRegistrationForm({ numeroH: '', motivation: '' });
         loadMyRegistrations();
       } else {
-        alert('Erreur lors de l\'inscription');
+        alert((await response.json().catch((): null => null))?.message || 'Erreur lors de l\'inscription');
       }
     } catch (error) {
       console.error('Erreur lors de l\'inscription:', error);
@@ -573,20 +517,18 @@ export default function Zaka() {
   };
   
   const submitStageRequest = async () => {
-    if (!selectedStage || !stageRequestForm.numeroH) return;
+    if (!selectedStage) return;
 
     try {
       const token = localStorage.getItem("token");
-      const response = await fetch(`${API_BASE}/api/education/stages/${selectedStage.id}/request`, {
+      const response = await fetch(`${API_BASE}/api/education/professors/${selectedStage.id}/request`, {
         method: 'POST',
         headers: {
           'Authorization': `Bearer ${token}`,
           'Content-Type': 'application/json'
         },
         body: JSON.stringify({
-          numeroH: stageRequestForm.numeroH,
-          subject: stageRequestForm.subject,
-          message: stageRequestForm.message
+          requestMessage: [stageRequestForm.subject, stageRequestForm.message].map(x => x.trim()).filter(Boolean).join(' — ')
         })
       });
       
@@ -596,7 +538,7 @@ export default function Zaka() {
         setStageRequestForm({ numeroH: '', subject: '', message: '' });
         loadMyStageRequests();
       } else {
-        alert('Erreur lors de l\'envoi de la demande');
+        alert((await response.json().catch((): null => null))?.message || 'Erreur lors de l\'envoi de la demande');
       }
     } catch (error) {
       console.error('Erreur lors de l\'envoi de la demande:', error);
@@ -645,7 +587,17 @@ export default function Zaka() {
       });
       if (response.ok) {
         const data = await response.json();
-        setDonations(data.dons || []);
+        // Le serveur envoie ses propres noms de champs
+        setDonations((data.dons || []).map((d: { id: string | number; vers_nom?: string; montant: number | string; currency?: string; description?: string; statut?: string; created_at: string }) => ({
+          id: String(d.id),
+          recipientName: d.vers_nom || '',
+          amount: Number(d.montant) || 0,
+          currency: d.currency || 'GNF',
+          type: 'money',
+          description: d.description || '',
+          status: d.statut === 'confirme' ? 'completed' : 'pending',
+          createdAt: d.created_at,
+        })));
       }
     } catch (error) {
       console.error('Erreur lors du chargement des dons:', error);
@@ -660,61 +612,21 @@ export default function Zaka() {
       });
       if (response.ok) {
         const data = await response.json();
-        setZakatCalculations(data.calculs || []);
+        setZakatCalculations((data.calculs || []).map((c: { id: string | number; patrimoine: number; montantZakat: number; currency?: string; est_paye?: boolean; paye_le?: string; created_at: string }) => ({
+          id: String(c.id),
+          totalWealth: Number(c.patrimoine) || 0,
+          zakatAmount: Number(c.montantZakat) || 0,
+          currency: c.currency || 'GNF',
+          calculationDate: c.created_at,
+          isPaid: !!c.est_paye,
+          paidAt: c.paye_le,
+        })));
       }
     } catch (error) {
       console.error('Erreur lors du chargement des calculs:', error);
     }
   };
 
-
-  const handleDonation = (poorPerson: PoorPerson) => {
-    setSelectedPoorPerson(poorPerson);
-    setDonationForm({
-      amount: '',
-      currency: 'FG',
-      type: 'money',
-      description: '',
-      recipient: poorPerson.id
-    });
-    setShowDonationForm(true);
-  };
-
-  const submitDonation = async () => {
-    if (!donationForm.amount || !selectedPoorPerson) return;
-    const montant = parseFloat(donationForm.amount);
-    if (!montant || montant <= 0) return alert('Montant invalide');
-
-    // Vérifier le solde avant d'envoyer
-    if (monCompteZakat && montant > monCompteZakat.solde) {
-      return alert(`Solde insuffisant. Votre solde Zakat : ${monCompteZakat.solde.toLocaleString('fr-GN')} GNF.\nDéposez d'abord de l'argent dans l'onglet "Mon Compte Zakat".`);
-    }
-
-    try {
-      const token = localStorage.getItem("token");
-      const response = await fetch(`${API_BASE}/api/zakat/donner-au-pauvre/${selectedPoorPerson.id}`, {
-        method: 'POST',
-        headers: { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          montant,
-          description: donationForm.description || `Zakat de ${userData?.prenom} → ${selectedPoorPerson.prenom} ${selectedPoorPerson.nomFamille}`,
-        })
-      });
-
-      const d = await response.json();
-      if (d.success) {
-        alert(d.message);
-        setShowDonationForm(false);
-        loadDonations();
-        loadPoorPeople();
-        loadMonCompteZakat();
-      } else {
-        alert(d.message || 'Erreur lors de la Zakat');
-      }
-    } catch {
-      alert('Erreur de connexion au serveur');
-    }
-  };
 
   const submitZakatCalculation = async () => {
     if (!zakatForm.totalWealth) return;
@@ -731,7 +643,7 @@ export default function Zaka() {
       
       if (response.ok) {
         const data = await response.json();
-        const zakatAmount = data.zakatAmount ?? totalWealth * 0.025;
+        const zakatAmount = data.montantZakat ?? totalWealth * 0.025;
         alert(`Votre zakat s'élève à ${zakatAmount.toLocaleString()} ${zakatForm.currency}`);
         setShowZakatForm(false);
         loadZakatCalculations();
@@ -744,6 +656,7 @@ export default function Zaka() {
     }
   };
 
+  const villes = [...new Set(poorPeople.map((p) => p.location).filter(Boolean))].sort((a, b) => a.localeCompare(b));
   const filteredPoorPeople = poorPeople.filter(person => {
     const matchesSearch = person.prenom.toLowerCase().includes(searchTerm.toLowerCase()) ||
                          person.nomFamille.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -823,7 +736,8 @@ export default function Zaka() {
           <nav className="grid grid-cols-3 sm:flex sm:flex-wrap gap-1 py-2">
             {[
               { id: 'pauvres', label: t('zaka.tab_pauvres'), icon: '👥' },
-              { id: 'mon-compte', label: t('zaka.tab_mon_compte'), icon: '💰' },
+              // Seulement s'il reste de l'argent déposé avant : on donne maintenant directement à une personne
+              ...((monCompteZakat?.solde || 0) > 0 ? [{ id: 'mon-compte', label: t('zaka.tab_mon_compte'), icon: '💰' }] : []),
               { id: 'dons', label: t('zaka.tab_dons'), icon: '💝' },
               { id: 'zakat', label: t('zaka.tab_zakat'), icon: '🧮' },
               { id: 'communaute', label: t('zaka.tab_communaute'), icon: '🕌' },
@@ -879,11 +793,7 @@ export default function Zaka() {
                   className="border border-gray-300 rounded-lg px-4 py-2 focus:outline-none focus:ring-2 focus:ring-green-500"
                 >
                   <option value="">{t('zaka.all_cities')}</option>
-                  <option value="Conakry">Conakry</option>
-                  <option value="Kindia">Kindia</option>
-                  <option value="Kankan">Kankan</option>
-                  <option value="Labé">Labé</option>
-                  <option value="N\'Zérékoré">N'Zérékoré</option>
+                  {villes.map((v) => <option key={v} value={v}>{v}</option>)}
               </select>
               </div>
             </div>
@@ -898,6 +808,7 @@ export default function Zaka() {
                   <p className="text-sm text-blue-700">
                     <strong>{t('zaka.admin_view_badge')}</strong> {t('zaka.admin_view_poor_desc')}
                   </p>
+                  <button onClick={() => navigate('/admin/zakat')} className="mt-3 bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold px-4 py-2 rounded-lg">Gérer la liste</button>
                 </div>
               ) : (
                 <div className="mb-4 p-4 bg-green-50 rounded-lg">
@@ -935,10 +846,12 @@ export default function Zaka() {
                     </div>
 
                     <div className="space-y-2 mb-4">
-                      <div className="flex items-center text-sm text-gray-600">
-                        <span className="mr-2">🎂</span>
-                        <span>{person.age} ans</span>
-                    </div>
+                      {person.age > 0 && (
+                        <div className="flex items-center text-sm text-gray-600">
+                          <span className="mr-2">🎂</span>
+                          <span>{person.age} ans</span>
+                        </div>
+                      )}
                       <div className="flex items-center text-sm text-gray-600">
                         <span className="mr-2">📍</span>
                         <span>{person.location}</span>
@@ -963,7 +876,7 @@ export default function Zaka() {
                   <div className="mb-4">
                       <h4 className="font-medium text-gray-900 mb-2">{t('zaka.needs_label')}</h4>
                     <div className="flex flex-wrap gap-1">
-                      {person.needs.map((need, index) => (
+                      {(person.needs || []).map((need, index) => (
                           <span key={index} className="bg-green-100 text-green-800 px-2 py-1 rounded text-xs">
                           {need}
                         </span>
@@ -978,33 +891,13 @@ export default function Zaka() {
                   </div>
                     )}
 
-                    <div className="mb-4">
-                      <h4 className="font-medium text-gray-900 mb-1">{t('echange_primaire.contact_colon')}</h4>
-                      {person.contactInfo.phone && (
-                        <p className="text-sm text-gray-600">📞 {person.contactInfo.phone}</p>
-                      )}
-                      <p className="text-sm text-gray-600">📍 {person.contactInfo.address}</p>
-                    </div>
-
                     <div className="flex space-x-2">
                     <button
-                        onClick={() => handleDonation(person)}
+                        onClick={() => setDonA(person)}
                         className="flex-1 bg-green-600 hover:bg-green-700 text-white py-2 px-4 rounded-lg transition-colors"
                       >
                         {t('zaka.give_zakat_btn')}
                     </button>
-                      {person.contactInfo.phone ? (
-                        <a
-                          href={`tel:${person.contactInfo.phone}`}
-                          className="flex-1 text-center bg-gray-600 hover:bg-gray-700 text-white py-2 px-4 rounded-lg transition-colors"
-                        >
-                          📞 {t('sante.contact_btn')}
-                        </a>
-                      ) : (
-                        <button disabled className="flex-1 bg-gray-300 text-gray-500 py-2 px-4 rounded-lg cursor-not-allowed">
-                          📞 {t('sante.contact_btn')}
-                        </button>
-                      )}
                   </div>
                 </div>
               ))}
@@ -1036,40 +929,6 @@ export default function Zaka() {
                   <p className="text-green-300 text-xs">{t('zaka.total_given')}</p>
                   <p className="text-white font-bold">{(monCompteZakat?.totalDonne || 0).toLocaleString('fr-GN')} GNF</p>
                 </div>
-              </div>
-            </div>
-
-            {/* Explication */}
-            <div className="bg-green-50 border border-green-200 rounded-xl p-4 text-sm text-green-800">
-              <p className="font-bold mb-1">{t('zaka.how_it_works')}</p>
-              <ol className="space-y-1 list-decimal list-inside text-green-700">
-                <li>{t('zaka.step1')}</li>
-                <li>{t('zaka.step2_prefix')} <strong>"{t('zaka.tab_pauvres')}"</strong></li>
-                <li>{t('zaka.step3_prefix')} <strong>"{t('zaka.give_zakat_label')}"</strong></li>
-                <li>{t('zaka.step4')}</li>
-              </ol>
-            </div>
-
-            {/* Formulaire de dépôt */}
-            <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
-              <h3 className="font-bold text-gray-800 mb-1">{t('zaka.deposit_title')}</h3>
-              <p className="text-gray-400 text-xs mb-4">{t('zaka.deposit_minimum')}</p>
-              <div className="flex gap-3">
-                <input
-                  type="number"
-                  min="1000"
-                  step="1000"
-                  value={montantDepotZakat}
-                  onChange={e => setMontantDepotZakat(e.target.value)}
-                  placeholder={t('zaka.amount_placeholder')}
-                  className="flex-1 border border-gray-300 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-green-500"
-                />
-                <button
-                  onClick={deposerDansCompteZakat}
-                  className="px-6 py-3 bg-green-600 hover:bg-green-700 text-white font-bold rounded-xl text-sm disabled:opacity-50 transition-colors"
-                >
-                  {t('zaka.deposit_btn')}
-                </button>
               </div>
             </div>
           </div>
@@ -1223,7 +1082,7 @@ export default function Zaka() {
                       </div>
                       <div className="flex items-center text-sm text-gray-600">
                         <span className="mr-2">👥</span>
-                        <span>{community.members.length} {t('zaka.members_suffix')}</span>
+                        <span>{community.members?.length || 0} {t('zaka.members_suffix')}</span>
                       </div>
                       <div className="flex items-center text-sm text-gray-600">
                         <span className="mr-2">📅</span>
@@ -1274,7 +1133,7 @@ export default function Zaka() {
                       </div>
                       <div className="flex justify-between">
                         <span className="text-sm text-gray-500">{t('education.price_label')}</span>
-                        <span className="text-sm font-medium">{formation.price.toLocaleString()} FG</span>
+                        <span className="text-sm font-medium">{(Number(formation.price) || 0).toLocaleString('fr-FR')} FG</span>
                       </div>
                     </div>
                     <button
@@ -1313,11 +1172,11 @@ export default function Zaka() {
                           <p className="text-sm text-gray-600">{t('education.registered_on')} {new Date(registration.registeredAt).toLocaleDateString()}</p>
                         </div>
                         <span className={`px-3 py-1 rounded-full text-sm font-medium ${
-                          registration.status === 'approved' ? 'bg-green-100 text-green-800' :
+                          ['approved', 'completed'].includes(registration.status) ? 'bg-green-100 text-green-800' :
                           registration.status === 'pending' ? 'bg-yellow-100 text-yellow-800' :
                           'bg-red-100 text-red-800'
                         }`}>
-                          {registration.status === 'approved' ? t('education.status_approved') :
+                          {['approved', 'completed'].includes(registration.status) ? t('education.status_approved') :
                            registration.status === 'pending' ? t('education.status_pending') : t('education.status_rejected')}
                         </span>
                       </div>
@@ -1338,44 +1197,29 @@ export default function Zaka() {
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 {stages.length > 0 ? stages.map((stage) => (
                   <div key={stage.id} className="border rounded-lg p-6 hover:shadow-md transition-shadow bg-white">
-                    <h3 className="text-xl font-semibold text-gray-900 mb-2">{stage.title}</h3>
-                    <p className="text-gray-600 mb-2">{stage.description}</p>
+                    <h3 className="text-xl font-semibold text-gray-900 mb-2">{stage.name}</h3>
                     <div className="space-y-2 mb-4">
-                      <div className="flex justify-between">
-                        <span className="text-sm text-gray-500">{t('sante.specialties_label')}</span>
-                        <span className="text-sm font-medium">{stage.specialties.join(', ')}</span>
-                      </div>
-                      <div className="flex justify-between">
-                        <span className="text-sm text-gray-500">{t('education.experience_label')}</span>
-                        <span className="text-sm font-medium">{stage.experience} {t('education.years_suffix')}</span>
-                      </div>
-                      <div className="flex justify-between">
-                        <span className="text-sm text-gray-500">{t('education.city_label')}</span>
-                        <span className="text-sm font-medium">{stage.city}</span>
-                      </div>
-                      <div className="flex justify-between">
-                        <span className="text-sm text-gray-500">{t('education.rate_label')}</span>
-                        <span className="text-sm font-medium">{stage.consultationFee.toLocaleString()} FG</span>
-                      </div>
-                      <div className="flex justify-between">
-                        <span className="text-sm text-gray-500">{t('education.note_label')}</span>
-                        <span className="text-sm font-medium">⭐ {stage.ratings}/5</span>
-                      </div>
+                      {([
+                        [t('sante.specialties_label'), stage.specialty],
+                        [t('education.experience_label'), stage.experience ? `${stage.experience} ${t('education.years_suffix')}` : ''],
+                        [t('education.rate_label'), Number(stage.hourlyRate) > 0 ? `${Number(stage.hourlyRate).toLocaleString('fr-FR')} FG / h` : ''],
+                      ] as [string, string][]).filter(([, v]) => v).map(([nom, v]) => (
+                        <div key={nom} className="flex justify-between gap-3">
+                          <span className="text-sm text-gray-500">{nom}</span>
+                          <span className="text-sm font-medium text-right">{v}</span>
+                        </div>
+                      ))}
+                      {stage.bio && <p className="text-sm text-gray-600">{stage.bio}</p>}
                     </div>
-                    <div className="flex flex-wrap gap-2">
-                      <button
-                        onClick={() => {
-                          setSelectedStage(stage);
-                          setShowStageRequestForm(true);
-                        }}
-                        className="flex-1 bg-green-600 hover:bg-green-700 text-white py-2 px-4 rounded-lg transition-colors"
-                      >
-                        {t('education.request_btn')}
-                      </button>
-                      <a href={`tel:${stage.phone}`} className="bg-blue-600 hover:bg-blue-700 text-white py-2 px-4 rounded-lg transition-colors text-center">
-                        {t('sante.contact_btn')}
-                      </a>
-                    </div>
+                    <button
+                      onClick={() => {
+                        setSelectedStage(stage);
+                        setShowStageRequestForm(true);
+                      }}
+                      className="w-full bg-green-600 hover:bg-green-700 text-white py-2 px-4 rounded-lg transition-colors"
+                    >
+                      {t('education.request_btn')}
+                    </button>
                   </div>
                 )) : (
                   <div className="col-span-full text-center py-8">
@@ -1399,16 +1243,16 @@ export default function Zaka() {
                     <div key={request.id} className="border rounded-lg p-4 bg-white">
                       <div className="flex justify-between items-start">
                         <div>
-                          <h4 className="font-semibold text-gray-900">{request.stageTitle}</h4>
-                          <p className="text-sm text-gray-600">{t('education.subject_colon')} {request.subject}</p>
+                          <h4 className="font-semibold text-gray-900">{request.professorName}</h4>
+                          <p className="text-sm text-gray-600">{request.message}</p>
                           <p className="text-sm text-gray-600">{t('education.requested_on')} {new Date(request.requestedAt).toLocaleDateString()}</p>
                         </div>
                         <span className={`px-3 py-1 rounded-full text-sm font-medium ${
-                          request.status === 'approved' ? 'bg-green-100 text-green-800' :
+                          ['approved', 'completed'].includes(request.status) ? 'bg-green-100 text-green-800' :
                           request.status === 'pending' ? 'bg-yellow-100 text-yellow-800' :
                           'bg-red-100 text-red-800'
                         }`}>
-                          {request.status === 'approved' ? t('education.status_approved') :
+                          {['approved', 'completed'].includes(request.status) ? t('education.status_approved') :
                            request.status === 'pending' ? t('education.status_pending') : t('education.status_rejected')}
                         </span>
                       </div>
@@ -1583,7 +1427,6 @@ export default function Zaka() {
                             ></div>
                           </div>
                           <div className="flex justify-between text-sm text-gray-500">
-                            <span>{t('education.time_spent')} {progress.totalTimeSpent} {t('education.minutes_suffix')}</span>
                             <span>{t('education.last_time')} {new Date(progress.lastAccessed).toLocaleDateString()}</span>
                           </div>
                         </div>
@@ -1603,28 +1446,20 @@ export default function Zaka() {
                       {myCertificates.length > 0 ? myCertificates.map((certificate) => (
                         <div key={certificate.id} className="border rounded-lg p-4 bg-white">
                           <div className="flex justify-between items-start mb-2">
-                            <h4 className="font-semibold text-gray-900">{certificate.courseTitle}</h4>
-                            <span className={`px-2 py-1 rounded text-xs font-medium ${
-                              certificate.isValid ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'
-                            }`}>
-                              {certificate.isValid ? t('education.valid') : t('education.expired')}
-                            </span>
+                            <h4 className="font-semibold text-gray-900">{certificate.title}</h4>
                           </div>
                           <p className="text-sm text-gray-600 mb-2">
-                            {t('education.issued_on')} {new Date(certificate.issuedAt).toLocaleDateString()}
+                            {t('education.issued_on')} {new Date(certificate.receivedDate).toLocaleDateString()}
                           </p>
                           <p className="text-sm text-gray-600 mb-3">
                             {t('education.issued_by')} {certificate.issuedBy}
                           </p>
-                          <a
-                            href={certificate.badgeUrl}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            download
-                            className="block text-center w-full bg-blue-600 hover:bg-blue-700 text-white py-2 px-4 rounded text-sm"
+                          <button
+                            onClick={() => imprimerCertificat(certificate, `${userData?.prenom || ''} ${userData?.nomFamille || ''}`.trim())}
+                            className="w-full bg-blue-600 hover:bg-blue-700 text-white py-2 px-4 rounded text-sm"
                           >
                             {t('education.download_btn')}
-                          </a>
+                          </button>
                         </div>
                       )) : (
                         <div className="col-span-full text-center py-8">
@@ -1641,123 +1476,10 @@ export default function Zaka() {
           </div>
 
       {/* Modal de consultation d'un cours */}
-      {selectedCourse && (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
-          <div className="bg-white rounded-lg p-6 w-full max-w-2xl max-h-[90vh] overflow-y-auto">
-            <div className="flex flex-wrap justify-between items-center mb-4 gap-3">
-              <h3 className="text-xl font-bold text-gray-900">{selectedCourse.title}</h3>
-              <button onClick={() => setSelectedCourse(null)} className="text-gray-500 hover:text-gray-700 text-2xl">
-                x
-              </button>
-            </div>
-            <p className="text-sm text-gray-500 mb-4">{t('education.by_instructor')} {selectedCourse.instructor}</p>
-            {selectedCourse.type === 'audio' && selectedCourse.content && (
-              <audio controls className="w-full mb-4"><source src={selectedCourse.content} /></audio>
-            )}
-            {selectedCourse.type === 'video' && selectedCourse.content && (
-              <video controls className="w-full rounded-lg mb-4"><source src={selectedCourse.content} /></video>
-            )}
-            {(selectedCourse.type === 'written' || selectedCourse.type === 'library') && selectedCourse.content && (
-              <div className="whitespace-pre-wrap text-gray-700 leading-relaxed mb-4">{selectedCourse.content}</div>
-            )}
-            {!selectedCourse.content && (
-              <p className="text-center text-gray-500 py-8">{t('education.content_not_available')}</p>
-            )}
-            <button
-              onClick={() => setSelectedCourse(null)}
-              className="w-full bg-gray-600 hover:bg-gray-700 text-white py-2 rounded-lg transition-colors"
-            >
-              {t('btn.close')}
-            </button>
-          </div>
-        </div>
-      )}
+      {selectedCourse && <LectureCours cours={selectedCourse} onClose={() => setSelectedCourse(null)} />}
 
       {/* Modal de don */}
-      {showDonationForm && selectedPoorPerson && (
-          <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
-          <div className="bg-white rounded-lg p-6 w-full max-w-md">
-            <h3 className="text-xl font-bold text-gray-900 mb-4">
-              {t('zaka.give_zakat_to_prefix')} {selectedPoorPerson.prenom} {selectedPoorPerson.nomFamille}
-              </h3>
-            <div className="mb-4 p-3 bg-green-50 rounded-lg">
-              <p className="text-sm text-gray-700">
-                <strong>{t('zaka.note_label_colon')}</strong> {t('zaka.zakat_definition')}
-              </p>
-            </div>
-              <div className="space-y-4">
-                <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">
-                  {t('zaka.donation_type_label')}
-                </label>
-                <select
-                  value={donationForm.type}
-                  onChange={(e) => setDonationForm({...donationForm, type: e.target.value as typeof donationForm.type})}
-                  className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-green-500"
-                >
-                  <option value="money">{t('zaka.type_money')}</option>
-                  <option value="food">{t('zaka.type_food')}</option>
-                  <option value="clothing">{t('zaka.type_clothing')}</option>
-                  <option value="medicine">{t('zaka.type_medicine')}</option>
-                  <option value="other">{t('zaka.type_other')}</option>
-                </select>
-                </div>
-                <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">
-                  {t('zaka.amount_value_label')}
-                </label>
-                <input
-                  type="number"
-                  value={donationForm.amount}
-                  onChange={(e) => setDonationForm({...donationForm, amount: e.target.value})}
-                  className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-green-500"
-                  placeholder={t('zaka.amount_fg_placeholder')}
-                />
-                </div>
-                <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">
-                  {t('zaka.currency_label')}
-                </label>
-                <select
-                  value={donationForm.currency}
-                  onChange={(e) => setDonationForm({...donationForm, currency: e.target.value})}
-                  className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-green-500"
-                >
-                  <option value="FG">{t('zaka.currency_fg')}</option>
-                  <option value="USD">{t('zaka.currency_usd')}</option>
-                  <option value="EUR">{t('zaka.currency_eur')}</option>
-                </select>
-                  </div>
-                  <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">
-                  {t('zaka.description_optional_label')}
-                </label>
-                <textarea
-                  value={donationForm.description}
-                  onChange={(e) => setDonationForm({...donationForm, description: e.target.value})}
-                  className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-green-500"
-                  rows={3}
-                  placeholder={t('zaka.description_zakat_placeholder')}
-                />
-                  </div>
-              </div>
-            <div className="flex space-x-3 mt-6">
-                <button
-                onClick={() => setShowDonationForm(false)}
-                className="flex-1 bg-gray-300 hover:bg-gray-400 text-gray-700 py-2 px-4 rounded-lg transition-colors"
-              >
-                {t('btn.cancel')}
-                </button>
-                <button
-                onClick={submitDonation}
-                className="flex-1 bg-green-600 hover:bg-green-700 text-white py-2 px-4 rounded-lg transition-colors"
-                >
-                {t('zaka.perform_zakat_btn')}
-                </button>
-              </div>
-            </div>
-          </div>
-        )}
+      {donA && <DonDirect personne={donA} onClose={() => setDonA(null)} onFait={() => { setDonA(null); loadDonations(); loadPoorPeople(); loadMonCompteZakat(); }} />}
 
       {/* Modal de calcul de zakat */}
       {showZakatForm && (
@@ -1890,18 +1612,6 @@ export default function Zaka() {
             <div className="space-y-4">
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">
-                  {t('zaka.numeroh_label')}
-                </label>
-                <input
-                  type="text"
-                  value={registrationForm.numeroH}
-                  onChange={(e) => setRegistrationForm({...registrationForm, numeroH: e.target.value})}
-                  className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
-                  placeholder={t('zaka.your_numeroh_placeholder')}
-                />
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">
                   {t('echange_primaire.motivation_label')}
                 </label>
                 <textarea
@@ -1936,21 +1646,9 @@ export default function Zaka() {
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
           <div className="bg-white rounded-lg p-6 w-full max-w-md">
             <h3 className="text-xl font-bold text-gray-900 mb-4">
-              {t('echange_primaire.request_from')} {selectedStage.title}
+              {t('echange_primaire.request_from')} {selectedStage.name}
             </h3>
             <div className="space-y-4">
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">
-                  {t('zaka.numeroh_label')}
-                </label>
-                <input
-                  type="text"
-                  value={stageRequestForm.numeroH}
-                  onChange={(e) => setStageRequestForm({...stageRequestForm, numeroH: e.target.value})}
-                  className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
-                  placeholder={t('zaka.your_numeroh_placeholder')}
-                />
-              </div>
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">
                   {t('echange_primaire.subject_input_label')}
@@ -1993,16 +1691,6 @@ export default function Zaka() {
           </div>
         </div>
       )}
-
-      <PaymentModal
-        isOpen={showDepotZakatPayment}
-        onClose={() => setShowDepotZakatPayment(false)}
-        onSuccess={onDepotZakatSuccess}
-        amount={parseInt(montantDepotZakat) || 0}
-        purpose="wallet_depot_zakat"
-        relatedId={montantDepotZakat}
-        description="Dépôt compte Zakat"
-      />
     </div>
   );
 }

@@ -99,6 +99,8 @@ import { enregistrerErreur } from './services/journalErreurs.js';
 import { problemeCleJwt } from './utils/verifierCleJwt.js';
 import erreursRoutes from './routes/erreurs.js';
 import sitemapRoutes from './routes/sitemap.js';
+import { suivreErreursSql } from './utils/causeErreurSql.js';
+import { gestionStricte } from './middleware/gestionStricte.js';
 import { idempotence } from './middleware/idempotence.js';
 import { echecsSynchro } from './middleware/echecsSynchro.js';
 import quotasRoutes from './routes/quotas.js';
@@ -130,6 +132,9 @@ import User from './models/User.js';
 import { reprendreDeblocages } from './routes/payment.js';
 import { startSubscriptionChecker } from './services/subscriptionChecker.js';
 import { startMessageCleanup } from './services/messageCleanup.js';
+import './utils/erreursAsync.js';
+import { relancerCompteurTesteurs } from './utils/lancement.js';
+import { creerIndexManquants } from './db/indexManquants.js';
 import { ensureAdmin, initAllTables, creerTablesManquantesSecondaires } from './db/miseAJourBase.js';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -226,6 +231,10 @@ connectDB()
   .then(() => creerTablesManquantesSecondaires())
   .then(() => initAllTables())
   .then(() => ensureAdmin())
+  // Avant la vérification des abonnements ; en cas d'échec, réessayé au prochain démarrage
+  .then(() => relancerCompteurTesteurs().catch((e) => console.error('❌ Compteur des testeurs :', e.message)))
+  // En arrière-plan : le site répond déjà pendant ce temps
+  .then(() => { creerIndexManquants().catch((e) => console.warn('⚠️ Index manquants :', e.message)); })
   // Produits déjà présents dans les gestions des commerçants → visibles dans Échange
   .then(() => import('./services/syncEchange.js').then((m) => { m.synchroniserTout(); }))
   .then(() => {
@@ -276,14 +285,18 @@ app.use(helmet({
   contentSecurityPolicy: {
     directives: {
       defaultSrc: ["'self'"],
-      scriptSrc: ["'self'", "'unsafe-inline'", "'unsafe-eval'"],
-      styleSrc: ["'self'", "'unsafe-inline'"],
+      // Mêmes services que ceux du site (index.html, anti-robot, polices N'Ko et Adlam) :
+      // sans eux, le site ouvert depuis le serveur perdait ses polices et son suivi d'erreurs
+      scriptSrc: ["'self'", "'unsafe-inline'", "'unsafe-eval'", "https://challenges.cloudflare.com", "https://cdn.logr-in.com"],
+      scriptSrcAttr: ["'unsafe-inline'"],
+      workerSrc: ["'self'", "blob:"],
+      styleSrc: ["'self'", "'unsafe-inline'", "https://fonts.googleapis.com"],
       imgSrc: ["'self'", "data:", "blob:", "https:"],
-      connectSrc: ["'self'", "wss:", "ws:", "https://api.moftal.com", "https://moftal.com", "https://gestion.moftal.com", "https://gestions.moftal.com", "http://localhost:5002", "http://localhost:7777", "http://localhost:3000", "http://localhost:3001", "http://localhost:3002"],
-      fontSrc: ["'self'", "data:"],
+      connectSrc: ["'self'", "wss:", "ws:", "https://api.moftal.com", "https://moftal.com", "https://gestion.moftal.com", "https://gestions.moftal.com", "https://*.logr-in.com", "https://fonts.googleapis.com", "https://fonts.gstatic.com", "https://tiles.openfreemap.org", "https://tile.openstreetmap.org", "http://localhost:5002", "http://localhost:7777", "http://localhost:3000", "http://localhost:3001", "http://localhost:3002"],
+      fontSrc: ["'self'", "data:", "https://fonts.gstatic.com"],
       objectSrc: ["'none'"],
-      mediaSrc: ["'self'", "data:", "blob:"],
-      frameSrc: ["'none'"],
+      mediaSrc: ["'self'", "data:", "blob:", "https:"],
+      frameSrc: ["https://challenges.cloudflare.com"],
     },
   },
   crossOriginEmbedderPolicy: false,
@@ -404,9 +417,11 @@ app.use('/api', mediasPrivesMiddleware);
 // n'est enregistré qu'une seule fois, même s'il arrive plusieurs fois
 // Envoi hors ligne refusé : enregistré et signalé (personne, responsable, admins).
 // Placé avant erreursDonnees pour lire le statut et le message déjà corrigés.
+app.use('/api', suivreErreursSql);
 app.use('/api', echecsSynchro);
 app.use('/api', erreursDonnees);
 app.use('/api', idempotence);
+app.use('/api', gestionStricte);
 // Montants et quantités des gestions internes : jamais négatifs ni illisibles
 app.use(/^\/api\/[a-z]+-mgmt(?=\/|$)/, nombresGestion);
 
@@ -597,6 +612,9 @@ app.get('/api/files/:filename', (req, res) => {
     }
   });
 });
+
+// Adresse d'API inconnue : réponse JSON 404, jamais la page du site (HTML, code 200)
+app.use('/api', (req, res) => res.status(404).json({ success: false, message: 'Route non trouvée' }));
 
 // Middleware pour gérer les erreurs d'upload (multer) - DOIT être APRÈS les routes
 app.use(handleUploadError);

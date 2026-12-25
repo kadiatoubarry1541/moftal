@@ -199,6 +199,7 @@ test('gestions internes sur une vraie base', { skip: !process.env.TEST_DB && 'TE
 
   await t.test('pages publiques : ni téléphone ni e-mail', async () => {
     const { store } = await ok('GET', 'commerce-public/');
+    await sql(`UPDATE management_tenants SET type='mairie' WHERE tenant_code='${C}'`); // seule une mairie s'ouvre ici
     const { mairie } = await ok('GET', 'mairie-public/');
     for (const x of [store, mairie]) assert.deepEqual([x.name, x.phone, x.email, x.owner_numero_h], ['Test', undefined, undefined, undefined]);
   });
