@@ -2,6 +2,7 @@ import BoutonRetour from '../components/BoutonRetour';
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { getSessionUser } from '../utils/auth';
+import { nomSecteur } from '../utils/typesPro';
 import PaymentModal from '../components/PaymentModal';
 
 const API = import.meta.env.VITE_API_URL || 'http://localhost:5002';
@@ -58,6 +59,10 @@ export default function WalletPro() {
   const [error, setError] = useState('');
   const [restricted, setRestricted] = useState(false);
 
+  // Propriétaire de plusieurs établissements : chacun a son Moftal Pay
+  const [comptes, setComptes] = useState<{ id: string; nom: string }[]>([]);
+  const [compteChoisi, setCompteChoisi] = useState(new URLSearchParams(window.location.search).get('compte') || '');
+
   // Retrait
   const [showRetrait, setShowRetrait] = useState(false);
   const [montantRetrait, setMontantRetrait] = useState('');
@@ -76,17 +81,18 @@ export default function WalletPro() {
   // eslint-disable-next-line react-hooks/exhaustive-deps -- relancé seulement quand ces valeurs changent (voulu)
   }, []);
 
-  async function charger() {
+  async function charger(compte = compteChoisi) {
     setLoading(true);
     setError('');
+    const suite = compte ? `?compte=${encodeURIComponent(compte)}` : '';
     try {
       const [wRes, tRes] = await Promise.all([
-        fetch(`${API}/api/moftal-pay/mon-moftal-pay-pro`, { headers: { Authorization: `Bearer ${token}` } }),
-        fetch(`${API}/api/moftal-pay/mes-transactions`, { headers: { Authorization: `Bearer ${token}` } }),
+        fetch(`${API}/api/moftal-pay/mon-moftal-pay-pro${suite}`, { headers: { Authorization: `Bearer ${token}` } }),
+        fetch(`${API}/api/moftal-pay/mes-transactions${suite}`, { headers: { Authorization: `Bearer ${token}` } }),
       ]);
       const wData = await wRes.json();
       const tData = await tRes.json();
-      if (wData.success) setWallet(wData.comptePro);
+      if (wData.success) { setWallet(wData.comptePro); setComptes(wData.comptes || []); }
       else if (wData.restricted) setRestricted(true);
       else setError(wData.message || 'Impossible de charger le Moftal Pay Pro');
       if (tData.success) setTransactions(tData.transactions || []);
@@ -205,13 +211,23 @@ export default function WalletPro() {
           <div className="flex items-center gap-3 mb-4">
             <button onClick={() => navigate(-1)} className="text-white/70 hover:text-white text-sm whitespace-nowrap shrink-0">← Retour</button>
           </div>
+          {comptes.length > 1 && (
+            <select
+              value={wallet?.proAccountId || ''}
+              onChange={(e) => { setCompteChoisi(e.target.value); charger(e.target.value); }}
+              aria-label="Choisir l'établissement"
+              className="w-full mb-4 px-3 py-2.5 rounded-xl bg-white text-gray-900 text-sm font-semibold"
+            >
+              {comptes.map((c) => <option key={c.id} value={c.id}>{c.nom}</option>)}
+            </select>
+          )}
           <div className="flex items-start justify-between">
             <div>
               <p className="text-blue-200 text-xs font-semibold tracking-wide uppercase">Moftal Pay Pro</p>
               <h1 className="text-white font-black text-xl leading-tight mt-0.5">
                 {wallet?.nomPro || 'Moftal Pay Pro'}
               </h1>
-              <p className="text-blue-300 text-xs mt-0.5">{wallet?.typePro || ''}</p>
+              <p className="text-blue-300 text-xs mt-0.5">{wallet ? nomSecteur(wallet.typePro) : ''}</p>
             </div>
             <div className="w-12 h-12 rounded-2xl flex items-center justify-center text-2xl"
               style={{ background: 'rgba(255,255,255,0.15)' }}>
@@ -406,7 +422,7 @@ export default function WalletPro() {
         onSuccess={onDepotSuccess}
         amount={parseInt(montantDepot) || 0}
         purpose="wallet_depot_pro"
-        relatedId={montantDepot}
+        relatedId={`${parseInt(montantDepot) || 0}:${wallet?.proAccountId || ''}`}
         description="Dépôt Moftal Pay Pro"
       />
     </div>

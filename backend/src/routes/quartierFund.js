@@ -24,6 +24,7 @@ const isJournalistOrAdmin = (user) =>
   user.isJournalist === true;
 
 async function trouverFund(scope, location) {
+  if (!scope || !location) return null;
   return QuartierFund.findOne({
     where: { scope, location: (location || '').toLowerCase(), isActive: true }
   });
@@ -420,7 +421,10 @@ router.post('/rejeter/:id', async (req, res) => {
       return res.status(403).json({ success: false, message: 'Seuls les chefs de ce compte peuvent rejeter.' });
     }
 
-    await demande.update({ statut: 'rejete', rejetePar: req.user.numeroH });
+    // Seulement si elle attend encore (un paiement exécuté au même instant reste payé)
+    const [nb] = await QuartierFundRequest.update(
+      { statut: 'rejete', rejetePar: req.user.numeroH }, { where: { id: demande.id, statut: 'en_attente' } });
+    if (nb !== 1) return res.status(409).json({ success: false, message: 'Cette demande vient d\'être traitée.' });
     res.json({ success: true, message: 'Demande rejetée.' });
   } catch (err) {
     console.error('quartier-fund/rejeter:', err);

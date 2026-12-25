@@ -81,3 +81,23 @@ export function notifierNouveauMessage({ destinataires, expediteur, convKey, mes
 
 /** Membres de la famille principale (même nom de famille, comme la messagerie familiale). */
 
+
+/**
+ * Fait sonner le téléphone même quand Moftal est fermé. Rien n'est gardé si le
+ * téléphone est éteint : l'appel est alors « manqué » (enregistré en base).
+ */
+export async function notifierAppel({ destinataire, appelant, nom, video, duree }) {
+  if (!(await preparerClesPush())) return;
+  const subs = await PushSubscription.getForUser(destinataire).catch(() => []);
+  const corps = JSON.stringify({
+    type: 'appel', id: `appel-${appelant}`, url: '/',
+    title: nom, message: video ? '📹 Appel vidéo — touchez pour répondre' : '📞 Appel — touchez pour répondre',
+  });
+  await Promise.allSettled(subs.map(async (sub) => {
+    try {
+      await webpush.sendNotification({ endpoint: sub.endpoint, keys: { p256dh: sub.p256dh, auth: sub.auth } }, corps, { TTL: duree, urgency: 'high' });
+    } catch (err) {
+      if (err.statusCode === 410 || err.statusCode === 404) await PushSubscription.removeExpired(sub.endpoint);
+    }
+  }));
+}

@@ -123,7 +123,7 @@ router.put('/:id', async (req, res) => {
     });
   } catch (error) {
     console.error('Erreur lors de la mise à jour du badge:', error);
-    res.status(500).json({
+    res.status(error.statut || 500).json({
       success: false,
       message: error.message || 'Erreur serveur lors de la mise à jour du badge'
     });
@@ -133,7 +133,7 @@ router.put('/:id', async (req, res) => {
 // @route   DELETE /api/admin/badges/:id
 // @desc    Supprimer un badge
 // @access  Admin
-router.delete('/:id(\d+)', async (req, res) => {
+router.delete('/:id(\\d+)', async (req, res) => {
   try {
     const { id } = req.params;
     
@@ -145,7 +145,7 @@ router.delete('/:id(\d+)', async (req, res) => {
     });
   } catch (error) {
     console.error('Erreur lors de la suppression du badge:', error);
-    res.status(500).json({
+    res.status(error.statut || 500).json({
       success: false,
       message: error.message || 'Erreur serveur lors de la suppression du badge'
     });
@@ -193,7 +193,7 @@ router.post('/award', async (req, res) => {
     });
   } catch (error) {
     console.error('Erreur lors de l\'attribution du badge:', error);
-    res.status(500).json({
+    res.status(error.statut || 500).json({
       success: false,
       message: error.message || 'Erreur serveur lors de l\'attribution du badge'
     });
@@ -222,7 +222,7 @@ router.delete('/remove', async (req, res) => {
     });
   } catch (error) {
     console.error('Erreur lors du retrait du badge:', error);
-    res.status(500).json({
+    res.status(error.statut || 500).json({
       success: false,
       message: error.message || 'Erreur serveur lors du retrait du badge'
     });

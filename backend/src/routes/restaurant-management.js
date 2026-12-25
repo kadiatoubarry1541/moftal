@@ -203,19 +203,27 @@ router.post('/:tenantCode/orders', authenticate, verifyTenant, async (req, res) 
   } catch (e) { res.status(500).json({ success: false, message: e.message }); }
 });
 
+const STATUTS_COMMANDE = ['nouvelle', 'en_preparation', 'pret', 'servi', 'annule'];
 router.patch('/:tenantCode/orders/:id', authenticate, verifyTenant, async (req, res) => {
   try {
     const { statut } = req.body;
     const code = req.params.tenantCode;
-    await sequelize.query(
-      `UPDATE resto_orders SET statut=:statut WHERE id=:id AND tenant_code=:code`,
+    if (!STATUTS_COMMANDE.includes(statut)) return res.status(400).json({ success: false, message: 'Statut invalide.' });
+    const [lignes] = await sequelize.query(
+      `UPDATE resto_orders SET statut=:statut WHERE id=:id AND tenant_code=:code RETURNING table_id`,
       { replacements: { statut, id: req.params.id, code } }
     );
-    if (statut === 'servi') {
-      const [order] = await sequelize.query(`SELECT table_id FROM resto_orders WHERE id=:id AND tenant_code=:code`, { replacements: { id: req.params.id, code }, type: sequelize.QueryTypes.SELECT });
-      if (order?.table_id) {
-        await sequelize.query(`UPDATE resto_tables SET statut='libre' WHERE id=:id AND tenant_code=:code`, { replacements: { id: order.table_id, code } }).catch(() => {});
-      }
+    if (!lignes.length) return res.status(404).json({ success: false, message: 'Commande introuvable.' });
+    // La table suit ses commandes : occupée tant qu'une commande y est en cours,
+    // libre quand la dernière est servie ou annulée.
+    const tableId = lignes[0].table_id;
+    if (tableId) {
+      await sequelize.query(
+        `UPDATE resto_tables SET statut=CASE WHEN EXISTS (
+           SELECT 1 FROM resto_orders o WHERE o.tenant_code=:code AND o.table_id=:id AND o.statut NOT IN ('servi','annule')
+         ) THEN 'occupee' ELSE 'libre' END WHERE id=:id AND tenant_code=:code`,
+        { replacements: { id: tableId, code } }
+      );
     }
     res.json({ success: true });
   } catch (e) { res.status(500).json({ success: false, message: e.message }); }
@@ -282,7 +290,7 @@ router.delete('/:tenantCode/announcements/:id', authenticate, verifyTenant, asyn
 
 // ── Rapport du mois (recettes, dépenses, bénéfice) ──
 ajouterRouteRapport(router, [authenticate, verifyTenant], {
-  recettes: [{ label: 'Commandes', table: 'resto_orders', montant: 'total', date: 'created_at', where: "statut <> 'annule'" }],
+  recettes: [{ label: 'Commandes', table: 'resto_orders', montant: 'total', date: 'created_at', where: "statut = 'servi'" }],
 });
 
 // ── Accès des employés (géré par le propriétaire uniquement) ──

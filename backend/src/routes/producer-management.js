@@ -181,7 +181,7 @@ router.patch('/:tenantCode/orders/:id', authenticate, verifyTenant, async (req, 
     if (!statut) return res.status(400).json({ success: false, message: 'Statut requis.' });
     const rep = { id: req.params.id, code: req.params.tenantCode, statut };
     let q = `UPDATE producer_orders SET statut=:statut`;
-    if (statut === 'livre') q += ',date_livraison=NOW()';
+    if (statut === 'livre') q += ",date_livraison=CASE WHEN statut='livre' THEN COALESCE(date_livraison,NOW()) ELSE NOW() END";
     q += ` WHERE id=:id AND tenant_code=:code`;
     // Commande livrée : la quantité sort du stock, une seule fois, avec le changement de statut
     const trouvee = await sequelize.transaction(async (t) => {
@@ -194,6 +194,13 @@ router.patch('/:tenantCode/orders/:id', authenticate, verifyTenant, async (req, 
       if (statut === 'livre' && avant.statut !== 'livre' && avant.product_id) {
         await sequelize.query(
           `UPDATE producer_products SET stock=GREATEST(0, stock - :qte) WHERE id=:pid AND tenant_code=:code`,
+          { replacements: { qte: +avant.quantite || 0, pid: avant.product_id, code: req.params.tenantCode }, transaction: t }
+        );
+      }
+      // Livraison annulée ou remise en attente : la quantité revient au stock
+      if (statut !== 'livre' && avant.statut === 'livre' && avant.product_id) {
+        await sequelize.query(
+          `UPDATE producer_products SET stock=stock+:qte WHERE id=:pid AND tenant_code=:code`,
           { replacements: { qte: +avant.quantite || 0, pid: avant.product_id, code: req.params.tenantCode }, transaction: t }
         );
       }

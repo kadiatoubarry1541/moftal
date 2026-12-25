@@ -162,6 +162,17 @@ self.addEventListener('push', (event: PushEvent) => {
       const fenetres = await self.clients.matchAll({ type: 'window', includeUncontrolled: true })
       fenetres.forEach(c => c.postMessage({ type: 'nouveau-message' }))
     }
+    if (data.type === 'appel') {
+      // Moftal est à l'écran : il sonne déjà lui-même
+      const fenetres = await self.clients.matchAll({ type: 'window', includeUncontrolled: true })
+      if (fenetres.some(c => c.visibilityState === 'visible' && !new URL(c.url).pathname.startsWith('/gestion-'))) return
+      options.requireInteraction = true
+      options.vibrate = [400, 200, 400, 200, 400, 200, 400, 200, 400]
+    }
+    if (data.type === 'appel_manque') {
+      // L'appel ne sonne plus : sa notification laisse la place à « Appel manqué »
+      for (const n of await self.registration.getNotifications()) if (n.tag.startsWith('appel-')) n.close()
+    }
     await self.registration.showNotification(title, options)
   })())
 })
@@ -176,6 +187,10 @@ self.addEventListener('notificationclick', (event: NotificationEvent) => {
       .then(clientList => {
         for (const client of clientList) {
           if ('focus' in client) {
+            // Appel : la page ouverte sonne toute seule ; la recharger couperait un appel
+            if (event.notification.tag.startsWith('appel-') && !new URL(client.url).pathname.startsWith('/gestion-')) {
+              return (client as WindowClient).focus()
+            }
             (client as WindowClient).navigate(targetUrl)
             return (client as WindowClient).focus()
           }

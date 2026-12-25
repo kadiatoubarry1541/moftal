@@ -8,19 +8,31 @@ import { sequelize } from '../config/database.js';
 
 export const ADMIN_OWNER_MARKER = 'ADMIN-G7';
 
-// Délai de grâce (Visibilité / Gestion Interne uniquement) : une fois la date de
-// validité dépassée (fin d'essai gratuit OU fin d'une période payée), le compte reste
-// accessible jusqu'à 3 mois supplémentaires. Ce n'est qu'après ces 3 mois sans paiement
-// que le compte peut être bloqué (voir subscriptionChecker.js, qui pose alors
-// subscriptionStatus='blocked'). Les autres systèmes du site (vendeurs Échange, etc.)
-// n'ont AUCUN délai de grâce — ils sont bloqués immédiatement en cas d'impayé.
+// Règle de la propriétaire pour un abonnement non payé (Visibilité, Gestion
+// Interne, vendeurs Échange) :
+//   • le compte reste visible sur le site et continue de recevoir des demandes ;
+//   • le pro n'accède plus à ses données (rendez-vous, commandes, messages,
+//     gestion) jusqu'au paiement — tout est conservé ;
+//   • le code ne bloque JAMAIS un compte : après 3 mois d'impayé l'admin est
+//     prévenu, et lui seul décide de le bloquer (subscriptionStatus='blocked').
 export const GRACE_MOIS_VISIBILITE = 3;
 
-function finDeGrace(validUntil) {
-  if (!validUntil) return null;
-  const fin = new Date(validUntil);
-  fin.setMonth(fin.getMonth() + GRACE_MOIS_VISIBILITE);
-  return fin;
+/** Ce compte est-il à jour de paiement (essai gratuit compris) ? */
+export async function abonnementAJour(compte) {
+  if (!compte || compte.subscriptionStatus === 'blocked') return false;
+  const maintenant = new Date();
+  const fin = compte.subscriptionValidUntil ? new Date(compte.subscriptionValidUntil) : null;
+  // Vendeur Échange : jamais d'essai, il doit avoir payé
+  if (compte.type === 'moftal_vendor') return compte.subscriptionStatus === 'active' && !!fin && fin > maintenant;
+  if (!fin || fin > maintenant) return true;
+  if (compte.gestionInterneValidUntil && new Date(compte.gestionInterneValidUntil) > maintenant) return true;
+  return !!(await trouverPaiementVie(compte.ownerNumeroH, compte.id));
+}
+
+/** Établissement (code) dont le compte pro n'est plus à jour ; faux s'il n'a pas de compte pro. */
+export async function etablissementImpaye(tenantCode) {
+  const compte = await ProfessionalAccount.findOne({ where: { tenant_code: tenantCode, status: 'approved' } });
+  return !!compte && !(await abonnementAJour(compte));
 }
 
 // La formule de CE compte inclut-elle la Gestion Interne (app installable, lien de
@@ -96,13 +108,9 @@ export async function getGestionInterneAccess(ownerNumeroH, tenantCode = null) {
   const maintenant = new Date();
 
   const validUntil = proAccount.subscriptionValidUntil ? new Date(proAccount.subscriptionValidUntil) : null;
-  // Bloqué explicitement (par le vérificateur automatique après 3 mois d'impayé) → coupé.
-  // Sinon, tant que la date de fin de grâce n'est pas dépassée, l'accès reste ouvert
-  // même si la période payée (ou l'essai) est déjà expirée — c'est là le délai de grâce.
+  // Bloqué par l'admin, ou date passée sans paiement : accès fermé jusqu'au paiement
   const nonBloque = proAccount.subscriptionStatus !== 'blocked';
-  const finGrace = finDeGrace(validUntil);
-  const subscriptionOk = nonBloque && (!validUntil || maintenant < finGrace);
-  const enRetard = subscriptionOk && !!validUntil && maintenant > validUntil;
+  const subscriptionOk = nonBloque && (!validUntil || maintenant < validUntil);
 
   const giValidUntil = proAccount.gestionInterneValidUntil ? new Date(proAccount.gestionInterneValidUntil) : null;
   const giPayee = giValidUntil && giValidUntil > maintenant;
@@ -115,14 +123,17 @@ export async function getGestionInterneAccess(ownerNumeroH, tenantCode = null) {
     return { aAcces: false, mode: 'visibilite', proAccount, validUntil, giValidUntil };
   }
 
-  const aAcces = subscriptionOk || giPayee || !!paiementVie;
-  const mode = paiementVie
+  // Un blocage décidé par l'admin l'emporte toujours
+  const aAcces = nonBloque && (subscriptionOk || giPayee || !!paiementVie);
+  const mode = !nonBloque
+    ? 'bloque'
+    : paiementVie
     ? 'vie'
     : giPayee
     ? 'paye'
     : subscriptionOk
-    ? (enRetard ? 'grace' : (proAccount.isTrial ? 'essai' : 'actif'))
-    : 'bloque';
+    ? (proAccount.isTrial ? 'essai' : 'actif')
+    : 'impaye';
 
   return { aAcces, mode, proAccount, validUntil, giValidUntil };
 }

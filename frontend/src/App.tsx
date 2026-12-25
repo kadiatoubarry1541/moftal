@@ -37,6 +37,7 @@ const ForgotPassword = lazy(() => import("./pages/ForgotPassword").then(m => ({ 
 const Account = lazy(() => import("./pages/Account").then(m => ({ default: m.Account })));
 const RegistrationChoice = lazy(() => import("./pages/RegistrationChoice").then(m => ({ default: m.RegistrationChoice })));
 const FloatingGuideIA = lazy(() => import("./components/FloatingGuideIA").then(m => ({ default: m.FloatingGuideIA })));
+const ReceptionAppels = lazy(() => import("./components/ReceptionAppels").then(m => ({ default: m.ReceptionAppels })));
 const FloatingMessenger = lazy(() => import("./components/FloatingMessenger").then(m => ({ default: m.FloatingMessenger })));
 
 // Pages secondaires — lazy loaded (chargées à la demande)
@@ -936,6 +937,9 @@ function App() {
       {isLoggedIn && !isGestionMode && !isStandaloneAppPage && (
         <Suspense fallback={null}>
           <FloatingMessenger />
+          {currentUser?.numeroH && (
+            <ReceptionAppels numeroH={currentUser.numeroH} prenom={currentUser.prenom} nomFamille={currentUser.nomFamille} />
+          )}
         </Suspense>
       )}
 

@@ -1,7 +1,8 @@
-import React, { useCallback, useMemo, useState, useEffect } from "react";
+import React, { useCallback, useMemo, useState, useEffect, useRef } from "react";
 import { LANG_LABELS, type LangCode } from "./strings";
 import frStrings from "./langs/fr";
 import { I18nContext } from "./I18nContext";
+import { chargerTraductions } from "./traduction";
 
 async function loadStrings(lang: LangCode): Promise<Record<string, string>> {
   if (lang === 'fr') return frStrings;
@@ -33,17 +34,23 @@ export function I18nProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     if (stored !== 'fr') {
-      loadStrings(stored).then(setDict);
+      loadStrings(stored).then(setDict).catch(() => {});
     }
     appliquerLangue(stored);
   // eslint-disable-next-line react-hooks/exhaustive-deps -- relancé seulement quand ces valeurs changent (voulu)
   }, []);
 
+  const demande = useRef(stored);
   const setLang = useCallback((l: LangCode) => {
-    setLangState(l);
+    demande.current = l;
     localStorage.setItem("lang", l);
-    appliquerLangue(l);
-    loadStrings(l).then(setDict);
+    // Les textes d'abord, puis l'affichage : la page change de langue d'un seul coup
+    Promise.all([chargerTraductions(l), loadStrings(l).catch(() => frStrings)]).then(([, textes]) => {
+      if (demande.current !== l) return; // une autre langue a été choisie entre-temps
+      setDict(textes);
+      setLangState(l);
+      appliquerLangue(l);
+    });
   }, []);
 
   const t = useCallback(
