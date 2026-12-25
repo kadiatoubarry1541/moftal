@@ -635,6 +635,8 @@ async function ensureInvoicesTable() {
       created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
     );
     ALTER TABLE clinic_invoices ADD COLUMN IF NOT EXISTS montant_paye NUMERIC(12,2) DEFAULT 0;
+    -- Anciennes factures créées « payées » : leur montant payé était resté à 0
+    UPDATE clinic_invoices SET montant_paye = total WHERE statut = 'paye' AND COALESCE(montant_paye, 0) = 0 AND total > 0;
   `);
 }
 
