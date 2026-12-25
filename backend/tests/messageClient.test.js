@@ -17,13 +17,13 @@ test('rappel au client : dans la messagerie Moftal', { skip: !process.env.TEST_D
   const { default: FriendMessage } = await import('../src/models/FriendMessage.js');
   const { default: ProfessionalAccount } = await import('../src/models/ProfessionalAccount.js');
   const { initAllTables, creerTablesManquantesSecondaires } = await import('../src/db/miseAJourBase.js');
+  for (const m of [User, ProfessionalAccount, Friend, (await import('../src/models/Payment.js')).default]) await m.sync();
   await creerTablesManquantesSecondaires();
   await initAllTables();
   for (const c of ['type', 'name', 'owner_numero_h']) await sequelize.query(`ALTER TABLE management_tenants ADD COLUMN IF NOT EXISTS ${c} TEXT`);
   await sequelize.query('ALTER TABLE users ADD COLUMN IF NOT EXISTS mot_de_passe_a_choisir BOOLEAN NOT NULL DEFAULT false');
 
   await (await import('../src/routes/friends.js')).ensureFriendMessagesTable();
-  await (await import('../src/models/Payment.js')).default.sync();
   const app = express();
   app.use(express.json());
   app.use('/m', (await import('../src/routes/messageClient.js')).default);
