@@ -13,6 +13,8 @@
  *     - Tous les autres comptes pro (Visibilité / Gestion Interne) : seulement
  *       après 3 MOIS sans paiement (délai de grâce), qu'il s'agisse de la fin
  *       de l'essai gratuit ou de la fin d'une période payée.
+ *     - Jamais pour les testeurs (inscrits avant le lancement, voir
+ *       utils/lancement.js) : seul l'admin peut suspendre leur compte.
  */
 
 import { Op } from 'sequelize';
@@ -20,6 +22,7 @@ import ProfessionalAccount from '../models/ProfessionalAccount.js';
 import User from '../models/User.js';
 import { GRACE_MOIS_VISIBILITE } from '../middleware/gestionAccessGuard.js';
 import { sequelize } from '../config/database.js';
+import { DATE_LANCEMENT, estTesteur } from '../utils/lancement.js';
 import {
   sendSubscriptionExpiringSoonEmail,
   sendSubscriptionCutoffWarningEmail,
@@ -102,6 +105,7 @@ export async function runSubscriptionCheck() {
         proEmail,
         proName,
         expiresAt: account.subscriptionValidUntil,
+        resteOuvert: account.type !== 'moftal_vendor',
       }).catch(err => console.error(`[J-3] ${account.name}:`, err.message));
       console.log(`  ⏰ J-3 → ${account.name} (${proEmail})`);
     }
@@ -129,6 +133,7 @@ export async function runSubscriptionCheck() {
         proName,
         expiredAt: account.subscriptionValidUntil,
         coupureLe: finDeGrace(account.subscriptionValidUntil, account),
+        sansBlocage: estTesteur(account),
       }).catch(err => console.error(`[J+0 overdue] ${account.name}:`, err.message));
       console.log(`  🚨 Coupure 24h → ${account.name} (${proEmail})`);
     }
@@ -166,6 +171,7 @@ export async function runSubscriptionCheck() {
     const toBlockAutres = await ProfessionalAccount.findAll({
       where: {
         type: { [Op.ne]: 'moftal_vendor' },
+        created_at: { [Op.gte]: DATE_LANCEMENT },
         subscriptionStatus: 'overdue',
         subscriptionValidUntil: { [Op.lt]: graceCutoff },
       },

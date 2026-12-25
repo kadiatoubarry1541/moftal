@@ -393,7 +393,7 @@ export async function sendSubscriptionRenewedEmail({ proEmail, proName = '', exp
 
 // ─── Alerte 3 jours avant expiration (Brevo → MailerSend secours) ────────────
 
-export async function sendSubscriptionExpiringSoonEmail({ proEmail, proName = '', expiresAt }) {
+export async function sendSubscriptionExpiringSoonEmail({ proEmail, proName = '', expiresAt, resteOuvert = false }) {
   if (!proEmail) return;
   const subject = '⏰ Action requise : votre abonnement expire dans 3 jours';
   const renewLink = `${FRONTEND_URL}/mes-comptes-pro`;
@@ -405,7 +405,7 @@ export async function sendSubscriptionExpiringSoonEmail({ proEmail, proName = ''
       <p style="color:#374151;">Bonjour <strong>${proName}</strong>,</p>
       <p style="color:#374151;">Votre abonnement expire le <strong>${formatDate(expiresAt)}</strong>, soit dans <strong>3 jours</strong>.</p>
       <div style="background:#fffbeb;border:1px solid #fde68a;border-radius:6px;padding:14px 18px;margin:20px 0;">
-        <p style="color:#92400e;margin:0;font-weight:bold;">Sans renouvellement, votre compte ne sera plus visible par les utilisateurs.</p>
+        <p style="color:#92400e;margin:0;font-weight:bold;">${resteOuvert ? 'Renouvelez-le pour rester en règle.' : 'Sans renouvellement, votre compte ne sera plus visible par les utilisateurs.'}</p>
       </div>
       <div style="text-align:center;margin:32px 0;">
         <a href="${renewLink}"
@@ -425,10 +425,12 @@ export async function sendSubscriptionExpiringSoonEmail({ proEmail, proName = ''
 // coupureLe : date à laquelle le compte sera bloqué sans paiement (vendeurs
 // Échange : le lendemain ; Visibilité / Gestion Interne : fin du délai de grâce
 // de 3 mois). Sans date : 24 heures.
-export async function sendSubscriptionCutoffWarningEmail({ proEmail, proName = '', expiredAt, coupureLe = null }) {
+export async function sendSubscriptionCutoffWarningEmail({ proEmail, proName = '', expiredAt, coupureLe = null, sansBlocage = false }) {
   if (!proEmail) return;
-  const dans24h = !coupureLe || (new Date(coupureLe).getTime() - Date.now()) < 2 * 24 * 3600 * 1000;
-  const subject = dans24h
+  const dans24h = !sansBlocage && (!coupureLe || (new Date(coupureLe).getTime() - Date.now()) < 2 * 24 * 3600 * 1000);
+  const subject = sansBlocage
+    ? 'Votre période gratuite ou payée est terminée'
+    : dans24h
     ? '🚨 Dernier avertissement : coupure de votre compte dans 24h'
     : '⚠️ Votre abonnement a expiré : réglez-le avant le blocage du compte';
   const renewLink = `${FRONTEND_URL}/mes-comptes-pro`;
@@ -441,7 +443,7 @@ export async function sendSubscriptionCutoffWarningEmail({ proEmail, proName = '
       <p style="color:#374151;">Votre abonnement a expiré le <strong>${formatDate(expiredAt)}</strong>.</p>
       <div style="background:#fef2f2;border:2px solid #dc2626;border-radius:6px;padding:16px 18px;margin:20px 0;">
         <p style="color:#991b1b;margin:0;font-size:16px;font-weight:bold;text-align:center;">
-          ${dans24h ? 'Sans action, votre compte sera désactivé dans 24 heures.' : `Votre compte reste ouvert jusqu'au ${formatDate(coupureLe)}. Sans paiement d'ici là, il sera bloqué.`}
+          ${sansBlocage ? 'Votre compte reste ouvert. Réglez votre abonnement pour rester en règle.' : dans24h ? 'Sans action, votre compte sera désactivé dans 24 heures.' : `Votre compte reste ouvert jusqu'au ${formatDate(coupureLe)}. Sans paiement d'ici là, il sera bloqué.`}
         </p>
       </div>
       <div style="text-align:center;margin:32px 0;">

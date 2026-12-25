@@ -524,7 +524,7 @@ const SITE_KNOWLEDGE = [
       'formule', 'formules', 'visibilite', 'visibilité', 'abonnement', 'prix abonnement',
       'gestion interne payante', 'passer a la gestion', 'quelle formule', 'plan pro'
     ],
-    response: `**Les deux formules professionnelles** 📦\n\n**1. Visibilité + Rendez-vous**\n→ Votre page publique et les demandes de rendez-vous\n→ Onglets : Demandes · Historique · Paramètres\n\n**2. Visibilité + Gestion Interne**\n→ Tout de la formule 1\n→ **Votre site** complet (couverture, photos, articles, commandes, messages)\n→ **Votre application de gestion**, à votre logo, installable, utilisable sans connexion\n→ Employés avec niveaux d'accès, rapports, Moftal Pay\n\nL'abonnement se gère dans Espace Pro → Paramètres (ou les Paramètres de votre gestion). Vos données restent conservées même si un paiement est en retard.`,
+    response: `**Les deux formules professionnelles** 📦\n\n**1. Visibilité + Rendez-vous**\n→ Votre page publique et les demandes de rendez-vous\n→ Onglets : Demandes · Historique · Paramètres\n\n**2. Visibilité + Gestion Interne**\n→ Tout de la formule 1\n→ **Votre site** complet (couverture, photos, articles, commandes, messages)\n→ **Votre application de gestion**, à votre logo, installable, utilisable sans connexion\n→ Employés avec niveaux d'accès, rapports, Moftal Pay\n\n**Prix par mois, après 3 mois gratuits :**\n→ Santé : 30 000 GNF\n→ Écoles : 15 000 GNF\n→ Tous les autres : 20 000 GNF\n\nL'abonnement se gère dans Espace Pro → Paramètres (ou les Paramètres de votre gestion). Vos données restent conservées même si un paiement est en retard.`,
     links: [{ label: 'Inscription Pro', path: '/inscription-pro' }, { label: 'Mes Comptes Pro', path: '/mes-comptes-pro' }]
   },
 

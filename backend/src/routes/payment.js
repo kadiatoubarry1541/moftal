@@ -66,27 +66,12 @@ export const PRIX_GALERIE_HORS_AFRIQUE_AN   = 100000; // GNF/an  (double)
 export const PRIX_OUTILS_AFRIQUE      = PRIX_INFO_MOFTAL_AFRIQUE_AN;
 export const PRIX_OUTILS_HORS_AFRIQUE = PRIX_INFO_MOFTAL_HORS_AFRIQUE_AN;
 
-// ─── Types du GRAND secteur (prix plus élevés) ───────────────────────────────
-export const GRAND_SECTEUR = ['clinic', 'school', 'supplier', 'enterprise'];
-// Tout ce qui n'est pas dans GRAND_SECTEUR = PETIT SECTEUR
-
-// ─── ONG — tarif humanitaire spécial (10 000 GNF/an) ─────────────────────────
-export const PRIX_NGO = { mois: 1000, an: 10000 };
-
-// ─── Visibilité seulement (profil public sur la plateforme) ──────────────────
-// Périodes : mois (mensuel), troisMois (3 mois = 3x le tarif mensuel), an (annuel)
-//                          Petit       Grand
-export const PRIX_VISIBILITE = {
-  petit: { mois:   10000, troisMois:  30000, an:  240000 },
-  grand: { mois:   20000, troisMois:  60000, an:  490000 },
-};
-
-// ─── Gestion Interne (inclut visibilité automatiquement) ─────────────────────
-//                          Petit       Grand
-export const PRIX_GESTION_INTERNE = {
-  petit: { mois:   15000, troisMois:  45000, an:  490000 },
-  grand: { mois:   30000, troisMois:  90000, an:  740000 },
-};
+// ─── Abonnement des professionnels (page Services) — après 3 mois gratuits ────
+// Un seul prix par mois selon le métier, fixé par la propriétaire, pour les deux
+// formules : santé 30 000, écoles 15 000, tous les autres 20 000 GNF.
+export const PRIX_PRO_MOIS = { sante: 30000, ecole: 15000, autre: 20000 };
+const TYPES_SANTE = ['clinic', 'health_worker'];
+const TYPES_ECOLE = ['school', 'madrasa'];
 
 // ─── Vendeurs Échange (moftal_vendor) — paiement mensuel obligatoire, ────────
 // aucun essai gratuit : bloqués dès que le mois n'est pas payé.
@@ -101,10 +86,6 @@ export const PRIX_VENDEUR_ECHANGE = {
 // ─── Abonnement Bibliothèque (lire les livres publiés sur Inspir) ─────────────
 export const PRIX_LIVRES_AFRIQUE_AN      = 5000;  // GNF/an
 export const PRIX_LIVRES_HORS_AFRIQUE_AN = 10000; // GNF/an (double)
-
-// Anciens prix abonnement (compatibilité — remplacés par le nouveau système)
-export const PRIX_ABONNEMENT_PRO_AFRIQUE      = 50000;
-export const PRIX_ABONNEMENT_PRO_HORS_AFRIQUE = 100000;
 
 // ─── Packs de points Galerie Familiale ───────────────────────────────────────
 // Clé = nombre de points. Prix Afrique / prix hors Afrique (double).
@@ -146,34 +127,15 @@ function getPrixIA(pays, periode) {
   return estAfricain(pays) ? PRIX_IA_AFRIQUE_AN : PRIX_IA_HORS_AFRIQUE_AN;
 }
 
-function getPrixAbonnementPro(pays) {
-  return estAfricain(pays) ? PRIX_ABONNEMENT_PRO_AFRIQUE : PRIX_ABONNEMENT_PRO_HORS_AFRIQUE;
-}
-
 function getSecteur(type) {
-  return GRAND_SECTEUR.includes(type) ? 'grand' : 'petit';
+  if (TYPES_SANTE.includes(type)) return 'sante';
+  return TYPES_ECOLE.includes(type) ? 'ecole' : 'autre';
 }
 
-function getPrixVisibilite(type, periode, pays) {
-  // Tarif humanitaire spécial pour les ONG
-  if (type === 'ngo') {
-    const base = PRIX_NGO[periode] || PRIX_NGO.an;
-    return estAfricain(pays) ? base : base * 2;
-  }
-  const secteur = getSecteur(type);
-  const base = PRIX_VISIBILITE[secteur][periode]; // mois | an
-  return estAfricain(pays) ? base : base * 2;
-}
-
-function getPrixGestionInterne(type, periode, pays) {
-  // Tarif humanitaire spécial pour les ONG
-  if (type === 'ngo') {
-    const base = PRIX_NGO[periode] || PRIX_NGO.an;
-    return estAfricain(pays) ? base : base * 2;
-  }
-  const secteur = getSecteur(type);
-  const base = PRIX_GESTION_INTERNE[secteur][periode];
-  return estAfricain(pays) ? base : base * 2;
+/** Prix d'une période : 3 mois = 3 × le mois ; un an = 10 mois (2 mois offerts). */
+export function getPrixPro(type, periode, pays) {
+  const nbMois = { mois: 1, troisMois: 3, an: 10 }[periode] || 1;
+  return PRIX_PRO_MOIS[getSecteur(type)] * nbMois * (estAfricain(pays) ? 1 : 2);
 }
 
 function getPrixVendeurEchange(subSector, pays) {
@@ -205,14 +167,10 @@ function calculerExpiration(periode, depuis = null) {
 function calculerMoisDus(proAccount) {
   const depart = proAccount.subscriptionValidUntil ? new Date(proAccount.subscriptionValidUntil) : new Date();
   const maintenant = new Date();
+  if (depart > maintenant) return 0; // suspendu par l'admin pendant une période gratuite ou payée
   let mois = (maintenant.getFullYear() - depart.getFullYear()) * 12 + (maintenant.getMonth() - depart.getMonth());
   if (maintenant.getDate() > depart.getDate()) mois += 1;
   return Math.max(1, mois);
-}
-
-function estTierGestionInterne(proAccount) {
-  if (!proAccount.gestionInterneValidUntil || !proAccount.subscriptionValidUntil) return false;
-  return new Date(proAccount.gestionInterneValidUntil).getTime() >= new Date(proAccount.subscriptionValidUntil).getTime();
 }
 
 // Tous les pays africains (nom complet et codes ISO courants)
@@ -310,24 +268,21 @@ router.get('/prix-compte-pro', authenticate, async (req, res) => {
     const pays = req.user?.pays || '';
     const secteur = getSecteur(proAcc.type);
     const afrique = estAfricain(pays);
-    const multiply = afrique ? 1 : 2;
-    const isNgo = proAcc.type === 'ngo';
 
     res.json({
       success: true,
-      secteur: isNgo ? 'humanitaire' : secteur,
+      secteur,
       zone: afrique ? 'afrique' : 'hors_afrique',
       type: proAcc.type,
-      tarif_humanitaire: isNgo,
       visibilite: {
-        mois:      getPrixVisibilite(proAcc.type, 'mois', pays),
-        troisMois: getPrixVisibilite(proAcc.type, 'troisMois', pays),
-        an:        getPrixVisibilite(proAcc.type, 'an', pays),
+        mois:      getPrixPro(proAcc.type, 'mois', pays),
+        troisMois: getPrixPro(proAcc.type, 'troisMois', pays),
+        an:        getPrixPro(proAcc.type, 'an', pays),
       },
       gestionInterne: {
-        mois:      getPrixGestionInterne(proAcc.type, 'mois', pays),
-        troisMois: getPrixGestionInterne(proAcc.type, 'troisMois', pays),
-        an:        getPrixGestionInterne(proAcc.type, 'an', pays),
+        mois:      getPrixPro(proAcc.type, 'mois', pays),
+        troisMois: getPrixPro(proAcc.type, 'troisMois', pays),
+        an:        getPrixPro(proAcc.type, 'an', pays),
       },
     });
   } catch (e) {
@@ -353,9 +308,7 @@ router.get('/prix-regularisation', authenticate, async (req, res) => {
 
     const pays = req.user?.pays || '';
     const moisDus = calculerMoisDus(proAcc);
-    const tarifMensuel = estTierGestionInterne(proAcc)
-      ? getPrixGestionInterne(proAcc.type, 'mois', pays)
-      : getPrixVisibilite(proAcc.type, 'mois', pays);
+    const tarifMensuel = getPrixPro(proAcc.type, 'mois', pays);
 
     res.json({ success: true, bloque: true, moisDus, tarifMensuel, montant: tarifMensuel * moisDus });
   } catch (e) {
@@ -424,10 +377,10 @@ router.get('/acces-gestion-interne', authenticate, async (req, res) => {
       finEssai: proAccount.isTrial ? access.validUntil : null,
       finGestionInterne: access.giValidUntil,
       prixVie: 3000000,
-      // Exactement le prix qui sera encaissé (tarif ONG, tarif hors Afrique)
-      prixMois: getPrixGestionInterne(proAccount.type, 'mois', req.user?.pays),
-      prixTroisMois: getPrixGestionInterne(proAccount.type, 'troisMois', req.user?.pays),
-      prixAn: getPrixGestionInterne(proAccount.type, 'an', req.user?.pays),
+      // Exactement le prix qui sera encaissé (selon le métier, double hors Afrique)
+      prixMois: getPrixPro(proAccount.type, 'mois', req.user?.pays),
+      prixTroisMois: getPrixPro(proAccount.type, 'troisMois', req.user?.pays),
+      prixAn: getPrixPro(proAccount.type, 'an', req.user?.pays),
       proId: proAccount.id,
     });
   } catch (e) {
@@ -650,14 +603,18 @@ export async function computeAmountForPurpose(purpose, relatedId, user) {
   }
 
   // Ancien abonnement mensuel simple (compatibilité)
-  if (purpose === 'subscription_pro') amount = getPrixAbonnementPro(pays);
+  if (purpose === 'subscription_pro') {
+    const proAcc = relatedId ? await ProfessionalAccount.findByPk(relatedId) : null;
+    if (!proAcc) return { error: 'Compte professionnel requis.' };
+    amount = getPrixPro(proAcc.type, 'mois', pays);
+  }
 
   // ── Visibilité seulement (profil public) — relatedId = ID du compte pro ──
   if (['visibilite_mois', 'visibilite_3mois', 'visibilite_an'].includes(purpose)) {
     const proAcc = relatedId ? await ProfessionalAccount.findByPk(relatedId) : null;
     if (!proAcc) return { error: 'Compte professionnel requis.' };
     const periode = purpose === 'visibilite_mois' ? 'mois' : purpose === 'visibilite_3mois' ? 'troisMois' : 'an';
-    amount = getPrixVisibilite(proAcc.type, periode, pays);
+    amount = getPrixPro(proAcc.type, periode, pays);
   }
 
   // ── Gestion Interne (inclut visibilité) ───────────────────────────────────
@@ -665,7 +622,7 @@ export async function computeAmountForPurpose(purpose, relatedId, user) {
     const proAcc = relatedId ? await ProfessionalAccount.findByPk(relatedId) : null;
     if (!proAcc) return { error: 'Compte professionnel requis.' };
     const periode = purpose === 'gestion_mois' ? 'mois' : purpose === 'gestion_3mois' ? 'troisMois' : 'an';
-    amount = getPrixGestionInterne(proAcc.type, periode, pays);
+    amount = getPrixPro(proAcc.type, periode, pays);
   }
 
   // ── Régularisation d'un compte bloqué (Visibilité/Gestion Interne) ────────
@@ -676,9 +633,8 @@ export async function computeAmountForPurpose(purpose, relatedId, user) {
     if (!proAcc) return { error: 'Compte professionnel requis.' };
     if (proAcc.subscriptionStatus !== 'blocked') return { error: 'Ce compte n\'est pas bloqué.' };
     const moisDus = calculerMoisDus(proAcc);
-    const tarifMensuel = estTierGestionInterne(proAcc)
-      ? getPrixGestionInterne(proAcc.type, 'mois', pays)
-      : getPrixVisibilite(proAcc.type, 'mois', pays);
+    if (!moisDus) return { error: "Ce compte a été suspendu par l'administrateur : il n'y a rien à payer, contactez-le." };
+    const tarifMensuel = getPrixPro(proAcc.type, 'mois', pays);
     amount = tarifMensuel * moisDus;
   }
 

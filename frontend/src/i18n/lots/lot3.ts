@@ -187,7 +187,7 @@ const lot: Lot = {
   "Une seule fois": ["One-time", "مرة واحدة", "Siɲɛ kelen", "Laawol gootol"],
   "Vous voulez seulement la visibilité ?": ["Only want visibility?", "تريد الظهور فقط؟", "I bɛ ye dɔrɔn de fɛ wa ?", "Ko yiyeede tan njiɗ-ɗaa ?"],
   "Mes comptes pro": ["My pro accounts", "حساباتي المهنية", "N ka baara kɔntiw", "Konte golle am"],
-  "propose la formule Visibilité + Rendez-vous (moins cher, sans la gestion interne).": ["offers the Visibility + Appointments plan (cheaper, without internal management).", "يقدّم باقة الظهور + المواعيد (أقل تكلفة، بدون الإدارة الداخلية).", "bɛ Ye + Ɲɔgɔnyew formili jira (a sɔngɔ ka dɔgɔ, kɔnɔna ɲɛnabɔli tɛ a la).", "ina hollira formil Yiyeede + Njuɓɓudi (coggu ɗum ina famɗi, alaa toppitagol nder)."],
+  "propose la formule Visibilité + Rendez-vous (sans la gestion interne).": ["offers the Visibility + Appointments plan (without internal management).", "يقدّم باقة الظهور + المواعيد (بدون الإدارة الداخلية).", "bɛ Ye + Ɲɔgɔnyew formili jira (kɔnɔna ɲɛnabɔli tɛ a la).", "ina hollira formil Yiyeede + Njuɓɓudi (alaa toppitagol nder)."],
   "Clinique / Hôpital": ["Clinic / Hospital", "عيادة / مستشفى", "Dɔgɔtɔrɔso / Dɔgɔtɔrɔso ba", "Klinik / Opitaal"],
   "École / Université": ["School / University", "مدرسة / جامعة", "Kalanso / Iniwɛrisite", "Duɗal / Iniwersite"],
   "Réseau Imam": ["Imam Network", "شبكة الأئمة", "Limamuw jɛkulu", "Laawol Almaami"],

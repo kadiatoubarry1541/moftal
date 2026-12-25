@@ -213,6 +213,7 @@ const lot: Lot = {
   "⛔ Expiré": ["⛔ Expired", "⛔ منتهي الصلاحية", "⛔ A banna", "⛔ Gasii"],
   "📅 Mes Rendez-vous": ["📅 My Appointments", "📅 مواعيدي", "📅 N ka ɲɔgɔnyew", "📅 Kawrite am"],
   "⛔ Compte bloqué — calcul du montant dû...": ["⛔ Account blocked — calculating amount due...", "⛔ الحساب محظور — جارٍ حساب المبلغ المستحق...", "⛔ Jatebɔsɛbɛn datugura — juru hakɛ bɛ jatebɔ la...", "⛔ Konte uddaama — limoore njoɓdi ina hiisee..."],
+  "⛔ Compte suspendu par l'administrateur : contactez-le, rien à payer.": ["⛔ Account suspended by the administrator: contact them, nothing to pay.", "⛔ الحساب موقوف من طرف المسؤول: تواصل معه، لا شيء للدفع.", "⛔ Jatebɔsɛbɛn dabila administrateur fɛ: a wele, foyi sarali tɛ.", "⛔ Konte dartinaama e administrateur: noddu mo, alaa ko yoɓata."],
   "Payer et débloquer": ["Pay and unblock", "ادفع وألغِ الحظر", "A sara ka a dayɛlɛ", "Yoɓ e uddit"],
   "⛔ Abonnement expiré — choisissez une formule pour réactiver": ["⛔ Subscription expired — choose a plan to reactivate", "⛔ انتهى الاشتراك — اختر خطة لإعادة التفعيل", "⛔ Abɔnɛmanw banna — formula dɔ sugandi ka a lawuli tugun", "⛔ Abonemaa gasii — suɓo formil ngam fuɗɗitinde"],
   "🔒 Choisissez votre formule pour activer votre compte": ["🔒 Choose your plan to activate your account", "🔒 اختر خطتك لتفعيل حسابك", "🔒 I ka formula sugandi ka i ka jatebɔsɛbɛn lawuli", "🔒 Suɓo formil maa ngam fuɗɗinde konte maa"],

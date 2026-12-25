@@ -370,7 +370,7 @@ export function OffreGestionInterne({ accesGI, disabled, onChoisir, onVisibilite
             style={{ background:"none", border:"none", color:"#2563eb", fontWeight:700, cursor:"pointer", fontSize:12, textDecoration:"underline", padding:0 }}>
             {tr("Mes comptes pro")}
           </button>{" "}
-          {tr("propose la formule Visibilité + Rendez-vous (moins cher, sans la gestion interne).")}
+          {tr("propose la formule Visibilité + Rendez-vous (sans la gestion interne).")}
         </p>
       </div>
     </div>

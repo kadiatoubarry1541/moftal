@@ -1414,7 +1414,8 @@ export default function AdminDashboard() {
                 </div>
                 <div className="px-5 py-3 bg-blue-50 border-t border-blue-100 flex flex-wrap gap-4 text-xs text-blue-700">
                   <span>✓ <strong>Espace Pro</strong> : dashboard rendez-vous, historique, profil (tous les 15 types)</span>
-                  <span>✓ <strong>Gestion Interne</strong> : patients/élèves, personnel, facturation, ordonnances (clinic &amp; school uniquement — 3 000 000 GNF, paiement unique à vie)</span>
+                  <span>✓ <strong>Gestion Interne</strong> : patients/élèves, personnel, facturation, ordonnances </span>
+                  <span>💰 <strong>Abonnement par mois</strong>, après 3 mois gratuits : santé 30 000 GNF · écoles 15 000 GNF · tous les autres 20 000 GNF</span>
                 </div>
               </div>
 
@@ -1470,7 +1471,7 @@ export default function AdminDashboard() {
                         Essais expirés — À facturer
                         <span className="ml-2 inline-flex items-center justify-center w-6 h-6 text-xs font-bold text-white bg-red-600 rounded-full">{expiredTrials.length}</span>
                       </h3>
-                      <span className="ml-auto text-xs text-red-600 font-medium">Ces comptes ne sont plus visibles publiquement</span>
+                      <span className="ml-auto text-xs text-red-600 font-medium">Ces comptes restent ouverts : c'est vous qui décidez de les suspendre</span>
                     </div>
                     <div className="space-y-2">
                       {expiredTrials.map(pro => {
