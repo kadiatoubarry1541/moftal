@@ -332,7 +332,7 @@ export default function Developpement() {
 
         {/* Domaines */}
         <div className="mb-6">
-          <div className="flex items-center justify-between mb-4">
+          <div className="flex flex-wrap items-center justify-between mb-4 gap-3">
             <div>
               <h2 className="text-xl font-bold text-slate-800">Domaines de développement</h2>
               <p className="text-slate-500 text-sm mt-1">Sélectionnez un domaine pour voir les projets en cours</p>
@@ -369,7 +369,7 @@ export default function Developpement() {
             const montantDom = parDomaine[dom.id] || 0;
             return (
               <div className="mt-4 bg-white rounded-2xl border p-5 shadow-sm" style={{ borderColor: dom.color + "44" }}>
-                <div className="flex items-center justify-between mb-3">
+                <div className="flex flex-wrap items-center justify-between mb-3 gap-3">
                   <div className="flex items-center gap-3">
                     <div className="text-3xl">{dom.emoji}</div>
                     <div>
@@ -461,7 +461,7 @@ export default function Developpement() {
                     <p className="font-bold text-slate-800">{dom?.emoji} {p.titre}</p>
                     <p className="text-xs text-slate-400">{[dom?.label, p.lieu, p.auteurNom].filter(Boolean).join(" · ")}</p>
                     <p className="text-sm text-slate-600 mt-2 whitespace-pre-line">{p.description}</p>
-                    <div className="flex gap-2 mt-3">
+                    <div className="flex flex-wrap gap-2 mt-3">
                       <button onClick={() => decider(p, "approuve")} className="px-3 py-1.5 rounded-lg bg-green-600 hover:bg-green-700 text-white text-xs font-bold">✓ Approuver</button>
                       <button onClick={() => decider(p, "refuse")} className="px-3 py-1.5 rounded-lg bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 text-xs font-bold">✖ Refuser</button>
                     </div>
@@ -570,7 +570,7 @@ export default function Developpement() {
                   </select>
                 </div>
                 {/* Montants suggérés */}
-                <div className="flex gap-2 mt-2">
+                <div className="flex flex-wrap gap-2 mt-2">
                   {["5000", "10000", "50000", "100000"].map(m => (
                     <button
                       key={m}
@@ -599,7 +599,7 @@ export default function Developpement() {
                 Votre cotisation est gérée par le <strong>gestionnaire économique du quartier</strong>, désigné par le chef de quartier. Elle finance les projets validés par la communauté.
               </div>
             </div>
-            <div className="px-6 pb-6 flex gap-3">
+            <div className="px-6 pb-6 flex flex-wrap gap-3">
               <button
                 onClick={() => setShowDon(false)}
                 className="flex-1 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold rounded-xl text-sm transition-colors"
@@ -737,7 +737,7 @@ export default function Developpement() {
                   <textarea value={propForm.description} maxLength={5000} rows={5} onChange={e => setPropForm({ ...propForm, description: e.target.value })} placeholder="Le besoin, ce que vous proposez, qui en profitera…" className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm" />
                 </div>
                 {propErreur && <p className="text-sm text-red-600">{propErreur}</p>}
-                <div className="flex justify-end gap-2 pt-1">
+                <div className="flex flex-wrap justify-end gap-2 pt-1">
                   <button onClick={() => setShowSoumettre(false)} disabled={propEnvoi} className="px-5 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold rounded-lg text-sm">Annuler</button>
                   <button onClick={envoyerProposition} disabled={propEnvoi} className="px-5 py-2.5 bg-green-600 hover:bg-green-700 text-white font-semibold rounded-lg text-sm disabled:opacity-50">
                     {propEnvoi ? "Envoi…" : "Envoyer le projet"}

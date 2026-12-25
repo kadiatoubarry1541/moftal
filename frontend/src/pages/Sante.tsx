@@ -218,7 +218,7 @@ export default function Sante() {
       {/* Header */}
       <div className="bg-white shadow-sm border-b">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex justify-between items-center py-6">
+          <div className="flex flex-wrap justify-between items-center py-6 gap-3">
             <div>
               <h1 className="text-3xl font-bold text-gray-900">🏥 {t('sante.title')}</h1>
               <p className="mt-2 text-gray-600">{t('sante.subtitle')}</p>
@@ -233,7 +233,7 @@ export default function Sante() {
               {!integre && (
               <button
                 onClick={() => navigate('/moi')}
-                className="bg-gray-100 hover:bg-gray-200 text-gray-700 px-4 py-2 rounded-lg transition-colors"
+                className="shrink-0 whitespace-nowrap bg-gray-100 hover:bg-gray-200 text-gray-700 px-4 py-2 rounded-lg transition-colors"
               >
                 {t('btn.back_arrow')}
               </button>
@@ -408,7 +408,7 @@ export default function Sante() {
                       </div>
                     </div>
 
-                    <div className="flex space-x-2">
+                    <div className="flex flex-wrap gap-2">
                       <a href={`tel:${hospital.phone}`} className="flex-1 text-center bg-blue-600 hover:bg-blue-700 text-white py-2 px-4 rounded-lg transition-colors">
                         {t('sante.call_btn')}
                       </a>
@@ -487,7 +487,7 @@ export default function Sante() {
                       </div>
                     </div>
 
-                    <div className="flex space-x-2">
+                    <div className="flex flex-wrap gap-2">
                       <a
                         href={`sms:${doctor.phone}?body=${encodeURIComponent(t('sante.appointment_msg'))}`}
                         className="flex-1 text-center bg-blue-600 hover:bg-blue-700 text-white py-2 px-4 rounded-lg transition-colors"

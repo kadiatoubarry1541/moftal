@@ -183,7 +183,7 @@ export default function InscriptionFormation() {
       <ErreurChargement visible={erreurChargement} onRetry={() => { setErreurChargement(false); loadFormations(); }} />
       <button
         onClick={() => window.history.back()}
-        className="mb-6 px-4 py-2 bg-gray-100 hover:bg-gray-200 text-gray-700 font-medium rounded-lg transition-colors duration-200 flex items-center gap-2"
+        className="mb-6 px-4 py-2 bg-gray-100 hover:bg-gray-200 text-gray-700 font-medium rounded-lg transition-colors duration-200 flex items-center gap-2 whitespace-nowrap shrink-0"
       >
         ← Retour
       </button>
@@ -432,7 +432,7 @@ export default function InscriptionFormation() {
                 </div>
               </div>
               
-              <div className="flex gap-4 mt-6">
+              <div className="flex flex-wrap gap-4 mt-6">
                 <button
                   onClick={registerToFormation}
                   className="flex-1 px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors duration-200"

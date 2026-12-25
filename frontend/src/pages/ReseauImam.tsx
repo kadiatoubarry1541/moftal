@@ -152,7 +152,7 @@ export default function ReseauImam() {
           <div style={{ width: 48, height: 48, borderRadius: 12, background: "rgba(255,255,255,.2)", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 26 }}>🕌</div>
           <div><div style={{ fontWeight: 800, fontSize: 18, color: "white" }}>Réseau des Imams</div><div style={{ fontSize: 12, color: "rgba(255,255,255,.8)" }}>Communication &amp; Communauté islamique</div></div>
         </div>
-        <button onClick={() => navigate("/gestion-interne")} style={{ padding: "8px 16px", background: "rgba(255,255,255,.2)", color: "white", border: "1px solid rgba(255,255,255,.3)", borderRadius: 8, cursor: "pointer", fontSize: 13 }}>← Retour</button>
+        <button onClick={() => navigate("/gestion-interne")} style={{ whiteSpace: "nowrap", flexShrink: 0, padding: "8px 16px", background: "rgba(255,255,255,.2)", color: "white", border: "1px solid rgba(255,255,255,.3)", borderRadius: 8, cursor: "pointer", fontSize: 13 }}>← Retour</button>
       </div>
 
       <div style={{ display: "flex", gap: 4, marginBottom: 20, background: "#f8fafc", borderRadius: 10, padding: 4 }}>

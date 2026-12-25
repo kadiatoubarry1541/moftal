@@ -367,7 +367,7 @@ export default function Services({ espace = 'services' }: { espace?: Espace }) {
       <div className="sticky top-0 z-40">
         {/* 1. En-tête de Services */}
         <header style={{ background: '#0f172a', borderBottom: '2px solid #1e293b', boxShadow: '0 2px 12px rgba(0,0,0,0.3)' }}>
-          <div className="max-w-3xl mx-auto flex items-center gap-2" style={{ padding: '0 12px' }}>
+          <div className="max-w-3xl lg:max-w-6xl mx-auto flex items-center gap-2" style={{ padding: '0 12px' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 4, flexShrink: 0 }}>
               <button
                 type="button"
@@ -387,8 +387,9 @@ export default function Services({ espace = 'services' }: { espace?: Espace }) {
                 {titreEspace}
               </h1>
             </div>
-            <div className="flex-1 min-w-0 h-[74px]">
-              <AdCarousel compact />
+            {/* Très petit téléphone : pas la place pour lire l'annonce ici */}
+            <div className="@container flex-1 min-w-0 h-[74px] lg:max-w-2xl lg:mx-auto">
+              <div className="hidden @min-[130px]:block w-full h-full"><AdCarousel compact /></div>
             </div>
             {connecte && avecFavoris && (
               <FavorisDropdown
@@ -422,7 +423,7 @@ export default function Services({ espace = 'services' }: { espace?: Espace }) {
 
         {/* 2. Recherche, filtres et « Autour de moi » (comme la liste des professionnels) */}
         <div className="bg-white dark:bg-gray-900 border-b border-gray-200 dark:border-gray-700">
-          <div className="max-w-3xl mx-auto px-3 pt-2.5 pb-2 flex flex-col gap-2">
+          <div className="max-w-3xl lg:max-w-6xl mx-auto px-3 pt-2.5 pb-2 flex flex-col gap-2">
             {!categorie?.rechercheDansLaPage && (
             <form
               role="search"
@@ -527,7 +528,7 @@ export default function Services({ espace = 'services' }: { espace?: Espace }) {
 
       {/* 3. Contenu */}
       {modeListe ? (
-        <div className="max-w-3xl mx-auto px-3 pt-3 pb-6 flex flex-col gap-2.5">
+        <div className="w-full max-w-3xl lg:max-w-6xl mx-auto px-3 pt-3 pb-6 flex flex-col gap-2.5">
           {autour?.etape === 'erreur' && (
             <div className="rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-800">{autour.message}</div>
           )}
@@ -583,6 +584,7 @@ export default function Services({ espace = 'services' }: { espace?: Espace }) {
               <p className="text-xs font-bold text-emerald-700 dark:text-emerald-300">
                 {autourOk ? '📍' : '📋'} {tr('{n} établissement(s)', { n: String(accounts.length) })}
               </p>
+              <div className="grid grid-cols-1 gap-2.5 lg:grid-cols-2">
               {accounts.map(pro => {
                 const cat = categorieDuType(pro.type)
                 const favori = avecFavoris && !categorie && !!cat && favoriteIds.includes(favoriDe(cat.id))
@@ -596,10 +598,10 @@ export default function Services({ espace = 'services' }: { espace?: Espace }) {
                       <LogoEtablissement src={pro.photo} name={pro.name} type={pro.type} fontSize={28} radius={14} />
                     </div>
                     <div className="flex-1 min-w-0 flex flex-col gap-1">
-                      <h2 className="text-[15px] font-extrabold text-gray-900 dark:text-gray-100 leading-snug truncate">
+                      <h2 className="text-[15px] font-extrabold text-gray-900 dark:text-gray-100 leading-snug line-clamp-2 break-words">
                         {favori && '⭐ '}
                         {site
-                          ? <button type="button" onClick={() => navigate(site)} className="text-left hover:underline">{pro.name || tr('Nom non renseigné')}</button>
+                          ? <button type="button" onClick={() => navigate(site)} className="no-touch-target inline text-left hover:underline">{pro.name || tr('Nom non renseigné')}</button>
                           : (pro.name || tr('Nom non renseigné'))}
                       </h2>
                       {cat && (
@@ -644,6 +646,7 @@ export default function Services({ espace = 'services' }: { espace?: Espace }) {
                   </article>
                 )
               })}
+              </div>
             </>
           )}
 

@@ -141,14 +141,14 @@ export default function AdminPoints() {
     <div className="min-h-screen bg-gray-50">
       {/* Header */}
       <header className="bg-gradient-to-r from-indigo-700 to-purple-700 text-white shadow-lg">
-        <div className="max-w-4xl mx-auto px-4 py-5 flex items-center justify-between">
+        <div className="max-w-4xl mx-auto px-4 py-5 flex flex-wrap items-center justify-between gap-3">
           <div>
             <h1 className="text-2xl font-bold">{tr("Gestion des Points Galerie")}</h1>
             <p className="text-sm opacity-80 mt-1">{tr("Attribuez des points après réception du paiement")}</p>
           </div>
           <button
             onClick={() => navigate('/admin')}
-            className="px-4 py-2 bg-white/20 hover:bg-white/30 rounded-lg text-sm font-medium transition-colors"
+            className="px-4 py-2 bg-white/20 hover:bg-white/30 rounded-lg text-sm font-medium transition-colors whitespace-nowrap shrink-0"
           >
             {tr("← Retour Admin")}
           </button>
@@ -174,7 +174,7 @@ export default function AdminPoints() {
       {/* Onglets */}
       <div className="max-w-4xl mx-auto px-4">
         <div className="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden">
-          <div className="flex border-b border-gray-200">
+          <div className="flex border-b border-gray-200 overflow-x-auto">
             {[
               { id: 'assign', label: 'Attribuer des points', icon: '➕' },
               { id: 'users', label: 'Soldes utilisateurs', icon: '👥' },
@@ -183,7 +183,7 @@ export default function AdminPoints() {
               <button
                 key={t.id}
                 onClick={() => setTab(t.id as typeof tab)}
-                className={`flex items-center gap-2 px-5 py-3.5 text-sm font-medium border-b-2 transition-colors ${
+                className={`flex items-center gap-2 px-3 sm:px-5 py-3.5 text-sm font-medium border-b-2 whitespace-nowrap flex-shrink-0 transition-colors ${
                   tab === t.id
                     ? 'border-indigo-600 text-indigo-600 bg-indigo-50/50'
                     : 'border-transparent text-gray-500 hover:text-gray-700 hover:bg-gray-50'
@@ -358,7 +358,7 @@ export default function AdminPoints() {
             {/* ═══ HISTORIQUE ═══ */}
             {tab === 'history' && (
               <div>
-                <div className="flex items-center justify-between mb-4">
+                <div className="flex flex-wrap items-center justify-between mb-4 gap-3">
                   <h2 className="text-lg font-bold text-gray-800">{tr("Historique des attributions")}</h2>
                   <button onClick={loadTransactions} className="px-3 py-1.5 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-lg text-sm">{tr("Actualiser")}</button>
                 </div>

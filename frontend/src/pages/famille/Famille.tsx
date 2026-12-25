@@ -68,7 +68,7 @@ export default function Famille() {
 
       {/* ── Header (style Espace Gestion) ── */}
       <header style={{ background: '#0f172a', position: 'sticky', top: 0, zIndex: 40, borderBottom: '2px solid #1e293b', boxShadow: '0 2px 12px rgba(0,0,0,0.3)' }}>
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, padding: '0 12px' }}>
+        <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: '4px 8px', padding: '0 12px' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
             <button
               type="button"
@@ -145,7 +145,7 @@ export default function Famille() {
       {/* ── Contenu ── */}
       <div ref={contentRef}>
         {activeTab === null ? (
-          <div className="grid grid-cols-2 gap-3 p-4 max-w-2xl mx-auto">
+          <div className="grid grid-cols-2 gap-3 p-4 max-w-2xl lg:max-w-5xl mx-auto">
             {MENU_ITEMS.map(item => (
               <button
                 key={item.id}

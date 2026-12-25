@@ -77,7 +77,7 @@ export default function AcheterPoints() {
 
       {/* Header */}
       <header className="bg-white border-b border-gray-200 shadow-sm sticky top-0 z-10">
-        <div className="max-w-2xl mx-auto px-4 h-14 flex items-center justify-between gap-4">
+        <div className="max-w-2xl mx-auto px-4 min-h-14 py-1.5 flex items-center justify-between gap-4">
           <div className="flex items-center gap-3">
             <button onClick={() => navigate(-1)}
               className="w-8 h-8 flex items-center justify-center rounded-lg text-gray-500 hover:bg-gray-100 transition-colors">←</button>

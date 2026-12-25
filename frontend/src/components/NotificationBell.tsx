@@ -1,3 +1,4 @@
+import { IconeMessage } from './IconeMessage'
 import { useState, useEffect, useRef, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
 import toast from "react-hot-toast";
@@ -412,7 +413,7 @@ export default function NotificationBell() {
           onClick={e => e.stopPropagation()}
         >
           {/* Header */}
-          <div className="flex items-center justify-between px-5 pt-5 pb-3 bg-white border-b border-gray-100 flex-shrink-0">
+          <div className="flex flex-wrap items-center justify-between px-5 pt-5 pb-3 bg-white border-b border-gray-100 flex-shrink-0 gap-3">
             <div className="flex items-center gap-2">
               <button
                 onClick={() => setOpen(false)}
@@ -457,7 +458,7 @@ export default function NotificationBell() {
               onClick={() => { setOpen(false); window.dispatchEvent(new Event("ouvrir-messagerie")); }}
               className="flex items-center gap-3 px-5 py-3 bg-emerald-50 border-b border-emerald-100 text-left hover:bg-emerald-100 transition-colors flex-shrink-0"
             >
-              <span className="w-10 h-10 rounded-full bg-gradient-to-r from-emerald-500 to-sky-500 text-white flex items-center justify-center text-lg flex-shrink-0">💬</span>
+              <span className="w-10 h-10 rounded-full bg-gradient-to-r from-emerald-500 to-sky-500 text-white flex items-center justify-center flex-shrink-0"><IconeMessage taille={22} /></span>
               <span className="flex-1 text-sm font-bold text-emerald-900">
                 {messagesNonLus} nouveau{messagesNonLus > 1 ? "x" : ""} message{messagesNonLus > 1 ? "s" : ""}
               </span>
@@ -592,7 +593,7 @@ function NotifItem({ notif, onNavigate, navigate, setOpen, setNotifications, set
 
         {/* Boutons action */}
         {hasAction && !notif.isRead && (
-          <div className="flex gap-2 mt-2.5">
+          <div className="flex flex-wrap gap-2 mt-2.5">
             <button
               onClick={handleAccept}
               className="flex-1 py-2 bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold rounded-xl transition-colors"

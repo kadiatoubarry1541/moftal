@@ -197,7 +197,7 @@ export default function PrendreRendezVous() {
       <div className="max-w-2xl mx-auto px-4 py-6">
         {/* Header */}
         <div className="flex items-center gap-3 mb-6">
-          <button onClick={() => mode === "choose" ? navigate(-1) : setMode("choose")} className="min-h-[44px] px-4 py-2 bg-gray-100 dark:bg-gray-700 hover:bg-gray-200 dark:hover:bg-gray-600 rounded-lg text-gray-700 dark:text-gray-200 font-medium transition-colors">
+          <button onClick={() => mode === "choose" ? navigate(-1) : setMode("choose")} className="min-h-[44px] px-4 py-2 bg-gray-100 dark:bg-gray-700 hover:bg-gray-200 dark:hover:bg-gray-600 rounded-lg text-gray-700 dark:text-gray-200 font-medium transition-colors whitespace-nowrap shrink-0">
             {tr("← Retour")}
           </button>
           <span className="text-2xl">{typeInfo.icon}</span>
@@ -381,7 +381,7 @@ export default function PrendreRendezVous() {
             ) : (
               <div className="space-y-4">
                 <video src={videoPreview} controls playsInline className="w-full rounded-lg bg-black" />
-                <div className="flex gap-3">
+                <div className="flex flex-wrap gap-3">
                   <button
                     onClick={sendVideoAppointment}
                     disabled={sending}

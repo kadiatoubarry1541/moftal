@@ -299,7 +299,7 @@ export function AddPersonModal({ title, onSelect, onClose, myNumeroH, myPrenom, 
             ))}
           </div>
           <p className="text-xs text-amber-600 text-center">Après avoir activé, revenez ici et appuyez sur "Réessayer"</p>
-          <div className="flex gap-2">
+          <div className="flex flex-wrap gap-2">
             <button
               onClick={() => { setQrError(''); setPermState('unknown'); startScanner(); }}
               className="flex-1 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-sm font-bold"
@@ -329,7 +329,7 @@ export function AddPersonModal({ title, onSelect, onClose, myNumeroH, myPrenom, 
     return (
       <div className="bg-red-50 border border-red-200 rounded-xl px-4 py-3 space-y-2">
         <p className="text-sm text-red-700">{messages[qrError] || qrError}</p>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           <button onClick={() => { setQrError(''); startScanner(); }}
             className="flex-1 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-xs font-bold">
             🔄 Réessayer
@@ -345,7 +345,7 @@ export function AddPersonModal({ title, onSelect, onClose, myNumeroH, myPrenom, 
 
   return (
     <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4" onClick={e => { if (e.target === e.currentTarget) handleClose(); }}>
-      <div className="bg-white rounded-2xl w-full shadow-2xl overflow-hidden" style={{ maxWidth: 460, maxHeight: '92vh' }}>
+      <div className="bg-white rounded-2xl w-full shadow-2xl overflow-x-hidden overflow-y-auto" style={{ maxWidth: 460, maxHeight: '92vh' }}>
 
         <div className="flex items-center justify-between px-5 pt-5 pb-3">
           <h3 className="text-lg font-bold text-gray-900">➕ {title}</h3>
@@ -357,7 +357,7 @@ export function AddPersonModal({ title, onSelect, onClose, myNumeroH, myPrenom, 
         {mode !== 'qr' && (
           <div className="px-5 pb-3">
             {/* Une seule case pour tout ; à côté : les contacts du téléphone et le QR code */}
-            <div className="flex gap-2">
+            <div className="flex flex-wrap gap-2">
               {isContactPickerSupported() && (
                 <button onClick={importContactMatches} disabled={contactMatchesLoading}
                   className="flex-1 py-2.5 border-2 border-dashed border-emerald-300 rounded-xl text-emerald-600 text-sm font-semibold hover:bg-emerald-50 flex items-center justify-center gap-2 disabled:opacity-50">
@@ -432,7 +432,7 @@ export function AddPersonModal({ title, onSelect, onClose, myNumeroH, myPrenom, 
           {/* ── QR Code ── */}
           {mode === 'qr' && (
             <>
-              <button onClick={() => switchMode('numeroh')} className="text-sm font-semibold text-emerald-700 hover:underline">← Retour</button>
+              <button onClick={() => switchMode('numeroh')} className="text-sm font-semibold text-emerald-700 hover:underline whitespace-nowrap shrink-0">← Retour</button>
               <div className="flex rounded-xl overflow-hidden border border-gray-200">
                 <button onClick={() => { stopLiveScanner(); setQrSub('show'); setQrFound(null); setQrError(''); }}
                   className={`flex-1 py-2 text-sm font-semibold transition-colors ${qrSub === 'show' ? 'bg-emerald-600 text-white' : 'bg-gray-50 text-gray-600 hover:bg-gray-100'}`}>

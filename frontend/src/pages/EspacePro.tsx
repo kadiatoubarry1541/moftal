@@ -484,7 +484,7 @@ function SubscriptionPaymentWall({
           </button>
           <button
             onClick={() => navigate("/mes-comptes-pro")}
-            className="w-full py-2 text-sm text-gray-500 hover:text-gray-700 dark:hover:text-gray-300 text-center"
+            className="w-full py-2 text-sm text-gray-500 hover:text-gray-700 dark:hover:text-gray-300 text-center whitespace-nowrap shrink-0"
           >
             ← Retour à mes comptes
           </button>
@@ -613,7 +613,7 @@ function SubscriptionPaymentWall({
 
           <button
             onClick={() => navigate("/mes-comptes-pro")}
-            className="w-full py-2 text-sm text-gray-500 hover:text-gray-700 dark:hover:text-gray-300 text-center"
+            className="w-full py-2 text-sm text-gray-500 hover:text-gray-700 dark:hover:text-gray-300 text-center whitespace-nowrap shrink-0"
           >
             ← Retour à mes comptes
           </button>
@@ -1322,7 +1322,7 @@ export default function EspacePro() {
         <div className="text-5xl mb-4">⚠️</div>
         <p className="text-red-500 font-medium mb-4">Compte professionnel non trouvé</p>
         <button onClick={() => navigate("/compte")}
-          className="px-5 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-xl font-medium">
+          className="px-5 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-xl font-medium whitespace-nowrap shrink-0">
           ← Retour
         </button>
       </div>
@@ -1400,7 +1400,7 @@ export default function EspacePro() {
           <div className="flex items-center gap-3 mb-5">
             <button
               onClick={() => navigate("/compte")}
-              className="flex items-center gap-1.5 px-3 py-1.5 bg-white/20 hover:bg-white/30 rounded-lg text-sm font-medium transition-colors min-h-[36px]"
+              className="flex items-center gap-1.5 px-3 py-1.5 bg-white/20 hover:bg-white/30 rounded-lg text-sm font-medium transition-colors min-h-[36px] whitespace-nowrap shrink-0"
             >
               ← Retour
             </button>
@@ -1439,7 +1439,7 @@ export default function EspacePro() {
           </div>
 
           {/* Statistiques */}
-          <div className="grid grid-cols-4 gap-2">
+          <div className="grid grid-cols-4 gap-1.5 sm:gap-2">
             {[
               { label: "Total",      value: stats.total,    extra: "" },
               { label: "En attente", value: stats.pending,  extra: stats.pending > 0 ? "ring-2 ring-yellow-300" : "" },
@@ -1447,9 +1447,9 @@ export default function EspacePro() {
               { label: "Refusés",    value: stats.rejected, extra: "" },
             ].map((s) => (
               <div key={s.label}
-                className={`bg-white/15 rounded-xl p-3 text-center ${s.extra}`}>
+                className={`bg-white/15 rounded-xl px-1 py-3 sm:p-3 text-center ${s.extra}`}>
                 <div className="text-2xl font-extrabold leading-none">{s.value}</div>
-                <div className="text-xs text-white/75 mt-1 leading-tight">{s.label}</div>
+                <div className="text-[11px] sm:text-xs text-white/75 mt-1 leading-tight">{s.label}</div>
               </div>
             ))}
           </div>
@@ -1512,7 +1512,7 @@ export default function EspacePro() {
           ══════════════════════════════════════════ */}
       <div className="bg-white dark:bg-gray-800 shadow-sm sticky top-[72px] z-40 border-b border-gray-200 dark:border-gray-700">
         <div className="max-w-5xl mx-auto px-4">
-          <div className="flex">
+          <div className="flex overflow-x-auto">
             {([
               { key: "pending"  as TabType, icon: "⏳", label: "Demandes",   badge: pendingApts.length },
               { key: "history"  as TabType, icon: "📋", label: "Historique", badge: 0 },
@@ -1528,14 +1528,14 @@ export default function EspacePro() {
               <button
                 key={t.key}
                 onClick={() => setTab(t.key)}
-                className={`flex items-center gap-2 px-4 py-3.5 text-sm font-medium border-b-2 transition-colors flex-1 justify-center ${
+                className={`flex flex-col sm:flex-row items-center gap-0.5 sm:gap-2 px-2 sm:px-4 py-2 sm:py-3.5 text-xs sm:text-sm font-medium border-b-2 transition-colors flex-1 justify-center whitespace-nowrap ${
                   tab === t.key || (t.key === "profile" && (tab === "vitrine" || (tab === "menu" && !hasGestionInterne)))
                     ? svc.tabActive
                     : "border-transparent text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-200"
                 }`}
               >
                 <span>{t.icon}</span>
-                <span className="hidden xs:inline">{t.label}</span>
+                <span>{t.label}</span>
                 {t.badge > 0 && (
                   <span className="bg-red-500 text-white text-xs w-5 h-5 rounded-full flex items-center justify-center font-bold">
                     {t.badge}
@@ -1584,7 +1584,7 @@ export default function EspacePro() {
               </div>
             ) : (
               <div className="space-y-4">
-                <div className="flex items-center justify-between">
+                <div className="flex flex-wrap items-center justify-between gap-3">
                   <h2 className="font-bold text-gray-900 dark:text-gray-100">
                     {pendingApts.length} demande{pendingApts.length > 1 ? "s" : ""} en attente
                   </h2>
@@ -1874,7 +1874,7 @@ export default function EspacePro() {
                       onChange={e => setNewMenuItem(p => ({ ...p, description: e.target.value }))}
                       rows={2} className="w-full border border-gray-200 dark:border-gray-600 rounded-xl px-3 py-2.5 text-sm bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 resize-none focus:outline-none focus:ring-2 focus:ring-orange-400" />
                   </div>
-                  <div className="flex gap-3 mt-4">
+                  <div className="flex flex-wrap gap-3 mt-4">
                     <button onClick={() => setShowAddMenuItem(false)}
                       className="flex-1 min-h-[44px] px-4 py-2 bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 font-medium rounded-xl">
                       Annuler
@@ -1994,7 +1994,7 @@ export default function EspacePro() {
                       className="w-full text-sm text-gray-500 file:mr-3 file:py-2 file:px-4 file:rounded-lg file:border-0 file:bg-blue-100 file:text-blue-800 file:font-medium" />
                   </div>
                 </div>
-                <div className="flex gap-3 mt-4">
+                <div className="flex flex-wrap gap-3 mt-4">
                   <button onClick={() => setShowPublishCourse(false)}
                     className="flex-1 min-h-[44px] px-4 py-2 bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 font-medium rounded-xl">
                     Annuler
@@ -2169,7 +2169,7 @@ export default function EspacePro() {
                 </p>
               </div>
               {account.type === 'school' ? (
-                <div className="flex gap-2">
+                <div className="flex flex-wrap gap-2">
                   <button
                     onClick={() => { setAddMemberRole('eleve'); setMemberMsg(''); setShowAddMember(true); }}
                     className={`${svc.btnPrimary} text-white text-xs sm:text-sm font-semibold px-3 sm:px-4 py-2 rounded-xl transition-colors`}
@@ -2618,7 +2618,7 @@ export default function EspacePro() {
                             <img src={pub.image} alt={pub.titre} className="w-16 h-16 object-cover rounded-xl flex-shrink-0 border border-gray-200 dark:border-gray-700" />
                           )}
                         </div>
-                        <div className="flex gap-2 mt-3">
+                        <div className="flex flex-wrap gap-2 mt-3">
                           <button
                             onClick={() => toggleDisponible(pub)}
                             className={`flex-1 py-2 rounded-xl text-xs font-semibold border transition-colors ${pub.disponible ? 'border-orange-300 text-orange-600 hover:bg-orange-50 dark:text-orange-400 dark:border-orange-700 dark:hover:bg-orange-900/20' : 'border-green-300 text-green-600 hover:bg-green-50 dark:text-green-400 dark:border-green-700 dark:hover:bg-green-900/20'}`}
@@ -2849,7 +2849,7 @@ export default function EspacePro() {
               className="w-full border border-gray-200 dark:border-gray-600 rounded-xl p-3 text-sm bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 placeholder-gray-400 resize-none focus:outline-none focus:ring-2 focus:ring-red-400 mb-4"
             />
 
-            <div className="flex gap-3">
+            <div className="flex flex-wrap gap-3">
               <button
                 onClick={() => { setRejectId(null); setRejectReason(""); }}
                 className="flex-1 min-h-[44px] px-4 py-2 bg-gray-100 dark:bg-gray-700 hover:bg-gray-200 dark:hover:bg-gray-600 text-gray-700 dark:text-gray-300 font-medium rounded-xl transition-colors"
@@ -2905,7 +2905,7 @@ export default function EspacePro() {
             ) : proVideoPreview ? (
               <div className="space-y-4 mt-3">
                 <video src={proVideoPreview} controls playsInline className="w-full rounded-xl bg-black" />
-                <div className="flex gap-3">
+                <div className="flex flex-wrap gap-3">
                   <button
                     onClick={sendProVideo}
                     className="flex-1 min-h-[44px] px-4 py-2 bg-green-600 hover:bg-green-700 text-white font-semibold rounded-xl transition-colors"

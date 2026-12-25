@@ -224,7 +224,7 @@ export default function EchangeQuaternaire() {
       <BandeauLivraisonGratuite className="mb-4" />
       <button
         onClick={() => navigate('/echange')}
-        className="mb-4 px-3 py-2 bg-gray-100 hover:bg-gray-200 dark:bg-gray-700 dark:hover:bg-gray-600 text-gray-700 dark:text-gray-200 rounded-lg transition-colors flex items-center gap-2"
+        className="shrink-0 whitespace-nowrap mb-4 px-3 py-2 bg-gray-100 hover:bg-gray-200 dark:bg-gray-700 dark:hover:bg-gray-600 text-gray-700 dark:text-gray-200 rounded-lg transition-colors flex items-center gap-2"
       >
         {t('btn.back_arrow')}
       </button>
@@ -279,7 +279,7 @@ export default function EchangeQuaternaire() {
       <div className="bg-white dark:bg-gray-800 rounded-xl shadow border border-gray-200 dark:border-gray-700 p-4 mb-6">
         <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-3">{t('echange_tertiaire.what_looking_for')}</p>
         <div className="overflow-x-auto pb-2 -mx-1">
-          <div className="flex gap-2 px-1 min-w-max">
+          <div className="flex flex-wrap gap-2 px-1 min-w-max">
             {TECH_TABS.map(tab => (
               <button
                 key={tab.key}
@@ -494,7 +494,7 @@ export default function EchangeQuaternaire() {
             )}
           </div>
 
-          <div className="flex gap-4 mt-6">
+          <div className="flex flex-wrap gap-4 mt-6">
             <button onClick={createProduct} className="px-6 py-3 bg-violet-600 text-white rounded-xl hover:bg-violet-700 font-semibold">{t('echange_tertiaire.publish_btn')}</button>
             <button onClick={() => { setShowCreateProduct(false); setPublishMode(null); }} className="px-6 py-3 bg-gray-500 text-white rounded-xl hover:bg-gray-600 font-semibold">{t('btn.cancel')}</button>
           </div>

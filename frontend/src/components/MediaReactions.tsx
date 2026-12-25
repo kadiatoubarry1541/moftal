@@ -109,7 +109,7 @@ export function MediaReactions({ reactions, onAddReaction }: MediaReactionsProps
               className="w-full p-4 border-2 border-gray-200 rounded-xl text-base resize-y min-h-20 font-inherit transition-colors duration-300 focus:outline-none focus:border-indigo-500"
               rows={3}
             />
-            <div className="flex gap-3 justify-end">
+            <div className="flex flex-wrap gap-3 justify-end">
               <button 
                 className="bg-indigo-500 text-white border-none px-5 py-3 rounded-full cursor-pointer font-medium transition-all duration-300 hover:bg-indigo-600 hover:-translate-y-0.5 disabled:opacity-60 disabled:cursor-not-allowed"
                 onClick={handleComment}

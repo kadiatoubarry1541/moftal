@@ -1,3 +1,4 @@
+import { IconeMessage } from './IconeMessage'
 import { useState, useEffect, useRef } from 'react'
 import { FriendChat } from './FriendChat'
 import { CoupleChat } from './CoupleChat'
@@ -588,15 +589,22 @@ export function FloatingMessenger() {
         }
         .bouton-messagerie { animation: flotterMessagerie 5s ease-in-out infinite; }
         .bouton-messagerie:hover, .bouton-messagerie:active, .bouton-messagerie:focus-visible { animation-play-state: paused; }
+        .bouton-messagerie { width: 56px; height: 56px; min-width: 56px; min-height: 56px; }
+        /* Petit téléphone ou téléphone couché : bouton plus petit et immobile, pour ne
+           pas passer devant le contenu */
+        @media (max-width: 359px), (max-height: 500px) {
+          .bouton-messagerie { width: 46px; height: 46px; min-width: 46px; min-height: 46px; animation: none; }
+          .bouton-messagerie svg { width: 26px; height: 26px; }
+        }
         @media (prefers-reduced-motion: reduce) { .bouton-messagerie { animation: none; } }
       `}</style>
       <button
         aria-label="Ouvrir la messagerie"
         onClick={openPicker}
-        className="bouton-messagerie fixed z-50 rounded-full bg-gradient-to-r from-emerald-500 to-sky-500 text-white shadow-lg hover:shadow-xl active:scale-95 transition-shadow min-w-[56px] min-h-[56px] w-14 h-14 flex items-center justify-center text-2xl"
-        style={{ right: 'max(1rem, env(safe-area-inset-right, 0px))', bottom: 'var(--bas-messagerie, 7rem)' }}
+        className="bouton-messagerie fixed z-50 rounded-full bg-gradient-to-r from-emerald-500 to-sky-500 text-white shadow-lg hover:shadow-xl active:scale-95 transition-shadow flex items-center justify-center text-2xl"
+        style={{ right: 'max(1rem, env(safe-area-inset-right, 0px))', bottom: 'var(--bas-messagerie, clamp(4.5rem, 14dvh, 7rem))' }}
       >
-        <span aria-hidden="true">💬</span>
+        <IconeMessage taille={32} />
         {nonLus.total > 0 && (
           <span
             aria-label={`${nonLus.total} message${nonLus.total > 1 ? 's' : ''} non lu${nonLus.total > 1 ? 's' : ''}`}
@@ -613,7 +621,7 @@ export function FloatingMessenger() {
           <div className="absolute inset-0 bg-black/40" onClick={fermerMessagerie} aria-hidden />
           <div className="relative bg-white rounded-none sm:rounded-xl shadow-xl w-full h-full sm:h-auto sm:max-h-[85vh] sm:w-[min(96vw,460px)] overflow-hidden flex flex-col">
             <div className="flex items-center justify-between px-4 py-3 border-b flex-shrink-0">
-              <h3 className="text-base font-semibold">💬 Messages</h3>
+              <h3 className="text-base font-semibold flex items-center gap-1.5"><IconeMessage taille={20} bulle="#0d9488" points="#ffffff" /> Messages</h3>
               <button className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-lg hover:bg-gray-100" onClick={fermerMessagerie} aria-label="Fermer">✕</button>
             </div>
 
@@ -696,7 +704,7 @@ export function FloatingMessenger() {
         <div className="fixed inset-0 z-50 flex items-center justify-center p-0 sm:p-4" onClick={fermerMessagerie}>
           <div className="bg-white rounded-none sm:rounded-lg w-full h-full sm:h-auto sm:max-w-lg overflow-hidden" onClick={e => e.stopPropagation()}>
             <div className="bg-violet-600 px-4 py-3 flex items-center justify-between">
-              <h3 className="text-white font-bold text-base">💬 {chat.label}</h3>
+              <h3 className="text-white font-bold text-base flex items-center gap-1.5"><IconeMessage taille={20} /> {chat.label}</h3>
               <button onClick={fermerMessagerie} aria-label="Fermer la discussion" className="text-white/80 hover:text-white text-xl leading-none">✕</button>
             </div>
             <div className="p-3">

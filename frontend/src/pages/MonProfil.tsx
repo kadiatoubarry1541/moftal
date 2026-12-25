@@ -193,7 +193,7 @@ export default function MonProfil() {
 
       {/* Barre de navigation dédiée */}
       <header className="sticky top-0 z-50 bg-white border-b border-gray-200 shadow-sm">
-        <div className="max-w-3xl mx-auto px-4 h-14 flex items-center gap-3">
+        <div className="max-w-3xl lg:max-w-5xl mx-auto px-4 min-h-14 py-1.5 flex items-center gap-3">
           <button
             onClick={() => navigate(-1)}
             className="w-10 h-10 rounded-full bg-gray-100 hover:bg-gray-200 flex items-center justify-center transition-colors flex-shrink-0"
@@ -203,8 +203,8 @@ export default function MonProfil() {
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M15 19l-7-7 7-7" />
             </svg>
           </button>
-          <div className="flex-1">
-            <h1 className="text-lg font-bold text-gray-900 leading-tight">
+          <div className="flex-1 min-w-0">
+            <h1 className="text-base sm:text-lg font-bold text-gray-900 leading-tight break-words">
               {userData.prenom} {userData.nomFamille}
             </h1>
             <p className="text-xs text-gray-500 leading-tight">{t('dashboard.my_profile') || 'Mon profil'}</p>
@@ -212,7 +212,7 @@ export default function MonProfil() {
         </div>
       </header>
 
-    <div className="max-w-3xl mx-auto px-4 sm:px-6 py-6">
+    <div className="w-full max-w-3xl lg:max-w-5xl mx-auto px-4 sm:px-6 py-6">
 
       {/* Header Principal */}
       <div
@@ -337,7 +337,7 @@ export default function MonProfil() {
                 {showActions ? '▲' : '▼'}
               </span>
             </button>
-            <div className="w-full flex gap-2">
+            <div className="w-full flex flex-wrap gap-2">
               <button
                 onClick={() => navigate('/publicite')}
                 className="flex-1 min-w-[100px] px-3 sm:px-4 py-2 text-white font-semibold rounded-lg transition-colors duration-200 flex items-center justify-center gap-1 text-sm sm:text-base"

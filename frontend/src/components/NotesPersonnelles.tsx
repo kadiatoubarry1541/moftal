@@ -236,7 +236,7 @@ export default function NotesPersonnelles({ onClose, genre }: { onClose: () => v
                                 <textarea value={edition.texte} rows={3} autoFocus maxLength={2000}
                                   onChange={(e) => setEdition({ id: n.id, texte: e.target.value })}
                                   className="w-full rounded-lg border border-gray-300 dark:border-gray-600 dark:bg-gray-900 dark:text-white p-2 text-sm" />
-                                <div className="flex gap-2">
+                                <div className="flex flex-wrap gap-2">
                                   <button type="button" onClick={enregistrerEdition} disabled={!edition.texte.trim() || occupee === n.id}
                                     className="px-3 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-semibold disabled:opacity-50">Enregistrer</button>
                                   <button type="button" onClick={() => setEdition(null)}
@@ -251,7 +251,7 @@ export default function NotesPersonnelles({ onClose, genre }: { onClose: () => v
                             )}
                           </div>
                           {edition?.id !== n.id && (
-                            <div className="flex gap-1 shrink-0">
+                            <div className="flex flex-wrap gap-1 shrink-0">
                               <button type="button" onClick={() => setEdition({ id: n.id, texte: n.texte })} disabled={occupee === n.id}
                                 className="w-8 h-8 rounded-full text-gray-500 hover:bg-gray-100 dark:hover:bg-gray-700" aria-label="Modifier">✏️</button>
                               <button type="button" onClick={() => supprimer(n.id)} disabled={occupee === n.id}

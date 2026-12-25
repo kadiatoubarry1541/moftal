@@ -129,7 +129,9 @@ export function ArbreGenealogique({ userData, cercleCounts, treeHidden = [], onT
       const largeur = el.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight)
       const haut = el.getBoundingClientRect().top - (zone ? zone.getBoundingClientRect().top - zone.scrollTop : 0)
       // 50 : marges sous l'arbre. Jamais plus petit que 180 (écran très court)
-      const hauteur = Math.max(180, (zone ? zone.clientHeight : window.innerHeight) - haut - 50)
+      const hauteur = window.innerHeight <= 500 && window.innerWidth > window.innerHeight
+        ? Math.max(180, window.innerHeight - 110) // téléphone couché : la page défile
+        : Math.max(180, (zone ? zone.clientHeight : window.innerHeight) - haut - 50)
       setPlace(p => (Math.abs(p.largeur - largeur) < 1 && Math.abs(p.hauteur - hauteur) < 1 ? p : { largeur, hauteur }))
     }
     mesurer()
@@ -1021,7 +1023,7 @@ export function ArbreGenealogique({ userData, cercleCounts, treeHidden = [], onT
     (estDefunt(m) ? ROUGE_DEFUNT : defaut)
 
   return (
-    <div className="arbre-genealogique">
+    <div className={`arbre-genealogique${vue === 'accueil' ? ' arbre-genealogique-accueil' : ''}`}>
 
       {ajoutEnfant && (
         <AjouterEnfantModal
@@ -1317,7 +1319,7 @@ export function ArbreGenealogique({ userData, cercleCounts, treeHidden = [], onT
       {/* Vue arbre généalogique : couleurs par genre, dates, boutons "+" */}
 
       {/* ── Zoom : au-dessus de l'arbre, à droite ── */}
-      <div ref={zoomMenuRef} className="relative flex items-center justify-end mb-1">
+      <div ref={zoomMenuRef} className="arbre-zoom relative flex items-center justify-end mb-1">
         <button
           type="button"
           onClick={() => setShowZoomMenu(v => !v)}
@@ -1599,9 +1601,10 @@ export function ArbreGenealogique({ userData, cercleCounts, treeHidden = [], onT
         const hasOncles = onclesPere.length + onclesMere.length > 0
         const SVG_TOP_T = hasGP ? 0 : hasOncles ? 150 : SVG_TOP
         const SVG_VISIBLE_HT = SVG_H - SVG_TOP_T
-        // Accueil : l'arbre entier tient dans la place disponible, centré ; le zoom part de là
+        // Accueil : l'arbre entier tient dans la place disponible, centré ; le zoom part de là.
+        // Tablette, ordinateur : il grandit pour remplir l'écran (2,2 fois au plus)
         const echelle = !reduit ? zoom
-          : zoom * Math.min(1, (place.largeur || 320) / SVG_WT, (place.hauteur || 320) / SVG_VISIBLE_HT)
+          : zoom * Math.min(2.2, (place.largeur || 320) / SVG_WT, (place.hauteur || 320) / SVG_VISIBLE_HT)
         const caseOncle = (o: CaseOncle, x: number) => renderSVGNode(
           o.genre, x, 190, o.prenom, o.numeroH, o.relation === 'tante' ? 'Tante' : 'Oncle',
           o.photo, o.dateNaissance, o.dateDeces, `c-onc-${o.cle}`.replace(/[^a-zA-Z0-9-]/g, ''),
@@ -2155,7 +2158,7 @@ export function ArbreGenealogique({ userData, cercleCounts, treeHidden = [], onT
                   {/* ── Documents historiques ── */}
                   {selectedMember.numeroH && selectedMember.numeroH !== 'N/A' && (
                     <div className="mt-4 border-t border-gray-100 pt-4">
-                      <div className="flex items-center justify-between mb-2">
+                      <div className="flex flex-wrap items-center justify-between mb-2 gap-3">
                         <h4 className="text-sm font-bold text-gray-800">📄 Documents historiques</h4>
                         <button
                           type="button"

@@ -69,7 +69,7 @@ export default function AdminVerification() {
   return (
     <div className="min-h-screen bg-gray-50">
       <header className="bg-white border-b shadow-sm sticky top-0 z-10">
-        <div className="max-w-2xl mx-auto px-4 h-14 flex items-center gap-3">
+        <div className="max-w-2xl mx-auto px-4 min-h-14 py-1.5 flex items-center gap-3">
           <button onClick={() => navigate(-1)} className="w-8 h-8 flex items-center justify-center rounded-lg text-gray-500 hover:bg-gray-100">←</button>
           <div className="h-5 w-px bg-gray-200" />
           <h1 className="font-bold text-gray-800 flex items-center gap-1.5">

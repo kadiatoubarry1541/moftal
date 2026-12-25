@@ -61,7 +61,7 @@ function MemberCard({ member, isMe }: { member: Member; isMe: boolean }) {
     }}>
       <Avatar member={member} />
       <div style={{ flex: 1, minWidth: 0 }}>
-        <div style={{ fontWeight: 700, fontSize: 15, color: "#1e293b", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
+        <div style={{ fontWeight: 700, fontSize: 15, color: "#1e293b", overflowWrap: "anywhere" }}>
           {member.prenom} {member.nomFamille}
           {isMe && (
             <span style={{ marginLeft: 8, fontSize: 11, background: "#dcfcdc", color: "#0f4b0f", padding: "1px 8px", borderRadius: 20, fontWeight: 600 }}>

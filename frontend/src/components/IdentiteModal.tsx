@@ -267,7 +267,7 @@ export default function IdentiteModal({
                 </div>
                 <div>
                   <div className="font-semibold">E-mail</div>
-                  <div>{userData!.email || "—"}</div>
+                  <div className="break-all">{userData!.email || "—"}</div>
                 </div>
                 <div>
                   <div className="font-semibold">Région</div>
@@ -427,7 +427,7 @@ export default function IdentiteModal({
               {passwordSuccess && (
                 <p className="text-sm text-green-600">{passwordSuccess}</p>
               )}
-              <div className="flex justify-end gap-2 pt-2">
+              <div className="flex flex-wrap justify-end gap-2 pt-2">
                 <button
                   type="button"
                   onClick={() => !passwordLoading && setShowPasswordModal(false)}
@@ -512,7 +512,7 @@ export default function IdentiteModal({
               {deleteError && (
                 <p className="text-sm text-red-600">{deleteError}</p>
               )}
-              <div className="flex justify-end gap-2 pt-2">
+              <div className="flex flex-wrap justify-end gap-2 pt-2">
                 <button
                   type="button"
                   onClick={() => !deleteLoading && setShowDeleteModal(false)}

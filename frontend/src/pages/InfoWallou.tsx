@@ -392,7 +392,7 @@ function CarreauBapteme({ card, setCard }: { card: CardState; setCard: React.Dis
             <Field value={card.prenomBebe} onChange={v => setCard(p => ({ ...p, prenomBebe: v }))} placeholder="Prenom" className="text-center w-20 font-bold" />
           </div>
           <div className="flex-1 space-y-2">
-            <div className="flex gap-2">
+            <div className="flex flex-wrap gap-2">
               <button onClick={() => setCard(p => ({ ...p, message: "fille" }))}
                 className={`flex-1 px-2 py-1.5 rounded-lg text-xs font-semibold border transition-all ${isFille ? "bg-pink-400 border-pink-300 text-white" : "bg-white/10 border-white/20 text-white/60"}`}>
                 🎀 Fille
@@ -776,7 +776,7 @@ function CarreauAnniversaire({ card, setCard }: { card: CardState; setCard: Reac
                 className="bg-transparent outline-none text-white placeholder-white/30 text-sm flex-1 w-12" />
               <span className="text-white/50 text-xs">ans</span>
             </div>
-            <div className="flex gap-2">
+            <div className="flex flex-wrap gap-2">
               <button onClick={() => setCard(p => ({ ...p, but: p.but === "fille" ? "" : "fille" }))}
                 className={`flex-1 px-2 py-1.5 rounded-lg text-xs font-semibold border transition-all ${isFille ? "bg-pink-400 border-pink-300 text-white" : "bg-white/10 border-white/20 text-white/60"}`}>
                 🎀 Fille
@@ -914,7 +914,7 @@ function CarreauAide({ card, setCard }: { card: CardState; setCard: React.Dispat
 
       <div className="px-4 py-2 border-b border-white/15">
         <Section icon="⚠️" label="Niveau d'urgence" />
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           {niveaux.map(n => (
             <button key={n} onClick={() => setCard(p => ({ ...p, typeEvenement: p.typeEvenement === n ? "" : n }))}
               className={`flex-1 py-2 rounded-lg text-xs border font-semibold transition-all ${card.typeEvenement === n ? "bg-white/35 border-white/60 text-white" : "bg-white/10 border-white/25 text-white/55"}`}>
@@ -1930,7 +1930,7 @@ export default function InfoWallou() {
         <div className="absolute -top-16 -right-16 w-64 h-64 rounded-full opacity-10" style={{ background: "radial-gradient(circle, #818cf8, transparent 70%)" }} />
         <div className="absolute -bottom-8 -left-8 w-40 h-40 rounded-full opacity-8" style={{ background: "radial-gradient(circle, #06b6d4, transparent 70%)" }} />
 
-        <div className="relative max-w-lg mx-auto">
+        <div className="relative max-w-lg md:max-w-3xl lg:max-w-6xl mx-auto">
           <div className="flex items-center gap-3 mb-4">
             <div className="w-10 h-10 rounded-2xl flex items-center justify-center text-xl" style={{ background: "linear-gradient(135deg, #6366f1, #8b5cf6)" }}>
               📢
@@ -1994,7 +1994,7 @@ export default function InfoWallou() {
         </div>
       </div>
 
-      <div className="max-w-lg mx-auto px-4">
+      <div className="max-w-lg md:max-w-3xl lg:max-w-6xl mx-auto px-4">
 
         {/* ── Galerie carousel ── */}
         <ErreurChargement visible={erreurCartes} />
@@ -2041,14 +2041,14 @@ export default function InfoWallou() {
                   <p className="text-gray-600 text-[11px]">{g.desc}</p>
                 </div>
               </div>
-              <div className="grid grid-cols-2 gap-2.5">
+              <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-2.5">
                 {g.items.map(t => (
                   <button key={t.type} onClick={() => handleSelect(t.type)}
                     className={`bg-gradient-to-br ${t.bg} rounded-2xl overflow-hidden border border-white/8 active:scale-95 transition-all duration-200 group`}
                     style={{ boxShadow: "0 4px 20px rgba(0,0,0,0.4)" }}>
-                    <div className="px-4 py-5 flex flex-col items-start gap-2">
+                    <div className="px-3 sm:px-4 py-5 flex flex-col items-start gap-2">
                       <span className="text-4xl group-hover:scale-110 transition-transform duration-200">{t.emoji}</span>
-                      <span className="text-white font-bold text-sm leading-tight text-left">{t.label}</span>
+                      <span className="text-white font-bold text-[11px] min-[375px]:text-sm leading-tight text-left">{t.label}</span>
                     </div>
                     <div className="px-4 pb-3">
                       <div className="h-px w-full bg-white/10 mb-2" />
@@ -2088,7 +2088,7 @@ export default function InfoWallou() {
                   <span className="text-indigo-300 font-black text-base">10 000 FG</span>
                 </div>
               </div>
-              <div className="flex gap-3">
+              <div className="flex flex-wrap gap-3">
                 <button onClick={() => setShowAcheterPoints(false)}
                   className="flex-1 py-2.5 rounded-xl text-sm font-semibold text-gray-400 hover:text-white transition-colors"
                   style={{ background: "rgba(255,255,255,0.06)" }}>
@@ -2280,7 +2280,7 @@ export default function InfoWallou() {
               <p className="text-gray-600 text-xs mb-4">
                 Contactez l'administrateur par message pour acheter vos points.
               </p>
-              <div className="flex gap-3">
+              <div className="flex flex-wrap gap-3">
                 <button onClick={() => setShowAcheterPoints(false)}
                   className="flex-1 py-2.5 rounded-xl text-sm font-semibold text-gray-400 hover:text-white transition-colors"
                   style={{ background: "rgba(255,255,255,0.06)" }}>

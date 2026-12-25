@@ -208,13 +208,13 @@ export default function GestionVendeur() {
 
       {/* HEADER */}
       <div style={{ background: GRADIENT, borderRadius: 16, padding: "24px 28px", marginBottom: 24, color: "white" }}>
-        <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
+        <div className="gestion-entete" style={{ display: "flex", alignItems: "center", gap: 12 }}>
           <TenantLogo tenantCode={tenantCode} logoUrl={tenant?.logo_url} fallback="🛒" size={48} radius={12} style={{ background: "rgba(255,255,255,0.15)" }} />
           <div style={{ flex: 1, minWidth: 0, overflow: "hidden" }}>
             <h1 style={{ margin: 0, fontSize: 22, fontWeight: 700, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{tenant?.name || "Vente au Détail"}</h1>
             <p style={{ margin: 0, opacity: 0.85, fontSize: 14 }}>Gestion Interne — Vendeur</p>
           </div>
-          <div style={{ display: "flex", gap: 8, marginLeft: "auto", flexShrink: 0 }}>
+          <div className="gestion-entete-actions" style={{ display: "flex", gap: 8, marginLeft: "auto", flexShrink: 0 }}>
             <InstallAppButton name={tenant?.name} logoUrl={tenant?.logo_url} themeColor={COLOR} />
             <button onClick={() => goToMoftal(navigate)} title="Retour sur Moftal" style={{ display: "inline-flex", alignItems: "center", gap: 6, whiteSpace: "nowrap", ...btn("rgba(255,255,255,0.2)"), fontSize: 13 }}><MoftalMark /> Moftal</button>
           </div>
@@ -304,7 +304,7 @@ export default function GestionVendeur() {
                 <CarreauPhoto tenantCode={tenantCode!} articleId={p.id} imageUrl={p.image_url} couleur={COLOR}
                   onChange={url => setProducts(xs => xs.map(x => x.id === p.id ? { ...x, image_url: url } : x))}
                   style={{ float: "left", marginInlineEnd: 12 }} />
-                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
+                <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "flex-start" }}>
                   <div>
                     <div style={{ fontWeight: 600 }}>{p.nom}</div>
                     {p.categorie && <div style={{ fontSize: 12, color: "#64748b" }}>{p.categorie} · {p.unite}</div>}
