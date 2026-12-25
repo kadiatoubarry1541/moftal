@@ -1288,7 +1288,7 @@ export default function EspacePro() {
         setShowPublishCourse(false);
         setNewCourseData({ title: '', description: '', type: 'audio', category: '', mediaFile: null });
       } else {
-        alert("Erreur lors de la publication");
+        alert((await res.json().catch((): null => null))?.message || "Erreur lors de la publication");
       }
     } catch (err) { console.error(err); alert("Connexion impossible : rien n'a été enregistré. Réessayez."); }
     finally { setCourseSaving(false); }

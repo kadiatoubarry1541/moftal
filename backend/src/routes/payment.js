@@ -481,22 +481,6 @@ router.get('/acces-reci', authenticate, async (req, res) => {
 });
 
 /**
- * GET /api/payment/prix-abonnement
- * Retourne le prix mensuel d'abonnement pro selon le pays de l'utilisateur
- */
-router.get('/prix-abonnement', authenticate, (req, res) => {
-  const pays = req.user?.pays || '';
-  const prix = getPrixAbonnementPro(pays);
-  const estAf = estAfricain(pays);
-  res.json({
-    success: true,
-    prix,
-    zone: estAf ? 'afrique' : 'hors_afrique',
-    label: estAf ? 'Tarif Afrique' : 'Tarif international',
-  });
-});
-
-/**
  * GET /api/payment/prix-outils
  * Retourne les prix du pass Info Moftal (mensuel + annuel) selon le pays
  */

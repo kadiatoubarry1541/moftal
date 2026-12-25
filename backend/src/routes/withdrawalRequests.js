@@ -110,6 +110,9 @@ router.post('/', async (req, res) => {
         coordonneesPaiement: coordonneesPaiement || null,
         receiptRef
       }, { transaction });
+      // Numéro gardé dans le portefeuille : il est proposé au prochain retrait
+      const numero = String(coordonneesPaiement || '').trim();
+      if (numero && numero.length <= 50) await ProfessionalWallet.update({ orangeMoneyNumero: numero }, { where: { proAccountId }, transaction });
       return { demande };
     });
     if (resultat.erreur) return res.status(400).json({ success: false, message: resultat.erreur });

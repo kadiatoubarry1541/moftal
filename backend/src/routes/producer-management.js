@@ -46,8 +46,8 @@ async function verifyTenantProprietaire(req, res, next) {
 // ─── INFO ─────────────────────────────────────────────────────────────────────
 router.get('/:tenantCode/info', authenticate, verifyTenant, (req, res) => {
   res.json({ success: true, tenant: req.tenant });
-ajouterRouteParametres(router, [authenticate, verifyTenant]);
 });
+ajouterRouteParametres(router, [authenticate, verifyTenant]);
 
 // ─── DASHBOARD ────────────────────────────────────────────────────────────────
 router.get('/:tenantCode/dashboard', authenticate, verifyTenant, async (req, res) => {

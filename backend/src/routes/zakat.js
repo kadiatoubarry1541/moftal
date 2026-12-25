@@ -399,12 +399,12 @@ router.get('/poor-people', async (req, res) => {
 router.get('/mes-dons', async (req, res) => {
   try {
     const [rows] = await sequelize.query(`
-      SELECT type, de_nom, vers_nom, montant, currency, description, statut, created_at
+      SELECT id, type, de_nom, vers_nom, montant, currency, description, statut, created_at
       FROM zakat_operations
       WHERE de_numero_h = :numeroH AND type = 'don_au_pauvre'
       ORDER BY created_at DESC LIMIT 50
     `, { replacements: { numeroH: req.user.numeroH } });
-    res.json({ success: true, dons: rows });
+    res.json({ success: true, dons: rows.map(r => ({ ...r, montant: parseFloat(r.montant) || 0 })) });
   } catch (err) {
     res.status(500).json({ success: false, message: err.message });
   }
@@ -472,7 +472,7 @@ router.post('/admin/ajouter-pauvre', requireAdmin, async (req, res) => {
         (numero_h, prenom, nom_famille, age, location, situation, needs, urgency, religion,
          phone, address, family_size, occupation, health_condition, verified_by, created_at, updated_at)
       VALUES
-        (:numeroH, :prenom, :nomFamille, :age, :location, :situation, :needs, :urgency, :religion,
+        (:numeroH, :prenom, :nomFamille, :age, :location, :situation, ARRAY(SELECT jsonb_array_elements_text(CAST(:needs AS jsonb))), :urgency, :religion,
          :phone, :address, :familySize, :occupation, :healthCondition, :verifiedBy, NOW(), NOW())
       RETURNING id
     `, { replacements: {
@@ -482,7 +482,7 @@ router.post('/admin/ajouter-pauvre', requireAdmin, async (req, res) => {
       age: parseInt(age) || 0,
       location: location.toString().slice(0, 200),
       situation: situation.toString().slice(0, 1000),
-      needs: Array.isArray(needs) ? needs.map(n => n.toString().slice(0, 100)) : [],
+      needs: JSON.stringify((Array.isArray(needs) ? needs : [needs]).map(n => String(n ?? '').slice(0, 100)).filter(Boolean)),
       urgency,
       religion: religion.toString().slice(0, 50),
       phone: phone ? phone.toString().slice(0, 50) : null,

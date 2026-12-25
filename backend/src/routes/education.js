@@ -56,6 +56,24 @@ async function uploadEducationFile(file) {
   return url;
 }
 
+// Catégorie demandée par la page Zaka : « religieux » couvre aussi « Religion », « Islam »…
+const filtreCategorie = (category) => (/^relig/i.test(String(category))
+  ? { [Op.or]: ['%relig%', '%islam%', '%coran%', '%arabe%'].map(m => ({ [Op.iLike]: m })) }
+  : category);
+
+// Titre de la formation joint à chaque inscription, pour l'afficher au membre
+async function inscriptionsAvecTitre(where) {
+  const liste = await FormationRegistration.findAll({ where, order: [['created_at', 'DESC']] });
+  const ids = [...new Set(liste.map(r => r.formationId).filter(Boolean))];
+  const formations = ids.length ? await Formation.findAll({ where: { id: ids }, attributes: ['id', 'title', 'description'] }) : [];
+  const parId = new Map(formations.map(f => [String(f.id), f]));
+  return liste.map((r) => {
+    const f = parId.get(String(r.formationId));
+    const j = r.toJSON();
+    return { ...j, formationTitle: f?.title || 'Formation', formationDescription: f?.description || '', registeredAt: j.registeredAt || j.created_at };
+  });
+}
+
 // Toutes les routes nécessitent l'authentification
 router.use(authenticate);
 
@@ -70,7 +88,7 @@ router.get('/formations', async (req, res) => {
     
     const where = { isActive: true };
     if (category) {
-      where.category = category;
+      where.category = filtreCategorie(category);
     }
     if (search) {
       where[Op.or] = [
@@ -169,7 +187,8 @@ router.post('/formations/:id/register', async (req, res) => {
     const registration = await FormationRegistration.create({
       formationId: id,
       numeroH: req.user.numeroH,
-      status: 'pending'
+      status: 'pending',
+      notes: String(req.body.motivation || req.body.message || '').trim().slice(0, 2000) || null
     });
     
     res.json({
@@ -512,7 +531,12 @@ router.post('/professors/:id/request', async (req, res) => {
 // @access  Authentifié
 router.get('/my-requests', async (req, res) => {
   try {
-    const requests = await ProfessorRequest.getUserRequests(req.user.numeroH);
+    const demandes = await ProfessorRequest.getUserRequests(req.user.numeroH);
+    // Ni téléphone ni e-mail du professeur : on passe par Moftal
+    const requests = demandes.map((d) => {
+      const { professor, ...r } = d.toJSON();
+      return { ...r, professorName: professor?.name || 'Professeur', professorSpecialty: professor?.specialty || '', message: r.requestMessage, requestedAt: r.requestedAt || r.created_at };
+    });
     
     res.json({
       success: true,
@@ -541,7 +565,7 @@ router.get('/courses', async (req, res) => {
       where.type = type;
     }
     if (category) {
-      where.category = category;
+      where.category = filtreCategorie(category);
     }
     if (search) {
       where[Op.or] = [
@@ -592,7 +616,17 @@ const canCreateCourse = async (req, res, next) => {
       });
     }
     
-    const hasPermission = await CoursePermission.checkPermission(user.numeroH, type);
+    // « Exercice » s'enregistre avec le type « test » : c'est la même permission
+    const types = ['test', 'exercise'].includes(type) ? ['exercise', 'test'] : [type];
+    let hasPermission = false;
+    for (const t of types) hasPermission = hasPermission || await CoursePermission.checkPermission(user.numeroH, t);
+    // Une école approuvée publie ses cours depuis son espace, sans autre permission
+    if (!hasPermission) {
+      const [ecoles] = await Course.sequelize.query(
+        "SELECT 1 FROM professional_accounts WHERE owner_numero_h = :nh AND type IN ('school', 'madrasa') AND status = 'approved' LIMIT 1",
+        { replacements: { nh: user.numeroH } });
+      hasPermission = ecoles.length > 0;
+    }
     if (!hasPermission) {
       return res.status(403).json({
         success: false,
@@ -613,7 +647,7 @@ const canCreateCourse = async (req, res, next) => {
 // @route   POST /api/education/courses
 // @desc    Créer un nouveau cours (admin ou professeur autorisé)
 // @access  Admin ou Professeur autorisé
-router.post('/courses', canCreateCourse, upload.single('media'), async (req, res) => {
+router.post('/courses', upload.single('media'), canCreateCourse, async (req, res) => {
   try {
     const { title, description, type, duration, level, category, prerequisites } = req.body;
     if (!String(title || '').trim()) return res.status(400).json({ success: false, message: 'Le titre du cours est obligatoire.' });
@@ -629,10 +663,12 @@ router.post('/courses', canCreateCourse, upload.single('media'), async (req, res
       createdBy: req.user.numeroH
     };
     
-    if (req.file) {
+    if (courseData.type === 'exercise') courseData.type = 'test';
+    const texte = String(req.body.content || '').trim();
+    if (req.file || texte) {
       courseData.content = {
-        mediaUrl: await uploadEducationFile(req.file),
-        mediaType: req.file.mimetype
+        ...(req.file ? { mediaUrl: await uploadEducationFile(req.file), mediaType: req.file.mimetype } : {}),
+        ...(texte ? { text: texte } : {})
       };
     }
 
@@ -698,12 +734,9 @@ router.post('/courses/publish', upload.single('media'), canCreateCourse, async (
         mediaUrl: await uploadEducationFile(req.file),
         mediaType: req.file.mimetype
       };
-    } else if (type === 'written' || type === 'test') {
-      const textContent = req.body.content || req.body.text || '';
-      if (textContent) {
-        courseData.content = { text: textContent };
-      }
     }
+    const textContent = String(req.body.content || req.body.text || '').trim();
+    if (textContent) courseData.content = { ...(courseData.content || {}), text: textContent };
     
     const course = await Course.create(courseData);
     
@@ -955,87 +988,12 @@ router.get('/stats', requireAdmin, async (req, res) => {
 
 // ========== STAGES ==========
 
-// @route   GET /api/education/stages
-// @desc    Récupérer les stages disponibles (formations de type stage)
-// @access  Authentifié
-router.get('/stages', async (req, res) => {
-  try {
-    const { category } = req.query;
-    const where = { isActive: true };
-    if (category) where.category = category;
-
-    const formations = await Formation.findAll({
-      where,
-      order: [['created_at', 'DESC']]
-    });
-
-    res.json({ success: true, stages: formations });
-  } catch (error) {
-    console.error('Erreur /education/stages:', error);
-    res.status(500).json({ success: false, message: 'Erreur serveur' });
-  }
-});
-
-// @route   POST /api/education/stages/:id/request
-// @desc    Postuler à un stage
-// @access  Authentifié
-router.post('/stages/:id/request', async (req, res) => {
-  try {
-    const { id } = req.params;
-    const { motivation } = req.body;
-    const numeroH = req.user.numeroH;
-
-    const formation = await Formation.findByPk(id);
-    if (!formation) {
-      return res.status(404).json({ success: false, message: 'Stage non trouvé' });
-    }
-
-    const existing = await FormationRegistration.findOne({
-      where: { numeroH: numeroH, formationId: id }
-    });
-    if (existing) {
-      return res.status(400).json({ success: false, message: 'Vous avez déjà postulé à ce stage' });
-    }
-
-    const registration = await FormationRegistration.create({
-      numeroH,
-      formationId: id,
-      status: 'pending',
-      notes: motivation ? `Motivation: ${motivation}` : null
-    });
-
-    res.status(201).json({ success: true, message: 'Candidature envoyée avec succès', registration });
-  } catch (error) {
-    console.error('Erreur /education/stages/:id/request:', error);
-    res.status(500).json({ success: false, message: 'Erreur serveur' });
-  }
-});
-
-// @route   GET /api/education/my-stage-requests
-// @desc    Récupérer les candidatures aux stages de l'utilisateur
-// @access  Authentifié
-router.get('/my-stage-requests', async (req, res) => {
-  try {
-    const requests = await FormationRegistration.findAll({
-      where: { numeroH: req.user.numeroH },
-      order: [['created_at', 'DESC']]
-    });
-    res.json({ success: true, requests });
-  } catch (error) {
-    console.error('Erreur /education/my-stage-requests:', error);
-    res.status(500).json({ success: false, message: 'Erreur serveur' });
-  }
-});
-
 // @route   GET /api/education/my-registrations
 // @desc    Récupérer les inscriptions de l'utilisateur aux formations
 // @access  Authentifié
 router.get('/my-registrations', async (req, res) => {
   try {
-    const registrations = await FormationRegistration.findAll({
-      where: { numeroH: req.user.numeroH },
-      order: [['created_at', 'DESC']]
-    });
+    const registrations = await inscriptionsAvecTitre({ numeroH: req.user.numeroH });
     res.json({ success: true, registrations });
   } catch (error) {
     console.error('Erreur /education/my-registrations:', error);
@@ -1048,16 +1006,16 @@ router.get('/my-registrations', async (req, res) => {
 // @access  Authentifié
 router.get('/my-progress', async (req, res) => {
   try {
-    const registrations = await FormationRegistration.findAll({
-      where: { numeroH: req.user.numeroH, status: 'approved' },
-      order: [['created_at', 'DESC']]
-    });
+    const registrations = await inscriptionsAvecTitre({ numeroH: req.user.numeroH, status: ['approved', 'completed'] });
 
     const progress = registrations.map(r => ({
+      id: r.id,
       formationId: r.formationId,
+      courseTitle: r.formationTitle,
       status: r.status,
-      progress: r.progress ?? 0,
-      registeredAt: r.registeredAt || r.created_at
+      progress: Math.min(100, Math.max(0, Number(r.progress) || 0)),
+      registeredAt: r.registeredAt,
+      lastAccessed: r.updated_at || r.updatedAt || r.registeredAt
     }));
 
     res.json({ success: true, progress });
@@ -1072,31 +1030,16 @@ router.get('/my-progress', async (req, res) => {
 // @access  Authentifié
 router.get('/my-certificates', async (req, res) => {
   try {
-    const completed = await FormationRegistration.findAll({
-      where: { numeroH: req.user.numeroH, status: 'approved' },
-      order: [['created_at', 'DESC']]
-    });
+    const inscriptions = await inscriptionsAvecTitre({ numeroH: req.user.numeroH, status: ['approved', 'completed'] });
 
-    const termines = completed.filter(r => (r.progress ?? 0) >= 100);
-    // Titre et description de la formation, pour afficher un vrai certificat
-    const formations = termines.length
-      ? await Formation.findAll({ where: { id: termines.map(r => r.formationId) }, attributes: ['id', 'title', 'description'] })
-      : [];
-    const parId = new Map(formations.map(f => [String(f.id), f]));
-    const certificates = termines.map(r => {
-      const f = parId.get(String(r.formationId));
-      const date = r.completedAt || r.approvedAt || r.updatedAt;
-      return {
-        id: r.id,
-        formationId: r.formationId,
-        title: f?.title || 'Formation terminée',
-        description: f?.description || '',
-        completedAt: date,
-        receivedDate: date,
-        issuedBy: 'Moftal',
-        progress: r.progress
-      };
-    });
+    const certificates = inscriptions.filter(r => r.status === 'completed' || (r.progress ?? 0) >= 100).map(r => ({
+      id: r.id,
+      formationId: r.formationId,
+      title: r.formationTitle,
+      description: r.formationDescription,
+      receivedDate: r.completedAt || r.approvedAt || r.updated_at || r.updatedAt,
+      issuedBy: 'Moftal'
+    }));
 
     res.json({ success: true, certificates });
   } catch (error) {

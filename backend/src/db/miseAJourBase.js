@@ -783,7 +783,8 @@ async function initAllTables() {
     `ALTER TABLE "users" ADD COLUMN IF NOT EXISTS "vitrine_photo1" TEXT;`,
     `ALTER TABLE "users" ADD COLUMN IF NOT EXISTS "vitrine_photo2" TEXT;`,
     `ALTER TABLE "users" ADD COLUMN IF NOT EXISTS "vitrine_video" TEXT;`,
-    `ALTER TABLE "users" ADD COLUMN IF NOT EXISTS "sessions_valides_depuis" TIMESTAMPTZ;`
+    `ALTER TABLE "users" ADD COLUMN IF NOT EXISTS "sessions_valides_depuis" TIMESTAMPTZ;`,
+    `ALTER TABLE "users" ADD COLUMN IF NOT EXISTS "handicap" VARCHAR(10);`
   ];
   for (const sql of userAlters) {
     await sequelize.query(sql).catch(() => {});

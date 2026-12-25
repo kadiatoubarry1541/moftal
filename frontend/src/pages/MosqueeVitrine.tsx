@@ -72,7 +72,7 @@ export default function MosqueeVitrine() {
   const stats   = data?.stats || {};
   const imams   = data?.imams || [];
   // Mosquée : annonces ; réseau d'imams : prédications (mêmes cartes)
-  const annList: (Partial<AnnonceVitrine> & Partial<PredicationVitrine>)[] = data?.announcements || data?.predications || [];
+  const annList: (Partial<AnnonceVitrine> & Partial<PredicationVitrine>)[] = [...(data?.announcements || []), ...(data?.predications || [])];
 
   return (
     <div style={{ fontFamily: "'Segoe UI', system-ui, sans-serif", color: "#0f172a", minHeight: "100vh" }}>
@@ -152,7 +152,7 @@ export default function MosqueeVitrine() {
         <div className="stats-g" style={{ maxWidth: 1100, margin: "0 auto", display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 20, transform: "translateY(-30px)" }}>
           {[
             { icon: "🕌", val: isImam ? `${stats.imams || 0}` : `${stats.members || 0}`, label: isImam ? "Imams du réseau" : "Fidèles inscrits" },
-            { icon: "📢", val: `${stats.announcements || stats.predications || 0}`, label: "Annonces & Prédications" },
+            { icon: "📢", val: `${(stats.announcements || 0) + (stats.predications || 0) || annList.length}`, label: "Annonces & Prédications" },
             { icon: "🕐", val: "5x", label: "Prières quotidiennes" },
             { icon: "🤲", val: "Communauté", label: "Fraternité & Unité" },
           ].map((s, i) => (
