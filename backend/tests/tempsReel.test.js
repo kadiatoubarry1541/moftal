@@ -11,19 +11,23 @@ test('socket : message vide et plusieurs appareils', { skip: !process.env.TEST_D
   const { default: User } = await import('../src/models/User.js');
   const { ouvrirSession } = await import('../src/services/sessionsAppareils.js');
   const { initSocket, isUserOnline } = await import('../src/socket.js');
+  const { default: Friend } = await import('../src/models/Friend.js');
   await User.sync();
-  const [awa, ali] = ['AWA', 'ALI'].map((n) => `TEST-SOCKET-${n}-${Date.now()}`);
-  for (const numeroH of [awa, ali]) {
+  await Friend.sync();
+  const [awa, ali, inconnu] = ['AWA', 'ALI', 'INCONNU'].map((n) => `TEST-SOCKET-${n}-${Date.now()}`);
+  for (const numeroH of [awa, ali, inconnu]) {
     await sequelize.query(`INSERT INTO users (numero_h, prenom, nom_famille, password, genre, generation, type, is_active, created_at, updated_at)
       VALUES (:numeroH, 'P', 'Test', 'x', 'FEMME', 'G95', 'vivant', true, NOW(), NOW())`, { replacements: { numeroH } });
   }
+  await Friend.create({ userNumeroH: awa, friendNumeroH: ali, status: 'accepted' });
   const serveur = http.createServer();
   const io = initSocket(serveur, ['*']);
   await new Promise((r) => serveur.listen(0, r));
   const clients = [];
   t.after(async () => {
     clients.forEach((c) => c.close()); io.close();
-    await sequelize.query('DELETE FROM users WHERE numero_h IN (:n)', { replacements: { n: [awa, ali] } });
+    await Friend.destroy({ where: { userNumeroH: awa } });
+    await sequelize.query('DELETE FROM users WHERE numero_h IN (:n)', { replacements: { n: [awa, ali, inconnu] } });
     await sequelize.close();
   });
   const ouvrir = async (numeroH) => {
@@ -54,4 +58,15 @@ test('socket : message vide et plusieurs appareils', { skip: !process.env.TEST_D
   sonne = recu(telephone, 'incoming-call');
   appelant.emit('call-offer', { to: awa, offer: {}, callType: 'audio' });
   await sonne;
+
+  // Un inconnu ne fait pas sonner ; les messages d'un appel gardent leur ordre
+  const etranger = await ouvrir(inconnu);
+  const ordre = [];
+  telephone.on('incoming-call', (d) => ordre.push(d.from));
+  telephone.on('ice-candidate', (d) => ordre.push(d.candidate));
+  etranger.emit('call-offer', { to: awa, offer: {}, callType: 'audio' });
+  appelant.emit('call-offer', { to: awa, offer: {}, callType: 'audio' });
+  for (const candidate of ['c1', 'c2']) appelant.emit('ice-candidate', { to: awa, candidate });
+  await new Promise((r) => setTimeout(r, 600));
+  assert.deepEqual(ordre, [ali, 'c1', 'c2']);
 });

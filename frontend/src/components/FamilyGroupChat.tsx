@@ -78,7 +78,6 @@ export function FamilyGroupChat({ myNumeroH, prenom, nomFamille }: Props) {
 
   const [partner, setPartner] = useState<Partner | null>(null)
   const [outgoingCall, setOutgoingCall] = useState<{ to: string; toName: string; callType: 'audio' | 'video' } | null>(null)
-  const [incomingCall, setIncomingCall] = useState<{ from: string; callerName: string; offer: RTCSessionDescriptionInit; callType: 'audio' | 'video' } | null>(null)
   const [showCall, setShowCall] = useState(false)
   // Groupes : sa famille, et celle de son conjoint (ouverte après un an de couple)
   const [groupes, setGroupes] = useState<{ conjoint: string | null; titre: string; ouvert: boolean; joursRestants?: number }[]>([])
@@ -254,17 +253,10 @@ export function FamilyGroupChat({ myNumeroH, prenom, nomFamille }: Props) {
     // groupe — la famille de son conjoint — que le serveur trie)
     const onFamilyMsg = () => { void loadFamilyMessages() }
 
-    const onIncomingCall = (data: { from: string; callerName: string; offer: RTCSessionDescriptionInit; callType: 'audio' | 'video' }) => {
-      setIncomingCall(data)
-      setShowCall(true)
-    }
-
     socket.on('family-message', onFamilyMsg)
-    socket.on('incoming-call', onIncomingCall)
 
     return () => {
       socket.off('family-message', onFamilyMsg)
-      socket.off('incoming-call', onIncomingCall)
     }
     // loadFamilyMessages lit le groupe affiché par groupeRef : inutile de réabonner
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -485,11 +477,9 @@ export function FamilyGroupChat({ myNumeroH, prenom, nomFamille }: Props) {
           socket={getSocket()}
           currentUser={{ numeroH: myNumeroH, prenom, nomFamille }}
           outgoingCall={outgoingCall ?? undefined}
-          incomingCall={incomingCall ?? undefined}
           onClose={() => {
             setShowCall(false)
             setOutgoingCall(null)
-            setIncomingCall(null)
           }}
         />
       )}
