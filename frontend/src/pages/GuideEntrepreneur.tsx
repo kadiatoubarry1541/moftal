@@ -352,7 +352,7 @@ export default function GuideEntrepreneur() {
   ];
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-green-50">
+    <div className="break-words min-h-screen bg-gradient-to-br from-blue-50 via-white to-green-50">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <BoutonRetour className="mb-4" />
         {/* Header */}
@@ -1060,7 +1060,7 @@ export default function GuideEntrepreneur() {
         <div className="mt-8 text-center">
           <button
             onClick={() => navigate('/moi')}
-            className="px-6 py-3 bg-gray-600 text-white rounded-lg hover:bg-gray-700 transition-colors"
+            className="shrink-0 whitespace-nowrap px-6 py-3 bg-gray-600 text-white rounded-lg hover:bg-gray-700 transition-colors"
           >
             {tr("← Retour")}
           </button>

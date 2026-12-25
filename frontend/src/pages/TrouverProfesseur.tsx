@@ -191,7 +191,7 @@ export default function TrouverProfesseur() {
       <ErreurChargement visible={erreurChargement} onRetry={() => { setErreurChargement(false); loadProfessors(); }} />
       <button
         onClick={() => window.history.back()}
-        className="mb-6 px-4 py-2 bg-gray-100 hover:bg-gray-200 text-gray-700 font-medium rounded-lg transition-colors duration-200 flex items-center gap-2"
+        className="shrink-0 whitespace-nowrap mb-6 px-4 py-2 bg-gray-100 hover:bg-gray-200 text-gray-700 font-medium rounded-lg transition-colors duration-200 flex items-center gap-2"
       >
         ← Retour
       </button>

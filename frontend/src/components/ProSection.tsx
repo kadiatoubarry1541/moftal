@@ -182,7 +182,7 @@ export default function ProSection({ type, title, icon, description, hideEmptyMe
           </div>
         )
       ) : (
-        <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
+        <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,21rem),1fr))] gap-4">
           {/* Espaces Gestion Interne — entreprises abonnées, leur site vitrine complet */}
           {vitrinePath && filteredTenants.map((t) => (
             <div key={t.tenant_code} className="bg-white dark:bg-gray-800 rounded-2xl shadow-sm ring-1 ring-indigo-200 dark:ring-indigo-800 overflow-hidden hover:shadow-lg transition-shadow flex">

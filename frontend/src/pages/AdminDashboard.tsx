@@ -848,7 +848,7 @@ export default function AdminDashboard() {
                 : `Rôle: ${userData.role || "admin"}`}
             </p>
           </div>
-          <button onClick={() => navigate("/compte")} className="px-4 py-2 bg-white/20 hover:bg-white/30 rounded-lg text-sm font-medium transition-colors">
+          <button onClick={() => navigate("/compte")} className="shrink-0 whitespace-nowrap px-4 py-2 bg-white/20 hover:bg-white/30 rounded-lg text-sm font-medium transition-colors">
             ← Retour
           </button>
         </div>
