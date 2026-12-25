@@ -1,3 +1,5 @@
+import { suiviRequete } from '../utils/suiviRequete.js';
+
 /**
  * Donnée refusée par la base (champ obligatoire vide, doublon, valeur
  * invalide…) : c'est un refus (400), pas une panne du serveur (500).
@@ -20,7 +22,7 @@ const ERREURS_DE_DONNEES = [
 ];
 
 const MESSAGES = [
-  [/violates not-null constraint/i, 'Un champ obligatoire est vide.'],
+  [/violates not-null constraint|notNull Violation/i, 'Un champ obligatoire est vide.'],
   [/violates unique constraint/i, 'Cet élément existe déjà.'],
   [/violates foreign key constraint/i, 'Élément lié introuvable (peut-être supprimé).'],
 ];
@@ -45,8 +47,23 @@ let journaliserPanne = null;
 export function surPanneServeur(fn) { journaliserPanne = fn; }
 
 export function erreursDonnees(req, res, next) {
+  // « ?limit=abc » : une pagination illisible est ignorée (valeur par défaut)
+  for (const cle of ['limit', 'offset', 'page']) {
+    const v = req.query?.[cle];
+    if (v !== undefined && !/^\d{1,9}$/.test(String(v))) delete req.query[cle];
+  }
+  const suivi = { refus: null };
   const json = res.json.bind(res);
   res.json = (corps) => {
+    // La route a répondu « Erreur serveur » alors que la base a refusé la donnée reçue
+    if (res.statusCode === 500 && suivi.refus && corps && typeof corps === 'object') {
+      const refus = suivi.refus;
+      suivi.refus = null;
+      res.status(400);
+      const clair = MESSAGES.find(([r]) => r.test(refus));
+      console.warn(`Donnée refusée — ${req.method} ${req.originalUrl} :`, refus);
+      return json({ ...corps, success: false, message: clair ? clair[1] : 'Une information envoyée est incorrecte.' });
+    }
     if (res.statusCode === 500 && corps && typeof corps.message === 'string'
         && ERREURS_DE_DONNEES.some((r) => r.test(corps.message))) {
       res.status(400);
@@ -74,5 +91,5 @@ export function erreursDonnees(req, res, next) {
     }
     return json(corps);
   };
-  next();
+  suiviRequete.run(suivi, next);
 }

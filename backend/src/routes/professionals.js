@@ -11,6 +11,7 @@ import jwt from 'jsonwebtoken';
 import { config } from '../../config.js';
 import { authenticate, requireAdmin, isProvisionalNumeroH, estAdminUtilisateur, findUserFollowingAlias, jetonEncoreValide } from '../middleware/auth.js';
 import { refusNomReserve } from '../utils/nomsReserves.js';
+import { assurerGestion } from '../utils/creerGestion.js';
 import ProfessionalAccount, { STATUTS_VISIBLES } from '../models/ProfessionalAccount.js';
 import User from '../models/User.js';
 import Notification from '../models/Notification.js';
@@ -809,22 +810,9 @@ router.post('/:id/ensure-tenant', authenticate, async (req, res) => {
       });
     }
 
-    const prefixMap = { clinic:'CLIN', school:'ECO', enterprise:'ENT', mosque:'MSQ', madrasa:'MDS', commerce:'COM', ngo:'NGO', journalist:'JOUR', scientist:'SCIEN', supplier:'FOUR', security_agency:'SECU', vendor:'VENT', producer:'PROD', broker:'BROK', restaurant:'REST', transport:'TRANS', mairie:'MAIR', beauty:'BEAU', artisan:'ARTIS', lawyer:'AVOC', legal_advisor:'JURI', immobilier:'IMMO', reseau:'RESEAU' };
-    const prefix = prefixMap[account.type] || 'PRO';
-    const tenantCode = account.tenant_code || `${prefix}-GN-${String(account.id).padStart(5, '0')}`;
-
-    await sequelize.query(
-      `INSERT INTO management_tenants (tenant_code, type, name, owner_numero_h, logo_url)
-       VALUES (:code, :type, :name, :owner, :logo)
-       ON CONFLICT (tenant_code) DO UPDATE SET logo_url = COALESCE(management_tenants.logo_url, EXCLUDED.logo_url)`,
-      { replacements: { code: tenantCode, type: account.type, name: account.name, owner: account.ownerNumeroH, logo: account.photo || null } }
-    );
-    // (Une vraie erreur d'enregistrement remonte au catch ci-dessous → 500 : jamais
-    // de « succès » si la gestion interne n'a pas été créée en base.)
-
-    if (!account.tenant_code) {
-      await account.update({ tenant_code: tenantCode });
-    }
+    // (Une vraie erreur d'enregistrement remonte au catch → 500 : jamais de
+    // « succès » si la gestion interne n'a pas été créée en base.)
+    const tenantCode = await assurerGestion(account);
 
     res.json({ success: true, tenantCode });
   } catch (e) {
@@ -1229,20 +1217,8 @@ router.post('/admin/subscription/:id', authenticate, requireAdmin, async (req, r
       ...(status === 'active' ? { isTrial: false } : {})
     });
 
-    // Créer le tenant_code et l'entrée management si manquant lors d'une activation
-    if (status === 'active' && !account.tenant_code) {
-      const mgmtTypes = ['clinic', 'school', 'enterprise', 'mosque', 'madrasa', 'commerce', 'ngo', 'journalist', 'scientist', 'supplier', 'security_agency', 'lawyer', 'legal_advisor'];
-      if (mgmtTypes.includes(account.type)) {
-        const prefixMap = { clinic: 'CLIN', school: 'ECO', enterprise: 'ENT', mosque: 'MSQ', madrasa: 'MDS', commerce: 'COM', ngo: 'NGO', journalist: 'JOUR', scientist: 'SCIEN', supplier: 'FOUR', security_agency: 'SECU', lawyer: 'AVOC', legal_advisor: 'JURI' };
-        const prefix = prefixMap[account.type] || 'PRO';
-        const newTenantCode = `${prefix}-GN-${String(account.id).padStart(5, '0')}`;
-        await sequelize.query(
-          `INSERT INTO management_tenants (tenant_code, type, name, owner_numero_h) VALUES (:code, :type, :name, :owner) ON CONFLICT (tenant_code) DO NOTHING`,
-          { replacements: { code: newTenantCode, type: account.type, name: account.name, owner: account.ownerNumeroH } }
-        );
-        await account.update({ tenant_code: newTenantCode });
-      }
-    }
+    // Gestion interne créée si elle manque (jamais pour Visibilité + Rendez-vous)
+    if (status === 'active' && !account.tenant_code && account.type !== 'moftal_vendor') await assurerGestion(account);
 
     // Envoyer une notification si activation ou suspension
     if (status === 'active') {
@@ -1293,7 +1269,7 @@ router.post('/admin/check-expired', authenticate, requireAdmin, async (req, res)
         type: 'subscription_expired',
         title: account.isTrial ? 'Essai gratuit terminé' : 'Abonnement expiré',
         message: account.isTrial
-          ? `Votre essai gratuit de 3 mois pour "${account.name}" est terminé. Votre profil n'est plus visible publiquement. Contactez l'administrateur pour activer votre abonnement et continuer.`
+          ? `Votre essai gratuit de 3 mois pour "${account.name}" est terminé. Votre compte reste ouvert encore 3 mois : réglez votre abonnement avant pour ne pas être bloqué.`
           : `Votre abonnement pour "${account.name}" a expiré. Veuillez contacter l'administrateur pour renouveler et conserver l'accès à votre dashboard.`,
         relatedId: account.id
       });

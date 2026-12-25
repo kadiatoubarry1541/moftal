@@ -327,6 +327,7 @@ export function ArbreGenealogique({ userData, cercleCounts, treeHidden = [], onT
     // père/mère/conjoint reflétaient juste ce que l'utilisateur avait tapé
     // dans son profil, jamais validé par l'autre personne.
     ;(async () => {
+      if (!userData.numeroH) return // profil pas encore chargé
       const token = localStorage.getItem('token')
       const headers: HeadersInit = token ? { Authorization: `Bearer ${token}` } : {}
       try {

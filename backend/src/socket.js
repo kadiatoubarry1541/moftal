@@ -3,7 +3,13 @@ import jwt from 'jsonwebtoken';
 import { config } from '../config.js';
 
 let io = null;
-const onlineUsers = new Map(); // numeroH -> socketId
+// numeroH → ses connexions ouvertes (téléphone, ordinateur, application…)
+const onlineUsers = new Map();
+
+/** Envoie à tous les appareils connectés de cette personne. */
+function envoyerA(numeroH, evenement, donnees) {
+  if (typeof numeroH === 'string' && onlineUsers.has(numeroH)) io.to(`user-${numeroH}`).emit(evenement, donnees);
+}
 
 export function initSocket(httpServer, corsOrigins) {
   io = new Server(httpServer, {
@@ -60,7 +66,15 @@ export function initSocket(httpServer, corsOrigins) {
 
   io.on('connection', (socket) => {
     const { numeroH, prenom, nomFamille } = socket.user;
-    onlineUsers.set(numeroH, socket.id);
+    if (!onlineUsers.has(numeroH)) onlineUsers.set(numeroH, new Set());
+    onlineUsers.get(numeroH).add(socket.id);
+
+    // Message sans contenu : remplacé par un objet vide (lire « to » dans rien
+    // levait une erreur qui arrêtait tout le serveur)
+    socket.use((paquet, suite) => {
+      if (paquet[1] === null || paquet[1] === undefined) paquet[1] = {};
+      suite();
+    });
 
     // Room personnelle
     socket.join(`user-${numeroH}`);
@@ -88,53 +102,44 @@ export function initSocket(httpServer, corsOrigins) {
 
     // Appel sortant : l'appelant envoie une offre SDP
     socket.on('call-offer', ({ to, offer, callType }) => {
-      const targetId = onlineUsers.get(to);
-      if (targetId) {
-        io.to(targetId).emit('incoming-call', {
-          from: numeroH,
-          // Nom fixé par le serveur : un appelant ne peut pas se faire passer pour un autre
-          callerName: `${prenom || ''} ${nomFamille || ''}`.trim() || 'Membre Moftal',
-          offer,
-          callType: callType || 'audio'
-        });
-      }
+      envoyerA(to, 'incoming-call', {
+        from: numeroH,
+        // Nom fixé par le serveur : un appelant ne peut pas se faire passer pour un autre
+        callerName: `${prenom || ''} ${nomFamille || ''}`.trim() || 'Membre Moftal',
+        offer,
+        callType: callType || 'audio'
+      });
     });
 
     // Réponse de l'appelé
     socket.on('call-answer', ({ to, answer }) => {
-      const targetId = onlineUsers.get(to);
-      if (targetId) {
-        io.to(targetId).emit('call-answered', { from: numeroH, answer });
-      }
+      envoyerA(to, 'call-answered', { from: numeroH, answer });
+      // Décroché ici : ses autres appareils arrêtent de sonner
+      socket.to(`user-${numeroH}`).emit('call-ended', { from: to });
     });
 
     // Échange de candidats ICE
     socket.on('ice-candidate', ({ to, candidate }) => {
-      const targetId = onlineUsers.get(to);
-      if (targetId) {
-        io.to(targetId).emit('ice-candidate', { from: numeroH, candidate });
-      }
+      envoyerA(to, 'ice-candidate', { from: numeroH, candidate });
     });
 
     // Fin d'appel
     socket.on('call-end', ({ to }) => {
-      const targetId = onlineUsers.get(to);
-      if (targetId) {
-        io.to(targetId).emit('call-ended', { from: numeroH });
-      }
+      envoyerA(to, 'call-ended', { from: numeroH });
     });
 
     // Appel refusé
     socket.on('call-rejected', ({ to }) => {
-      const targetId = onlineUsers.get(to);
-      if (targetId) {
-        io.to(targetId).emit('call-rejected', { from: numeroH });
-      }
+      envoyerA(to, 'call-rejected', { from: numeroH });
+      socket.to(`user-${numeroH}`).emit('call-ended', { from: to });
     });
 
     // ──── Déconnexion ─────────────────────────────────────────────────────────
     socket.on('disconnect', () => {
-      onlineUsers.delete(numeroH);
+      // Un seul appareil fermé : la personne reste en ligne sur les autres
+      const siens = onlineUsers.get(numeroH);
+      siens?.delete(socket.id);
+      if (!siens?.size) onlineUsers.delete(numeroH);
     });
   });
 

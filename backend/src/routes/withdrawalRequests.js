@@ -242,6 +242,12 @@ router.put('/admin/:id/valider', async (req, res) => {
         valideParNom: `${prenom || ''} ${nomFamille || ''}`.trim(),
         valideAt:     new Date()
       }, { transaction });
+      // Commission du retrait : comptée dans les revenus de la plateforme
+      await ProWithdrawalRequest.sequelize.query(
+        `INSERT INTO platform_commissions (source_type, source_ref, montant_brut, taux, commission, payeur_numero_h)
+         VALUES ('retrait_pro', :ref, :brut, 1, :commission, :payeur)`,
+        { replacements: { ref: d.receiptRef, brut: m, commission: Math.round(m * 0.01), payeur: d.ownerNumeroH }, transaction }
+      );
       return { statut: 200, demande: d };
     });
     if (verdict.statut !== 200) return res.status(verdict.statut).json({ success: false, message: verdict.message });
@@ -296,13 +302,16 @@ router.put('/admin/:id/rejeter', async (req, res) => {
       return res.status(400).json({ success: false, message: 'Cette demande a déjà été traitée.' });
     }
 
-    await demande.update({
+    // Seulement si elle attend encore : une validation faite au même instant
+    // (compte déjà débité) n'est jamais transformée en refus.
+    const [nb] = await ProWithdrawalRequest.update({
       statut: 'rejete',
       validePar: numeroH,
       valideParNom: `${prenom || ''} ${nomFamille || ''}`.trim(),
       valideAt: new Date(),
       raisonRejet: raisonRejet || null
-    });
+    }, { where: { id: demande.id, statut: 'en_attente' } });
+    if (nb !== 1) return res.status(409).json({ success: false, message: 'Cette demande vient d\'être traitée.' });
 
     res.json({
       success: true,

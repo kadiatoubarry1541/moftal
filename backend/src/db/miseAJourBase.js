@@ -1762,8 +1762,8 @@ async function initAllTables() {
     // Migration : créer tenant_code pour comptes pros approuvés+actifs sans tenant_code
     try {
       const missingTenants = await sequelize.query(
-        `SELECT id, type, name, owner_numero_h FROM professional_accounts
-         WHERE status='approved' AND subscription_status='active' AND (tenant_code IS NULL OR tenant_code='')
+        `SELECT id, type, name, owner_numero_h, photo FROM professional_accounts
+         WHERE status='approved' AND subscription_status='active' AND plan_type IS DISTINCT FROM 'visibility' AND (tenant_code IS NULL OR tenant_code='')
          AND type IN ('clinic','school','enterprise','mosque','madrasa','commerce','ngo','journalist','scientist','supplier','security_agency')`,
         { type: sequelize.QueryTypes.SELECT }
       );
@@ -1772,8 +1772,8 @@ async function initAllTables() {
         const prefix = prefixMap[acc.type] || 'PRO';
         const code = `${prefix}-GN-${String(acc.id).padStart(5,'0')}`;
         await sequelize.query(
-          `INSERT INTO management_tenants (tenant_code, type, name, owner_numero_h) VALUES (:code,:type,:name,:owner) ON CONFLICT (tenant_code) DO NOTHING`,
-          { replacements: { code, type: acc.type, name: acc.name, owner: acc.owner_numero_h } }
+          `INSERT INTO management_tenants (tenant_code, type, name, owner_numero_h, logo_url) VALUES (:code,:type,:name,:owner,:logo) ON CONFLICT (tenant_code) DO NOTHING`,
+          { replacements: { code, type: acc.type, name: acc.name, owner: acc.owner_numero_h, logo: acc.photo || null } }
         ).catch(()=>{});
         await sequelize.query(
           `UPDATE professional_accounts SET tenant_code=:code WHERE id=:id AND (tenant_code IS NULL OR tenant_code='')`,

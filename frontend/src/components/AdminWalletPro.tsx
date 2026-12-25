@@ -1,4 +1,5 @@
-﻿import { useState, useEffect } from 'react';
+﻿import { TYPE_LABELS, nomSecteur } from '../utils/typesPro';
+import { useState, useEffect } from 'react';
 import { useTraduction } from '../i18n/traduction';
 import type { PortefeuillePro, TotauxPortefeuilles } from "../types/moftalPay";
 
@@ -6,17 +7,6 @@ interface Props {
   token: string;
   apiBase: string;
 }
-
-const TYPE_FR: Record<string, string> = {
-  clinic: 'Clinique', school: 'École', enterprise: 'Entreprise',
-  ngo: 'ONG', security_agency: 'Sécurité', supplier: 'Fournisseur',
-  journalist: 'Journaliste', scientist: 'Scientifique',
-};
-
-const TYPE_ICON: Record<string, string> = {
-  clinic: '🏥', school: '🎓', enterprise: '🏢', ngo: '🤝',
-  security_agency: '🛡️', supplier: '📦', journalist: '📰', scientist: '🔬',
-};
 
 export function AdminWalletPro({ token, apiBase }: Props) {
   const [wallets, setWallets] = useState<PortefeuillePro[]>([]);
@@ -115,12 +105,12 @@ export function AdminWalletPro({ token, apiBase }: Props) {
         {filtrés.map(w => (
           <div key={w.id} className="bg-white rounded-2xl shadow-sm border border-gray-100 p-4">
             <div className="flex items-start gap-3">
-              <span className="text-2xl flex-shrink-0">{TYPE_ICON[w.typePro] || '💼'}</span>
+              <span className="text-2xl flex-shrink-0">{TYPE_LABELS[w.typePro]?.icon || '💼'}</span>
               <div className="flex-1 min-w-0">
                 <div className="flex items-center justify-between gap-2">
                   <p className="font-black text-gray-900 truncate">{w.nomPro || '—'}</p>
                   <span className="text-xs bg-blue-50 text-blue-700 px-2 py-0.5 rounded-full font-semibold flex-shrink-0">
-                    {TYPE_FR[w.typePro] ? tr(TYPE_FR[w.typePro]) : w.typePro}
+                    {tr(nomSecteur(w.typePro))}
                   </span>
                 </div>
                 <p className="text-xs text-gray-400 mt-0.5">{tr("NumeroH : {numero}", { numero: w.ownerNumeroH })}</p>
