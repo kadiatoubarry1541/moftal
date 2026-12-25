@@ -34,6 +34,7 @@ test('médias privés : repère en base, lien signé, anciens base64 déplacés'
   await PublishedStory.sync();
   const { sequelize } = await import('../src/config/database.js');
   await User.sync();
+  await (await import('../src/models/additional.js')).FamilyTree.sync();
   await User.findOrCreate({ where: { numeroH: moi.numeroH }, defaults: { ...moi, password: 'x', generation: 'G1', type: 'vivant', isActive: true } });
 
   const app = express();

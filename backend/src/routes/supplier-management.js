@@ -31,7 +31,7 @@ async function verifyTenantProprietaire(req, res, next) {
     if (!tenant) {
       const prefixMap = { clinic:'CLIN', school:'ECO', enterprise:'ENT', mosque:'MSQ', madrasa:'MDS', commerce:'COM', ngo:'NGO', journalist:'JOUR', scientist:'SCIEN', supplier:'FOUR', security_agency:'SECU', vendor:'VENT', producer:'PROD', broker:'BROK', restaurant:'REST' };
       const [proAcc] = await sequelize.query(
-        `SELECT * FROM professional_accounts WHERE owner_numero_h=:n AND status='approved' AND type='supplier' LIMIT 1`,
+        `SELECT * FROM professional_accounts WHERE owner_numero_h=:n AND status='approved' AND type='supplier' AND plan_type IS DISTINCT FROM 'visibility' LIMIT 1`,
         { replacements: { n: userNumeroH }, type: sequelize.QueryTypes.SELECT }
       ).catch(() => []);
       if (proAcc) {

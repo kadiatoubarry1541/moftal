@@ -1,4 +1,5 @@
-﻿import { useState, useEffect, useRef, useCallback } from "react";
+﻿import { TYPE_LABELS, nomSecteur } from "../utils/typesPro";
+import { useState, useEffect, useRef, useCallback } from "react";
 import BoutonRetour from "../components/BoutonRetour";
 import PositionEtablissement from "../components/PositionEtablissement";
 import { useNavigate, useParams } from "react-router-dom";
@@ -379,26 +380,6 @@ const ROLE_DISPLAY: Record<string, string> = {
   collaborateur: "🔬 Collaborateur",
   administre: "🏛️ Administré",
   client: "🧑 Client",
-};
-
-const TYPE_LABELS: Record<string, { label: string; icon: string }> = {
-  clinic:          { label: "Clinique / Hôpital",          icon: "🏥" },
-  security_agency: { label: "Agence de sécurité",           icon: "🛡️" },
-  journalist:      { label: "Journaliste / Média",           icon: "📰" },
-  enterprise:      { label: "Entreprise",                    icon: "🏢" },
-  school:          { label: "École / Professeur",            icon: "🎓" },
-  supplier:        { label: "Fournisseur / Grossiste",       icon: "📦" },
-  vendor:          { label: "Vendeur",                       icon: "🛒" },
-  producer:        { label: "Entreprise de production",      icon: "🏭" },
-  broker:          { label: "Démarcheur / Immobilier",        icon: "🏘️" },
-  scientist:       { label: "Chercheur / Scientifique",      icon: "🔬" },
-  ngo:             { label: "ONG / Association",             icon: "🤝" },
-  restaurant:      { label: "Restaurant",                    icon: "🍽️" },
-  transport:       { label: "Transport & Livraison",          icon: "🚗" },
-  beauty:          { label: "Beauté & Bien-être",             icon: "💈" },
-  artisan:         { label: "Artisanat & Services",           icon: "🔧" },
-  lawyer:          { label: "Avocat / Cabinet d'avocats",     icon: "⚖️" },
-  legal_advisor:   { label: "Conseil juridique",              icon: "📜" },
 };
 
 import { config } from "../config/api";
@@ -1046,7 +1027,7 @@ export default function EspacePro() {
   const soumettreRetrait = async () => {
     if (!account) return;
     const montant = parseInt(retraitMontant);
-    if (!montant || montant < 1000) return setRetraitMsg('Montant minimum : 1 000 GNF');
+    if (!montant || montant < 1_000_000) return setRetraitMsg('Montant minimum : 1 000 000 GNF');
     if (!retraitCoord) return setRetraitMsg('Indiquez vos coordonnées de paiement (Orange Money...)');
     setRetraitLoading(true);
     setRetraitMsg('');
@@ -1411,7 +1392,7 @@ export default function EspacePro() {
             {showMoftalPay && (
               <div className="ml-auto flex items-center gap-2">
                 <button
-                  onClick={() => navigate("/moftal-pay-pro")}
+                  onClick={() => navigate(`/moftal-pay-pro?compte=${account.id}`)}
                   className="flex items-center gap-1.5 px-3 py-1.5 bg-white/20 hover:bg-white/30 rounded-lg text-sm font-medium transition-colors min-h-[36px]"
                 >
                   💰 Moftal Pay
@@ -2050,7 +2031,7 @@ export default function EspacePro() {
                     <img src={account.photo} alt={account.name} className="w-12 h-12 rounded-xl object-cover border border-gray-200" onError={e => { (e.currentTarget as HTMLImageElement).style.visibility = "hidden"; }} />
                     <div>
                       <p className="font-bold text-sm text-gray-900">{account.name}</p>
-                      <p className="text-xs text-gray-500">{account.type}</p>
+                      <p className="text-xs text-gray-500">{nomSecteur(account.type)}</p>
                     </div>
                   </div>
                 )}
@@ -2059,8 +2040,8 @@ export default function EspacePro() {
                   type="number"
                   value={retraitMontant}
                   onChange={e => setRetraitMontant(e.target.value)}
-                  placeholder="Montant à retirer en GNF (min 1 000)"
-                  min="1000"
+                  placeholder="Montant à retirer en GNF (min 1 000 000)"
+                  min="1000000"
                   className="w-full rounded-xl border border-gray-200 px-4 py-2.5 text-sm outline-none focus:border-blue-400"
                 />
                 <input
@@ -2785,7 +2766,7 @@ export default function EspacePro() {
                             : "Encaissez les paiements de vos clients familles et suivez votre Moftal Pay facilement."}
                         </p>
                         <button
-                          onClick={() => navigate("/moftal-pay-pro")}
+                          onClick={() => navigate(`/moftal-pay-pro?compte=${account.id}`)}
                           className="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-white text-xs font-bold"
                           style={{ background: 'linear-gradient(135deg,#1a8f1a,#0891b2)' }}
                         >

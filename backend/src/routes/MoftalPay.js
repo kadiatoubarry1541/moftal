@@ -7,7 +7,7 @@ import { Op } from 'sequelize';
 import { sequelize } from '../../config/database.js';
 import { attraperErreursAsync } from '../utils/routerAsync.js';
 import { fondsDe } from '../utils/fondsFamille.js';
-import { compteMoftalPayPro } from '../utils/compteMoftalPayPro.js';
+import { compteMoftalPayPro, comptesMoftalPayPro, formuleAvecMoftalPay } from '../utils/compteMoftalPayPro.js';
 
 // Commission prélevée par la plateforme sur chaque dépôt externe (via Djomy)
 // Les transferts internes (famille → pro) sont GRATUITS — pas de commission
@@ -24,7 +24,9 @@ router.get('/mon-moftal-pay-pro', authenticate, async (req, res) => {
     const { numeroH } = req.user;
 
     // Le compte pro du Moftal Pay Pro (le même que celui crédité par les dépôts)
-    const proAccount = await compteMoftalPayPro(numeroH);
+    // ?compte= : celui choisi, quand le propriétaire a plusieurs établissements
+    const comptes = await comptesMoftalPayPro(numeroH);
+    const proAccount = (req.query.compte && comptes.find((c) => String(c.id) === String(req.query.compte))) || comptes[0];
     if (!proAccount) {
       const autre = await ProfessionalAccount.findOne({ where: { ownerNumeroH: numeroH, status: 'approved', isActive: true } });
       if (!autre) {
@@ -55,6 +57,7 @@ router.get('/mon-moftal-pay-pro', authenticate, async (req, res) => {
 
     res.json({
       success: true,
+      comptes: comptes.map((c) => ({ id: c.id, nom: c.name })),
       comptePro: {
         id:             comptePro.id,
         proAccountId:   proAccount.id,
@@ -128,6 +131,10 @@ router.post('/paiement-interne', authenticate, async (req, res) => {
     if (!proAccount || proAccount.status !== 'approved' || proAccount.isActive === false) {
       return res.status(404).json({ success: false, message: 'Compte professionnel introuvable. Aucun débit effectué.' });
     }
+    // Sans Moftal Pay, le professionnel ne pourrait ni voir ni retirer cet argent
+    if (!formuleAvecMoftalPay(proAccount.planType)) {
+      return res.status(400).json({ success: false, message: `${proAccount.name} ne reçoit pas les paiements Moftal Pay. Aucun débit effectué.` });
+    }
 
     // Débit de la famille et crédit du pro : tout ou rien, comptes verrouillés
     const resultat = await sequelize.transaction(async (transaction) => {
@@ -192,7 +199,7 @@ router.post('/paiement-interne', authenticate, async (req, res) => {
 router.get('/mes-transactions', authenticate, async (req, res) => {
   try {
     const { numeroH } = req.user;
-    const proAccount = await compteMoftalPayPro(numeroH);
+    const proAccount = await compteMoftalPayPro(numeroH, req.query.compte || null);
     if (!proAccount) return res.json({ success: true, transactions: [] });
 
     const comptePro = await ProfessionalWallet.findOne({ where: { proAccountId: proAccount.id } });

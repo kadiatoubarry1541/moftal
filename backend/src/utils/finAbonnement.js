@@ -24,3 +24,6 @@ export async function finAbonnementPaye(numeroH, durees) {
 
 export const DUREES_IA = { subscription_ia_mois: 1, subscription_ia_an: 12 };
 export const DUREES_LIVRES = { subscription_livres_an: 12 };
+export const DUREES_INFO = { publication_outil_mois: 1, publication_outil_an: 12, publication_outil_pass: 12 };
+export const DUREES_GALERIE = { galerie_pass_mois: 1, galerie_pass_an: 12 };
+export const DUREES_RECI = { acces_reci: 12 };

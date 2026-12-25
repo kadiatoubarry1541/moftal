@@ -3,6 +3,7 @@ import { authenticate, requireAdmin, isProvisionalNumeroH } from '../middleware/
 import { sequelize } from '../config/database.js';
 import ProfessionalWallet from '../models/ProfessionalWallet.js';
 import ProfessionalAccount from '../models/ProfessionalAccount.js';
+import { formuleAvecMoftalPay } from '../utils/compteMoftalPayPro.js';
 
 const router = express.Router();
 
@@ -295,6 +296,10 @@ router.post('/payer-professionnel', async (req, res) => {
     if (!proAccount || proAccount.status !== 'approved' || proAccount.isActive === false || proAccount.type !== typeAttendu) {
       return res.status(404).json({ success: false, message: type === 'clinique' ? 'Clinique introuvable. Aucun débit effectué.' : 'Fournisseur introuvable. Aucun débit effectué.' });
     }
+    // Sans Moftal Pay, le professionnel ne pourrait ni voir ni retirer cet argent
+    if (!formuleAvecMoftalPay(proAccount.planType)) {
+      return res.status(400).json({ success: false, message: `${proAccount.name} ne reçoit pas les paiements Moftal Pay. Aucun débit effectué.` });
+    }
 
     // Débit du bénéficiaire, crédit du Moftal Pay Pro et opération : tout ou
     // rien, comptes verrouillés
@@ -531,14 +536,20 @@ router.post('/admin/crediter-pauvre', requireAdmin, async (req, res) => {
     }
     const m = parseFloat(parseFloat(montant).toFixed(2));
 
-    await sequelize.query(`
-      UPDATE zakat_poor_people SET solde_recu = solde_recu + :m, total_recu = total_recu + :m, updated_at = NOW() WHERE id = :poorId
-    `, { replacements: { m, poorId } });
-
-    await sequelize.query(`
-      INSERT INTO zakat_operations (type, de_numero_h, de_nom, vers_id, montant, currency, description, statut, created_at)
-      VALUES ('don_au_pauvre', :adminH, 'Admin', :poorId, :m, 'GNF', :note, 'confirme', NOW())
-    `, { replacements: { adminH: req.user.numeroH, poorId, m, note: note || 'Crédit admin direct' } });
+    // Solde et historique : tout ou rien, et seulement si la personne existe
+    const credite = await sequelize.transaction(async (transaction) => {
+      const [lignes] = await sequelize.query(`
+        UPDATE zakat_poor_people SET solde_recu = solde_recu + :m, total_recu = total_recu + :m, updated_at = NOW()
+        WHERE id = :poorId AND is_active = true RETURNING id
+      `, { replacements: { m, poorId }, transaction });
+      if (!lignes.length) return false;
+      await sequelize.query(`
+        INSERT INTO zakat_operations (type, de_numero_h, de_nom, vers_id, montant, currency, description, statut, created_at)
+        VALUES ('don_au_pauvre', :adminH, 'Admin', :poorId, :m, 'GNF', :note, 'confirme', NOW())
+      `, { replacements: { adminH: req.user.numeroH, poorId, m, note: note || 'Crédit admin direct' }, transaction });
+      return true;
+    });
+    if (!credite) return res.status(404).json({ success: false, message: 'Bénéficiaire introuvable. Rien n\'a été crédité.' });
 
     res.json({ success: true, message: `${m.toLocaleString('fr-GN')} GNF crédités.` });
   } catch (err) {

@@ -21,6 +21,7 @@ type CallState = 'calling' | 'receiving' | 'connected' | 'ended'
 
 export default function CallModal({ socket, currentUser, outgoingCall, incomingCall, onClose }: CallModalProps) {
   const [callState, setCallState] = useState<CallState>(outgoingCall ? 'calling' : 'receiving')
+  const [enCommunication, setEnCommunication] = useState(false) // a décroché, connexion en cours
   const [isMuted, setIsMuted] = useState(false)
   const [isVideoOff, setIsVideoOff] = useState(false)
   const [duration, setDuration] = useState(0)
@@ -30,6 +31,10 @@ export default function CallModal({ socket, currentUser, outgoingCall, incomingC
 
   const localVideoRef = useRef<HTMLVideoElement>(null)
   const remoteVideoRef = useRef<HTMLVideoElement>(null)
+  const remoteAudioRef = useRef<HTMLAudioElement>(null)
+  const remoteStreamRef = useRef<MediaStream | null>(null)
+  // Adresses de connexion reçues avant de décrocher : gardées, puis utilisées
+  const iceEnAttenteRef = useRef<RTCIceCandidateInit[]>([])
   const pcRef = useRef<RTCPeerConnection | null>(null)
   const localStreamRef = useRef<MediaStream | null>(null)
   const durationRef = useRef<ReturnType<typeof setInterval> | null>(null)
@@ -51,6 +56,25 @@ export default function CallModal({ socket, currentUser, outgoingCall, incomingC
     setTimeout(onClose, 1000)
   }, [socket, outgoingCall, incomingCall, onClose])
 
+  // Rattache le son et l'image aux éléments de la page : ils n'y sont pas encore
+  // quand le micro / la caméra démarre, d'où l'appel à chaque changement d'état.
+  const rattacherFlux = useCallback(() => {
+    const poser = (el: HTMLMediaElement | null, flux: MediaStream | null) => {
+      if (el && flux && el.srcObject !== flux) el.srcObject = flux
+    }
+    poser(localVideoRef.current, localStreamRef.current)
+    poser(remoteVideoRef.current, remoteStreamRef.current)
+    poser(remoteAudioRef.current, remoteStreamRef.current)
+  }, [])
+  useEffect(rattacherFlux, [callState, rattacherFlux])
+
+  // À appeler une fois la description de l'autre personne enregistrée
+  const viderIceEnAttente = useCallback(async () => {
+    const attente = iceEnAttenteRef.current
+    iceEnAttenteRef.current = []
+    for (const c of attente) await pcRef.current?.addIceCandidate(new RTCIceCandidate(c)).catch(() => {})
+  }, [])
+
   // Crée RTCPeerConnection et récupère le stream local
   const setupPeerConnection = useCallback(async (isCallerSide: boolean) => {
     const pc = new RTCPeerConnection({ iceServers: ICE_SERVERS })
@@ -63,12 +87,13 @@ export default function CallModal({ socket, currentUser, outgoingCall, incomingC
 
     const stream = await navigator.mediaDevices.getUserMedia(constraints)
     localStreamRef.current = stream
-    if (localVideoRef.current) localVideoRef.current.srcObject = stream
+    rattacherFlux()
     stream.getTracks().forEach(track => pc.addTrack(track, stream))
 
     // Stream distant
     pc.ontrack = (e) => {
-      if (remoteVideoRef.current) remoteVideoRef.current.srcObject = e.streams[0]
+      remoteStreamRef.current = e.streams[0]
+      rattacherFlux()
     }
 
     // ICE candidates
@@ -82,15 +107,17 @@ export default function CallModal({ socket, currentUser, outgoingCall, incomingC
     pc.onconnectionstatechange = () => {
       if (pc.connectionState === 'connected') {
         setCallState('connected')
+        if (durationRef.current) clearInterval(durationRef.current)
         durationRef.current = setInterval(() => setDuration(d => d + 1), 1000)
       }
-      if (pc.connectionState === 'disconnected' || pc.connectionState === 'failed') {
+      // « disconnected » = coupure passagère du réseau : l'appel reprend souvent seul
+      if (pc.connectionState === 'failed') {
         endCall(false)
       }
     }
 
     return pc
-  }, [callType, socket, outgoingCall, incomingCall, endCall])
+  }, [callType, socket, outgoingCall, incomingCall, endCall, rattacherFlux])
 
   // ── Appel sortant ──────────────────────────────────────────────────────────
   useEffect(() => {
@@ -120,16 +147,19 @@ export default function CallModal({ socket, currentUser, outgoingCall, incomingC
   // ── Appel entrant : répondre ───────────────────────────────────────────────
   const answerCall = useCallback(async () => {
     if (!incomingCall) return
+    setEnCommunication(true)
+    setCallState('calling')
     try {
       const pc = await setupPeerConnection(false)
       await pc.setRemoteDescription(new RTCSessionDescription(incomingCall.offer))
+      await viderIceEnAttente()
       const answer = await pc.createAnswer()
       await pc.setLocalDescription(answer)
       socket.emit('call-answer', { to: incomingCall.from, answer })
     } catch {
-      endCall(false)
+      endCall(true) // micro refusé… : l'autre personne ne sonne pas dans le vide
     }
-  }, [incomingCall, setupPeerConnection, socket, endCall])
+  }, [incomingCall, setupPeerConnection, socket, endCall, viderIceEnAttente])
 
   // ── Refuser l'appel entrant ────────────────────────────────────────────────
   const rejectCall = useCallback(() => {
@@ -142,12 +172,16 @@ export default function CallModal({ socket, currentUser, outgoingCall, incomingC
     const handleAnswer = async ({ answer }: { answer: RTCSessionDescriptionInit }) => {
       if (pcRef.current) {
         await pcRef.current.setRemoteDescription(new RTCSessionDescription(answer))
+        await viderIceEnAttente()
       }
     }
 
     const handleIce = async ({ candidate }: { candidate: RTCIceCandidateInit }) => {
-      if (pcRef.current && candidate) {
-        await pcRef.current.addIceCandidate(new RTCIceCandidate(candidate))
+      if (!candidate) return
+      if (pcRef.current?.remoteDescription) {
+        await pcRef.current.addIceCandidate(new RTCIceCandidate(candidate)).catch(() => {})
+      } else {
+        iceEnAttenteRef.current.push(candidate)
       }
     }
 
@@ -165,13 +199,14 @@ export default function CallModal({ socket, currentUser, outgoingCall, incomingC
       socket.off('call-ended', handleEnd)
       socket.off('call-rejected', handleRejected)
     }
-  }, [socket, endCall])
+  }, [socket, endCall, viderIceEnAttente])
 
   // Nettoyage à la fermeture
   useEffect(() => {
     return () => {
       if (durationRef.current) clearInterval(durationRef.current)
       localStreamRef.current?.getTracks().forEach(t => t.stop())
+      pcRef.current?.close()
     }
   }, [])
 
@@ -205,12 +240,15 @@ export default function CallModal({ socket, currentUser, outgoingCall, incomingC
           </div>
           <p className="text-white text-xl font-bold">{remoteName}</p>
           <p className="text-gray-400 text-sm mt-1">
-            {callState === 'calling' && 'Appel en cours...'}
+            {callState === 'calling' && (enCommunication ? 'Connexion...' : 'Appel en cours...')}
             {callState === 'receiving' && 'Appel entrant'}
             {callState === 'connected' && formatDuration(duration)}
             {callState === 'ended' && 'Appel terminé'}
           </p>
         </div>
+
+        {/* Son de l'autre personne (appel audio ; en vidéo, il est dans la vidéo) */}
+        {callType === 'audio' && <audio ref={remoteAudioRef} autoPlay />}
 
         {/* Vidéo (si appel vidéo) */}
         {callType === 'video' && callState === 'connected' && (

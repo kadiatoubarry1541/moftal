@@ -110,7 +110,14 @@ async function completeIfNeeded(payment) {
     { where: { id: payment.id, status: { [Op.ne]: 'completed' } } }
   );
   payment.status = 'completed';
-  if (nb === 1) await debloquerPaiement(payment);
+  if (nb !== 1) return;
+  // Trace tant que le déblocage n'est pas fini : si le serveur s'arrête au
+  // milieu, le paiement reste dans « à traiter » (effacé en cas de succès).
+  await Payment.sequelize.query(
+    `UPDATE payments SET deblocage_erreur = 'Déblocage interrompu : vérifier avant de relancer' WHERE id = :id`,
+    { replacements: { id: payment.id } }
+  ).catch(() => {});
+  await debloquerPaiement(payment);
 }
 
 // Paiement refusé / annulé chez Djomy : marqué « failed » (au lieu de rester
@@ -121,6 +128,23 @@ async function marquerEchoue(payment) {
     { status: 'failed' },
     { where: { id: payment.id, status: 'pending' } }
   );
+}
+
+// Référence unique (deux personnes qui paient au même instant n'ont jamais la même)
+const nouvelleReference = (purpose) => `MF-${purpose}-${Date.now()}-${crypto.randomBytes(3).toString('hex')}`;
+
+// Paiement enregistré AVANT d'appeler Djomy : une confirmation qui arrive tout de
+// suite, ou une panne juste après l'appel, retrouve toujours le paiement.
+const ouvrirPaiement = ({ ref, user, amount, purpose, relatedId, paymentMethod }) => Payment.create({
+  txRef: ref, payerNumeroH: user.numeroH, amount, currency: 'GNF', purpose,
+  relatedId: relatedId || null, status: 'pending', paymentMethod,
+});
+
+// Par numéro de transaction Djomy, sinon par notre propre référence
+async function retrouverPaiement({ transactionId, merchantPaymentReference } = {}) {
+  const parTransaction = transactionId ? await Payment.findOne({ where: { gatewayRef: String(transactionId) } }) : null;
+  if (parTransaction || !merchantPaymentReference) return parTransaction;
+  return Payment.findOne({ where: { txRef: String(merchantPaymentReference) } });
 }
 const STATUTS_ECHEC = new Set(['FAILED', 'CANCELLED', 'CANCELED', 'EXPIRED', 'REJECTED', 'DECLINED']);
 
@@ -157,7 +181,7 @@ router.post('/initiate', authenticate, async (req, res) => {
     const amount = priced.amount;
 
     const token = await getBearerToken();
-    const ref = `MF-${purpose}-${Date.now()}`;
+    const ref = nouvelleReference(purpose);
 
     const payload = {
       paymentMethod,
@@ -170,6 +194,7 @@ router.post('/initiate', authenticate, async (req, res) => {
       metadata:   { userId: user.numeroH, ref }
     };
 
+    const paiement = await ouvrirPaiement({ ref, user, amount, purpose, relatedId, paymentMethod });
     const { ok: djomyOk, status: djomyStatus, data } = await djomyFetch(`${DJOMY_BASE_URL}/v1/payments`, {
       method: 'POST',
       headers: {
@@ -182,19 +207,10 @@ router.post('/initiate', authenticate, async (req, res) => {
 
     if (djomyOk) {
       const transactionId = String(data.transactionId || data.data?.transactionId || data.id || ref);
-      await Payment.create({
-        txRef: ref,
-        payerNumeroH: user.numeroH,
-        amount,
-        currency: 'GNF',
-        purpose,
-        relatedId: relatedId || null,
-        status: 'pending',
-        gatewayRef: transactionId,
-        paymentMethod,
-      });
+      await paiement.update({ gatewayRef: transactionId });
       res.json({ success: true, reference: ref, transactionId, ...data });
     } else {
+      await marquerEchoue(paiement);
       res.status(djomyStatus).json({
         success: false,
         message: data.message || 'Erreur Djomy.',
@@ -229,7 +245,7 @@ router.post('/gateway', authenticate, async (req, res) => {
     const amount = priced.amount;
 
     const token = await getBearerToken();
-    const ref   = `MF-${purpose}-${Date.now()}`;
+    const ref   = nouvelleReference(purpose);
 
     const payload = {
       amount,
@@ -242,6 +258,7 @@ router.post('/gateway', authenticate, async (req, res) => {
       metadata:   { userId: user.numeroH, ref }
     };
 
+    const paiement = await ouvrirPaiement({ ref, user, amount, purpose, relatedId, paymentMethod: 'CARD' });
     const { ok: djomyOk, status: djomyStatus, data } = await djomyFetch(`${DJOMY_BASE_URL}/v1/payments/gateway`, {
       method: 'POST',
       headers: {
@@ -254,20 +271,11 @@ router.post('/gateway', authenticate, async (req, res) => {
 
     if (djomyOk) {
       const transactionId = String(data.transactionId || data.data?.transactionId || data.id || ref);
-      await Payment.create({
-        txRef: ref,
-        payerNumeroH: user.numeroH,
-        amount,
-        currency: 'GNF',
-        purpose,
-        relatedId: relatedId || null,
-        status: 'pending',
-        gatewayRef: transactionId,
-        paymentMethod: 'CARD',
-      });
+      await paiement.update({ gatewayRef: transactionId });
       const redirectUrl = data.redirectUrl || data.paymentUrl || data.url || data.data?.redirectUrl;
       res.json({ success: true, reference: ref, transactionId, redirectUrl, ...data });
     } else {
+      await marquerEchoue(paiement);
       res.status(djomyStatus).json({
         success: false,
         message: data.message || 'Erreur Djomy.',
@@ -358,9 +366,7 @@ router.post('/webhook', express.raw({ type: 'application/json' }), async (req, r
       const { transactionId, paidAmount, merchantPaymentReference, paymentMethod, currency } = event.data || {};
       console.log(`✅ Paiement Djomy réussi: ${paidAmount} ${currency} via ${paymentMethod} — réf: ${merchantPaymentReference}`);
 
-      const payment = transactionId
-        ? await Payment.findOne({ where: { gatewayRef: String(transactionId) } })
-        : (merchantPaymentReference ? await Payment.findOne({ where: { txRef: merchantPaymentReference } }) : null);
+      const payment = await retrouverPaiement({ transactionId, merchantPaymentReference });
 
       if (!payment) {
         console.warn('djomy/webhook: paiement introuvable pour', transactionId, merchantPaymentReference);
@@ -375,9 +381,7 @@ router.post('/webhook', express.raw({ type: 'application/json' }), async (req, r
     if (event.eventType === 'payment.failed') {
       const { transactionId, merchantPaymentReference } = event.data || {};
       console.warn('❌ Paiement Djomy échoué:', transactionId);
-      await marquerEchoue(transactionId
-        ? await Payment.findOne({ where: { gatewayRef: String(transactionId) } })
-        : (merchantPaymentReference ? await Payment.findOne({ where: { txRef: merchantPaymentReference } }) : null));
+      await marquerEchoue(await retrouverPaiement({ transactionId, merchantPaymentReference }));
     }
 
     res.json({ received: true });

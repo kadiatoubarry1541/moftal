@@ -308,7 +308,7 @@ app.use(cors({
     // dans CORS_ORIGIN si un aperçu en a besoin.
     if (rawOrigins.includes(origin)) return callback(null, true);
     if (/^https:\/\/([a-z0-9-]+\.)?moftal\.com$/.test(origin)) return callback(null, true);
-    return callback(new Error(`CORS: origine non autorisée — ${origin}`));
+    return callback(Object.assign(new Error(`CORS: origine non autorisée — ${origin}`), { status: 403 }));
   },
   credentials: true
 }));
