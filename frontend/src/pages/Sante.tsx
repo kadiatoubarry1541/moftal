@@ -1,3 +1,4 @@
+import { useTraduction } from "../i18n/traduction";
 import BoutonRetour from '../components/BoutonRetour';
 import { useState, useEffect, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
@@ -63,6 +64,7 @@ const moyenne = (avis: unknown) => (Array.isArray(avis) && avis.length
 
 export default function Sante() {
   const { t } = useI18n();
+  const { tr } = useTraduction();
   const [, setUserData] = useState<UserData | null>(null);
   const [activeTab, setActiveTab] = useState<'hopitaux' | 'medecins'>('hopitaux');
   const [rawHospitals, setRawHospitals] = useState<Hospital[]>([]);
@@ -517,6 +519,7 @@ export default function Sante() {
           icon="🏥"
           description=""
         />
+        <ProSection type="health_worker" title={tr("Médecins et agents de santé")} icon="👨‍⚕️" description="" />
 
       </div>
     </div>

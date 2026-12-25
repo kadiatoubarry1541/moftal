@@ -784,7 +784,11 @@ async function initAllTables() {
     `ALTER TABLE "users" ADD COLUMN IF NOT EXISTS "vitrine_photo2" TEXT;`,
     `ALTER TABLE "users" ADD COLUMN IF NOT EXISTS "vitrine_video" TEXT;`,
     `ALTER TABLE "users" ADD COLUMN IF NOT EXISTS "sessions_valides_depuis" TIMESTAMPTZ;`,
-    `ALTER TABLE "users" ADD COLUMN IF NOT EXISTS "handicap" VARCHAR(10);`
+    `ALTER TABLE "users" ADD COLUMN IF NOT EXISTS "handicap" VARCHAR(10);`,
+    // Professeurs indépendants : ville, décision de l'admin et motif du refus
+    `ALTER TABLE "professors" ADD COLUMN IF NOT EXISTS "city" VARCHAR(120);`,
+    `ALTER TABLE "professors" ADD COLUMN IF NOT EXISTS "decision" VARCHAR(20);`,
+    `ALTER TABLE "professors" ADD COLUMN IF NOT EXISTS "decision_reason" TEXT;`
   ];
   for (const sql of userAlters) {
     await sequelize.query(sql).catch(() => {});

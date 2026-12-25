@@ -71,7 +71,7 @@ export function erreursDonnees(req, res, next) {
       res.status(400);
       const { error: _e, details: _d, ...reste } = corps;
       corps = { ...reste, success: false, message: MESSAGES.find(([r]) => r.test(sql.message))?.[1] || 'Donnée invalide.' };
-      console.warn(`↩️ ${req.method} ${req.originalUrl} → 400 :`, sql.message);
+      console.warn('↩️ %s %s → 400 :', req.method, req.originalUrl, sql.message);
       // Contrainte refusée (hors doublon) ou paramètre absent : peut révéler un défaut du code → journal
       if ((/^23/.test(sql.code) || ['22IND', '22TAB'].includes(sql.code)) && sql.code !== '23505' && journaliserPanne) {
         journaliserPanne({

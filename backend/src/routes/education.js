@@ -11,7 +11,7 @@ import User from '../models/User.js';
 import ParentChildLink from '../models/ParentChildLink.js';
 import School from '../models/School.js';
 import { notifier } from '../utils/notifier.js';
-import { authenticate, requireAdmin, estAdminUtilisateur } from '../middleware/auth.js';
+import { authenticate, requireAdmin, estAdminUtilisateur, MASTER_ADMIN_NUMEROS } from '../middleware/auth.js';
 import { refusContact } from '../utils/filtreContacts.js';
 
 // Liens entre formations / inscriptions et professeurs / demandes (lecture seule :
@@ -72,6 +72,39 @@ async function inscriptionsAvecTitre(where) {
     const j = r.toJSON();
     return { ...j, formationTitle: f?.title || 'Formation', formationDescription: f?.description || '', registeredAt: j.registeredAt || j.created_at };
   });
+}
+
+// ── Professeurs indépendants ──
+const nomDuMembre = (u, sinon = 'Professeur') => [u?.prenom, u?.nomFamille].map((x) => String(x || '').trim()).filter(Boolean).join(' ') || sinon;
+const statutProfesseur = (p) => (p.isActive ? 'approved' : p.decision === 'rejected' ? 'rejected' : 'pending');
+const contactsMembre = (u) => [u?.tel1, u?.email].map((x) => String(x || '').trim()).filter(Boolean).join(' / ');
+
+/** Fiche remplie par le professeur : vérifiée, sans numéro ni e-mail (règle 5). */
+function lireFicheProfesseur(b = {}) {
+  const texte = (v, max) => String(v ?? '').trim().slice(0, max);
+  const valeurs = {
+    specialty: texte(b.specialty, 200),
+    city: texte(b.city, 120) || null,
+    bio: texte(b.bio, 2000),
+    qualifications: texte(b.qualifications, 1000).split(/[,\n]/).map((x) => x.trim()).filter(Boolean),
+    experience: Math.trunc(Number(b.experience) || 0),
+    hourlyRate: Number(b.hourlyRate) || null
+  };
+  if (!valeurs.specialty) return { erreur: 'Indiquez la ou les matières que vous enseignez.' };
+  if (valeurs.experience < 0 || valeurs.experience > 80) return { erreur: 'Années d\'expérience invalides.' };
+  if (valeurs.hourlyRate !== null && (valeurs.hourlyRate < 0 || valeurs.hourlyRate > 99999999)) return { erreur: 'Tarif invalide.' };
+  const refus = refusContact(valeurs.specialty, valeurs.city, valeurs.bio, valeurs.qualifications);
+  return refus ? { erreur: refus } : { valeurs };
+}
+
+async function prevenirAdmins(message, titre) {
+  try {
+    const admins = await User.findAll({
+      where: { [Op.or]: [{ role: { [Op.in]: ['admin', 'super-admin'] } }, { numeroH: MASTER_ADMIN_NUMEROS }], isActive: true },
+      attributes: ['numeroH']
+    });
+    for (const a of admins) await notifier(a.numeroH, 'general', message, titre);
+  } catch (e) { console.warn('Notification aux admins non envoyée :', e.message); }
 }
 
 // Toutes les routes nécessitent l'authentification
@@ -233,39 +266,136 @@ router.get('/my-formations', async (req, res) => {
 router.post('/register-professor', async (req, res) => {
   try {
     const user = req.user;
-    const existing = await Professor.findOne({
-      where: { numeroH: user.numeroH }
-    });
-    if (existing) {
-      return res.status(400).json({
-        success: false,
-        message: 'Vous êtes déjà inscrit comme professeur'
-      });
+    const { valeurs, erreur } = lireFicheProfesseur(req.body);
+    if (erreur) return res.status(400).json({ success: false, message: erreur });
+    const existing = await Professor.findOne({ where: { numeroH: user.numeroH } });
+    if (existing && existing.decision !== 'rejected') {
+      return res.status(400).json({ success: false, message: 'Vous êtes déjà inscrit comme professeur' });
     }
-    const { specialty, bio } = req.body;
-    const name = `${(user.prenom || '').trim()} ${(user.nomFamille || '').trim()}`.trim() || 'Professeur';
-    const professor = await Professor.create({
-      name,
-      specialty: specialty || 'Général',
-      experience: 0,
-      bio: bio || '',
-      contactInfo: {},
-      numeroH: user.numeroH,
-      createdBy: user.numeroH,
-      isActive: false,
-      isAvailable: false
-    });
+    // Ni visible ni disponible tant que l'admin n'a pas approuvé
+    const fiche = { ...valeurs, name: nomDuMembre(user), isActive: false, isAvailable: false, decision: null, decisionReason: null };
+    const professor = existing
+      ? await existing.update(fiche)
+      : await Professor.create({ ...fiche, contactInfo: {}, numeroH: user.numeroH, createdBy: user.numeroH });
+    await prevenirAdmins(`${fiche.name} demande à être professeur (${fiche.specialty}). À vérifier dans Admin → Professeurs.`, '🎓 Nouveau professeur à valider');
     res.status(201).json({
       success: true,
-      message: 'Demande enregistrée. Un administrateur confirmera votre statut de professeur ou guide.',
+      message: 'Demande envoyée. Vous recevrez une notification dès que votre inscription sera validée.',
       professor
     });
   } catch (error) {
     console.error('Erreur inscription professeur:', error);
-    res.status(500).json({
-      success: false,
-      message: 'Erreur serveur lors de l\'inscription'
+    res.status(500).json({ success: false, message: 'Erreur serveur lors de l\'inscription' });
+  }
+});
+
+// @route   PUT /api/education/my-professor-profile
+// @desc    Le professeur modifie sa fiche (tarif, ville, présentation, disponibilité)
+router.put('/my-professor-profile', async (req, res) => {
+  try {
+    const professor = await Professor.findOne({ where: { numeroH: req.user.numeroH } });
+    if (!professor) return res.status(404).json({ success: false, message: 'Vous n\'êtes pas inscrit comme professeur.' });
+    const { valeurs, erreur } = lireFicheProfesseur({ ...professor.toJSON(), qualifications: (professor.qualifications || []).join(', '), ...req.body });
+    if (erreur) return res.status(400).json({ success: false, message: erreur });
+    if (professor.isActive && typeof req.body.isAvailable === 'boolean') valeurs.isAvailable = req.body.isAvailable;
+    await professor.update(valeurs);
+    res.json({ success: true, message: 'Fiche enregistrée.', professor });
+  } catch (error) {
+    console.error('Erreur modification fiche professeur:', error);
+    res.status(500).json({ success: false, message: 'Erreur serveur lors de l\'enregistrement' });
+  }
+});
+
+// @route   GET /api/education/professor-requests
+// @desc    Demandes de cours reçues par le professeur connecté
+router.get('/professor-requests', async (req, res) => {
+  try {
+    const professor = await Professor.findOne({ where: { numeroH: req.user.numeroH } });
+    if (!professor) return res.json({ success: true, requests: [] });
+    const demandes = await ProfessorRequest.getProfessorRequests(professor.id);
+    const eleves = await User.findAll({ where: { numeroH: [...new Set(demandes.map((d) => d.numeroH))] }, attributes: ['numeroH', 'prenom', 'nomFamille'] });
+    const noms = new Map(eleves.map((e) => [e.numeroH, nomDuMembre(e, 'Un membre')]));
+    res.json({
+      success: true,
+      requests: demandes.map((d) => ({
+        id: d.id, studentName: noms.get(d.numeroH) || 'Un membre', message: d.requestMessage, responseMessage: d.responseMessage,
+        status: d.status, requestedAt: d.requestedAt || d.created_at
+      }))
     });
+  } catch (error) {
+    console.error('Erreur demandes reçues:', error);
+    res.status(500).json({ success: false, message: 'Erreur serveur' });
+  }
+});
+
+// @route   PUT /api/education/professor-requests/:id
+// @desc    Le professeur accepte ou refuse une demande de cours
+router.put('/professor-requests/:id', async (req, res) => {
+  try {
+    const { status, responseMessage } = req.body;
+    if (!['approved', 'rejected'].includes(status)) return res.status(400).json({ success: false, message: 'Réponse invalide.' });
+    const professor = await Professor.findOne({ where: { numeroH: req.user.numeroH, isActive: true } });
+    if (!professor) return res.status(403).json({ success: false, message: 'Votre inscription de professeur n\'est pas encore validée.' });
+    const reponse = String(responseMessage || '').trim().slice(0, 1000) || null;
+    // Une seule réponse par demande, même en cas de double appui
+    const [n] = await ProfessorRequest.update(
+      { status, responseMessage: reponse, respondedAt: new Date() },
+      { where: { id: req.params.id, professorId: professor.id, status: 'pending' } });
+    if (!n) return res.status(404).json({ success: false, message: 'Demande introuvable ou déjà traitée.' });
+    const demande = await ProfessorRequest.findByPk(req.params.id);
+    // Demande acceptée → l'élève reçoit les contacts du professeur (règle 5)
+    const contacts = status === 'approved' ? contactsMembre(req.user) : '';
+    notifier(demande.numeroH, 'demande_professeur',
+      status === 'approved'
+        ? `${professor.name} a accepté votre demande de cours.${contacts ? ` Contact : ${contacts}.` : ''}${reponse ? ` « ${reponse} »` : ''}`
+        : `${professor.name} ne peut pas répondre à votre demande de cours.${reponse ? ` « ${reponse} »` : ''}`,
+      status === 'approved' ? 'Cours accepté' : 'Demande de cours refusée');
+    res.json({ success: true, message: status === 'approved' ? 'Demande acceptée : l\'élève a reçu vos contacts.' : 'Demande refusée.' });
+  } catch (error) {
+    console.error('Erreur réponse à une demande de cours:', error);
+    res.status(500).json({ success: false, message: 'Erreur serveur' });
+  }
+});
+
+// @route   GET /api/education/admin/professors
+// @desc    Tous les professeurs, avec leur situation (admin)
+router.get('/admin/professors', requireAdmin, async (req, res) => {
+  try {
+    const liste = await Professor.findAll({ order: [['created_at', 'DESC']] });
+    const membres = await User.findAll({ where: { numeroH: liste.map((p) => p.numeroH).filter(Boolean) }, attributes: ['numeroH', 'photo', 'tel1', 'email'] });
+    const parNumero = new Map(membres.map((m) => [m.numeroH, m]));
+    res.json({
+      success: true,
+      professors: liste.map((p) => {
+        const m = parNumero.get(p.numeroH);
+        return { ...p.toJSON(), statut: statutProfesseur(p), photo: m?.photo || null, phone: m?.tel1 || p.contactInfo?.phone || null, email: m?.email || p.contactInfo?.email || null };
+      })
+    });
+  } catch (error) {
+    console.error('Erreur liste admin des professeurs:', error);
+    res.status(500).json({ success: false, message: 'Erreur serveur' });
+  }
+});
+
+// @route   PUT /api/education/admin/professors/:id
+// @desc    Approuver ou refuser (ou retirer) un professeur (admin)
+router.put('/admin/professors/:id', requireAdmin, async (req, res) => {
+  try {
+    const { decision } = req.body;
+    if (!['approved', 'rejected'].includes(decision)) return res.status(400).json({ success: false, message: 'Décision invalide.' });
+    const professor = await Professor.findByPk(req.params.id);
+    if (!professor) return res.status(404).json({ success: false, message: 'Professeur non trouvé' });
+    const ok = decision === 'approved';
+    const motif = ok ? null : String(req.body.reason || '').trim().slice(0, 500) || null;
+    await professor.update({ decision, decisionReason: motif, isActive: ok, isAvailable: ok });
+    notifier(professor.numeroH, 'demande_professeur',
+      ok ? 'Votre inscription est validée : les élèves peuvent maintenant vous trouver dans Éducation → Professeurs disponibles.'
+        : `Votre inscription comme professeur n'est pas validée.${motif ? ` Motif : ${motif}` : ''} Vous pouvez corriger votre fiche et la renvoyer.`,
+      ok ? '🎓 Vous êtes professeur sur Moftal' : 'Inscription professeur');
+    res.json({ success: true, message: ok ? 'Professeur approuvé.' : 'Professeur refusé.' });
+  } catch (error) {
+    console.error('Erreur décision professeur:', error);
+    res.status(500).json({ success: false, message: 'Erreur serveur' });
   }
 });
 
@@ -274,19 +404,11 @@ router.post('/register-professor', async (req, res) => {
 // @access  Authentifié
 router.get('/my-professor-profile', async (req, res) => {
   try {
-    const professor = await Professor.findOne({
-      where: { numeroH: req.user.numeroH }
-    });
-    res.json({
-      success: true,
-      professor: professor || null
-    });
+    const professor = await Professor.findOne({ where: { numeroH: req.user.numeroH } });
+    res.json({ success: true, professor: professor ? { ...professor.toJSON(), statut: statutProfesseur(professor) } : null });
   } catch (error) {
     console.error('Erreur récupération profil professeur:', error);
-    res.status(500).json({
-      success: false,
-      message: 'Erreur serveur'
-    });
+    res.status(500).json({ success: false, message: 'Erreur serveur' });
   }
 });
 
@@ -423,13 +545,15 @@ router.get('/professors', async (req, res) => {
     const professors = await Professor.findAll({
       where,
       // Ni téléphone ni e-mail pour le public : on passe par Moftal
-      attributes: { exclude: ['contactInfo'] },
+      attributes: { exclude: ['contactInfo', 'decision', 'decisionReason'] },
       order: [['created_at', 'DESC']]
     });
     
+    const membres = await User.findAll({ where: { numeroH: professors.map((p) => p.numeroH).filter(Boolean) }, attributes: ['numeroH', 'photo'] });
+    const photos = new Map(membres.map((m) => [m.numeroH, m.photo]));
     res.json({
       success: true,
-      professors
+      professors: professors.map((p) => ({ ...p.toJSON(), photo: photos.get(p.numeroH) || null }))
     });
   } catch (error) {
     console.error('Erreur lors de la récupération des professeurs:', error);
@@ -492,6 +616,7 @@ router.post('/professors/:id/request', async (req, res) => {
       });
     }
     
+    if (professor.numeroH === req.user.numeroH) return res.status(400).json({ success: false, message: 'Vous ne pouvez pas vous demander un cours à vous-même.' });
     if (!professor.isActive || !professor.isAvailable) {
       return res.status(400).json({
         success: false,
@@ -533,9 +658,13 @@ router.get('/my-requests', async (req, res) => {
   try {
     const demandes = await ProfessorRequest.getUserRequests(req.user.numeroH);
     // Ni téléphone ni e-mail du professeur : on passe par Moftal
+    // … sauf quand il a accepté la demande : l'élève reçoit alors ses contacts
+    const acceptes = demandes.filter((d) => d.status === 'approved' && d.professor?.numeroH).map((d) => d.professor.numeroH);
+    const profs = acceptes.length ? await User.findAll({ where: { numeroH: acceptes }, attributes: ['numeroH', 'tel1', 'email'] }) : [];
+    const contacts = new Map(profs.map((p) => [p.numeroH, contactsMembre(p)]));
     const requests = demandes.map((d) => {
       const { professor, ...r } = d.toJSON();
-      return { ...r, professorName: professor?.name || 'Professeur', professorSpecialty: professor?.specialty || '', message: r.requestMessage, requestedAt: r.requestedAt || r.created_at };
+      return { ...r, contact: d.status === 'approved' ? contacts.get(professor?.numeroH) || null : null, professorName: professor?.name || 'Professeur', professorSpecialty: professor?.specialty || '', message: r.requestMessage, requestedAt: r.requestedAt || r.created_at };
     });
     
     res.json({
@@ -627,6 +756,8 @@ const canCreateCourse = async (req, res, next) => {
         { replacements: { nh: user.numeroH } });
       hasPermission = ecoles.length > 0;
     }
+    // Un professeur validé par l'admin publie aussi ses cours
+    if (!hasPermission) hasPermission = (await Professor.count({ where: { numeroH: user.numeroH, isActive: true } })) > 0;
     if (!hasPermission) {
       return res.status(403).json({
         success: false,
