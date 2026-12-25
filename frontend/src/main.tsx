@@ -6,6 +6,7 @@ import "./styles/globals.css";
 import "./styles/pro-mobile.css";
 import App from "./App.tsx";
 import { I18nProvider } from "./i18n/I18nProvider";
+import { chargerTraductions, langueCourante } from "./i18n/traduction";
 import { ThemeProvider } from "./contexts/ThemeContext";
 import { ErrorBoundary } from "./components/ErrorBoundary";
 import PWAUpdatePrompt from "./components/PWAUpdatePrompt";
@@ -193,4 +194,4 @@ function initAndRender() {
   );
 }
 
-void preparerSessionGestion().finally(initAndRender);
+void Promise.allSettled([preparerSessionGestion(), chargerTraductions(langueCourante())]).then(initAndRender);

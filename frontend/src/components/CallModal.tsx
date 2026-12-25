@@ -21,6 +21,15 @@ const ICE_SERVERS = [
   { urls: 'stun:stun2.l.google.com:19302' },
 ]
 
+/** Avec le serveur relais, s'il est réglé (sans réponse en 2 secondes : on continue sans). */
+async function serveursAppel(socket: Socket): Promise<RTCIceServer[]> {
+  try {
+    return [...ICE_SERVERS, ...(await socket.timeout(2000).emitWithAck('serveurs-appel') as RTCIceServer[])]
+  } catch {
+    return ICE_SERVERS
+  }
+}
+
 type CallState = 'calling' | 'receiving' | 'connected' | 'ended'
 
 export default function CallModal({ socket, currentUser, outgoingCall, incomingCall, adressesRecues, onClose }: CallModalProps) {
@@ -81,7 +90,7 @@ export default function CallModal({ socket, currentUser, outgoingCall, incomingC
 
   // Crée RTCPeerConnection et récupère le stream local
   const setupPeerConnection = useCallback(async (isCallerSide: boolean) => {
-    const pc = new RTCPeerConnection({ iceServers: ICE_SERVERS })
+    const pc = new RTCPeerConnection({ iceServers: await serveursAppel(socket) })
     pcRef.current = pc
 
     // Stream local
@@ -205,10 +214,11 @@ export default function CallModal({ socket, currentUser, outgoingCall, incomingC
     }
   }, [socket, endCall, viderIceEnAttente])
 
-  // Personne ne décroche : l'appel s'arrête seul après 45 secondes
+  // Personne ne décroche : l'appel s'arrête seul après une minute (le temps d'ouvrir
+  // Moftal depuis la notification)
   useEffect(() => {
     if (callState === 'connected' || callState === 'ended') return
-    const id = setTimeout(() => endCall(true), 45000)
+    const id = setTimeout(() => endCall(true), 60000)
     return () => clearTimeout(id)
   }, [callState, endCall])
 
@@ -281,7 +291,7 @@ export default function CallModal({ socket, currentUser, outgoingCall, incomingC
         <div className="px-6 py-6">
           {callState === 'receiving' ? (
             // Boutons répondre / refuser
-            <div className="flex justify-around">
+            <div className="flex flex-wrap justify-around">
               <button aria-label="Refuser l'appel" onClick={rejectCall}
                 className="w-16 h-16 rounded-full bg-red-500 hover:bg-red-600 flex items-center justify-center text-2xl shadow-lg transition-transform active:scale-90">
                 📵
@@ -293,7 +303,7 @@ export default function CallModal({ socket, currentUser, outgoingCall, incomingC
             </div>
           ) : (
             // Contrôles pendant l'appel
-            <div className="flex justify-around items-center">
+            <div className="flex flex-wrap justify-around items-center">
               <button aria-label={isMuted ? 'Remettre le micro' : 'Couper le micro'} onClick={toggleMute}
                 className={`w-12 h-12 rounded-full flex items-center justify-center text-xl transition-all ${isMuted ? 'bg-red-500' : 'bg-gray-700 hover:bg-gray-600'}`}>
                 {isMuted ? '🔇' : '🎤'}

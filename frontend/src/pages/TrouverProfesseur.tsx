@@ -191,7 +191,7 @@ export default function TrouverProfesseur() {
       <ErreurChargement visible={erreurChargement} onRetry={() => { setErreurChargement(false); loadProfessors(); }} />
       <button
         onClick={() => window.history.back()}
-        className="shrink-0 whitespace-nowrap mb-6 px-4 py-2 bg-gray-100 hover:bg-gray-200 text-gray-700 font-medium rounded-lg transition-colors duration-200 flex items-center gap-2"
+        className="mb-6 px-4 py-2 bg-gray-100 hover:bg-gray-200 text-gray-700 font-medium rounded-lg transition-colors duration-200 flex items-center gap-2 whitespace-nowrap shrink-0"
       >
         ← Retour
       </button>
@@ -376,7 +376,7 @@ export default function TrouverProfesseur() {
                 </p>
               </div>
               
-              <div className="flex gap-2">
+              <div className="flex flex-wrap gap-2">
                 <button
                   onClick={() => {
                     setSelectedProfessor(professor);
@@ -417,7 +417,7 @@ export default function TrouverProfesseur() {
 
         {/* Formulaire de demande */}
         {showRequestForm && selectedProfessor && (
-          <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+          <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
             <div className="bg-white rounded-xl shadow-lg p-6 max-w-md w-full mx-4 max-h-[90vh] overflow-y-auto">
               <h3 className="text-lg font-semibold text-gray-900 mb-4">
                 Contacter : {selectedProfessor.name}
@@ -487,7 +487,7 @@ export default function TrouverProfesseur() {
                 </div>
               </div>
               
-              <div className="flex gap-4 mt-6">
+              <div className="flex flex-wrap gap-4 mt-6">
                 <button
                   onClick={requestProfessor}
                   className="flex-1 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors duration-200"

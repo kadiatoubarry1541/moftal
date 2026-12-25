@@ -2158,7 +2158,7 @@ export function ArbreGenealogique({ userData, cercleCounts, treeHidden = [], onT
                   {/* ── Documents historiques ── */}
                   {selectedMember.numeroH && selectedMember.numeroH !== 'N/A' && (
                     <div className="mt-4 border-t border-gray-100 pt-4">
-                      <div className="flex items-center justify-between mb-2">
+                      <div className="flex flex-wrap items-center justify-between mb-2 gap-3">
                         <h4 className="text-sm font-bold text-gray-800">📄 Documents historiques</h4>
                         <button
                           type="button"

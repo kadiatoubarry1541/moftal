@@ -293,7 +293,7 @@ export default function AjouterEnfantModal({ user, fiche, onClose, onSaved }: Pr
           </div>
         </div>
 
-        <div className="flex gap-2 mt-5">
+        <div className="flex flex-wrap gap-2 mt-5">
           <button type="button" onClick={onClose} className="flex-1 py-3 rounded-xl bg-slate-100 text-slate-700 font-semibold">{tr("Annuler")}</button>
           <button type="button" disabled={envoi} onClick={() => enregistrer()} className="flex-1 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold disabled:opacity-60">
             {envoi ? tr("Enregistrement…") : modif ? tr("✓ Enregistrer") : tr("✓ Ajouter l'enfant")}

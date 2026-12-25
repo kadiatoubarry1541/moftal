@@ -221,7 +221,7 @@ export function MediaUploader({ onClose, onUpload }: MediaUploaderProps) {
         {/* Sélection du type de média */}
         <div>
           <h4 className="text-lg font-semibold text-slate-700 mb-3">Type de média</h4>
-          <div className="flex gap-3">
+          <div className="flex flex-wrap gap-3">
             <button
               className={`flex-1 px-4 py-3 rounded-lg border-2 font-medium transition-all duration-200 ${
                 mediaType === 'photo' 
@@ -260,7 +260,7 @@ export function MediaUploader({ onClose, onUpload }: MediaUploaderProps) {
           {mediaType === 'photo' && (
             <div>
               {!isCapturing ? (
-                <div className="flex gap-3 justify-center">
+                <div className="flex flex-wrap gap-3 justify-center">
                   <button 
                     className="px-6 py-3 bg-blue-600 hover:bg-blue-700 text-white font-medium rounded-lg transition-colors duration-200"
                     onClick={() => fileInputRef.current?.click()}
@@ -277,7 +277,7 @@ export function MediaUploader({ onClose, onUpload }: MediaUploaderProps) {
               ) : (
                 <div>
                   <video ref={videoRef} autoPlay muted className="w-full h-64 bg-black rounded-lg mb-4" />
-                  <div className="flex gap-3 justify-center">
+                  <div className="flex flex-wrap gap-3 justify-center">
                     <button 
                       className="px-6 py-3 bg-purple-600 hover:bg-purple-700 text-white font-medium rounded-lg transition-colors duration-200"
                       onClick={capturePhoto}
@@ -299,7 +299,7 @@ export function MediaUploader({ onClose, onUpload }: MediaUploaderProps) {
           {mediaType === 'video' && (
             <div>
               {!isCapturing ? (
-                <div className="flex gap-3 justify-center">
+                <div className="flex flex-wrap gap-3 justify-center">
                   <button 
                     className="px-6 py-3 bg-blue-600 hover:bg-blue-700 text-white font-medium rounded-lg transition-colors duration-200"
                     onClick={() => fileInputRef.current?.click()}
@@ -321,7 +321,7 @@ export function MediaUploader({ onClose, onUpload }: MediaUploaderProps) {
                       🔴 {recordedSeconds}s / {MAX_DURATION}s (1 min max)
                     </p>
                   )}
-                  <div className="flex gap-3 justify-center">
+                  <div className="flex flex-wrap gap-3 justify-center">
                     {!isRecording ? (
                       <button
                         className="px-6 py-3 bg-red-600 hover:bg-red-700 text-white font-medium rounded-lg transition-colors duration-200 flex items-center gap-2"
@@ -352,7 +352,7 @@ export function MediaUploader({ onClose, onUpload }: MediaUploaderProps) {
           {mediaType === 'audio' && (
             <div>
               {!isRecording ? (
-                <div className="flex gap-3 justify-center">
+                <div className="flex flex-wrap gap-3 justify-center">
                   <button 
                     className="px-6 py-3 bg-blue-600 hover:bg-blue-700 text-white font-medium rounded-lg transition-colors duration-200"
                     onClick={() => fileInputRef.current?.click()}
@@ -427,7 +427,7 @@ export function MediaUploader({ onClose, onUpload }: MediaUploaderProps) {
         />
 
         {/* Actions */}
-        <div className="flex gap-3">
+        <div className="flex flex-wrap gap-3">
           <button 
             className={`flex-1 px-6 py-3 font-medium rounded-lg transition-colors duration-200 ${
               mediaUrl 

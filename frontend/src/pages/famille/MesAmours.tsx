@@ -736,7 +736,7 @@ const MesAmours = forwardRef<MesAmoursHandle, { embedded?: boolean }>(function M
         )}
       </div>
       <div className="flex-1 min-w-0">
-        <p className="font-semibold text-gray-900 text-sm truncate">
+        <p className="font-semibold text-gray-900 text-sm break-words">
           {friend.prenom} {friend.nomFamille}
           {friend.precieux && <span className="ml-1" aria-label={t('amitie.precieux.titre')}>💎</span>}
         </p>
@@ -756,7 +756,7 @@ const MesAmours = forwardRef<MesAmoursHandle, { embedded?: boolean }>(function M
           />
         </div>
       </div>
-      <div className="flex items-center gap-2 shrink-0">
+      <div className="flex flex-wrap items-center gap-2 shrink-0">
         {friend.precieux ? (
           <button
             onClick={(e) => { e.stopPropagation(); setGalerieAmi(friend); }}
@@ -942,7 +942,7 @@ const MesAmours = forwardRef<MesAmoursHandle, { embedded?: boolean }>(function M
                     {new Date(request.createdAt).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' })}
                   </p>
                 </div>
-                <div className="flex gap-2 shrink-0">
+                <div className="flex flex-wrap gap-2 shrink-0">
                   <button
                     onClick={() => handleFriendRequest(request.id, 'accept')}
                     className="bg-emerald-600 hover:bg-emerald-700 text-white py-2 px-3 rounded-lg font-medium transition-colors text-xs sm:text-sm"
@@ -1040,7 +1040,7 @@ const MesAmours = forwardRef<MesAmoursHandle, { embedded?: boolean }>(function M
 
       {/* Modal d'ajout d'ami */}
       {showAddFriend && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
+        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
           <div className="bg-white rounded-xl w-full max-w-md shadow-xl">
             {/* Header */}
             <div className="flex items-center justify-between px-6 pt-5 pb-3">
@@ -1052,7 +1052,7 @@ const MesAmours = forwardRef<MesAmoursHandle, { embedded?: boolean }>(function M
             {addMode !== 'qr' && (
               <div className="px-6 pb-4">
                 {/* Une seule case pour tout ; à côté : les contacts du téléphone et le QR code */}
-                <div className="flex gap-2">
+                <div className="flex flex-wrap gap-2">
                   {isContactPickerSupported() && (
                     <button onClick={importContactMatches} disabled={contactMatchesLoading}
                       className="flex-1 py-2.5 border-2 border-dashed border-emerald-300 rounded-lg text-emerald-600 text-sm font-semibold hover:bg-emerald-50 flex items-center justify-center gap-2 disabled:opacity-50">
@@ -1112,7 +1112,7 @@ const MesAmours = forwardRef<MesAmoursHandle, { embedded?: boolean }>(function M
                     />
                     <p className="text-xs text-gray-400 text-right mt-0.5">{addFriendForm.message.length}/30</p>
                   </div>
-                  <div className="flex space-x-3 pt-2">
+                  <div className="flex flex-wrap gap-3 pt-2">
                     <button onClick={() => setShowAddFriend(false)} className="flex-1 bg-gray-100 hover:bg-gray-200 text-gray-700 py-2 rounded-lg transition-colors">{t('btn.cancel')}</button>
                     <button onClick={submitAddFriend} className="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white py-2 rounded-lg transition-colors">{t('btn.send')}</button>
                   </div>
@@ -1230,7 +1230,7 @@ const MesAmours = forwardRef<MesAmoursHandle, { embedded?: boolean }>(function M
                               ) : (
                                 <p className="text-sm text-amber-800">{t('amitie.add_friend.qr_err_generic')}</p>
                               )}
-                              <div className="flex gap-2">
+                              <div className="flex flex-wrap gap-2">
                                 <button onClick={() => { setQrScanError(''); startQRScanner(); }}
                                   className="flex-1 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-xs font-bold">
                                   {t('amitie.add_friend.retry')}
@@ -1287,7 +1287,7 @@ const MesAmours = forwardRef<MesAmoursHandle, { embedded?: boolean }>(function M
       {showInfoModal && selectedFriend && (() => {
         const isCurrentUser = userData?.numeroH && String(selectedFriend.numeroH).trim() === String(userData.numeroH).trim();
         return (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
           <div className="bg-white rounded-lg p-6 w-full max-w-lg">
             <h3 className="text-xl font-bold text-gray-900 mb-4">
               ℹ️ Informations de {selectedFriend.prenom} {selectedFriend.nomFamille}
@@ -1411,7 +1411,7 @@ const MesAmours = forwardRef<MesAmoursHandle, { embedded?: boolean }>(function M
 
       {/* Modal d'édition des informations */}
       {showEditInfo && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
           <div className="bg-white rounded-lg p-6 w-full max-w-2xl max-h-[90vh] overflow-y-auto">
             <h3 className="text-xl font-bold text-gray-900 mb-4">✏️ Modifier mes Informations</h3>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -1526,7 +1526,7 @@ const MesAmours = forwardRef<MesAmoursHandle, { embedded?: boolean }>(function M
                 </label>
               </div>
             </div>
-            <div className="flex space-x-3 mt-6">
+            <div className="flex flex-wrap gap-3 mt-6">
               <button
                 onClick={() => setShowEditInfo(false)}
                 className="flex-1 bg-gray-300 hover:bg-gray-400 text-gray-700 py-2 px-4 rounded-lg transition-colors"

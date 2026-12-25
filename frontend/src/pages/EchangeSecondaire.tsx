@@ -500,7 +500,7 @@ export default function EchangeSecondaire() {
       <div className="bg-white dark:bg-gray-800 rounded-xl shadow border border-gray-200 dark:border-gray-700 p-4 mb-6">
         <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-3">{t('echange_tertiaire.what_looking_for')}</p>
         <div className="overflow-x-auto pb-2 -mx-1">
-          <div className="flex gap-2 px-1 min-w-max">
+          <div className="flex flex-wrap gap-2 px-1 min-w-max">
             {SECONDAIRE_TABS.map(tab => (
               <button
                 key={tab.key}
@@ -738,7 +738,7 @@ export default function EchangeSecondaire() {
             )}
           </div>
           
-          <div className="flex gap-4 mt-8">
+          <div className="flex flex-wrap gap-4 mt-8">
             <button
               onClick={createProduct}
               className="px-8 py-4 bg-orange-600 text-white rounded-xl hover:bg-orange-700 transition-all duration-200 font-semibold shadow-lg hover:shadow-xl"
@@ -855,7 +855,7 @@ export default function EchangeSecondaire() {
             </div>
           </div>
           
-          <div className="flex gap-4 mt-8">
+          <div className="flex flex-wrap gap-4 mt-8">
             <button
               onClick={registerSupplier}
               className="px-8 py-4 bg-blue-600 text-white rounded-xl hover:bg-blue-700 transition-all duration-200 font-semibold shadow-lg hover:shadow-xl"
@@ -1021,7 +1021,7 @@ export default function EchangeSecondaire() {
                 </div>
                 
                 {!supplier.isApproved && (
-                  <div className="flex gap-2">
+                  <div className="flex flex-wrap gap-2">
                     <button
                       onClick={() => approveSupplier(supplier.id)}
                       className="flex-1 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-all duration-200 text-sm font-medium"

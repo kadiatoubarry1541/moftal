@@ -144,7 +144,7 @@ function LieuRow({ value, onChange, placeholder = "Lieu" }: { value: string; onC
     <div className="flex items-center gap-2 px-3 py-2 rounded-lg bg-white/15 border border-white/20">
       <span className="text-sm">📍</span>
       <input type="text" value={value} onChange={e => onChange(e.target.value)} placeholder={placeholder}
-        className="bg-transparent outline-none text-white placeholder-white/35 text-xs flex-1" />
+        className="bg-transparent outline-none text-white placeholder-white/35 text-xs flex-1 min-w-0" />
     </div>
   );
 }
@@ -380,7 +380,7 @@ function CarreauBapteme({ card, setCard }: { card: CardState; setCard: React.Dis
       <div className="px-4 py-3 border-b border-white/15">
         <Section icon="👶" label="L'enfant" />
         <div className="flex items-center gap-4">
-          <div className="flex flex-col items-center gap-1">
+          <div className="flex flex-col items-center gap-1 w-20 shrink-0">
             <div className="relative">
               <Photo value={card.photoBebe} onChange={v => setCard(p => ({ ...p, photoBebe: v }))} label="Photo bebe" />
               {genre && (
@@ -391,14 +391,14 @@ function CarreauBapteme({ card, setCard }: { card: CardState; setCard: React.Dis
             </div>
             <Field value={card.prenomBebe} onChange={v => setCard(p => ({ ...p, prenomBebe: v }))} placeholder="Prenom" className="text-center w-20 font-bold" />
           </div>
-          <div className="flex-1 space-y-2">
-            <div className="flex gap-2">
+          <div className="flex-1 min-w-0 space-y-2">
+            <div className="flex flex-wrap gap-2">
               <button onClick={() => setCard(p => ({ ...p, message: "fille" }))}
-                className={`flex-1 px-2 py-1.5 rounded-lg text-xs font-semibold border transition-all ${isFille ? "bg-pink-400 border-pink-300 text-white" : "bg-white/10 border-white/20 text-white/60"}`}>
+                className={`flex-1 whitespace-nowrap px-2 py-1.5 rounded-lg text-xs font-semibold border transition-all ${isFille ? "bg-pink-400 border-pink-300 text-white" : "bg-white/10 border-white/20 text-white/60"}`}>
                 🎀 Fille
               </button>
               <button onClick={() => setCard(p => ({ ...p, message: "garcon" }))}
-                className={`flex-1 px-2 py-1.5 rounded-lg text-xs font-semibold border transition-all ${isGarcon ? "bg-blue-400 border-blue-300 text-white" : "bg-white/10 border-white/20 text-white/60"}`}>
+                className={`flex-1 whitespace-nowrap px-2 py-1.5 rounded-lg text-xs font-semibold border transition-all ${isGarcon ? "bg-blue-400 border-blue-300 text-white" : "bg-white/10 border-white/20 text-white/60"}`}>
                 👦 Garcon
               </button>
             </div>
@@ -434,7 +434,7 @@ function CarreauDeces({ card, setCard }: { card: CardState; setCard: React.Dispa
         <Section icon="🖼️" label="Le defunt(e)" />
         <div className="flex gap-4 items-center">
           <Photo value={card.photoDefunt} onChange={v => setCard(p => ({ ...p, photoDefunt: v }))} label="Photo" />
-          <div className="flex-1 space-y-2">
+          <div className="flex-1 min-w-0 space-y-2">
             <Field value={card.nomDefunt} onChange={v => setCard(p => ({ ...p, nomDefunt: v }))} placeholder="Nom et prenom complet" className="font-bold text-base" />
             <DateRow value={card.dateDeces} onChange={v => setCard(p => ({ ...p, dateDeces: v }))} label="Deces le" />
           </div>
@@ -492,12 +492,12 @@ function CarreauReunionLigne({ card, setCard }: { card: CardState; setCard: Reac
         <div className="flex items-center gap-2 px-3 py-2 rounded-lg bg-white/15 border border-white/20">
           <span className="text-sm">📡</span>
           <input type="text" value={card.plateforme} onChange={e => setCard(p => ({ ...p, plateforme: e.target.value }))}
-            placeholder="Lieu ou lien de la réunion..." className="bg-transparent outline-none text-white placeholder-white/30 text-sm flex-1" />
+            placeholder="Lieu ou lien de la réunion..." className="bg-transparent outline-none text-white placeholder-white/30 text-sm flex-1 min-w-0" />
         </div>
         <div className="flex items-center gap-2 px-3 py-2 rounded-lg bg-white/15 border border-white/20">
           <span className="text-sm">🔗</span>
           <input type="text" value={card.lienReunion} onChange={e => setCard(p => ({ ...p, lienReunion: e.target.value }))}
-            placeholder="Lien de connexion" className="bg-transparent outline-none text-white placeholder-white/30 text-sm flex-1" />
+            placeholder="Lien de connexion" className="bg-transparent outline-none text-white placeholder-white/30 text-sm flex-1 min-w-0" />
         </div>
       </div>
       <div className="px-4 py-3">
@@ -536,7 +536,7 @@ function CarreauFiancailles({ card, setCard }: { card: CardState; setCard: React
     <div className="rounded-xl overflow-hidden shadow-2xl" style={{ background: "linear-gradient(135deg,#78350f,#b45309,#92400e)" }}>
       <CardHeader title="Fiancailles" emoji="💛" subtitle="Annonce de fiancailles" />
       <div className="px-4 py-3 flex items-center justify-around border-b border-white/15">
-        <div className="flex flex-col items-center gap-1">
+        <div className="flex flex-col items-center gap-1 w-20 shrink-0">
           <Photo value={card.photoFF} onChange={v => setCard(p => ({ ...p, photoFF: v }))} label="Elle" />
           <Field value={card.epouse} onChange={v => setCard(p => ({ ...p, epouse: v }))} placeholder="Son prenom" className="text-center w-20 font-semibold" />
         </div>
@@ -544,7 +544,7 @@ function CarreauFiancailles({ card, setCard }: { card: CardState; setCard: React
           <span className="text-4xl">💛</span>
           <span className="text-white/30 text-xs">pour toujours</span>
         </div>
-        <div className="flex flex-col items-center gap-1">
+        <div className="flex flex-col items-center gap-1 w-20 shrink-0">
           <Photo value={card.photoFB} onChange={v => setCard(p => ({ ...p, photoFB: v }))} label="Lui" />
           <Field value={card.epoux} onChange={v => setCard(p => ({ ...p, epoux: v }))} placeholder="Son prenom" className="text-center w-20 font-semibold" />
         </div>
@@ -569,20 +569,20 @@ function CarreauNaissance({ card, setCard }: { card: CardState; setCard: React.D
     <div className="rounded-xl overflow-hidden shadow-2xl" style={{ background: "linear-gradient(135deg,#713f12,#ca8a04,#78350f)" }}>
       <CardHeader title="Naissance" emoji="🌟" subtitle="Annonce de naissance" />
       <div className="px-4 py-3 flex gap-4 items-start border-b border-white/15">
-        <div className="flex flex-col items-center gap-1">
+        <div className="flex flex-col items-center gap-1 w-20 shrink-0">
           <Photo value={card.photoBebe} onChange={v => setCard(p => ({ ...p, photoBebe: v }))} label="Photo bebe" />
           <Field value={card.prenomBebe} onChange={v => setCard(p => ({ ...p, prenomBebe: v }))} placeholder="Prenom" className="text-center w-20 font-bold text-sm" />
         </div>
-        <div className="flex-1 space-y-2">
+        <div className="flex-1 min-w-0 space-y-2">
           <div className="flex items-center gap-2 px-3 py-2 rounded-lg bg-white/15 border border-white/20">
             <span className="text-sm">⚖️</span>
             <input type="text" value={card.poids} onChange={e => setCard(p => ({ ...p, poids: e.target.value }))}
-              placeholder="Poids (ex: 3.2 kg)" className="bg-transparent outline-none text-white placeholder-white/30 text-sm flex-1" />
+              placeholder="Poids (ex: 3.2 kg)" className="bg-transparent outline-none text-white placeholder-white/30 text-sm flex-1 min-w-0" />
           </div>
           <div className="flex items-center gap-2 px-3 py-2 rounded-lg bg-white/15 border border-white/20">
             <span className="text-sm">📏</span>
             <input type="text" value={card.taille} onChange={e => setCard(p => ({ ...p, taille: e.target.value }))}
-              placeholder="Taille (ex: 50 cm)" className="bg-transparent outline-none text-white placeholder-white/30 text-sm flex-1" />
+              placeholder="Taille (ex: 50 cm)" className="bg-transparent outline-none text-white placeholder-white/30 text-sm flex-1 min-w-0" />
           </div>
           <div className="flex flex-col items-center gap-1">
             <Photo value={card.photoCouple} onChange={v => setCard(p => ({ ...p, photoCouple: v }))} label="Parents" />
@@ -597,7 +597,7 @@ function CarreauNaissance({ card, setCard }: { card: CardState; setCard: React.D
           <span className="text-sm">🕐</span>
           <span className="text-white/60 text-xs">Heure</span>
           <input type="time" value={card.heureNaissance} onChange={e => setCard(p => ({ ...p, heureNaissance: e.target.value }))}
-            className="bg-transparent outline-none text-white text-xs flex-1" />
+            className="bg-transparent outline-none text-white text-xs flex-1 min-w-0" />
         </div>
         <LieuRow value={card.lieuBapteme} onChange={v => setCard(p => ({ ...p, lieuBapteme: v }))} placeholder="Maternite / Hopital" />
       </div>
@@ -612,7 +612,7 @@ function CarreauCommemoration({ card, setCard }: { card: CardState; setCard: Rea
       <CardHeader title="Commemoration" emoji="🕊️" subtitle="En memoire de..." />
       <div className="px-4 py-3 flex gap-4 border-b border-white/15">
         <Photo value={card.photoDefunt} onChange={v => setCard(p => ({ ...p, photoDefunt: v }))} label="Photo" />
-        <div className="flex-1 space-y-2">
+        <div className="flex-1 min-w-0 space-y-2">
           <Field value={card.nomDefunt} onChange={v => setCard(p => ({ ...p, nomDefunt: v }))} placeholder="Nom du defunt(e)" className="font-bold text-base" />
           <DateRow value={card.dateDeces} onChange={v => setCard(p => ({ ...p, dateDeces: v }))} label="Decede le" />
         </div>
@@ -648,13 +648,13 @@ function CarreauConference({ card, setCard }: { card: CardState; setCard: React.
           <Photo value={card.photoIntervenant} onChange={v => setCard(p => ({ ...p, photoIntervenant: v }))} label="Intervenant" />
           <span className="text-white/40 text-[10px] text-center">Orateur</span>
         </div>
-        <div className="flex-1 space-y-2">
+        <div className="flex-1 min-w-0 space-y-2">
           <Field value={card.nomIntervenant} onChange={v => setCard(p => ({ ...p, nomIntervenant: v }))} placeholder="Nom de l'orateur" className="font-semibold" />
           <Field value={card.but} onChange={v => setCard(p => ({ ...p, but: v }))} placeholder="Theme / Sujet" />
           <div className="flex items-center gap-2 px-2 py-1.5 rounded-lg bg-white/15 border border-white/20">
             <span className="text-sm">🪑</span>
             <input type="text" value={card.message} onChange={e => setCard(p => ({ ...p, message: e.target.value }))}
-              placeholder="Entree libre / Capacite" className="bg-transparent outline-none text-white placeholder-white/30 text-xs flex-1" />
+              placeholder="Entree libre / Capacite" className="bg-transparent outline-none text-white placeholder-white/30 text-xs flex-1 min-w-0" />
           </div>
         </div>
       </div>
@@ -682,7 +682,7 @@ function CarreauWebinaire({ card, setCard }: { card: CardState; setCard: React.D
           <Photo value={card.photoIntervenant} onChange={v => setCard(p => ({ ...p, photoIntervenant: v }))} label="Orateur" />
           <span className="text-white/40 text-[10px]">Orateur</span>
         </div>
-        <div className="flex-1 space-y-2">
+        <div className="flex-1 min-w-0 space-y-2">
           <Field value={card.nomIntervenant} onChange={v => setCard(p => ({ ...p, nomIntervenant: v }))} placeholder="Nom de l'orateur" className="font-semibold" />
           <Field value={card.but} onChange={v => setCard(p => ({ ...p, but: v }))} placeholder="Sujet aborde" />
         </div>
@@ -692,12 +692,12 @@ function CarreauWebinaire({ card, setCard }: { card: CardState; setCard: React.D
         <div className="flex items-center gap-2 px-3 py-2 rounded-lg bg-white/15 border border-white/20">
           <span className="text-sm">📡</span>
           <input type="text" value={card.plateforme} onChange={e => setCard(p => ({ ...p, plateforme: e.target.value }))}
-            placeholder="Lieu ou lien de la diffusion..." className="bg-transparent outline-none text-white placeholder-white/30 text-sm flex-1" />
+            placeholder="Lieu ou lien de la diffusion..." className="bg-transparent outline-none text-white placeholder-white/30 text-sm flex-1 min-w-0" />
         </div>
         <div className="flex items-center gap-2 px-3 py-2 rounded-lg bg-white/15 border border-white/20">
           <span className="text-sm">🔗</span>
           <input type="text" value={card.lienReunion} onChange={e => setCard(p => ({ ...p, lienReunion: e.target.value }))}
-            placeholder="Lien d'inscription" className="bg-transparent outline-none text-white placeholder-white/30 text-sm flex-1" />
+            placeholder="Lien d'inscription" className="bg-transparent outline-none text-white placeholder-white/30 text-sm flex-1 min-w-0" />
         </div>
       </div>
       <div className="px-4 py-3">
@@ -729,7 +729,7 @@ function CarreauUrgence({ card, setCard }: { card: CardState; setCard: React.Dis
         <div className="flex items-center gap-2 px-3 py-2 rounded-lg bg-white/15 border border-white/20">
           <span className="text-sm">🏥</span>
           <input type="text" value={card.etablissement} onChange={e => setCard(p => ({ ...p, etablissement: e.target.value }))}
-            placeholder="Hopital / Clinique / Contact" className="bg-transparent outline-none text-white placeholder-white/30 text-sm flex-1" />
+            placeholder="Hopital / Clinique / Contact" className="bg-transparent outline-none text-white placeholder-white/30 text-sm flex-1 min-w-0" />
         </div>
         <LieuRow value={card.lieuDeces} onChange={v => setCard(p => ({ ...p, lieuDeces: v }))} placeholder="Lieu de l'urgence" />
       </div>
@@ -767,7 +767,7 @@ function CarreauAnniversaire({ card, setCard }: { card: CardState; setCard: Reac
           <div className="flex flex-col items-center gap-1">
             <Photo value={card.photoBebe} onChange={v => setCard(p => ({ ...p, photoBebe: v }))} label="Photo" />
           </div>
-          <div className="flex-1 space-y-2">
+          <div className="flex-1 min-w-0 space-y-2">
             <Field value={card.prenomBebe} onChange={v => setCard(p => ({ ...p, prenomBebe: v }))} placeholder="Prenom / Nom" className="text-lg font-bold" />
             <div className="flex items-center gap-2 px-3 py-2 rounded-lg bg-white/15 border border-white/20">
               <span className="text-sm">🎂</span>
@@ -776,13 +776,13 @@ function CarreauAnniversaire({ card, setCard }: { card: CardState; setCard: Reac
                 className="bg-transparent outline-none text-white placeholder-white/30 text-sm flex-1 w-12" />
               <span className="text-white/50 text-xs">ans</span>
             </div>
-            <div className="flex gap-2">
+            <div className="flex flex-wrap gap-2">
               <button onClick={() => setCard(p => ({ ...p, but: p.but === "fille" ? "" : "fille" }))}
-                className={`flex-1 px-2 py-1.5 rounded-lg text-xs font-semibold border transition-all ${isFille ? "bg-pink-400 border-pink-300 text-white" : "bg-white/10 border-white/20 text-white/60"}`}>
+                className={`flex-1 whitespace-nowrap px-2 py-1.5 rounded-lg text-xs font-semibold border transition-all ${isFille ? "bg-pink-400 border-pink-300 text-white" : "bg-white/10 border-white/20 text-white/60"}`}>
                 🎀 Fille
               </button>
               <button onClick={() => setCard(p => ({ ...p, but: p.but === "garcon" ? "" : "garcon" }))}
-                className={`flex-1 px-2 py-1.5 rounded-lg text-xs font-semibold border transition-all ${isGarcon ? "bg-blue-400 border-blue-300 text-white" : "bg-white/10 border-white/20 text-white/60"}`}>
+                className={`flex-1 whitespace-nowrap px-2 py-1.5 rounded-lg text-xs font-semibold border transition-all ${isGarcon ? "bg-blue-400 border-blue-300 text-white" : "bg-white/10 border-white/20 text-white/60"}`}>
                 👦 Garcon
               </button>
             </div>
@@ -831,7 +831,7 @@ function CarreauFete({ card, setCard }: { card: CardState; setCard: React.Dispat
         <div className="flex flex-col items-center gap-1">
           <Photo value={card.photoBebe} onChange={v => setCard(p => ({ ...p, photoBebe: v }))} label="Photo" />
         </div>
-        <div className="flex-1 space-y-2">
+        <div className="flex-1 min-w-0 space-y-2">
           <Field value={card.prenomBebe} onChange={v => setCard(p => ({ ...p, prenomBebe: v }))} placeholder="Nom / Personne concernee" className="font-bold text-base" />
           <Field value={card.parents} onChange={v => setCard(p => ({ ...p, parents: v }))} placeholder="Organise par..." />
         </div>
@@ -914,7 +914,7 @@ function CarreauAide({ card, setCard }: { card: CardState; setCard: React.Dispat
 
       <div className="px-4 py-2 border-b border-white/15">
         <Section icon="⚠️" label="Niveau d'urgence" />
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           {niveaux.map(n => (
             <button key={n} onClick={() => setCard(p => ({ ...p, typeEvenement: p.typeEvenement === n ? "" : n }))}
               className={`flex-1 py-2 rounded-lg text-xs border font-semibold transition-all ${card.typeEvenement === n ? "bg-white/35 border-white/60 text-white" : "bg-white/10 border-white/25 text-white/55"}`}>
@@ -941,7 +941,7 @@ function CarreauAide({ card, setCard }: { card: CardState; setCard: React.Dispat
         <div className="flex items-center gap-2 px-3 py-2 rounded-lg bg-white/15 border border-white/20">
           <span className="text-sm">📞</span>
           <input type="tel" value={card.contact} onChange={e => setCard(p => ({ ...p, contact: e.target.value }))}
-            placeholder="Numero a appeler" className="bg-transparent outline-none text-white placeholder-white/30 text-sm flex-1" />
+            placeholder="Numero a appeler" className="bg-transparent outline-none text-white placeholder-white/30 text-sm flex-1 min-w-0" />
         </div>
         <LieuRow value={card.lieuDeces} onChange={v => setCard(p => ({ ...p, lieuDeces: v }))} placeholder="Ou se rendre / Adresse" />
       </div>
@@ -992,7 +992,7 @@ function CarreauEmploi({ card, setCard }: { card: CardState; setCard: React.Disp
         <div className="flex items-center gap-2 px-3 py-2 rounded-lg bg-white/15 border border-white/20">
           <span className="text-sm">📞</span>
           <input type="tel" value={card.contact} onChange={e => setCard(p => ({ ...p, contact: e.target.value }))}
-            placeholder="Telephone / Email de contact" className="bg-transparent outline-none text-white placeholder-white/30 text-sm flex-1" />
+            placeholder="Telephone / Email de contact" className="bg-transparent outline-none text-white placeholder-white/30 text-sm flex-1 min-w-0" />
         </div>
         <LieuRow value={card.lieuReunion} onChange={v => setCard(p => ({ ...p, lieuReunion: v }))} placeholder="Lieu de travail / Quartier" />
         <DateRow value={card.dateMarriage} onChange={v => setCard(p => ({ ...p, dateMarriage: v }))} label="Date limite" />
@@ -1009,7 +1009,7 @@ function CarreauCondoleances({ card, setCard }: { card: CardState; setCard: Reac
       <CardHeader title="Condoléances" emoji="💙" subtitle="Message de soutien et compassion" />
       <div className="px-4 py-3 flex items-center gap-4 border-b border-white/15">
         <Photo value={card.photoDefunt} onChange={v => setCard(p => ({ ...p, photoDefunt: v }))} label="Photo" />
-        <div className="flex-1 space-y-2">
+        <div className="flex-1 min-w-0 space-y-2">
           <Field value={card.nomDefunt} onChange={v => setCard(p => ({ ...p, nomDefunt: v }))} placeholder="Nom du défunt / de la personne endeuillée" className="font-bold text-base" />
           <Field value={card.prenomBebe} onChange={v => setCard(p => ({ ...p, prenomBebe: v }))} placeholder="De la part de (nom, famille...)" />
         </div>
@@ -1045,7 +1045,7 @@ function CarreauFelicitations({ card, setCard }: { card: CardState; setCard: Rea
       </div>
       <div className="px-4 py-3 flex items-center gap-4 border-b border-white/15">
         <Photo value={card.photoBebe} onChange={v => setCard(p => ({ ...p, photoBebe: v }))} label="Photo" />
-        <div className="flex-1 space-y-2">
+        <div className="flex-1 min-w-0 space-y-2">
           <Field value={card.prenomBebe} onChange={v => setCard(p => ({ ...p, prenomBebe: v }))} placeholder="Nom de la personne / famille félicitée" className="font-bold text-base" />
         </div>
       </div>
@@ -1068,7 +1068,7 @@ function CarreauRemerciement({ card, setCard }: { card: CardState; setCard: Reac
       <CardHeader title="Remerciement" emoji="🙌" subtitle="Exprimer votre gratitude" />
       <div className="px-4 py-3 flex items-center gap-4 border-b border-white/15">
         <Photo value={card.photoFF} onChange={v => setCard(p => ({ ...p, photoFF: v }))} label="Photo" />
-        <div className="flex-1 space-y-2">
+        <div className="flex-1 min-w-0 space-y-2">
           <Field value={card.prenomBebe} onChange={v => setCard(p => ({ ...p, prenomBebe: v }))} placeholder="À qui ? (nom, famille, organisation...)" className="font-bold text-base" />
           <Field value={card.titre} onChange={v => setCard(p => ({ ...p, titre: v }))} placeholder="Pour quoi ? (aide, soutien, service...)" />
         </div>
@@ -1120,7 +1120,7 @@ function CarreauAppelCommunaute({ card, setCard }: { card: CardState; setCard: R
         <div className="flex items-center gap-2 px-3 py-2 rounded-lg bg-white/15 border border-white/20">
           <span className="text-sm">📞</span>
           <input type="tel" value={card.contact} onChange={e => setCard(p => ({ ...p, contact: e.target.value }))}
-            placeholder="Contact" className="bg-transparent outline-none text-white placeholder-white/30 text-sm flex-1" />
+            placeholder="Contact" className="bg-transparent outline-none text-white placeholder-white/30 text-sm flex-1 min-w-0" />
         </div>
       </div>
     </div>
@@ -1146,7 +1146,7 @@ function CarreauTemoignage({ card, setCard }: { card: CardState; setCard: React.
       </div>
       <div className="px-4 py-3 flex items-center gap-4 border-b border-white/15">
         <Photo value={card.photoFF} onChange={v => setCard(p => ({ ...p, photoFF: v }))} label="Photo" />
-        <div className="flex-1 space-y-2">
+        <div className="flex-1 min-w-0 space-y-2">
           <Field value={card.prenomBebe} onChange={v => setCard(p => ({ ...p, prenomBebe: v }))} placeholder="Votre nom (ou rester anonyme)" className="font-bold text-base" />
           <Field value={card.titre} onChange={v => setCard(p => ({ ...p, titre: v }))} placeholder="Titre de votre témoignage" />
         </div>
@@ -1188,7 +1188,7 @@ function CarreauCommunique({ card, setCard }: { card: CardState; setCard: React.
       </div>
       <div className="px-4 py-3 flex items-center gap-4 border-b border-white/15">
         <Photo value={card.photoIntervenant} onChange={v => setCard(p => ({ ...p, photoIntervenant: v }))} label="Logo / Photo" />
-        <div className="flex-1 space-y-2">
+        <div className="flex-1 min-w-0 space-y-2">
           <Field value={card.parents} onChange={v => setCard(p => ({ ...p, parents: v }))} placeholder="Organisation / Autorité émettrice" className="font-bold text-base" />
           <Field value={card.titre} onChange={v => setCard(p => ({ ...p, titre: v }))} placeholder="Objet du communiqué" />
         </div>
@@ -1206,7 +1206,7 @@ function CarreauCommunique({ card, setCard }: { card: CardState; setCard: React.
         <div className="flex items-center gap-2 px-3 py-2 rounded-lg bg-white/15 border border-white/20">
           <span className="text-sm">📞</span>
           <input type="text" value={card.contact} onChange={e => setCard(p => ({ ...p, contact: e.target.value }))}
-            placeholder="Contact / Email officiel" className="bg-transparent outline-none text-white placeholder-white/30 text-sm flex-1" />
+            placeholder="Contact / Email officiel" className="bg-transparent outline-none text-white placeholder-white/30 text-sm flex-1 min-w-0" />
         </div>
       </div>
     </div>
@@ -1221,7 +1221,7 @@ function CarreauDemandePardon({ card, setCard }: { card: CardState; setCard: Rea
       <CardHeader title="Demande de Pardon" emoji="🤝" subtitle="Réconciliation et paix" />
       <div className="px-4 py-3 flex items-center gap-4 border-b border-white/15">
         <Photo value={card.photoFF} onChange={v => setCard(p => ({ ...p, photoFF: v }))} label="Photo" />
-        <div className="flex-1 space-y-2">
+        <div className="flex-1 min-w-0 space-y-2">
           <Field value={card.prenomBebe} onChange={v => setCard(p => ({ ...p, prenomBebe: v }))} placeholder="De qui ? (votre nom)" className="font-bold text-base" />
           <Field value={card.epoux} onChange={v => setCard(p => ({ ...p, epoux: v }))} placeholder="À qui ? (nom de la personne, famille, communauté...)" />
         </div>
@@ -2046,7 +2046,7 @@ export default function InfoWallou() {
                   <button key={t.type} onClick={() => handleSelect(t.type)}
                     className={`bg-gradient-to-br ${t.bg} rounded-2xl overflow-hidden border border-white/8 active:scale-95 transition-all duration-200 group`}
                     style={{ boxShadow: "0 4px 20px rgba(0,0,0,0.4)" }}>
-                    <div className="px-4 py-5 flex flex-col items-start gap-2">
+                    <div className="px-3 sm:px-4 py-5 flex flex-col items-start gap-2">
                       <span className="text-4xl group-hover:scale-110 transition-transform duration-200">{t.emoji}</span>
                       <span className="text-white font-bold text-[11px] min-[375px]:text-sm leading-tight text-left">{t.label}</span>
                     </div>
@@ -2088,7 +2088,7 @@ export default function InfoWallou() {
                   <span className="text-indigo-300 font-black text-base">10 000 FG</span>
                 </div>
               </div>
-              <div className="flex gap-3">
+              <div className="flex flex-wrap gap-3">
                 <button onClick={() => setShowAcheterPoints(false)}
                   className="flex-1 py-2.5 rounded-xl text-sm font-semibold text-gray-400 hover:text-white transition-colors"
                   style={{ background: "rgba(255,255,255,0.06)" }}>
@@ -2280,7 +2280,7 @@ export default function InfoWallou() {
               <p className="text-gray-600 text-xs mb-4">
                 Contactez l'administrateur par message pour acheter vos points.
               </p>
-              <div className="flex gap-3">
+              <div className="flex flex-wrap gap-3">
                 <button onClick={() => setShowAcheterPoints(false)}
                   className="flex-1 py-2.5 rounded-xl text-sm font-semibold text-gray-400 hover:text-white transition-colors"
                   style={{ background: "rgba(255,255,255,0.06)" }}>

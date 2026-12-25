@@ -88,7 +88,7 @@ export function TermsModal({ onAccept, onDecline }: TermsModalProps) {
               {tr("J'ai lu et j'accepte les")} <strong>{tr("Conditions d'Utilisation")}</strong> {tr("de la plateforme.")}
             </span>
           </label>
-          <div className="flex gap-3">
+          <div className="flex flex-wrap gap-3">
             <button onClick={onDecline}
               className="flex-1 py-2.5 rounded-xl border-2 font-semibold text-sm text-gray-500 border-gray-200 hover:bg-gray-100 transition-all">
               {tr("Refuser")}

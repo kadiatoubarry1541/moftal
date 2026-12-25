@@ -2,6 +2,7 @@ import { useState, useEffect, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
 import { config } from "../config/api";
 import { useTraduction } from "../i18n/traduction";
+import PaiementsATraiter from "../components/PaiementsATraiter";
 import LogoArbreFamille from "../components/LogoArbreFamille";
 
 interface Donnees {
@@ -111,7 +112,7 @@ export default function AdminDiagnostic() {
   return (
     <div className="min-h-screen bg-gray-50">
       <div className="bg-gradient-to-r from-emerald-700 to-emerald-900 text-white px-6 py-5 flex items-center gap-4">
-        <button onClick={() => navigate("/admin")} className="text-white/80 hover:text-white transition-colors">
+        <button onClick={() => navigate("/admin")} className="text-white/80 hover:text-white transition-colors whitespace-nowrap shrink-0">
           {tr("← Retour Admin")}
         </button>
         <div>
@@ -123,7 +124,7 @@ export default function AdminDiagnostic() {
       </div>
 
       <div className="max-w-4xl mx-auto px-4 py-8 space-y-6">
-        <div className="flex items-center justify-between bg-white rounded-2xl border border-gray-200 shadow-sm px-5 py-4">
+        <div className="flex flex-wrap items-center justify-between gap-3 bg-white rounded-2xl border border-gray-200 shadow-sm px-5 py-4">
           <div>
             <p className="text-sm text-gray-500">
               {verifieLe ? <>{tr("Dernière vérification :")} <span className="font-semibold text-gray-700">{fmtDate(verifieLe)}</span></> : "—"}
@@ -254,6 +255,8 @@ export default function AdminDiagnostic() {
             </div>
           </div>
         ) : null}
+
+        <PaiementsATraiter />
 
         {/* Journal des erreurs */}
         <div className="bg-white rounded-2xl border border-gray-200 shadow-sm p-5">

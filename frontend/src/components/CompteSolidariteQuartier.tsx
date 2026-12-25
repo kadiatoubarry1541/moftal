@@ -357,7 +357,7 @@ const CompteSolidariteQuartier = forwardRef<CompteSolidariteQuartierHandle, Prop
                       </div>
                       {showDemande && (
                         <div className="space-y-2">
-                          <div className="flex gap-2">
+                          <div className="flex flex-wrap gap-2">
                             <button
                               onClick={() => setDemandeForm(f => ({ ...f, type: 'sante' }))}
                               className={`flex-1 py-1.5 rounded-full text-xs font-bold ${demandeForm.type === 'sante' ? 'bg-emerald-600 text-white' : 'bg-white border text-gray-600'}`}
@@ -397,7 +397,7 @@ const CompteSolidariteQuartier = forwardRef<CompteSolidariteQuartierHandle, Prop
                             className="w-full border rounded-lg px-3 py-2 text-sm"
                             rows={2}
                           />
-                          <div className="flex gap-2">
+                          <div className="flex flex-wrap gap-2">
                             <button onClick={() => setShowDemande(false)} className="flex-1 py-2 rounded-full border text-sm font-bold text-gray-600">Annuler</button>
                             <button onClick={envoyerDemande} disabled={demandeLoading} className="flex-1 py-2 rounded-full bg-cyan-700 text-white text-sm font-bold disabled:opacity-50">Envoyer</button>
                           </div>
@@ -426,7 +426,7 @@ const CompteSolidariteQuartier = forwardRef<CompteSolidariteQuartierHandle, Prop
                             Demandé par {d.demandeurNom} · {d.confirmations.length}/{compte.seuilConfirmation} confirmation(s)
                           </p>
                           {d.statut === 'en_attente' && compte.estChef && (
-                            <div className="flex gap-2 pt-1">
+                            <div className="flex flex-wrap gap-2 pt-1">
                               {!d.confirmations.some(c => c.numeroH === myNumeroH) && (
                                 <button onClick={() => confirmer(d.id)} className="flex-1 py-1.5 rounded-full bg-green-600 text-white text-xs font-bold">
                                   Confirmer

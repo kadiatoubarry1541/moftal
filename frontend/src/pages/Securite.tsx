@@ -218,7 +218,7 @@ export default function Securite() {
       {/* Header */}
       <div className="bg-white dark:bg-gray-800 shadow-sm border-b border-gray-200 dark:border-gray-700">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex justify-between items-center py-6">
+          <div className="flex flex-wrap justify-between items-center py-6 gap-3">
             <div>
               <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 dark:text-gray-100">
                 🛡️ {tr("Sécurité")}
@@ -227,7 +227,7 @@ export default function Securite() {
                 {tr("Contacts des agents de sécurité")}
               </p>
             </div>
-            <div className="flex space-x-4">
+            <div className="flex flex-wrap gap-4">
               {!integre && (
               <button
                 onClick={() => navigate("/compte")}

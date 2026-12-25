@@ -332,7 +332,7 @@ export default function ReseauPro() {
             <div style={{ fontSize: 12, color: "rgba(255,255,255,.8)" }}>Réseau de {cfg.peerLabel} · Communauté & Annonces</div>
           </div>
         </div>
-        <button onClick={() => navigate("/gestion-interne")} style={{ padding: "8px 16px", background: "rgba(255,255,255,.2)", color: "white", border: "1px solid rgba(255,255,255,.3)", borderRadius: 8, cursor: "pointer", fontSize: 13 }}>← Retour</button>
+        <button onClick={() => navigate("/gestion-interne")} style={{ whiteSpace: "nowrap", flexShrink: 0, padding: "8px 16px", background: "rgba(255,255,255,.2)", color: "white", border: "1px solid rgba(255,255,255,.3)", borderRadius: 8, cursor: "pointer", fontSize: 13 }}>← Retour</button>
       </div>
 
       {/* Tabs */}

@@ -290,7 +290,7 @@ export default function Solidarite({ embedded = false }: { embedded?: boolean } 
       {!embedded && (
         <div className="bg-white shadow-sm border-b">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="flex justify-between items-center gap-3 py-3">
+            <div className="flex flex-wrap justify-between items-center gap-3 py-3">
               <h1 className="text-xl font-bold text-gray-900">🤝 {t('nav.dons')}</h1>
               <button
                 onClick={() => navigate('/moi')}
@@ -343,7 +343,7 @@ export default function Solidarite({ embedded = false }: { embedded?: boolean } 
             {/* Navigation sous-onglets pour Dons */}
             <div className="bg-white border-b">
               <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                <nav className="flex gap-2 py-2">
+                <nav className="flex flex-wrap gap-2 py-2">
                   {[
                     { id: 'pauvres', label: t('solidarite.subtab_pauvres'), icon: '👥' },
                     { id: 'mes-dons', label: t('solidarite.subtab_mes_dons'), icon: '💝' }
@@ -414,8 +414,8 @@ export default function Solidarite({ embedded = false }: { embedded?: boolean } 
                     </p>
                     <p className="text-sm text-gray-600 mt-2">
                       <strong>Comment cette liste est alimentée :</strong> Lorsqu'une famille rencontre un problème qu'elle ne peut pas gérer seule, elle le signale ici. Deux types de problèmes sont reconnus :<br/>
-                      <span className="inline-flex items-center gap-1 mt-1">🏥 <strong>Problème de santé</strong> — maladie, blessure, handicap, frais médicaux</span><br/>
-                      <span className="inline-flex items-center gap-1">🍽️ <strong>Problème de nourriture</strong> — manque de repas, famille sans ressources alimentaires</span>
+                      <span className="inline-block mt-1">🏥 <strong>Problème de santé</strong> — maladie, blessure, handicap, frais médicaux</span><br/>
+                      <span className="inline-block mt-1">🍽️ <strong>Problème de nourriture</strong> — manque de repas, famille sans ressources alimentaires</span>
                     </p>
                   </div>
                   {poorLoadError ? (
@@ -586,7 +586,7 @@ export default function Solidarite({ embedded = false }: { embedded?: boolean } 
 
       {/* Modal de don */}
       {showDonationForm && selectedPoorPerson && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
           <div className="bg-white rounded-lg p-6 w-full max-w-md">
             <h3 className="text-xl font-bold text-gray-900 mb-4">
               💝 Faire un Don à {selectedPoorPerson.prenom} {selectedPoorPerson.nomFamille}
@@ -647,7 +647,7 @@ export default function Solidarite({ embedded = false }: { embedded?: boolean } 
                 />
               </div>
             </div>
-            <div className="flex space-x-3 mt-6">
+            <div className="flex flex-wrap gap-3 mt-6">
               <button
                 onClick={() => setShowDonationForm(false)}
                 className="flex-1 bg-gray-300 hover:bg-gray-400 text-gray-700 py-2 px-4 rounded-lg transition-colors"

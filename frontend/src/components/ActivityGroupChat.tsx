@@ -183,7 +183,7 @@ export function ActivityGroupChat({ group, myNumeroH, userData }: { group: Activ
 
   return (
     <div className="bg-white rounded-lg overflow-hidden flex flex-col" style={{ minHeight: '480px', maxHeight: '75vh' }}>
-      <div className="flex gap-2 p-2 border-b bg-gray-50">
+      <div className="flex flex-wrap gap-2 p-2 border-b bg-gray-50">
         <button type="button" onClick={() => setFeedFilter('all')}
           className={`flex-1 py-1.5 rounded-lg text-xs font-medium text-center ${feedFilter === 'all' ? 'bg-gray-800 text-white' : 'bg-gray-100 text-gray-700 hover:bg-gray-200'}`}>
           💬 Messages

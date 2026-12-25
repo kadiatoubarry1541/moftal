@@ -172,7 +172,7 @@ function MemberCard({ member, badge, onOpen }: { member: Member; badge?: string;
 
 function GroupHeader({ title, onAdd, addLabel }: { title: string; onAdd?: () => void; addLabel?: string }) {
   return (
-    <div className="flex items-center justify-between gap-2 mb-2">
+    <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
       <h2 className="text-sm font-bold text-gray-700 dark:text-gray-300 uppercase tracking-wide">{title}</h2>
       {onAdd && (
         <button type="button" onClick={onAdd}
@@ -266,7 +266,7 @@ function EntryCard({
       {entry.type === 'video' && <video controls src={entry.content} className="w-full rounded-lg max-h-64" />}
 
       {isFounder && (
-        <div className="mt-3 flex gap-2">
+        <div className="mt-3 flex flex-wrap gap-2">
           <button
             disabled={busy}
             onClick={toggleVisibility}
@@ -334,7 +334,7 @@ function AddEntryModal({ onClose, onSave }: {
       >
         <h3 className="text-lg font-bold text-gray-900 dark:text-white mb-3">📖 Ajouter au Livre</h3>
 
-        <div className="flex gap-2 mb-4">
+        <div className="flex flex-wrap gap-2 mb-4">
           {(['texte', 'audio', 'video'] as const).map((t) => (
             <button
               key={t}
@@ -403,7 +403,7 @@ function AddEntryModal({ onClose, onSave }: {
 
         {error && <p className="text-sm text-red-600 mb-3">{error}</p>}
 
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           <button
             onClick={onClose}
             className="flex-1 py-2 rounded-lg border border-gray-200 dark:border-gray-600 text-gray-700 dark:text-gray-300 text-sm font-medium"
@@ -808,7 +808,7 @@ export default function Noyau() {
                 )}
 
                 <div className="mb-4">
-                  <div className="flex items-center justify-between mb-2">
+                  <div className="flex flex-wrap items-center justify-between mb-2 gap-3">
                     <h2 className="text-sm font-bold text-gray-700 dark:text-gray-300 uppercase tracking-wide">
                       📖 Le Livre
                     </h2>

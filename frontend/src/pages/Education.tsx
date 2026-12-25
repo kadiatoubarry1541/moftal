@@ -951,7 +951,7 @@ export default function Education() {
                         <span className="text-sm font-medium">⭐ {professor.ratings}/5</span>
                       </div>
                     </div>
-                    <div className="flex space-x-2">
+                    <div className="flex flex-wrap gap-2">
                       <button
                         onClick={() => handleProfessorRequest(professor)}
                         className="flex-1 bg-green-600 hover:bg-green-700 text-white py-2 px-4 rounded-lg transition-colors"
@@ -986,7 +986,7 @@ export default function Education() {
                   )}
                 </div>
               </div>
-              <nav className="flex space-x-4 mb-6">
+              <nav className="flex flex-wrap gap-4 mb-6">
                 {[
                   { id: 'audio', label: t('education.tab_audio'), icon: '🎵' },
                   { id: 'video', label: t('education.tab_video'), icon: '🎥' },
@@ -1419,7 +1419,7 @@ export default function Education() {
         const mediaUrl = typeof c === 'string' ? c : c?.mediaUrl;
         const text = typeof c === 'string' ? undefined : c?.text;
         return (
-          <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+          <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
             <div className="bg-white rounded-lg p-6 w-full max-w-2xl max-h-[90vh] overflow-y-auto">
               <div className="flex justify-between items-center mb-4">
                 <h3 className="text-xl font-bold text-gray-900">{selectedCourse.title}</h3>
@@ -1453,7 +1453,7 @@ export default function Education() {
 
       {/* Modal de demande de professeur */}
       {showProfessorRequestForm && selectedProfessor && (
-          <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+          <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
           <div className="bg-white rounded-lg p-6 w-full max-w-md">
             <h3 className="text-xl font-bold text-gray-900 mb-4">
               {t('education.request_from')} {selectedProfessor.name}
@@ -1515,7 +1515,7 @@ export default function Education() {
 
       {/* Modal de demande de stage */}
       {showStageRequestForm && selectedStage && (
-          <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+          <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
           <div className="bg-white rounded-lg p-6 w-full max-w-md">
             <h3 className="text-xl font-bold text-gray-900 mb-4">
               Demander: {selectedStage.title}

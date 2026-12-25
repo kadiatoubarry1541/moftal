@@ -138,7 +138,7 @@ export default function PolitiqueConfidentialite() {
 
         <button
           onClick={() => navigate(-1)}
-          className="shrink-0 whitespace-nowrap w-full py-3 bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-xl transition-colors"
+          className="w-full py-3 bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-xl transition-colors whitespace-nowrap shrink-0"
         >
           {tr("← Retour")}
         </button>

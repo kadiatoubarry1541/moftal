@@ -1,10 +1,31 @@
 import { Server } from 'socket.io';
+import { randomUUID } from 'node:crypto';
 import jwt from 'jsonwebtoken';
 import { config } from '../config.js';
 
 let io = null;
 // numeroH → ses connexions ouvertes (téléphone, ordinateur, application…)
 const onlineUsers = new Map();
+
+// Appels qui sonnent encore : « appelant→appelé ». L'offre est gardée le temps de
+// la sonnerie : la personne qui ouvre Moftal depuis la notification peut répondre.
+const appelsEnAttente = new Map();
+export const DUREE_SONNERIE_S = 60;
+const cleAppel = (de, a) => `${de}→${a}`;
+
+/** Fin de la sonnerie. manque = personne n'a répondu : gardé dans les notifications. */
+function finirSonnerie(de, a, manque) {
+  const appel = appelsEnAttente.get(cleAppel(de, a));
+  if (!appel) return;
+  clearTimeout(appel.fin);
+  appelsEnAttente.delete(cleAppel(de, a));
+  if (!manque) return;
+  import('./models/Notification.js')
+    .then(({ default: Notification }) => Notification.createNotification({
+      recipientNumeroH: a, type: 'appel_manque', title: '📵 Appel manqué', message: `${appel.donnees.callerName} vous a appelé.`,
+    }))
+    .catch((e) => console.error('Appel manqué :', e.message));
+}
 
 /** Envoie à tous les appareils connectés de cette personne. */
 function envoyerA(numeroH, evenement, donnees) {
@@ -127,17 +148,50 @@ export function initSocket(httpServer, corsOrigins) {
     // Appel sortant : l'appelant envoie une offre SDP
     socket.on('call-offer', ({ to, offer, callType }) => {
       autorises.delete(to); // nouvel appel : le lien est revérifié
-      siAutorise(to, () => envoyerA(to, 'incoming-call', {
-        from: numeroH,
-        // Nom fixé par le serveur : un appelant ne peut pas se faire passer pour un autre
-        callerName: `${prenom || ''} ${nomFamille || ''}`.trim() || 'Membre Moftal',
-        offer,
-        callType: callType || 'audio'
-      }));
+      siAutorise(to, () => {
+        const donnees = {
+          id: randomUUID(),
+          from: numeroH,
+          // Nom fixé par le serveur : un appelant ne peut pas se faire passer pour un autre
+          callerName: `${prenom || ''} ${nomFamille || ''}`.trim() || 'Membre Moftal',
+          offer,
+          callType: callType === 'video' ? 'video' : 'audio'
+        };
+        finirSonnerie(numeroH, to, false); // rappel tout de suite : remplace le précédent
+        const fin = setTimeout(() => finirSonnerie(numeroH, to, true), DUREE_SONNERIE_S * 1000);
+        fin.unref?.();
+        appelsEnAttente.set(cleAppel(numeroH, to), { donnees, adresses: [], fin, a: to });
+        envoyerA(to, 'incoming-call', donnees);
+        import('./services/notificationMessages.js')
+          .then(({ notifierAppel }) => notifierAppel({
+            destinataire: to, appelant: numeroH, nom: donnees.callerName, video: donnees.callType === 'video', duree: DUREE_SONNERIE_S,
+          }))
+          .catch((e) => console.error('Notification d’appel :', e.message));
+      });
+    });
+
+    // Serveur relais (facultatif, réglé sur le serveur) : fait passer l'appel quand
+    // les deux téléphones sont sur des réseaux qui se bloquent l'un l'autre.
+    // Donné aux personnes connectées seulement, jamais écrit dans le site.
+    socket.on('serveurs-appel', (repondre) => {
+      if (typeof repondre !== 'function') return;
+      const urls = (process.env.TURN_URLS || '').split(',').map((u) => u.trim()).filter(Boolean);
+      repondre(urls.length ? [{ urls, username: process.env.TURN_USERNAME || '', credential: process.env.TURN_PASSWORD || '' }] : []);
+    });
+
+    // Moftal vient de s'ouvrir (ou de retrouver le réseau) : l'appel qui sonne
+    // encore lui est remis, avec les adresses de connexion déjà reçues
+    socket.on('pret-appels', () => {
+      for (const { donnees, adresses, a } of appelsEnAttente.values()) {
+        if (a !== numeroH) continue;
+        socket.emit('incoming-call', donnees);
+        for (const candidate of adresses) socket.emit('ice-candidate', { from: donnees.from, candidate });
+      }
     });
 
     // Réponse de l'appelé
     socket.on('call-answer', ({ to, answer }) => {
+      finirSonnerie(to, numeroH, false);
       siAutorise(to, () => envoyerA(to, 'call-answered', { from: numeroH, answer }));
       // Décroché ici : ses autres appareils arrêtent de sonner
       socket.to(`user-${numeroH}`).emit('call-ended', { from: to });
@@ -145,16 +199,25 @@ export function initSocket(httpServer, corsOrigins) {
 
     // Échange de candidats ICE
     socket.on('ice-candidate', ({ to, candidate }) => {
-      siAutorise(to, () => envoyerA(to, 'ice-candidate', { from: numeroH, candidate }));
+      siAutorise(to, () => {
+        const adresses = appelsEnAttente.get(cleAppel(numeroH, to))?.adresses;
+        if (adresses && adresses.length < 100) adresses.push(candidate);
+        envoyerA(to, 'ice-candidate', { from: numeroH, candidate });
+      });
     });
 
     // Fin d'appel
     socket.on('call-end', ({ to }) => {
-      siAutorise(to, () => envoyerA(to, 'call-ended', { from: numeroH }));
+      siAutorise(to, () => {
+        finirSonnerie(numeroH, to, true); // raccroché avant la réponse : appel manqué
+        finirSonnerie(to, numeroH, false);
+        envoyerA(to, 'call-ended', { from: numeroH });
+      });
     });
 
     // Appel refusé
     socket.on('call-rejected', ({ to }) => {
+      finirSonnerie(to, numeroH, false);
       siAutorise(to, () => envoyerA(to, 'call-rejected', { from: numeroH }));
       socket.to(`user-${numeroH}`).emit('call-ended', { from: to });
     });
