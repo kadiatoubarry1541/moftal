@@ -1,3 +1,4 @@
+import { uneSeuleFois } from '../utils/uneSeuleFois.js';
 import express from 'express';
 import { sansContacts, estUrgence } from '../utils/contactsPro.js';
 import { refusContact } from '../utils/filtreContacts.js';
@@ -31,6 +32,11 @@ import { mesAccesEmploye } from '../utils/accesEmployes.js';
 import { SECTEURS_ECHANGE, tousLesDroits, enregistrerDroits } from '../utils/droitsEchange.js';
 import { PRIX_VENDEUR_ECHANGE } from './payment.js';
 import { notifier } from '../utils/notifier.js';
+import { finEssaiGratuit } from '../utils/lancement.js';
+
+/** Métiers qui ont une gestion interne, et le début du code de leur établissement. */
+const PREFIXES_GESTION = { clinic: 'CLIN', school: 'ECO', enterprise: 'ENT', mosque: 'MSQ', madrasa: 'MDS', commerce: 'COM', ngo: 'NGO', journalist: 'JOUR', scientist: 'SCIEN', supplier: 'FOUR', security_agency: 'SECU', vendor: 'VENT', producer: 'PROD', broker: 'BROK', restaurant: 'REST', transport: 'TRANS', mairie: 'MAIR', beauty: 'BEAU', artisan: 'ARTIS', lawyer: 'AVOC', legal_advisor: 'JURI', immobilier: 'IMMO', reseau: 'RESEAU' };
+
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
@@ -138,18 +144,14 @@ function withValidation(account) {
  * gratuit de 3 mois. Utilisé aussi bien par l'endpoint d'approbation que par
  * l'inscription directe d'un admin global (qui n'a personne pour l'approuver).
  *
- * Exception : les vendeurs Échange (moftal_vendor) n'ont AUCUN essai gratuit —
- * ils doivent payer leur abonnement mensuel immédiatement après approbation
- * pour pouvoir publier (voir exchange.js / PRIX_VENDEUR_ECHANGE).
+ * Les vendeurs Échange (moftal_vendor) ont le même essai gratuit.
  */
 export async function finalizeApproval(account, approverUserId) {
-  const mgmtTypes = ['clinic', 'school', 'enterprise', 'mosque', 'madrasa', 'commerce', 'ngo', 'journalist', 'scientist', 'supplier', 'security_agency', 'lawyer', 'legal_advisor'];
   let tenantCode = account.tenant_code || null;
   // Formule « Visibilité + Rendez-vous » : pas de gestion interne ni de site client
   // (sauf Gestion Interne payée à part) → aucun établissement créé.
-  if (mgmtTypes.includes(account.type) && !tenantCode && await compteAGestionInterne(account)) {
-    const prefixMap = { clinic: 'CLIN', school: 'ECO', enterprise: 'ENT', mosque: 'MSQ', madrasa: 'MDS', commerce: 'COM', ngo: 'NGO', journalist: 'JOUR', scientist: 'SCIEN', supplier: 'FOUR', security_agency: 'SECU', lawyer: 'AVOC', legal_advisor: 'JURI' };
-    const prefix = prefixMap[account.type] || 'PRO';
+  if (PREFIXES_GESTION[account.type] && !tenantCode && await compteAGestionInterne(account)) {
+    const prefix = PREFIXES_GESTION[account.type] || 'PRO';
     tenantCode = `${prefix}-GN-${String(account.id).padStart(5, '0')}`;
     await sequelize.query(
       `INSERT INTO management_tenants (tenant_code, type, name, owner_numero_h, logo_url) VALUES (:code, :type, :name, :owner, :logo) ON CONFLICT (tenant_code) DO NOTHING`,
@@ -157,20 +159,8 @@ export async function finalizeApproval(account, approverUserId) {
     );
   }
 
-  if (account.type === 'moftal_vendor') {
-    // Pas d'essai gratuit : le vendeur doit payer son premier mois pour publier.
-    await account.update({
-      status: 'approved',
-      approvedAt: new Date(),
-      approvedBy: approverUserId,
-      isTrial: false,
-      ...(tenantCode ? { tenant_code: tenantCode } : {})
-    });
-    return account;
-  }
-
-  const finEssai = new Date();
-  finEssai.setMonth(finEssai.getMonth() + 3);
+  // 3 mois gratuits, jamais comptés avant le lancement officiel
+  const finEssai = finEssaiGratuit();
 
   await account.update({
     status: 'approved',
@@ -218,7 +208,9 @@ router.get('/verifier-nom', authenticate, async (req, res) => {
 // POST /api/professionals/register - Inscription d'un compte professionnel
 router.post('/register', authenticate, async (req, res) => {
   try {
-    const { type, subSector, name, description, address, city, country, phone, email, services, specialties, photo, justificatifDocument, planType } = req.body;
+    const { subSector, name, description, address, city, country, phone, email, services, specialties, photo, justificatifDocument, planType } = req.body;
+    // Une madrasa s'inscrit comme école (même gestion, plus complète)
+    const type = req.body.type === 'madrasa' ? 'school' : req.body.type;
     // Ni numéro ni e-mail dans les textes publics (règle 5 ; sauf urgences)
     const refusInscription = estUrgence(type) ? null : refusContact(name, description, services, specialties);
     if (refusInscription) return res.status(400).json({ success: false, message: refusInscription });
@@ -607,14 +599,13 @@ router.get('/tenant-icon-badged/:tenantCode', async (req, res) => {
 // gestion qui dessine l'icône (logo, ou initiale sur la couleur du secteur) en PNG
 // 512×512 et l'enregistre ici. « source » dit à partir de quoi elle a été dessinée,
 // pour la redessiner quand le logo change.
-let tenantIconColumnsReady = false;
 async function ensureTenantIconColumns() {
-  if (tenantIconColumnsReady) return;
+  return uneSeuleFois('professionals:ensureTenantIconColumns', async () => {
   await sequelize.query(`
     ALTER TABLE management_tenants ADD COLUMN IF NOT EXISTS icon_png TEXT;
     ALTER TABLE management_tenants ADD COLUMN IF NOT EXISTS icon_source VARCHAR(200);
   `);
-  tenantIconColumnsReady = true;
+  });
 }
 
 // GET /api/professionals/tenant-icon-png/:tenantCode/source — d'où vient l'icône actuelle
@@ -1192,6 +1183,7 @@ router.post('/admin/subscription/:id', authenticate, requireAdmin, async (req, r
 
     // Calcul de la date de validité
     let newValidUntil = account.subscriptionValidUntil;
+    let periodeGardee = false;
     if (validUntil) {
       newValidUntil = new Date(validUntil);
     } else if (status === 'active') {
@@ -1200,9 +1192,12 @@ router.post('/admin/subscription/:id', authenticate, requireAdmin, async (req, r
         newValidUntil = new Date(account.subscriptionValidUntil);
         newValidUntil.setDate(newValidUntil.getDate() + 30);
       } else {
-        // Nouvelle activation : 30 jours depuis aujourd'hui
+        // Nouvelle activation : 30 jours depuis aujourd'hui, sans jamais raccourcir
+        // une période gratuite ou payée encore en cours (compte débloqué par l'admin)
         newValidUntil = new Date();
         newValidUntil.setDate(newValidUntil.getDate() + 30);
+        const enCours = account.subscriptionValidUntil ? new Date(account.subscriptionValidUntil) : null;
+        if (enCours && enCours > newValidUntil) { newValidUntil = enCours; periodeGardee = true; }
       }
     } else if (status === 'blocked' || status === 'overdue') {
       // Pas de changement sur la date (garder l'historique)
@@ -1214,7 +1209,7 @@ router.post('/admin/subscription/:id', authenticate, requireAdmin, async (req, r
       subscriptionStatus: status,
       subscriptionValidUntil: newValidUntil,
       // Dès qu'un admin confirme un paiement (activation manuelle), ce n'est plus un essai
-      ...(status === 'active' ? { isTrial: false } : {})
+      ...(status === 'active' && !periodeGardee ? { isTrial: false } : {})
     });
 
     // Gestion interne créée si elle manque (jamais pour Visibilité + Rendez-vous)
@@ -1235,7 +1230,7 @@ router.post('/admin/subscription/:id', authenticate, requireAdmin, async (req, r
         recipientNumeroH: account.ownerNumeroH,
         type: 'subscription_blocked',
         title: 'Abonnement suspendu',
-        message: `L'accès à votre compte "${account.name}" a été suspendu pour impayé. Contactez l'administrateur pour régulariser.`,
+        message: `L'accès à votre compte "${account.name}" a été suspendu par l'administrateur. Contactez-le pour régulariser.`,
         relatedId: account.id
       });
     }
@@ -1389,7 +1384,7 @@ router.put('/admin/:id/droits-echange', authenticate, requireAdmin, async (req, 
       const LIBELLES = { primaire: 'Alimentation', secondaire: 'Mode & Beauté', tertiaire: 'Maison & Construction', quaternaire: 'Technologie & Véhicules', nourriture: 'Restaurants' };
       const detail = ouverts.map((s) => `${LIBELLES[s]} (${Number(PRIX_VENDEUR_ECHANGE[s]).toLocaleString('fr-FR')} GNF/mois)`).join(', ');
       await notifier(account.ownerNumeroH, 'echange_droit',
-        `🛒 Vous pouvez publier dans la page Échange : ${detail}. Payez l'abonnement vendeur de chaque secteur depuis la page Échange pour commencer à publier.`);
+        `🛒 Vous pouvez publier dans la page Échange : ${detail}, après l'essai. C'est gratuit pendant 3 mois : vous pouvez commencer à publier tout de suite.`);
     }
     const droits = (await tousLesDroits())[account.ownerNumeroH] || [];
     res.json({ success: true, ouverts, droits });

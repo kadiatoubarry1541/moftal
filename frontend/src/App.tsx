@@ -60,7 +60,6 @@ const Probleme = lazy(() => import("./pages/Probleme"));
 const Journalistes = lazy(() => import("./pages/Journalistes"));
 const Transport = lazy(() => import("./pages/Transport"));
 const Mosquee = lazy(() => import("./pages/Mosquee"));
-const Madrasa = lazy(() => import("./pages/Madrasa"));
 const Beaute = lazy(() => import("./pages/Beaute"));
 const Juridique = lazy(() => import("./pages/Juridique"));
 const Artisans = lazy(() => import("./pages/Artisans"));
@@ -77,6 +76,8 @@ const AdminBadges = lazy(() => import("./pages/AdminBadges"));
 const AdminModeration = lazy(() => import("./pages/AdminModeration"));
 const AdminPoints = lazy(() => import("./pages/AdminPoints"));
 const AdminRetraits = lazy(() => import("./pages/AdminRetraits"));
+const AdminProfesseurs = lazy(() => import("./pages/AdminProfesseurs"));
+const AdminZakat = lazy(() => import("./pages/AdminZakat"));
 const AdminVerification = lazy(() => import("./pages/AdminVerification"));
 const AdminAmitieMessages = lazy(() => import("./pages/AdminAmitieMessages"));
 const AcheterPoints = lazy(() => import("./pages/AcheterPoints"));
@@ -170,14 +171,11 @@ const MoftalPay = lazy(() => import("./pages/MoftalPay"));
 const Quartier = lazy(() => import("./pages/Quartier"));
 const Info = lazy(() => import("./pages/Info"));
 const Developpement = lazy(() => import("./pages/Developpement"));
-const Antiquite = lazy(() => import("./pages/Antiquite"));
-const Prehistoire = lazy(() => import("./pages/Prehistoire"));
 const Guinee = lazy(() => import("./pages/Guinee"));
 const BasseGuinee = lazy(() => import("./pages/BasseGuinee"));
 const HauteGuinee = lazy(() => import("./pages/HauteGuinee"));
 const FoutaDjallon = lazy(() => import("./pages/FoutaDjallon"));
 const GuineeForestiere = lazy(() => import("./pages/GuineeForestiere"));
-const TrouverProfesseur = lazy(() => import("./pages/TrouverProfesseur"));
 const Activite1 = lazy(() => import("./pages/Activite1"));
 const Activite2 = lazy(() => import("./pages/Activite2"));
 const Activite3 = lazy(() => import("./pages/Activite3"));
@@ -732,7 +730,7 @@ function App() {
           <Route path="/immobilier" element={<Immobilier />} />
           <Route path="/restaurants" element={<Restaurants />} />
           <Route path="/mosquee" element={<Mosquee />} />
-          <Route path="/madrasa" element={<Madrasa />} />
+          <Route path="/madrasa" element={<Navigate to="/services?cat=education" replace />} />
           <Route path="/beaute" element={<Beaute />} />
           <Route path="/juridique" element={<Juridique />} />
           <Route path="/artisans" element={<Artisans />} />
@@ -759,6 +757,8 @@ function App() {
           <Route path="/admin/governments" element={<AdminGovernments />} />
           <Route path="/admin/points" element={<AdminPoints />} />
           <Route path="/admin/retraits" element={<AdminRetraits />} />
+          <Route path="/admin/professeurs" element={<AdminSeulement><AdminProfesseurs /></AdminSeulement>} />
+          <Route path="/admin/zakat" element={<AdminSeulement><AdminZakat /></AdminSeulement>} />
           <Route path="/admin/verification" element={<AdminVerification />} />
           <Route path="/acheter-points" element={<AcheterPoints />} />
           <Route path="/famille" element={<Famille />} />
@@ -901,8 +901,8 @@ function App() {
           <Route path="/developpement" element={<Developpement />} />
           <Route path="/solidarite/racines" element={<Navigate to="/recit/ma-tribu" replace />} />
           {/* Histoire & civilisations */}
-          <Route path="/prehistoire"       element={<Prehistoire />} />
-          <Route path="/antiquite"         element={<Antiquite />} />
+          <Route path="/prehistoire"       element={<Navigate to="/recit#prehistoire" replace />} />
+          <Route path="/antiquite"         element={<Navigate to="/recit" replace />} />
           {/* Géographie Guinée */}
           <Route path="/guinee"            element={<Guinee />} />
           <Route path="/basse-guinee"      element={<BasseGuinee />} />
@@ -912,7 +912,7 @@ function App() {
           {/* Communauté */}
           <Route path="/reflechissons"     element={<Reflechissons />} />
           {/* Services professionnels */}
-          <Route path="/trouver-professeur"  element={<TrouverProfesseur />} />
+          <Route path="/trouver-professeur"  element={<Navigate to="/services?cat=education&onglet=professeurs" replace />} />
           <Route path="/guide-entrepreneur"  element={<GuideEntrepreneur />} />
           <Route path="/tableau-de-bord"     element={<Navigate to="/compte" replace />} />
           {/* Activités (sous-pages) */}

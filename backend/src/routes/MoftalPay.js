@@ -66,7 +66,7 @@ router.get('/mon-moftal-pay-pro', authenticate, async (req, res) => {
         solde:          Number(comptePro.solde),
         totalRecu:      Number(comptePro.totalRecu),
         totalRetire:    Number(comptePro.totalRetire),
-        orangeMoney:    comptePro.orangeMoneyNumero,
+        orangeMoneyNumero: comptePro.orangeMoneyNumero,
         compteBancaire: comptePro.compteBancaireIban,
       }
     });

@@ -29,6 +29,8 @@ function remplir(texte: string, vars?: Record<string, string | number | null | u
 }
 
 export function traduire(lang: string, fr: string, vars?: Record<string, string | number | null | undefined>) {
+  // Champ vide venu de la base : rien à traduire (sinon la page entière plantait)
+  if (fr == null) return "";
   // Sans traduction connue, le français s'affiche
   const dico = DICOS[lang];
   const base = dico ? (dico[fr] ?? dico[fr.trim()] ?? fr) : fr;
@@ -44,8 +46,10 @@ export function langueCourante(): string {
 export const trHors: Tr = (fr, vars) => traduire(langueCourante(), fr, vars);
 
 export function useTraduction() {
-  const { lang, setLang } = useI18n();
-  const tr: Tr = useCallback((fr, vars) => traduire(lang, fr, vars), [lang]);
+  const { lang, setLang, t } = useI18n();
+  // « t » change quand un dictionnaire vient d'arriver : les textes se remettent à jour
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- « t » voulu, voir ci-dessus
+  const tr: Tr = useCallback((fr, vars) => traduire(lang, fr, vars), [lang, t]);
   const isAr = lang === "ar";
   // Dates et nombres : chiffres latins (0-9) même en arabe, comme sur les documents guinéens
   const locale = isAr ? "ar-u-nu-latn" : lang === "en" ? "en-GB" : "fr-FR";

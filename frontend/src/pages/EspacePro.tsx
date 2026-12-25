@@ -33,6 +33,7 @@ interface ProAccount {
   ownerNumeroH: string;
   subscriptionStatus?: "never_paid" | "active" | "overdue" | "blocked";
   subscriptionValidUntil?: string | null;
+  /** Inscrit avant le lancement : seul l'admin peut suspendre ce compte */
   isTrial?: boolean;
   photo?: string | null;
   // Calculé par le serveur : false = formule Visibilité + Rendez-vous (Gestion Interne non payée)
@@ -446,12 +447,14 @@ function SubscriptionPaymentWall({
           <div className="text-5xl mb-2">⛔</div>
           <h1 className="text-xl font-bold text-gray-900 dark:text-gray-100 mb-1">Compte bloqué par l'administration</h1>
           <p className="text-sm text-gray-500 dark:text-gray-400 mb-4">
-            Tous les mois impayés doivent être réglés pour débloquer votre compte.
+            {regul && !regul.moisDus
+              ? "Vous n'avez rien à payer : contactez l'administrateur de Moftal pour le rouvrir."
+              : "Tous les mois impayés doivent être réglés pour débloquer votre compte."}
           </p>
           <div className="bg-red-50 dark:bg-red-900/20 border border-red-100 dark:border-red-800 rounded-xl p-4 mb-4">
             {regul ? (
               <p className="text-lg font-bold text-red-700 dark:text-red-300">
-                {regul.moisDus} mois impayé{regul.moisDus > 1 ? "s" : ""} — {regul.montant.toLocaleString("fr-GN")} GNF
+                {regul.moisDus ? `${regul.moisDus} mois impayé${regul.moisDus > 1 ? "s" : ""} — ${regul.montant.toLocaleString("fr-GN")} GNF` : "Rien à payer"}
               </p>
             ) : (
               <p className="text-sm text-gray-400 animate-pulse">Calcul du montant à régler...</p>
@@ -459,7 +462,7 @@ function SubscriptionPaymentWall({
           </div>
           <button
             onClick={() => setShowRegulPayment(true)}
-            disabled={!regul}
+            disabled={!regul?.moisDus}
             className="w-full py-3 bg-red-600 hover:bg-red-700 disabled:bg-gray-300 disabled:cursor-not-allowed text-white font-bold rounded-xl transition-colors mb-2"
           >
             💳 Payer et débloquer
@@ -1268,7 +1271,7 @@ export default function EspacePro() {
         setShowPublishCourse(false);
         setNewCourseData({ title: '', description: '', type: 'audio', category: '', mediaFile: null });
       } else {
-        alert("Erreur lors de la publication");
+        alert((await res.json().catch((): null => null))?.message || "Erreur lors de la publication");
       }
     } catch (err) { console.error(err); alert("Connexion impossible : rien n'a été enregistré. Réessayez."); }
     finally { setCourseSaving(false); }

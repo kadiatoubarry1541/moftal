@@ -194,4 +194,10 @@ function initAndRender() {
   );
 }
 
-void Promise.allSettled([preparerSessionGestion(), chargerTraductions(langueCourante())]).then(initAndRender);
+// Autre langue que le français : ses textes d'abord (3 s au plus, sinon le site
+// s'affiche en français et se traduit dès qu'ils arrivent)
+const traductionsPretes = Promise.race([
+  chargerTraductions(langueCourante()).catch(() => {}),
+  new Promise((fini) => setTimeout(fini, 3000)),
+]);
+void Promise.allSettled([preparerSessionGestion(), traductionsPretes]).then(initAndRender);

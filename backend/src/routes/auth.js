@@ -1344,7 +1344,7 @@ router.put('/profile', authenticate, async (req, res) => {
       'nationalite', 'religion', 'preuve', 'prenomPere', 'famillePere', 'numeroHPere',
       'prenomMere', 'familleMere', 'numeroHMere', 'treeVisibility',
       'activite1', 'activite2', 'activite3', 'specialite', 'statutMatrimonial',
-      'lieu1', 'lieu2', 'lieu3', 'languesAutre',
+      'lieu1', 'lieu2', 'lieu3', 'languesAutre', 'handicap',
       'prefecture', 'sousPrefecture'
     ];
     // Noms envoyés par le formulaire → vraies colonnes du modèle User

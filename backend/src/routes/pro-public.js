@@ -9,8 +9,17 @@ import { authenticate } from '../middleware/auth.js';
 import { ensureTenantExtraColumns } from './clinic-management.js';
 import { ensureEnrollRequestsTable, ensureSchoolReviewsTable } from './school-management.js';
 import { preparerDemandesImmo, preparerMediaBien } from './immo-management.js';
+import { masquerContacts } from '../utils/filtreContacts.js';
+import { estUrgence } from '../utils/contactsPro.js';
 
 const router = express.Router();
+
+// Un numéro ou un e-mail glissé dans une annonce ou un article n'est jamais montré au public (règle 5)
+router.use((req, res, next) => {
+  const envoyer = res.json.bind(res);
+  res.json = (corps) => envoyer(typesEnBase(req.path.split('/').filter((x) => x && x !== 'list')[0]).some(estUrgence) ? corps : masquerContacts(corps));
+  next();
+});
 
 // Type dans l'URL du site client → type(s) réellement enregistrés dans
 // management_tenants.type (= professional_accounts.type). Ex. : l'immobilier est
@@ -178,13 +187,14 @@ router.get('/:type/:tenantCode/data', async (req, res) => {
       }
 
       case 'imam': {
-        const [imamsCnt, predCnt, imams, predications] = await Promise.all([
+        const [imamsCnt, predCnt, imams, predications, announcements] = await Promise.all([
           q1(`SELECT COUNT(*) as c FROM imam_network_imams WHERE tenant_code=:code AND is_active=true`, { code }),
           q1(`SELECT COUNT(*) as c FROM imam_network_predications WHERE tenant_code=:code`, { code }),
           q(`SELECT nom,prenom,specialite FROM imam_network_imams WHERE tenant_code=:code AND is_active=true ORDER BY nom LIMIT 6`, { code }),
           q(`SELECT titre,type_pred AS theme,date_pred,imam_nom,mosquee FROM imam_network_predications WHERE tenant_code=:code ORDER BY date_pred DESC LIMIT 5`, { code }),
+          q(`SELECT titre,contenu,created_at FROM imam_network_announcements WHERE tenant_code=:code AND is_active=true ORDER BY created_at DESC LIMIT 5`, { code }),
         ]);
-        return res.json({ success: true, stats: { imams: +(imamsCnt.c||0), predications: +(predCnt.c||0) }, imams, predications });
+        return res.json({ success: true, stats: { imams: +(imamsCnt.c||0), predications: +(predCnt.c||0) }, imams, predications, announcements });
       }
 
       case 'ngo': {

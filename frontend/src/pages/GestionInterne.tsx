@@ -318,17 +318,19 @@ export default function GestionInterne() {
             <span style={{ fontSize:20 }}>⛔</span>
             <div>
               <p style={{ margin:0, fontSize:13, color:"#991b1b", fontWeight:700 }}>
-                Compte bloqué — 3 mois sans paiement
+                {regul && !regul.moisDus ? "Compte suspendu par l'administrateur" : "Compte bloqué — abonnement non payé"}
               </p>
               <p style={{ margin:"2px 0 0", fontSize:11, color:"#b91c1c" }}>
-                {regul
+                {regul && !regul.moisDus
+                  ? "Rien à payer : contactez l'administrateur de Moftal."
+                  : regul
                   ? `${regul.moisDus} mois consommé${regul.moisDus > 1 ? "s" : ""} impayé${regul.moisDus > 1 ? "s" : ""} à régler : ${regul.montant.toLocaleString("fr-GN")} GNF`
                   : "Calcul du montant à régler..."}
               </p>
             </div>
           </div>
-          <button onClick={() => setShowRegulPayment(true)} disabled={!regul}
-            style={{ padding:"7px 14px", background:"#dc2626", color:"white", border:"none", borderRadius:8, cursor:"pointer", fontSize:12, fontWeight:700, whiteSpace:"nowrap", opacity: regul ? 1 : 0.6 }}>
+          <button onClick={() => setShowRegulPayment(true)} disabled={!regul?.moisDus}
+            style={{ padding:"7px 14px", background:"#dc2626", color:"white", border:"none", borderRadius:8, cursor:"pointer", fontSize:12, fontWeight:700, whiteSpace:"nowrap", opacity: regul?.moisDus ? 1 : 0.6 }}>
             Payer et débloquer
           </button>
         </div>
@@ -437,6 +439,7 @@ export default function GestionInterne() {
     });
     const totalReal = realTenants.length;
 
+    // Madrasa = École : la carte ne reste que s'il existe d'anciennes madrasas
     const GESTION_SERVICES = [
       { type: "clinic",          label: "Clinique / Hôpital",         emoji: "🏥", img: "/gestion/clinique.png", gradient: "linear-gradient(135deg,#1a8f1a,#1a8f1a)",   border: "#bbf7bb", bgLight: "#f0fdfa", textColor: "#0f4b0f", features: "Patients · Personnel médical · RDV · Ordonnances · Dossiers · Paiements", demoCode: "DEMO-REF-CLIN",  path: "gestion-clinique",     btn: "#1a8f1a", btnH: "#156315" },
       { type: "school",          label: "École / Université",          emoji: "🎓", img: "/gestion/ecole.png", gradient: "linear-gradient(135deg,#f59e0b,#f97316)",   border: "#fde68a", bgLight: "#fffbeb", textColor: "#92400e", features: "Élèves · Personnel · Classes · Présences · Notes · Frais scolaires",   demoCode: "DEMO-REF-ECO",   path: "gestion-ecole",        btn: "#f59e0b", btnH: "#d97706" },
@@ -459,7 +462,7 @@ export default function GestionInterne() {
       { type: "beauty",          label: "Beauté & Bien-être",          emoji: "💈", gradient: "linear-gradient(135deg,#be185d,#db2777)",   border: "#fbcfe8", bgLight: "#fdf2f8", textColor: "#831843", features: "Services · Rendez-vous · Personnel · Clients · Caisse du jour",  demoCode: "DEMO-REF-BEAU",  path: "gestion-beauty",       btn: "#db2777", btnH: "#be185d" },
       { type: "artisan",         label: "Artisanat & Services",        emoji: "🔧", gradient: "linear-gradient(135deg,#92400e,#d97706)",   border: "#fde68a", bgLight: "#fffbeb", textColor: "#78350f", features: "Interventions · Services · Devis · Clients · Annonces",          demoCode: "DEMO-REF-ARTI",  path: "gestion-artisan",      btn: "#d97706", btnH: "#b45309" },
       { type: "lawyer",          label: "Juridique (Avocats, Conseil)", emoji: "⚖️", gradient: "linear-gradient(135deg,#7f1d1d,#b45309)",   border: "#fecaca", bgLight: "#fef2f2", textColor: "#7f1d1d", features: "Rendez-vous · Dossiers · Clients · Équipe · Prestations",        demoCode: "DEMO-REF-JURI",  path: "gestion-juridique",    btn: "#7f1d1d", btnH: "#991b1b" },
-    ];
+    ].filter(s => s.type !== "madrasa" || tenantsByType.madrasa);
 
     return (
       <>

@@ -94,6 +94,19 @@ Professor.init({
     defaultValue: true,
     field: 'is_available'
   },
+  city: {
+    type: DataTypes.STRING(120),
+    comment: 'Ville / quartier où il enseigne'
+  },
+  decision: {
+    type: DataTypes.STRING(20),
+    comment: "Décision de l'admin : NULL (en attente), approved, rejected"
+  },
+  decisionReason: {
+    type: DataTypes.TEXT,
+    field: 'decision_reason',
+    comment: 'Motif du refus, montré au professeur'
+  },
   numeroH: {
     type: DataTypes.STRING,
     allowNull: true,

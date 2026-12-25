@@ -1,4 +1,5 @@
 import BoutonRetour from '../components/BoutonRetour';
+import PublicationsRegion from "../components/PublicationsRegion";
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { AudioRecorder } from '../components/AudioRecorder';
@@ -57,6 +58,7 @@ export default function GuineeForestiere() {
   const [groups, setGroups] = useState<RegionGroup[]>([]);
   const [loading, setLoading] = useState(true);
   const [selectedGroup, setSelectedGroup] = useState<RegionGroup | null>(null);
+  const [publications, setPublications] = useState(0); // relit la liste après une publication
   const [showEventForm, setShowEventForm] = useState(false);
   const [showAnnouncementForm, setShowAnnouncementForm] = useState(false);
   const [messages, setMessages] = useState<MessageGroupe[]>([]);
@@ -335,6 +337,7 @@ export default function GuineeForestiere() {
         throw new Error(data.message || 'Erreur lors de la création de l\'événement');
       }
       alert('Événement créé avec succès !');
+      setPublications(n => n + 1);
       setShowEventForm(false);
       setNewEvent({ title: '', description: '', date: '', time: '', location: '', maxParticipants: 50, type: 'cultural' });
       loadGroups();
@@ -365,6 +368,7 @@ export default function GuineeForestiere() {
         throw new Error(data.message || 'Erreur lors de la création de l\'annonce');
       }
       alert('Annonce créée avec succès !');
+      setPublications(n => n + 1);
       setShowAnnouncementForm(false);
       setNewAnnouncement({ title: '', content: '', priority: 'normal', category: 'general' });
       loadGroups();
@@ -445,28 +449,30 @@ export default function GuineeForestiere() {
           </button>
         </div>
 
+        <PublicationsRegion region="guinee-forestiere" version={publications} />
+
         {/* Informations sur la région */}
         <div className="bg-gradient-to-r from-blue-50 to-blue-100 rounded-lg p-6 mb-6">
-          <h3 className="text-lg font-semibold text-blue-900 mb-3">🌊 À propos de la Guinée forestière</h3>
+          <h3 className="text-lg font-semibold text-blue-900 mb-3">🌳 À propos de la Guinée forestière</h3>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm text-blue-800">
             <div>
               <h4 className="font-medium mb-2">Villes principales :</h4>
               <ul className="space-y-1">
-                <li>• Conakry (capitale)</li>
-                <li>• Kindia</li>
-                <li>• Boké</li>
-                <li>• Coyah</li>
-                <li>• Dubréka</li>
+                <li>• Nzérékoré (capitale régionale)</li>
+                <li>• Guéckédou</li>
+                <li>• Macenta</li>
+                <li>• Beyla</li>
+                <li>• Lola</li>
               </ul>
             </div>
             <div>
               <h4 className="font-medium mb-2">Caractéristiques :</h4>
               <ul className="space-y-1">
-                <li>• Région côtière</li>
-                <li>• Climat tropical</li>
-                <li>• Activités portuaires</li>
-                <li>• Agriculture diversifiée</li>
-                <li>• Centre économique</li>
+                <li>• Forêt dense et montagnes</li>
+                <li>• Climat humide</li>
+                <li>• Mont Nimba</li>
+                <li>• Café, cacao et palmier à huile</li>
+                <li>• Traditions des peuples de la forêt</li>
               </ul>
             </div>
           </div>
@@ -484,7 +490,7 @@ export default function GuineeForestiere() {
                   value={newEvent.title}
                   onChange={(e) => setNewEvent({...newEvent, title: e.target.value})}
                   className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent"
-                  placeholder="Ex: Festival culturel de Conakry"
+                  placeholder="Ex: Festival culturel de Nzérékoré"
                 />
               </div>
               <div>
@@ -526,7 +532,7 @@ export default function GuineeForestiere() {
                   value={newEvent.location}
                   onChange={(e) => setNewEvent({...newEvent, location: e.target.value})}
                   className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent"
-                  placeholder="Ex: Palais du Peuple, Conakry"
+                  placeholder="Ex: Maison des jeunes, Nzérékoré"
                 />
               </div>
               <div>

@@ -6,6 +6,7 @@
  * Matières : Coran, Tajwid, Hadith, Fiqh, Arabe, Histoire islamique, Morale
  */
 
+import { uneSeuleFois } from '../utils/uneSeuleFois.js';
 import express from 'express';
 import { notifierMembreEtablissement, ajouterRouteNotificationsApp } from '../utils/notificationsEtablissement.js';
 import { ajouterRoutesPhotosSite } from './photosSiteEtablissement.js';
@@ -20,6 +21,7 @@ import { ajouterRouteRapport } from '../utils/routeRapport.js';
 import { avecAccesEmployes, ajouterRoutesAccesEmployes, accesDuPersonnel, definirAccesPersonnel, retirerAccesPersonnel, employesDansLePersonnel } from '../utils/accesEmployes.js';
 import { ajouterRoutesCoursEtBibliotheque, personnelRelie, nomPersonnel, preparerColonnesSite, champsSitePersonnel, TABLES_MADRASA } from './schoolCoursBibliotheque.js';
 import { photoDepuisFormulaire } from '../services/fichiersBase.js';
+import { enregistrerParametres } from '../utils/routeParametres.js';
 
 // Photo facultative des apprenants et des enseignants
 // Notes et bulletins rangés par année scolaire : avant, le bulletin du
@@ -45,14 +47,13 @@ const preparerAnnees = () => (anneesPretes ||= sequelize.query(`
 `).catch((e) => { anneesPretes = null; throw e; }));
 const anneeValide = (v) => (/^\d{4}-\d{4}$/.test(String(v || '').trim()) ? String(v).trim() : null);
 
-let colonnesPhotoPretes = false;
 async function ensureColonnesPhoto() {
-  if (colonnesPhotoPretes) return;
+  return uneSeuleFois('madrasa-management:ensureColonnesPhoto', async () => {
   await sequelize.query(`
     ALTER TABLE madrasa_students ADD COLUMN IF NOT EXISTS photo_url TEXT;
     ALTER TABLE madrasa_staff    ADD COLUMN IF NOT EXISTS photo_url TEXT;
   `);
-  colonnesPhotoPretes = true;
+  });
 }
 
 const router = attraperErreursAsync(express.Router());
@@ -90,9 +91,8 @@ for (const methode of ['get', 'post', 'put', 'delete']) {
 // une ligne de madrasa_member_students. L'ancienne colonne
 // madrasa_members.linked_student_id reste remplie (dernier enfant relié) et
 // ses valeurs existantes sont recopiées une fois dans la table de liens.
-let liensMadrasaPrets = false;
 export async function ensureLiensParentsMadrasa() {
-  if (liensMadrasaPrets) return;
+  return uneSeuleFois('madrasa-management:ensureLiensParentsMadrasa', async () => {
   await sequelize.query(`
     CREATE TABLE IF NOT EXISTS madrasa_member_students (
       id          SERIAL PRIMARY KEY,
@@ -109,7 +109,7 @@ export async function ensureLiensParentsMadrasa() {
       WHERE m.linked_student_id IS NOT NULL AND m.is_active = true
     ON CONFLICT (tenant_code, numero_h, student_id) DO NOTHING;
   `);
-  liensMadrasaPrets = true;
+  });
 }
 
 // Étudiants de l'institut suivis par ce membre actif : enfants reliés par la
@@ -214,29 +214,7 @@ router.get('/:tenantCode/info', authenticate, verifyTenant, async (req, res) => 
 });
 
 // ── Paramètres : nom, logo, contact ────────────────────────────────────────────
-router.put('/:tenantCode/settings', authenticate, verifyTenant, async (req, res) => {
-  try {
-    await ensureTenantExtraColumns();
-    const { name, logo_url, address, phone, email, description, horaires, phone_urgence } = req.body;
-    const code = req.params.tenantCode;
-    await sequelize.query(
-      `UPDATE management_tenants SET
-        name          = COALESCE(:name, name),
-        logo_url      = COALESCE(NULLIF(:logo, ''), logo_url),
-        address       = :address,
-        phone         = :phone,
-        email         = :email,
-        description   = :desc,
-        horaires      = :horaires,
-        phone_urgence = :phone_urgence
-       WHERE tenant_code = :code`,
-      { replacements: { name: name || null, hasLogo: logo_url !== undefined, logo: logo_url || null, address: address || null, phone: phone || null, email: email || null, desc: description || null, horaires: horaires || null, phone_urgence: phone_urgence || null, code } }
-    );
-    const [rows] = await sequelize.query(`SELECT * FROM management_tenants WHERE tenant_code = :code LIMIT 1`, { replacements: { code } });
-    await syncAccountFromTenant(req.params.tenantCode);
-    res.json({ success: true, tenant: rows[0] });
-  } catch (e) { res.status(500).json({ success: false, message: e.message }); }
-});
+router.put('/:tenantCode/settings', authenticate, verifyTenant, enregistrerParametres);
 
 // ── Profil du directeur (chef) ─────────────────────────────────────────────────
 router.get('/:tenantCode/director-profile', authenticate, verifyMember, async (req, res) => {

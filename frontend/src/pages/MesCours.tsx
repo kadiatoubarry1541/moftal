@@ -1,6 +1,7 @@
 import BoutonRetour from '../components/BoutonRetour';
 import { useState, useEffect } from 'react';
-import { ouvrirDocument } from "../utils/documentImprimable";
+import LectureCours, { type ContenuCours } from "../components/LectureCours";
+import { imprimerCertificat, type Certificat } from "../utils/certificat";
 import { useNavigate } from 'react-router-dom';
 import ErreurChargement from "../components/ErreurChargement";
 
@@ -17,45 +18,10 @@ interface Course {
   id: string;
   title: string;
   description: string;
-  category: 'audio' | 'video' | 'ecrit' | 'livre';
-  content: CourseContent[];
-  progress: number;
-  completed: boolean;
-  createdAt: string;
+  type: string;
+  content?: ContenuCours;
+  created_at?: string;
 }
-
-interface CourseContent {
-  id: string;
-  title: string;
-  type: 'audio' | 'video' | 'text' | 'pdf';
-  url: string;
-  duration?: string;
-  description: string;
-  completed: boolean;
-}
-
-// Certificat imprimable (le navigateur propose aussi « Enregistrer en PDF »)
-const echapper = (t: string) => t.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c] as string));
-function imprimerCertificat(cert: Certificate, nom: string) {
-  const date = cert.receivedDate ? new Date(cert.receivedDate).toLocaleDateString('fr-FR') : '';
-  ouvrirDocument(`<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>Certificat — ${echapper(cert.title)}</title>
-<style>body{font-family:Georgia,serif;margin:0;padding:40px;color:#1f2937}.c{border:8px double #ca8a04;padding:48px;text-align:center;max-width:800px;margin:auto}
-h1{font-size:40px;margin:0 0 8px;color:#a16207}h2{font-size:28px;margin:24px 0}p{font-size:18px;margin:8px 0}</style></head>
-<body><div class="c"><div style="font-size:64px">🏅</div><h1>Certificat</h1><p>décerné à</p><h2>${echapper(nom || '')}</h2>
-<p>pour avoir terminé la formation</p><h2>${echapper(cert.title)}</h2>${cert.description ? `<p>${echapper(cert.description)}</p>` : ''}
-<p style="margin-top:32px">Le ${echapper(date)} — ${echapper(cert.issuedBy || 'Moftal')}</p></div>
-</body></html>`, `certificat-${cert.title}`);
-}
-
-interface Certificate {
-  id: string;
-  title: string;
-  description: string;
-  receivedDate: string;
-  badgeId: string;
-  issuedBy: string;
-}
-
 
 interface CoursePermission {
   id: string;
@@ -71,10 +37,11 @@ export default function MesCours() {
   const [userData, setUserData] = useState<UserData | null>(null);
   const [activeTab, setActiveTab] = useState<'cours' | 'audio' | 'video' | 'ecrit' | 'bibliotheque' | 'publier' | 'progres' | 'certificats'>('cours');
   const [courses, setCourses] = useState<Course[]>([]);
-  const [audioCourses, setAudioCourses] = useState<Course[]>([]);
-  const [videoCourses, setVideoCourses] = useState<Course[]>([]);
-  const [ecritCourses, setEcritCourses] = useState<Course[]>([]);
-  const [certificates, setCertificates] = useState<Certificate[]>([]);
+  const audioCourses = courses.filter(c => c.type === 'audio');
+  const videoCourses = courses.filter(c => c.type === 'video');
+  const ecritCourses = courses.filter(c => ['written', 'library', 'test'].includes(c.type));
+  const [progres, setProgres] = useState<{ id: string; courseTitle: string; progress: number }[]>([]);
+  const [certificates, setCertificates] = useState<Certificat[]>([]);
   const [selectedCourse, setSelectedCourse] = useState<Course | null>(null);
   const [loading, setLoading] = useState(true);
   const [isAdmin, setIsAdmin] = useState(false);
@@ -88,6 +55,7 @@ export default function MesCours() {
     duration: '',
     level: 'débutant',
     category: '',
+    texte: '',
     mediaFile: null as File | null
   });
   const [newPermission, setNewPermission] = useState({
@@ -153,9 +121,7 @@ export default function MesCours() {
       setLoading(true);
       await Promise.all([
         loadCourses(),
-        loadAudioCourses(),
-        loadVideoCourses(),
-        loadEcritCourses(),
+        loadProgres(),
         loadCertificates()
       ]);
     } catch (error) {
@@ -187,16 +153,15 @@ export default function MesCours() {
     }
   };
 
-  const loadAudioCourses = async () => {
-    setAudioCourses(courses.filter(c => c.category === 'audio'));
-  };
-
-  const loadVideoCourses = async () => {
-    setVideoCourses(courses.filter(c => c.category === 'video'));
-  };
-
-  const loadEcritCourses = async () => {
-    setEcritCourses(courses.filter(c => c.category === 'ecrit'));
+  const loadProgres = async () => {
+    try {
+      const response = await fetch(`${API_BASE}/api/education/my-progress`, {
+        headers: { 'Authorization': `Bearer ${localStorage.getItem("token")}` }
+      });
+      if (response.ok) setProgres((await response.json()).progress || []);
+    } catch (error) {
+      console.error('Erreur:', error);
+    }
   };
 
   const loadCertificates = async () => {
@@ -223,33 +188,6 @@ export default function MesCours() {
 
 
 
-  const updateProgress = (courseId: string, contentId: string) => {
-    // Mettre à jour le progrès du cours
-    const updatedCourses = courses.map(course => {
-      if (course.id === courseId) {
-        const updatedContent = course.content.map(content => {
-          if (content.id === contentId) {
-            return { ...content, completed: true };
-          }
-          return content;
-        });
-        const completedCount = updatedContent.filter(c => c.completed).length;
-        const newProgress = (completedCount / updatedContent.length) * 100;
-        return {
-          ...course,
-          content: updatedContent,
-          progress: newProgress,
-          completed: newProgress === 100
-        };
-      }
-      return course;
-    });
-    setCourses(updatedCourses);
-    loadAudioCourses();
-    loadVideoCourses();
-    loadEcritCourses();
-  };
-
   const createCourse = async () => {
     try {
       const formData = new FormData();
@@ -259,6 +197,8 @@ export default function MesCours() {
       formData.append('duration', newCourse.duration);
       formData.append('level', newCourse.level);
       formData.append('category', newCourse.category);
+      
+      if (newCourse.texte.trim()) formData.append('content', newCourse.texte.trim());
       
       if (newCourse.mediaFile) {
         formData.append('media', newCourse.mediaFile);
@@ -283,6 +223,7 @@ export default function MesCours() {
           duration: '',
           level: 'débutant',
           category: '',
+          texte: '',
           mediaFile: null
         });
         loadData();
@@ -310,6 +251,7 @@ export default function MesCours() {
       formData.append('duration', newCourse.duration || '');
       formData.append('level', newCourse.level || 'débutant');
       formData.append('category', newCourse.category || '');
+      if (newCourse.texte.trim()) formData.append('content', newCourse.texte.trim());
       if (newCourse.mediaFile) {
         formData.append('media', newCourse.mediaFile);
       }
@@ -330,6 +272,7 @@ export default function MesCours() {
           duration: '',
           level: 'débutant',
           category: '',
+          texte: '',
           mediaFile: null
         });
         loadData();
@@ -419,9 +362,9 @@ export default function MesCours() {
           </div>
           <div className="bg-green-50 rounded-lg p-4 text-center">
             <div className="text-2xl font-bold text-green-600 mb-1">
-              {courses.filter(c => c.completed).length}
+              {progres.filter(p => p.progress >= 100).length}
             </div>
-            <div className="text-sm text-green-800">Cours complétés</div>
+            <div className="text-sm text-green-800">Formations terminées</div>
           </div>
           <div className="bg-orange-50 rounded-lg p-4 text-center">
             <div className="text-2xl font-bold text-orange-600 mb-1">{certificates.length}</div>
@@ -466,9 +409,6 @@ export default function MesCours() {
                 key={tab.id}
                 onClick={() => {
                   setActiveTab(tab.id as typeof activeTab);
-                  if (tab.id === 'audio') loadAudioCourses();
-                  if (tab.id === 'video') loadVideoCourses();
-                  if (tab.id === 'ecrit') loadEcritCourses();
                   if (tab.id === 'certificats') loadCertificates();
                   if (tab.id === 'publier') setShowCreateForm(false);
                 }}
@@ -491,28 +431,16 @@ export default function MesCours() {
               <div key={course.id} className="bg-white rounded-lg shadow-md p-6 hover:shadow-lg transition-shadow duration-200 border border-gray-200">
                 <div className="flex items-center gap-2 mb-3">
                   <span className="text-2xl">
-                    {course.category === 'audio' ? '🎧' : course.category === 'video' ? '🎥' : '📝'}
+                    {course.type === 'audio' ? '🎧' : course.type === 'video' ? '🎥' : '📝'}
                   </span>
                   <h3 className="font-semibold text-gray-900">{course.title}</h3>
                 </div>
                 <p className="text-gray-600 text-sm mb-4">{course.description}</p>
-                <div className="mb-4">
-                  <div className="flex justify-between text-sm text-gray-600 mb-1">
-                    <span>Progression</span>
-                    <span>{course.progress}%</span>
-                  </div>
-                  <div className="w-full bg-gray-200 rounded-full h-2">
-                    <div 
-                      className="bg-blue-600 h-2 rounded-full transition-all duration-300" 
-                      style={{ width: `${course.progress}%` }}
-                    ></div>
-                  </div>
-                </div>
                 <button
                   onClick={() => setSelectedCourse(course)}
                   className="w-full px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors duration-200"
                 >
-                  {course.completed ? '✅ Voir le cours' : '▶️ Continuer'}
+                  ▶️ Voir le cours
                 </button>
               </div>
             ))}
@@ -526,9 +454,6 @@ export default function MesCours() {
                 <div className="text-3xl mb-3">🎧</div>
                 <h3 className="font-semibold text-gray-900 mb-2">{course.title}</h3>
                 <p className="text-gray-600 text-sm mb-4">{course.description}</p>
-                <div className="w-full bg-gray-200 rounded-full h-2 mb-4">
-                  <div className="bg-green-600 h-2 rounded-full" style={{ width: `${course.progress}%` }}></div>
-                </div>
                 <button
                   onClick={() => setSelectedCourse(course)}
                   className="w-full px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors duration-200"
@@ -552,9 +477,6 @@ export default function MesCours() {
                 <div className="text-3xl mb-3">🎥</div>
                 <h3 className="font-semibold text-gray-900 mb-2">{course.title}</h3>
                 <p className="text-gray-600 text-sm mb-4">{course.description}</p>
-                <div className="w-full bg-gray-200 rounded-full h-2 mb-4">
-                  <div className="bg-red-600 h-2 rounded-full" style={{ width: `${course.progress}%` }}></div>
-                </div>
                 <button
                   onClick={() => setSelectedCourse(course)}
                   className="w-full px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition-colors duration-200"
@@ -578,9 +500,6 @@ export default function MesCours() {
                 <div className="text-3xl mb-3">📝</div>
                 <h3 className="font-semibold text-gray-900 mb-2">{course.title}</h3>
                 <p className="text-gray-600 text-sm mb-4">{course.description}</p>
-                <div className="w-full bg-gray-200 rounded-full h-2 mb-4">
-                  <div className="bg-purple-600 h-2 rounded-full" style={{ width: `${course.progress}%` }}></div>
-                </div>
                 <button
                   onClick={() => setSelectedCourse(course)}
                   className="w-full px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors duration-200"
@@ -693,11 +612,23 @@ export default function MesCours() {
                   />
                 </div>
               </div>
+                {['written', 'library', 'exercise'].includes(newCourse.type) && (
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-2">{newCourse.type === 'exercise' ? "Texte de l'exercice" : 'Texte du cours'}</label>
+                    <textarea
+                      value={newCourse.texte}
+                      onChange={(e) => setNewCourse({...newCourse, texte: e.target.value})}
+                      rows={6}
+                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                      placeholder="Écrivez ici…"
+                    />
+                  </div>
+                )}
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">Fichier média (optionnel)</label>
                 <input
                   type="file"
-                  accept={newCourse.type === 'audio' ? 'audio/*' : newCourse.type === 'video' ? 'video/*' : newCourse.type === 'written' ? '.pdf,.doc,.docx' : 'image/*'}
+                  accept={newCourse.type === 'audio' ? 'audio/*' : newCourse.type === 'video' ? 'video/*' : '.pdf,image/*'}
                   onChange={(e) => setNewCourse({...newCourse, mediaFile: e.target.files?.[0] || null})}
                   className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                 />
@@ -718,6 +649,7 @@ export default function MesCours() {
                     duration: '',
                     level: 'débutant',
                     category: '',
+                    texte: '',
                     mediaFile: null
                   })}
                   className="px-6 py-3 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 transition-colors duration-200"
@@ -739,25 +671,23 @@ export default function MesCours() {
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              {courses.map((course) => (
-                <div key={course.id} className="bg-white rounded-lg shadow-md p-6 border border-gray-200">
+              {progres.map((p) => (
+                <div key={p.id} className="bg-white rounded-lg shadow-md p-6 border border-gray-200">
                   <div className="flex items-center justify-between mb-4">
-                    <h3 className="font-semibold text-gray-900">{course.title}</h3>
-                    <span className="text-sm font-bold text-blue-600">{course.progress}%</span>
+                    <h3 className="font-semibold text-gray-900">{p.courseTitle}</h3>
+                    <span className="text-sm font-bold text-blue-600">{p.progress}%</span>
                   </div>
                   <div className="w-full bg-gray-200 rounded-full h-3 mb-4">
-                    <div className="bg-blue-600 h-3 rounded-full transition-all duration-300" style={{ width: `${course.progress}%` }}></div>
+                    <div className="bg-blue-600 h-3 rounded-full" style={{ width: `${p.progress}%` }}></div>
                   </div>
-                  <div className="flex justify-between text-sm text-gray-600">
-                    <span>Leçon {Math.floor(course.progress / 10)} / 10</span>
-                    <span>{course.completed ? '✅ Complété' : 'En cours'}</span>
-                  </div>
+                  <p className="text-sm text-gray-600">{p.progress >= 100 ? '✅ Complété' : 'En cours'}</p>
                 </div>
               ))}
+              {progres.length === 0 && <p className="text-gray-500 text-center py-8 col-span-full">Aucune formation suivie pour le moment.</p>}
             </div>
 
             {/* Suggestions de nouveaux cours */}
-            {courses.filter(c => c.completed).length > 0 && (
+            {progres.some(p => p.progress >= 100) && (
               <div className="bg-green-50 rounded-lg p-6 border border-green-200">
                 <h3 className="text-xl font-semibold text-green-900 mb-4">🎯 Cours suggérés pour vous</h3>
                 <p className="text-green-800 mb-4">Vous progressez bien ! Voici d'autres cours qui pourraient vous intéresser :</p>
@@ -803,55 +733,7 @@ export default function MesCours() {
           </div>
         )}
 
-        {/* Modal de détails du cours */}
-        {selectedCourse && (
-          <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-            <div className="bg-white rounded-lg max-w-3xl w-full max-h-[90vh] overflow-y-auto p-6">
-              <div className="flex justify-between items-start mb-4">
-                <h2 className="text-2xl font-bold text-gray-900">{selectedCourse.title}</h2>
-                <button onClick={() => setSelectedCourse(null)} className="text-gray-500 hover:text-gray-700">
-                  ✕
-                </button>
-              </div>
-              <p className="text-gray-600 mb-6">{selectedCourse.description}</p>
-              
-              <h3 className="font-semibold text-gray-900 mb-4">Contenu du cours</h3>
-              <div className="space-y-3">
-                {selectedCourse.content.map((content) => (
-                  <div key={content.id} className="bg-gray-50 rounded-lg p-4 flex items-center justify-between">
-                    <div className="flex items-center gap-3">
-                      <span className="text-2xl">
-                        {content.type === 'audio' ? '🎧' : content.type === 'video' ? '🎥' : '📄'}
-                      </span>
-                      <div>
-                        <h4 className="font-medium text-gray-900">{content.title}</h4>
-                        <p className="text-sm text-gray-600">{content.description}</p>
-                      </div>
-                    </div>
-                    <div className="flex flex-wrap items-center gap-3">
-                      {content.completed && <span className="text-green-600">✅</span>}
-                      <button
-                        onClick={() => updateProgress(selectedCourse.id, content.id)}
-                        className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors duration-200"
-                      >
-                        {content.type === 'video' ? '▶️' : content.type === 'audio' ? '🎧' : '📖'} Ouvrir
-                      </button>
-                    </div>
-                  </div>
-                ))}
-              </div>
-
-              <div className="mt-6 flex gap-4">
-                <button
-                  onClick={() => setSelectedCourse(null)}
-                  className="px-6 py-2 bg-gray-500 text-white rounded-lg hover:bg-gray-600 transition-colors duration-200"
-                >
-                  Fermer
-                </button>
-              </div>
-            </div>
-          </div>
-        )}
+        {selectedCourse && <LectureCours cours={selectedCourse} onClose={() => setSelectedCourse(null)} />}
 
         {/* Formulaire de création de cours */}
         {showCreateForm && (
@@ -934,11 +816,23 @@ export default function MesCours() {
                     />
                   </div>
                 </div>
+                {['written', 'library', 'exercise'].includes(newCourse.type) && (
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-2">{newCourse.type === 'exercise' ? "Texte de l'exercice" : 'Texte du cours'}</label>
+                    <textarea
+                      value={newCourse.texte}
+                      onChange={(e) => setNewCourse({...newCourse, texte: e.target.value})}
+                      rows={6}
+                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent"
+                      placeholder="Écrivez ici…"
+                    />
+                  </div>
+                )}
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-2">Fichier média (optionnel)</label>
                   <input
                     type="file"
-                    accept={newCourse.type === 'audio' ? 'audio/*' : newCourse.type === 'video' ? 'video/*' : newCourse.type === 'written' ? '.pdf,.doc,.docx' : 'image/*'}
+                    accept={newCourse.type === 'audio' ? 'audio/*' : newCourse.type === 'video' ? 'video/*' : '.pdf,image/*'}
                     onChange={(e) => setNewCourse({...newCourse, mediaFile: e.target.files?.[0] || null})}
                     className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent"
                   />

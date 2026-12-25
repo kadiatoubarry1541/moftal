@@ -22,7 +22,7 @@ export async function abonnementAJour(compte) {
   if (!compte || compte.subscriptionStatus === 'blocked') return false;
   const maintenant = new Date();
   const fin = compte.subscriptionValidUntil ? new Date(compte.subscriptionValidUntil) : null;
-  // Vendeur Échange : jamais d'essai, il doit avoir payé
+  // Vendeur Échange : 3 mois gratuits dès son approbation, puis il doit avoir payé
   if (compte.type === 'moftal_vendor') return compte.subscriptionStatus === 'active' && !!fin && fin > maintenant;
   if (!fin || fin > maintenant) return true;
   if (compte.gestionInterneValidUntil && new Date(compte.gestionInterneValidUntil) > maintenant) return true;
@@ -154,6 +154,12 @@ export async function enforceGestionAccess(req, res, next) {
         return res.status(402).json({
           ...PAYMENT_REQUIRED_RESPONSE,
           message: "Votre formule Visibilité + Rendez-vous n'inclut pas la Gestion Interne. Passez à la Gestion Interne pour y accéder.",
+        });
+      }
+      if (access.proAccount?.subscriptionStatus === 'blocked' && access.validUntil > new Date()) {
+        return res.status(402).json({
+          ...PAYMENT_REQUIRED_RESPONSE,
+          message: "Ce compte a été suspendu par l'administrateur de Moftal. Contactez-le — vos données sont conservées.",
         });
       }
       return res.status(402).json(PAYMENT_REQUIRED_RESPONSE);

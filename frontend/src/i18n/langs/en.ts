@@ -485,7 +485,7 @@ const en: Record<string, string> = {
   'echange.sub_sector_techno_vehicules': 'Technology & Vehicles',
   'echange.sub_sector_restaurants': 'Restaurants',
   'echange.vendor_subscription_unpaid_before': '⚠️ Vendor subscription (',
-  'echange.vendor_subscription_unpaid_after': ') unpaid — posting blocked.',
+  'echange.vendor_subscription_unpaid_after': ') to renew.',
   'echange.pay_btn': 'Pay',
   'echange.no_product_in': 'No product yet in',
   'echange.contact_seller': 'Contact the seller',

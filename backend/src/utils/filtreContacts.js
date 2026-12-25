@@ -16,21 +16,40 @@ const EMAIL = /[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/i;
 const SUITE = /(\+|00)?\d(?:[\s.\-/]?\d){7,16}/g;
 const DEVISE_APRES = /^\s*(fg|gnf|f\b|francs?|fcfa|cfa|\$|€|usd|eur|xof|dollars?|euros?)/i;
 
-export function trouverContact(texte) {
-  const t = String(texte ?? '');
-  if (!t) return null;
-  if (EMAIL.test(t)) return 'une adresse e-mail';
+/** Les morceaux du texte qui sont un e-mail ou un numéro (jamais un prix). */
+function morceauxContact(t) {
+  const trouves = [...t.matchAll(new RegExp(EMAIL.source, 'gi'))].map((m) => ({ quoi: 'une adresse e-mail', debut: m.index, texte: m[0] }));
   for (const m of t.matchAll(SUITE)) {
     const brut = m[0];
-    const apres = t.slice(m.index + brut.length);
-    if (DEVISE_APRES.test(apres)) continue; // un prix, pas un numéro
+    if (DEVISE_APRES.test(t.slice(m.index + brut.length))) continue; // un prix, pas un numéro
     const chiffres = brut.replace(/\D/g, '');
     const international = brut.startsWith('+') || brut.startsWith('00');
     const local = chiffres.replace(/^(00)?224/, '');
-    if (/^6\d{8}$/.test(local) || /^30\d{6}$/.test(local)) return 'un numéro de téléphone';
-    if (international && chiffres.replace(/^00/, '').length >= 8) return 'un numéro de téléphone';
+    if (/^6\d{8}$/.test(local) || /^30\d{6}$/.test(local) || (international && chiffres.replace(/^00/, '').length >= 8)) {
+      trouves.push({ quoi: 'un numéro de téléphone', debut: m.index, texte: brut });
+    }
   }
-  return null;
+  return trouves;
+}
+
+export function trouverContact(texte) {
+  return morceauxContact(String(texte ?? ''))[0]?.quoi || null;
+}
+
+// Textes libres des gestions (annonces, articles, produits…) repris sur le site public
+const CHAMPS_TEXTE = new Set(['titre', 'title', 'nom', 'name', 'contenu', 'content', 'description', 'resume', 'texte', 'bio', 'commentaire', 'notes']);
+
+/** Copie de la réponse où chaque contact écrit dans un texte est remplacé par « … ». */
+export function masquerContacts(valeur, cle = null) {
+  if (typeof valeur === 'string') {
+    if (!CHAMPS_TEXTE.has(cle) || valeur.startsWith('data:')) return valeur;
+    return morceauxContact(valeur).reduce((t, m) => t.replace(m.texte, '…'), valeur);
+  }
+  if (Array.isArray(valeur)) return valeur.map((v) => masquerContacts(v, cle));
+  if (valeur && typeof valeur === 'object' && Object.getPrototypeOf(valeur) === Object.prototype) {
+    return Object.fromEntries(Object.entries(valeur).map(([k, v]) => [k, masquerContacts(v, k)]));
+  }
+  return valeur;
 }
 
 /**

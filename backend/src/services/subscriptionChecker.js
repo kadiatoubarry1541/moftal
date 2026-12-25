@@ -94,6 +94,7 @@ export async function runSubscriptionCheck() {
         proEmail,
         proName,
         expiresAt: account.subscriptionValidUntil,
+        resteOuvert: true,
       }).catch(err => console.error(`[J-3] ${account.name}:`, err.message));
       console.log(`  ⏰ J-3 → ${account.name} (${proEmail})`);
     }

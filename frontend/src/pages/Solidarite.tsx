@@ -2,6 +2,7 @@ import BoutonRetour from '../components/BoutonRetour';
 import { useState, useEffect, useMemo } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { isAdmin } from '../utils/auth';
+import DonDirect from '../components/DonDirect';
 import ProSection from '../components/ProSection';
 import { sortAnyByProximity, getUserGeoContext, requestGPS, type UserGeoContext } from '../utils/proximity';
 import { useI18n } from '../i18n/useI18n';
@@ -69,8 +70,7 @@ export default function Solidarite({ embedded = false }: { embedded?: boolean } 
   const poorPeople = useMemo(() => sortAnyByProximity(rawPoorPeople, userGeo), [rawPoorPeople, userGeo]);
   const [donations, setDonations] = useState<Donation[]>([]);
   const [loading, setLoading] = useState(true);
-  const [showDonationForm, setShowDonationForm] = useState(false);
-  const [selectedPoorPerson, setSelectedPoorPerson] = useState<PoorPerson | null>(null);
+  const [donA, setDonA] = useState<PoorPerson | null>(null); // personne choisie pour un dépôt
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedUrgency, setSelectedUrgency] = useState('');
   const [selectedLocation, setSelectedLocation] = useState('');
@@ -85,13 +85,6 @@ export default function Solidarite({ embedded = false }: { embedded?: boolean } 
     }
   }, [userData, activeTab]);
 
-  const [donationForm, setDonationForm] = useState({
-    amount: '',
-    currency: 'FG',
-    type: 'money' as 'money' | 'food' | 'clothing' | 'medicine' | 'other',
-    description: '',
-    recipient: ''
-  });
 
 
 
@@ -153,50 +146,7 @@ export default function Solidarite({ embedded = false }: { embedded?: boolean } 
     }
   };
 
-  const handleDonation = (poorPerson: PoorPerson) => {
-    setSelectedPoorPerson(poorPerson);
-    setDonationForm({
-      amount: '',
-      currency: 'FG',
-      type: 'money',
-      description: '',
-      recipient: poorPerson.id
-    });
-    setShowDonationForm(true);
-  };
-
-  const submitDonation = async () => {
-    if (!donationForm.amount || !selectedPoorPerson) return;
-
-    try {
-      const token = localStorage.getItem("token");
-      const response = await fetch(`${API_URL}/api/zakat/donner-au-pauvre/${selectedPoorPerson.id}`, {
-        method: 'POST',
-        headers: {
-          'Authorization': `Bearer ${token}`,
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify({
-          montant: parseFloat(donationForm.amount),
-          description: donationForm.description,
-        })
-      });
-
-      const data = await response.json().catch(() => ({}));
-      if (response.ok && data.success) {
-        alert(data.message || 'Don effectué avec succès !');
-        setShowDonationForm(false);
-        loadDonations();
-        loadPoorPeople();
-      } else {
-        alert(data.message || 'Erreur lors du don');
-      }
-    } catch (error) {
-      console.error('Erreur lors du don:', error);
-      alert('Erreur lors du don');
-    }
-  };
-
+  const villes = [...new Set(poorPeople.map((p) => p.location).filter(Boolean))].sort((a, b) => a.localeCompare(b));
   const filteredPoorPeople = poorPeople.filter(person => {
     const matchesSearch = person.prenom.toLowerCase().includes(searchTerm.toLowerCase()) ||
                          person.nomFamille.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -396,11 +346,7 @@ export default function Solidarite({ embedded = false }: { embedded?: boolean } 
                       className="border border-gray-300 rounded-lg px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
                     >
                       <option value="">{t('solidarite.all_cities')}</option>
-                      <option value="Conakry">Conakry</option>
-                      <option value="Kindia">Kindia</option>
-                      <option value="Kankan">Kankan</option>
-                      <option value="Labé">Labé</option>
-                      <option value="N\'Zérékoré">N'Zérékoré</option>
+                      {villes.map((v) => <option key={v} value={v}>{v}</option>)}
                     </select>
                   </div>
                 </div>
@@ -413,7 +359,7 @@ export default function Solidarite({ embedded = false }: { embedded?: boolean } 
                       <strong>Note importante :</strong> Cette page est destinée aux <strong>dons généraux (Sadaqah)</strong> qui peuvent être donnés à tous les pauvres, quelle que soit leur religion. Pour les dons spécifiques aux musulmans (Zakat), veuillez utiliser la page <strong>Zaka (Musulman)</strong>.
                     </p>
                     <p className="text-sm text-gray-600 mt-2">
-                      <strong>Comment cette liste est alimentée :</strong> Lorsqu'une famille rencontre un problème qu'elle ne peut pas gérer seule, elle le signale ici. Deux types de problèmes sont reconnus :<br/>
+                      <strong>Comment cette liste est alimentée :</strong> Lorsqu'une famille rencontre un problème qu'elle ne peut pas gérer seule, elle le signale à l'administration de Moftal, qui vérifie puis l'ajoute ici. Deux types de problèmes sont reconnus :<br/>
                       <span className="inline-block mt-1">🏥 <strong>Problème de santé</strong> — maladie, blessure, handicap, frais médicaux</span><br/>
                       <span className="inline-block mt-1">🍽️ <strong>Problème de nourriture</strong> — manque de repas, famille sans ressources alimentaires</span>
                     </p>
@@ -447,10 +393,10 @@ export default function Solidarite({ embedded = false }: { embedded?: boolean } 
                         </div>
 
                         <div className="space-y-2 mb-4">
-                          <div className="flex items-center text-sm text-gray-600">
+                          {person.age > 0 && <div className="flex items-center text-sm text-gray-600">
                             <span className="mr-2">🎂</span>
                             <span>{person.age} {t('solidarite.years_old')}</span>
-                          </div>
+                          </div>}
                           <div className="flex items-center text-sm text-gray-600">
                             <span className="mr-2">📍</span>
                             <span>{person.location}</span>
@@ -480,7 +426,7 @@ export default function Solidarite({ embedded = false }: { embedded?: boolean } 
                         </div>
 
                         <button
-                          onClick={() => handleDonation(person)}
+                          onClick={() => setDonA(person)}
                           className="w-full bg-blue-600 hover:bg-blue-700 text-white py-2 px-4 rounded-lg transition-colors"
                         >
                           {t('solidarite.donate_btn')}
@@ -585,86 +531,7 @@ export default function Solidarite({ embedded = false }: { embedded?: boolean } 
       </div>
 
       {/* Modal de don */}
-      {showDonationForm && selectedPoorPerson && (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
-          <div className="bg-white rounded-lg p-6 w-full max-w-md">
-            <h3 className="text-xl font-bold text-gray-900 mb-4">
-              💝 Faire un Don à {selectedPoorPerson.prenom} {selectedPoorPerson.nomFamille}
-            </h3>
-            <div className="space-y-4">
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">
-                  Type de don
-                </label>
-                <select
-                  value={donationForm.type}
-                  onChange={(e) => setDonationForm({...donationForm, type: e.target.value as typeof donationForm.type})}
-                  className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
-                >
-                  <option value="money">Argent</option>
-                  <option value="food">Nourriture</option>
-                  <option value="clothing">Vêtements</option>
-                  <option value="medicine">Médicaments</option>
-                  <option value="other">Autre</option>
-                </select>
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">
-                  Montant/Valeur
-                </label>
-                <input
-                  type="number"
-                  value={donationForm.amount}
-                  onChange={(e) => setDonationForm({...donationForm, amount: e.target.value})}
-                  className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
-                  placeholder="Montant en FG"
-                />
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">
-                  Devise
-                </label>
-                <select
-                  value={donationForm.currency}
-                  onChange={(e) => setDonationForm({...donationForm, currency: e.target.value})}
-                  className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
-                >
-                  <option value="FG">Franc Guinéen (FG)</option>
-                  <option value="USD">Dollar US (USD)</option>
-                  <option value="EUR">Euro (EUR)</option>
-                </select>
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">
-                  Description (optionnel)
-                </label>
-                <textarea
-                  value={donationForm.description}
-                  onChange={(e) => setDonationForm({...donationForm, description: e.target.value})}
-                  className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
-                  rows={3}
-                  placeholder="Description du don..."
-                />
-              </div>
-            </div>
-            <div className="flex flex-wrap gap-3 mt-6">
-              <button
-                onClick={() => setShowDonationForm(false)}
-                className="flex-1 bg-gray-300 hover:bg-gray-400 text-gray-700 py-2 px-4 rounded-lg transition-colors"
-              >
-                Annuler
-              </button>
-              <button
-                onClick={submitDonation}
-                disabled={!donationForm.amount || parseFloat(donationForm.amount) <= 0}
-                className="flex-1 bg-blue-600 hover:bg-blue-700 disabled:bg-gray-400 disabled:cursor-not-allowed text-white py-2 px-4 rounded-lg transition-colors"
-              >
-                Effectuer le don
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+      {donA && <DonDirect personne={donA} onClose={() => setDonA(null)} onFait={() => { setDonA(null); loadDonations(); loadPoorPeople(); }} />}
 
     </div>
   );
