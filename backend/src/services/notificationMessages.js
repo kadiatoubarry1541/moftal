@@ -1,4 +1,4 @@
-import webpush from 'web-push';
+import * as webpush from 'web-push';
 import { preparerClesPush } from '../utils/clesPush.js';
 import User from '../models/User.js';
 import PushSubscription from '../models/PushSubscription.js';

@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import "maplibre-gl/dist/maplibre-gl.css";
+// Le programme qui dessine la carte est livré avec le site (sinon il est introuvable et la carte reste vide)
+import adresseDessinCarte from "maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url";
 import type { Map as CarteMapLibre, Marker as MarqueurMapLibre, StyleSpecification } from "maplibre-gl";
 
 /**
@@ -97,6 +99,7 @@ export default function CarteLibre({ points, centre, zoom = 16, hauteur = 280, o
     import("maplibre-gl").then((m) => {
       if (annule || !conteneur.current) return;
       lib.current = m;
+      m.setWorkerUrl(adresseDessinCarte);
       const premier = points[0] || centre || CONAKRY;
       try {
         const c = new m.Map({
