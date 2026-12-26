@@ -516,8 +516,6 @@ const fr: Record<string, string> = {
   'sante.years_experience': "ans d'expérience",
   'sante.specialties_label': 'Spécialités:',
   'sante.qualifications_label': 'Qualifications:',
-  'sante.appointment_msg': 'Bonjour, je souhaite prendre rendez-vous.',
-  'sante.book_appointment_btn': 'Prendre RDV',
   'sante.contact_btn': 'Contacter',
   'sante.clinics_hospitals_title': 'Cliniques & Hôpitaux',
   'science.loading': 'Chargement de la science...',

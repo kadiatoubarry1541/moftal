@@ -12,6 +12,7 @@ import { synchroniserProduit } from '../services/syncEchange.js';
 import { isGlobalAdmin } from '../utils/sectorAdmin.js';
 import User from '../models/User.js';
 import { trouverPersonne } from '../utils/trouverPersonne.js';
+import { estLienMessagerie, REFUS_LIEN_MESSAGERIE } from '../utils/filtreContacts.js';
 import { estCompteAdmin } from '../utils/compteAdmin.js';
 import { envoyerDansMessagerie } from './friends.js';
 
@@ -150,12 +151,6 @@ siteMgmtRouter.patch('/:tenantCode/demandes/:id', authenticate, verifyTenant, as
 // /api/site-mgmt/:tenantCode/photos-site (Espace Pro → Photos du site)
 ajouterRoutesPhotosSite(siteMgmtRouter, authenticate, verifyTenant);
 
-// ─── Coordonnées publiées sur le site ───────────────────────────────────────
-// Le responsable écrit lui-même ce que le site affiche : présentation,
-// téléphone, e-mail, adresse, horaires. Enregistré dans la gestion (et recopié
-// sur le compte pro), le site est à jour tout de suite.
-const CHAMPS_COORDONNEES = { description: 2000, phone: 50, email: 255, address: 500, horaires: 255, phone_urgence: 50 };
-
 // Rappel ou message à un client : envoyé dans la messagerie Moftal, au nom de la
 // personne connectée (le responsable ou son employé), jamais par une autre application
 siteMgmtRouter.post('/:tenantCode/message-client', authenticate, verifyTenant, async (req, res) => {
@@ -180,6 +175,12 @@ siteMgmtRouter.post('/:tenantCode/message-client', authenticate, verifyTenant, a
   }
 });
 
+// ─── Coordonnées publiées sur le site ───────────────────────────────────────
+// Le responsable écrit lui-même ce que le site affiche : présentation,
+// téléphone, e-mail, adresse, horaires. Enregistré dans la gestion (et recopié
+// sur le compte pro), le site est à jour tout de suite.
+const CHAMPS_COORDONNEES = { description: 2000, phone: 50, email: 255, address: 500, horaires: 255, phone_urgence: 50 };
+
 siteMgmtRouter.get('/:tenantCode/coordonnees', authenticate, verifyTenant, async (req, res) => {
   try {
     await ensureTenantExtraColumns();
@@ -201,6 +202,7 @@ siteMgmtRouter.put('/:tenantCode/coordonnees', authenticate, verifyTenant, async
     if (valeurs.email && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(valeurs.email)) {
       return res.status(400).json({ success: false, message: "Adresse e-mail invalide." });
     }
+    if (estLienMessagerie(valeurs.description)) return res.status(400).json({ success: false, message: REFUS_LIEN_MESSAGERIE });
     const champs = Object.keys(valeurs);
     if (!champs.length) return res.status(400).json({ success: false, message: 'Aucune information envoyée.' });
     await sequelize.query(

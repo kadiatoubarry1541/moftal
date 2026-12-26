@@ -1,3 +1,4 @@
+import { estLienMessagerie } from "../utils/lienMessagerie";
 import { useState, useEffect, useRef } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import LogoEtablissement from "../components/LogoEtablissement";
@@ -167,8 +168,7 @@ export default function PrendreRendezVous() {
   if (!account) return <div className="min-h-screen bg-gray-50 dark:bg-gray-900 flex flex-col items-center justify-center gap-4"><div className="text-red-500">{tr("Établissement non trouvé")}</div><BoutonRetour secours="/services" /></div>;
 
   const typeInfo = TYPE_LABELS[account.type] || { label: account.type, icon: "📄" };
-  const websiteMatch = account.description?.match(/https?:\/\/[^\s]+/);
-  const websiteUrl = websiteMatch ? websiteMatch[0] : "";
+  const websiteUrl = (account.description?.match(/https?:\/\/[^\s]+/g) || []).find(l => !estLienMessagerie(l)) || "";
 
   // === Succès ===
   if (mode === "done") {

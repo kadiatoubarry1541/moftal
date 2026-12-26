@@ -1,3 +1,4 @@
+import { estLienMessagerie } from './lienMessagerie'
 // Pages de Moftal vers lesquelles une publicité peut renvoyer.
 // Chaque annonce est liée à sa page : choisie à la publication (ou modifiée
 // ensuite dans « Mes publicités »), sinon devinée d'après son texte.
@@ -58,7 +59,7 @@ export function devinerDestination(pub: PubTexte): string | null {
 /** Lien ouvert au clic : celui choisi pour l'annonce, sinon celui deviné. */
 export function lienPublicite(pub: PubTexte): string | null {
   const lien = (pub.lien || '').trim()
-  return lien || devinerDestination(pub)
+  return (estLienMessagerie(lien) ? '' : lien) || devinerDestination(pub)
 }
 
 export function labelDestination(chemin?: string | null): string | null {

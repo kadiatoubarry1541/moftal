@@ -485,8 +485,6 @@ const pul: Record<string, string> = {
   'sante.years_experience': 'hitaande ganndal',
   'sante.specialties_label': 'Golle:',
   'sante.qualifications_label': 'Diploomaaji:',
-  'sante.appointment_msg': 'Jam waali, miɗo yiɗi waɗde batu.',
-  'sante.book_appointment_btn': 'Waɗ batu',
   'sante.contact_btn': 'Jokku',
   'sante.clinics_hospitals_title': 'Kiliniikuuji e Lopitaalji',
   'science.loading': 'Ganndal ina ara...',

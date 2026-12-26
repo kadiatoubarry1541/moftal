@@ -485,8 +485,6 @@ const man: Record<string, string> = {
   'sante.years_experience': 'san dɔnniya',
   'sante.specialties_label': 'Baaraw :',
   'sante.qualifications_label': 'Diplɔmuw :',
-  'sante.appointment_msg': "I ni ce, ne b'a fɛ ka lajɛ dɔ sigi.",
-  'sante.book_appointment_btn': 'Lajɛ sigi',
   'sante.contact_btn': 'A sɔrɔ',
   'sante.clinics_hospitals_title': 'Kilinikiw ni Lopitaliw',
   'science.loading': 'Dɔnniya bɛ na...',
