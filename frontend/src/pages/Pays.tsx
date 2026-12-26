@@ -1,3 +1,4 @@
+import { voirDernierMessage } from "../utils/dernierMessage";
 import BoutonRetour from '../components/BoutonRetour';
 import { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
@@ -415,6 +416,21 @@ export default function Pays() {
     }
   };
 
+  // Adhésion automatique à l'ouverture de la page : une seule demande par groupe, sans
+  // fenêtre d'alerte (la page se charge plusieurs fois : la même alerte s'affichait 5 fois).
+  const adhesions = useRef(new Map<string, Promise<unknown>>());
+  const adhererUneFois = (adresse: string) => {
+    let demande = adhesions.current.get(adresse);
+    if (!demande) {
+      demande = fetch(adresse, {
+        method: 'POST',
+        headers: { 'Authorization': `Bearer ${localStorage.getItem("token")}`, 'Content-Type': 'application/json' }
+      }).catch(() => { adhesions.current.delete(adresse); });
+      adhesions.current.set(adresse, demande);
+    }
+    return demande;
+  };
+
   const loadRegionGroups = async () => {
     try {
       const token = localStorage.getItem("token");
@@ -450,7 +466,7 @@ export default function Pays() {
         // Rejoindre automatiquement le groupe si pas déjà membre
         if (!firstGroup.members.includes(userData?.numeroH || '')) {
           try {
-            await handleJoinGroup(firstGroup.id);
+            await adhererUneFois(`${API_BASE_URL}/regions/groups/${firstGroup.id}/join`);
             // Recharger les groupes après avoir rejoint
             const updatedResponse = await fetch(`${API_BASE_URL}/regions/groups`, {
               headers: {
@@ -534,7 +550,7 @@ export default function Pays() {
         setRegionMessages((data.messages || []).reverse());
         // Scroller vers le bas après le chargement
         setTimeout(() => {
-          messagesEndRefRegion.current?.scrollIntoView({ behavior: 'smooth' });
+          voirDernierMessage(messagesEndRefRegion.current, (data.messages || []).length);
         }, 100);
       }
     } catch (error) {
@@ -597,7 +613,7 @@ export default function Pays() {
           await loadRegionMessages();
           // Scroller vers le bas après l'envoi
           setTimeout(() => {
-            messagesEndRefRegion.current?.scrollIntoView({ behavior: 'smooth' });
+            voirDernierMessage(messagesEndRefRegion.current);
           }, 100);
         } else {
           alert('Erreur lors de l\'envoi du message');
@@ -613,7 +629,7 @@ export default function Pays() {
       console.error('Message d\'erreur:', (error as Error).message);
       
       if ((error as Error).message === 'Failed to fetch' || (error as Error).name === 'TypeError' || (error as Error).message?.includes('fetch')) {
-        alert(`❌ Erreur de connexion: Impossible de se connecter au serveur.\n\nVérifiez que:\n1. Le backend est démarré sur le port 5002\n2. L'URL ${API_BASE_URL} est correcte\n3. Votre connexion internet fonctionne\n\nPour démarrer le backend:\ncd backend\nnpm run dev`);
+        alert("Connexion impossible : votre message n'est pas envoyé. Vérifiez votre connexion, puis réessayez.");
       } else {
         alert(`Erreur: ${(error as Error).message || 'Impossible d\'envoyer le message. Vérifiez votre connexion.'}`);
       }
@@ -662,7 +678,7 @@ export default function Pays() {
         // Rejoindre automatiquement le groupe si pas déjà membre
         if (!(firstGroup.estMembre ?? firstGroup.members.includes(userData?.numeroH || ''))) {
           try {
-            await joinResidenceGroup(firstGroup.id);
+            await adhererUneFois(`${API_BASE_URL}/residences/groups/${firstGroup.id}/join`);
             // Recharger les groupes après avoir rejoint
             const updatedResponse = await fetch(`${API_BASE_URL}/residences/groups?type=${residenceActiveTab}`, {
               headers: {
@@ -754,7 +770,7 @@ export default function Pays() {
         setResidenceMessages((data.messages || []).reverse());
         // Scroller vers le bas après le chargement
         setTimeout(() => {
-          messagesEndRefResidence.current?.scrollIntoView({ behavior: 'smooth' });
+          voirDernierMessage(messagesEndRefResidence.current, (data.messages || []).length);
         }, 100);
       }
     } catch (error) {
@@ -817,7 +833,7 @@ export default function Pays() {
           await loadResidenceMessages();
           // Scroller vers le bas après l'envoi
           setTimeout(() => {
-            messagesEndRefResidence.current?.scrollIntoView({ behavior: 'smooth' });
+            voirDernierMessage(messagesEndRefResidence.current);
           }, 100);
         } else {
           alert('Erreur lors de l\'envoi du message');
@@ -833,7 +849,7 @@ export default function Pays() {
       console.error('Message d\'erreur:', (error as Error).message);
       
       if ((error as Error).message === 'Failed to fetch' || (error as Error).name === 'TypeError' || (error as Error).message?.includes('fetch')) {
-        alert(`❌ Erreur de connexion: Impossible de se connecter au serveur.\n\nVérifiez que:\n1. Le backend est démarré sur le port 5002\n2. L'URL ${API_BASE_URL} est correcte\n3. Votre connexion internet fonctionne\n\nPour démarrer le backend:\ncd backend\nnpm run dev`);
+        alert("Connexion impossible : votre message n'est pas envoyé. Vérifiez votre connexion, puis réessayez.");
       } else {
         alert(`Erreur: ${(error as Error).message || 'Impossible d\'envoyer le message. Vérifiez votre connexion.'}`);
       }
