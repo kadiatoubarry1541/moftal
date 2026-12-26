@@ -1,7 +1,7 @@
 import { IconeMessage } from './IconeMessage'
 import CallModal from './CallModal'
 import { getSocket } from '../services/socket'
-import { trHors } from '../i18n/traduction'
+import { trHors, useTraduction } from '../i18n/traduction'
 import { useState, useEffect, useRef } from 'react'
 import { FriendChat } from './FriendChat'
 import { CoupleChat } from './CoupleChat'
@@ -199,6 +199,7 @@ function isAdminUser(u: SessionUser | null): boolean {
 }
 
 export function FloatingMessenger() {
+  const { tr } = useTraduction()
   const [open, setOpen] = useState(false)
   const [userData, setUserData] = useState<SessionUser | null>(null)
   const [conversations, setConversations] = useState<Conversation[]>([])
@@ -570,7 +571,7 @@ export function FloatingMessenger() {
         alert(data.message || "Impossible d'ouvrir cette conversation")
       }
     } catch {
-      alert('Erreur de connexion au serveur')
+      alert(tr("Erreur de connexion au serveur"))
     } finally {
       setStarting(null)
     }
@@ -600,13 +601,16 @@ export function FloatingMessenger() {
           .bouton-messagerie { width: 46px; height: 46px; min-width: 46px; min-height: 46px; animation: none; }
           .bouton-messagerie svg { width: 26px; height: 26px; }
         }
+        /* Accueil sans place libre sous l'arbre : à gauche du Guide IA, même taille, immobile */
+        .messagerie-a-cote .bouton-messagerie { width: 48px; height: 48px; min-width: 48px; min-height: 48px; animation: none; }
+        .messagerie-a-cote .bouton-messagerie svg { width: 27px; height: 27px; }
         @media (prefers-reduced-motion: reduce) { .bouton-messagerie { animation: none; } }
       `}</style>
       <button
-        aria-label="Ouvrir la messagerie"
+        aria-label={tr("Ouvrir la messagerie")}
         onClick={openPicker}
         className="bouton-messagerie fixed z-50 rounded-full bg-gradient-to-r from-emerald-500 to-sky-500 text-white shadow-lg hover:shadow-xl active:scale-95 transition-shadow flex items-center justify-center text-2xl"
-        style={{ right: 'max(1rem, env(safe-area-inset-right, 0px))', bottom: 'var(--bas-messagerie, clamp(4.5rem, 14dvh, 7rem))' }}
+        style={{ right: 'var(--droite-messagerie, max(1rem, env(safe-area-inset-right, 0px)))', bottom: 'var(--bas-messagerie, clamp(4.5rem, 14dvh, 7rem))' }}
       >
         <IconeMessage taille={32} />
         {nonLus.total > 0 && (
@@ -625,13 +629,13 @@ export function FloatingMessenger() {
           <div className="absolute inset-0 bg-black/40" onClick={fermerMessagerie} aria-hidden />
           <div className="relative bg-white rounded-none sm:rounded-xl shadow-xl w-full h-full sm:h-auto sm:max-h-[85vh] sm:w-[min(96vw,460px)] overflow-hidden flex flex-col">
             <div className="flex items-center justify-between px-4 py-3 border-b flex-shrink-0">
-              <h3 className="text-base font-semibold flex items-center gap-1.5"><IconeMessage taille={20} bulle="#0d9488" points="#ffffff" /> Messages</h3>
-              <button className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-lg hover:bg-gray-100" onClick={fermerMessagerie} aria-label="Fermer">✕</button>
+              <h3 className="text-base font-semibold flex items-center gap-1.5"><IconeMessage taille={20} bulle="#0d9488" points="#ffffff" />{" "}{tr("Messages")}</h3>
+              <button className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-lg hover:bg-gray-100" onClick={fermerMessagerie} aria-label={tr("Fermer")}>✕</button>
             </div>
 
             <div className="overflow-y-auto flex-1 min-h-0">
               {loading ? (
-                <div className="text-center py-8 text-sm text-gray-500">Chargement...</div>
+                <div className="text-center py-8 text-sm text-gray-500">{tr("Chargement...")}</div>
               ) : (
                 <>
                   {conversations.map(conv => {
@@ -652,7 +656,7 @@ export function FloatingMessenger() {
                         <p className="font-semibold text-gray-900 text-sm truncate">{conv.label}</p>
                         {conv.lien && <LienBadge lien={conv.lien} className="mt-0.5" />}
                         <p className={`text-xs truncate ${nbNonLus > 0 ? 'text-gray-900 font-semibold' : 'text-gray-500'}`}>
-                          {conv.lastMessage ? (conv.lastMessageMine ? `Vous : ${conv.lastMessage}` : conv.lastMessage) : 'Dites bonjour 👋'}
+                          {conv.lastMessage ? (conv.lastMessageMine ? `Vous : ${conv.lastMessage}` : conv.lastMessage) : tr("Dites bonjour 👋")}
                         </p>
                       </div>
                       <div className="flex flex-col items-end gap-1 shrink-0 self-start pt-0.5">
@@ -671,7 +675,7 @@ export function FloatingMessenger() {
 
                   {newContacts.length > 0 && (
                     <div className="p-3 space-y-2">
-                      <p className="text-xs font-semibold text-gray-400 uppercase px-0.5">Nouvelle conversation</p>
+                      <p className="text-xs font-semibold text-gray-400 uppercase px-0.5">{tr("Nouvelle conversation")}</p>
                       {newContacts.map(c => (
                         <div key={c.numeroH} className="flex items-center gap-3 border border-gray-200 rounded-xl p-2.5">
                           <div className="w-9 h-9 rounded-full bg-emerald-100 overflow-hidden flex items-center justify-center text-emerald-700 font-bold shrink-0">
@@ -686,7 +690,7 @@ export function FloatingMessenger() {
                             disabled={starting === c.numeroH}
                             className="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white rounded-lg text-xs font-semibold shrink-0"
                           >
-                            {starting === c.numeroH ? '...' : 'Écrire'}
+                            {starting === c.numeroH ? '...' : tr("Écrire")}
                           </button>
                         </div>
                       ))}
@@ -694,7 +698,7 @@ export function FloatingMessenger() {
                   )}
 
                   {conversations.length === 0 && newContacts.length === 0 && (
-                    <div className="text-center py-8 text-sm text-gray-500">Personne à écrire pour le moment.</div>
+                    <div className="text-center py-8 text-sm text-gray-500">{tr("Personne à écrire pour le moment.")}</div>
                   )}
                 </>
               )}
@@ -718,7 +722,7 @@ export function FloatingMessenger() {
                     {callType === 'audio' ? '📞' : '📹'}
                   </button>
                 ))}
-                <button onClick={fermerMessagerie} aria-label="Fermer la discussion" className="w-10 h-10 text-white/80 hover:text-white text-xl leading-none">✕</button>
+                <button onClick={fermerMessagerie} aria-label={tr("Fermer la discussion")} className="w-10 h-10 text-white/80 hover:text-white text-xl leading-none">✕</button>
               </div>
             </div>
             <div className="p-3">
