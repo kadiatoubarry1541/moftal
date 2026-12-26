@@ -148,7 +148,7 @@ export default function ListeProfessionnels() {
 
   /** Badge en haut à droite de la carte : distance réelle, sinon proximité par la ville. */
   const badgeDe = (pro: ProAccount) =>
-    pro.distanceM != null ? { text: `📍 à ${libelleDistance(pro.distanceM)}`, color: "#047857" } : proximityLabel(pro, userGeo);
+    pro.distanceM != null ? { text: `📍 ${tr("à {d}", { d: libelleDistance(pro.distanceM) })}`, color: "#047857" } : proximityLabel(pro, userGeo);
 
   const loadAccounts = async () => {
     setLoading(true);

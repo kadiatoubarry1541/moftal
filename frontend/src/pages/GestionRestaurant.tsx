@@ -363,10 +363,10 @@ export default function GestionRestaurant() {
                   setLignes(restantes.length ? restantes : [nouvelleLigne()]);
                   if (!restantes.length && !surAppareil) setShowAddDish(false);
                   const morceaux = [
-                    enregistres ? `✅ ${enregistres} plat(s) enregistré(s) — visibles dans le menu de votre site.` : "",
-                    surAppareil ? `📴 ${surAppareil} plat(s) gardé(s) sur l'appareil faute de connexion : ils seront envoyés au retour d'internet.` : "",
-                    restantes.length ? `⚠️ ${restantes.length} plat(s) non enregistré(s) : voir les lignes en rouge.` : "",
-                    photosPerdues ? `⚠️ Le serveur n'a pas enregistré la photo de ${photosPerdues} plat(s) : ajoutez-la avec « 📷 Photo » à côté du plat. Si cela recommence, le serveur doit être mis à jour.` : "",
+                    enregistres ? tr("✅ {n} plat(s) enregistré(s) — visibles dans le menu de votre site.", { n: enregistres }) : "",
+                    surAppareil ? tr("📴 {n} plat(s) gardé(s) sur l'appareil faute de connexion : ils seront envoyés au retour d'internet.", { n: surAppareil }) : "",
+                    restantes.length ? tr("⚠️ {n} plat(s) non enregistré(s) : voir les lignes en rouge.", { n: restantes.length }) : "",
+                    photosPerdues ? tr("⚠️ La photo de {n} plat(s) n'a pas été enregistrée : ajoutez-la avec « 📷 Photo » à côté du plat.", { n: photosPerdues }) : "",
                   ].filter(Boolean);
                   setBilanPlats({ ok: !restantes.length && !photosPerdues, texte: morceaux.join(" ") });
                 }}>{saving ? tr("Enregistrement…") : `Enregistrer ${lignes.length > 1 ? `les ${lignes.length} plats` : "le plat"}`}</button>

@@ -1068,7 +1068,7 @@ const MesAmours = forwardRef<MesAmoursHandle, { embedded?: boolean }>(function M
                 </div>
                 {contactMatches && (
                   contactMatches.length === 0 ? (
-                    <p className="text-sm text-gray-500 text-center mt-2">{contactsErreur ? tr("Connexion impossible : la recherche n'a pas pu se faire. Réessayez.") : `Parmi les ${contactsChoisis} numéro(s) choisi(s), aucun nouveau contact à ajouter (déjà amis ou pas encore sur Moftal). Pour en vérifier d'autres, rouvrez la liste et cochez-les tous.`}</p>
+                    <p className="text-sm text-gray-500 text-center mt-2">{contactsErreur ? tr("Connexion impossible : la recherche n'a pas pu se faire. Réessayez.") : tr("Parmi les {n} numéro(s) choisi(s), aucun nouveau contact à ajouter (déjà amis ou pas encore sur Moftal). Pour en vérifier d'autres, rouvrez la liste et cochez-les tous.", { n: contactsChoisis })}</p>
                   ) : (
                     <div className="mt-2 space-y-2 max-h-48 overflow-y-auto">
                       {contactMatches.map(c => (

@@ -401,7 +401,7 @@ export default function GestionClinique() {
       } else if (modal === "add-appointment") {
         if (!form.patient_id || !form.date_rdv) { showToast("Patient et date obligatoires", false); return; }
         let d = await post("/appointments", form);
-        if (!d.success && d.conflict && confirm(`${d.message}\n\nCréer quand même ce rendez-vous ?`)) {
+        if (!d.success && d.conflict && confirm(`${d.message}\n\n${tr("Créer quand même ce rendez-vous ?")}`)) {
           d = await post("/appointments", { ...form, force: true });
         }
         if (d.success) { setAppointments(p => [d.appointment, ...p]); get("/appointments").then(r => r.appointments && setAppointments(r.appointments)); setModal(null); setForm({}); showToast("Rendez-vous créé"); }
@@ -676,7 +676,7 @@ export default function GestionClinique() {
                         <span style={{ color: "white", fontSize: 14 }}>💊</span>
                       </div>
                       <div>
-                        <div style={{ fontWeight: 700, color: "#92400e", fontSize: 13 }}>{pharmacyStats.pending}{" "}{tr("ordonnance")}{pharmacyStats.pending>1?"s":""}{" "}{tr("en attente à la pharmacie")}</div>
+                        <div style={{ fontWeight: 700, color: "#92400e", fontSize: 13 }}>{tr("{n} ordonnance(s) en attente à la pharmacie", { n: pharmacyStats.pending })}</div>
                         <div style={{ fontSize: 11, color: "#b45309" }}>{tr("Cliquez pour traiter")}</div>
                       </div>
                     </div>
@@ -687,7 +687,7 @@ export default function GestionClinique() {
                         <svg width="14" height="14" fill="none" stroke="white" strokeWidth={2.5} viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M12 9v2m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z" /></svg>
                       </div>
                       <div>
-                        <div style={{ fontWeight: 700, color: "#991b1b", fontSize: 13 }}>{pharmacyStats.rupture}{" "}{tr("médicament")}{pharmacyStats.rupture>1?"s":""}{" "}{tr("en rupture de stock")}</div>
+                        <div style={{ fontWeight: 700, color: "#991b1b", fontSize: 13 }}>{tr("{n} médicament(s) en rupture de stock", { n: pharmacyStats.rupture })}</div>
                         <div style={{ fontSize: 11, color: "#b91c1c" }}>{tr("Réapprovisionnement nécessaire")}</div>
                       </div>
                     </div>
@@ -835,7 +835,7 @@ export default function GestionClinique() {
                             }} style={{ color: TEAL_DARK, background: "none", border: "none", cursor: "pointer", fontSize: 12, fontWeight: 600 }}>{tr("📈 Historique")}</button>
                             <button onClick={() => setCartePatient(p)} style={{ color: "#0369a1", background: "none", border: "none", cursor: "pointer", fontSize: 12, fontWeight: 600, whiteSpace: "nowrap" }}>{tr("🪪 Carte")}</button>
                             <button onClick={() => { setForm({ id: p.id, nom: p.nom, prenom: p.prenom, date_naissance: p.date_naissance ? String(p.date_naissance).slice(0, 10) : "", sexe: p.sexe || "", telephone: p.telephone || "", adresse: p.adresse || "", groupe_sanguin: p.groupe_sanguin || "", allergies: p.allergies || "", photo_url: p.photo_url || null }); setModal("add-patient"); }} style={{ color: "#475569", background: "none", border: "none", cursor: "pointer", fontSize: 12, fontWeight: 600 }}>{tr("Modifier")}</button>
-                            <button onClick={async () => { if (confirm(`Supprimer le dossier de ${p.prenom} ${p.nom} ?`)) { const d = await del(`/patients/${p.id}`); if (d.success) { setPatients(ps => ps.filter(x => x.id !== p.id)); showToast("Patient supprimé"); } else showToast(d.message || "Erreur", false); }}} style={{ color: "#ef4444", background: "none", border: "none", cursor: "pointer", fontSize: 12, fontWeight: 600 }}>{tr("Supprimer")}</button>
+                            <button onClick={async () => { if (confirm(tr("Supprimer le dossier de {nom} ?", { nom: `${p.prenom} ${p.nom}` }))) { const d = await del(`/patients/${p.id}`); if (d.success) { setPatients(ps => ps.filter(x => x.id !== p.id)); showToast("Patient supprimé"); } else showToast(d.message || "Erreur", false); }}} style={{ color: "#ef4444", background: "none", border: "none", cursor: "pointer", fontSize: 12, fontWeight: 600 }}>{tr("Supprimer")}</button>
                           </div>
                         </td>
                       </tr>
@@ -1450,7 +1450,7 @@ export default function GestionClinique() {
               <div style={{ display: "flex", flexWrap: "wrap", gap: 4, background: "white", borderRadius: 10, padding: 5, border: "1px solid #e2e8f0" }}>
                 {([
                   { id: "pending", label: "Ordonnances en attente", badge: pharmacyStats?.pending },
-                  { id: "stock",   label: "Stock médicaments",      badge: pharmacyStats?.rupture ? `${pharmacyStats.rupture} rupture${pharmacyStats.rupture>1?"s":""}` : null },
+                  { id: "stock",   label: "Stock médicaments",      badge: pharmacyStats?.rupture ? tr("{n} en rupture", { n: pharmacyStats.rupture }) : null },
                   { id: "history", label: "Historique dispensation" },
                 ] as { id: "pending"|"stock"|"history"; label: string; badge?: number }[]).map(t => (
                   <button key={t.id} onClick={() => setPharmacyTab(t.id)}
@@ -1626,7 +1626,7 @@ export default function GestionClinique() {
                             }
                             for (const [id, q] of parArticle) {
                               const article = pharmacyStock.find(st => st.id === id);
-                              if (article && q > (+article.quantite || 0)) { showToast(`Stock insuffisant pour ${article.nom} : ${article.quantite ?? 0} disponible(s), ${q} demandé(s).`, false); return; }
+                              if (article && q > (+article.quantite || 0)) { showToast(tr("Stock insuffisant pour {nom} : {n} disponible(s), {q} demandé(s).", { nom: article.nom, n: article.quantite ?? 0, q }), false); return; }
                             }
                             const stock_movements = [...parArticle].map(([stock_id, quantite_deduite]) => ({ stock_id, quantite_deduite }));
                             setSaving(true);

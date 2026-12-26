@@ -192,7 +192,7 @@ export default function GestionCommerce() {
   async function envoyer(chemin: string, method: string, body?: unknown): Promise<ReponseCommerce> {
     try {
       const r = await fetch(`${b(tenantCode!)}${chemin}`, { method, headers: auth(), ...(body !== undefined ? { body: JSON.stringify(body) } : {}) });
-      return await r.json().catch(() => ({ success: false, message: `Erreur du serveur (${r.status}).` }));
+      return await r.json().catch(() => ({ success: false, message: tr("Erreur du serveur ({code}).", { code: r.status }) }));
     } catch {
       return { success: false, message: "Connexion coupée : rien n'a été enregistré. Réessayez." };
     }
@@ -352,7 +352,7 @@ export default function GestionCommerce() {
       stock: iStk >= 0 ? r[iStk] : 0, stock_min: iSmin >= 0 ? r[iSmin] : 5, unite: iU >= 0 ? r[iU] : "pièce",
     })).filter(p => p.nom);
     const d = await envoyer("/products/import", "POST", { products });
-    if (d.success) { alert(`${d.count} article(s) importé(s) avec succès.`); loadProducts(); }
+    if (d.success) { alert(tr("{n} article(s) importé(s) avec succès.", { n: d.count })); loadProducts(); }
     else alert(d.message || "Erreur lors de l'import.");
   }
   async function deleteProduct(id: number) {
@@ -392,7 +392,7 @@ export default function GestionCommerce() {
       titre: "Reçu de vente", numero: s.id, date: s.date_vente, etablissement: tenant || {}, couleur: COLOR,
       client: s.client_nom || "Client",
       lignes: (s.items || []).map((i) => ({ libelle: i.nom, quantite: i.quantite, prixUnitaire: i.prix_unitaire, montant: +i.prix_unitaire * +i.quantite })),
-      remise: s.remise, total: s.total, paye: s.montant_recu, modePaiement: s.est_credit ? `${s.type_paiement} (crédit)` : s.type_paiement,
+      remise: s.remise, total: s.total, paye: s.montant_recu, modePaiement: s.est_credit ? `${s.type_paiement} (${tr("crédit")})` : s.type_paiement,
     });
   }
   // Logo converti en PNG 512 px : s'affiche partout et sert d'icône d'application

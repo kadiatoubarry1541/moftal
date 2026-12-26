@@ -125,7 +125,7 @@ export default function GestionVendeur() {
     setSaving(true);
     try {
       const r = await fetch(url, { method, headers: auth(), body: JSON.stringify(body) });
-      return await r.json().catch(() => ({ success: false, message: `Erreur du serveur (${r.status}) : rien n'a été enregistré.` }));
+      return await r.json().catch(() => ({ success: false, message: tr("Erreur du serveur ({code}) : rien n'a été enregistré.", { code: r.status }) }));
     } catch {
       return { success: false, message: "Erreur de connexion : rien n'a été enregistré." };
     } finally {
@@ -399,7 +399,7 @@ export default function GestionVendeur() {
                     titre: "Reçu de vente", numero: s.id, date: s.date_vente, etablissement: tenant || {}, couleur: COLOR,
                     client: s.client_nom || "Client",
                     lignes: (s.items || []).map((i) => ({ libelle: i.nom, quantite: i.quantite, prixUnitaire: i.prix_unitaire, montant: +i.prix_unitaire * +i.quantite })),
-                    total: s.total, paye: s.est_credit ? 0 : s.total, modePaiement: s.est_credit ? `${s.type_paiement} (crédit)` : s.type_paiement,
+                    total: s.total, paye: s.est_credit ? 0 : s.total, modePaiement: s.est_credit ? `${s.type_paiement} (${tr("crédit")})` : s.type_paiement,
                   })} style={{ padding: "5px 10px", background: "#f8fafc", border: "1px solid #e2e8f0", borderRadius: 6, cursor: "pointer", fontSize: 12, fontWeight: 600, color: "#475569" }}>{tr("🖨 Reçu")}</button>
                 </div>
               </div>

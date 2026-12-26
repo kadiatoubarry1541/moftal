@@ -320,7 +320,7 @@ export default function WalletPro() {
               </div>
               <div>
                 <label className="text-xs font-bold text-gray-600 block mb-1">
-                  {tr("Numéro Orange Money")}{" "}{wallet?.orangeMoneyNumero ? `(enregistré : ${wallet.orangeMoneyNumero})` : tr("(non enregistré)")}
+                  {tr("Numéro Orange Money")}{" "}{wallet?.orangeMoneyNumero ? tr("(enregistré : {n})", { n: wallet.orangeMoneyNumero }) : tr("(non enregistré)")}
                 </label>
                 <input
                   type="tel"

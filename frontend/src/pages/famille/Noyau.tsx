@@ -783,7 +783,7 @@ export default function Noyau() {
                 {!isMyNoyau && !!current.wives?.length && (
                   <div className="mb-4">
                     <h2 className="text-sm font-bold text-gray-700 dark:text-gray-300 mb-2 uppercase tracking-wide">
-                      {plural(current.wives.length, `Épouse de ${current.founder.prenom}`, `Épouses de ${current.founder.prenom}`)}
+                      {plural(current.wives.length, tr("Épouse de {nom}", { nom: current.founder.prenom }), tr("Épouses de {nom}", { nom: current.founder.prenom }))}
                     </h2>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                       {current.wives.map((w) => {
@@ -801,7 +801,7 @@ export default function Noyau() {
                 {!isMyNoyau && !!current.children?.length && (
                   <div className="mb-4">
                     <h2 className="text-sm font-bold text-gray-700 dark:text-gray-300 mb-2 uppercase tracking-wide">
-                      {plural(current.children.length, `Enfant de ${current.founder.prenom}`, `Enfants de ${current.founder.prenom}`)}
+                      {plural(current.children.length, tr("Enfant de {nom}", { nom: current.founder.prenom }), tr("Enfants de {nom}", { nom: current.founder.prenom }))}
                     </h2>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                       {current.children.map((c) => (
@@ -829,7 +829,7 @@ export default function Noyau() {
                     <p className="text-sm text-gray-500 dark:text-gray-400 italic">
                       {isMyNoyau
                         ? tr("Vous n'avez encore rien écrit dans votre livre.")
-                        : `${current.founder.prenom} n'a encore rien laissé dans son livre.`}
+                        : tr("{nom} n'a encore rien laissé dans son livre.", { nom: current.founder.prenom })}
                     </p>
                   ) : (
                     <div className="space-y-3">
