@@ -992,12 +992,12 @@ function App() {
                 >
                   <Pastille className="absolute top-0 right-1" n={item.pastille} />
                   {item.id === "terre-adam"
-                    ? <img src="/icones/terre-adam.webp" alt="" width={26} height={26} className="h-[26px] w-[26px] object-contain" />
+                    ? <img src="/icones/terre-adam.webp" alt="" width={40} height={40} className="h-[34px] w-[34px] min-[350px]:h-10 min-[350px]:w-10 lg:h-11 lg:w-11 object-contain" />
                     : item.id === "heritage"
-                      ? <img src="/icones/famille-arbre.svg" alt="" width={30} height={30} className="h-[30px] w-[30px] -my-0.5 object-contain" />
+                      ? <img src="/icones/famille-arbre.svg" alt="" width={46} height={46} className="h-10 w-10 min-[350px]:h-[46px] min-[350px]:w-[46px] lg:h-[50px] lg:w-[50px] -my-[3px] object-contain" />
                       : item.id === "amitie"
-                        ? <span aria-hidden="true" className="h-[26px] w-[26px] flex items-center justify-center text-[21px] leading-none">💞</span>
-                        : <img src={`/icones/${item.id}.svg`} alt="" width={26} height={26} className="h-[26px] w-[26px] object-contain" />
+                        ? <span aria-hidden="true" className="h-[34px] w-[34px] min-[350px]:h-10 min-[350px]:w-10 lg:h-11 lg:w-11 flex items-center justify-center text-[28px] min-[350px]:text-[33px] lg:text-[36px] leading-none">💞</span>
+                        : <img src={`/icones/${item.id}.svg`} alt="" width={40} height={40} className="h-[34px] w-[34px] min-[350px]:h-10 min-[350px]:w-10 lg:h-11 lg:w-11 object-contain" />
                   }
                   <span className={`max-w-full whitespace-nowrap text-center leading-tight ${
                     item.id === "terre-adam" ? "text-[8px] min-[350px]:text-[9.5px] tracking-tight lg:text-[13px] lg:tracking-normal" : "text-[8.5px] min-[350px]:text-[10.5px] min-[380px]:text-[11px] lg:text-[13px]"
