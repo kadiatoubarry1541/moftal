@@ -1,3 +1,5 @@
+import { apercuPhoto } from "../utils/apercuFichier";
+import { useTraduction } from "../i18n/traduction";
 import { useState, useEffect, useRef } from 'react'
 import { DUREE_MAX_VIDEO, libelleDuree } from '../utils/dureesMedias'
 
@@ -57,6 +59,7 @@ function getMyNumeroH(): string | null {
 }
 
 export function QuartierActualites({ scope, location, locationName, isJournalist, isAdmin }: Props) {
+  const { tr } = useTraduction()
   const canPublish = isJournalist || isAdmin
   const myNumeroH = getMyNumeroH()
   const [canPublishActu, setCanPublishActu] = useState(canPublish)
@@ -138,7 +141,7 @@ export function QuartierActualites({ scope, location, locationName, isJournalist
         alert(d.message || 'Erreur.')
       }
     } catch {
-      alert('Erreur.')
+      alert(tr("Erreur."))
     }
   }
 
@@ -148,7 +151,7 @@ export function QuartierActualites({ scope, location, locationName, isJournalist
       if (!r.ok) { const d = await r.json().catch((): null => null); alert(d?.message || "La suppression n'a pas été enregistrée.") }
       loadPublishers()
     } catch {
-      alert("Connexion coupée : rien n'a été supprimé. Réessayez.")
+      alert(tr("Connexion coupée : rien n'a été supprimé. Réessayez."))
     }
   }
 
@@ -164,7 +167,7 @@ export function QuartierActualites({ scope, location, locationName, isJournalist
     const file = e.target.files?.[0]
     if (!file) return
     if (!file.type.startsWith('image/') && !file.type.startsWith('video/')) {
-      alert('Seules les images et vidéos sont autorisées.')
+      alert(tr("Seules les images et vidéos sont autorisées."))
       e.target.value = ''
       return
     }
@@ -184,7 +187,7 @@ export function QuartierActualites({ scope, location, locationName, isJournalist
         setActuMediaType('video')
       }
       videoEl.onerror = () => {
-        alert('Impossible de lire cette vidéo.')
+        alert(tr("Impossible de lire cette vidéo."))
         URL.revokeObjectURL(url)
       }
       videoEl.src = url
@@ -221,18 +224,18 @@ export function QuartierActualites({ scope, location, locationName, isJournalist
         alert(e.message || 'Erreur lors de la publication')
       }
     } catch {
-      alert('Erreur réseau')
+      alert(tr("Erreur réseau"))
     } finally {
       setActuLoading(false)
     }
   }
 
   const supprimerActualite = async (id: string) => {
-    if (!confirm('Supprimer cette actualité ?')) return
+    if (!confirm(tr("Supprimer cette actualité ?"))) return
     try {
       const r = await fetch(api(`/actualites/${id}`), { method: 'DELETE', headers: { Authorization: `Bearer ${token()}` } })
       if (!r.ok) { const d = await r.json().catch((): null => null); alert(d?.message || "La suppression n'a pas été enregistrée.") }
-    } catch { alert("Connexion coupée : rien n'a été supprimé. Réessayez.") }
+    } catch { alert(tr("Connexion coupée : rien n'a été supprimé. Réessayez.")) }
     loadActualites()
   }
 
@@ -244,7 +247,7 @@ export function QuartierActualites({ scope, location, locationName, isJournalist
             onClick={() => setShowActuForm(true)}
             className="flex-1 flex items-center justify-center gap-2 py-2.5 bg-blue-600 text-white font-semibold rounded-xl text-sm hover:bg-blue-700 transition-colors"
           >
-            ✚ Publier une actualité
+            {tr("✚ Publier une actualité")}
           </button>
         )}
         {isAdmin && (
@@ -252,7 +255,7 @@ export function QuartierActualites({ scope, location, locationName, isJournalist
             onClick={() => { setShowPublishers(true); loadPublishers() }}
             className="flex-shrink-0 px-3 py-2.5 bg-gray-100 hover:bg-gray-200 text-gray-600 text-xs font-semibold rounded-xl transition-colors"
           >
-            👥 Autorisations
+            {tr("👥 Autorisations")}
           </button>
         )}
       </div>
@@ -262,9 +265,9 @@ export function QuartierActualites({ scope, location, locationName, isJournalist
       ) : actualites.length === 0 ? (
         <div className="bg-gray-50 rounded-xl p-8 text-center">
           <div className="text-4xl mb-2">📰</div>
-          <p className="text-gray-500 text-sm font-medium">Aucune actualité publiée</p>
-          {canPublishActu && <p className="text-gray-400 text-xs mt-1">Publiez la première actualité de {locationName}</p>}
-          {!canPublishActu && <p className="text-gray-400 text-xs mt-1">Les responsables du quartier, les journalistes et les habitants de 25 ans et plus publient ici</p>}
+          <p className="text-gray-500 text-sm font-medium">{tr("Aucune actualité publiée")}</p>
+          {canPublishActu && <p className="text-gray-400 text-xs mt-1">{tr("Publiez la première actualité de")}{" "}{locationName}</p>}
+          {!canPublishActu && <p className="text-gray-400 text-xs mt-1">{tr("Les responsables du quartier, les journalistes et les habitants de 25 ans et plus publient ici")}</p>}
         </div>
       ) : (
         <div className="space-y-3">
@@ -312,24 +315,24 @@ export function QuartierActualites({ scope, location, locationName, isJournalist
         <div className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-end sm:items-center justify-center p-4">
           <div className="bg-white rounded-2xl shadow-2xl w-full max-w-md overflow-hidden max-h-[85vh] flex flex-col">
             <div className="bg-gradient-to-r from-slate-700 to-slate-800 p-5 flex items-center justify-between">
-              <h2 className="text-lg font-bold text-white">👥 Autorisés à publier — {locationName}</h2>
+              <h2 className="text-lg font-bold text-white">{tr("👥 Autorisés à publier —")}{" "}{locationName}</h2>
               <button onClick={() => setShowPublishers(false)} className="text-white/80 hover:text-white text-xl leading-none">✕</button>
             </div>
             <div className="flex-1 overflow-y-auto p-5 space-y-4">
-              <p className="text-xs text-gray-500">Ajoute ici les chefs ou correspondants que tu autorises à publier des actualités et des alertes pour ce quartier.</p>
+              <p className="text-xs text-gray-500">{tr("Ajoute ici les chefs ou correspondants que tu autorises à publier des actualités et des alertes pour ce quartier.")}</p>
               <div className="border border-gray-200 rounded-xl p-3 space-y-2">
                 <input
                   type="text"
                   value={newPublisher.numeroH}
                   onChange={(e) => setNewPublisher({ ...newPublisher, numeroH: e.target.value })}
-                  placeholder="NuméroH"
+                  placeholder={tr("NuméroH")}
                   className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-gray-400"
                 />
                 <input
                   type="text"
                   value={newPublisher.name}
                   onChange={(e) => setNewPublisher({ ...newPublisher, name: e.target.value })}
-                  placeholder="Nom (optionnel)"
+                  placeholder={tr("Nom (optionnel)")}
                   className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-gray-400"
                 />
                 <select
@@ -337,17 +340,17 @@ export function QuartierActualites({ scope, location, locationName, isJournalist
                   onChange={(e) => setNewPublisher({ ...newPublisher, role: e.target.value })}
                   className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-gray-400"
                 >
-                  <option value="chef">Chef de quartier</option>
-                  <option value="correspondant">Correspondant</option>
-                  <option value="autre">Autre</option>
+                  <option value="chef">{tr("Chef de quartier")}</option>
+                  <option value="correspondant">{tr("Correspondant")}</option>
+                  <option value="autre">{tr("Autre")}</option>
                 </select>
                 <button onClick={addPublisher} className="w-full py-2 bg-slate-800 hover:bg-slate-900 text-white text-sm font-bold rounded-lg transition-colors">
-                  + Autoriser
+                  {tr("+ Autoriser")}
                 </button>
               </div>
               <div className="space-y-2">
                 {publishers.length === 0 ? (
-                  <p className="text-sm text-gray-400 text-center py-4">Personne d'autre autorisé pour l'instant</p>
+                  <p className="text-sm text-gray-400 text-center py-4">{tr("Personne d'autre autorisé pour l'instant")}</p>
                 ) : publishers.map(p => (
                   <div key={p.id} className="flex items-center justify-between gap-2 bg-gray-50 rounded-lg p-3">
                     <div>
@@ -355,7 +358,7 @@ export function QuartierActualites({ scope, location, locationName, isJournalist
                       <p className="text-xs text-gray-500">{p.numeroH} · {p.role || 'autorisé'}</p>
                     </div>
                     <button onClick={() => removePublisher(p.id)} className="text-red-500 hover:text-red-700 text-xs font-semibold">
-                      Retirer
+                      {tr("Retirer")}
                     </button>
                   </div>
                 ))}
@@ -370,49 +373,49 @@ export function QuartierActualites({ scope, location, locationName, isJournalist
         <div className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-end sm:items-center justify-center p-4">
           <div className="bg-white rounded-2xl shadow-2xl w-full max-w-md overflow-hidden">
             <div className="bg-gradient-to-r from-blue-700 to-blue-500 p-5">
-              <h2 className="text-lg font-bold text-white">📰 Publier une actualité</h2>
+              <h2 className="text-lg font-bold text-white">{tr("📰 Publier une actualité")}</h2>
               <p className="text-blue-100 text-xs mt-1">{locationName}</p>
             </div>
             <div className="p-5 space-y-3">
               <div>
-                <label className="block text-xs font-semibold text-gray-700 mb-1">Titre *</label>
+                <label className="block text-xs font-semibold text-gray-700 mb-1">{tr("Titre *")}</label>
                 <input
                   type="text"
                   value={actuForm.titre}
                   onChange={e => setActuForm({ ...actuForm, titre: e.target.value })}
                   className="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-300"
-                  placeholder="Titre de l'actualité..."
+                  placeholder={tr("Titre de l'actualité...")}
                 />
               </div>
               <div>
-                <label className="block text-xs font-semibold text-gray-700 mb-1">Contenu *</label>
+                <label className="block text-xs font-semibold text-gray-700 mb-1">{tr("Contenu *")}</label>
                 <textarea
                   value={actuForm.content}
                   onChange={e => setActuForm({ ...actuForm, content: e.target.value })}
                   rows={4}
                   className="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-300 resize-none"
-                  placeholder="Décrivez l'actualité..."
+                  placeholder={tr("Décrivez l'actualité...")}
                 />
               </div>
               <div>
-                <label className="block text-xs font-semibold text-gray-700 mb-1">Catégorie</label>
+                <label className="block text-xs font-semibold text-gray-700 mb-1">{tr("Catégorie")}</label>
                 <select
                   value={actuForm.domaine}
                   onChange={e => setActuForm({ ...actuForm, domaine: e.target.value })}
                   className="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-300"
                 >
-                  <option value="">— Choisir une catégorie —</option>
-                  {DOMAINES_OPTIONS.map(d => <option key={d.id} value={d.id}>{d.emoji} {d.label}</option>)}
+                  <option value="">{tr("— Choisir une catégorie —")}</option>
+                  {DOMAINES_OPTIONS.map(d => <option key={d.id} value={d.id}>{d.emoji} {tr(d.label)}</option>)}
                 </select>
               </div>
               <div>
-                <label className="block text-xs font-semibold text-gray-700 mb-1">Photo ou vidéo (optionnel)</label>
+                <label className="block text-xs font-semibold text-gray-700 mb-1">{tr("Photo ou vidéo (optionnel)")}</label>
                 {actuMediaPreview ? (
                   <div className="relative">
                     {actuMediaType === 'video' ? (
-                      <video src={actuMediaPreview} controls className="w-full max-h-48 rounded-xl bg-black" />
+                      <video src={apercuPhoto(actuMediaPreview)} controls className="w-full max-h-48 rounded-xl bg-black" />
                     ) : (
-                      <img src={actuMediaPreview} alt="Aperçu" className="w-full max-h-48 object-contain rounded-xl" />
+                      <img src={apercuPhoto(actuMediaPreview)} alt={tr("Aperçu")} className="w-full max-h-48 object-contain rounded-xl" />
                     )}
                     <button
                       onClick={removeActuMedia}
@@ -426,7 +429,7 @@ export function QuartierActualites({ scope, location, locationName, isJournalist
                     onClick={() => actuMediaInputRef.current?.click()}
                     className="w-full py-3 border-2 border-dashed border-gray-300 rounded-xl text-sm text-gray-500 hover:bg-gray-50 transition-colors"
                   >
-                    📷 Ajouter une photo ou une vidéo (5s max)
+                    {tr("📷 Ajouter une photo ou une vidéo (5s max)")}
                   </button>
                 )}
                 <input
@@ -439,13 +442,13 @@ export function QuartierActualites({ scope, location, locationName, isJournalist
               </div>
             </div>
             <div className="px-5 pb-5 flex flex-wrap gap-3">
-              <button onClick={() => { setShowActuForm(false); removeActuMedia() }} className="flex-1 py-2.5 bg-gray-100 hover:bg-gray-200 text-gray-700 font-semibold rounded-xl text-sm transition-colors">Annuler</button>
+              <button onClick={() => { setShowActuForm(false); removeActuMedia() }} className="flex-1 py-2.5 bg-gray-100 hover:bg-gray-200 text-gray-700 font-semibold rounded-xl text-sm transition-colors">{tr("Annuler")}</button>
               <button
                 onClick={publierActualite}
                 disabled={actuLoading || !actuForm.titre.trim() || !actuForm.content.trim()}
                 className="flex-1 py-2.5 bg-blue-600 hover:bg-blue-700 disabled:opacity-50 text-white font-bold rounded-xl text-sm transition-colors"
               >
-                {actuLoading ? 'Publication...' : '📰 Publier'}
+                {actuLoading ? tr("Publication...") : tr("📰 Publier")}
               </button>
             </div>
           </div>

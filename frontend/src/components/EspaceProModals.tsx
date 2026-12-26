@@ -233,7 +233,7 @@ export function ProfilModalComp({ modal, onChange, onSubmit, onClose }: {
             </div>
             <div style={{ marginBottom:14 }}>
               <label style={{ fontSize:12, fontWeight:700, color:"#475569", textTransform:"uppercase", letterSpacing:"0.05em", display:"block", marginBottom:6 }}>{tr("Ville")}</label>
-              <input value={modal.form.city} onChange={e => onChange({ ...modal.form, city: e.target.value })} placeholder="Conakry"
+              <input value={modal.form.city} onChange={e => onChange({ ...modal.form, city: e.target.value })} placeholder={tr("Conakry")}
                 style={{ width:"100%", padding:"11px 14px", border:"1.5px solid #e2e8f0", borderRadius:10, fontSize:14, outline:"none", boxSizing:"border-box", fontFamily:"inherit" }}
               />
             </div>
@@ -248,7 +248,7 @@ export function ProfilModalComp({ modal, onChange, onSubmit, onClose }: {
             </div>
             <div style={{ marginBottom:14 }}>
               <label style={{ fontSize:12, fontWeight:700, color:"#475569", textTransform:"uppercase", letterSpacing:"0.05em", display:"block", marginBottom:6 }}>{tr("Email")}</label>
-              <input value={modal.form.email} onChange={e => onChange({ ...modal.form, email: e.target.value })} placeholder="contact@etablissement.com" type="email"
+              <input value={modal.form.email} onChange={e => onChange({ ...modal.form, email: e.target.value })} placeholder={tr("contact@etablissement.com")} type="email"
                 style={{ width:"100%", padding:"11px 14px", border:"1.5px solid #e2e8f0", borderRadius:10, fontSize:14, outline:"none", boxSizing:"border-box", fontFamily:"inherit" }}
               />
             </div>
@@ -262,7 +262,7 @@ export function ProfilModalComp({ modal, onChange, onSubmit, onClose }: {
               {modal.form.photo ? (
                 // Logo obligatoire : il se remplace, il ne se retire pas
                 <div style={{ position:"relative" }}>
-                  <img src={modal.form.photo} alt="logo" style={{ width:64, height:64, borderRadius:12, objectFit:"contain", background:"white", border:"1.5px solid #e2e8f0" }} />
+                  <img src={modal.form.photo} alt="" style={{ width:64, height:64, borderRadius:12, objectFit:"contain", background:"white", border:"1.5px solid #e2e8f0" }} />
                 </div>
               ) : (
                 <div style={{ width:64, height:64, borderRadius:12, background:"#f1f5f9", border:"1.5px dashed #cbd5e1", display:"flex", alignItems:"center", justifyContent:"center", fontSize:24 }}>🏢</div>
@@ -356,7 +356,7 @@ export function OffreGestionInterne({ accesGI, disabled, onChoisir, onVisibilite
           ))}
         </div>
         <p style={{ fontSize:11, color:"#bfdbfe", marginTop:12, marginBottom:0, textAlign:"center" }}>
-          Mobile money · Carte bancaire
+          {tr("Mobile money · Carte bancaire")}
         </p>
       </div>
 

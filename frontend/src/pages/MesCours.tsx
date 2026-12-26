@@ -1,3 +1,4 @@
+import { useTraduction } from "../i18n/traduction";
 import BoutonRetour from '../components/BoutonRetour';
 import { useState, useEffect } from 'react';
 import LectureCours, { type ContenuCours } from "../components/LectureCours";
@@ -32,6 +33,7 @@ interface CoursePermission {
 }
 
 export default function MesCours() {
+  const { tr } = useTraduction()
   // Le serveur n'a pas répondu : on l'affiche (jamais de fausses données)
   const [erreurChargement, setErreurChargement] = useState(false);
   const [userData, setUserData] = useState<UserData | null>(null);
@@ -214,7 +216,7 @@ export default function MesCours() {
       });
       
       if (response.ok) {
-        alert('Cours créé avec succès !');
+        alert(tr("Cours créé avec succès !"));
         setShowCreateForm(false);
         setNewCourse({
           title: '',
@@ -233,14 +235,14 @@ export default function MesCours() {
       }
     } catch (error) {
       console.error('Erreur:', error);
-      alert('Erreur lors de la création du cours');
+      alert(tr("Erreur lors de la création du cours"));
     }
   };
 
   /** Publication de contenu par tout utilisateur connecté (onglet Publier) */
   const publishContent = async () => {
     if (!newCourse.title?.trim()) {
-      alert('Veuillez saisir un titre.');
+      alert(tr("Veuillez saisir un titre."));
       return;
     }
     try {
@@ -264,7 +266,7 @@ export default function MesCours() {
         body: formData
       });
       if (response.ok) {
-        alert('Contenu publié avec succès !');
+        alert(tr("Contenu publié avec succès !"));
         setNewCourse({
           title: '',
           description: '',
@@ -282,7 +284,7 @@ export default function MesCours() {
       }
     } catch (error) {
       console.error('Erreur:', error);
-      alert('Erreur lors de la publication du contenu');
+      alert(tr("Erreur lors de la publication du contenu"));
     }
   };
 
@@ -304,7 +306,7 @@ export default function MesCours() {
       });
       
       if (response.ok) {
-        alert('Permission accordée avec succès !');
+        alert(tr("Permission accordée avec succès !"));
         setShowPermissionForm(false);
         setNewPermission({
           numeroH: '',
@@ -318,7 +320,7 @@ export default function MesCours() {
       }
     } catch (error) {
       console.error('Erreur:', error);
-      alert('Erreur lors de l\'octroi de permission');
+      alert(tr("Erreur lors de l'octroi de permission"));
     }
   };
 
@@ -327,7 +329,7 @@ export default function MesCours() {
       <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <BoutonRetour forme="sombre" className="absolute top-3 left-2" />
         <div className="flex items-center justify-center h-64">
-          <div className="text-lg text-gray-600">Chargement de vos cours...</div>
+          <div className="text-lg text-gray-600">{tr("Chargement de vos cours...")}</div>
         </div>
       </div>
     );
@@ -342,15 +344,15 @@ export default function MesCours() {
         onClick={() => navigate('/compte')}
         className="mb-6 px-4 py-2 bg-gray-100 hover:bg-gray-200 text-gray-700 font-medium rounded-lg transition-colors duration-200 flex items-center gap-2 whitespace-nowrap shrink-0"
       >
-        ← Retour
+        {tr("← Retour")}
       </button>
 
       <div className="bg-white rounded-xl shadow-sm border-l-4 border-l-blue-500 border border-slate-200 p-6 hover:shadow-md transition-shadow duration-200">
         <div className="flex items-center gap-4 mb-6">
           <div className="text-4xl">📚</div>
           <div>
-            <h1 className="text-3xl font-bold text-gray-900">Mes Cours</h1>
-            <p className="text-gray-600">Continuez votre apprentissage</p>
+            <h1 className="text-3xl font-bold text-gray-900">{tr("Mes Cours")}</h1>
+            <p className="text-gray-600">{tr("Continuez votre apprentissage")}</p>
           </div>
         </div>
 
@@ -358,17 +360,17 @@ export default function MesCours() {
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
           <div className="bg-blue-50 rounded-lg p-4 text-center">
             <div className="text-2xl font-bold text-blue-600 mb-1">{courses.length}</div>
-            <div className="text-sm text-blue-800">Cours disponibles</div>
+            <div className="text-sm text-blue-800">{tr("Cours disponibles")}</div>
           </div>
           <div className="bg-green-50 rounded-lg p-4 text-center">
             <div className="text-2xl font-bold text-green-600 mb-1">
               {progres.filter(p => p.progress >= 100).length}
             </div>
-            <div className="text-sm text-green-800">Formations terminées</div>
+            <div className="text-sm text-green-800">{tr("Formations terminées")}</div>
           </div>
           <div className="bg-orange-50 rounded-lg p-4 text-center">
             <div className="text-2xl font-bold text-orange-600 mb-1">{certificates.length}</div>
-            <div className="text-sm text-orange-800">Certificats obtenus</div>
+            <div className="text-sm text-orange-800">{tr("Certificats obtenus")}</div>
           </div>
         </div>
 
@@ -379,14 +381,14 @@ export default function MesCours() {
               onClick={() => setShowCreateForm(true)}
               className="px-6 py-3 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors duration-200 flex items-center gap-2"
             >
-              ➕ Créer un cours
+              {tr("➕ Créer un cours")}
             </button>
             {isAdmin && (
               <button
                 onClick={() => setShowPermissionForm(true)}
                 className="px-6 py-3 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors duration-200 flex items-center gap-2"
               >
-                🔐 Accorder une permission
+                {tr("🔐 Accorder une permission")}
               </button>
             )}
           </div>
@@ -418,7 +420,7 @@ export default function MesCours() {
                     : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
                 }`}
               >
-                {tab.label}
+                {tr(tab.label)}
               </button>
             ))}
           </div>
@@ -440,7 +442,7 @@ export default function MesCours() {
                   onClick={() => setSelectedCourse(course)}
                   className="w-full px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors duration-200"
                 >
-                  ▶️ Voir le cours
+                  {tr("▶️ Voir le cours")}
                 </button>
               </div>
             ))}
@@ -458,13 +460,13 @@ export default function MesCours() {
                   onClick={() => setSelectedCourse(course)}
                   className="w-full px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors duration-200"
                 >
-                  ▶️ Écouter
+                  {tr("▶️ Écouter")}
                 </button>
               </div>
             ))}
             {audioCourses.length === 0 && (
               <div className="text-center text-gray-500 py-12">
-                <p>Aucun cours audio disponible.</p>
+                <p>{tr("Aucun cours audio disponible.")}</p>
               </div>
             )}
           </div>
@@ -481,13 +483,13 @@ export default function MesCours() {
                   onClick={() => setSelectedCourse(course)}
                   className="w-full px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition-colors duration-200"
                 >
-                  ▶️ Regarder
+                  {tr("▶️ Regarder")}
                 </button>
               </div>
             ))}
             {videoCourses.length === 0 && (
               <div className="text-center text-gray-500 py-12">
-                <p>Aucun cours vidéo disponible.</p>
+                <p>{tr("Aucun cours vidéo disponible.")}</p>
               </div>
             )}
           </div>
@@ -504,13 +506,13 @@ export default function MesCours() {
                   onClick={() => setSelectedCourse(course)}
                   className="w-full px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors duration-200"
                 >
-                  📖 Lire
+                  {tr("📖 Lire")}
                 </button>
               </div>
             ))}
             {ecritCourses.length === 0 && (
               <div className="text-center text-gray-500 py-12">
-                <p>Aucun cours écrit disponible.</p>
+                <p>{tr("Aucun cours écrit disponible.")}</p>
               </div>
             )}
           </div>
@@ -520,12 +522,12 @@ export default function MesCours() {
           // La bibliothèque de Moftal (livres) se trouve dans Inspir
           <div className="text-center py-12 bg-white rounded-lg shadow-md border border-gray-200">
             <div className="text-6xl mb-4">📚</div>
-            <p className="text-gray-700 mb-4">Les livres de Moftal sont dans la Bibliothèque Inspir.</p>
+            <p className="text-gray-700 mb-4">{tr("Les livres de Moftal sont dans la Bibliothèque Inspir.")}</p>
             <button
               onClick={() => navigate('/famille/inspir')}
               className="px-5 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors duration-200"
             >
-              📖 Ouvrir la bibliothèque
+              {tr("📖 Ouvrir la bibliothèque")}
             </button>
           </div>
         )}
@@ -534,65 +536,65 @@ export default function MesCours() {
           <div className="bg-gray-50 rounded-lg p-6 border border-gray-200">
             {!(isAdmin || coursePermissions.length > 0) ? (
               <div className="text-center py-8 text-gray-600">
-                <p className="text-lg font-medium mb-2">🔒 Accès réservé</p>
-                <p>Seuls les professeurs et les administrateurs peuvent publier du contenu ici.</p>
+                <p className="text-lg font-medium mb-2">{tr("🔒 Accès réservé")}</p>
+                <p>{tr("Seuls les professeurs et les administrateurs peuvent publier du contenu ici.")}</p>
               </div>
             ) : (
               <>
-            <h3 className="text-xl font-semibold text-gray-900 mb-4">➕ Publier un cours, une vidéo, un audio ou un exercice</h3>
-            <p className="text-gray-600 mb-6">Remplissez le formulaire ci-dessous pour publier du contenu pédagogique (cours, vidéo, audio, écrit ou exercice).</p>
+            <h3 className="text-xl font-semibold text-gray-900 mb-4">{tr("➕ Publier un cours, une vidéo, un audio ou un exercice")}</h3>
+            <p className="text-gray-600 mb-6">{tr("Remplissez le formulaire ci-dessous pour publier du contenu pédagogique (cours, vidéo, audio, écrit ou exercice).")}</p>
             <div className="space-y-4 max-w-2xl">
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">Titre *</label>
+                <label className="block text-sm font-medium text-gray-700 mb-2">{tr("Titre *")}</label>
                 <input
                   type="text"
                   value={newCourse.title}
                   onChange={(e) => setNewCourse({...newCourse, title: e.target.value})}
                   className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                  placeholder="Ex: Introduction à la programmation"
+                  placeholder={tr("Ex: Introduction à la programmation")}
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">Description *</label>
+                <label className="block text-sm font-medium text-gray-700 mb-2">{tr("Description *")}</label>
                 <textarea
                   value={newCourse.description}
                   onChange={(e) => setNewCourse({...newCourse, description: e.target.value})}
                   className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                   rows={3}
-                  placeholder="Description du contenu..."
+                  placeholder={tr("Description du contenu...")}
                 />
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">Type de contenu *</label>
+                  <label className="block text-sm font-medium text-gray-700 mb-2">{tr("Type de contenu *")}</label>
                   <select
                     value={newCourse.type}
                     onChange={(e) => setNewCourse({...newCourse, type: e.target.value as typeof newCourse.type})}
                     className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                   >
-                    <option value="audio">🎧 Audio</option>
-                    <option value="video">🎥 Vidéo</option>
-                    <option value="written">📝 Écrit</option>
-                    <option value="library">📖 Bibliothèque</option>
-                    <option value="exercise">✏️ Exercice</option>
+                    <option value="audio">{tr("🎧 Audio")}</option>
+                    <option value="video">{tr("🎥 Vidéo")}</option>
+                    <option value="written">{tr("📝 Écrit")}</option>
+                    <option value="library">{tr("📖 Bibliothèque")}</option>
+                    <option value="exercise">{tr("✏️ Exercice")}</option>
                   </select>
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">Niveau</label>
+                  <label className="block text-sm font-medium text-gray-700 mb-2">{tr("Niveau")}</label>
                   <select
                     value={newCourse.level}
                     onChange={(e) => setNewCourse({...newCourse, level: e.target.value})}
                     className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                   >
-                    <option value="débutant">Débutant</option>
-                    <option value="intermédiaire">Intermédiaire</option>
-                    <option value="avancé">Avancé</option>
+                    <option value="débutant">{tr("Débutant")}</option>
+                    <option value="intermédiaire">{tr("Intermédiaire")}</option>
+                    <option value="avancé">{tr("Avancé")}</option>
                   </select>
                 </div>
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">Durée (minutes)</label>
+                  <label className="block text-sm font-medium text-gray-700 mb-2">{tr("Durée (minutes)")}</label>
                   <input
                     type="number"
                     value={newCourse.duration}
@@ -602,30 +604,30 @@ export default function MesCours() {
                   />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">Catégorie</label>
+                  <label className="block text-sm font-medium text-gray-700 mb-2">{tr("Catégorie")}</label>
                   <input
                     type="text"
                     value={newCourse.category}
                     onChange={(e) => setNewCourse({...newCourse, category: e.target.value})}
                     className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                    placeholder="Ex: Mathématiques"
+                    placeholder={tr("Ex: Mathématiques")}
                   />
                 </div>
               </div>
                 {['written', 'library', 'exercise'].includes(newCourse.type) && (
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-2">{newCourse.type === 'exercise' ? "Texte de l'exercice" : 'Texte du cours'}</label>
+                    <label className="block text-sm font-medium text-gray-700 mb-2">{newCourse.type === 'exercise' ? tr("Texte de l'exercice") : tr("Texte du cours")}</label>
                     <textarea
                       value={newCourse.texte}
                       onChange={(e) => setNewCourse({...newCourse, texte: e.target.value})}
                       rows={6}
                       className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                      placeholder="Écrivez ici…"
+                      placeholder={tr("Écrivez ici…")}
                     />
                   </div>
                 )}
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">Fichier média (optionnel)</label>
+                <label className="block text-sm font-medium text-gray-700 mb-2">{tr("Fichier média (optionnel)")}</label>
                 <input
                   type="file"
                   accept={newCourse.type === 'audio' ? 'audio/*' : newCourse.type === 'video' ? 'video/*' : '.pdf,image/*'}
@@ -638,7 +640,7 @@ export default function MesCours() {
                   onClick={publishContent}
                   className="px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors duration-200 font-medium"
                 >
-                  📤 Publier le contenu
+                  {tr("📤 Publier le contenu")}
                 </button>
                 <button
                   type="button"
@@ -654,7 +656,7 @@ export default function MesCours() {
                   })}
                   className="px-6 py-3 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 transition-colors duration-200"
                 >
-                  Effacer
+                  {tr("Effacer")}
                 </button>
               </div>
             </div>
@@ -666,8 +668,8 @@ export default function MesCours() {
         {activeTab === 'progres' && (
           <div className="space-y-6">
             <div className="bg-gradient-to-r from-blue-500 to-purple-600 rounded-lg p-6 text-white">
-              <h2 className="text-2xl font-bold mb-2">📊 Votre Progression</h2>
-              <p className="opacity-90">Continuez vos efforts !</p>
+              <h2 className="text-2xl font-bold mb-2">{tr("📊 Votre Progression")}</h2>
+              <p className="opacity-90">{tr("Continuez vos efforts !")}</p>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -680,23 +682,23 @@ export default function MesCours() {
                   <div className="w-full bg-gray-200 rounded-full h-3 mb-4">
                     <div className="bg-blue-600 h-3 rounded-full" style={{ width: `${p.progress}%` }}></div>
                   </div>
-                  <p className="text-sm text-gray-600">{p.progress >= 100 ? '✅ Complété' : 'En cours'}</p>
+                  <p className="text-sm text-gray-600">{p.progress >= 100 ? tr("✅ Complété") : tr("En cours")}</p>
                 </div>
               ))}
-              {progres.length === 0 && <p className="text-gray-500 text-center py-8 col-span-full">Aucune formation suivie pour le moment.</p>}
+              {progres.length === 0 && <p className="text-gray-500 text-center py-8 col-span-full">{tr("Aucune formation suivie pour le moment.")}</p>}
             </div>
 
             {/* Suggestions de nouveaux cours */}
             {progres.some(p => p.progress >= 100) && (
               <div className="bg-green-50 rounded-lg p-6 border border-green-200">
-                <h3 className="text-xl font-semibold text-green-900 mb-4">🎯 Cours suggérés pour vous</h3>
-                <p className="text-green-800 mb-4">Vous progressez bien ! Voici d'autres cours qui pourraient vous intéresser :</p>
+                <h3 className="text-xl font-semibold text-green-900 mb-4">{tr("🎯 Cours suggérés pour vous")}</h3>
+                <p className="text-green-800 mb-4">{tr("Vous progressez bien ! Voici d'autres cours qui pourraient vous intéresser :")}</p>
                 <div className="flex gap-4">
                   <button
                     onClick={() => navigate('/education')}
                     className="px-6 py-3 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors duration-200"
                   >
-                    📚 Explorer les cours
+                    {tr("📚 Explorer les cours")}
                   </button>
                 </div>
               </div>
@@ -712,22 +714,22 @@ export default function MesCours() {
                 <h3 className="font-semibold text-gray-900 mb-2 text-center">{cert.title}</h3>
                 <p className="text-gray-700 text-sm mb-4 text-center">{cert.description}</p>
                 <div className="text-center text-sm text-gray-600">
-                  <p>Obtenu le {new Date(cert.receivedDate).toLocaleDateString('fr-FR')}</p>
-                  <p className="mt-2">Par {cert.issuedBy}</p>
+                  <p>{tr("Obtenu le")}{" "}{new Date(cert.receivedDate).toLocaleDateString('fr-FR')}</p>
+                  <p className="mt-2">{tr("Par")}{" "}{cert.issuedBy}</p>
                 </div>
                 <button
                   onClick={() => imprimerCertificat(cert, `${userData?.prenom || ''} ${userData?.nomFamille || ''}`.trim())}
                   className="w-full mt-4 px-4 py-2 bg-yellow-600 text-white rounded-lg hover:bg-yellow-700 transition-colors duration-200"
                 >
-                  📥 Télécharger
+                  {tr("📥 Télécharger")}
                 </button>
               </div>
             ))}
             {certificates.length === 0 && (
               <div className="text-center text-gray-500 py-12 col-span-full">
                 <div className="text-6xl mb-4">🎓</div>
-                <p className="text-lg font-medium mb-2">Aucun certificat pour le moment</p>
-                <p>Continuez vos cours pour obtenir des certificats de la part de l'administrateur !</p>
+                <p className="text-lg font-medium mb-2">{tr("Aucun certificat pour le moment")}</p>
+                <p>{tr("Continuez vos cours pour obtenir des certificats de la part de l'administrateur !")}</p>
               </div>
             )}
           </div>
@@ -740,63 +742,63 @@ export default function MesCours() {
           <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
             <div className="bg-white rounded-lg p-6 w-full max-w-2xl max-h-[90vh] overflow-y-auto">
               <div className="flex justify-between items-center mb-4">
-                <h3 className="text-xl font-bold text-gray-900">Créer un nouveau cours</h3>
+                <h3 className="text-xl font-bold text-gray-900">{tr("Créer un nouveau cours")}</h3>
                 <button onClick={() => setShowCreateForm(false)} className="text-gray-500 hover:text-gray-700">
                   ✕
                 </button>
               </div>
               <div className="space-y-4">
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">Titre du cours *</label>
+                  <label className="block text-sm font-medium text-gray-700 mb-2">{tr("Titre du cours *")}</label>
                   <input
                     type="text"
                     value={newCourse.title}
                     onChange={(e) => setNewCourse({...newCourse, title: e.target.value})}
                     className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent"
-                    placeholder="Ex: Introduction à la programmation"
+                    placeholder={tr("Ex: Introduction à la programmation")}
                   />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">Description *</label>
+                  <label className="block text-sm font-medium text-gray-700 mb-2">{tr("Description *")}</label>
                   <textarea
                     value={newCourse.description}
                     onChange={(e) => setNewCourse({...newCourse, description: e.target.value})}
                     className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent"
                     rows={3}
-                    placeholder="Description du cours..."
+                    placeholder={tr("Description du cours...")}
                   />
                 </div>
                 <div className="grid grid-cols-2 gap-4">
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-2">Type de cours *</label>
+                    <label className="block text-sm font-medium text-gray-700 mb-2">{tr("Type de cours *")}</label>
                     <select
                       value={newCourse.type}
                       onChange={(e) => setNewCourse({...newCourse, type: e.target.value as typeof newCourse.type})}
                       className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent"
                     >
-                      <option value="audio">🎧 Audio</option>
-                      <option value="video">🎥 Vidéo</option>
-                      <option value="written">📝 Écrit</option>
-                      <option value="library">📖 Bibliothèque</option>
-                      <option value="exercise">✏️ Exercice</option>
+                      <option value="audio">{tr("🎧 Audio")}</option>
+                      <option value="video">{tr("🎥 Vidéo")}</option>
+                      <option value="written">{tr("📝 Écrit")}</option>
+                      <option value="library">{tr("📖 Bibliothèque")}</option>
+                      <option value="exercise">{tr("✏️ Exercice")}</option>
                     </select>
                   </div>
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-2">Niveau</label>
+                    <label className="block text-sm font-medium text-gray-700 mb-2">{tr("Niveau")}</label>
                     <select
                       value={newCourse.level}
                       onChange={(e) => setNewCourse({...newCourse, level: e.target.value})}
                       className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent"
                     >
-                      <option value="débutant">Débutant</option>
-                      <option value="intermédiaire">Intermédiaire</option>
-                      <option value="avancé">Avancé</option>
+                      <option value="débutant">{tr("Débutant")}</option>
+                      <option value="intermédiaire">{tr("Intermédiaire")}</option>
+                      <option value="avancé">{tr("Avancé")}</option>
                     </select>
                   </div>
                 </div>
                 <div className="grid grid-cols-2 gap-4">
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-2">Durée (minutes)</label>
+                    <label className="block text-sm font-medium text-gray-700 mb-2">{tr("Durée (minutes)")}</label>
                     <input
                       type="number"
                       value={newCourse.duration}
@@ -806,30 +808,30 @@ export default function MesCours() {
                     />
                   </div>
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-2">Catégorie</label>
+                    <label className="block text-sm font-medium text-gray-700 mb-2">{tr("Catégorie")}</label>
                     <input
                       type="text"
                       value={newCourse.category}
                       onChange={(e) => setNewCourse({...newCourse, category: e.target.value})}
                       className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent"
-                      placeholder="Ex: Programmation"
+                      placeholder={tr("Ex: Programmation")}
                     />
                   </div>
                 </div>
                 {['written', 'library', 'exercise'].includes(newCourse.type) && (
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-2">{newCourse.type === 'exercise' ? "Texte de l'exercice" : 'Texte du cours'}</label>
+                    <label className="block text-sm font-medium text-gray-700 mb-2">{newCourse.type === 'exercise' ? tr("Texte de l'exercice") : tr("Texte du cours")}</label>
                     <textarea
                       value={newCourse.texte}
                       onChange={(e) => setNewCourse({...newCourse, texte: e.target.value})}
                       rows={6}
                       className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent"
-                      placeholder="Écrivez ici…"
+                      placeholder={tr("Écrivez ici…")}
                     />
                   </div>
                 )}
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">Fichier média (optionnel)</label>
+                  <label className="block text-sm font-medium text-gray-700 mb-2">{tr("Fichier média (optionnel)")}</label>
                   <input
                     type="file"
                     accept={newCourse.type === 'audio' ? 'audio/*' : newCourse.type === 'video' ? 'video/*' : '.pdf,image/*'}
@@ -842,13 +844,13 @@ export default function MesCours() {
                     onClick={createCourse}
                     className="px-6 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors duration-200"
                   >
-                    ✅ Créer le cours
+                    {tr("✅ Créer le cours")}
                   </button>
                   <button
                     onClick={() => setShowCreateForm(false)}
                     className="px-6 py-2 bg-gray-500 text-white rounded-lg hover:bg-gray-600 transition-colors duration-200"
                   >
-                    ❌ Annuler
+                    {tr("❌ Annuler")}
                   </button>
                 </div>
               </div>
@@ -861,14 +863,14 @@ export default function MesCours() {
           <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
             <div className="bg-white rounded-lg p-6 w-full max-w-md">
               <div className="flex justify-between items-center mb-4">
-                <h3 className="text-xl font-bold text-gray-900">Accorder une permission</h3>
+                <h3 className="text-xl font-bold text-gray-900">{tr("Accorder une permission")}</h3>
                 <button onClick={() => setShowPermissionForm(false)} className="text-gray-500 hover:text-gray-700">
                   ✕
                 </button>
               </div>
               <div className="space-y-4">
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">Numéro H du professeur *</label>
+                  <label className="block text-sm font-medium text-gray-700 mb-2">{tr("Numéro H du professeur *")}</label>
                   <input
                     type="text"
                     value={newPermission.numeroH}
@@ -878,21 +880,21 @@ export default function MesCours() {
                   />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">Type de cours *</label>
+                  <label className="block text-sm font-medium text-gray-700 mb-2">{tr("Type de cours *")}</label>
                   <select
                     value={newPermission.courseType}
                     onChange={(e) => setNewPermission({...newPermission, courseType: e.target.value as typeof newPermission.courseType})}
                     className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
                   >
-                    <option value="audio">🎧 Audio</option>
-                    <option value="video">🎥 Vidéo</option>
-                    <option value="written">📝 Écrit</option>
-                    <option value="library">📖 Bibliothèque</option>
-                    <option value="exercise">✏️ Exercice</option>
+                    <option value="audio">{tr("🎧 Audio")}</option>
+                    <option value="video">{tr("🎥 Vidéo")}</option>
+                    <option value="written">{tr("📝 Écrit")}</option>
+                    <option value="library">{tr("📖 Bibliothèque")}</option>
+                    <option value="exercise">{tr("✏️ Exercice")}</option>
                   </select>
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">Date d'expiration (optionnel)</label>
+                  <label className="block text-sm font-medium text-gray-700 mb-2">{tr("Date d'expiration (optionnel)")}</label>
                   <input
                     type="date"
                     value={newPermission.expiresAt}
@@ -901,13 +903,13 @@ export default function MesCours() {
                   />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">Notes (optionnel)</label>
+                  <label className="block text-sm font-medium text-gray-700 mb-2">{tr("Notes (optionnel)")}</label>
                   <textarea
                     value={newPermission.notes}
                     onChange={(e) => setNewPermission({...newPermission, notes: e.target.value})}
                     className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
                     rows={3}
-                    placeholder="Notes sur la permission..."
+                    placeholder={tr("Notes sur la permission...")}
                   />
                 </div>
                 <div className="flex flex-wrap gap-4 mt-6">
@@ -915,13 +917,13 @@ export default function MesCours() {
                     onClick={grantPermission}
                     className="px-6 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors duration-200"
                   >
-                    ✅ Accorder la permission
+                    {tr("✅ Accorder la permission")}
                   </button>
                   <button
                     onClick={() => setShowPermissionForm(false)}
                     className="px-6 py-2 bg-gray-500 text-white rounded-lg hover:bg-gray-600 transition-colors duration-200"
                   >
-                    ❌ Annuler
+                    {tr("❌ Annuler")}
                   </button>
                 </div>
               </div>

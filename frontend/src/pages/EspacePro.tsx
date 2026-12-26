@@ -1,4 +1,6 @@
-﻿import { TYPE_LABELS, nomSecteur } from "../utils/typesPro";
+﻿import { apercuFichier, apercuPhoto } from "../utils/apercuFichier";
+import { TYPE_LABELS, nomSecteur } from "../utils/typesPro";
+import { useTraduction } from "../i18n/traduction";
 import { useState, useEffect, useRef, useCallback } from "react";
 import BoutonRetour from "../components/BoutonRetour";
 import PositionEtablissement from "../components/PositionEtablissement";
@@ -405,6 +407,7 @@ function SubscriptionPaymentWall({
   userData: UserData | null;
   onSuccess: () => void;
 }) {
+  const { tr } = useTraduction()
   const navigate = useNavigate();
   const token = localStorage.getItem("token");
 
@@ -445,19 +448,19 @@ function SubscriptionPaymentWall({
       <div className="min-h-screen bg-gray-50 dark:bg-gray-900 flex items-center justify-center px-4 py-8">
         <div className="max-w-lg w-full bg-white dark:bg-gray-800 rounded-2xl shadow-lg border border-red-200 dark:border-red-800 p-6 text-center">
           <div className="text-5xl mb-2">⛔</div>
-          <h1 className="text-xl font-bold text-gray-900 dark:text-gray-100 mb-1">Compte bloqué par l'administration</h1>
+          <h1 className="text-xl font-bold text-gray-900 dark:text-gray-100 mb-1">{tr("Compte bloqué par l'administration")}</h1>
           <p className="text-sm text-gray-500 dark:text-gray-400 mb-4">
             {regul && !regul.moisDus
-              ? "Vous n'avez rien à payer : contactez l'administrateur de Moftal pour le rouvrir."
-              : "Tous les mois impayés doivent être réglés pour débloquer votre compte."}
+              ? tr("Vous n'avez rien à payer : contactez l'administrateur de Moftal pour le rouvrir.")
+              : tr("Tous les mois impayés doivent être réglés pour débloquer votre compte.")}
           </p>
           <div className="bg-red-50 dark:bg-red-900/20 border border-red-100 dark:border-red-800 rounded-xl p-4 mb-4">
             {regul ? (
               <p className="text-lg font-bold text-red-700 dark:text-red-300">
-                {regul.moisDus ? `${regul.moisDus} mois impayé${regul.moisDus > 1 ? "s" : ""} — ${regul.montant.toLocaleString("fr-GN")} GNF` : "Rien à payer"}
+                {regul.moisDus ? `${regul.moisDus} mois impayé${regul.moisDus > 1 ? "s" : ""} — ${regul.montant.toLocaleString("fr-GN")} GNF` : tr("Rien à payer")}
               </p>
             ) : (
-              <p className="text-sm text-gray-400 animate-pulse">Calcul du montant à régler...</p>
+              <p className="text-sm text-gray-400 animate-pulse">{tr("Calcul du montant à régler...")}</p>
             )}
           </div>
           <button
@@ -465,13 +468,13 @@ function SubscriptionPaymentWall({
             disabled={!regul?.moisDus}
             className="w-full py-3 bg-red-600 hover:bg-red-700 disabled:bg-gray-300 disabled:cursor-not-allowed text-white font-bold rounded-xl transition-colors mb-2"
           >
-            💳 Payer et débloquer
+            {tr("💳 Payer et débloquer")}
           </button>
           <button
             onClick={() => navigate("/mes-comptes-pro")}
             className="w-full py-2 text-sm text-gray-500 hover:text-gray-700 dark:hover:text-gray-300 text-center whitespace-nowrap shrink-0"
           >
-            ← Retour à mes comptes
+            {tr("← Retour à mes comptes")}
           </button>
         </div>
 
@@ -528,19 +531,19 @@ function SubscriptionPaymentWall({
             <div className="text-5xl mb-2">{isOverdue ? "⏰" : "👁️"}</div>
             <h1 className="text-xl font-bold text-gray-900 dark:text-gray-100 mb-1">
               {formuleComplete
-                ? (isOverdue ? "Renouveler votre Gestion Interne" : "Activer votre Gestion Interne")
-                : (isOverdue ? "Renouveler votre Visibilité" : "Activer votre Visibilité")}
+                ? (isOverdue ? tr("Renouveler votre Gestion Interne") : tr("Activer votre Gestion Interne"))
+                : (isOverdue ? tr("Renouveler votre Visibilité") : tr("Activer votre Visibilité"))}
             </h1>
             <p className="text-sm text-gray-500 dark:text-gray-400">
               {isNeverPaid
-                ? "Votre compte est approuvé. Choisissez une formule pour être visible et recevoir des rendez-vous."
-                : "Votre abonnement est terminé. Votre compte reste visible et reçoit toujours des demandes : réglez pour les voir et retrouver vos données. Tout est gardé."}
+                ? tr("Votre compte est approuvé. Choisissez une formule pour être visible et recevoir des rendez-vous.")
+                : tr("Votre abonnement est terminé. Votre compte reste visible et reçoit toujours des demandes : réglez pour les voir et retrouver vos données. Tout est gardé.")}
             </p>
           </div>
 
           {/* Ce que comprend la Visibilité */}
           <div className="bg-blue-50 dark:bg-blue-900/20 border border-blue-100 dark:border-blue-800 rounded-xl p-3 mb-4">
-            <p className="text-xs font-bold text-blue-700 dark:text-blue-300 mb-2 uppercase tracking-wide">{formuleComplete ? "Visibilité + Gestion Interne" : "Visibilité + Rendez-vous"}</p>
+            <p className="text-xs font-bold text-blue-700 dark:text-blue-300 mb-2 uppercase tracking-wide">{formuleComplete ? tr("Visibilité + Gestion Interne") : tr("Visibilité + Rendez-vous")}</p>
             <div className="space-y-1.5">
               {(formuleComplete
                 ? [...FEATURES_VISIBILITE, "Gestion interne complète de l'établissement", "Votre application, avec votre logo", "Moftal Pay"]
@@ -567,7 +570,7 @@ function SubscriptionPaymentWall({
                   }`}
                 >
                   <div>
-                    <span className="font-bold text-sm text-gray-900 dark:text-gray-100">{opt.label}</span>
+                    <span className="font-bold text-sm text-gray-900 dark:text-gray-100">{tr(opt.label)}</span>
                     <span className="ml-2 text-xs text-gray-500 dark:text-gray-400">{opt.sub}</span>
                   </div>
                   <div className="flex items-center gap-2 flex-shrink-0">
@@ -584,7 +587,7 @@ function SubscriptionPaymentWall({
               ))}
             </div>
           ) : (
-            <div className="text-center py-6 text-gray-400 text-sm animate-pulse">Chargement des prix...</div>
+            <div className="text-center py-6 text-gray-400 text-sm animate-pulse">{tr("Chargement des prix...")}</div>
           )}
 
           <button
@@ -592,15 +595,15 @@ function SubscriptionPaymentWall({
             disabled={!prix || montantChoisi === 0}
             className="w-full py-3 bg-blue-600 hover:bg-blue-700 disabled:bg-gray-300 disabled:cursor-not-allowed text-white font-bold rounded-xl transition-colors mb-2"
           >
-            💳 Payer {montantChoisi > 0 ? `${montantChoisi.toLocaleString("fr-GN")} GNF` : "..."}
+            {tr("💳 Payer")}{" "}{montantChoisi > 0 ? `${montantChoisi.toLocaleString("fr-GN")} GNF` : "..."}
           </button>
-          <p className="text-xs text-gray-400 text-center mb-3">Mobile money · Carte bancaire</p>
+          <p className="text-xs text-gray-400 text-center mb-3">{tr("Mobile money · Carte bancaire")}</p>
 
           <button
             onClick={() => navigate("/mes-comptes-pro")}
             className="w-full py-2 text-sm text-gray-500 hover:text-gray-700 dark:hover:text-gray-300 text-center whitespace-nowrap shrink-0"
           >
-            ← Retour à mes comptes
+            {tr("← Retour à mes comptes")}
           </button>
         </div>
 
@@ -611,16 +614,16 @@ function SubscriptionPaymentWall({
               <div className="flex items-start gap-3 mb-3">
                 <span className="text-3xl flex-shrink-0">⚡</span>
                 <div>
-                  <p className="font-bold text-base leading-tight">Gestion Interne — Service Complet</p>
+                  <p className="font-bold text-base leading-tight">{tr("Gestion Interne — Service Complet")}</p>
                   <p className="text-green-200 text-xs mt-0.5">
-                    Inclut tout ce que donne la Visibilité <span className="text-white font-bold">+</span> la gestion complète de votre établissement
+                    {tr("Inclut tout ce que donne la Visibilité")}{" "}<span className="text-white font-bold">+</span>{" "}{tr("la gestion complète de votre établissement")}
                   </p>
                 </div>
               </div>
               <div className="grid grid-cols-3 gap-2 mb-3">
                 {PERIODES.map(opt => (
                   <div key={opt.key} className="bg-white/10 rounded-xl p-2 text-center">
-                    <div className="text-xs text-green-200 mb-0.5">{opt.label}</div>
+                    <div className="text-xs text-green-200 mb-0.5">{tr(opt.label)}</div>
                     <div className="font-bold text-sm">{(prix.gestionInterne[opt.key] || 0).toLocaleString("fr-GN")}</div>
                     <div className="text-[10px] text-green-300">GNF</div>
                   </div>
@@ -631,7 +634,7 @@ function SubscriptionPaymentWall({
               onClick={() => navigate("/mes-comptes-pro")}
               className="w-full py-3 bg-white text-green-800 font-bold text-sm hover:bg-green-50 transition-colors text-center"
             >
-              Choisir la Gestion Interne →
+              {tr("Choisir la Gestion Interne →")}
             </button>
           </div>
         )}
@@ -655,6 +658,7 @@ function SubscriptionPaymentWall({
 
 /* ============================================================ */
 export default function EspacePro() {
+  const { tr } = useTraduction()
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
 
@@ -866,7 +870,7 @@ export default function EspacePro() {
 
   const removeMember = async (memberId: number) => {
     if (!account) return;
-    if (!window.confirm('Retirer cette personne ?')) return;
+    if (!window.confirm(tr("Retirer cette personne ?"))) return;
     try {
       const res = await fetch(`${API}/api/pro-members/${account.id}/members/${memberId}`, {
         method: 'DELETE',
@@ -878,7 +882,7 @@ export default function EspacePro() {
       } else {
         alert(data.message || "Cette personne n'a pas pu être retirée. Réessayez.");
       }
-    } catch { alert("Erreur de connexion : rien n'a été modifié. Réessayez."); }
+    } catch { alert(tr("Erreur de connexion : rien n'a été modifié. Réessayez.")); }
   };
 
   /* ── Fonctions Ma Vitrine ─────────────────────────────────────────────── */
@@ -910,7 +914,7 @@ export default function EspacePro() {
       } else {
         alert(data.message || "Les informations n'ont pas pu être enregistrées.");
       }
-    } catch { alert("Erreur de connexion : rien n'a été enregistré. Réessayez."); } finally { setVitrineSaving(false); }
+    } catch { alert(tr("Erreur de connexion : rien n'a été enregistré. Réessayez.")); } finally { setVitrineSaving(false); }
   };
 
   const publishServices = async () => {
@@ -930,7 +934,7 @@ export default function EspacePro() {
       } else {
         alert(data.message || "Les services n'ont pas pu être enregistrés.");
       }
-    } catch { alert("Erreur de connexion : rien n'a été enregistré. Réessayez."); } finally { setServicesSaving(false); }
+    } catch { alert(tr("Erreur de connexion : rien n'a été enregistré. Réessayez.")); } finally { setServicesSaving(false); }
   };
 
   const addPublication = async () => {
@@ -952,12 +956,12 @@ export default function EspacePro() {
       } else {
         alert(data.message || "La publication n'a pas pu être enregistrée.");
       }
-    } catch { alert("Erreur de connexion : rien n'a été publié. Réessayez."); } finally { setPubSaving(false); }
+    } catch { alert(tr("Erreur de connexion : rien n'a été publié. Réessayez.")); } finally { setPubSaving(false); }
   };
 
   const deletePublication = async (pubId: string) => {
     if (!account) return;
-    if (!window.confirm('Supprimer cette publication ?')) return;
+    if (!window.confirm(tr("Supprimer cette publication ?"))) return;
     try {
       const res = await fetch(`${API}/api/pro-vitrine/${account.id}/publications/${pubId}`, {
         method: 'DELETE',
@@ -969,7 +973,7 @@ export default function EspacePro() {
       } else {
         alert(data.message || "La publication n'a pas pu être supprimée.");
       }
-    } catch { alert("Erreur de connexion : rien n'a été supprimé. Réessayez."); }
+    } catch { alert(tr("Erreur de connexion : rien n'a été supprimé. Réessayez.")); }
   };
 
   const toggleDisponible = async (pub: PublicationPro) => {
@@ -990,7 +994,7 @@ export default function EspacePro() {
   const handlePubImage = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
-    if (file.size > 2 * 1024 * 1024) { alert('Image max 2 Mo'); return; }
+    if (file.size > 2 * 1024 * 1024) { alert(tr("Image max 2 Mo")); return; }
     const reader = new FileReader();
     reader.onloadend = () => setNewPub(prev => ({ ...prev, image: reader.result as string, video: null }));
     reader.readAsDataURL(file);
@@ -999,13 +1003,13 @@ export default function EspacePro() {
   const handlePubVideo = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
-    if (file.size > 50 * 1024 * 1024) { alert('Vidéo max 50 Mo'); return; }
+    if (file.size > 50 * 1024 * 1024) { alert(tr("Vidéo max 50 Mo")); return; }
     const url = URL.createObjectURL(file);
     const vid = document.createElement('video');
     vid.preload = 'metadata';
     vid.onloadedmetadata = () => {
       URL.revokeObjectURL(url);
-      if (vid.duration > 31) { alert('La vidéo doit faire maximum 30 secondes'); return; }
+      if (vid.duration > 31) { alert(tr("La vidéo doit faire maximum 30 secondes")); return; }
       setPubVideoLoading(true);
       const reader = new FileReader();
       reader.onloadend = () => {
@@ -1014,7 +1018,7 @@ export default function EspacePro() {
       };
       reader.readAsDataURL(file);
     };
-    vid.src = url;
+    vid.src = apercuFichier(url) || "";
   };
 
   const loadMesDemandes = async () => {
@@ -1090,7 +1094,7 @@ export default function EspacePro() {
         if (account) await loadAppointments(account.id);
         setTab("history");
         if (data.positionManquante) {
-          alert("Rendez-vous accepté.\n\n📍 Votre client ne peut pas encore être guidé jusqu'à vous : indiquez la position de votre établissement dans « Paramètres » (bouton « Je suis dans mon établissement »).");
+          alert(tr("Rendez-vous accepté.\n\n📍 Votre client ne peut pas encore être guidé jusqu'à vous : indiquez la position de votre établissement dans « Paramètres » (bouton « Je suis dans mon établissement »)."));
         }
         return true;
       }
@@ -1098,7 +1102,7 @@ export default function EspacePro() {
       return false;
     } catch (err) {
       console.error(err);
-      alert("Erreur de connexion : le rendez-vous n'a pas été accepté. Réessayez.");
+      alert(tr("Erreur de connexion : le rendez-vous n'a pas été accepté. Réessayez."));
       return false;
     } finally {
       setActionLoading(null);
@@ -1125,7 +1129,7 @@ export default function EspacePro() {
       }
     } catch (err) {
       console.error(err);
-      alert("Connexion impossible : rien n'a été enregistré. Réessayez.");
+      alert(tr("Connexion impossible : rien n'a été enregistré. Réessayez."));
     } finally {
       setActionLoading(null);
     }
@@ -1144,7 +1148,7 @@ export default function EspacePro() {
   /* ---- Sélection fichier vidéo (pro) ---- */
   const handleProVideoFile = (file: File) => {
     if (file.size > 200 * 1024 * 1024) {
-      alert("Vidéo trop volumineuse (maximum 200 MB).");
+      alert(tr("Vidéo trop volumineuse (maximum 200 MB)."));
       return;
     }
     setProVideoFile(file);
@@ -1194,7 +1198,7 @@ export default function EspacePro() {
         alert(data.message || "Le logo n'a pas pu être enregistré.");
       }
     } catch {
-      alert("Erreur de connexion : le logo n'a pas été enregistré.");
+      alert(tr("Erreur de connexion : le logo n'a pas été enregistré."));
     } finally {
       setLogoUploading(false);
     }
@@ -1228,7 +1232,7 @@ export default function EspacePro() {
       return false;
     } catch (err) {
       console.error(err);
-      alert("Connexion impossible : rien n'a été enregistré. Réessayez.");
+      alert(tr("Connexion impossible : rien n'a été enregistré. Réessayez."));
       return false;
     }
     finally { setMenuSaving(false); }
@@ -1236,7 +1240,7 @@ export default function EspacePro() {
 
   const addMenuItem = async () => {
     if (!newMenuItem.name.trim() || !newMenuItem.price.trim()) {
-      alert("Nom et prix requis");
+      alert(tr("Nom et prix requis"));
       return;
     }
     const updated = [...menuItems, { ...newMenuItem }];
@@ -1252,7 +1256,7 @@ export default function EspacePro() {
 
   /* ---- Publier un cours (école/prof) ---- */
   const publishCourse = async () => {
-    if (!newCourseData.title.trim()) { alert("Titre requis"); return; }
+    if (!newCourseData.title.trim()) { alert(tr("Titre requis")); return; }
     setCourseSaving(true);
     try {
       const formData = new FormData();
@@ -1267,13 +1271,13 @@ export default function EspacePro() {
         body: formData,
       });
       if (res.ok) {
-        alert("Cours publié avec succès !");
+        alert(tr("Cours publié avec succès !"));
         setShowPublishCourse(false);
         setNewCourseData({ title: '', description: '', type: 'audio', category: '', mediaFile: null });
       } else {
         alert((await res.json().catch((): null => null))?.message || "Erreur lors de la publication");
       }
-    } catch (err) { console.error(err); alert("Connexion impossible : rien n'a été enregistré. Réessayez."); }
+    } catch (err) { console.error(err); alert(tr("Connexion impossible : rien n'a été enregistré. Réessayez.")); }
     finally { setCourseSaving(false); }
   };
 
@@ -1298,7 +1302,7 @@ export default function EspacePro() {
       <BoutonRetour forme="sombre" className="absolute top-3 left-2" />
       <div className="flex flex-col items-center gap-3">
         <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600" />
-        <p className="text-gray-500 dark:text-gray-400 text-sm">Chargement de votre espace...</p>
+        <p className="text-gray-500 dark:text-gray-400 text-sm">{tr("Chargement de votre espace...")}</p>
       </div>
     </div>
   );
@@ -1307,10 +1311,10 @@ export default function EspacePro() {
     <div className="min-h-screen bg-gray-50 dark:bg-gray-900 flex items-center justify-center">
       <div className="text-center">
         <div className="text-5xl mb-4">⚠️</div>
-        <p className="text-red-500 font-medium mb-4">Compte professionnel non trouvé</p>
+        <p className="text-red-500 font-medium mb-4">{tr("Compte professionnel non trouvé")}</p>
         <button onClick={() => navigate("/compte")}
           className="px-5 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-xl font-medium whitespace-nowrap shrink-0">
-          ← Retour
+          {tr("← Retour")}
         </button>
       </div>
     </div>
@@ -1360,17 +1364,17 @@ export default function EspacePro() {
       {/* Bannière super admin — visible uniquement quand l'admin consulte un compte qui ne lui appartient pas */}
       {isAdminViewing && (
         <div className="bg-amber-500 text-white px-4 py-2 flex items-center justify-between gap-3 text-sm font-semibold sticky top-[72px] z-50 shadow-md">
-          <span>👁️ Mode Admin — Vue lecture seule · Compte de <strong>{account.ownerNumeroH}</strong></span>
-          <span className="text-xs bg-white/20 px-2 py-0.5 rounded-full">Profil modifiable par l'admin</span>
+          <span>{tr("👁️ Mode Admin — Vue lecture seule · Compte de")}{" "}<strong>{account.ownerNumeroH}</strong></span>
+          <span className="text-xs bg-white/20 px-2 py-0.5 rounded-full">{tr("Profil modifiable par l'admin")}</span>
         </div>
       )}
       {impaye && !isAdminViewing && (
         <div className="bg-amber-100 border-b border-amber-300 text-amber-900 px-4 py-2.5 text-sm flex flex-wrap items-center justify-between gap-2">
           <span>🔒 {demandesVerrouillees > 0
             ? `${demandesVerrouillees} demande${demandesVerrouillees > 1 ? "s" : ""} de client${demandesVerrouillees > 1 ? "s" : ""} en attente. Réglez votre abonnement pour ${demandesVerrouillees > 1 ? "les" : "la"} voir et répondre.`
-            : "Votre abonnement est terminé. Réglez-le pour voir vos prochaines demandes et y répondre."} Votre compte reste visible et tout est gardé.</span>
+            : tr("Votre abonnement est terminé. Réglez-le pour voir vos prochaines demandes et y répondre.")}{" "}{tr("Votre compte reste visible et tout est gardé.")}</span>
           <button onClick={() => setVoirPaiementAbonnement(true)} className="px-3 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-700 text-white font-semibold">
-            Régler maintenant
+            {tr("Régler maintenant")}
           </button>
         </div>
       )}
@@ -1389,10 +1393,10 @@ export default function EspacePro() {
               onClick={() => navigate("/compte")}
               className="flex items-center gap-1.5 px-3 py-1.5 bg-white/20 hover:bg-white/30 rounded-lg text-sm font-medium transition-colors min-h-[36px] whitespace-nowrap shrink-0"
             >
-              ← Retour
+              {tr("← Retour")}
             </button>
             <span className="text-xs bg-white/25 px-3 py-1 rounded-full font-semibold tracking-wide uppercase">
-              {svc.icon} {svc.label}
+              {svc.icon} {tr(svc.label)}
             </span>
             {/* Moftal Pay — pas pour la formule Visibilité + Rendez-vous */}
             {showMoftalPay && (
@@ -1401,7 +1405,7 @@ export default function EspacePro() {
                   onClick={() => navigate(`/moftal-pay-pro?compte=${account.id}`)}
                   className="flex items-center gap-1.5 px-3 py-1.5 bg-white/20 hover:bg-white/30 rounded-lg text-sm font-medium transition-colors min-h-[36px]"
                 >
-                  💰 Moftal Pay
+                  {tr("💰 Moftal Pay")}
                 </button>
               </div>
             )}
@@ -1415,11 +1419,11 @@ export default function EspacePro() {
             </div>
             <div className="flex-1 min-w-0">
               <h1 className="text-xl sm:text-2xl font-bold leading-tight">{account.name}</h1>
-              <p className="text-white/75 text-sm mt-1">{typeInfo.label} · {account.city}{account.country ? `, ${account.country}` : ""}</p>
+              <p className="text-white/75 text-sm mt-1">{tr(typeInfo.label)} · {account.city}{account.country ? `, ${account.country}` : ""}</p>
               <p className="text-white/60 text-xs mt-1">{svc.welcomeMsg}</p>
               {account.status === "approved" && (
                 <span className="inline-flex items-center gap-1 mt-2 text-xs bg-white/20 px-2.5 py-0.5 rounded-full font-medium">
-                  ✓ Compte vérifié
+                  {tr("✓ Compte vérifié")}
                 </span>
               )}
             </div>
@@ -1436,7 +1440,7 @@ export default function EspacePro() {
               <div key={s.label}
                 className={`bg-white/15 rounded-xl px-1 py-3 sm:p-3 text-center ${s.extra}`}>
                 <div className="text-2xl font-extrabold leading-none">{s.value}</div>
-                <div className="text-[11px] sm:text-xs text-white/75 mt-1 leading-tight">{s.label}</div>
+                <div className="text-[11px] sm:text-xs text-white/75 mt-1 leading-tight">{tr(s.label)}</div>
               </div>
             ))}
           </div>
@@ -1462,8 +1466,8 @@ export default function EspacePro() {
         {/* App du professionnel */}
         <div className="flex items-center gap-3 bg-white rounded-xl border border-emerald-100 shadow-sm px-4 py-3">
           <div className="flex-1 min-w-0">
-            <p className="text-sm font-semibold text-gray-800">📲 Votre app de gestion</p>
-            <p className="text-xs text-gray-500 mt-0.5">Installez votre espace — icône avec votre logo sur votre écran d'accueil</p>
+            <p className="text-sm font-semibold text-gray-800">{tr("📲 Votre app de gestion")}</p>
+            <p className="text-xs text-gray-500 mt-0.5">{tr("Installez votre espace — icône avec votre logo sur votre écran d'accueil")}</p>
           </div>
           <InstallAppButton />
         </div>
@@ -1471,10 +1475,10 @@ export default function EspacePro() {
         {/* Lien à partager aux clients */}
         <div className="bg-blue-50 dark:bg-blue-900/20 rounded-xl border border-blue-100 dark:border-blue-800 px-4 py-3">
           <p className="text-sm font-semibold text-blue-800 dark:text-blue-200 mb-1">
-            🔗 Partagez votre app à vos clients
+            {tr("🔗 Partagez votre app à vos clients")}
           </p>
           <p className="text-xs text-blue-600 dark:text-blue-400 mb-2">
-            Vos patients / élèves / clients installent votre app directement sur leur téléphone avec votre logo.
+            {tr("Vos patients / élèves / clients installent votre app directement sur leur téléphone avec votre logo.")}
           </p>
           <div className="flex items-center gap-2">
             <code className="flex-1 text-xs bg-white dark:bg-gray-800 border border-blue-200 dark:border-blue-700 rounded-lg px-3 py-2 text-blue-700 dark:text-blue-300 truncate">
@@ -1484,11 +1488,11 @@ export default function EspacePro() {
               onClick={copyClientLink}
               className="flex-shrink-0 px-3 py-2 bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold rounded-lg transition-colors"
             >
-              {clientLinkCopied ? "✅ Copié" : "📋 Copier"}
+              {clientLinkCopied ? tr("✅ Copié") : tr("📋 Copier")}
             </button>
           </div>
           <p className="text-xs text-blue-500 dark:text-blue-400 mt-1.5">
-            Envoyez ce lien par message, SMS ou affichez-le dans votre local.
+            {tr("Envoyez ce lien par message, SMS ou affichez-le dans votre local.")}
           </p>
         </div>
       </div>
@@ -1522,7 +1526,7 @@ export default function EspacePro() {
                 }`}
               >
                 <span>{t.icon}</span>
-                <span>{t.label}</span>
+                <span>{tr(t.label)}</span>
                 {t.badge > 0 && (
                   <span className="bg-red-500 text-white text-xs w-5 h-5 rounded-full flex items-center justify-center font-bold">
                     {t.badge}
@@ -1546,8 +1550,8 @@ export default function EspacePro() {
         {tab !== "profile" && account.latitude == null && (
           <button type="button" onClick={() => setTab("profile")}
             className="w-full text-left mb-4 px-4 py-3 rounded-2xl border border-emerald-300 bg-emerald-50 hover:bg-emerald-100">
-            <span className="font-bold text-emerald-900 text-sm">📍 Ajoutez la position de votre établissement</span>
-            <span className="block text-xs text-emerald-800 mt-0.5">Vos clients avec un rendez-vous accepté seront guidés jusqu'à votre porte. Une minute, sur place.</span>
+            <span className="font-bold text-emerald-900 text-sm">{tr("📍 Ajoutez la position de votre établissement")}</span>
+            <span className="block text-xs text-emerald-800 mt-0.5">{tr("Vos clients avec un rendez-vous accepté seront guidés jusqu'à votre porte. Une minute, sur place.")}</span>
           </button>
         )}
 
@@ -1559,29 +1563,29 @@ export default function EspacePro() {
               <div className="text-center py-20">
                 <div className="text-6xl mb-4">📭</div>
                 <h3 className="text-lg font-semibold text-gray-700 dark:text-gray-300">
-                  {demandesVerrouillees > 0 ? `🔒 ${demandesVerrouillees} demande${demandesVerrouillees > 1 ? "s" : ""} à voir après paiement` : "Aucune demande en attente"}
+                  {demandesVerrouillees > 0 ? `🔒 ${demandesVerrouillees} demande${demandesVerrouillees > 1 ? "s" : ""} à voir après paiement` : tr("Aucune demande en attente")}
                 </h3>
                 <p className="text-gray-500 dark:text-gray-400 mt-1 text-sm">
-                  {demandesVerrouillees > 0 ? "Elles s'ouvriront ici dès que votre abonnement sera réglé." : "Les nouvelles demandes de rendez-vous apparaîtront ici"}
+                  {demandesVerrouillees > 0 ? tr("Elles s'ouvriront ici dès que votre abonnement sera réglé.") : tr("Les nouvelles demandes de rendez-vous apparaîtront ici")}
                 </p>
                 <button
                   onClick={() => account && loadAppointments(account.id)}
                   className={`mt-5 px-5 py-2 ${svc.btnPrimary} text-white rounded-xl text-sm font-medium transition-colors`}
                 >
-                  🔄 Actualiser
+                  {tr("🔄 Actualiser")}
                 </button>
               </div>
             ) : (
               <div className="space-y-4">
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <h2 className="font-bold text-gray-900 dark:text-gray-100">
-                    {pendingApts.length} demande{pendingApts.length > 1 ? "s" : ""} en attente
+                    {tr(pendingApts.length > 1 ? "{n} demandes" : "{n} demande", { n: pendingApts.length })}{" "}{tr("en attente")}
                   </h2>
                   <button
                     onClick={() => account && loadAppointments(account.id)}
                     className="text-xs text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-200 flex items-center gap-1"
                   >
-                    🔄 Actualiser
+                    {tr("🔄 Actualiser")}
                   </button>
                 </div>
 
@@ -1606,11 +1610,11 @@ export default function EspacePro() {
                                 ? "bg-purple-100 text-purple-700 dark:bg-purple-900/40 dark:text-purple-300"
                                 : "bg-blue-100 text-blue-700 dark:bg-blue-900/40 dark:text-blue-300"
                             }`}>
-                              {apt.type === "video" ? "📹 Vidéo" : "📝 Écrit"}
+                              {apt.type === "video" ? tr("📹 Vidéo") : tr("📝 Écrit")}
                             </span>
                           </div>
                           <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">
-                            ID: {apt.patientNumeroH} · Reçu le {new Date(apt.created_at).toLocaleDateString("fr-FR")}
+                            ID: {apt.patientNumeroH}{" "}{tr("· Reçu le")}{" "}{new Date(apt.created_at).toLocaleDateString("fr-FR")}
                           </p>
                         </div>
                       </div>
@@ -1620,7 +1624,7 @@ export default function EspacePro() {
                         {apt.type === "written" ? (
                           <div className="grid grid-cols-3 gap-3 text-sm">
                             <div>
-                              <p className="text-xs text-gray-500 dark:text-gray-400 font-medium mb-0.5">📅 Date</p>
+                              <p className="text-xs text-gray-500 dark:text-gray-400 font-medium mb-0.5">{tr("📅 Date")}</p>
                               <p className="font-semibold text-gray-900 dark:text-gray-100">
                                 {apt.appointmentDate
                                   ? new Date(apt.appointmentDate).toLocaleDateString("fr-FR")
@@ -1628,18 +1632,18 @@ export default function EspacePro() {
                               </p>
                             </div>
                             <div>
-                              <p className="text-xs text-gray-500 dark:text-gray-400 font-medium mb-0.5">🕐 Heure</p>
+                              <p className="text-xs text-gray-500 dark:text-gray-400 font-medium mb-0.5">{tr("🕐 Heure")}</p>
                               <p className="font-semibold text-gray-900 dark:text-gray-100">{apt.appointmentTime || "—"}</p>
                             </div>
                             <div>
-                              <p className="text-xs text-gray-500 dark:text-gray-400 font-medium mb-0.5">🔧 Service</p>
+                              <p className="text-xs text-gray-500 dark:text-gray-400 font-medium mb-0.5">{tr("🔧 Service")}</p>
                               <p className="font-semibold text-gray-900 dark:text-gray-100 truncate">{apt.service || "—"}</p>
                             </div>
                           </div>
                         ) : (
                           <div>
                             <p className="text-xs text-gray-500 dark:text-gray-400 font-medium mb-2">
-                              Message vidéo du patient (10 secondes)
+                              {tr("Message vidéo du patient (10 secondes)")}
                             </p>
                             {apt.videoUrl ? (
                               <video src={apt.videoUrl} controls
@@ -1647,7 +1651,7 @@ export default function EspacePro() {
                                 style={{ maxHeight: "180px" }}
                               />
                             ) : (
-                              <p className="text-gray-400 text-xs italic">Vidéo non disponible</p>
+                              <p className="text-gray-400 text-xs italic">{tr("Vidéo non disponible")}</p>
                             )}
                           </div>
                         )}
@@ -1656,7 +1660,7 @@ export default function EspacePro() {
                       {/* Boutons d'action — masqués en mode admin lecture seule */}
                       {isAdminViewing ? (
                         <p className="text-xs text-amber-600 dark:text-amber-400 font-medium bg-amber-50 dark:bg-amber-900/20 rounded-lg px-3 py-2">
-                          👁️ Vue admin — Vous ne pouvez pas agir sur ce rendez-vous
+                          {tr("👁️ Vue admin — Vous ne pouvez pas agir sur ce rendez-vous")}
                         </p>
                       ) : (
                         <div className="flex flex-wrap gap-2">
@@ -1667,21 +1671,21 @@ export default function EspacePro() {
                           >
                             {actionLoading === apt.id
                               ? <span className="animate-spin">⏳</span>
-                              : <>✅ Accepter</>}
+                              : <>{tr("✅ Accepter")}</>}
                           </button>
                           <button
                             onClick={() => openVideoModal(apt.id)}
                             disabled={!!actionLoading}
                             className="flex-1 sm:flex-none min-h-[42px] px-4 py-2 bg-blue-600 hover:bg-blue-700 disabled:opacity-50 text-white text-sm font-semibold rounded-xl transition-colors flex items-center justify-center gap-1.5"
                           >
-                            🎥 Accepter + Vidéo 30s
+                            {tr("🎥 Accepter + Vidéo 30s")}
                           </button>
                           <button
                             onClick={() => { setRejectId(apt.id); setRejectReason(""); }}
                             disabled={!!actionLoading}
                             className="flex-1 sm:flex-none min-h-[42px] px-4 py-2 bg-red-100 hover:bg-red-200 text-red-600 border border-red-200 disabled:opacity-50 text-sm font-semibold rounded-xl transition-colors flex items-center justify-center gap-1.5"
                           >
-                            ❌ Refuser
+                            {tr("❌ Refuser")}
                           </button>
                         </div>
                       )}
@@ -1700,7 +1704,7 @@ export default function EspacePro() {
           <div>
             {/* Filtres */}
             <div className="flex items-center justify-between mb-4 flex-wrap gap-3">
-              <h2 className="font-bold text-gray-900 dark:text-gray-100">Historique des rendez-vous</h2>
+              <h2 className="font-bold text-gray-900 dark:text-gray-100">{tr("Historique des rendez-vous")}</h2>
               <div className="flex gap-1.5 flex-wrap">
                 {([
                   { key: "all"      as HistoryFilter, label: "Tous",     count: handledApts.length },
@@ -1716,7 +1720,7 @@ export default function EspacePro() {
                         : "bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-600"
                     }`}
                   >
-                    {f.label} <span className="opacity-70">({f.count})</span>
+                    {tr(f.label)} <span className="opacity-70">({f.count})</span>
                   </button>
                 ))}
               </div>
@@ -1725,7 +1729,7 @@ export default function EspacePro() {
             {filteredHist.length === 0 ? (
               <div className="text-center py-16">
                 <div className="text-5xl mb-3">📂</div>
-                <p className="text-gray-500 dark:text-gray-400">Aucun rendez-vous dans cette catégorie</p>
+                <p className="text-gray-500 dark:text-gray-400">{tr("Aucun rendez-vous dans cette catégorie")}</p>
               </div>
             ) : (
               <div className="space-y-2">
@@ -1747,13 +1751,13 @@ export default function EspacePro() {
                       </p>
                       <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">
                         {apt.type === "video"
-                          ? "📹 Rendez-vous vidéo"
+                          ? tr("📹 Rendez-vous vidéo")
                           : `📅 ${apt.appointmentDate ? new Date(apt.appointmentDate).toLocaleDateString("fr-FR") : ""} ${apt.appointmentTime || ""}`}
                         {apt.service ? ` · ${apt.service}` : ""}
                       </p>
                       {apt.responseMessage && (
                         <p className="text-xs text-gray-400 dark:text-gray-500 mt-0.5 truncate italic">
-                          Réponse : {apt.responseMessage}
+                          {tr("Réponse :")}{" "}{apt.responseMessage}
                         </p>
                       )}
                     </div>
@@ -1764,7 +1768,7 @@ export default function EspacePro() {
                           ? "bg-green-100 text-green-700 dark:bg-green-900/40 dark:text-green-300"
                           : "bg-red-100 text-red-700 dark:bg-red-900/40 dark:text-red-300"
                       }`}>
-                        {apt.status === "accepted" ? "Accepté" : "Refusé"}
+                        {apt.status === "accepted" ? tr("Accepté") : tr("Refusé")}
                       </span>
                       <span className="text-xs text-gray-400 dark:text-gray-500">
                         {new Date(apt.created_at).toLocaleDateString("fr-FR")}
@@ -1784,13 +1788,13 @@ export default function EspacePro() {
           <div className="space-y-4">
             <div className="flex items-center justify-between flex-wrap gap-3">
               <h2 className="font-bold text-gray-900 dark:text-gray-100 text-lg">
-                🍽️ Mon Menu — {menuItems.length} plat{menuItems.length > 1 ? "s" : ""}
+                {tr("🍽️ Mon Menu —")}{" "}{tr(menuItems.length > 1 ? "{n} plats" : "{n} plat", { n: menuItems.length })}
               </h2>
               <button
                 onClick={() => setShowAddMenuItem(true)}
                 className={`min-h-[42px] px-4 py-2 ${svc.btnPrimary} text-white text-sm font-semibold rounded-xl transition-colors`}
               >
-                ➕ Ajouter un plat
+                {tr("➕ Ajouter un plat")}
               </button>
             </div>
 
@@ -1809,11 +1813,11 @@ export default function EspacePro() {
             {menuItems.length === 0 ? (
               <div className="text-center py-16 bg-white dark:bg-gray-800 rounded-2xl shadow-sm">
                 <div className="text-6xl mb-4">🍽️</div>
-                <p className="text-gray-500 dark:text-gray-400 font-medium">Votre menu est vide</p>
-                <p className="text-sm text-gray-400 mt-1">Ajoutez vos plats pour que les clients puissent les voir</p>
+                <p className="text-gray-500 dark:text-gray-400 font-medium">{tr("Votre menu est vide")}</p>
+                <p className="text-sm text-gray-400 mt-1">{tr("Ajoutez vos plats pour que les clients puissent les voir")}</p>
                 <button onClick={() => setShowAddMenuItem(true)}
                   className={`mt-4 px-5 py-2 ${svc.btnPrimary} text-white font-semibold rounded-xl text-sm`}>
-                  ➕ Ajouter le premier plat
+                  {tr("➕ Ajouter le premier plat")}
                 </button>
               </div>
             ) : (
@@ -1830,7 +1834,7 @@ export default function EspacePro() {
                       {!isAdminViewing && (
                         <button onClick={() => removeMenuItem(idx)} disabled={menuSaving}
                           className="text-xs text-red-500 hover:text-red-700 font-medium">
-                          🗑️ Suppr.
+                          {tr("🗑️ Suppr.")}
                         </button>
                       )}
                     </div>
@@ -1843,34 +1847,34 @@ export default function EspacePro() {
             {showAddMenuItem && !isAdminViewing && (
               <div className="fixed inset-0 bg-black/60 z-50 flex items-end sm:items-center justify-center p-4">
                 <div className="bg-white dark:bg-gray-800 rounded-2xl p-6 w-full max-w-md shadow-2xl">
-                  <h3 className="text-base font-bold text-gray-900 dark:text-gray-100 mb-4">➕ Ajouter un plat au menu</h3>
+                  <h3 className="text-base font-bold text-gray-900 dark:text-gray-100 mb-4">{tr("➕ Ajouter un plat au menu")}</h3>
                   <div className="space-y-3">
-                    <input type="text" placeholder="Nom du plat *" value={newMenuItem.name}
+                    <input type="text" placeholder={tr("Nom du plat *")} value={newMenuItem.name}
                       onChange={e => setNewMenuItem(p => ({ ...p, name: e.target.value }))}
                       className="w-full border border-gray-200 dark:border-gray-600 rounded-xl px-3 py-2.5 text-sm bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 focus:outline-none focus:ring-2 focus:ring-orange-400" />
-                    <input type="text" placeholder="Prix (ex: 15 000 FG) *" value={newMenuItem.price}
+                    <input type="text" placeholder={tr("Prix (ex: 15 000 FG) *")} value={newMenuItem.price}
                       onChange={e => setNewMenuItem(p => ({ ...p, price: e.target.value }))}
                       className="w-full border border-gray-200 dark:border-gray-600 rounded-xl px-3 py-2.5 text-sm bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 focus:outline-none focus:ring-2 focus:ring-orange-400" />
                     <select value={newMenuItem.category} onChange={e => setNewMenuItem(p => ({ ...p, category: e.target.value }))}
                       className="w-full border border-gray-200 dark:border-gray-600 rounded-xl px-3 py-2.5 text-sm bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 focus:outline-none focus:ring-2 focus:ring-orange-400">
-                      <option value="Plat">Plat principal</option>
-                      <option value="Entrée">Entrée</option>
-                      <option value="Dessert">Dessert</option>
-                      <option value="Boisson">Boisson</option>
-                      <option value="Spécialité">Spécialité</option>
+                      <option value="Plat">{tr("Plat principal")}</option>
+                      <option value="Entrée">{tr("Entrée")}</option>
+                      <option value="Dessert">{tr("Dessert")}</option>
+                      <option value="Boisson">{tr("Boisson")}</option>
+                      <option value="Spécialité">{tr("Spécialité")}</option>
                     </select>
-                    <textarea placeholder="Description (optionnel)" value={newMenuItem.description}
+                    <textarea placeholder={tr("Description (optionnel)")} value={newMenuItem.description}
                       onChange={e => setNewMenuItem(p => ({ ...p, description: e.target.value }))}
                       rows={2} className="w-full border border-gray-200 dark:border-gray-600 rounded-xl px-3 py-2.5 text-sm bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 resize-none focus:outline-none focus:ring-2 focus:ring-orange-400" />
                   </div>
                   <div className="flex flex-wrap gap-3 mt-4">
                     <button onClick={() => setShowAddMenuItem(false)}
                       className="flex-1 min-h-[44px] px-4 py-2 bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 font-medium rounded-xl">
-                      Annuler
+                      {tr("Annuler")}
                     </button>
                     <button onClick={addMenuItem} disabled={menuSaving}
                       className={`flex-1 min-h-[44px] px-4 py-2 ${svc.btnPrimary} disabled:opacity-50 text-white font-semibold rounded-xl`}>
-                      {menuSaving ? "⏳ Enregistrement..." : "✅ Ajouter"}
+                      {menuSaving ? tr("⏳ Enregistrement...") : tr("✅ Ajouter")}
                     </button>
                   </div>
                 </div>
@@ -1885,15 +1889,15 @@ export default function EspacePro() {
         {tab === "cours" && hasGestionInterne && account.type === "school" && (
           <div className="space-y-4">
             <div className="flex items-center justify-between flex-wrap gap-3">
-              <h2 className="font-bold text-gray-900 dark:text-gray-100 text-lg">📚 Gestion des cours</h2>
+              <h2 className="font-bold text-gray-900 dark:text-gray-100 text-lg">{tr("📚 Gestion des cours")}</h2>
               <div className="flex gap-2 flex-wrap">
                 <button onClick={() => setShowPublishCourse(true)}
                   className={`min-h-[42px] px-4 py-2 ${svc.btnPrimary} text-white text-sm font-semibold rounded-xl transition-colors`}>
-                  ➕ Publier un cours
+                  {tr("➕ Publier un cours")}
                 </button>
                 <button onClick={() => window.open('/mes-cours', '_blank')}
                   className="min-h-[42px] px-4 py-2 bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 text-sm font-semibold rounded-xl hover:bg-gray-200 dark:hover:bg-gray-600 transition-colors">
-                  📖 Voir tous les cours
+                  {tr("📖 Voir tous les cours")}
                 </button>
               </div>
             </div>
@@ -1901,10 +1905,10 @@ export default function EspacePro() {
             {/* Section lier un apprenant */}
             <div className={`bg-white dark:bg-gray-800 rounded-2xl shadow-sm ring-1 ${svc.ringColor} p-5`}>
               <h3 className="font-bold text-gray-900 dark:text-gray-100 mb-1 flex items-center gap-2">
-                👥 Lier un apprenant à ce cours
+                {tr("👥 Lier un apprenant à ce cours")}
               </h3>
               <p className="text-xs text-gray-500 dark:text-gray-400 mb-3">
-                Entrez le NumeroH de l'apprenant pour lui donner accès aux cours de cette école.
+                {tr("Entrez le NumeroH de l'apprenant pour lui donner accès aux cours de cette école.")}
               </p>
               <div className="flex gap-2">
                 <input type="text" placeholder="Ex: G0C0P0R0E0F0 0" value={newStudentId}
@@ -1919,17 +1923,17 @@ export default function EspacePro() {
                     setNewStudentId('');
                   }}
                   className={`min-h-[42px] px-4 py-2 ${svc.btnPrimary} text-white text-sm font-semibold rounded-xl`}>
-                  Lier
+                  {tr("Lier")}
                 </button>
               </div>
               {linkedStudents.length > 0 && (
                 <div className="mt-3 space-y-1">
-                  <p className="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider">Apprenants liés :</p>
+                  <p className="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider">{tr("Apprenants liés :")}</p>
                   {linkedStudents.map((s, i) => (
                     <div key={i} className="flex items-center justify-between bg-blue-50 dark:bg-blue-900/20 rounded-lg px-3 py-2">
                       <span className="text-sm font-medium text-blue-800 dark:text-blue-300">👤 {s}</span>
                       <button onClick={() => setLinkedStudents(prev => prev.filter((_, j) => j !== i))}
-                        className="text-xs text-red-500 hover:text-red-700">Retirer</button>
+                        className="text-xs text-red-500 hover:text-red-700">{tr("Retirer")}</button>
                     </div>
                   ))}
                 </div>
@@ -1939,38 +1943,38 @@ export default function EspacePro() {
             {/* Formulaire publication cours */}
             {showPublishCourse && !isAdminViewing && (
               <div className={`bg-white dark:bg-gray-800 rounded-2xl shadow-sm ring-1 ${svc.ringColor} p-5`}>
-                <h3 className="font-bold text-gray-900 dark:text-gray-100 mb-4">📝 Nouveau cours</h3>
+                <h3 className="font-bold text-gray-900 dark:text-gray-100 mb-4">{tr("📝 Nouveau cours")}</h3>
                 <div className="space-y-3">
-                  <input type="text" placeholder="Titre du cours *" value={newCourseData.title}
+                  <input type="text" placeholder={tr("Titre du cours *")} value={newCourseData.title}
                     onChange={e => setNewCourseData(p => ({ ...p, title: e.target.value }))}
                     className="w-full border border-gray-200 dark:border-gray-600 rounded-xl px-3 py-2.5 text-sm bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 focus:outline-none focus:ring-2 focus:ring-blue-400" />
-                  <textarea placeholder="Description du cours" value={newCourseData.description}
+                  <textarea placeholder={tr("Description du cours")} value={newCourseData.description}
                     onChange={e => setNewCourseData(p => ({ ...p, description: e.target.value }))}
                     rows={3} className="w-full border border-gray-200 dark:border-gray-600 rounded-xl px-3 py-2.5 text-sm bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 resize-none focus:outline-none focus:ring-2 focus:ring-blue-400" />
                   <div className="grid grid-cols-2 gap-3">
                     <select value={newCourseData.type} onChange={e => setNewCourseData(p => ({ ...p, type: e.target.value as typeof newCourseData.type }))}
                       className="w-full border border-gray-200 dark:border-gray-600 rounded-xl px-3 py-2.5 text-sm bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 focus:outline-none focus:ring-2 focus:ring-blue-400">
-                      <option value="audio">🎧 Audio</option>
-                      <option value="video">🎥 Vidéo</option>
-                      <option value="ecrit">📝 Écrit</option>
+                      <option value="audio">{tr("🎧 Audio")}</option>
+                      <option value="video">{tr("🎥 Vidéo")}</option>
+                      <option value="ecrit">{tr("📝 Écrit")}</option>
                     </select>
-                    <input type="text" placeholder="Catégorie (Maths, Histoire…)" value={newCourseData.category}
+                    <input type="text" placeholder={tr("Catégorie (Maths, Histoire…)")} value={newCourseData.category}
                       onChange={e => setNewCourseData(p => ({ ...p, category: e.target.value }))}
                       className="w-full border border-gray-200 dark:border-gray-600 rounded-xl px-3 py-2.5 text-sm bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 focus:outline-none focus:ring-2 focus:ring-blue-400" />
                   </div>
                   <div>
-                    <label className="block text-xs font-semibold text-gray-500 dark:text-gray-400 mb-1">Fichier (audio, vidéo ou document)</label>
+                    <label className="block text-xs font-semibold text-gray-500 dark:text-gray-400 mb-1">{tr("Fichier (audio, vidéo ou document)")}</label>
                     <input type="file" accept="audio/*,video/*,.pdf,.doc,.docx"
                       onChange={e => {
                         const file = e.target.files?.[0] || null;
                         if (file && (file.type.startsWith('audio/') || file.type.startsWith('video/'))) {
                           const url = URL.createObjectURL(file);
                           const el = document.createElement(file.type.startsWith('video/') ? 'video' : 'audio');
-                          el.src = url;
+                          el.src = apercuFichier(url) || "";
                           el.onloadedmetadata = () => {
                             URL.revokeObjectURL(url);
                             if (el.duration > 30) {
-                              alert("La durée du fichier audio/vidéo ne doit pas dépasser 30 secondes.");
+                              alert(tr("La durée du fichier audio/vidéo ne doit pas dépasser 30 secondes."));
                               e.target.value = '';
                             } else {
                               setNewCourseData(p => ({ ...p, mediaFile: file }));
@@ -1986,11 +1990,11 @@ export default function EspacePro() {
                 <div className="flex flex-wrap gap-3 mt-4">
                   <button onClick={() => setShowPublishCourse(false)}
                     className="flex-1 min-h-[44px] px-4 py-2 bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 font-medium rounded-xl">
-                    Annuler
+                    {tr("Annuler")}
                   </button>
                   <button onClick={publishCourse} disabled={courseSaving}
                     className={`flex-1 min-h-[44px] px-4 py-2 ${svc.btnPrimary} disabled:opacity-50 text-white font-semibold rounded-xl`}>
-                    {courseSaving ? "⏳ Publication..." : "📤 Publier le cours"}
+                    {courseSaving ? tr("⏳ Publication...") : tr("📤 Publier le cours")}
                   </button>
                 </div>
               </div>
@@ -2024,14 +2028,14 @@ export default function EspacePro() {
             {/* Formulaire de demande */}
             <div className={`bg-white dark:bg-gray-800 rounded-2xl shadow-sm ring-1 ${svc.ringColor} overflow-hidden`}>
               <div className={`bg-gradient-to-r ${svc.bgGradient} px-5 py-4`}>
-                <h2 className="text-white font-bold text-base">💸 Demande de retrait</h2>
+                <h2 className="text-white font-bold text-base">{tr("💸 Demande de retrait")}</h2>
                 <p className="text-white/70 text-xs mt-0.5">
-                  L'administrateur validera votre demande et vous remettra un reçu
+                  {tr("L'administrateur validera votre demande et vous remettra un reçu")}
                 </p>
               </div>
               <div className="p-5 space-y-3">
                 <div className="bg-amber-50 border border-amber-200 rounded-xl px-4 py-3 text-xs text-amber-800">
-                  ⚠️ Tout retrait doit être approuvé par l'administrateur de la plateforme. Vous recevrez un reçu officiel avec le logo de votre établissement lors de la validation.
+                  {tr("⚠️ Tout retrait doit être approuvé par l'administrateur de la plateforme. Vous recevrez un reçu officiel avec le logo de votre établissement lors de la validation.")}
                 </div>
 
                 {account?.photo && (
@@ -2048,7 +2052,7 @@ export default function EspacePro() {
                   type="number"
                   value={retraitMontant}
                   onChange={e => setRetraitMontant(e.target.value)}
-                  placeholder="Montant à retirer en GNF (min 1 000 000)"
+                  placeholder={tr("Montant à retirer en GNF (min 1 000 000)")}
                   min="1000000"
                   className="w-full rounded-xl border border-gray-200 px-4 py-2.5 text-sm outline-none focus:border-blue-400"
                 />
@@ -2062,7 +2066,7 @@ export default function EspacePro() {
                 <textarea
                   value={retraitMotif}
                   onChange={e => setRetraitMotif(e.target.value)}
-                  placeholder="Motif du retrait (ex: frais de fonctionnement, salaires...)"
+                  placeholder={tr("Motif du retrait (ex: frais de fonctionnement, salaires...)")}
                   rows={2}
                   className="w-full rounded-xl border border-gray-200 px-4 py-2.5 text-sm outline-none resize-none"
                 />
@@ -2078,7 +2082,7 @@ export default function EspacePro() {
                   disabled={retraitLoading}
                   className={`w-full py-3 rounded-xl text-white font-bold text-sm disabled:opacity-50 ${svc.btnPrimary}`}
                 >
-                  {retraitLoading ? 'Envoi en cours...' : '📤 Soumettre la demande de retrait'}
+                  {retraitLoading ? tr("Envoi en cours...") : tr("📤 Soumettre la demande de retrait")}
                 </button>
               </div>
             </div>
@@ -2086,7 +2090,7 @@ export default function EspacePro() {
             {/* Mes demandes précédentes */}
             <div className={`bg-white dark:bg-gray-800 rounded-2xl shadow-sm ring-1 ${svc.ringColor} overflow-hidden`}>
               <div className="px-5 py-4 border-b border-gray-100 dark:border-gray-700">
-                <h3 className="font-bold text-gray-900 dark:text-white text-base">Mes demandes de retrait</h3>
+                <h3 className="font-bold text-gray-900 dark:text-white text-base">{tr("Mes demandes de retrait")}</h3>
               </div>
               <div className="p-5">
                 {loadingDemandes ? (
@@ -2094,7 +2098,7 @@ export default function EspacePro() {
                     <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600" />
                   </div>
                 ) : mesDemandes.length === 0 ? (
-                  <p className="text-sm text-gray-400 text-center py-4">Aucune demande de retrait pour le moment.</p>
+                  <p className="text-sm text-gray-400 text-center py-4">{tr("Aucune demande de retrait pour le moment.")}</p>
                 ) : (
                   <div className="space-y-3">
                     {mesDemandes.map(d => (
@@ -2107,14 +2111,14 @@ export default function EspacePro() {
                               d.statut === 'rejete' ? 'bg-red-100 text-red-700' :
                               'bg-amber-100 text-amber-700'
                             }`}>
-                              {d.statut === 'valide' ? '✅ Validé' : d.statut === 'rejete' ? '❌ Rejeté' : '⏳ En attente'}
+                              {d.statut === 'valide' ? tr("✅ Validé") : d.statut === 'rejete' ? tr("❌ Rejeté") : tr("⏳ En attente")}
                             </span>
                           </div>
                           {d.motif && <p className="text-xs text-gray-500 mb-1">{d.motif}</p>}
                           {d.coordonneesPaiement && <p className="text-xs text-gray-400">{d.coordonneesPaiement}</p>}
-                          {d.raisonRejet && <p className="text-xs text-red-600 mt-1">Motif rejet : {d.raisonRejet}</p>}
+                          {d.raisonRejet && <p className="text-xs text-red-600 mt-1">{tr("Motif rejet :")}{" "}{d.raisonRejet}</p>}
                           {d.valideParNom && d.statut === 'valide' && (
-                            <p className="text-xs text-green-600 mt-1">Validé par {d.valideParNom}</p>
+                            <p className="text-xs text-green-600 mt-1">{tr("Validé par")}{" "}{d.valideParNom}</p>
                           )}
                           <p className="text-xs text-gray-300 mt-1">
                             {new Date(d.creeLe).toLocaleDateString('fr-GN', { day: '2-digit', month: 'short', year: 'numeric' })}
@@ -2133,7 +2137,7 @@ export default function EspacePro() {
                             })}
                             className="text-xs font-bold text-blue-600 underline flex-shrink-0"
                           >
-                            🧾 Reçu
+                            {tr("🧾 Reçu")}
                           </button>
                         )}
                       </div>
@@ -2154,7 +2158,7 @@ export default function EspacePro() {
               <div>
                 <h2 className="font-bold text-gray-900 dark:text-gray-100">{memberLabel.tab}</h2>
                 <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">
-                  Ajoutez les personnes qui ont accès à votre espace — par NuméroH, téléphone ou QR Code.
+                  {tr("Ajoutez les personnes qui ont accès à votre espace — par NuméroH, téléphone ou QR Code.")}
                 </p>
               </div>
               {account.type === 'school' ? (
@@ -2163,13 +2167,13 @@ export default function EspacePro() {
                     onClick={() => { setAddMemberRole('eleve'); setMemberMsg(''); setShowAddMember(true); }}
                     className={`${svc.btnPrimary} text-white text-xs sm:text-sm font-semibold px-3 sm:px-4 py-2 rounded-xl transition-colors`}
                   >
-                    + Élève
+                    {tr("+ Élève")}
                   </button>
                   <button
                     onClick={() => { setAddMemberRole('parent'); setMemberMsg(''); setShowAddMember(true); }}
                     className="bg-gray-100 dark:bg-gray-700 hover:bg-gray-200 dark:hover:bg-gray-600 text-gray-700 dark:text-gray-200 text-xs sm:text-sm font-semibold px-3 sm:px-4 py-2 rounded-xl transition-colors"
                   >
-                    + Parent
+                    {tr("+ Parent")}
                   </button>
                 </div>
               ) : (
@@ -2177,7 +2181,7 @@ export default function EspacePro() {
                   onClick={() => { setAddMemberRole(memberLabel.defaultRole); setMemberMsg(''); setShowAddMember(true); }}
                   className={`${svc.btnPrimary} text-white text-sm font-semibold px-4 py-2 rounded-xl transition-colors`}
                 >
-                  + Ajouter
+                  {tr("+ Ajouter")}
                 </button>
               )}
             </div>
@@ -2185,7 +2189,7 @@ export default function EspacePro() {
             {memberMsg && <p className="text-sm text-red-600 bg-red-50 rounded-xl px-3 py-2">{memberMsg}</p>}
 
             {membersLoading ? (
-              <p className="text-center text-gray-400 dark:text-gray-500 py-8 text-sm">Chargement...</p>
+              <p className="text-center text-gray-400 dark:text-gray-500 py-8 text-sm">{tr("Chargement...")}</p>
             ) : members.length === 0 ? (
               <div className="text-center py-16">
                 <div className="text-5xl mb-3">👥</div>
@@ -2210,7 +2214,7 @@ export default function EspacePro() {
                       onClick={() => removeMember(m.id)}
                       className="flex-shrink-0 text-xs text-red-500 hover:text-red-700 font-semibold px-3 py-1.5 rounded-lg hover:bg-red-50 dark:hover:bg-red-900/20 transition-colors"
                     >
-                      Retirer
+                      {tr("Retirer")}
                     </button>
                   </div>
                 ))}
@@ -2228,15 +2232,15 @@ export default function EspacePro() {
               onClick={() => setTab("profile")}
               className="text-sm font-medium text-gray-600 dark:text-gray-300 hover:underline"
             >
-              ← Paramètres
+              {tr("← Paramètres")}
             </button>
 
             {/* ── SECTION 1 : Informations de base ────────────────────── */}
             <div className={`bg-white dark:bg-gray-800 rounded-2xl shadow-sm ring-1 ${svc.ringColor} overflow-hidden`}>
               <div className={`bg-gradient-to-r ${svc.bgGradient} px-5 py-4 flex items-center justify-between`}>
                 <div>
-                  <h2 className="text-white font-bold text-base">📝 Informations de base</h2>
-                  <p className="text-white/70 text-xs mt-0.5">Modifiez et publiez vos coordonnées sur votre vitrine</p>
+                  <h2 className="text-white font-bold text-base">{tr("📝 Informations de base")}</h2>
+                  <p className="text-white/70 text-xs mt-0.5">{tr("Modifiez et publiez vos coordonnées sur votre vitrine")}</p>
                 </div>
               </div>
               <div className="p-5 space-y-4">
@@ -2250,7 +2254,7 @@ export default function EspacePro() {
                     { key: 'country' as const, label: 'Pays', placeholder: 'Ex : Guinée' },
                   ].map(f => (
                     <div key={f.key}>
-                      <label className="block text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-1">{f.label}</label>
+                      <label className="block text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-1">{tr(f.label)}</label>
                       <input
                         type="text"
                         value={vitrineInfo[f.key]}
@@ -2262,12 +2266,12 @@ export default function EspacePro() {
                     </div>
                   ))}
                   <div className="sm:col-span-2">
-                    <label className="block text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-1">Description</label>
+                    <label className="block text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-1">{tr("Description")}</label>
                     <textarea
                       rows={3}
                       value={vitrineInfo.description}
                       onChange={e => setVitrineInfo(prev => ({ ...prev, description: e.target.value }))}
-                      placeholder="Décrivez votre activité, vos services, votre mission..."
+                      placeholder={tr("Décrivez votre activité, vos services, votre mission...")}
                       className="w-full border border-gray-200 dark:border-gray-600 rounded-xl px-3 py-2.5 text-sm bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 focus:outline-none focus:ring-2 resize-none"
                     />
                   </div>
@@ -2282,7 +2286,7 @@ export default function EspacePro() {
                   disabled={vitrineSaving}
                   className={`w-full min-h-[46px] ${svc.btnPrimary} text-white font-bold rounded-xl transition-colors text-sm flex items-center justify-center gap-2 disabled:opacity-60`}
                 >
-                  {vitrineSaving ? '⏳ Publication...' : '🚀 Publier les informations sur ma vitrine'}
+                  {vitrineSaving ? tr("⏳ Publication...") : tr("🚀 Publier les informations sur ma vitrine")}
                 </button>
               </div>
             </div>
@@ -2290,8 +2294,8 @@ export default function EspacePro() {
             {/* ── SECTION 2 : Logo ─────────────────────────────────────── */}
             <div className={`bg-white dark:bg-gray-800 rounded-2xl shadow-sm ring-1 ${svc.ringColor} overflow-hidden`}>
               <div className={`bg-gradient-to-r ${svc.bgGradient} px-5 py-4`}>
-                <h2 className="text-white font-bold text-base">🖼️ Logo & Photo</h2>
-                <p className="text-white/70 text-xs mt-0.5">Votre logo affiché sur votre vitrine publique</p>
+                <h2 className="text-white font-bold text-base">{tr("🖼️ Logo & Photo")}</h2>
+                <p className="text-white/70 text-xs mt-0.5">{tr("Votre logo affiché sur votre vitrine publique")}</p>
               </div>
               <div className="p-5">
                 <div className="flex items-center gap-5">
@@ -2299,12 +2303,12 @@ export default function EspacePro() {
                     <LogoEtablissement src={account.photo} name={account.name} type={account.type} fontSize={36} />
                   </div>
                   <div className="flex-1">
-                    <p className="text-sm text-gray-600 dark:text-gray-300 mb-3">PNG, JPG ou SVG. Mise à jour instantanée partout (gestion, site, application).</p>
+                    <p className="text-sm text-gray-600 dark:text-gray-300 mb-3">{tr("PNG, JPG ou SVG. Mise à jour instantanée partout (gestion, site, application).")}</p>
                     <label className={`cursor-pointer inline-flex items-center gap-2 px-4 py-2.5 ${logoUploading ? 'opacity-60 cursor-not-allowed' : ''} ${svc.btnPrimary} text-white font-semibold rounded-xl text-sm`}>
-                      {logoUploading ? '⏳ Envoi...' : '📷 Changer le logo'}
+                      {logoUploading ? tr("⏳ Envoi...") : tr("📷 Changer le logo")}
                       <input type="file" accept="image/*" className="hidden" onChange={handleLogoUpload} disabled={logoUploading} />
                     </label>
-                    {logoSuccess && <p className="text-green-600 dark:text-green-400 text-xs mt-2 font-medium">✅ Logo publié sur votre vitrine !</p>}
+                    {logoSuccess && <p className="text-green-600 dark:text-green-400 text-xs mt-2 font-medium">{tr("✅ Logo publié sur votre vitrine !")}</p>}
                   </div>
                 </div>
               </div>
@@ -2314,13 +2318,13 @@ export default function EspacePro() {
             {account.type !== 'restaurant' && (
             <div className={`bg-white dark:bg-gray-800 rounded-2xl shadow-sm ring-1 ${svc.ringColor} overflow-hidden`}>
               <div className={`bg-gradient-to-r ${svc.bgGradient} px-5 py-4`}>
-                <h2 className="text-white font-bold text-base">{typeInfo.icon} Services & Spécialités</h2>
-                <p className="text-white/70 text-xs mt-0.5">Ce que vous proposez — visible sur votre vitrine</p>
+                <h2 className="text-white font-bold text-base">{typeInfo.icon}{" "}{tr("Services & Spécialités")}</h2>
+                <p className="text-white/70 text-xs mt-0.5">{tr("Ce que vous proposez — visible sur votre vitrine")}</p>
               </div>
               <div className="p-5 space-y-5">
                 {/* Services */}
                 <div>
-                  <p className="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-2">Services proposés</p>
+                  <p className="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-2">{tr("Services proposés")}</p>
                   <div className="flex flex-wrap gap-2 mb-3">
                     {editServices.map((s, i) => (
                       <span key={i} className={`flex items-center gap-1.5 px-3 py-1.5 ${svc.badgeBg} text-sm rounded-full font-medium`}>
@@ -2328,7 +2332,7 @@ export default function EspacePro() {
                         <button onClick={() => setEditServices(prev => prev.filter((_, j) => j !== i))} className="opacity-60 hover:opacity-100 text-base leading-none">×</button>
                       </span>
                     ))}
-                    {editServices.length === 0 && <span className="text-sm text-gray-400 italic">Aucun service — ajoutez-en ci-dessous</span>}
+                    {editServices.length === 0 && <span className="text-sm text-gray-400 italic">{tr("Aucun service — ajoutez-en ci-dessous")}</span>}
                   </div>
                   <div className="flex gap-2">
                     <input
@@ -2336,7 +2340,7 @@ export default function EspacePro() {
                       value={newService}
                       onChange={e => setNewService(e.target.value)}
                       onKeyDown={e => { if (e.key === 'Enter' && newService.trim()) { setEditServices(prev => [...prev, newService.trim()]); setNewService(''); } }}
-                      placeholder="Ajouter un service (Entrée pour valider)"
+                      placeholder={tr("Ajouter un service (Entrée pour valider)")}
                       className="flex-1 border border-gray-200 dark:border-gray-600 rounded-xl px-3 py-2 text-sm bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 focus:outline-none focus:ring-2"
                     />
                     <button
@@ -2348,7 +2352,7 @@ export default function EspacePro() {
 
                 {/* Spécialités */}
                 <div>
-                  <p className="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-2">Spécialités</p>
+                  <p className="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-2">{tr("Spécialités")}</p>
                   <div className="flex flex-wrap gap-2 mb-3">
                     {editSpecialties.map((s, i) => (
                       <span key={i} className="flex items-center gap-1.5 px-3 py-1.5 bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 text-sm rounded-full font-medium">
@@ -2356,7 +2360,7 @@ export default function EspacePro() {
                         <button onClick={() => setEditSpecialties(prev => prev.filter((_, j) => j !== i))} className="opacity-60 hover:opacity-100 text-base leading-none">×</button>
                       </span>
                     ))}
-                    {editSpecialties.length === 0 && <span className="text-sm text-gray-400 italic">Aucune spécialité</span>}
+                    {editSpecialties.length === 0 && <span className="text-sm text-gray-400 italic">{tr("Aucune spécialité")}</span>}
                   </div>
                   <div className="flex gap-2">
                     <input
@@ -2364,7 +2368,7 @@ export default function EspacePro() {
                       value={newSpecialty}
                       onChange={e => setNewSpecialty(e.target.value)}
                       onKeyDown={e => { if (e.key === 'Enter' && newSpecialty.trim()) { setEditSpecialties(prev => [...prev, newSpecialty.trim()]); setNewSpecialty(''); } }}
-                      placeholder="Ajouter une spécialité (Entrée pour valider)"
+                      placeholder={tr("Ajouter une spécialité (Entrée pour valider)")}
                       className="flex-1 border border-gray-200 dark:border-gray-600 rounded-xl px-3 py-2 text-sm bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 focus:outline-none focus:ring-2"
                     />
                     <button
@@ -2376,7 +2380,7 @@ export default function EspacePro() {
 
                 {servicesSuccess && (
                   <div className="bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-xl px-4 py-3 text-green-700 dark:text-green-300 text-sm font-medium">
-                    ✅ Services publiés sur votre vitrine !
+                    {tr("✅ Services publiés sur votre vitrine !")}
                   </div>
                 )}
                 <button
@@ -2384,7 +2388,7 @@ export default function EspacePro() {
                   disabled={servicesSaving}
                   className={`w-full min-h-[46px] ${svc.btnPrimary} text-white font-bold rounded-xl transition-colors text-sm flex items-center justify-center gap-2 disabled:opacity-60`}
                 >
-                  {servicesSaving ? '⏳ Publication...' : '🚀 Publier les services sur ma vitrine'}
+                  {servicesSaving ? tr("⏳ Publication...") : tr("🚀 Publier les services sur ma vitrine")}
                 </button>
               </div>
             </div>
@@ -2394,19 +2398,19 @@ export default function EspacePro() {
             {account.type === 'restaurant' && (
               <div className={`bg-white dark:bg-gray-800 rounded-2xl shadow-sm ring-1 ${svc.ringColor} overflow-hidden`}>
                 <div className={`bg-gradient-to-r ${svc.bgGradient} px-5 py-4`}>
-                  <h2 className="text-white font-bold text-base">🍽️ Catalogue & Menu</h2>
-                  <p className="text-white/70 text-xs mt-0.5">Gérez vos plats depuis l'onglet dédié</p>
+                  <h2 className="text-white font-bold text-base">{tr("🍽️ Catalogue & Menu")}</h2>
+                  <p className="text-white/70 text-xs mt-0.5">{tr("Gérez vos plats depuis l'onglet dédié")}</p>
                 </div>
                 <div className="p-5 flex items-center gap-4">
                   <span className="text-4xl">🍽️</span>
                   <div className="flex-1">
-                    <p className="text-sm font-semibold text-gray-800 dark:text-gray-200 mb-1">Votre menu est géré dans l'onglet "Mon Menu"</p>
-                    <p className="text-xs text-gray-500 dark:text-gray-400 mb-3">Ajoutez, modifiez ou retirez vos plats depuis cet onglet — vos clients verront votre menu à jour en temps réel sur votre vitrine.</p>
+                    <p className="text-sm font-semibold text-gray-800 dark:text-gray-200 mb-1">{tr("Votre menu est géré dans l'onglet \"Mon Menu\"")}</p>
+                    <p className="text-xs text-gray-500 dark:text-gray-400 mb-3">{tr("Ajoutez, modifiez ou retirez vos plats depuis cet onglet — vos clients verront votre menu à jour en temps réel sur votre vitrine.")}</p>
                     <button
                       onClick={() => setTab('menu')}
                       className={`inline-flex items-center gap-2 px-4 py-2 ${svc.btnPrimary} text-white font-semibold rounded-xl text-sm`}
                     >
-                      🍽️ Gérer mon menu
+                      {tr("🍽️ Gérer mon menu")}
                     </button>
                   </div>
                 </div>
@@ -2417,14 +2421,14 @@ export default function EspacePro() {
             <div className={`bg-white dark:bg-gray-800 rounded-2xl shadow-sm ring-1 ${svc.ringColor} overflow-hidden`}>
               <div className={`bg-gradient-to-r ${svc.bgGradient} px-5 py-4 flex items-center justify-between`}>
                 <div>
-                  <h2 className="text-white font-bold text-base">📢 Publications & Annonces</h2>
-                  <p className="text-white/70 text-xs mt-0.5">Publiez vos produits, promos, infos — vos clients les verront sur votre vitrine</p>
+                  <h2 className="text-white font-bold text-base">{tr("📢 Publications & Annonces")}</h2>
+                  <p className="text-white/70 text-xs mt-0.5">{tr("Publiez vos produits, promos, infos — vos clients les verront sur votre vitrine")}</p>
                 </div>
                 <button
                   onClick={() => setShowAddPub(!showAddPub)}
                   className="bg-white/20 hover:bg-white/30 text-white font-semibold px-4 py-2 rounded-xl text-sm transition-colors"
                 >
-                  {showAddPub ? '✕ Annuler' : '+ Nouvelle publication'}
+                  {showAddPub ? tr("✕ Annuler") : tr("+ Nouvelle publication")}
                 </button>
               </div>
 
@@ -2432,45 +2436,45 @@ export default function EspacePro() {
                 {/* Formulaire nouvelle publication */}
                 {showAddPub && (
                   <div className={`${svc.lightBg} ${svc.darkBg} border ${svc.accentBorder} rounded-2xl p-4 space-y-3`}>
-                    <p className="text-sm font-bold text-gray-800 dark:text-gray-200">Nouvelle publication</p>
+                    <p className="text-sm font-bold text-gray-800 dark:text-gray-200">{tr("Nouvelle publication")}</p>
 
                     {/* Type */}
                     <div>
-                      <label className="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1 block">Type</label>
+                      <label className="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1 block">{tr("Type")}</label>
                       <select
                         value={newPub.type}
                         onChange={e => setNewPub(prev => ({ ...prev, type: e.target.value }))}
                         className="w-full border border-gray-200 dark:border-gray-600 rounded-xl px-3 py-2 text-sm bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 focus:outline-none focus:ring-2"
                       >
-                        <option value="annonce">📢 Annonce</option>
-                        <option value="produit">📦 Produit</option>
-                        <option value="service">🛠️ Service</option>
-                        <option value="promotion">🎉 Promotion</option>
-                        <option value="evenement">📅 Événement</option>
-                        <option value="info">ℹ️ Information</option>
+                        <option value="annonce">{tr("📢 Annonce")}</option>
+                        <option value="produit">{tr("📦 Produit")}</option>
+                        <option value="service">{tr("🛠️ Service")}</option>
+                        <option value="promotion">{tr("🎉 Promotion")}</option>
+                        <option value="evenement">{tr("📅 Événement")}</option>
+                        <option value="info">{tr("ℹ️ Information")}</option>
                       </select>
                     </div>
 
                     {/* Titre */}
                     <div>
-                      <label className="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1 block">Titre *</label>
+                      <label className="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1 block">{tr("Titre *")}</label>
                       <input
                         type="text"
                         value={newPub.titre}
                         onChange={e => setNewPub(prev => ({ ...prev, titre: e.target.value }))}
-                        placeholder="Ex : Promotion sur les consultations, Nouveau produit en stock..."
+                        placeholder={tr("Ex : Promotion sur les consultations, Nouveau produit en stock...")}
                         className="w-full border border-gray-200 dark:border-gray-600 rounded-xl px-3 py-2.5 text-sm bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 focus:outline-none focus:ring-2"
                       />
                     </div>
 
                     {/* Contenu */}
                     <div>
-                      <label className="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1 block">Description</label>
+                      <label className="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1 block">{tr("Description")}</label>
                       <textarea
                         rows={3}
                         value={newPub.contenu}
                         onChange={e => setNewPub(prev => ({ ...prev, contenu: e.target.value }))}
-                        placeholder="Détails de votre publication..."
+                        placeholder={tr("Détails de votre publication...")}
                         className="w-full border border-gray-200 dark:border-gray-600 rounded-xl px-3 py-2.5 text-sm bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 focus:outline-none focus:ring-2 resize-none"
                       />
                     </div>
@@ -2479,12 +2483,12 @@ export default function EspacePro() {
                     {!newPub.video && (
                       <div className="grid grid-cols-2 gap-3">
                         <div>
-                          <label className="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1 block">Prix (optionnel)</label>
+                          <label className="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1 block">{tr("Prix (optionnel)")}</label>
                           <input
                             type="text"
                             value={newPub.prix}
                             onChange={e => setNewPub(prev => ({ ...prev, prix: e.target.value }))}
-                            placeholder="Ex : 50 000 GNF"
+                            placeholder={tr("Ex : 50 000 GNF")}
                             className="w-full border border-gray-200 dark:border-gray-600 rounded-xl px-3 py-2 text-sm bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 focus:outline-none focus:ring-2"
                           />
                         </div>
@@ -2496,7 +2500,7 @@ export default function EspacePro() {
                               onChange={e => setNewPub(prev => ({ ...prev, disponible: e.target.checked }))}
                               className="w-4 h-4 rounded"
                             />
-                            <span className="text-sm font-medium text-gray-700 dark:text-gray-300">Disponible maintenant</span>
+                            <span className="text-sm font-medium text-gray-700 dark:text-gray-300">{tr("Disponible maintenant")}</span>
                           </label>
                         </div>
                       </div>
@@ -2509,19 +2513,19 @@ export default function EspacePro() {
                           onChange={e => setNewPub(prev => ({ ...prev, disponible: e.target.checked }))}
                           className="w-4 h-4 rounded"
                         />
-                        <span className="text-sm font-medium text-gray-700 dark:text-gray-300">Disponible maintenant</span>
+                        <span className="text-sm font-medium text-gray-700 dark:text-gray-300">{tr("Disponible maintenant")}</span>
                       </label>
                     )}
 
                     {/* Photo OU Vidéo (mutuellement exclusifs) */}
                     <div>
-                      <label className="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-2 block">Photo ou Vidéo (optionnel)</label>
+                      <label className="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-2 block">{tr("Photo ou Vidéo (optionnel)")}</label>
 
                       {/* Aperçu image */}
                       {newPub.image && (
                         <div className="flex items-center gap-3 mb-2">
-                          <img src={newPub.image} alt="aperçu" className="w-16 h-16 object-cover rounded-xl border border-gray-200" />
-                          <button onClick={() => setNewPub(prev => ({ ...prev, image: null }))} className="text-red-500 text-sm font-medium hover:text-red-700">✕ Supprimer</button>
+                          <img src={apercuPhoto(newPub.image)} alt={tr("aperçu")} className="w-16 h-16 object-cover rounded-xl border border-gray-200" />
+                          <button onClick={() => setNewPub(prev => ({ ...prev, image: null }))} className="text-red-500 text-sm font-medium hover:text-red-700">{tr("✕ Supprimer")}</button>
                         </div>
                       )}
 
@@ -2530,8 +2534,8 @@ export default function EspacePro() {
                         <div className="flex items-center gap-3 mb-2">
                           <video src={newPub.video} className="w-24 h-16 object-cover rounded-xl border border-gray-200" muted playsInline preload="metadata" />
                           <div>
-                            <p className="text-xs text-gray-500 mb-1">📹 Vidéo prête (max 30s)</p>
-                            <button onClick={() => setNewPub(prev => ({ ...prev, video: null }))} className="text-red-500 text-sm font-medium hover:text-red-700">✕ Supprimer</button>
+                            <p className="text-xs text-gray-500 mb-1">{tr("📹 Vidéo prête (max 30s)")}</p>
+                            <button onClick={() => setNewPub(prev => ({ ...prev, video: null }))} className="text-red-500 text-sm font-medium hover:text-red-700">{tr("✕ Supprimer")}</button>
                           </div>
                         </div>
                       )}
@@ -2540,17 +2544,17 @@ export default function EspacePro() {
                       {!newPub.image && !newPub.video && (
                         <div className="flex gap-3 flex-wrap">
                           <label className="cursor-pointer inline-flex items-center gap-2 px-4 py-2 border-2 border-dashed border-gray-300 dark:border-gray-600 rounded-xl text-sm text-gray-500 hover:border-gray-400 transition-colors">
-                            📷 Ajouter une photo
+                            {tr("📷 Ajouter une photo")}
                             <input type="file" accept="image/*" className="hidden" onChange={handlePubImage} />
                           </label>
                           <label className={`cursor-pointer inline-flex items-center gap-2 px-4 py-2 border-2 border-dashed border-purple-300 dark:border-purple-700 rounded-xl text-sm text-purple-600 dark:text-purple-400 hover:border-purple-400 transition-colors ${pubVideoLoading ? 'opacity-50 pointer-events-none' : ''}`}>
-                            {pubVideoLoading ? '⏳ Chargement...' : '📹 Ajouter une vidéo (max 30s)'}
+                            {pubVideoLoading ? tr("⏳ Chargement...") : tr("📹 Ajouter une vidéo (max 30s)")}
                             <input type="file" accept="video/*" className="hidden" onChange={handlePubVideo} disabled={pubVideoLoading} />
                           </label>
                         </div>
                       )}
                       {newPub.video && (
-                        <p className="text-xs text-purple-500 dark:text-purple-400 mt-1">💡 Avec une vidéo, le prix n'est pas nécessaire — dites-le dans la vidéo !</p>
+                        <p className="text-xs text-purple-500 dark:text-purple-400 mt-1">{tr("💡 Avec une vidéo, le prix n'est pas nécessaire — dites-le dans la vidéo !")}</p>
                       )}
                     </div>
 
@@ -2560,29 +2564,29 @@ export default function EspacePro() {
                       disabled={pubSaving || !newPub.titre.trim()}
                       className={`w-full min-h-[46px] ${svc.btnPrimary} text-white font-bold rounded-xl text-sm flex items-center justify-center gap-2 disabled:opacity-60`}
                     >
-                      {pubSaving ? '⏳ Publication en cours...' : '🚀 Publier maintenant'}
+                      {pubSaving ? tr("⏳ Publication en cours...") : tr("🚀 Publier maintenant")}
                     </button>
                   </div>
                 )}
 
                 {pubSuccess && (
                   <div className="bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-xl px-4 py-3 text-green-700 dark:text-green-300 text-sm font-medium">
-                    ✅ Publication publiée sur votre vitrine !
+                    {tr("✅ Publication publiée sur votre vitrine !")}
                   </div>
                 )}
 
                 {/* Liste des publications */}
                 {pubsLoading ? (
-                  <div className="text-center py-8 text-gray-400 text-sm">⏳ Chargement...</div>
+                  <div className="text-center py-8 text-gray-400 text-sm">{tr("⏳ Chargement...")}</div>
                 ) : publications.length === 0 ? (
                   <div className="text-center py-10">
                     <div className="text-5xl mb-3">📭</div>
-                    <p className="text-gray-500 dark:text-gray-400 text-sm">Aucune publication pour l'instant</p>
-                    <p className="text-gray-400 dark:text-gray-500 text-xs mt-1">Publiez vos produits, promotions et annonces ci-dessus</p>
+                    <p className="text-gray-500 dark:text-gray-400 text-sm">{tr("Aucune publication pour l'instant")}</p>
+                    <p className="text-gray-400 dark:text-gray-500 text-xs mt-1">{tr("Publiez vos produits, promotions et annonces ci-dessus")}</p>
                   </div>
                 ) : (
                   <div className="space-y-3">
-                    <p className="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider">{publications.length} publication{publications.length > 1 ? 's' : ''}</p>
+                    <p className="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider">{tr(publications.length > 1 ? "{n} publications" : "{n} publication", { n: publications.length })}</p>
                     {publications.map(pub => (
                       <div key={pub.id} className={`border ${pub.disponible ? 'border-gray-200 dark:border-gray-700' : 'border-gray-100 dark:border-gray-800 opacity-60'} rounded-2xl p-4`}>
                         <div className="flex items-start justify-between gap-3">
@@ -2592,7 +2596,7 @@ export default function EspacePro() {
                                 {{annonce:'📢',produit:'📦',service:'🛠️',promotion:'🎉',evenement:'📅',info:'ℹ️'}[pub.type as string] || '📝'} {pub.type}
                               </span>
                               <span className={`text-xs px-2 py-0.5 rounded-full font-semibold ${pub.disponible ? 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-300' : 'bg-gray-100 text-gray-500 dark:bg-gray-700 dark:text-gray-400'}`}>
-                                {pub.disponible ? '✅ Disponible' : '🔴 Indisponible'}
+                                {pub.disponible ? tr("✅ Disponible") : tr("🔴 Indisponible")}
                               </span>
                             </div>
                             <p className="font-bold text-gray-900 dark:text-gray-100 text-sm truncate">{pub.titre}</p>
@@ -2612,13 +2616,13 @@ export default function EspacePro() {
                             onClick={() => toggleDisponible(pub)}
                             className={`flex-1 py-2 rounded-xl text-xs font-semibold border transition-colors ${pub.disponible ? 'border-orange-300 text-orange-600 hover:bg-orange-50 dark:text-orange-400 dark:border-orange-700 dark:hover:bg-orange-900/20' : 'border-green-300 text-green-600 hover:bg-green-50 dark:text-green-400 dark:border-green-700 dark:hover:bg-green-900/20'}`}
                           >
-                            {pub.disponible ? '🔴 Marquer indisponible' : '✅ Marquer disponible'}
+                            {pub.disponible ? tr("🔴 Marquer indisponible") : tr("✅ Marquer disponible")}
                           </button>
                           <button
                             onClick={() => deletePublication(pub.id)}
                             className="px-4 py-2 rounded-xl text-xs font-semibold border border-red-200 text-red-500 hover:bg-red-50 dark:border-red-800 dark:text-red-400 dark:hover:bg-red-900/20 transition-colors"
                           >
-                            🗑️ Supprimer
+                            {tr("🗑️ Supprimer")}
                           </button>
                         </div>
                       </div>
@@ -2656,7 +2660,7 @@ export default function EspacePro() {
                     </span>
                     <span className={`ml-2 text-xs ${isUrgent ? "text-orange-600" : "text-amber-600"}`}>
                       {isUrgent
-                        ? "Contactez l'administrateur pour continuer sans interruption."
+                        ? tr("Contactez l'administrateur pour continuer sans interruption.")
                         : hasGestionInterne
                         ? `Visibilité, rendez-vous et gestion interne inclus jusqu'au ${expiry.toLocaleDateString("fr-FR")}.`
                         : `Visibilité et rendez-vous inclus jusqu'au ${expiry.toLocaleDateString("fr-FR")}.`}
@@ -2669,8 +2673,8 @@ export default function EspacePro() {
             <div className={`bg-white dark:bg-gray-800 rounded-2xl shadow-sm ring-1 ${svc.ringColor} overflow-hidden`}>
               {/* En-tête unique */}
               <div className={`bg-gradient-to-r ${svc.bgGradient} px-5 py-4`}>
-                <h2 className="text-white font-bold text-base">Mon profil</h2>
-                <p className="text-white/70 text-xs mt-0.5">Vos coordonnées et logo visibles par les utilisateurs</p>
+                <h2 className="text-white font-bold text-base">{tr("Mon profil")}</h2>
+                <p className="text-white/70 text-xs mt-0.5">{tr("Vos coordonnées et logo visibles par les utilisateurs")}</p>
               </div>
 
               <div className="p-5 space-y-6">
@@ -2680,16 +2684,16 @@ export default function EspacePro() {
                     <LogoEtablissement src={account.photo} name={account.name} type={account.type} fontSize={44} />
                   </div>
                   <div className="flex-1 w-full">
-                    <p className="text-sm font-semibold text-gray-700 dark:text-gray-300 mb-1">Logo de l'établissement</p>
+                    <p className="text-sm font-semibold text-gray-700 dark:text-gray-300 mb-1">{tr("Logo de l'établissement")}</p>
                     <p className="text-xs text-gray-500 dark:text-gray-400 mb-3">
-                      Apparaît dans votre dashboard et sur votre fiche publique. PNG, JPG ou SVG recommandé.
+                      {tr("Apparaît dans votre dashboard et sur votre fiche publique. PNG, JPG ou SVG recommandé.")}
                     </p>
                     <label className={`cursor-pointer inline-flex items-center gap-2 min-h-[40px] px-4 py-2 ${logoUploading ? "opacity-60 cursor-not-allowed" : ""} ${svc.btnPrimary} text-white font-semibold rounded-xl transition-colors text-sm`}>
-                      {logoUploading ? "⏳ Envoi en cours..." : "📷 Choisir un logo"}
+                      {logoUploading ? tr("⏳ Envoi en cours...") : tr("📷 Choisir un logo")}
                       <input type="file" accept="image/*" className="hidden" onChange={handleLogoUpload} disabled={logoUploading} />
                     </label>
                     {logoSuccess && (
-                      <p className="text-green-600 dark:text-green-400 text-xs mt-2 font-medium">✅ Logo mis à jour</p>
+                      <p className="text-green-600 dark:text-green-400 text-xs mt-2 font-medium">{tr("✅ Logo mis à jour")}</p>
                     )}
                   </div>
                 </div>
@@ -2714,16 +2718,16 @@ export default function EspacePro() {
                     },
                   ].map((f) => (
                     <div key={f.label}>
-                      <p className="text-xs font-semibold text-gray-400 dark:text-gray-500 uppercase tracking-wider mb-1">{f.label}</p>
+                      <p className="text-xs font-semibold text-gray-400 dark:text-gray-500 uppercase tracking-wider mb-1">{tr(f.label)}</p>
                       <p className="text-sm font-medium text-gray-900 dark:text-gray-100">
-                        {f.value || <span className="text-gray-400 italic">Non renseigné</span>}
+                        {f.value || <span className="text-gray-400 italic">{tr("Non renseigné")}</span>}
                       </p>
                     </div>
                   ))}
                   <div className="sm:col-span-2">
-                    <p className="text-xs font-semibold text-gray-400 dark:text-gray-500 uppercase tracking-wider mb-1">Description</p>
+                    <p className="text-xs font-semibold text-gray-400 dark:text-gray-500 uppercase tracking-wider mb-1">{tr("Description")}</p>
                     <p className="text-sm text-gray-900 dark:text-gray-100">
-                      {account.description || <span className="text-gray-400 italic">Non renseigné</span>}
+                      {account.description || <span className="text-gray-400 italic">{tr("Non renseigné")}</span>}
                     </p>
                   </div>
                 </div>
@@ -2734,11 +2738,11 @@ export default function EspacePro() {
                     <hr className="border-gray-100 dark:border-gray-700" />
                     <div>
                       <p className="text-sm font-semibold text-gray-700 dark:text-gray-300 mb-3 flex items-center gap-2">
-                        {typeInfo.icon} Services & Spécialités
+                        {typeInfo.icon}{" "}{tr("Services & Spécialités")}
                       </p>
                       {account.services?.length > 0 && (
                         <div className="mb-4">
-                          <p className="text-xs font-semibold text-gray-400 dark:text-gray-500 uppercase tracking-wider mb-2">Services proposés</p>
+                          <p className="text-xs font-semibold text-gray-400 dark:text-gray-500 uppercase tracking-wider mb-2">{tr("Services proposés")}</p>
                           <div className="flex flex-wrap gap-2">
                             {libellesServices(account.services).map((s, i) => (
                               <span key={i} className={`px-3 py-1.5 ${svc.badgeBg} text-sm rounded-full font-medium`}>{s}</span>
@@ -2748,7 +2752,7 @@ export default function EspacePro() {
                       )}
                       {account.specialties?.length > 0 && (
                         <div>
-                          <p className="text-xs font-semibold text-gray-400 dark:text-gray-500 uppercase tracking-wider mb-2">Spécialités</p>
+                          <p className="text-xs font-semibold text-gray-400 dark:text-gray-500 uppercase tracking-wider mb-2">{tr("Spécialités")}</p>
                           <div className="flex flex-wrap gap-2">
                             {account.specialties.map((s, i) => (
                               <span key={i} className="px-3 py-1.5 bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 text-sm rounded-full font-medium">{s}</span>
@@ -2767,18 +2771,18 @@ export default function EspacePro() {
                     <div className="flex items-start gap-4 bg-teal-50 dark:bg-teal-900/20 rounded-xl p-4">
                       <span className="text-3xl flex-shrink-0">💳</span>
                       <div className="flex-1">
-                        <p className="font-bold text-teal-900 dark:text-teal-200 text-sm mb-1">Moftal Pay</p>
+                        <p className="font-bold text-teal-900 dark:text-teal-200 text-sm mb-1">{tr("Moftal Pay")}</p>
                         <p className="text-xs text-teal-700 dark:text-teal-400 mb-3">
                           {account.type === 'clinic'
-                            ? "Recevez des paiements de familles et gérez votre Moftal Pay depuis une seule interface."
-                            : "Encaissez les paiements de vos clients familles et suivez votre Moftal Pay facilement."}
+                            ? tr("Recevez des paiements de familles et gérez votre Moftal Pay depuis une seule interface.")
+                            : tr("Encaissez les paiements de vos clients familles et suivez votre Moftal Pay facilement.")}
                         </p>
                         <button
                           onClick={() => navigate(`/moftal-pay-pro?compte=${account.id}`)}
                           className="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-white text-xs font-bold"
                           style={{ background: 'linear-gradient(135deg,#1a8f1a,#0891b2)' }}
                         >
-                          💰 Accéder à Moftal Pay
+                          {tr("💰 Accéder à Moftal Pay")}
                         </button>
                       </div>
                     </div>
@@ -2792,7 +2796,7 @@ export default function EspacePro() {
                   onClick={() => setTab('vitrine')}
                   className={`w-full min-h-[48px] px-5 py-3 ${svc.btnPrimary} text-white font-semibold rounded-xl transition-colors text-sm flex items-center justify-center gap-2`}
                 >
-                  ✏️ Modifier mes informations
+                  {tr("✏️ Modifier mes informations")}
                 </button>
               </div>
             </div>
@@ -2805,7 +2809,7 @@ export default function EspacePro() {
           ══════════════════════════════════════════ */}
       {showAddMember && (
         <AddPersonModal
-          title="Trouver la personne à ajouter"
+          title={tr("Trouver la personne à ajouter")}
           myNumeroH={userData?.numeroH}
           myPrenom={userData?.prenom}
           myNom={userData?.nomFamille}
@@ -2825,15 +2829,15 @@ export default function EspacePro() {
                 ❌
               </div>
               <div>
-                <h3 className="text-base font-bold text-gray-900 dark:text-gray-100">Refuser la demande</h3>
-                <p className="text-xs text-gray-500 dark:text-gray-400">Indiquez une raison au patient (optionnel)</p>
+                <h3 className="text-base font-bold text-gray-900 dark:text-gray-100">{tr("Refuser la demande")}</h3>
+                <p className="text-xs text-gray-500 dark:text-gray-400">{tr("Indiquez une raison au patient (optionnel)")}</p>
               </div>
             </div>
 
             <textarea
               value={rejectReason}
               onChange={(e) => setRejectReason(e.target.value)}
-              placeholder="Ex : Créneau non disponible, service non couvert, veuillez recontacter..."
+              placeholder={tr("Ex : Créneau non disponible, service non couvert, veuillez recontacter...")}
               rows={3}
               className="w-full border border-gray-200 dark:border-gray-600 rounded-xl p-3 text-sm bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 placeholder-gray-400 resize-none focus:outline-none focus:ring-2 focus:ring-red-400 mb-4"
             />
@@ -2843,14 +2847,14 @@ export default function EspacePro() {
                 onClick={() => { setRejectId(null); setRejectReason(""); }}
                 className="flex-1 min-h-[44px] px-4 py-2 bg-gray-100 dark:bg-gray-700 hover:bg-gray-200 dark:hover:bg-gray-600 text-gray-700 dark:text-gray-300 font-medium rounded-xl transition-colors"
               >
-                Annuler
+                {tr("Annuler")}
               </button>
               <button
                 onClick={handleReject}
                 disabled={actionLoading === rejectId}
                 className="flex-1 min-h-[44px] px-4 py-2 bg-red-600 hover:bg-red-700 disabled:opacity-50 text-white font-semibold rounded-xl transition-colors"
               >
-                {actionLoading === rejectId ? "⏳ Envoi..." : "❌ Confirmer le refus"}
+                {actionLoading === rejectId ? tr("⏳ Envoi...") : tr("❌ Confirmer le refus")}
               </button>
             </div>
           </div>
@@ -2865,7 +2869,7 @@ export default function EspacePro() {
           <div className="bg-white dark:bg-gray-800 rounded-2xl p-6 max-w-md w-full shadow-2xl">
 
             <h3 className="text-base font-bold text-gray-900 dark:text-gray-100 mb-1">
-              📹 Réponse vidéo au patient
+              {tr("📹 Réponse vidéo au patient")}
             </h3>
 
             {/* Inputs cachés */}
@@ -2888,18 +2892,18 @@ export default function EspacePro() {
             {videoSent ? (
               <div className="text-center py-6">
                 <div className="text-5xl mb-3">✅</div>
-                <p className="text-green-600 dark:text-green-400 font-semibold">Vidéo envoyée au patient !</p>
-                <p className="text-gray-500 dark:text-gray-400 text-sm mt-1">Le rendez-vous a été accepté</p>
+                <p className="text-green-600 dark:text-green-400 font-semibold">{tr("Vidéo envoyée au patient !")}</p>
+                <p className="text-gray-500 dark:text-gray-400 text-sm mt-1">{tr("Le rendez-vous a été accepté")}</p>
               </div>
             ) : proVideoPreview ? (
               <div className="space-y-4 mt-3">
-                <video src={proVideoPreview} controls playsInline className="w-full rounded-xl bg-black" />
+                <video src={apercuFichier(proVideoPreview)} controls playsInline className="w-full rounded-xl bg-black" />
                 <div className="flex flex-wrap gap-3">
                   <button
                     onClick={sendProVideo}
                     className="flex-1 min-h-[44px] px-4 py-2 bg-green-600 hover:bg-green-700 text-white font-semibold rounded-xl transition-colors"
                   >
-                    ✅ Envoyer au patient
+                    {tr("✅ Envoyer au patient")}
                   </button>
                   <button
                     onClick={() => {
@@ -2909,26 +2913,26 @@ export default function EspacePro() {
                     }}
                     className="flex-1 min-h-[44px] px-4 py-2 bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-200 font-semibold rounded-xl transition-colors"
                   >
-                    🔄 Recommencer
+                    {tr("🔄 Recommencer")}
                   </button>
                 </div>
               </div>
             ) : (
               <div className="space-y-3 mt-4">
                 <p className="text-sm text-gray-500 dark:text-gray-400">
-                  Filmez ou importez votre vidéo de réponse au patient (30 s recommandé).
+                  {tr("Filmez ou importez votre vidéo de réponse au patient (30 s recommandé).")}
                 </p>
                 <button
                   onClick={() => proCaptureRef.current?.click()}
                   className="w-full min-h-[44px] px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-xl flex items-center justify-center gap-2 transition-colors"
                 >
-                  <span>📷</span> Filmer maintenant
+                  <span>📷</span>{" "}{tr("Filmer maintenant")}
                 </button>
                 <button
                   onClick={() => proGalleryRef.current?.click()}
                   className="w-full min-h-[44px] px-4 py-2 bg-gray-100 dark:bg-gray-700 hover:bg-gray-200 dark:hover:bg-gray-600 text-gray-700 dark:text-gray-200 font-semibold rounded-xl flex items-center justify-center gap-2 transition-colors"
                 >
-                  <span>🎞️</span> Choisir depuis la galerie
+                  <span>🎞️</span>{" "}{tr("Choisir depuis la galerie")}
                 </button>
               </div>
             )}
@@ -2938,7 +2942,7 @@ export default function EspacePro() {
                 onClick={() => { setResponseVideoId(null); setVideoSent(false); setProVideoFile(null); if (proVideoPreview) URL.revokeObjectURL(proVideoPreview); setProVideoPreview(null); }}
                 className="w-full min-h-[44px] mt-3 px-4 py-2 bg-gray-100 dark:bg-gray-700 hover:bg-gray-200 dark:hover:bg-gray-600 text-gray-700 dark:text-gray-300 font-medium rounded-xl transition-colors"
               >
-                Annuler
+                {tr("Annuler")}
               </button>
             )}
             {videoSent && (
@@ -2946,7 +2950,7 @@ export default function EspacePro() {
                 onClick={() => { setResponseVideoId(null); setVideoSent(false); }}
                 className="w-full min-h-[44px] mt-3 px-4 py-2 bg-gray-100 dark:bg-gray-700 hover:bg-gray-200 dark:hover:bg-gray-600 text-gray-700 dark:text-gray-300 font-medium rounded-xl transition-colors"
               >
-                Fermer
+                {tr("Fermer")}
               </button>
             )}
           </div>

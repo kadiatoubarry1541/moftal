@@ -1,3 +1,4 @@
+import { useTraduction } from "../i18n/traduction";
 import BoutonRetour from '../components/BoutonRetour';
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
@@ -55,6 +56,7 @@ interface Activity1Comment {
 }
 
 export default function Activite1() {
+  const { tr } = useTraduction()
   const [userData, setUserData] = useState<UserData | null>(null);
   const [groups, setGroups] = useState<Activity1Group[]>([]);
   const [myGroup, setMyGroup] = useState<Activity1Group | null>(null);
@@ -157,7 +159,7 @@ export default function Activite1() {
       loadGroups();
     } catch (error) {
       console.error('Erreur:', error);
-      alert('Impossible de rejoindre ce groupe : vérifiez votre connexion.');
+      alert(tr("Impossible de rejoindre ce groupe : vérifiez votre connexion."));
     }
   };
 
@@ -194,11 +196,11 @@ export default function Activite1() {
         });
         loadGroups();
       } else {
-        alert('Erreur lors de la création de la publication');
+        alert(tr("Erreur lors de la création de la publication"));
       }
     } catch (error) {
       console.error('Erreur:', error);
-      alert('Erreur lors de la création de la publication');
+      alert(tr("Erreur lors de la création de la publication"));
     }
   };
 
@@ -211,7 +213,7 @@ export default function Activite1() {
       <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <BoutonRetour forme="sombre" className="absolute top-3 left-2" />
         <div className="flex items-center justify-center h-64">
-          <div className="text-lg text-gray-600">Chargement des rencontres Activité1...</div>
+          <div className="text-lg text-gray-600">{tr("Chargement des rencontres Activité1...")}</div>
         </div>
       </div>
     );
@@ -222,11 +224,11 @@ export default function Activite1() {
   if (!loading && !myGroup && !activityValue) {
     return (
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        <button onClick={() => window.history.back()} className="mb-6 px-4 py-2 bg-gray-100 hover:bg-gray-200 text-gray-700 font-medium rounded-lg transition-colors flex items-center gap-2 whitespace-nowrap shrink-0">← Retour</button>
+        <button onClick={() => window.history.back()} className="mb-6 px-4 py-2 bg-gray-100 hover:bg-gray-200 text-gray-700 font-medium rounded-lg transition-colors flex items-center gap-2 whitespace-nowrap shrink-0">{tr("← Retour")}</button>
         <div className="bg-amber-50 border border-amber-200 rounded-xl p-8 text-center">
           <div className="text-4xl mb-3">💼</div>
-          <h2 className="text-xl font-bold text-amber-800 mb-2">Activité 1 non renseignée</h2>
-          <p className="text-amber-700">Pour rejoindre le groupe de votre activité professionnelle, renseignez votre Activité 1 dans votre profil.</p>
+          <h2 className="text-xl font-bold text-amber-800 mb-2">{tr("Activité 1 non renseignée")}</h2>
+          <p className="text-amber-700">{tr("Pour rejoindre le groupe de votre activité professionnelle, renseignez votre Activité 1 dans votre profil.")}</p>
         </div>
       </div>
     );
@@ -238,20 +240,20 @@ export default function Activite1() {
         onClick={() => window.history.back()}
         className="mb-6 px-4 py-2 bg-gray-100 hover:bg-gray-200 text-gray-700 font-medium rounded-lg transition-colors duration-200 flex items-center gap-2 whitespace-nowrap shrink-0"
       >
-        ← Retour
+        {tr("← Retour")}
       </button>
 
       <div className="bg-white rounded-xl shadow-sm border-l-4 border-l-blue-500 border border-slate-200 p-6 hover:shadow-md transition-shadow duration-200">
         <div className="flex items-center gap-4 mb-2">
           <div className="text-4xl">💼</div>
           <div>
-            <h1 className="text-3xl font-bold text-gray-900">Activité 1 — {activityValue}</h1>
-            <p className="text-gray-600">Groupe des personnes ayant la même activité : <span className="font-semibold text-blue-700">{activityValue}</span></p>
+            <h1 className="text-3xl font-bold text-gray-900">{tr("Activité 1 —")}{" "}{activityValue}</h1>
+            <p className="text-gray-600">{tr("Groupe des personnes ayant la même activité :")}{" "}<span className="font-semibold text-blue-700">{activityValue}</span></p>
           </div>
         </div>
         {myGroup && (
           <div className="mb-4 px-4 py-2 bg-blue-50 border border-blue-200 rounded-lg text-blue-800 text-sm">
-            ✅ Vous êtes automatiquement dans ce groupe avec tous les membres ayant l'activité <strong>{activityValue}</strong>.
+            {tr("✅ Vous êtes automatiquement dans ce groupe avec tous les membres ayant l'activité")}{" "}<strong>{activityValue}</strong>.
           </div>
         )}
         
@@ -259,25 +261,25 @@ export default function Activite1() {
         <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
           <div className="bg-blue-50 rounded-lg p-4 text-center">
             <div className="text-2xl font-bold text-blue-600 mb-1">{groups.length}</div>
-            <div className="text-sm text-blue-800">Groupes actifs</div>
+            <div className="text-sm text-blue-800">{tr("Groupes actifs")}</div>
           </div>
           <div className="bg-green-50 rounded-lg p-4 text-center">
             <div className="text-2xl font-bold text-green-600 mb-1">
               {groups.reduce((total, g) => total + g.members.length, 0)}
             </div>
-            <div className="text-sm text-green-800">Membres total</div>
+            <div className="text-sm text-green-800">{tr("Membres total")}</div>
           </div>
           <div className="bg-purple-50 rounded-lg p-4 text-center">
             <div className="text-2xl font-bold text-purple-600 mb-1">
               {groups.reduce((total, g) => total + g.posts.length, 0)}
             </div>
-            <div className="text-sm text-purple-800">Publications</div>
+            <div className="text-sm text-purple-800">{tr("Publications")}</div>
           </div>
           <div className="bg-orange-50 rounded-lg p-4 text-center">
             <div className="text-2xl font-bold text-orange-600 mb-1">
               {groups.reduce((total, g) => total + g.posts.filter(p => p.type === 'meeting').length, 0)}
             </div>
-            <div className="text-sm text-orange-800">Rencontres</div>
+            <div className="text-sm text-orange-800">{tr("Rencontres")}</div>
           </div>
         </div>
         
@@ -286,27 +288,27 @@ export default function Activite1() {
             onClick={() => setShowMeetingForm(true)}
             className="px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors duration-200 flex items-center gap-2"
           >
-            📅 Organiser une Rencontre
+            {tr("📅 Organiser une Rencontre")}
           </button>
         </div>
 
         {/* Formulaire d'organisation de rencontre */}
         {showMeetingForm && (
           <div className="bg-blue-50 rounded-lg p-6 mb-6">
-            <h3 className="text-xl font-semibold text-gray-900 mb-4">Organiser une rencontre</h3>
+            <h3 className="text-xl font-semibold text-gray-900 mb-4">{tr("Organiser une rencontre")}</h3>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">Titre de la rencontre</label>
+                <label className="block text-sm font-medium text-gray-700 mb-2">{tr("Titre de la rencontre")}</label>
                 <input
                   type="text"
                   value={newPost.content}
                   onChange={(e) => setNewPost({...newPost, content: e.target.value})}
                   className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                  placeholder="Ex: Atelier React.js"
+                  placeholder={tr("Ex: Atelier React.js")}
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">Date</label>
+                <label className="block text-sm font-medium text-gray-700 mb-2">{tr("Date")}</label>
                 <input
                   type="date"
                   value={newPost.meetingDetails.date}
@@ -318,7 +320,7 @@ export default function Activite1() {
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">Heure</label>
+                <label className="block text-sm font-medium text-gray-700 mb-2">{tr("Heure")}</label>
                 <input
                   type="time"
                   value={newPost.meetingDetails.time}
@@ -330,7 +332,7 @@ export default function Activite1() {
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">Lieu</label>
+                <label className="block text-sm font-medium text-gray-700 mb-2">{tr("Lieu")}</label>
                 <input
                   type="text"
                   value={newPost.meetingDetails.location}
@@ -339,11 +341,11 @@ export default function Activite1() {
                     meetingDetails: {...newPost.meetingDetails, location: e.target.value}
                   })}
                   className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                  placeholder="Ex: Centre de Formation Tech"
+                  placeholder={tr("Ex: Centre de Formation Tech")}
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">Nombre max de participants</label>
+                <label className="block text-sm font-medium text-gray-700 mb-2">{tr("Nombre max de participants")}</label>
                 <input
                   type="number"
                   value={newPost.meetingDetails.maxParticipants}
@@ -366,13 +368,13 @@ export default function Activite1() {
                 }}
                 className="px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors duration-200"
               >
-                📅 Créer la Rencontre
+                {tr("📅 Créer la Rencontre")}
               </button>
               <button
                 onClick={() => setShowMeetingForm(false)}
                 className="px-6 py-2 bg-gray-500 text-white rounded-lg hover:bg-gray-600 transition-colors duration-200"
               >
-                ❌ Annuler
+                {tr("❌ Annuler")}
               </button>
             </div>
           </div>
@@ -388,7 +390,7 @@ export default function Activite1() {
                   <p className="text-sm text-gray-600">{group.activity}</p>
                 </div>
                 <div className="text-sm text-gray-500">
-                  {group.members.length} membres
+                  {group.members.length}{" "}{tr("membres")}
                 </div>
               </div>
               
@@ -413,14 +415,14 @@ export default function Activite1() {
                   onClick={() => setSelectedGroup(group)}
                   className="flex-1 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors duration-200 text-sm"
                 >
-                  💬 Discussions
+                  {tr("💬 Discussions")}
                 </button>
                 {!group.members.find(m => m.numeroH === userData?.numeroH) && (
                   <button
                     onClick={() => joinGroup(group.id)}
                     className="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors duration-200 text-sm"
                   >
-                    ➕ Rejoindre
+                    {tr("➕ Rejoindre")}
                   </button>
                 )}
               </div>
@@ -433,51 +435,51 @@ export default function Activite1() {
           <div className="mt-8 bg-gray-50 rounded-lg p-6">
             <div className="flex flex-wrap justify-between items-center mb-4 gap-3">
               <h3 className="text-lg font-semibold text-gray-900">
-                💬 Discussions - {selectedGroup.name}
+                {tr("💬 Discussions -")}{" "}{selectedGroup.name}
               </h3>
               <button
                 onClick={() => setSelectedGroup(null)}
                 className="px-3 py-1 bg-gray-500 text-white rounded-lg hover:bg-gray-600 text-sm"
               >
-                ✕ Fermer
+                {tr("✕ Fermer")}
               </button>
             </div>
             
             {/* Formulaire de publication */}
             <div className="bg-white rounded-lg p-4 mb-4">
-              <h4 className="font-medium text-gray-900 mb-3">Publier quelque chose</h4>
+              <h4 className="font-medium text-gray-900 mb-3">{tr("Publier quelque chose")}</h4>
               <div className="space-y-3">
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">Type de contenu</label>
+                  <label className="block text-sm font-medium text-gray-700 mb-2">{tr("Type de contenu")}</label>
                   <select
                     value={newPost.type}
                     onChange={(e) => setNewPost({...newPost, type: e.target.value as typeof newPost.type})}
                     className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                   >
-                    <option value="text">📝 Texte</option>
-                    <option value="image">🖼️ Image</option>
-                    <option value="video">🎥 Vidéo</option>
-                    <option value="audio">🎵 Audio</option>
-                    <option value="meeting">📅 Rencontre</option>
+                    <option value="text">{tr("📝 Texte")}</option>
+                    <option value="image">{tr("🖼️ Image")}</option>
+                    <option value="video">{tr("🎥 Vidéo")}</option>
+                    <option value="audio">{tr("🎵 Audio")}</option>
+                    <option value="meeting">{tr("📅 Rencontre")}</option>
                   </select>
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">Contenu</label>
+                  <label className="block text-sm font-medium text-gray-700 mb-2">{tr("Contenu")}</label>
                   <textarea
                     value={newPost.content}
                     onChange={(e) => setNewPost({...newPost, content: e.target.value})}
                     className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                     rows={3}
-                    placeholder="Partagez vos idées..."
+                    placeholder={tr("Partagez vos idées...")}
                   />
                 </div>
                 {newPost.type === 'audio' && (
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-2">Message vocal</label>
+                    <label className="block text-sm font-medium text-gray-700 mb-2">{tr("Message vocal")}</label>
                     {newPost.mediaFile ? (
                       <div className="flex items-center gap-2 px-3 py-2 bg-green-50 border border-green-200 rounded-lg">
-                        <span className="text-sm text-green-700 flex-1">🎙️ Audio prêt</span>
-                        <button type="button" onClick={() => setNewPost({...newPost, mediaFile: null})} className="text-red-500 hover:text-red-700 text-xs font-medium">✕ Annuler</button>
+                        <span className="text-sm text-green-700 flex-1">{tr("🎙️ Audio prêt")}</span>
+                        <button type="button" onClick={() => setNewPost({...newPost, mediaFile: null})} className="text-red-500 hover:text-red-700 text-xs font-medium">{tr("✕ Annuler")}</button>
                       </div>
                     ) : (
                       <AudioRecorder maxDuration={10} onAudioRecorded={(blob) => {
@@ -489,7 +491,7 @@ export default function Activite1() {
                 )}
                 {newPost.type !== 'text' && newPost.type !== 'meeting' && newPost.type !== 'audio' && (
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-2">Fichier média</label>
+                    <label className="block text-sm font-medium text-gray-700 mb-2">{tr("Fichier média")}</label>
                     <input
                       type="file"
                       accept={newPost.type === 'image' ? 'image/*' : 'video/*'}
@@ -502,7 +504,7 @@ export default function Activite1() {
                   onClick={createPost}
                   className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors duration-200"
                 >
-                  📤 Publier
+                  {tr("📤 Publier")}
                 </button>
               </div>
             </div>
@@ -551,12 +553,12 @@ export default function Activite1() {
                   {/* Détails de rencontre */}
                   {post.type === 'meeting' && post.meetingDetails && (
                     <div className="bg-blue-50 rounded-lg p-4 mb-3">
-                      <h6 className="font-medium text-blue-900 mb-2">📅 Détails de la rencontre</h6>
+                      <h6 className="font-medium text-blue-900 mb-2">{tr("📅 Détails de la rencontre")}</h6>
                       <div className="grid grid-cols-2 gap-2 text-sm">
-                        <div><strong>Date:</strong> {post.meetingDetails.date}</div>
-                        <div><strong>Heure:</strong> {post.meetingDetails.time}</div>
-                        <div><strong>Lieu:</strong> {post.meetingDetails.location}</div>
-                        <div><strong>Participants:</strong> {post.meetingDetails.participants.length}/{post.meetingDetails.maxParticipants}</div>
+                        <div><strong>{tr("Date:")}</strong> {post.meetingDetails.date}</div>
+                        <div><strong>{tr("Heure:")}</strong> {post.meetingDetails.time}</div>
+                        <div><strong>{tr("Lieu:")}</strong> {post.meetingDetails.location}</div>
+                        <div><strong>{tr("Participants:")}</strong> {post.meetingDetails.participants.length}/{post.meetingDetails.maxParticipants}</div>
                       </div>
                       {!post.meetingDetails.participants.includes(userData?.numeroH || '') && 
                        post.meetingDetails.participants.length < post.meetingDetails.maxParticipants && (
@@ -564,7 +566,7 @@ export default function Activite1() {
                           onClick={() => joinMeeting(post.id)}
                           className="mt-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 text-sm"
                         >
-                          📅 Rejoindre la rencontre
+                          {tr("📅 Rejoindre la rencontre")}
                         </button>
                       )}
                     </div>
@@ -573,7 +575,7 @@ export default function Activite1() {
                   {post.mediaUrl && (
                     <div className="mb-3">
                       {post.type === 'image' && (
-                        <img src={post.mediaUrl} alt="Média" className="max-w-full h-auto rounded-lg" />
+                        <img src={post.mediaUrl} alt={tr("Média")} className="max-w-full h-auto rounded-lg" />
                       )}
                       {post.type === 'video' && (
                         <video src={post.mediaUrl} controls className="max-w-full h-auto rounded-lg" />
@@ -587,7 +589,7 @@ export default function Activite1() {
                   {/* Commentaires */}
                   {post.comments.length > 0 && (
                     <div className="border-t pt-3 mt-3">
-                      <h6 className="font-medium text-gray-900 mb-2">Commentaires</h6>
+                      <h6 className="font-medium text-gray-900 mb-2">{tr("Commentaires")}</h6>
                       {post.comments.map((comment) => (
                         <div key={comment.id} className="bg-gray-50 rounded-lg p-3 mb-2">
                           <div className="flex justify-between items-start">
@@ -606,8 +608,8 @@ export default function Activite1() {
               
               {selectedGroup.posts.length === 0 && (
                 <div className="text-center text-gray-500 py-8">
-                  <p>Aucune publication pour le moment.</p>
-                  <p>Soyez le premier à partager quelque chose !</p>
+                  <p>{tr("Aucune publication pour le moment.")}</p>
+                  <p>{tr("Soyez le premier à partager quelque chose !")}</p>
                 </div>
               )}
             </div>
