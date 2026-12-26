@@ -929,6 +929,34 @@ router.post('/messages', async (req, res) => {
   }
 });
 
+/**
+ * Message d'un établissement à un client (rappel de rendez-vous, de frais, de loyer…) :
+ * il arrive dans la messagerie Moftal, et le client peut répondre au même endroit.
+ */
+export async function envoyerDansMessagerie(expediteur, numeroHDestinataire, contenu) {
+  await ensureFriendMessagesTable();
+  const moi = expediteur.numeroH;
+  const entreNous = {
+    [Op.or]: [
+      { userNumeroH: moi, friendNumeroH: numeroHDestinataire },
+      { userNumeroH: numeroHDestinataire, friendNumeroH: moi }
+    ]
+  };
+  const friend = await Friend.findOne({ where: entreNous }) || await Friend.create({
+    userNumeroH: moi,
+    friendNumeroH: numeroHDestinataire,
+    status: 'accepted',
+    origine: 'messagerie',
+    acceptedAt: new Date()
+  });
+  const msg = await FriendMessage.create({ linkId: friend.id, numeroH: moi, messageType: 'text', category: 'information', content: contenu });
+  const msgData = { ...msg.toJSON(), authorName: [expediteur.prenom, expediteur.nomFamille].filter(Boolean).join(' ') };
+  const io = getIO();
+  if (io) io.to(`friend-${friend.id}`).emit('friend-message', msgData);
+  notifierNouveauMessage({ destinataires: [numeroHDestinataire], expediteur, convKey: `friend:${friend.id}`, message: msg });
+  return msgData;
+}
+
 // POST /api/friends/messages/upload — photo/vidéo/audio (≤30s côté client)
 router.post('/messages/upload', uploadFriendMedia.single('media'), async (req, res) => {
   try {
