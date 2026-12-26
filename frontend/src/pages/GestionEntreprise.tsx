@@ -1,4 +1,5 @@
 ﻿import { useState, useEffect } from "react";
+import { useTraduction } from "../i18n/traduction";
 import AccesRefuseGestion from "../components/AccesRefuseGestion";
 import { useParams, useNavigate } from "react-router-dom";
 import { getSessionUser } from "../utils/auth";
@@ -36,6 +37,7 @@ const STATUT_COLORS: Record<string, { bg: string; color: string; label: string }
 };
 
 export default function GestionEntreprise() {
+  const { tr } = useTraduction()
   const [recherche, setRecherche] = useState("");
   const [edition, setEdition] = useState<EditionFiche | null>(null);
   const { tenantCode } = useParams<{ tenantCode: string }>();
@@ -76,7 +78,7 @@ export default function GestionEntreprise() {
       if (!info.success) { setError(info.message || "Accès refusé."); return; }
       setTenant(info.tenant);
       setDash(d);
-    }).catch(() => setError("Erreur de connexion.")).finally(() => setLoading(false));
+    }).catch(() => setError(tr("Erreur de connexion."))).finally(() => setLoading(false));
   // eslint-disable-next-line react-hooks/exhaustive-deps -- relancé seulement quand ces valeurs changent (voulu)
   }, [tenantCode]);
 
@@ -169,12 +171,12 @@ export default function GestionEntreprise() {
         <TenantLogo tenantCode={tenantCode} logoUrl={tenant?.logo_url} fallback="🏢" size={52} radius={12} style={{ background: "rgba(255,255,255,0.15)" }} />
         <div style={{ flex: 1, minWidth: 0, overflow: "hidden" }}>
           <div style={{ fontWeight: 800, color: "white", fontSize: 20, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{tenant?.name || "Entreprise"}</div>
-          <div style={{ fontSize: 12, color: "rgba(255,255,255,0.8)", marginTop: 4 }}>Gestion Interne</div>
+          <div style={{ fontSize: 12, color: "rgba(255,255,255,0.8)", marginTop: 4 }}>{tr("Gestion Interne")}</div>
         </div>
         <div className="gestion-entete-actions" style={{ display: "flex", gap: 8, flexShrink: 0 }}>
           <InstallAppButton name={tenant?.name} logoUrl={tenant?.logo_url} themeColor={INDIGO} />
-          <button className="gestion-btn-secondary" onClick={() => navigate(`/entreprise/${tenantCode}`)} style={{ background: "rgba(255,255,255,0.15)", color: "white", border: "1px solid rgba(255,255,255,0.3)", borderRadius: 8, padding: "8px 14px", cursor: "pointer", fontSize: 12, fontWeight: 600 }}>🌐 Vitrine</button>
-          <button onClick={() => goToMoftal(navigate)} title="Retour sur Moftal" style={{ display: "inline-flex", alignItems: "center", gap: 6, whiteSpace: "nowrap", background: "rgba(255,255,255,0.2)", color: "white", border: "none", borderRadius: 8, padding: "8px 14px", cursor: "pointer", fontSize: 12, fontWeight: 600 }}><MoftalMark /> Moftal</button>
+          <button className="gestion-btn-secondary" onClick={() => navigate(`/entreprise/${tenantCode}`)} style={{ background: "rgba(255,255,255,0.15)", color: "white", border: "1px solid rgba(255,255,255,0.3)", borderRadius: 8, padding: "8px 14px", cursor: "pointer", fontSize: 12, fontWeight: 600 }}>{tr("🌐 Vitrine")}</button>
+          <button onClick={() => goToMoftal(navigate)} title={tr("Retour sur Moftal")} style={{ display: "inline-flex", alignItems: "center", gap: 6, whiteSpace: "nowrap", background: "rgba(255,255,255,0.2)", color: "white", border: "none", borderRadius: 8, padding: "8px 14px", cursor: "pointer", fontSize: 12, fontWeight: 600 }}><MoftalMark /> Moftal</button>
         </div>
       </div>
 
@@ -183,7 +185,7 @@ export default function GestionEntreprise() {
         {TABS.map(t => (
           <button key={t.id} onClick={() => setTab(t.id)}
             style={{ padding: "9px 16px", borderRadius: 10, border: "none", cursor: "pointer", fontWeight: 600, fontSize: 13, whiteSpace: "nowrap", background: tab === t.id ? INDIGO : "#f1f5f9", color: tab === t.id ? "white" : "#64748b", transition: "all 0.15s" }}>
-            {t.emoji} {t.label}
+            {t.emoji} {tr(t.label)}
           </button>
         ))}
       </div>
@@ -202,7 +204,7 @@ export default function GestionEntreprise() {
             ].map((s, i) => (
               <div key={i} style={{ background: "white", borderRadius: 12, border: "1px solid #e2e8f0", padding: "16px 18px", borderLeft: `3px solid ${s.color}`, boxShadow: "0 1px 3px rgba(0,0,0,0.05)" }}>
                 <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 10 }}>
-                  <span style={{ fontSize: 11, fontWeight: 600, color: "#64748b", textTransform: "uppercase", letterSpacing: "0.05em" }}>{s.label}</span>
+                  <span style={{ fontSize: 11, fontWeight: 600, color: "#64748b", textTransform: "uppercase", letterSpacing: "0.05em" }}>{tr(s.label)}</span>
                   <div style={{ width: 30, height: 30, borderRadius: 8, background: s.bg, display: "flex", alignItems: "center", justifyContent: "center" }}>
                     <svg width="14" height="14" fill="none" stroke={s.color} strokeWidth={1.8} viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d={s.icon} /></svg>
                   </div>
@@ -215,7 +217,7 @@ export default function GestionEntreprise() {
           {/* CA gradient */}
           <div style={{ background: "linear-gradient(135deg,#3730a3,#4f46e5)", borderRadius: 14, padding: "20px 24px", color: "white", display: "flex", alignItems: "center", justifyContent: "space-between", boxShadow: "0 4px 20px rgba(79,70,229,0.35)" }}>
             <div>
-              <div style={{ fontSize: 11, fontWeight: 600, opacity: 0.75, textTransform: "uppercase", letterSpacing: "0.05em", marginBottom: 6 }}>Chiffre d'affaires total</div>
+              <div style={{ fontSize: 11, fontWeight: 600, opacity: 0.75, textTransform: "uppercase", letterSpacing: "0.05em", marginBottom: 6 }}>{tr("Chiffre d'affaires total")}</div>
               <div style={{ fontSize: 30, fontWeight: 800 }}>{(Number(dash.caTotal) || 0).toLocaleString("fr-FR")} GNF</div>
             </div>
             <div style={{ width: 56, height: 56, borderRadius: "50%", background: "rgba(255,255,255,0.15)", display: "flex", alignItems: "center", justifyContent: "center" }}>
@@ -225,7 +227,7 @@ export default function GestionEntreprise() {
 
           {/* Actions rapides */}
           <div style={{ background: "white", borderRadius: 12, border: "1px solid #e2e8f0", padding: "16px 20px" }}>
-            <div style={{ fontSize: 13, fontWeight: 700, color: "#0f172a", marginBottom: 12 }}>Actions rapides</div>
+            <div style={{ fontSize: 13, fontWeight: 700, color: "#0f172a", marginBottom: 12 }}>{tr("Actions rapides")}</div>
             <div style={{ display: "grid", gridTemplateColumns: "repeat(4,1fr)", gap: 8 }}>
               {[
                 { label: "Ajouter employé",  tab: "employees",    emoji: "👔" },
@@ -238,7 +240,7 @@ export default function GestionEntreprise() {
                   onMouseEnter={e => { (e.currentTarget as HTMLElement).style.background = INDIGO; (e.currentTarget as HTMLElement).style.color = "white"; }}
                   onMouseLeave={e => { (e.currentTarget as HTMLElement).style.background = INDIGO_BG; (e.currentTarget as HTMLElement).style.color = ""; }}>
                   <span style={{ fontSize: 22 }}>{a.emoji}</span>
-                  <span style={{ fontSize: 11, fontWeight: 600, color: INDIGO }}>{a.label}</span>
+                  <span style={{ fontSize: 11, fontWeight: 600, color: INDIGO }}>{tr(a.label)}</span>
                 </button>
               ))}
             </div>
@@ -248,8 +250,8 @@ export default function GestionEntreprise() {
           {dash.recentContracts?.length > 0 && (
             <div style={{ background: "white", borderRadius: 12, border: "1px solid #e2e8f0", overflow: "hidden" }}>
               <div style={{ padding: "14px 20px", borderBottom: "1px solid #f1f5f9", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-                <span style={{ fontWeight: 700, fontSize: 14, color: "#0f172a" }}>Contrats récents</span>
-                <button onClick={() => setTab("contracts")} style={{ fontSize: 12, color: INDIGO, background: "none", border: "none", cursor: "pointer", fontWeight: 600 }}>Voir tous →</button>
+                <span style={{ fontWeight: 700, fontSize: 14, color: "#0f172a" }}>{tr("Contrats récents")}</span>
+                <button onClick={() => setTab("contracts")} style={{ fontSize: 12, color: INDIGO, background: "none", border: "none", cursor: "pointer", fontWeight: 600 }}>{tr("Voir tous →")}</button>
               </div>
               {dash.recentContracts.map((c) => {
                 const sc = STATUT_COLORS[c.statut] || { bg: "#f1f5f9", color: "#64748b", label: c.statut };
@@ -266,7 +268,7 @@ export default function GestionEntreprise() {
                     </div>
                     <div style={{ textAlign: "right" }}>
                       <div style={{ fontWeight: 700, color: INDIGO, fontSize: 13 }}>{(Number(c.budget) || 0).toLocaleString("fr-FR")} GNF</div>
-                      <span style={{ fontSize: 11, fontWeight: 600, background: sc.bg, color: sc.color, padding: "2px 8px", borderRadius: 6 }}>{sc.label}</span>
+                      <span style={{ fontSize: 11, fontWeight: 600, background: sc.bg, color: sc.color, padding: "2px 8px", borderRadius: 6 }}>{tr(sc.label)}</span>
                     </div>
                   </div>
                 );
@@ -277,7 +279,7 @@ export default function GestionEntreprise() {
           {!dash.recentContracts?.length && (
             <div style={{ textAlign: "center", padding: "40px 0", color: "#94a3b8" }}>
               <div style={{ fontSize: 48, marginBottom: 12 }}>🏢</div>
-              <div style={{ fontSize: 13 }}>Aucune donnée. Commencez par ajouter des employés et des clients.</div>
+              <div style={{ fontSize: 13 }}>{tr("Aucune donnée. Commencez par ajouter des employés et des clients.")}</div>
             </div>
           )}
         </div>
@@ -288,24 +290,24 @@ export default function GestionEntreprise() {
         <div style={{ animation: "fadeIn 0.2s ease" }}>
           <BarreRecherche valeur={recherche} onChange={setRecherche} />
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 16 }}>
-            <h2 style={{ margin: 0, fontSize: 17, fontWeight: 700, color: "#0f172a" }}>👔 Employés ({employees.length})</h2>
-            <button onClick={() => setShowAddEmployee(!showAddEmployee)} style={btn(INDIGO)}>{showAddEmployee ? "✕ Annuler" : "+ Ajouter"}</button>
+            <h2 style={{ margin: 0, fontSize: 17, fontWeight: 700, color: "#0f172a" }}>{tr("👔 Employés (")}{employees.length})</h2>
+            <button onClick={() => setShowAddEmployee(!showAddEmployee)} style={btn(INDIGO)}>{showAddEmployee ? tr("✕ Annuler") : tr("+ Ajouter")}</button>
           </div>
           {showAddEmployee && (
             <div style={{ background: INDIGO_BG, border: `1px solid ${INDIGO_BORDER}`, borderRadius: 12, padding: 18, marginBottom: 18 }}>
               <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10, marginBottom: 10 }}>
-                <input style={inp} placeholder="Nom *" value={emForm.nom} onChange={e => setEmForm(p => ({ ...p, nom: e.target.value }))} />
-                <input style={inp} placeholder="Prénom" value={emForm.prenom} onChange={e => setEmForm(p => ({ ...p, prenom: e.target.value }))} />
-                <input style={inp} placeholder="Téléphone" value={emForm.telephone} onChange={e => setEmForm(p => ({ ...p, telephone: e.target.value }))} />
-                <input style={inp} placeholder="Numéro H" value={emForm.numero_h} onChange={e => setEmForm(p => ({ ...p, numero_h: e.target.value }))} />
-                <input style={inp} placeholder="Poste (ex: Comptable)" value={emForm.poste} onChange={e => setEmForm(p => ({ ...p, poste: e.target.value }))} />
-                <input style={inp} placeholder="Département" value={emForm.departement} onChange={e => setEmForm(p => ({ ...p, departement: e.target.value }))} />
+                <input style={inp} placeholder={tr("Nom *")} value={emForm.nom} onChange={e => setEmForm(p => ({ ...p, nom: e.target.value }))} />
+                <input style={inp} placeholder={tr("Prénom")} value={emForm.prenom} onChange={e => setEmForm(p => ({ ...p, prenom: e.target.value }))} />
+                <input style={inp} placeholder={tr("Téléphone")} value={emForm.telephone} onChange={e => setEmForm(p => ({ ...p, telephone: e.target.value }))} />
+                <input style={inp} placeholder={tr("Numéro H")} value={emForm.numero_h} onChange={e => setEmForm(p => ({ ...p, numero_h: e.target.value }))} />
+                <input style={inp} placeholder={tr("Poste (ex: Comptable)")} value={emForm.poste} onChange={e => setEmForm(p => ({ ...p, poste: e.target.value }))} />
+                <input style={inp} placeholder={tr("Département")} value={emForm.departement} onChange={e => setEmForm(p => ({ ...p, departement: e.target.value }))} />
               </div>
-              <button onClick={handleAddEmployee} disabled={saving} style={btn(INDIGO)}>{saving ? "Enregistrement…" : "Enregistrer"}</button>
+              <button onClick={handleAddEmployee} disabled={saving} style={btn(INDIGO)}>{saving ? tr("Enregistrement…") : tr("Enregistrer")}</button>
             </div>
           )}
           {employees.length === 0 ? (
-            <div style={{ textAlign: "center", padding: "40px 0", color: "#94a3b8" }}>Aucun employé enregistré</div>
+            <div style={{ textAlign: "center", padding: "40px 0", color: "#94a3b8" }}>{tr("Aucun employé enregistré")}</div>
           ) : filtrer(employees, recherche).map(e => (
             <div key={e.id} style={card}>
               <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "flex-start" }}>
@@ -316,10 +318,10 @@ export default function GestionEntreprise() {
                 </div>
                 <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 8 }}>
                   <span style={{ fontSize: 11, fontWeight: 700, background: INDIGO_BG, color: INDIGO, padding: "3px 10px", borderRadius: 6, border: `1px solid ${INDIGO_BORDER}` }}>{e.poste}</span>
-                  <button onClick={() => setEdition({ titre: "Modifier", url: `${BASE(tenantCode!)}/employees/${e.id}`, item: e, colonnes: ["nom", "prenom", "telephone", "numero_h", "poste", "departement"], onSaved: (it) => setEmployees((xs) => xs.map(x => x.id === it.id ? { ...x, ...it } : x)) })} style={{ background: "none", border: "1px solid #e2e8f0", borderRadius: 6, padding: "3px 8px", cursor: "pointer", fontSize: 12, color: "#475569", marginRight: 6 }}>✏️ Modifier</button>
+                  <button onClick={() => setEdition({ titre: "Modifier", url: `${BASE(tenantCode!)}/employees/${e.id}`, item: e, colonnes: ["nom", "prenom", "telephone", "numero_h", "poste", "departement"], onSaved: (it) => setEmployees((xs) => xs.map(x => x.id === it.id ? { ...x, ...it } : x)) })} style={{ background: "none", border: "1px solid #e2e8f0", borderRadius: 6, padding: "3px 8px", cursor: "pointer", fontSize: 12, color: "#475569", marginRight: 6 }}>{tr("✏️ Modifier")}</button>
                   <button onClick={async () => { if (!(await del(`${BASE(tenantCode!)}/employees/${e.id}`))) return; setEmployees(es => es.filter(x => x.id !== e.id)); }}
                     style={{ padding: "5px 12px", background: "#fff1f2", color: "#be123c", border: "1px solid #fecdd3", borderRadius: 6, cursor: "pointer", fontSize: 12, fontWeight: 600 }}>
-                    Retirer
+                    {tr("Retirer")}
                   </button>
                 </div>
               </div>
@@ -333,22 +335,22 @@ export default function GestionEntreprise() {
         <div style={{ animation: "fadeIn 0.2s ease" }}>
           <BarreRecherche valeur={recherche} onChange={setRecherche} />
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 16 }}>
-            <h2 style={{ margin: 0, fontSize: 17, fontWeight: 700, color: "#0f172a" }}>🤝 Clients ({clients.length})</h2>
-            <button onClick={() => setShowAddClient(!showAddClient)} style={btn(INDIGO)}>{showAddClient ? "✕ Annuler" : "+ Ajouter"}</button>
+            <h2 style={{ margin: 0, fontSize: 17, fontWeight: 700, color: "#0f172a" }}>{tr("🤝 Clients (")}{clients.length})</h2>
+            <button onClick={() => setShowAddClient(!showAddClient)} style={btn(INDIGO)}>{showAddClient ? tr("✕ Annuler") : tr("+ Ajouter")}</button>
           </div>
           {showAddClient && (
             <div style={{ background: INDIGO_BG, border: `1px solid ${INDIGO_BORDER}`, borderRadius: 12, padding: 18, marginBottom: 18 }}>
               <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10, marginBottom: 10 }}>
-                <input style={inp} placeholder="Nom *" value={clForm.nom} onChange={e => setClForm(p => ({ ...p, nom: e.target.value }))} />
-                <input style={inp} placeholder="Téléphone" value={clForm.telephone} onChange={e => setClForm(p => ({ ...p, telephone: e.target.value }))} />
-                <input style={inp} placeholder="Adresse" value={clForm.adresse} onChange={e => setClForm(p => ({ ...p, adresse: e.target.value }))} />
-                <input style={inp} placeholder="Secteur d'activité" value={clForm.secteur} onChange={e => setClForm(p => ({ ...p, secteur: e.target.value }))} />
+                <input style={inp} placeholder={tr("Nom *")} value={clForm.nom} onChange={e => setClForm(p => ({ ...p, nom: e.target.value }))} />
+                <input style={inp} placeholder={tr("Téléphone")} value={clForm.telephone} onChange={e => setClForm(p => ({ ...p, telephone: e.target.value }))} />
+                <input style={inp} placeholder={tr("Adresse")} value={clForm.adresse} onChange={e => setClForm(p => ({ ...p, adresse: e.target.value }))} />
+                <input style={inp} placeholder={tr("Secteur d'activité")} value={clForm.secteur} onChange={e => setClForm(p => ({ ...p, secteur: e.target.value }))} />
               </div>
-              <button onClick={handleAddClient} disabled={saving} style={btn(INDIGO)}>{saving ? "Enregistrement…" : "Enregistrer"}</button>
+              <button onClick={handleAddClient} disabled={saving} style={btn(INDIGO)}>{saving ? tr("Enregistrement…") : tr("Enregistrer")}</button>
             </div>
           )}
           {clients.length === 0 ? (
-            <div style={{ textAlign: "center", padding: "40px 0", color: "#94a3b8" }}>Aucun client enregistré</div>
+            <div style={{ textAlign: "center", padding: "40px 0", color: "#94a3b8" }}>{tr("Aucun client enregistré")}</div>
           ) : filtrer(clients, recherche).map(c => (
             <div key={c.id} style={card}>
               <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "flex-start" }}>
@@ -358,10 +360,10 @@ export default function GestionEntreprise() {
                   {c.adresse && <div style={{ fontSize: 12, color: "#64748b" }}>📍 {c.adresse}</div>}
                   {c.secteur && <div style={{ fontSize: 12, color: "#64748b" }}>🏭 {c.secteur}</div>}
                 </div>
-                <button onClick={() => setEdition({ titre: "Modifier", url: `${BASE(tenantCode!)}/clients/${c.id}`, item: c, colonnes: ["nom", "telephone", "adresse", "secteur"], onSaved: (it) => setClients((xs) => xs.map(x => x.id === it.id ? { ...x, ...it } : x)) })} style={{ background: "none", border: "1px solid #e2e8f0", borderRadius: 6, padding: "3px 8px", cursor: "pointer", fontSize: 12, color: "#475569", marginRight: 6 }}>✏️ Modifier</button>
+                <button onClick={() => setEdition({ titre: "Modifier", url: `${BASE(tenantCode!)}/clients/${c.id}`, item: c, colonnes: ["nom", "telephone", "adresse", "secteur"], onSaved: (it) => setClients((xs) => xs.map(x => x.id === it.id ? { ...x, ...it } : x)) })} style={{ background: "none", border: "1px solid #e2e8f0", borderRadius: 6, padding: "3px 8px", cursor: "pointer", fontSize: 12, color: "#475569", marginRight: 6 }}>{tr("✏️ Modifier")}</button>
                 <button onClick={async () => { if (!(await del(`${BASE(tenantCode!)}/clients/${c.id}`))) return; setClients(cs => cs.filter(x => x.id !== c.id)); }}
                   style={{ padding: "5px 12px", background: "#fff1f2", color: "#be123c", border: "1px solid #fecdd3", borderRadius: 6, cursor: "pointer", fontSize: 12, fontWeight: 600 }}>
-                  Retirer
+                  {tr("Retirer")}
                 </button>
               </div>
             </div>
@@ -374,37 +376,37 @@ export default function GestionEntreprise() {
         <div style={{ animation: "fadeIn 0.2s ease" }}>
           <BarreRecherche valeur={recherche} onChange={setRecherche} />
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 16 }}>
-            <h2 style={{ margin: 0, fontSize: 17, fontWeight: 700, color: "#0f172a" }}>📑 Contrats / Projets ({contracts.length})</h2>
-            <button onClick={() => setShowAddContract(!showAddContract)} style={btn(INDIGO)}>{showAddContract ? "✕ Annuler" : "+ Nouveau"}</button>
+            <h2 style={{ margin: 0, fontSize: 17, fontWeight: 700, color: "#0f172a" }}>{tr("📑 Contrats / Projets (")}{contracts.length})</h2>
+            <button onClick={() => setShowAddContract(!showAddContract)} style={btn(INDIGO)}>{showAddContract ? tr("✕ Annuler") : tr("+ Nouveau")}</button>
           </div>
           {showAddContract && (
             <div style={{ background: INDIGO_BG, border: `1px solid ${INDIGO_BORDER}`, borderRadius: 12, padding: 18, marginBottom: 18 }}>
               <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10, marginBottom: 10 }}>
-                <input style={inp} placeholder="Titre *" value={ctForm.titre} onChange={e => setCtForm(p => ({ ...p, titre: e.target.value }))} />
-                <input style={inp} placeholder="Nom client" value={ctForm.client_nom} onChange={e => setCtForm(p => ({ ...p, client_nom: e.target.value }))} />
-                <input style={inp} placeholder="Budget (GNF)" type="number" value={ctForm.budget} onChange={e => setCtForm(p => ({ ...p, budget: e.target.value }))} />
+                <input style={inp} placeholder={tr("Titre *")} value={ctForm.titre} onChange={e => setCtForm(p => ({ ...p, titre: e.target.value }))} />
+                <input style={inp} placeholder={tr("Nom client")} value={ctForm.client_nom} onChange={e => setCtForm(p => ({ ...p, client_nom: e.target.value }))} />
+                <input style={inp} placeholder={tr("Budget (GNF)")} type="number" value={ctForm.budget} onChange={e => setCtForm(p => ({ ...p, budget: e.target.value }))} />
                 <select style={inp} value={ctForm.statut} onChange={e => setCtForm(p => ({ ...p, statut: e.target.value }))}>
-                  <option value="planifie">Planifié</option>
-                  <option value="en_cours">En cours</option>
-                  <option value="termine">Terminé</option>
-                  <option value="suspendu">Suspendu</option>
-                  <option value="annule">Annulé</option>
+                  <option value="planifie">{tr("Planifié")}</option>
+                  <option value="en_cours">{tr("En cours")}</option>
+                  <option value="termine">{tr("Terminé")}</option>
+                  <option value="suspendu">{tr("Suspendu")}</option>
+                  <option value="annule">{tr("Annulé")}</option>
                 </select>
                 <div>
-                  <label style={{ fontSize: 11, color: "#64748b", fontWeight: 600 }}>Début</label>
+                  <label style={{ fontSize: 11, color: "#64748b", fontWeight: 600 }}>{tr("Début")}</label>
                   <input style={inp} type="date" value={ctForm.date_debut} onChange={e => setCtForm(p => ({ ...p, date_debut: e.target.value }))} />
                 </div>
                 <div>
-                  <label style={{ fontSize: 11, color: "#64748b", fontWeight: 600 }}>Fin (optionnel)</label>
+                  <label style={{ fontSize: 11, color: "#64748b", fontWeight: 600 }}>{tr("Fin (optionnel)")}</label>
                   <input style={inp} type="date" value={ctForm.date_fin} onChange={e => setCtForm(p => ({ ...p, date_fin: e.target.value }))} />
                 </div>
               </div>
-              <textarea style={{ ...inp, resize: "vertical", minHeight: 64, marginBottom: 10 }} placeholder="Description…" value={ctForm.description} onChange={e => setCtForm(p => ({ ...p, description: e.target.value }))} />
-              <button onClick={handleAddContract} disabled={saving} style={btn(INDIGO)}>{saving ? "Enregistrement…" : "Enregistrer"}</button>
+              <textarea style={{ ...inp, resize: "vertical", minHeight: 64, marginBottom: 10 }} placeholder={tr("Description…")} value={ctForm.description} onChange={e => setCtForm(p => ({ ...p, description: e.target.value }))} />
+              <button onClick={handleAddContract} disabled={saving} style={btn(INDIGO)}>{saving ? tr("Enregistrement…") : tr("Enregistrer")}</button>
             </div>
           )}
           {contracts.length === 0 ? (
-            <div style={{ textAlign: "center", padding: "40px 0", color: "#94a3b8" }}>Aucun contrat enregistré</div>
+            <div style={{ textAlign: "center", padding: "40px 0", color: "#94a3b8" }}>{tr("Aucun contrat enregistré")}</div>
           ) : filtrer(contracts, recherche).map(c => {
             const sc = STATUT_COLORS[c.statut] || { bg: "#f1f5f9", color: "#64748b", label: c.statut };
             return (
@@ -413,7 +415,7 @@ export default function GestionEntreprise() {
                   <div style={{ flex: "1 1 150px" }}>
                     <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 4 }}>
                       <span style={{ fontWeight: 700, fontSize: 15, color: "#0f172a" }}>{c.titre}</span>
-                      <span style={{ fontSize: 11, fontWeight: 700, background: sc.bg, color: sc.color, padding: "2px 8px", borderRadius: 6 }}>{sc.label}</span>
+                      <span style={{ fontSize: 11, fontWeight: 700, background: sc.bg, color: sc.color, padding: "2px 8px", borderRadius: 6 }}>{tr(sc.label)}</span>
                     </div>
                     {c.client_nom && <div style={{ fontSize: 12, color: "#64748b" }}>🤝 {c.client_nom}</div>}
                     <div style={{ fontSize: 12, color: "#64748b", marginTop: 2 }}>{fmtDate(c.date_debut)}{c.date_fin ? ` → ${fmtDate(c.date_fin)}` : ""}</div>
@@ -425,17 +427,17 @@ export default function GestionEntreprise() {
                       value={c.statut}
                       onChange={async e => { if (!(await patchStatut(`${BASE(tenantCode!)}/contracts/${c.id}/statut`, e.target.value))) return; setContracts(cs => cs.map(x => x.id === c.id ? { ...x, statut: e.target.value } : x)); }}
                       style={{ padding: "4px 8px", borderRadius: 6, border: "1px solid #e2e8f0", fontSize: 12, cursor: "pointer" }}>
-                      <option value="planifie">Planifié</option>
-                      <option value="en_cours">En cours</option>
-                      <option value="termine">Terminé</option>
-                      <option value="suspendu">Suspendu</option>
-                      <option value="annule">Annulé</option>
+                      <option value="planifie">{tr("Planifié")}</option>
+                      <option value="en_cours">{tr("En cours")}</option>
+                      <option value="termine">{tr("Terminé")}</option>
+                      <option value="suspendu">{tr("Suspendu")}</option>
+                      <option value="annule">{tr("Annulé")}</option>
                     </select>
                     <br />
-                    <button onClick={() => setEdition({ titre: "Modifier", url: `${BASE(tenantCode!)}/contracts/${c.id}`, item: c, colonnes: ["titre", "client_nom", "client_id", "budget", "statut", "date_debut", "date_fin", "description"], onSaved: (it) => setContracts((xs) => xs.map(x => x.id === it.id ? { ...x, ...it } : x)) })} style={{ background: "none", border: "1px solid #e2e8f0", borderRadius: 6, padding: "3px 8px", cursor: "pointer", fontSize: 12, color: "#475569", marginRight: 6 }}>✏️ Modifier</button>
+                    <button onClick={() => setEdition({ titre: "Modifier", url: `${BASE(tenantCode!)}/contracts/${c.id}`, item: c, colonnes: ["titre", "client_nom", "client_id", "budget", "statut", "date_debut", "date_fin", "description"], onSaved: (it) => setContracts((xs) => xs.map(x => x.id === it.id ? { ...x, ...it } : x)) })} style={{ background: "none", border: "1px solid #e2e8f0", borderRadius: 6, padding: "3px 8px", cursor: "pointer", fontSize: 12, color: "#475569", marginRight: 6 }}>{tr("✏️ Modifier")}</button>
                     <button onClick={async () => { if (!(await del(`${BASE(tenantCode!)}/contracts/${c.id}`))) return; setContracts(cs => cs.filter(x => x.id !== c.id)); }}
                       style={{ marginTop: 6, padding: "4px 10px", background: "#fff1f2", color: "#be123c", border: "1px solid #fecdd3", borderRadius: 6, cursor: "pointer", fontSize: 11, fontWeight: 600 }}>
-                      Supprimer
+                      {tr("Supprimer")}
                     </button>
                   </div>
                 </div>
@@ -450,25 +452,25 @@ export default function GestionEntreprise() {
         <div style={{ animation: "fadeIn 0.2s ease" }}>
           <BarreRecherche valeur={recherche} onChange={setRecherche} />
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 16 }}>
-            <h2 style={{ margin: 0, fontSize: 17, fontWeight: 700, color: "#0f172a" }}>📢 Annonces ({announcements.length})</h2>
-            <button onClick={() => setShowAddAnn(!showAddAnn)} style={btn(INDIGO)}>{showAddAnn ? "✕ Annuler" : "+ Publier"}</button>
+            <h2 style={{ margin: 0, fontSize: 17, fontWeight: 700, color: "#0f172a" }}>{tr("📢 Annonces (")}{announcements.length})</h2>
+            <button onClick={() => setShowAddAnn(!showAddAnn)} style={btn(INDIGO)}>{showAddAnn ? tr("✕ Annuler") : tr("+ Publier")}</button>
           </div>
           {showAddAnn && (
             <div style={{ background: INDIGO_BG, border: `1px solid ${INDIGO_BORDER}`, borderRadius: 12, padding: 18, marginBottom: 18 }}>
-              <input style={{ ...inp, marginBottom: 10 }} placeholder="Titre *" value={anForm.titre} onChange={e => setAnForm(p => ({ ...p, titre: e.target.value }))} />
-              <textarea style={{ ...inp, resize: "vertical", minHeight: 80, marginBottom: 10 }} placeholder="Contenu *" value={anForm.contenu} onChange={e => setAnForm(p => ({ ...p, contenu: e.target.value }))} />
+              <input style={{ ...inp, marginBottom: 10 }} placeholder={tr("Titre *")} value={anForm.titre} onChange={e => setAnForm(p => ({ ...p, titre: e.target.value }))} />
+              <textarea style={{ ...inp, resize: "vertical", minHeight: 80, marginBottom: 10 }} placeholder={tr("Contenu *")} value={anForm.contenu} onChange={e => setAnForm(p => ({ ...p, contenu: e.target.value }))} />
               <select style={{ ...inp, marginBottom: 10 }} value={anForm.type} onChange={e => setAnForm(p => ({ ...p, type: e.target.value }))}>
-                <option value="general">Général</option>
-                <option value="rh">RH / Personnel</option>
-                <option value="financier">Financier</option>
-                <option value="reunion">Réunion</option>
-                <option value="urgent">Urgent</option>
+                <option value="general">{tr("Général")}</option>
+                <option value="rh">{tr("RH / Personnel")}</option>
+                <option value="financier">{tr("Financier")}</option>
+                <option value="reunion">{tr("Réunion")}</option>
+                <option value="urgent">{tr("Urgent")}</option>
               </select>
-              <button onClick={handleAddAnn} disabled={saving} style={btn(INDIGO)}>{saving ? "Publication…" : "Publier"}</button>
+              <button onClick={handleAddAnn} disabled={saving} style={btn(INDIGO)}>{saving ? tr("Publication…") : tr("Publier")}</button>
             </div>
           )}
           {announcements.length === 0 ? (
-            <div style={{ textAlign: "center", padding: "40px 0", color: "#94a3b8" }}>Aucune annonce publiée</div>
+            <div style={{ textAlign: "center", padding: "40px 0", color: "#94a3b8" }}>{tr("Aucune annonce publiée")}</div>
           ) : filtrer(announcements, recherche).map(a => (
             <div key={a.id} style={{ ...card, borderLeft: `4px solid ${INDIGO}` }}>
               <div style={{ display: "flex", flexWrap: "wrap", gap: 8, justifyContent: "space-between", alignItems: "flex-start" }}>
@@ -480,10 +482,10 @@ export default function GestionEntreprise() {
                     <span>{fmtDate(a.created_at)}</span>
                   </div>
                 </div>
-                <button onClick={() => setEdition({ titre: "Modifier", url: `${BASE(tenantCode!)}/announcements/${a.id}`, item: a, colonnes: ["titre", "contenu", "type"], onSaved: (it) => setAnnouncements((xs) => xs.map(x => x.id === it.id ? { ...x, ...it } : x)) })} style={{ background: "none", border: "1px solid #e2e8f0", borderRadius: 6, padding: "3px 8px", cursor: "pointer", fontSize: 12, color: "#475569", marginRight: 6 }}>✏️ Modifier</button>
+                <button onClick={() => setEdition({ titre: "Modifier", url: `${BASE(tenantCode!)}/announcements/${a.id}`, item: a, colonnes: ["titre", "contenu", "type"], onSaved: (it) => setAnnouncements((xs) => xs.map(x => x.id === it.id ? { ...x, ...it } : x)) })} style={{ background: "none", border: "1px solid #e2e8f0", borderRadius: 6, padding: "3px 8px", cursor: "pointer", fontSize: 12, color: "#475569", marginRight: 6 }}>{tr("✏️ Modifier")}</button>
                 <button onClick={async () => { if (!(await del(`${BASE(tenantCode!)}/announcements/${a.id}`))) return; setAnnouncements(as => as.filter(x => x.id !== a.id)); }}
                   style={{ marginLeft: 12, padding: "5px 12px", background: "#fff1f2", color: "#be123c", border: "1px solid #fecdd3", borderRadius: 6, cursor: "pointer", fontSize: 12, fontWeight: 600 }}>
-                  Archiver
+                  {tr("Archiver")}
                 </button>
               </div>
             </div>
