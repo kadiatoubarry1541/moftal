@@ -1,3 +1,4 @@
+import { useTraduction } from "../i18n/traduction";
 import BoutonRetour from '../components/BoutonRetour';
 import { useState, useEffect, useMemo } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
@@ -60,6 +61,7 @@ interface Donation {
 
 
 export default function Solidarite({ embedded = false }: { embedded?: boolean } = {}) {
+  const { tr } = useTraduction()
   const { t } = useI18n();
   const [userData, setUserData] = useState<UserData | null>(null);
   const [activeTab, setActiveTab] = useState<'dons' | 'zaka' | 'ong'>('dons');
@@ -228,7 +230,7 @@ export default function Solidarite({ embedded = false }: { embedded?: boolean } 
         {!embedded && <BoutonRetour forme="sombre" className="absolute top-3 left-2" />}
         <div className="text-center">
           <div className="animate-spin rounded-full h-32 w-32 border-b-2 border-blue-600 mx-auto"></div>
-          <p className="mt-4 text-gray-600">Chargement...</p>
+          <p className="mt-4 text-gray-600">{tr("Chargement...")}</p>
         </div>
       </div>
     );
@@ -356,18 +358,18 @@ export default function Solidarite({ embedded = false }: { embedded?: boolean } 
                   <h2 className="text-2xl font-bold text-gray-900 mb-4">👥 {t('solidarite.subtab_pauvres')}</h2>
                   <div className="mb-4 p-4 bg-blue-50 rounded-lg space-y-2">
                     <p className="text-sm text-gray-700">
-                      <strong>Note importante :</strong> Cette page est destinée aux <strong>dons généraux (Sadaqah)</strong> qui peuvent être donnés à tous les pauvres, quelle que soit leur religion. Pour les dons spécifiques aux musulmans (Zakat), veuillez utiliser la page <strong>Zaka (Musulman)</strong>.
+                      <strong>{tr("Note importante :")}</strong>{" "}{tr("Cette page est destinée aux")}{" "}<strong>{tr("dons généraux (Sadaqah)")}</strong>{" "}{tr("qui peuvent être donnés à tous les pauvres, quelle que soit leur religion. Pour les dons spécifiques aux musulmans (Zakat), veuillez utiliser la page")}{" "}<strong>{tr("Zaka (Musulman)")}</strong>.
                     </p>
                     <p className="text-sm text-gray-600 mt-2">
-                      <strong>Comment cette liste est alimentée :</strong> Lorsqu'une famille rencontre un problème qu'elle ne peut pas gérer seule, elle le signale à l'administration de Moftal, qui vérifie puis l'ajoute ici. Deux types de problèmes sont reconnus :<br/>
-                      <span className="inline-block mt-1">🏥 <strong>Problème de santé</strong> — maladie, blessure, handicap, frais médicaux</span><br/>
-                      <span className="inline-block mt-1">🍽️ <strong>Problème de nourriture</strong> — manque de repas, famille sans ressources alimentaires</span>
+                      <strong>{tr("Comment cette liste est alimentée :")}</strong>{" "}{tr("Lorsqu'une famille rencontre un problème qu'elle ne peut pas gérer seule, elle le signale à l'administration de Moftal, qui vérifie puis l'ajoute ici. Deux types de problèmes sont reconnus :")}<br/>
+                      <span className="inline-block mt-1">🏥 <strong>{tr("Problème de santé")}</strong>{" "}{tr("— maladie, blessure, handicap, frais médicaux")}</span><br/>
+                      <span className="inline-block mt-1">🍽️ <strong>{tr("Problème de nourriture")}</strong>{" "}{tr("— manque de repas, famille sans ressources alimentaires")}</span>
                     </p>
                   </div>
                   {poorLoadError ? (
                     <div className="mb-4 p-4 bg-red-50 text-red-700 rounded-lg text-sm">{poorLoadError}</div>
                   ) : filteredPoorPeople.length === 0 && (
-                    <div className="mb-4 p-4 bg-gray-50 text-gray-600 rounded-lg text-sm">Aucune famille signalée pour le moment.</div>
+                    <div className="mb-4 p-4 bg-gray-50 text-gray-600 rounded-lg text-sm">{tr("Aucune famille signalée pour le moment.")}</div>
                   )}
                   <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-6">
                     {filteredPoorPeople.map((person) => (
@@ -516,11 +518,11 @@ export default function Solidarite({ embedded = false }: { embedded?: boolean } 
             <div className="bg-white rounded-lg shadow-sm p-6">
               <h2 className="text-2xl font-bold text-gray-900 mb-2">🌍 {t('solidarite.ong_title')}</h2>
               <p className="text-gray-600 mb-6">
-                Découvrez les organisations non gouvernementales inscrites. Vous pouvez les contacter pour des projets de solidarité, prendre rendez-vous ou leur envoyer des messages.
+                {tr("Découvrez les organisations non gouvernementales inscrites. Vous pouvez les contacter pour des projets de solidarité, prendre rendez-vous ou leur envoyer des messages.")}
               </p>
               <ProSection
                 type="ngo"
-                title="Organisations inscrites"
+                title={tr("Organisations inscrites")}
                 icon="🌍"
                 description=""
                 hideEmptyMessage={false}

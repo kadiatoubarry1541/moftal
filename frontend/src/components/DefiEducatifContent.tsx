@@ -1,3 +1,4 @@
+import { useTraduction } from "../i18n/traduction";
 import { useState, useEffect } from 'react';
 import { config } from '../config/api';
 import { creerEnregistreurAudio, formatFichierAudio, messageErreurMicro } from '../utils/enregistrementAudio';
@@ -102,6 +103,7 @@ interface DefiEducatifContentProps {
 }
 
 export default function DefiEducatifContent({ userData }: DefiEducatifContentProps) {
+  const { tr } = useTraduction()
   const [game, setGame] = useState<Game | null>(null);
   const [currentView, setCurrentView] = useState<'menu' | 'player' | 'jury'>('menu');
   const [loading, setLoading] = useState(false);
@@ -206,7 +208,7 @@ export default function DefiEducatifContent({ userData }: DefiEducatifContentPro
       }
       alert(data.message || "Le jeu n'a pas pu être créé. Réessayez.");
     } catch {
-      alert("Connexion impossible : le jeu n'a pas été créé. Vérifiez votre connexion et réessayez.");
+      alert(tr("Connexion impossible : le jeu n'a pas été créé. Vérifiez votre connexion et réessayez."));
     } finally {
       setLoading(false);
     }
@@ -248,7 +250,7 @@ export default function DefiEducatifContent({ userData }: DefiEducatifContentPro
         alert(d.message || "L'action n'a pas été enregistrée. Réessayez.");
       }
     } catch {
-      alert("Connexion impossible : l'action n'a pas été enregistrée. Réessayez.");
+      alert(tr("Connexion impossible : l'action n'a pas été enregistrée. Réessayez."));
     } finally {
       setLoading(false);
     }
@@ -279,7 +281,7 @@ export default function DefiEducatifContent({ userData }: DefiEducatifContentPro
         alert(d.message || "L'action n'a pas été enregistrée. Réessayez.");
       }
     } catch {
-      alert("Connexion impossible : l'action n'a pas été enregistrée. Réessayez.");
+      alert(tr("Connexion impossible : l'action n'a pas été enregistrée. Réessayez."));
     } finally {
       setLoading(false);
     }
@@ -445,7 +447,7 @@ export default function DefiEducatifContent({ userData }: DefiEducatifContentPro
         alert(d.message || "L'action n'a pas été enregistrée. Réessayez.");
       }
     } catch {
-      alert("Connexion impossible : l'action n'a pas été enregistrée. Réessayez.");
+      alert(tr("Connexion impossible : l'action n'a pas été enregistrée. Réessayez."));
     } finally {
       setLoading(false);
     }
@@ -513,7 +515,7 @@ export default function DefiEducatifContent({ userData }: DefiEducatifContentPro
         alert(d.message || "L'action n'a pas été enregistrée. Réessayez.");
       }
     } catch {
-      alert("Connexion impossible : l'action n'a pas été enregistrée. Réessayez.");
+      alert(tr("Connexion impossible : l'action n'a pas été enregistrée. Réessayez."));
     } finally {
       setLoading(false);
     }
@@ -554,7 +556,7 @@ export default function DefiEducatifContent({ userData }: DefiEducatifContentPro
         alert(d.message || "L'action n'a pas été enregistrée. Réessayez.");
       }
     } catch {
-      alert("Connexion impossible : l'action n'a pas été enregistrée. Réessayez.");
+      alert(tr("Connexion impossible : l'action n'a pas été enregistrée. Réessayez."));
     } finally {
       setLoading(false);
     }
@@ -589,7 +591,7 @@ export default function DefiEducatifContent({ userData }: DefiEducatifContentPro
         alert(d.message || "L'action n'a pas été enregistrée. Réessayez.");
       }
     } catch {
-      alert("Connexion impossible : l'action n'a pas été enregistrée. Réessayez.");
+      alert(tr("Connexion impossible : l'action n'a pas été enregistrée. Réessayez."));
     } finally {
       setLoading(false);
     }
@@ -660,29 +662,29 @@ export default function DefiEducatifContent({ userData }: DefiEducatifContentPro
           <div className="bg-white/10 backdrop-blur-lg rounded-2xl shadow-2xl p-8 border border-white/20">
             <div className="text-center mb-8">
               <h1 className="text-4xl font-bold text-yellow-400 mb-2">
-                <i className="fas fa-coins mr-2"></i> Défi Éducatif
+                <i className="fas fa-coins mr-2"></i>{" "}{tr("Défi Éducatif")}
               </h1>
               <p className="text-white/80 text-lg">
-                Partagez les 50 000 points selon vos performances éducatives
+                {tr("Partagez les 50 000 points selon vos performances éducatives")}
               </p>
             </div>
 
             <div className="space-y-4">
               <div className="bg-white/5 rounded-lg p-4">
                 <p className="text-sm text-white/70 mb-4">
-                  {userData ? `Connecté: ${userData.numeroH}` : 'Non connecté'}
+                  {userData ? `Connecté: ${userData.numeroH}` : tr("Non connecté")}
                 </p>
                 <button
                   onClick={createGame}
                   disabled={loading}
                   className="w-full bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 disabled:bg-gray-400 disabled:cursor-not-allowed text-white py-3 px-6 rounded-lg text-lg font-semibold transition-all transform hover:scale-105"
                 >
-                  {loading ? '⏳ Création en cours...' : '📚 Lancer un défi maintenant'}
+                  {loading ? tr("⏳ Création en cours...") : tr("📚 Lancer un défi maintenant")}
                 </button>
                 <div className="mt-3 flex gap-2">
                   <input
                     type="number"
-                    placeholder="ID du défi à rejoindre"
+                    placeholder={tr("ID du défi à rejoindre")}
                     value={gameIdInput}
                     onChange={(e) => setGameIdInput(e.target.value)}
                     className="flex-1 bg-white/10 border border-white/20 rounded-lg px-4 py-2 text-white placeholder-white/50"
@@ -693,10 +695,10 @@ export default function DefiEducatifContent({ userData }: DefiEducatifContentPro
                     disabled={loading || !gameIdInput}
                     className="bg-blue-600 hover:bg-blue-700 disabled:bg-gray-500 disabled:cursor-not-allowed text-white py-2 px-4 rounded-lg transition-colors"
                   >
-                    Rejoindre
+                    {tr("Rejoindre")}
                   </button>
                 </div>
-                <p className="text-white/50 text-xs mt-1 text-center">Demandez l'ID du défi au créateur pour le rejoindre</p>
+                <p className="text-white/50 text-xs mt-1 text-center">{tr("Demandez l'ID du défi au créateur pour le rejoindre")}</p>
               </div>
             </div>
           </div>
@@ -717,22 +719,22 @@ export default function DefiEducatifContent({ userData }: DefiEducatifContentPro
           {/* Header */}
           <header className="text-center bg-white/10 backdrop-blur-lg rounded-xl p-6 border border-white/20">
             <h1 className="text-3xl font-bold text-yellow-400 mb-2">
-              <i className="fas fa-coins mr-2"></i> Défi Éducatif
+              <i className="fas fa-coins mr-2"></i>{" "}{tr("Défi Éducatif")}
             </h1>
             <p className="text-white/80 mb-2">
-              {allPlayers.map(p => p.numeroH).join(', ')} - Partagez les 50 000 points selon vos performances éducatives
+              {allPlayers.map(p => p.numeroH).join(', ')}{" "}{tr("- Partagez les 50 000 points selon vos performances éducatives")}
             </p>
             <div className="inline-flex flex-wrap justify-center items-center gap-x-2 gap-y-1 bg-white/20 border border-yellow-400/50 rounded-lg px-4 py-2">
-              <span className="text-white/70 text-sm whitespace-nowrap">ID du défi :</span>
+              <span className="text-white/70 text-sm whitespace-nowrap">{tr("ID du défi :")}</span>
               <span className="text-yellow-400 font-bold text-lg">{game.id}</span>
               <button
                 onClick={() => { navigator.clipboard?.writeText(String(game.id)); }}
                 className="text-white/60 hover:text-white text-xs underline ml-1"
-                title="Copier l'ID"
+                title={tr("Copier l'ID")}
               >
-                Copier
+                {tr("Copier")}
               </button>
-              <span className="text-white/50 text-xs">— Partagez cet ID pour que les autres puissent vous rejoindre</span>
+              <span className="text-white/50 text-xs">{tr("— Partagez cet ID pour que les autres puissent vous rejoindre")}</span>
             </div>
           </header>
 
@@ -745,9 +747,9 @@ export default function DefiEducatifContent({ userData }: DefiEducatifContentPro
                   <span className="text-white font-semibold">{p.numeroH}</span>
                 </div>
                 <div className="text-2xl font-bold text-green-400 mb-1">
-                  {p.balance.toLocaleString()} pts
+                  {p.balance.toLocaleString()}{" "}{tr("pts")}
                 </div>
-                <div className="text-sm text-white/70">Points: {p.balance.toLocaleString()} pts</div>
+                <div className="text-sm text-white/70">{tr("Points:")}{" "}{p.balance.toLocaleString()}{" "}{tr("pts")}</div>
               </div>
             ))}
             
@@ -755,12 +757,12 @@ export default function DefiEducatifContent({ userData }: DefiEducatifContentPro
             <div className="bg-gradient-to-br from-yellow-500/20 to-orange-500/20 rounded-xl p-4 border border-white/20 backdrop-blur-lg">
               <div className="flex items-center gap-2 mb-2">
                 <i className="fas fa-star text-white"></i>
-                <span className="text-white font-semibold">Total de points</span>
+                <span className="text-white font-semibold">{tr("Total de points")}</span>
               </div>
               <div className="text-2xl font-bold text-yellow-400 mb-1">
-                {depositAmount.toLocaleString()} pts
+                {depositAmount.toLocaleString()}{" "}{tr("pts")}
               </div>
-              <div className="text-sm text-white/70">Total: {depositAmount.toLocaleString()} pts</div>
+              <div className="text-sm text-white/70">{tr("Total:")}{" "}{depositAmount.toLocaleString()}{" "}{tr("pts")}</div>
             </div>
           </div>
 
@@ -768,12 +770,12 @@ export default function DefiEducatifContent({ userData }: DefiEducatifContentPro
           <div className="bg-white/10 backdrop-blur-lg rounded-xl p-6 border border-white/20">
             <div className="flex items-center gap-3 mb-4">
               <i className="fas fa-user-plus text-2xl text-purple-400"></i>
-              <h2 className="text-xl font-bold text-white">Ajouter un invité</h2>
+              <h2 className="text-xl font-bold text-white">{tr("Ajouter un invité")}</h2>
             </div>
             <div className="flex gap-2 mb-3">
               <input
                 type="text"
-                placeholder="NumeroH de l'invité"
+                placeholder={tr("NumeroH de l'invité")}
                 value={guestNumeroH}
                 onChange={(e) => setGuestNumeroH(e.target.value)}
                 className="flex-1 bg-white/10 border border-white/20 rounded-lg px-4 py-2 text-white placeholder-white/50"
@@ -783,21 +785,21 @@ export default function DefiEducatifContent({ userData }: DefiEducatifContentPro
                 disabled={loading || !guestNumeroH.trim()}
                 className="bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 disabled:bg-gray-400 text-white px-6 py-2 rounded-lg font-semibold transition-all"
               >
-                <i className="fas fa-plus mr-2"></i> Ajouter invité
+                <i className="fas fa-plus mr-2"></i>{" "}{tr("Ajouter invité")}
               </button>
             </div>
-            <p className="text-white/70 text-sm">Les invités peuvent participer aux questions et gagner des points !</p>
+            <p className="text-white/70 text-sm">{tr("Les invités peuvent participer aux questions et gagner des points !")}</p>
             
             {/* Liste des invités */}
             {allPlayers.filter(p => p.role === 'guest').length > 0 && (
               <div className="mt-4 space-y-2">
-                <h3 className="text-white font-semibold mb-2">Invités actifs:</h3>
+                <h3 className="text-white font-semibold mb-2">{tr("Invités actifs:")}</h3>
                 <div className="flex flex-wrap gap-2">
                   {allPlayers.filter(p => p.role === 'guest').map((guest) => (
                     <div key={guest.id} className="bg-white/5 rounded-lg px-3 py-2 border border-white/10">
                       <i className="fas fa-user text-white/70 mr-2"></i>
                       <span className="text-white">{guest.numeroH}</span>
-                      <span className="text-green-400 ml-2">{guest.balance.toLocaleString()} pts</span>
+                      <span className="text-green-400 ml-2">{guest.balance.toLocaleString()}{" "}{tr("pts")}</span>
                     </div>
                   ))}
                 </div>
@@ -810,7 +812,7 @@ export default function DefiEducatifContent({ userData }: DefiEducatifContentPro
             <div className="bg-white/10 backdrop-blur-lg rounded-xl p-6 border border-white/20">
               <div className="flex items-center gap-3 mb-4">
                 <i className="fas fa-user-circle text-2xl text-white"></i>
-                <h2 className="text-xl font-bold text-yellow-400">{userData?.numeroH} - Pose la question</h2>
+                <h2 className="text-xl font-bold text-yellow-400">{userData?.numeroH}{" "}{tr("- Pose la question")}</h2>
               </div>
               
               <div className="flex flex-wrap gap-2 mb-4">
@@ -818,25 +820,25 @@ export default function DefiEducatifContent({ userData }: DefiEducatifContentPro
                   onClick={() => setQuestionMode('text')}
                   className={`px-4 py-2 rounded-lg ${questionMode === 'text' ? 'bg-white text-gray-900' : 'bg-white/10 text-white'}`}
                 >
-                  Texte
+                  {tr("Texte")}
                 </button>
                 <button
                   onClick={() => setQuestionMode('audio')}
                   className={`px-4 py-2 rounded-lg ${questionMode === 'audio' ? 'bg-white text-gray-900' : 'bg-white/10 text-white'}`}
                 >
-                  Audio
+                  {tr("Audio")}
                 </button>
                 <button
                   onClick={() => setQuestionMode('video')}
                   className={`px-4 py-2 rounded-lg ${questionMode === 'video' ? 'bg-white text-gray-900' : 'bg-white/10 text-white'}`}
                 >
-                  Vidéo
+                  {tr("Vidéo")}
                 </button>
               </div>
 
               {questionMode === 'text' && (
                 <textarea
-                  placeholder="Écris ta question ici..."
+                  placeholder={tr("Écris ta question ici...")}
                   value={newQuestion.content}
                   onChange={(e) => setNewQuestion({ ...newQuestion, content: e.target.value })}
                   className="w-full bg-white/10 border border-white/20 rounded-lg p-3 text-white placeholder-white/50 mb-4"
@@ -851,7 +853,7 @@ export default function DefiEducatifContent({ userData }: DefiEducatifContentPro
                       onClick={() => startRecording('audio', 'question')}
                       className="w-full bg-gradient-to-r from-blue-500 to-indigo-500 hover:from-blue-600 hover:to-indigo-600 text-white py-3 rounded-lg font-semibold transition-all"
                     >
-                      <i className="fas fa-microphone mr-2"></i> Enregistrer une question audio
+                      <i className="fas fa-microphone mr-2"></i>{" "}{tr("Enregistrer une question audio")}
                     </button>
                   )}
                   
@@ -859,13 +861,13 @@ export default function DefiEducatifContent({ userData }: DefiEducatifContentPro
                     <div className="space-y-2">
                       <div className="flex items-center gap-2 text-red-400">
                         <span className="w-3 h-3 bg-red-400 rounded-full animate-pulse"></span>
-                        Enregistrement en cours...
+                        {tr("Enregistrement en cours...")}
                       </div>
                       <button
                         onClick={stopRecording}
                         className="w-full bg-red-600 hover:bg-red-700 text-white py-2 rounded-lg"
                       >
-                        <i className="fas fa-stop mr-2"></i> Arrêter l'enregistrement
+                        <i className="fas fa-stop mr-2"></i>{" "}{tr("Arrêter l'enregistrement")}
                       </button>
                     </div>
                   )}
@@ -880,7 +882,7 @@ export default function DefiEducatifContent({ userData }: DefiEducatifContentPro
                         }}
                         className="w-full bg-gray-600 hover:bg-gray-700 text-white py-2 rounded-lg"
                       >
-                        <i className="fas fa-redo mr-2"></i> Réenregistrer
+                        <i className="fas fa-redo mr-2"></i>{" "}{tr("Réenregistrer")}
                       </button>
                     </div>
                   )}
@@ -894,7 +896,7 @@ export default function DefiEducatifContent({ userData }: DefiEducatifContentPro
                       onClick={() => startRecording('video', 'question')}
                       className="w-full bg-gradient-to-r from-purple-500 to-pink-500 hover:from-purple-600 hover:to-pink-600 text-white py-3 rounded-lg font-semibold transition-all"
                     >
-                      <i className="fas fa-video mr-2"></i> Enregistrer une question vidéo
+                      <i className="fas fa-video mr-2"></i>{" "}{tr("Enregistrer une question vidéo")}
                     </button>
                   )}
                   
@@ -902,13 +904,13 @@ export default function DefiEducatifContent({ userData }: DefiEducatifContentPro
                     <div className="space-y-2">
                       <div className="flex items-center gap-2 text-red-400">
                         <span className="w-3 h-3 bg-red-400 rounded-full animate-pulse"></span>
-                        Enregistrement en cours...
+                        {tr("Enregistrement en cours...")}
                       </div>
                       <button
                         onClick={stopRecording}
                         className="w-full bg-red-600 hover:bg-red-700 text-white py-2 rounded-lg"
                       >
-                        <i className="fas fa-stop mr-2"></i> Arrêter l'enregistrement
+                        <i className="fas fa-stop mr-2"></i>{" "}{tr("Arrêter l'enregistrement")}
                       </button>
                     </div>
                   )}
@@ -923,7 +925,7 @@ export default function DefiEducatifContent({ userData }: DefiEducatifContentPro
                         }}
                         className="w-full bg-gray-600 hover:bg-gray-700 text-white py-2 rounded-lg"
                       >
-                        <i className="fas fa-redo mr-2"></i> Réenregistrer
+                        <i className="fas fa-redo mr-2"></i>{" "}{tr("Réenregistrer")}
                       </button>
                     </div>
                   )}
@@ -933,13 +935,13 @@ export default function DefiEducatifContent({ userData }: DefiEducatifContentPro
               {/* Sélecteur de destinataire */}
               {allPlayers.filter(p => p.numeroH !== userData?.numeroH).length > 0 && (
                 <div className="mb-4">
-                  <label className="text-white mb-2 block">Destinataire :</label>
+                  <label className="text-white mb-2 block">{tr("Destinataire :")}</label>
                   <select
                     value={selectedReceiver}
                     onChange={(e) => setSelectedReceiver(e.target.value)}
                     className="w-full bg-white/10 border border-white/20 rounded-lg px-4 py-2 text-white"
                   >
-                    <option value="">Sélectionner un destinataire</option>
+                    <option value="">{tr("Sélectionner un destinataire")}</option>
                     {allPlayers.filter(p => p.numeroH !== userData?.numeroH).map((p) => (
                       <option key={p.id} value={p.numeroH} className="bg-gray-800">
                         {p.numeroH}
@@ -957,7 +959,7 @@ export default function DefiEducatifContent({ userData }: DefiEducatifContentPro
                   (allPlayers.filter(p => p.numeroH !== userData?.numeroH).length > 0 && !selectedReceiver)}
                 className="w-full bg-gradient-to-r from-green-500 to-emerald-500 hover:from-green-600 hover:to-emerald-600 disabled:bg-gray-400 text-white py-3 rounded-lg font-semibold transition-all"
               >
-                <i className="fas fa-paper-plane mr-2"></i> Envoyer la question
+                <i className="fas fa-paper-plane mr-2"></i>{" "}{tr("Envoyer la question")}
               </button>
             </div>
           )}
@@ -967,22 +969,22 @@ export default function DefiEducatifContent({ userData }: DefiEducatifContentPro
             <div className="bg-white/10 backdrop-blur-lg rounded-xl p-6 border border-white/20">
               <div className="flex items-center gap-3 mb-4">
                 <i className="fas fa-user-circle text-2xl text-white"></i>
-                <h2 className="text-xl font-bold text-white">Répondant</h2>
+                <h2 className="text-xl font-bold text-white">{tr("Répondant")}</h2>
               </div>
 
               <div className="bg-white/5 rounded-lg p-4 mb-4">
-                <strong className="text-white">Question en cours :</strong>
+                <strong className="text-white">{tr("Question en cours :")}</strong>
                 <div className="text-white/80 mt-2">
                   {currentQuestion.questionType === 'text' && currentQuestion.questionContent}
                   {currentQuestion.questionType === 'audio' && currentQuestion.questionMediaUrl && (
                     <div>
-                      <p className="mb-2">Question audio</p>
+                      <p className="mb-2">{tr("Question audio")}</p>
                       <audio src={currentQuestion.questionMediaUrl.startsWith('http') ? currentQuestion.questionMediaUrl : `${API_ORIGIN}${currentQuestion.questionMediaUrl.startsWith('/') ? currentQuestion.questionMediaUrl : '/' + currentQuestion.questionMediaUrl}`} controls className="w-full"></audio>
                     </div>
                   )}
                   {currentQuestion.questionType === 'video' && currentQuestion.questionMediaUrl && (
                     <div>
-                      <p className="mb-2">Question vidéo</p>
+                      <p className="mb-2">{tr("Question vidéo")}</p>
                       <video src={currentQuestion.questionMediaUrl.startsWith('http') ? currentQuestion.questionMediaUrl : `${API_ORIGIN}${currentQuestion.questionMediaUrl.startsWith('/') ? currentQuestion.questionMediaUrl : '/' + currentQuestion.questionMediaUrl}`} controls className="w-full rounded-lg"></video>
                     </div>
                   )}
@@ -994,25 +996,25 @@ export default function DefiEducatifContent({ userData }: DefiEducatifContentPro
                   onClick={() => setResponseMode('text')}
                   className={`px-4 py-2 rounded-lg ${responseMode === 'text' ? 'bg-white text-gray-900' : 'bg-white/10 text-white'}`}
                 >
-                  Texte
+                  {tr("Texte")}
                 </button>
                 <button
                   onClick={() => setResponseMode('audio')}
                   className={`px-4 py-2 rounded-lg ${responseMode === 'audio' ? 'bg-white text-gray-900' : 'bg-white/10 text-white'}`}
                 >
-                  Audio
+                  {tr("Audio")}
                 </button>
                 <button
                   onClick={() => setResponseMode('video')}
                   className={`px-4 py-2 rounded-lg ${responseMode === 'video' ? 'bg-white text-gray-900' : 'bg-white/10 text-white'}`}
                 >
-                  Vidéo
+                  {tr("Vidéo")}
                 </button>
               </div>
 
               {responseMode === 'text' && (
                 <textarea
-                  placeholder="Écris ta réponse ici..."
+                  placeholder={tr("Écris ta réponse ici...")}
                   value={newAnswer.content}
                   onChange={(e) => setNewAnswer({ ...newAnswer, content: e.target.value })}
                   className="w-full bg-white/10 border border-white/20 rounded-lg p-3 text-white placeholder-white/50 mb-4"
@@ -1027,7 +1029,7 @@ export default function DefiEducatifContent({ userData }: DefiEducatifContentPro
                       onClick={() => startRecording('audio', 'response')}
                       className="w-full bg-gradient-to-r from-blue-500 to-indigo-500 hover:from-blue-600 hover:to-indigo-600 text-white py-3 rounded-lg font-semibold transition-all"
                     >
-                      <i className="fas fa-microphone mr-2"></i> Enregistrer une réponse audio
+                      <i className="fas fa-microphone mr-2"></i>{" "}{tr("Enregistrer une réponse audio")}
                     </button>
                   )}
                   
@@ -1035,13 +1037,13 @@ export default function DefiEducatifContent({ userData }: DefiEducatifContentPro
                     <div className="space-y-2">
                       <div className="flex items-center gap-2 text-red-400">
                         <span className="w-3 h-3 bg-red-400 rounded-full animate-pulse"></span>
-                        Enregistrement en cours...
+                        {tr("Enregistrement en cours...")}
                       </div>
                       <button
                         onClick={stopRecording}
                         className="w-full bg-red-600 hover:bg-red-700 text-white py-2 rounded-lg"
                       >
-                        <i className="fas fa-stop mr-2"></i> Arrêter l'enregistrement
+                        <i className="fas fa-stop mr-2"></i>{" "}{tr("Arrêter l'enregistrement")}
                       </button>
                     </div>
                   )}
@@ -1056,7 +1058,7 @@ export default function DefiEducatifContent({ userData }: DefiEducatifContentPro
                         }}
                         className="w-full bg-gray-600 hover:bg-gray-700 text-white py-2 rounded-lg"
                       >
-                        <i className="fas fa-redo mr-2"></i> Réenregistrer
+                        <i className="fas fa-redo mr-2"></i>{" "}{tr("Réenregistrer")}
                       </button>
                     </div>
                   )}
@@ -1070,7 +1072,7 @@ export default function DefiEducatifContent({ userData }: DefiEducatifContentPro
                       onClick={() => startRecording('video', 'response')}
                       className="w-full bg-gradient-to-r from-purple-500 to-pink-500 hover:from-purple-600 hover:to-pink-600 text-white py-3 rounded-lg font-semibold transition-all"
                     >
-                      <i className="fas fa-video mr-2"></i> Enregistrer une réponse vidéo
+                      <i className="fas fa-video mr-2"></i>{" "}{tr("Enregistrer une réponse vidéo")}
                     </button>
                   )}
                   
@@ -1078,13 +1080,13 @@ export default function DefiEducatifContent({ userData }: DefiEducatifContentPro
                     <div className="space-y-2">
                       <div className="flex items-center gap-2 text-red-400">
                         <span className="w-3 h-3 bg-red-400 rounded-full animate-pulse"></span>
-                        Enregistrement en cours...
+                        {tr("Enregistrement en cours...")}
                       </div>
                       <button
                         onClick={stopRecording}
                         className="w-full bg-red-600 hover:bg-red-700 text-white py-2 rounded-lg"
                       >
-                        <i className="fas fa-stop mr-2"></i> Arrêter l'enregistrement
+                        <i className="fas fa-stop mr-2"></i>{" "}{tr("Arrêter l'enregistrement")}
                       </button>
                     </div>
                   )}
@@ -1099,7 +1101,7 @@ export default function DefiEducatifContent({ userData }: DefiEducatifContentPro
                         }}
                         className="w-full bg-gray-600 hover:bg-gray-700 text-white py-2 rounded-lg"
                       >
-                        <i className="fas fa-redo mr-2"></i> Réenregistrer
+                        <i className="fas fa-redo mr-2"></i>{" "}{tr("Réenregistrer")}
                       </button>
                     </div>
                   )}
@@ -1114,14 +1116,14 @@ export default function DefiEducatifContent({ userData }: DefiEducatifContentPro
                     ((responseMode === 'audio' || responseMode === 'video') && !recordedBlob)}
                   className="flex-1 bg-gradient-to-r from-blue-500 to-indigo-500 hover:from-blue-600 hover:to-indigo-600 disabled:bg-gray-400 text-white py-3 rounded-lg font-semibold transition-all"
                 >
-                  <i className="fas fa-share mr-2"></i> Envoyer la réponse
+                  <i className="fas fa-share mr-2"></i>{" "}{tr("Envoyer la réponse")}
                 </button>
                 <button
                   onClick={() => submitAnswer(currentQuestion.id, true)}
                   disabled={loading}
                   className="bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-lg"
                 >
-                  Refuser
+                  {tr("Refuser")}
                 </button>
               </div>
             </div>
@@ -1132,7 +1134,7 @@ export default function DefiEducatifContent({ userData }: DefiEducatifContentPro
             <div className="bg-white/10 backdrop-blur-lg rounded-xl p-6 border border-white/20">
               <div className="flex items-center gap-3 mb-4">
                 <i className="fas fa-check-circle text-2xl text-yellow-400"></i>
-                <h2 className="text-xl font-bold text-yellow-400">Validation</h2>
+                <h2 className="text-xl font-bold text-yellow-400">{tr("Validation")}</h2>
               </div>
               
               {getPendingAnswers().length > 0 ? (
@@ -1140,20 +1142,20 @@ export default function DefiEducatifContent({ userData }: DefiEducatifContentPro
                   {getPendingAnswers().map((answer) => (
                     <div key={answer.id} className="bg-white/5 rounded-lg p-4 border border-white/10">
                       <div className="mb-3">
-                        <strong className="text-white">Réponse reçue :</strong>
+                        <strong className="text-white">{tr("Réponse reçue :")}</strong>
                         <div className="text-white/80 mt-2">
                           {answer.isVoluntaryRefusal ? (
-                            <span className="text-red-400 font-semibold">Refus volontaire</span>
+                            <span className="text-red-400 font-semibold">{tr("Refus volontaire")}</span>
                           ) : answer.answerType === 'text' ? (
                             <span>{answer.answerContent}</span>
                           ) : answer.answerType === 'audio' && answer.answerMediaUrl ? (
                             <div>
-                              <p className="mb-2">Réponse audio</p>
+                              <p className="mb-2">{tr("Réponse audio")}</p>
                               <audio src={answer.answerMediaUrl.startsWith('http') ? answer.answerMediaUrl : `${API_ORIGIN}${answer.answerMediaUrl}`} controls className="w-full"></audio>
                             </div>
                           ) : answer.answerType === 'video' && answer.answerMediaUrl ? (
                             <div>
-                              <p className="mb-2">Réponse vidéo</p>
+                              <p className="mb-2">{tr("Réponse vidéo")}</p>
                               <video src={answer.answerMediaUrl.startsWith('http') ? answer.answerMediaUrl : `${API_ORIGIN}${answer.answerMediaUrl.startsWith('/') ? answer.answerMediaUrl : '/' + answer.answerMediaUrl}`} controls className="w-full rounded-lg"></video>
                             </div>
                           ) : (
@@ -1169,21 +1171,21 @@ export default function DefiEducatifContent({ userData }: DefiEducatifContentPro
                           disabled={loading}
                           className="flex-1 bg-gradient-to-r from-green-500 to-emerald-500 hover:from-green-600 hover:to-emerald-600 text-white py-2 rounded-lg font-semibold transition-all"
                         >
-                          <i className="fas fa-check-circle mr-2"></i> Bonne réponse
+                          <i className="fas fa-check-circle mr-2"></i>{" "}{tr("Bonne réponse")}
                         </button>
                         <button
                           onClick={() => validateAnswer(answer.id, 'wrong')}
                           disabled={loading}
                           className="flex-1 bg-gradient-to-r from-orange-500 to-red-500 hover:from-orange-600 hover:to-red-600 text-white py-2 rounded-lg font-semibold transition-all"
                         >
-                          <i className="fas fa-times-circle mr-2"></i> Mauvaise réponse
+                          <i className="fas fa-times-circle mr-2"></i>{" "}{tr("Mauvaise réponse")}
                         </button>
                         <button
                           onClick={() => validateAnswer(answer.id, 'refuse')}
                           disabled={loading}
                           className="bg-gradient-to-r from-gray-600 to-gray-700 hover:from-gray-700 hover:to-gray-800 text-white px-4 py-2 rounded-lg"
                         >
-                          <i className="fas fa-ban mr-2"></i> Refuser la réponse
+                          <i className="fas fa-ban mr-2"></i>{" "}{tr("Refuser la réponse")}
                         </button>
                       </div>
                     </div>
@@ -1191,7 +1193,7 @@ export default function DefiEducatifContent({ userData }: DefiEducatifContentPro
                 </div>
               ) : (
                 <div className="bg-white/5 rounded-lg p-4 text-center">
-                  <p className="text-white/70">Aucune réponse en attente de validation</p>
+                  <p className="text-white/70">{tr("Aucune réponse en attente de validation")}</p>
                 </div>
               )}
             </div>
@@ -1201,21 +1203,21 @@ export default function DefiEducatifContent({ userData }: DefiEducatifContentPro
           <div className="bg-white/10 backdrop-blur-lg rounded-xl p-6 border border-white/20">
             <div className="flex items-center gap-2 mb-4">
               <i className="fas fa-clipboard-list text-yellow-400"></i>
-              <h2 className="text-xl font-bold text-red-400">Journal des transactions</h2>
+              <h2 className="text-xl font-bold text-red-400">{tr("Journal des transactions")}</h2>
             </div>
             <div className="space-y-2 max-h-60 overflow-y-auto">
               {transactionLog.length > 0 ? (
                 transactionLog.map((log, idx) => (
                   <div key={idx} className="bg-white/5 rounded-lg p-3 border-l-4 border-yellow-400">
                     <div className="flex justify-between items-start mb-1">
-                      <span className="text-white font-semibold">{log.sender === 'system' ? 'Système' : log.sender}</span>
+                      <span className="text-white font-semibold">{log.sender === 'system' ? tr("Système") : log.sender}</span>
                       <span className="text-white/70 text-sm">{log.time}</span>
                     </div>
                     <div className="text-white/80">{log.message}</div>
                   </div>
                 ))
               ) : (
-                <div className="text-white/70 text-center py-4">Aucune transaction pour le moment</div>
+                <div className="text-white/70 text-center py-4">{tr("Aucune transaction pour le moment")}</div>
               )}
             </div>
           </div>
@@ -1223,10 +1225,10 @@ export default function DefiEducatifContent({ userData }: DefiEducatifContentPro
           {/* Barre de statut */}
           <div className="bg-white/10 backdrop-blur-lg rounded-xl p-4 border border-white/20 flex justify-between items-center">
             <div className="text-white">
-              <strong>Statut :</strong> <span>{game.status === 'waiting' ? 'En attente d\'une question' : game.status === 'active' ? 'Jeu actif' : game.status}</span>
+              <strong>{tr("Statut :")}</strong> <span>{game.status === 'waiting' ? tr("En attente d'une question") : game.status === 'active' ? tr("Jeu actif") : game.status}</span>
             </div>
             <div className="bg-yellow-400 text-gray-900 px-4 py-2 rounded-full font-semibold">
-              Tour actuel : {game.currentPlayerTurn || 'En attente'}
+              {tr("Tour actuel :")}{" "}{game.currentPlayerTurn || 'En attente'}
             </div>
           </div>
 
@@ -1234,7 +1236,7 @@ export default function DefiEducatifContent({ userData }: DefiEducatifContentPro
             onClick={() => setCurrentView('menu')}
             className="w-full bg-gray-600 hover:bg-gray-700 text-white py-2 px-4 rounded-lg whitespace-nowrap shrink-0"
           >
-            ← Retour
+            {tr("← Retour")}
           </button>
         </div>
       </div>
@@ -1251,27 +1253,27 @@ export default function DefiEducatifContent({ userData }: DefiEducatifContentPro
         <div className="max-w-7xl mx-auto space-y-6">
           <div className="bg-white/10 backdrop-blur-lg rounded-xl p-6 border border-white/20">
             <div className="flex flex-wrap justify-between items-center mb-4 gap-3">
-              <h2 className="text-2xl font-bold text-white">⚖️ Vue Jury</h2>
+              <h2 className="text-2xl font-bold text-white">{tr("⚖️ Vue Jury")}</h2>
               <button
                 onClick={() => setCurrentView('menu')}
                 className="bg-gray-200 hover:bg-gray-300 px-4 py-2 rounded-lg"
               >
-                Retour au menu
+                {tr("Retour au menu")}
               </button>
             </div>
 
             {/* Total de points */}
             <div className="bg-white/5 rounded-lg p-4 mb-4">
               <div className="flex justify-between items-center mb-2">
-                <p className="text-white">Total de points actuel</p>
+                <p className="text-white">{tr("Total de points actuel")}</p>
                 <p className="text-2xl font-bold text-yellow-400">
-                  {(game.deposit?.currentAmount || game.depositAmount || 0).toLocaleString()} pts
+                  {(game.deposit?.currentAmount || game.depositAmount || 0).toLocaleString()}{" "}{tr("pts")}
                 </p>
               </div>
               <div className="flex gap-2">
                 <input
                   type="number"
-                  placeholder="Nombre de points"
+                  placeholder={tr("Nombre de points")}
                   value={rechargeAmount}
                   onChange={(e) => setRechargeAmount(e.target.value)}
                   className="flex-1 bg-white/10 border border-white/20 rounded-lg px-3 py-2 text-white placeholder-white/50"
@@ -1281,7 +1283,7 @@ export default function DefiEducatifContent({ userData }: DefiEducatifContentPro
                   disabled={loading || !rechargeAmount}
                   className="bg-purple-600 hover:bg-purple-700 text-white px-4 py-2 rounded-lg"
                 >
-                  Recharger
+                  {tr("Recharger")}
                 </button>
               </div>
             </div>
@@ -1289,18 +1291,18 @@ export default function DefiEducatifContent({ userData }: DefiEducatifContentPro
             {/* Question en cours */}
             {currentQuestion && (
               <div className="bg-white/5 rounded-lg p-4 mb-4">
-                <h3 className="font-semibold text-white mb-2">Question en cours</h3>
+                <h3 className="font-semibold text-white mb-2">{tr("Question en cours")}</h3>
                 <div className="text-white/80">
                   {currentQuestion.questionType === 'text' && currentQuestion.questionContent}
                   {currentQuestion.questionType === 'audio' && currentQuestion.questionMediaUrl && (
                     <div>
-                      <p className="mb-2">Question audio</p>
+                      <p className="mb-2">{tr("Question audio")}</p>
                       <audio src={currentQuestion.questionMediaUrl.startsWith('http') ? currentQuestion.questionMediaUrl : `${API_ORIGIN}${currentQuestion.questionMediaUrl.startsWith('/') ? currentQuestion.questionMediaUrl : '/' + currentQuestion.questionMediaUrl}`} controls className="w-full"></audio>
                     </div>
                   )}
                   {currentQuestion.questionType === 'video' && currentQuestion.questionMediaUrl && (
                     <div>
-                      <p className="mb-2">Question vidéo</p>
+                      <p className="mb-2">{tr("Question vidéo")}</p>
                       <video src={currentQuestion.questionMediaUrl.startsWith('http') ? currentQuestion.questionMediaUrl : `${API_ORIGIN}${currentQuestion.questionMediaUrl.startsWith('/') ? currentQuestion.questionMediaUrl : '/' + currentQuestion.questionMediaUrl}`} controls className="w-full rounded-lg"></video>
                     </div>
                   )}
@@ -1311,14 +1313,14 @@ export default function DefiEducatifContent({ userData }: DefiEducatifContentPro
             {/* Réponses en attente */}
             {pendingAnswers.length > 0 ? (
               <div className="space-y-4">
-                <h3 className="font-semibold text-white">Réponses en attente de validation</h3>
+                <h3 className="font-semibold text-white">{tr("Réponses en attente de validation")}</h3>
                 {pendingAnswers.map((answer) => (
                   <div key={answer.id} className="bg-white/5 rounded-lg p-4 border-2 border-white/20">
                     <div className="flex justify-between items-start mb-2">
                       <div>
                         <p className="font-semibold text-white">{answer.numeroH}</p>
                         {answer.isVoluntaryRefusal ? (
-                          <p className="text-red-400 font-semibold">Refus volontaire</p>
+                          <p className="text-red-400 font-semibold">{tr("Refus volontaire")}</p>
                         ) : (
                           <p className="text-white/80">{answer.answerContent}</p>
                         )}
@@ -1330,21 +1332,21 @@ export default function DefiEducatifContent({ userData }: DefiEducatifContentPro
                         disabled={loading}
                         className="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-lg"
                       >
-                        ✓ Bonne réponse
+                        {tr("✓ Bonne réponse")}
                       </button>
                       <button
                         onClick={() => validateAnswer(answer.id, 'wrong')}
                         disabled={loading}
                         className="bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-lg"
                       >
-                        ✗ Mauvaise réponse
+                        {tr("✗ Mauvaise réponse")}
                       </button>
                       <button
                         onClick={() => validateAnswer(answer.id, 'refuse')}
                         disabled={loading}
                         className="bg-orange-600 hover:bg-orange-700 text-white px-4 py-2 rounded-lg"
                       >
-                        Refuser la réponse
+                        {tr("Refuser la réponse")}
                       </button>
                     </div>
                   </div>
@@ -1352,7 +1354,7 @@ export default function DefiEducatifContent({ userData }: DefiEducatifContentPro
               </div>
             ) : (
               <div className="bg-white/5 rounded-lg p-4 text-center">
-                <p className="text-white/80">Aucune réponse en attente</p>
+                <p className="text-white/80">{tr("Aucune réponse en attente")}</p>
               </div>
             )}
           </div>
@@ -1361,5 +1363,5 @@ export default function DefiEducatifContent({ userData }: DefiEducatifContentPro
     );
   }
 
-  return <div className="min-h-screen bg-gray-900 text-white flex items-center justify-center">Chargement...</div>;
+  return <div className="min-h-screen bg-gray-900 text-white flex items-center justify-center">{tr("Chargement...")}</div>;
 }

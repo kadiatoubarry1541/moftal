@@ -668,7 +668,7 @@ const pul: Record<string, string> = {
   'footer.tagline': "Tawi e iyiɗe Aadama",
   'footer.system': "Galle & Golluuje",
   'footer.conditions': "Laawol huutoraade",
-  'footer.privacy': "Politique de Confidentialité",
+  'footer.privacy': "Doosɗe suturo",
   'footer.pro_space': 'Moftal · Fanɗe Kawɗo',
 
   // Boutons

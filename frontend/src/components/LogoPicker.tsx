@@ -1,3 +1,4 @@
+import { useTraduction } from "../i18n/traduction";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { SECTOR_ICONS } from "./sectorIcons";
 import type { IconEntry } from "./iconLibrary";
@@ -102,6 +103,7 @@ export default function LogoPicker({
    *  (sur téléphone, on ne voit pas toujours le bouton « Utiliser ce logo »). */
   onChange?: (dataUrl: string) => void;
 }) {
+  const { tr } = useTraduction()
   const [tpl, setTpl] = useState<LogoTemplateId>("icon_text");
   const [text, setText] = useState(defaultText);
   const [scale, setScale] = useState(1);
@@ -243,21 +245,21 @@ export default function LogoPicker({
   return (
     <div className="mt-3 p-4 rounded-xl border-2 border-orange-200 bg-orange-50/50 dark:bg-orange-900/10 dark:border-orange-800">
       <div className="flex items-start justify-between gap-2 mb-1">
-        <p className="text-sm font-semibold text-gray-800 dark:text-gray-100">🤖 Logos proposés automatiquement pour votre activité</p>
+        <p className="text-sm font-semibold text-gray-800 dark:text-gray-100">{tr("🤖 Logos proposés automatiquement pour votre activité")}</p>
         <button type="button" onClick={resetToAiSuggestion} disabled={!initialState.current}
           className="text-[11px] font-semibold text-gray-500 hover:text-orange-600 disabled:opacity-30 whitespace-nowrap flex-shrink-0">
-          ↺ Réinitialiser
+          {tr("↺ Réinitialiser")}
         </button>
       </div>
       {autoMatched && (
         <p className="text-xs text-green-700 dark:text-green-400 font-medium mb-2">
-          ✨ Icône choisie automatiquement d'après le nom saisi — modifiable ci-dessous.
+          {tr("✨ Icône choisie automatiquement d'après le nom saisi — modifiable ci-dessous.")}
         </p>
       )}
       {loadingLibrary && (
-        <p className="text-xs text-gray-400 mb-2">Génération en cours...</p>
+        <p className="text-xs text-gray-400 mb-2">{tr("Génération en cours...")}</p>
       )}
-      <p className="text-xs text-gray-500 dark:text-gray-400 mb-3">Choisissez le style qui vous plaît, ou laissez tel quel.</p>
+      <p className="text-xs text-gray-500 dark:text-gray-400 mb-3">{tr("Choisissez le style qui vous plaît, ou laissez tel quel.")}</p>
 
       <div className="grid grid-cols-3 gap-3 mb-4">
         {TEMPLATES.map(t => {
@@ -281,10 +283,10 @@ export default function LogoPicker({
           <div
             className={`w-24 h-24 rounded-xl overflow-hidden border-2 border-orange-300 ${darkPreview ? "bg-gray-800" : transparent ? "bg-[repeating-conic-gradient(#e5e7eb_0%_25%,white_0%_50%)] bg-[length:14px_14px]" : "bg-white"}`}
           >
-            <img src={preview} alt="Aperçu" className="w-full h-full object-contain" />
+            <img src={preview} alt={tr("Aperçu")} className="w-full h-full object-contain" />
           </div>
           <button type="button" onClick={() => setDarkPreview(v => !v)} className="text-[9px] text-gray-400 hover:text-orange-600">
-            {darkPreview ? "🌙 Fond sombre" : "☀️ Fond clair"}
+            {darkPreview ? tr("🌙 Fond sombre") : tr("☀️ Fond clair")}
           </button>
         </div>
         <div className="flex flex-col items-center gap-1 flex-shrink-0">
@@ -292,17 +294,17 @@ export default function LogoPicker({
             className={`w-20 h-20 overflow-hidden border-2 border-orange-300 shadow-md ${darkPreview ? "bg-gray-800" : transparent ? "bg-[repeating-conic-gradient(#e5e7eb_0%_25%,white_0%_50%)] bg-[length:14px_14px]" : "bg-white"}`}
             style={{ borderRadius: "22%" }}
           >
-            <img src={preview} alt="Aperçu icône app" className="w-full h-full object-contain" />
+            <img src={preview} alt={tr("Aperçu icône app")} className="w-full h-full object-contain" />
           </div>
-          <span className="text-[9px] text-gray-400">Icône app</span>
+          <span className="text-[9px] text-gray-400">{tr("Icône app")}</span>
         </div>
         <div className="flex-1 space-y-2 min-w-0">
           <div>
             <div className="flex items-center justify-between gap-2">
-              <label className="text-xs font-semibold text-gray-600 dark:text-gray-300">Texte sur le logo</label>
+              <label className="text-xs font-semibold text-gray-600 dark:text-gray-300">{tr("Texte sur le logo")}</label>
               <button type="button" onClick={suggestFromText} disabled={!library}
                 className="text-[11px] font-semibold text-orange-600 hover:text-orange-700 disabled:opacity-40 whitespace-nowrap">
-                🤖 Re-suggérer une icône
+                {tr("🤖 Re-suggérer une icône")}
               </button>
             </div>
             <input
@@ -311,11 +313,11 @@ export default function LogoPicker({
               onChange={e => setText(e.target.value)}
               maxLength={40}
               className="w-full px-3 py-1.5 border border-gray-300 rounded-lg text-sm bg-white dark:bg-gray-700 dark:border-gray-600"
-              placeholder="Nom de votre établissement"
+              placeholder={tr("Nom de votre établissement")}
             />
           </div>
           <div>
-            <label className="text-xs font-semibold text-gray-600 dark:text-gray-300">Taille de l'icône ({Math.round(scale * 100)}%)</label>
+            <label className="text-xs font-semibold text-gray-600 dark:text-gray-300">{tr("Taille de l'icône (")}{Math.round(scale * 100)}%)</label>
             <input
               type="range" min={0.6} max={1.3} step={0.05}
               value={scale} onChange={e => setScale(Number(e.target.value))}
@@ -327,13 +329,13 @@ export default function LogoPicker({
 
       {lowContrast && (
         <p className="text-xs text-red-600 dark:text-red-400 font-medium mb-3 -mt-2">
-          ⚠️ Ces couleurs sont peu lisibles ensemble. Essayez un contraste plus fort entre la couleur principale et celle du texte.
+          {tr("⚠️ Ces couleurs sont peu lisibles ensemble. Essayez un contraste plus fort entre la couleur principale et celle du texte.")}
         </p>
       )}
 
       <div className="grid grid-cols-2 gap-3 mb-3">
         <div>
-          <label className="text-xs font-semibold text-gray-600 dark:text-gray-300 block mb-1">Couleur principale</label>
+          <label className="text-xs font-semibold text-gray-600 dark:text-gray-300 block mb-1">{tr("Couleur principale")}</label>
           <div className="flex items-center gap-1.5 flex-wrap">
             {COLOR_SWATCHES.map(c => (
               <button key={c} type="button" onClick={() => setBrandColor(c)}
@@ -341,15 +343,15 @@ export default function LogoPicker({
                 style={{ backgroundColor: c }} title={c} />
             ))}
             <input type="color" value={brandColor} onChange={e => setBrandColor(e.target.value)}
-              className="w-6 h-6 rounded-full border-2 border-dashed border-gray-300 cursor-pointer p-0 bg-transparent" title="Autre couleur" />
+              className="w-6 h-6 rounded-full border-2 border-dashed border-gray-300 cursor-pointer p-0 bg-transparent" title={tr("Autre couleur")} />
           </div>
         </div>
         <div>
-          <label className="text-xs font-semibold text-gray-600 dark:text-gray-300 block mb-1">Couleur du texte</label>
+          <label className="text-xs font-semibold text-gray-600 dark:text-gray-300 block mb-1">{tr("Couleur du texte")}</label>
           <div className="flex items-center gap-1.5 flex-wrap">
             <button type="button" onClick={() => setTextColor(null)}
               className={`px-2 h-6 rounded-full border-2 text-[10px] font-semibold ${textColor === null ? "border-gray-800 dark:border-white" : "border-gray-300"}`}>
-              Auto
+              {tr("Auto")}
             </button>
             {["#ffffff", "#000000"].map(c => (
               <button key={c} type="button" onClick={() => setTextColor(c)}
@@ -357,19 +359,19 @@ export default function LogoPicker({
                 style={{ backgroundColor: c }} title={c} />
             ))}
             <input type="color" value={textColor || "#000000"} onChange={e => setTextColor(e.target.value)}
-              className="w-6 h-6 rounded-full border-2 border-dashed border-gray-300 cursor-pointer p-0 bg-transparent" title="Autre couleur" />
+              className="w-6 h-6 rounded-full border-2 border-dashed border-gray-300 cursor-pointer p-0 bg-transparent" title={tr("Autre couleur")} />
           </div>
         </div>
       </div>
 
       <div className="mb-3">
-        <label className="text-xs font-semibold text-gray-600 dark:text-gray-300 block mb-1">Police d'écriture</label>
+        <label className="text-xs font-semibold text-gray-600 dark:text-gray-300 block mb-1">{tr("Police d'écriture")}</label>
         <div className="flex items-center gap-1.5 flex-wrap">
           {FONTS.map(f => (
             <button key={f.id} type="button" onClick={() => setFontFamily(f.id)}
               className={`px-2.5 py-1 rounded-lg border-2 text-[11px] font-semibold ${fontFamily === f.id ? "border-orange-500 bg-orange-100 text-orange-700" : "border-gray-200 text-gray-600"}`}
               style={{ fontFamily: f.stack }}>
-              {f.label}
+              {tr(f.label)}
             </button>
           ))}
         </div>
@@ -378,56 +380,56 @@ export default function LogoPicker({
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2 mb-4">
         <label className="flex items-center gap-1.5 text-xs font-semibold text-gray-600 dark:text-gray-300">
           <input type="checkbox" checked={transparent} onChange={e => setTransparent(e.target.checked)} />
-          Fond transparent
+          {tr("Fond transparent")}
         </label>
         <label className="flex items-center gap-1.5 text-xs font-semibold text-gray-600 dark:text-gray-300">
           <input type="checkbox" checked={useGradient} onChange={e => setUseGradient(e.target.checked)} disabled={transparent && tpl !== "outline"} />
-          Dégradé
+          {tr("Dégradé")}
         </label>
         {useGradient && (
           <input type="color" value={gradientColor} onChange={e => setGradientColor(e.target.value)}
-            className="w-6 h-6 rounded-full border-2 border-dashed border-gray-300 cursor-pointer p-0 bg-transparent" title="2e couleur du dégradé" />
+            className="w-6 h-6 rounded-full border-2 border-dashed border-gray-300 cursor-pointer p-0 bg-transparent" title={tr("2e couleur du dégradé")} />
         )}
         <label className="flex items-center gap-1.5 text-xs font-semibold text-gray-600 dark:text-gray-300">
           <input type="checkbox" checked={twoLines} onChange={e => setTwoLines(e.target.checked)} disabled={tpl === "icon"} />
-          Texte sur 2 lignes
+          {tr("Texte sur 2 lignes")}
         </label>
         <label className="flex items-center gap-1.5 text-xs font-semibold text-gray-600 dark:text-gray-300">
           <input type="checkbox" checked={shadow} onChange={e => setShadow(e.target.checked)} />
-          Ombre portée
+          {tr("Ombre portée")}
         </label>
       </div>
 
       <details className="mb-4">
         <summary className="text-xs font-semibold text-gray-600 dark:text-gray-300 cursor-pointer select-none">
-          ⚙️ Réglages avancés (position, contour)
+          {tr("⚙️ Réglages avancés (position, contour)")}
         </summary>
         <div className="mt-3 space-y-3 pl-1">
           {(tpl === "outline" || tpl === "icon_side_text") && (
             <div>
-              <label className="text-xs font-semibold text-gray-600 dark:text-gray-300">Épaisseur du contour ({strokeWidth}px)</label>
+              <label className="text-xs font-semibold text-gray-600 dark:text-gray-300">{tr("Épaisseur du contour (")}{strokeWidth}px)</label>
               <input type="range" min={4} max={30} step={1} value={strokeWidth}
                 onChange={e => setStrokeWidth(Number(e.target.value))} className="w-full" />
             </div>
           )}
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="text-xs font-semibold text-gray-600 dark:text-gray-300">Icône ↔ horizontal</label>
+              <label className="text-xs font-semibold text-gray-600 dark:text-gray-300">{tr("Icône ↔ horizontal")}</label>
               <input type="range" min={-60} max={60} step={2} value={iconOffsetX}
                 onChange={e => setIconOffsetX(Number(e.target.value))} className="w-full" />
             </div>
             <div>
-              <label className="text-xs font-semibold text-gray-600 dark:text-gray-300">Icône ↕ vertical</label>
+              <label className="text-xs font-semibold text-gray-600 dark:text-gray-300">{tr("Icône ↕ vertical")}</label>
               <input type="range" min={-60} max={60} step={2} value={iconOffsetY}
                 onChange={e => setIconOffsetY(Number(e.target.value))} className="w-full" />
             </div>
             <div>
-              <label className="text-xs font-semibold text-gray-600 dark:text-gray-300">Texte ↔ horizontal</label>
+              <label className="text-xs font-semibold text-gray-600 dark:text-gray-300">{tr("Texte ↔ horizontal")}</label>
               <input type="range" min={-60} max={60} step={2} value={textOffsetX}
                 onChange={e => setTextOffsetX(Number(e.target.value))} className="w-full" />
             </div>
             <div>
-              <label className="text-xs font-semibold text-gray-600 dark:text-gray-300">Texte ↕ vertical</label>
+              <label className="text-xs font-semibold text-gray-600 dark:text-gray-300">{tr("Texte ↕ vertical")}</label>
               <input type="range" min={-60} max={60} step={2} value={textOffsetY}
                 onChange={e => setTextOffsetY(Number(e.target.value))} className="w-full" />
             </div>
@@ -438,7 +440,7 @@ export default function LogoPicker({
       {!showBrowser ? (
         <button type="button" onClick={openBrowser}
           className="w-full mb-4 min-h-[40px] px-4 py-2 rounded-lg border-2 border-dashed border-orange-300 text-orange-700 text-sm font-semibold hover:bg-orange-100 transition-colors">
-          🔍 Choisir une autre icône (plus de 1000 disponibles)
+          {tr("🔍 Choisir une autre icône (plus de 1000 disponibles)")}
         </button>
       ) : (
         <div className="mb-4">
@@ -446,10 +448,10 @@ export default function LogoPicker({
             type="text"
             value={search}
             onChange={e => setSearch(e.target.value)}
-            placeholder="Rechercher une icône (ex: car, food, tool, phone...)"
+            placeholder={tr("Rechercher une icône (ex: car, food, tool, phone...)")}
             className="w-full mb-2 px-3 py-1.5 border border-gray-300 rounded-lg text-sm bg-white dark:bg-gray-700 dark:border-gray-600"
           />
-          {loadingLibrary && <p className="text-xs text-gray-500">Chargement de la bibliothèque d'icônes...</p>}
+          {loadingLibrary && <p className="text-xs text-gray-500">{tr("Chargement de la bibliothèque d'icônes...")}</p>}
           {library && (
             <div className="grid grid-cols-6 sm:grid-cols-8 gap-1.5 max-h-56 overflow-y-auto p-1 bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700">
               {searchResults.map(name => {
@@ -468,7 +470,7 @@ export default function LogoPicker({
                 );
               })}
               {searchResults.length === 0 && (
-                <p className="col-span-full text-xs text-gray-400 p-2">Aucune icône trouvée, essayez un autre mot.</p>
+                <p className="col-span-full text-xs text-gray-400 p-2">{tr("Aucune icône trouvée, essayez un autre mot.")}</p>
               )}
             </div>
           )}
@@ -477,20 +479,20 @@ export default function LogoPicker({
 
       <div className="mb-3">
         <div className="flex items-center justify-between mb-1.5">
-          <label className="text-xs font-semibold text-gray-600 dark:text-gray-300">Comparer plusieurs essais ({drafts.length}/{MAX_DRAFTS})</label>
+          <label className="text-xs font-semibold text-gray-600 dark:text-gray-300">{tr("Comparer plusieurs essais (")}{drafts.length}/{MAX_DRAFTS})</label>
           <button type="button" onClick={saveDraft} disabled={drafts.length >= MAX_DRAFTS}
             className="text-[11px] font-semibold text-orange-600 hover:text-orange-700 disabled:opacity-40 whitespace-nowrap">
-            💾 Sauvegarder cet essai
+            {tr("💾 Sauvegarder cet essai")}
           </button>
         </div>
         {drafts.length > 0 && (
           <div className="flex items-center gap-2 flex-wrap">
             {drafts.map(d => (
               <div key={d.id} className="relative w-14 h-14 rounded-lg border-2 border-gray-200 overflow-hidden bg-white group">
-                <img src={d.dataUrl} alt="Essai" className="w-full h-full object-contain" />
+                <img src={d.dataUrl} alt={tr("Essai")} className="w-full h-full object-contain" />
                 <button type="button" onClick={() => onConfirm(d.dataUrl)}
                   className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 flex items-center justify-center text-white text-[10px] font-bold transition-opacity">
-                  Choisir
+                  {tr("Choisir")}
                 </button>
                 <button type="button" onClick={() => removeDraft(d.id)}
                   className="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-gray-700 text-white text-[9px] flex items-center justify-center">
@@ -505,19 +507,19 @@ export default function LogoPicker({
       <div className="flex flex-wrap gap-2">
         <button type="button" onClick={() => onConfirm(preview)}
           className="flex-1 min-h-[40px] px-4 py-2 rounded-lg bg-orange-500 hover:bg-orange-600 text-white text-sm font-bold transition-colors">
-          ✅ Utiliser ce logo
+          {tr("✅ Utiliser ce logo")}
         </button>
         <button type="button" onClick={() => downloadLogoPng(preview, `${(text || "logo").trim().replace(/\s+/g, "_")}.png`)}
           className="min-h-[40px] px-3 py-2 rounded-lg border-2 border-orange-300 text-orange-700 text-sm font-semibold hover:bg-orange-100">
-          ⬇️ PNG
+          {tr("⬇️ PNG")}
         </button>
         <button type="button" onClick={() => downloadLogoSvg(previewSvg, `${(text || "logo").trim().replace(/\s+/g, "_")}.svg`)}
           className="min-h-[40px] px-3 py-2 rounded-lg border-2 border-orange-300 text-orange-700 text-sm font-semibold hover:bg-orange-100">
-          ⬇️ SVG
+          {tr("⬇️ SVG")}
         </button>
         <button type="button" onClick={onCancel}
           className="min-h-[40px] px-4 py-2 rounded-lg border border-gray-300 text-gray-600 text-sm font-semibold hover:bg-gray-100">
-          Annuler
+          {tr("Annuler")}
         </button>
       </div>
     </div>
