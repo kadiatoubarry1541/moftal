@@ -69,5 +69,8 @@
   },
   "devDependencies": {
     "socket.io-client": "^4.8.4"
+  },
+  "optionalDependencies": {
+    "sharp": "^0.35.6"
   }
 }
