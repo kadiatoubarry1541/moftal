@@ -16,6 +16,7 @@ import { Op } from 'sequelize';
 import ProfessionalAccount from '../models/ProfessionalAccount.js';
 import User from '../models/User.js';
 import Notification from '../models/Notification.js';
+import Professor from '../models/Professor.js';
 import { GRACE_MOIS_VISIBILITE } from '../middleware/gestionAccessGuard.js';
 import { sequelize } from '../config/database.js';
 import {
@@ -141,6 +142,16 @@ export async function runSubscriptionCheck() {
     const troisMois = await ProfessionalAccount.findAll({
       where: { subscriptionStatus: 'overdue', subscriptionValidUntil: { [Op.gt]: veille, [Op.lte]: limite } },
     });
+    const profs = (debut, fin) => Professor.findAll({ where: { isActive: true, subscriptionValidUntil: { [Op.gt]: debut, [Op.lte]: fin } } });
+    for (const p of await profs(new Date(Date.now() - 24 * 60 * 60 * 1000), new Date())) {
+      await Notification.createNotification({
+        recipientNumeroH: p.numeroH || p.createdBy,
+        type: 'subscription_expired',
+        title: 'Abonnement professeur terminé',
+        message: 'Votre fiche reste visible et reçoit toujours des demandes. Réglez votre abonnement dans Éducation → Professeurs disponibles pour les voir : tout est gardé.',
+      }).catch((e) => console.error('Notification professeur :', e.message));
+    }
+    troisMois.push(...await profs(veille, limite));
     if (troisMois.length) {
       await Notification.createNotification({
         recipientNumeroH: ADMIN_NUMERO_H,

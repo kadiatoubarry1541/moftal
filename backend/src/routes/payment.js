@@ -3,6 +3,7 @@ import { authenticate, requireAdmin } from '../middleware/auth.js';
 import { isInspirAdmin, hasLivresAccess } from '../services/inspirAccess.js';
 import Payment from '../models/Payment.js';
 import ProfessionalAccount from '../models/ProfessionalAccount.js';
+import Professor from '../models/Professor.js';
 import User from '../models/User.js';
 import { FamilyTree } from '../models/additional.js';
 import DeveloppementDon from '../models/DeveloppementDon.js';
@@ -76,6 +77,8 @@ export const PRIX_OUTILS_HORS_AFRIQUE = PRIX_INFO_MOFTAL_HORS_AFRIQUE_AN;
 //    établissements ; 1 000 pour les ONG), jamais plus que la formule complète.
 export const PRIX_PRO_MOIS = { ecole: 15000, autre: 20000 };
 export const PRIX_VISIBILITE_MOIS = { ngo: 1000, clinic: 20000, supplier: 20000, enterprise: 20000, school: 15000, madrasa: 15000, autre: 10000 };
+// Professeur et médecin indépendants : Visibilité seulement, 10 000 (prix « autre »)
+const PERIODE_PROFESSEUR = { professeur_mois: 'mois', professeur_3mois: 'troisMois', professeur_an: 'an' };
 const TYPES_ECOLE = ['school', 'madrasa'];
 
 // ─── Vendeurs Échange (moftal_vendor) — prix par mois et par secteur ─────────
@@ -590,6 +593,13 @@ export async function computeAmountForPurpose(purpose, relatedId, user) {
     amount = tarifMensuel * moisDus;
   }
 
+  // ── Abonnement d'un professeur indépendant (Visibilité) — relatedId = sa fiche ──
+  if (PERIODE_PROFESSEUR[purpose]) {
+    const fiche = await Professor.findOne({ where: { numeroH: user?.numeroH || '', isActive: true } });
+    if (!fiche || fiche.id !== relatedId) return { error: 'Votre inscription de professeur doit être validée avant de payer.' };
+    amount = getPrixPro('professor', PERIODE_PROFESSEUR[purpose], pays, 'visibility');
+  }
+
   // ── Abonnement vendeur Échange (mensuel) ──────────────────────────────────
   if (purpose === 'vendeur_mois') {
     const vendorAcc = relatedId ? await ProfessionalAccount.findByPk(relatedId) : null;
@@ -935,6 +945,13 @@ export async function handlePostPayment(payment) {
         await proAcc.update(maj);
         console.log(`✅ Régularisation payée (${moisDus} mois) — compte ${payment.relatedId} | à jour jusqu'au ${nouvelleDate.toLocaleDateString()}`);
       }
+    }
+
+    // ── Professeur indépendant : les jours gratuits restants sont gardés ──
+    if (PERIODE_PROFESSEUR[payment.purpose]) {
+      const fiche = await Professor.findByPk(payment.relatedId);
+      if (!fiche) throw new Error(`Professeur ${payment.relatedId} introuvable`);
+      await fiche.update({ subscriptionValidUntil: calculerExpiration(PERIODE_PROFESSEUR[payment.purpose], fiche.finAbonnement) });
     }
 
     // ── Abonnement vendeur Échange (mensuel) : les jours gratuits restants sont gardés ──
