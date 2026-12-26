@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 
 test('formations et professeurs liés', { skip: !process.env.TEST_DB && 'TEST_DB non défini (pas de base de test)' }, async (t) => {
   mock.module(new URL('../src/middleware/auth.js', import.meta.url).href, {
-    namedExports: { authenticate: (_q, _r, n) => n(), requireAdmin: (_q, _r, n) => n() },
+    namedExports: { authenticate: (_q, _r, n) => n(), requireAdmin: (_q, _r, n) => n(), estAdminUtilisateur: () => false, PROVISIONAL_PREFIX: 'TMP-', MASTER_ADMIN_NUMEROS: [] },
   });
   await import('../src/routes/education.js'); // déclare les liens
   const { default: Formation } = await import('../src/models/Formation.js');

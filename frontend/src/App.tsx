@@ -38,6 +38,7 @@ const ForgotPassword = lazy(() => import("./pages/ForgotPassword").then(m => ({ 
 const Account = lazy(() => import("./pages/Account").then(m => ({ default: m.Account })));
 const RegistrationChoice = lazy(() => import("./pages/RegistrationChoice").then(m => ({ default: m.RegistrationChoice })));
 const FloatingGuideIA = lazy(() => import("./components/FloatingGuideIA").then(m => ({ default: m.FloatingGuideIA })));
+const ReceptionAppels = lazy(() => import("./components/ReceptionAppels").then(m => ({ default: m.ReceptionAppels })));
 const FloatingMessenger = lazy(() => import("./components/FloatingMessenger").then(m => ({ default: m.FloatingMessenger })));
 
 // Pages secondaires — lazy loaded (chargées à la demande)
@@ -60,7 +61,6 @@ const Probleme = lazy(() => import("./pages/Probleme"));
 const Journalistes = lazy(() => import("./pages/Journalistes"));
 const Transport = lazy(() => import("./pages/Transport"));
 const Mosquee = lazy(() => import("./pages/Mosquee"));
-const Madrasa = lazy(() => import("./pages/Madrasa"));
 const Beaute = lazy(() => import("./pages/Beaute"));
 const Juridique = lazy(() => import("./pages/Juridique"));
 const Artisans = lazy(() => import("./pages/Artisans"));
@@ -77,6 +77,8 @@ const AdminBadges = lazy(() => import("./pages/AdminBadges"));
 const AdminModeration = lazy(() => import("./pages/AdminModeration"));
 const AdminPoints = lazy(() => import("./pages/AdminPoints"));
 const AdminRetraits = lazy(() => import("./pages/AdminRetraits"));
+const AdminProfesseurs = lazy(() => import("./pages/AdminProfesseurs"));
+const AdminZakat = lazy(() => import("./pages/AdminZakat"));
 const AdminVerification = lazy(() => import("./pages/AdminVerification"));
 const AdminAmitieMessages = lazy(() => import("./pages/AdminAmitieMessages"));
 const AcheterPoints = lazy(() => import("./pages/AcheterPoints"));
@@ -170,14 +172,11 @@ const MoftalPay = lazy(() => import("./pages/MoftalPay"));
 const Quartier = lazy(() => import("./pages/Quartier"));
 const Info = lazy(() => import("./pages/Info"));
 const Developpement = lazy(() => import("./pages/Developpement"));
-const Antiquite = lazy(() => import("./pages/Antiquite"));
-const Prehistoire = lazy(() => import("./pages/Prehistoire"));
 const Guinee = lazy(() => import("./pages/Guinee"));
 const BasseGuinee = lazy(() => import("./pages/BasseGuinee"));
 const HauteGuinee = lazy(() => import("./pages/HauteGuinee"));
 const FoutaDjallon = lazy(() => import("./pages/FoutaDjallon"));
 const GuineeForestiere = lazy(() => import("./pages/GuineeForestiere"));
-const TrouverProfesseur = lazy(() => import("./pages/TrouverProfesseur"));
 const Activite1 = lazy(() => import("./pages/Activite1"));
 const Activite2 = lazy(() => import("./pages/Activite2"));
 const Activite3 = lazy(() => import("./pages/Activite3"));
@@ -733,7 +732,7 @@ function App() {
           <Route path="/immobilier" element={<Immobilier />} />
           <Route path="/restaurants" element={<Restaurants />} />
           <Route path="/mosquee" element={<Mosquee />} />
-          <Route path="/madrasa" element={<Madrasa />} />
+          <Route path="/madrasa" element={<Navigate to="/services?cat=education" replace />} />
           <Route path="/beaute" element={<Beaute />} />
           <Route path="/juridique" element={<Juridique />} />
           <Route path="/artisans" element={<Artisans />} />
@@ -760,6 +759,8 @@ function App() {
           <Route path="/admin/governments" element={<AdminGovernments />} />
           <Route path="/admin/points" element={<AdminPoints />} />
           <Route path="/admin/retraits" element={<AdminRetraits />} />
+          <Route path="/admin/professeurs" element={<AdminSeulement><AdminProfesseurs /></AdminSeulement>} />
+          <Route path="/admin/zakat" element={<AdminSeulement><AdminZakat /></AdminSeulement>} />
           <Route path="/admin/verification" element={<AdminVerification />} />
           <Route path="/acheter-points" element={<AcheterPoints />} />
           <Route path="/famille" element={<Famille />} />
@@ -902,8 +903,8 @@ function App() {
           <Route path="/developpement" element={<Developpement />} />
           <Route path="/solidarite/racines" element={<Navigate to="/recit/ma-tribu" replace />} />
           {/* Histoire & civilisations */}
-          <Route path="/prehistoire"       element={<Prehistoire />} />
-          <Route path="/antiquite"         element={<Antiquite />} />
+          <Route path="/prehistoire"       element={<Navigate to="/recit#prehistoire" replace />} />
+          <Route path="/antiquite"         element={<Navigate to="/recit" replace />} />
           {/* Géographie Guinée */}
           <Route path="/guinee"            element={<Guinee />} />
           <Route path="/basse-guinee"      element={<BasseGuinee />} />
@@ -913,7 +914,7 @@ function App() {
           {/* Communauté */}
           <Route path="/reflechissons"     element={<Reflechissons />} />
           {/* Services professionnels */}
-          <Route path="/trouver-professeur"  element={<TrouverProfesseur />} />
+          <Route path="/trouver-professeur"  element={<Navigate to="/services?cat=education&onglet=professeurs" replace />} />
           <Route path="/guide-entrepreneur"  element={<GuideEntrepreneur />} />
           <Route path="/tableau-de-bord"     element={<Navigate to="/compte" replace />} />
           {/* Activités (sous-pages) */}
@@ -938,6 +939,9 @@ function App() {
       {isLoggedIn && !isGestionMode && !isStandaloneAppPage && (
         <Suspense fallback={null}>
           <FloatingMessenger />
+          {currentUser?.numeroH && (
+            <ReceptionAppels numeroH={currentUser.numeroH} prenom={currentUser.prenom} nomFamille={currentUser.nomFamille} />
+          )}
         </Suspense>
       )}
 
@@ -990,12 +994,12 @@ function App() {
                 >
                   <Pastille className="absolute top-0 right-1" n={item.pastille} />
                   {item.id === "terre-adam"
-                    ? <img src="/icones/terre-adam.webp" alt="" width={26} height={26} className="h-[26px] w-[26px] object-contain" />
+                    ? <img src="/icones/terre-adam.webp" alt="" width={40} height={40} className="h-[34px] w-[34px] min-[350px]:h-10 min-[350px]:w-10 lg:h-11 lg:w-11 object-contain" />
                     : item.id === "heritage"
-                      ? <img src="/icones/famille-arbre.svg" alt="" width={30} height={30} className="h-[30px] w-[30px] -my-0.5 object-contain" />
+                      ? <img src="/icones/famille-arbre.svg" alt="" width={46} height={46} className="h-10 w-10 min-[350px]:h-[46px] min-[350px]:w-[46px] lg:h-[50px] lg:w-[50px] -my-[3px] object-contain" />
                       : item.id === "amitie"
-                        ? <span aria-hidden="true" className="h-[26px] w-[26px] flex items-center justify-center text-[21px] leading-none">💞</span>
-                        : <img src={`/icones/${item.id}.svg`} alt="" width={26} height={26} className="h-[26px] w-[26px] object-contain" />
+                        ? <span aria-hidden="true" className="h-[34px] w-[34px] min-[350px]:h-10 min-[350px]:w-10 lg:h-11 lg:w-11 flex items-center justify-center text-[28px] min-[350px]:text-[33px] lg:text-[36px] leading-none">💞</span>
+                        : <img src={`/icones/${item.id}.svg`} alt="" width={40} height={40} className="h-[34px] w-[34px] min-[350px]:h-10 min-[350px]:w-10 lg:h-11 lg:w-11 object-contain" />
                   }
                   <span className={`max-w-full whitespace-nowrap text-center leading-tight ${
                     item.id === "terre-adam" ? "text-[8px] min-[350px]:text-[9.5px] tracking-tight lg:text-[13px] lg:tracking-normal" : "text-[9.5px] min-[350px]:text-[10.5px] min-[380px]:text-[11px] lg:text-[13px]"

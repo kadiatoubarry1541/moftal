@@ -31,7 +31,10 @@ class User extends Model {
     // à la lettre (sinon « % » trouverait n'importe quel compte)
     const litteral = (v) => v.replace(/[\\%_]/g, '\\$&');
     try {
-      // Au plus 2 requêtes : index sur numero_h → réponse rapide
+      // Le cas normal (écrit exactement) passe par la clé de la table : immédiat.
+      // Sinon seulement, on cherche sans tenir compte des majuscules.
+      const exact = await this.findOne({ where: { numeroH: normalizedNumeroH } });
+      if (exact) return exact;
       let user = await this.findOne({ where: { numeroH: { [Op.iLike]: litteral(normalizedNumeroH) } }, raw: false });
       if (!user && trimmed !== normalizedNumeroH) {
         user = await this.findOne({ where: { numeroH: { [Op.iLike]: litteral(trimmed) } }, raw: false });
@@ -218,6 +221,10 @@ User.init({
   },
   languesAutre: {
     type: DataTypes.STRING
+  },
+  // « OUI » / « NON », donné par la personne elle-même (inscription, profil)
+  handicap: {
+    type: DataTypes.STRING(10)
   },
   
   // Médias

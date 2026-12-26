@@ -2,6 +2,7 @@ import { Sequelize } from 'sequelize';
 import dotenv from 'dotenv';
 import path from 'path';
 import { fileURLToPath } from 'url';
+import { renforcerRequetes } from '../src/config/requetes.js';
 
 // Charger le meme fichier d'env que le serveur (backend/config.env)
 const __filename = fileURLToPath(import.meta.url);
@@ -65,6 +66,8 @@ if (process.env.DATABASE_URL) {
   });
 }
 
+renforcerRequetes(sequelize);
+
 const MAX_DB_RETRIES = 5;
 const DB_RETRY_DELAY_MS = 2000;
 
@@ -93,7 +96,9 @@ const connectDB = async () => {
       console.log('PostgreSQL connecte avec succes');
       try {
         if (process.env.NODE_ENV === 'development') {
-          await creerTablesUneParUne({ alter: true });
+          // Jamais de colonne supprimée (drop: false) : une colonne absente des modèles
+          // contient de vraies données, surtout si DATABASE_URL vise la base en ligne
+          await creerTablesUneParUne({ alter: { drop: false } });
           console.log('Modeles synchronises avec la base de donnees');
         } else {
           await creerTablesUneParUne({ force: false });

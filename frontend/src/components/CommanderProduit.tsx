@@ -255,13 +255,19 @@ export function CommandesRecues({ tout = false, toujoursVisible = false }: { tou
               <BadgeStatut statut={c.statut} />
             </div>
             <div className="text-sm text-gray-600 dark:text-gray-300 mt-2 space-y-0.5">
-              <p>👤 {c.buyer_nom || c.buyer_numero_h} · <a href={`tel:${c.buyer_telephone}`} className="text-blue-600 font-medium">📞 {c.buyer_telephone}</a></p>
+              {c.verrouillee && (
+                <p className="text-amber-700 dark:text-amber-400 font-semibold">
+                  🔒 {tr("Réglez votre abonnement pour voir le client et lui répondre.")}{" "}
+                  <a href="/mes-comptes-pro" className="underline">{tr("Régler maintenant")}</a>
+                </p>
+              )}
+              {!c.verrouillee && <p>👤 {c.buyer_nom || c.buyer_numero_h} · <a href={`tel:${c.buyer_telephone}`} className="text-blue-600 font-medium">📞 {c.buyer_telephone}</a></p>}
               {c.adresse && <p>📍 {c.adresse}</p>}
               {c.message && <p className="italic">« {c.message} »</p>}
               {voirTout && <p className="text-xs text-gray-500">{tr("Vendeur")} : {c.seller_nom || c.seller_numero_h}</p>}
               <p className="text-xs text-gray-400">{new Date(c.created_at).toLocaleString("fr-FR")}</p>
             </div>
-            {c.statut !== "livree" && c.statut !== "annulee" && (
+            {!c.verrouillee && c.statut !== "livree" && c.statut !== "annulee" && (
               <div className="flex gap-2 mt-3 flex-wrap">
                 {c.statut === "nouvelle" && <button onClick={() => changer(c.id, "acceptee")} className="px-3 py-1.5 bg-blue-600 text-white rounded-lg text-xs font-semibold">✓ {tr("Accepter")}</button>}
                 <button onClick={() => changer(c.id, "livree")} className="px-3 py-1.5 bg-green-600 text-white rounded-lg text-xs font-semibold">📦 {tr("Livrée")}</button>
@@ -286,9 +292,9 @@ export function MesCommandes() {
   useEffect(charger, []);
 
   const annuler = async (id: number) => {
-    const r = await fetch(`${API}/orders/${id}`, { method: "PATCH", headers: entetes(), body: JSON.stringify({ statut: "annulee" }) });
-    const d = await r.json().catch(() => ({}));
-    if (!r.ok || !d.success) { alert(d.message || tr("La commande n'a pas pu être annulée.")); return; }
+    const r = await fetch(`${API}/orders/${id}`, { method: "PATCH", headers: entetes(), body: JSON.stringify({ statut: "annulee" }) }).catch((): null => null);
+    const d = await r?.json().catch(() => ({})) || {};
+    if (!r?.ok || !d.success) { alert(d.message || tr("La commande n'a pas pu être annulée.")); return; }
     charger();
   };
 

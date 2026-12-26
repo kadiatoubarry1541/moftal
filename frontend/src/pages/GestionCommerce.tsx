@@ -1,8 +1,8 @@
-﻿import MediasArticle from "../components/MediasArticle";
+﻿import { envoyerRappel } from "../utils/rappelMessage";
+import MediasArticle from "../components/MediasArticle";
 import { useState, useEffect } from "react";
 import AccesRefuseGestion from "../components/AccesRefuseGestion";
 import { useParams, useNavigate } from "react-router-dom";
-import { envoyerRappel } from "../utils/rappelMessage";
 import { getSessionUser } from "../utils/auth";
 import DynamicAppManifest from "../components/DynamicAppManifest";
 import { TenantLogo, MoftalMark, TenantCodeCard } from "../components/GestionBrand";

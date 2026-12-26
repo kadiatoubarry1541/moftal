@@ -783,8 +783,15 @@ async function initAllTables() {
     `ALTER TABLE "users" ADD COLUMN IF NOT EXISTS "vitrine_photo1" TEXT;`,
     `ALTER TABLE "users" ADD COLUMN IF NOT EXISTS "vitrine_photo2" TEXT;`,
     `ALTER TABLE "users" ADD COLUMN IF NOT EXISTS "vitrine_video" TEXT;`,
-    `ALTER TABLE "users" ADD COLUMN IF NOT EXISTS "sessions_valides_depuis" TIMESTAMPTZ;`
+    `ALTER TABLE "users" ADD COLUMN IF NOT EXISTS "sessions_valides_depuis" TIMESTAMPTZ;`,
+    `ALTER TABLE "users" ADD COLUMN IF NOT EXISTS "handicap" VARCHAR(10);`,
+    // Professeurs indépendants : ville, décision de l'admin et motif du refus
+    `ALTER TABLE "professors" ADD COLUMN IF NOT EXISTS "city" VARCHAR(120);`,
+    `ALTER TABLE "professors" ADD COLUMN IF NOT EXISTS "decision" VARCHAR(20);`,
+    `ALTER TABLE "professors" ADD COLUMN IF NOT EXISTS "decision_reason" TEXT;`,
+    `ALTER TABLE "professors" ADD COLUMN IF NOT EXISTS "subscription_valid_until" TIMESTAMPTZ;`
   ];
+  await notificationsTypeLibre();
   for (const sql of userAlters) {
     await sequelize.query(sql).catch(() => {});
   }
@@ -1739,6 +1746,8 @@ async function initAllTables() {
     await sequelize.query(`ALTER TABLE "payments" ADD COLUMN IF NOT EXISTS "gateway_ref" VARCHAR(200);`).catch(() => {});
     // Paiement encaissé dont le déblocage a échoué : gardé pour être relancé par l'admin
     await sequelize.query(`ALTER TABLE "payments" ADD COLUMN IF NOT EXISTS "deblocage_erreur" TEXT;`).catch(() => {});
+    // … ou réglé à la main par l'admin (qui, quand, comment)
+    await sequelize.query(`ALTER TABLE "payments" ADD COLUMN IF NOT EXISTS "deblocage_regle" TEXT;`).catch(() => {});
     await sequelize.query(`CREATE INDEX IF NOT EXISTS "idx_payments_gateway_ref" ON "payments" ("gateway_ref");`).catch(() => {});
     await sequelize.query(`ALTER TABLE "professional_accounts" ADD COLUMN IF NOT EXISTS "billing_info" JSONB;`).catch(() => {});
     await sequelize.query(`ALTER TABLE "professional_accounts" ADD COLUMN IF NOT EXISTS "is_trial" BOOLEAN DEFAULT true;`).catch(() => {});
@@ -1762,8 +1771,8 @@ async function initAllTables() {
     // Migration : créer tenant_code pour comptes pros approuvés+actifs sans tenant_code
     try {
       const missingTenants = await sequelize.query(
-        `SELECT id, type, name, owner_numero_h FROM professional_accounts
-         WHERE status='approved' AND subscription_status='active' AND (tenant_code IS NULL OR tenant_code='')
+        `SELECT id, type, name, owner_numero_h, photo FROM professional_accounts
+         WHERE status='approved' AND subscription_status='active' AND plan_type IS DISTINCT FROM 'visibility' AND (tenant_code IS NULL OR tenant_code='')
          AND type IN ('clinic','school','enterprise','mosque','madrasa','commerce','ngo','journalist','scientist','supplier','security_agency')`,
         { type: sequelize.QueryTypes.SELECT }
       );
@@ -1772,8 +1781,8 @@ async function initAllTables() {
         const prefix = prefixMap[acc.type] || 'PRO';
         const code = `${prefix}-GN-${String(acc.id).padStart(5,'0')}`;
         await sequelize.query(
-          `INSERT INTO management_tenants (tenant_code, type, name, owner_numero_h) VALUES (:code,:type,:name,:owner) ON CONFLICT (tenant_code) DO NOTHING`,
-          { replacements: { code, type: acc.type, name: acc.name, owner: acc.owner_numero_h } }
+          `INSERT INTO management_tenants (tenant_code, type, name, owner_numero_h, logo_url) VALUES (:code,:type,:name,:owner,:logo) ON CONFLICT (tenant_code) DO NOTHING`,
+          { replacements: { code, type: acc.type, name: acc.name, owner: acc.owner_numero_h, logo: acc.photo || null } }
         ).catch(()=>{});
         await sequelize.query(
           `UPDATE professional_accounts SET tenant_code=:code WHERE id=:id AND (tenant_code IS NULL OR tenant_code='')`,
@@ -2626,22 +2635,29 @@ async function initAllTables() {
 // supprimé), modèle par modèle pour qu'un échec n'empêche pas les autres.
 async function creerTablesManquantesSecondaires() {
   const { sequelize: secondaire } = await import('../config/database.js');
-  // Membres des gouvernements : une ancienne table a ses colonnes en snake_case
-  // (government_id…) alors que le modèle lit governmentId… → on renomme, sans perte.
-  const camel = (c) => c.replace(/_([a-z])/g, (_m, l) => l.toUpperCase());
-  try {
-    const colonnes = await secondaire.query(
-      `SELECT column_name FROM information_schema.columns WHERE table_name = 'government_members'`,
-      { type: secondaire.QueryTypes.SELECT }
-    );
-    const noms = new Set(colonnes.map((c) => c.column_name));
-    for (const ancien of ['government_id', 'member_numero_h', 'appointed_date', 'created_at', 'updated_at']) {
-      const nouveau = camel(ancien);
-      if (noms.has(ancien) && !noms.has(nouveau)) {
-        await secondaire.query(`ALTER TABLE government_members RENAME COLUMN "${ancien}" TO "${nouveau}"`);
+  // Gouvernements et leurs membres : une ancienne table a des colonnes écrites autrement
+  // (government_id au lieu de governmentId, ou l'inverse) ou absentes → on renomme et on
+  // ajoute ce qui manque, sans perte. Sinon la page des gouvernements ne s'ouvre pas.
+  await import('../routes/governments.js'); // les deux modèles y sont déclarés
+  const forme = (c) => c.replace(/_/g, '').toLowerCase();
+  for (const nomModele of ['Government', 'GovernmentMember']) {
+    const modele = secondaire.models[nomModele];
+    const table = modele.getTableName();
+    try {
+      const colonnes = await secondaire.query(
+        `SELECT column_name FROM information_schema.columns WHERE table_schema = current_schema() AND table_name = :table`,
+        { replacements: { table }, type: secondaire.QueryTypes.SELECT }
+      );
+      if (!colonnes.length) continue; // table absente : créée juste après
+      const noms = new Set(colonnes.map((c) => c.column_name));
+      for (const { field, type } of Object.values(modele.getAttributes())) {
+        if (noms.has(field)) continue;
+        const ancien = [...noms].find((n) => forme(n) === forme(field));
+        if (ancien) await secondaire.query(`ALTER TABLE "${table}" RENAME COLUMN "${ancien}" TO "${field}"`);
+        else await secondaire.query(`ALTER TABLE "${table}" ADD COLUMN IF NOT EXISTS "${field}" ${type.toSql()}`);
       }
-    }
-  } catch (e) { console.warn('⚠️ government_members :', e.message); }
+    } catch (e) { console.warn(`⚠️ ${table} :`, e.message); }
+  }
   for (const modele of Object.values(secondaire.models)) {
     try { await modele.sync(); }
     catch (e) { console.warn(`⚠️ Table ${modele.getTableName?.() || modele.name} :`, e.message); }
@@ -2649,3 +2665,22 @@ async function creerTablesManquantesSecondaires() {
 }
 
 export { ensureAdmin, initAllTables, creerTablesManquantesSecondaires };
+
+/**
+ * Ancienne base : « notifications.type » était une liste fermée. Tout type ajouté
+ * depuis (abonnement, demande de cours…) était refusé et la notification perdue.
+ * Le type devient un texte libre, comme dans le modèle ; aucune ligne n'est perdue.
+ */
+export async function notificationsTypeLibre() {
+  try {
+    const [[col]] = await sequelize.query("SELECT data_type FROM information_schema.columns WHERE table_schema = current_schema() AND table_name = 'notifications' AND column_name = 'type'");
+    if (col?.data_type !== 'USER-DEFINED') return false;
+    await sequelize.query(`ALTER TABLE notifications ALTER COLUMN type DROP DEFAULT,
+      ALTER COLUMN type TYPE VARCHAR(255) USING type::text, ALTER COLUMN type SET DEFAULT 'general'`);
+    console.log('✅ Notifications : tous les types sont acceptés');
+    return true;
+  } catch (e) {
+    console.error('❌ Notifications, type libre :', e.message);
+    return false;
+  }
+}

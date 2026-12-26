@@ -2,6 +2,7 @@ import { useState, useEffect, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
 import { config } from "../config/api";
 import { useTraduction } from "../i18n/traduction";
+import PaiementsATraiter from "../components/PaiementsATraiter";
 import LogoArbreFamille from "../components/LogoArbreFamille";
 
 interface Donnees {
@@ -254,6 +255,8 @@ export default function AdminDiagnostic() {
             </div>
           </div>
         ) : null}
+
+        <PaiementsATraiter />
 
         {/* Journal des erreurs */}
         <div className="bg-white rounded-2xl border border-gray-200 shadow-sm p-5">

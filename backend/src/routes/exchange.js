@@ -13,7 +13,7 @@ import { uploadToImageKit } from '../services/imagekitStorage.js';
 import { uploadToR2 } from '../services/r2Storage.js';
 import { uploadToIDrive } from '../services/idriveStorage.js';
 import { notifierUtilisateur } from '../utils/notificationsEtablissement.js';
-import { GRACE_MOIS_VISIBILITE } from '../middleware/gestionAccessGuard.js';
+import { abonnementAJour } from '../middleware/gestionAccessGuard.js';
 import { contactsDe } from '../utils/contactsPro.js';
 import { refusContact } from '../utils/filtreContacts.js';
 
@@ -40,7 +40,7 @@ const router = express.Router();
 // Commerçants et fournisseurs de Moftal = vendeurs d'Échange. Une fois approuvés
 // par l'admin (compte pro de commerçant, ou inscription fournisseur), ils publient
 // directement dans tous les secteurs, sans créer de compte vendeur en plus
-// (pour un compte pro : son abonnement suffit, avec le délai de grâce de la gestion).
+// (pour un compte pro : son abonnement à jour suffit).
 const TYPES_COMMERCANTS = ['commerce', 'vendor', 'supplier', 'producer'];
 const SECTEURS_ECHANGE = ['primaire', 'secondaire', 'tertiaire', 'quaternaire', 'nourriture'];
 
@@ -50,15 +50,7 @@ async function getCompteCommercantActif(numeroH) {
     where: { ownerNumeroH: numeroH, type: TYPES_COMMERCANTS, status: 'approved', isActive: true },
     order: [['approvedAt', 'DESC']],
   }).catch(() => []);
-  const maintenant = new Date();
-  const compte = comptes.find(c => {
-    if (c.subscriptionStatus === 'blocked') return false;
-    if (!c.subscriptionValidUntil) return true;
-    const finGrace = new Date(c.subscriptionValidUntil);
-    finGrace.setMonth(finGrace.getMonth() + GRACE_MOIS_VISIBILITE);
-    return maintenant < finGrace;
-  });
-  if (compte) return compte;
+  for (const compte of comptes) if (await abonnementAJour(compte)) return compte;
 
   // Fournisseur inscrit et approuvé dans Échange : publie aussi librement
   const fournisseur = await Supplier.findOne({
@@ -70,23 +62,32 @@ async function getCompteCommercantActif(numeroH) {
 
 /**
  * Vérifie qu'un vendeur Échange est approuvé ET à jour de paiement pour son secteur.
- * Aucun essai gratuit ni délai de grâce pour les vendeurs : dès que l'abonnement
- * mensuel n'est plus payé, la publication est bloquée.
+ * 3 mois gratuits, puis abonnement mensuel : tant qu'il n'est pas payé, le
+ * vendeur ne publie plus et ne voit pas ses commandes (toutes gardées).
  */
 async function getVendorSubscriptionStatus(numeroH, subSector) {
   const commercant = await getCompteCommercantActif(numeroH);
   if (commercant) return { approved: true, aAcces: true, accountId: commercant.id };
-  const [acc] = await sequelize.query(
-    `SELECT id, subscription_status, subscription_valid_until
-     FROM professional_accounts
-     WHERE owner_numero_h=:n AND type='moftal_vendor' AND status='approved' AND is_active IS NOT FALSE AND sub_sector=:s LIMIT 1`,
-    { replacements: { n: numeroH, s: subSector }, type: sequelize.QueryTypes.SELECT }
-  ).catch(() => [null]);
+  const acc = await ProfessionalAccount.findOne({
+    where: { ownerNumeroH: numeroH, type: 'moftal_vendor', status: 'approved', isActive: true, subSector },
+  }).catch(() => null);
   if (!acc) return { approved: false, aAcces: false, accountId: null };
-  const validUntil = acc.subscription_valid_until ? new Date(acc.subscription_valid_until) : null;
-  const aAcces = acc.subscription_status === 'active' && !!validUntil && validUntil > new Date();
+  const aAcces = await abonnementAJour(acc);
   return { approved: true, aAcces, accountId: acc.id };
 }
+
+/**
+ * Vendeur dont l'abonnement n'est pas payé : il continue de recevoir des commandes,
+ * mais ne voit pas qui commande tant qu'il n'a pas réglé. Une personne sans compte
+ * vendeur (publication de l'admin…) n'est pas concernée.
+ */
+async function vendeurImpaye(numeroH, secteur) {
+  if ((await getVendorSubscriptionStatus(numeroH, secteur)).aAcces) return false;
+  return (await ProfessionalAccount.count({
+    where: { ownerNumeroH: numeroH, type: [...TYPES_COMMERCANTS, 'moftal_vendor'], status: 'approved' },
+  })) > 0;
+}
+const COMMANDE_VERROUILLEE = 'Votre abonnement est terminé : réglez-le pour voir cette commande et y répondre. Elle est gardée.';
 
 // Configuration multer pour l'upload des fichiers — en mémoire, jamais sur disque
 // (le disque du serveur est effacé à chaque redémarrage/redéploiement)
@@ -131,6 +132,9 @@ router.use(authenticate);
 
 // ========== VENDEURS MARKETPLACE MOFTAL ==========
 
+/** Prix d'un produit : jamais négatif, ni un texte. */
+const prixValide = (v) => Number.isFinite(parseFloat(v)) && parseFloat(v) >= 0;
+
 // @route   GET /api/exchange/vendor-status
 // @desc    Vérifie si l'utilisateur est un vendeur Moftal approuvé — un secteur à la fois,
 //          un vendeur peut avoir plusieurs comptes vendeur (un par secteur), chacun approuvé séparément
@@ -153,8 +157,9 @@ router.get('/vendor-status', async (req, res) => {
     const maintenant = new Date();
     let approvedAccounts = accounts.filter(a => a.status === 'approved').map(a => {
       const validUntil = a.subscription_valid_until ? new Date(a.subscription_valid_until) : null;
-      const aAcces = a.subscription_status === 'active' && !!validUntil && validUntil > maintenant;
-      return { id: a.id, subSector: a.sub_sector, aAcces, subscriptionValidUntil: a.subscription_valid_until };
+      const aAcces = a.subscription_status !== 'blocked';
+      const aPayer = !(a.subscription_status === 'active' && !!validUntil && validUntil > maintenant);
+      return { id: a.id, subSector: a.sub_sector, aAcces, aPayer, subscriptionValidUntil: a.subscription_valid_until };
     });
     const pendingSectors = accounts.filter(a => a.status === 'pending').map(a => a.sub_sector);
     let accountName = accounts.find(a => a.status === 'approved')?.name;
@@ -329,6 +334,7 @@ router.post('/primaire/products', upload.any(), async (req, res) => {
       // Ni numéro ni e-mail dans un produit : l'acheteur les reçoit quand la commande est acceptée
       const refus = refusContact(title, description);
       if (refus) return res.status(400).json({ success: false, message: refus });
+      if (!prixValide(price)) return res.status(400).json({ success: false, message: 'Le prix doit être un nombre positif.' });
     }
     if (!String(title || '').trim()) return res.status(400).json({ success: false, message: 'Le nom du produit est obligatoire.' });
     const user = req.user;
@@ -399,6 +405,7 @@ router.post('/secondaire/products', upload.any(), async (req, res) => {
       // Ni numéro ni e-mail dans un produit : l'acheteur les reçoit quand la commande est acceptée
       const refus = refusContact(title, description);
       if (refus) return res.status(400).json({ success: false, message: refus });
+      if (!prixValide(price)) return res.status(400).json({ success: false, message: 'Le prix doit être un nombre positif.' });
     }
     if (!String(title || '').trim()) return res.status(400).json({ success: false, message: 'Le nom du produit est obligatoire.' });
 
@@ -460,6 +467,7 @@ router.post('/tertiaire/products', upload.any(), async (req, res) => {
       // Ni numéro ni e-mail dans un produit : l'acheteur les reçoit quand la commande est acceptée
       const refus = refusContact(title, description);
       if (refus) return res.status(400).json({ success: false, message: refus });
+      if (!prixValide(price)) return res.status(400).json({ success: false, message: 'Le prix doit être un nombre positif.' });
     }
     if (!String(title || '').trim()) return res.status(400).json({ success: false, message: 'Le nom du produit est obligatoire.' });
 
@@ -547,6 +555,7 @@ router.post('/quaternaire/products', upload.any(), async (req, res) => {
       // Ni numéro ni e-mail dans un produit : l'acheteur les reçoit quand la commande est acceptée
       const refus = refusContact(title, description);
       if (refus) return res.status(400).json({ success: false, message: refus });
+      if (!prixValide(price)) return res.status(400).json({ success: false, message: 'Le prix doit être un nombre positif.' });
     }
 
     const user = req.user;
@@ -633,6 +642,7 @@ router.post('/nourriture/products', upload.any(), async (req, res) => {
       // Ni numéro ni e-mail dans un produit : l'acheteur les reçoit quand la commande est acceptée
       const refus = refusContact(title, description);
       if (refus) return res.status(400).json({ success: false, message: refus });
+      if (!prixValide(price)) return res.status(400).json({ success: false, message: 'Le prix doit être un nombre positif.' });
     }
 
     const user = req.user;
@@ -1013,7 +1023,7 @@ router.post('/products/:id/commander', async (req, res) => {
     if (product.isAvailable === false) {
       return res.status(409).json({ success: false, message: 'Ce produit n\'est plus disponible.' });
     }
-    // Vendeur Échange bloqué pour impayé : il ne reçoit plus de commandes
+    // Vendeur Échange bloqué par l'admin : il ne reçoit plus de commandes
     const [vendeurBloque] = await sequelize.query(
       `SELECT 1 FROM professional_accounts WHERE owner_numero_h = :v AND type = 'moftal_vendor' AND subscription_status = 'blocked' LIMIT 1`,
       { replacements: { v: vendeur }, type: sequelize.QueryTypes.SELECT }
@@ -1053,8 +1063,9 @@ router.post('/products/:id/commander', async (req, res) => {
       }
     );
 
+    const verrouillee = await vendeurImpaye(vendeur, product.category);
     await notifierUtilisateur(vendeur, 'commande',
-      `${nom} (${telephone}) commande ${quantite} × « ${product.title} » — ${(prix * quantite).toLocaleString('fr-FR')} ${devise}`,
+      verrouillee ? `Nouvelle commande de « ${product.title} ». Réglez votre abonnement pour voir le client et lui répondre.` : `${nom} (${telephone}) commande ${quantite} × « ${product.title} » — ${(prix * quantite).toLocaleString('fr-FR')} ${devise}`,
       { url: '/mes-comptes-pro?commandes=1' });
 
     res.status(201).json({ success: true, message: 'Commande envoyée au vendeur.', commande });
@@ -1079,7 +1090,19 @@ router.get('/orders/received', async (req, res) => {
        ORDER BY o.created_at DESC LIMIT 500`,
       { replacements: { moi }, type: sequelize.QueryTypes.SELECT }
     );
-    res.json({ success: true, commandes, tout });
+    if (tout) return res.json({ success: true, commandes, tout });
+    // Abonnement non payé : une nouvelle commande est annoncée, sans le client
+    const impayes = new Map();
+    const vues = [];
+    for (const c of commandes) {
+      if (c.statut !== 'nouvelle') { vues.push(c); continue; }
+      if (!impayes.has(c.category)) impayes.set(c.category, await vendeurImpaye(moi, c.category));
+      vues.push(!impayes.get(c.category) ? c : {
+        id: c.id, product_title: c.product_title, category: c.category, quantite: c.quantite, total: c.total,
+        currency: c.currency, statut: c.statut, created_at: c.created_at, verrouillee: true,
+      });
+    }
+    res.json({ success: true, commandes: vues, tout });
   } catch (e) {
     console.error('Commandes reçues :', e);
     res.status(500).json({ success: false, message: 'Impossible de charger les commandes.' });
@@ -1132,10 +1155,19 @@ router.patch('/orders/:id', async (req, res) => {
     if (!estVendeur && !annulationAcheteur) {
       return res.status(403).json({ success: false, message: 'Accès refusé à cette commande.' });
     }
-    await sequelize.query(
-      `UPDATE exchange_orders SET statut = :statut, updated_at = NOW() WHERE id = :id`,
-      { replacements: { statut, id: commande.id } }
+    if (!annulationAcheteur && !isGlobalAdmin(req.user) && commande.statut === 'nouvelle' && await vendeurImpaye(moi, commande.category)) {
+      return res.status(402).json({ success: false, message: COMMANDE_VERROUILLEE });
+    }
+    // Une commande annulée ou livrée est terminée. La condition sur l'ancien statut
+    // évite aussi qu'une annulation et une acceptation simultanées passent toutes les deux.
+    const [[modifiee]] = await sequelize.query(
+      `UPDATE exchange_orders SET statut = :statut, updated_at = NOW()
+       WHERE id = :id AND statut = :avant AND statut NOT IN ('annulee', 'livree') RETURNING id`,
+      { replacements: { statut, id: commande.id, avant: commande.statut } }
     );
+    if (!modifiee) {
+      return res.status(409).json({ success: false, message: 'Cette commande est déjà terminée ou vient de changer. Rechargez la page.' });
+    }
     const destinataire = estVendeur ? commande.buyer_numero_h : commande.seller_numero_h;
     if (destinataire !== moi) {
       // Commande acceptée : l'acheteur reçoit les contacts du vendeur

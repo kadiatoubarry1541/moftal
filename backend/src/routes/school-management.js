@@ -1,3 +1,5 @@
+import { personnelEnDouble, messageDoublonPersonnel } from '../utils/personnelEnDouble.js';
+import { uneSeuleFois } from '../utils/uneSeuleFois.js';
 import express from 'express';
 import { notifierMembreEtablissement, ajouterRouteNotificationsApp } from '../utils/notificationsEtablissement.js';
 import { ajouterRoutesPhotosSite } from './photosSiteEtablissement.js';
@@ -8,11 +10,13 @@ import { sequelize } from '../config/database.js';
 import { enforceGestionAccess } from '../middleware/gestionAccessGuard.js';
 import { ensureTenantExtraColumns } from './clinic-management.js';
 import { attraperErreursAsync } from '../utils/routerAsync.js';
+import { noterEncaissement, preparerEncaissements, tableEncaissements } from '../utils/encaissements.js';
 import { ajouterRouteRapport } from '../utils/routeRapport.js';
 import { avecAccesEmployes, ajouterRoutesAccesEmployes, accesDuPersonnel, definirAccesPersonnel, retirerAccesPersonnel, employesDansLePersonnel } from '../utils/accesEmployes.js';
 import { ajouterRoutesCoursEtBibliotheque, personnelRelie, nomPersonnel, preparerColonnesSite, champsSitePersonnel, enregistrerDroitsEnseignant, preparerDroitsEnseignant, numeroHComplet } from './schoolCoursBibliotheque.js';
 import { photoDepuisFormulaire } from '../services/fichiersBase.js';
 import { prochainNumero } from '../utils/prochainNumero.js';
+import { enregistrerParametres } from '../utils/routeParametres.js';
 
 const router = attraperErreursAsync(express.Router());
 
@@ -21,15 +25,16 @@ const verifyTenant = avecAccesEmployes(verifyTenantProprietaire);
 const verifyMember = avecAccesEmployes(verifyMemberProprietaire);
 
 async function ensureStaffPhotoColumn() {
+  return uneSeuleFois('school-management:ensureStaffPhotoColumn', async () => {
   await sequelize.query(`ALTER TABLE school_staff ADD COLUMN IF NOT EXISTS photo_url TEXT;`);
+  });
 }
 
 // Colonnes que la page de gestion envoie et affiche : niveau de l'élève (sert à
 // former les classes et l'appel), matière et NuméroH du personnel, statut de
 // présence (présent / absent / retard), échéance des frais.
-let colonnesEcolePretes = false;
 async function ensureSchoolColumns() {
-  if (colonnesEcolePretes) return;
+  return uneSeuleFois('school-management:ensureSchoolColumns', async () => {
   await sequelize.query(`
     ALTER TABLE school_students   ADD COLUMN IF NOT EXISTS niveau VARCHAR(80);
     ALTER TABLE school_students   ADD COLUMN IF NOT EXISTS numero_h VARCHAR(60);
@@ -45,7 +50,7 @@ async function ensureSchoolColumns() {
   `);
   await preparerDroitsEnseignant();
   await migrerAnneeScolaire();
-  colonnesEcolePretes = true;
+  });
 }
 
 // Année scolaire (septembre → août) d'une date SQL, ex. « 2025-2026 »
@@ -85,28 +90,6 @@ router.use(async (req, res, next) => {
 });
 
 // ─── UNICITÉ ET LIENS (téléphone du personnel, matricule, enseignants d'une classe) ──
-// Un numéro de téléphone = une seule personne : on compare les 9 derniers chiffres
-// (« 620 00 00 00 », « +224620000000 » et « 00224 620000000 » sont le même numéro).
-const chiffresTel = (v) => String(v || '').replace(/[^0-9]/g, '').slice(-9);
-
-/** Fiche du personnel actif qui a déjà ce téléphone (ou ce NuméroH), sauf `saufId`. */
-async function personnelEnDouble(code, { telephone, numeroH }, saufId = null) {
-  const tel = chiffresTel(telephone);
-  const nh = String(numeroH || '').trim();
-  if (tel.length < 8 && !nh) return null;
-  const [doublon] = await sequelize.query(
-    `SELECT id, prenom, nom FROM school_staff
-      WHERE tenant_code = :code AND is_active = true AND (:sauf::int IS NULL OR id <> :sauf::int)
-        AND ((:tel <> '' AND RIGHT(REGEXP_REPLACE(COALESCE(telephone, ''), '[^0-9]', '', 'g'), 9) = :tel)
-          OR (:nh <> '' AND LOWER(COALESCE(numero_h, '')) = LOWER(:nh)))
-      LIMIT 1`,
-    { replacements: { code, sauf: saufId ? Number(saufId) : null, tel: tel.length >= 8 ? tel : '', nh }, type: sequelize.QueryTypes.SELECT }
-  );
-  return doublon || null;
-}
-const messageDoublonPersonnel = (d) =>
-  `Ce numéro est déjà celui de ${[d.prenom, d.nom].filter(Boolean).join(' ') || 'une personne'} dans votre personnel : une personne n'est jamais enregistrée deux fois. Modifiez sa fiche plutôt que d'en créer une nouvelle.`;
-
 /** Matricule déjà porté par un autre élève de l'établissement ? */
 async function matriculePris(code, matricule, saufId = null) {
   const [r] = await sequelize.query(
@@ -129,9 +112,8 @@ async function nouveauMatricule(code) {
 }
 
 // Plusieurs enseignants par classe (le professeur principal en fait partie)
-let enseignantsClassesPrets = false;
 export async function ensureEnseignantsClasses() {
-  if (enseignantsClassesPrets) return;
+  return uneSeuleFois('school-management:ensureEnseignantsClasses', async () => {
   await sequelize.query(`
     CREATE TABLE IF NOT EXISTS school_classroom_teachers (
       id           SERIAL PRIMARY KEY,
@@ -142,7 +124,7 @@ export async function ensureEnseignantsClasses() {
       UNIQUE (classroom_id, staff_id)
     );
   `);
-  enseignantsClassesPrets = true;
+  });
 }
 
 /** Remplace la liste des enseignants d'une classe (seulement le personnel de l'établissement). */
@@ -164,9 +146,8 @@ async function enregistrerEnseignantsClasse(code, classroomId, ids, principalId)
 // est une ligne de school_member_students. L'ancienne colonne
 // school_members.linked_student_id reste remplie (dernier enfant relié) et ses
 // valeurs existantes sont recopiées une fois dans la table de liens.
-let liensEcolePrets = false;
 export async function ensureLiensParentsEcole() {
-  if (liensEcolePrets) return;
+  return uneSeuleFois('school-management:ensureLiensParentsEcole', async () => {
   await sequelize.query(`
     CREATE TABLE IF NOT EXISTS school_member_students (
       id          SERIAL PRIMARY KEY,
@@ -183,7 +164,7 @@ export async function ensureLiensParentsEcole() {
       WHERE m.linked_student_id IS NOT NULL AND m.is_active = true
     ON CONFLICT (tenant_code, numero_h, student_id) DO NOTHING;
   `);
-  liensEcolePrets = true;
+  });
 }
 
 // Élèves de l'établissement suivis par ce membre actif : enfants reliés par la
@@ -284,37 +265,13 @@ router.get('/:tenantCode/info', authenticate, verifyTenant, async (req, res) => 
 });
 
 // PUT /:tenantCode/settings — mise à jour nom, logo, contact
-router.put('/:tenantCode/settings', authenticate, verifyTenant, async (req, res) => {
-  try {
-    await ensureTenantExtraColumns();
-    const { name, logo_url, address, phone, email, description, horaires, phone_urgence } = req.body;
-    const code = req.params.tenantCode;
-    await sequelize.query(
-      `UPDATE management_tenants SET
-        name          = COALESCE(:name, name),
-        logo_url      = COALESCE(NULLIF(:logo, ''), logo_url),
-        address       = :address,
-        phone         = :phone,
-        email         = :email,
-        description   = :desc,
-        horaires      = :horaires,
-        phone_urgence = :phone_urgence
-       WHERE tenant_code = :code`,
-      { replacements: { name: name || null, hasLogo: logo_url !== undefined, logo: logo_url || null, address: address || null, phone: phone || null, email: email || null, desc: description || null, horaires: horaires || null, phone_urgence: phone_urgence || null, code } }
-    );
-    const [updated] = await sequelize.query(
-      `SELECT * FROM management_tenants WHERE tenant_code = :code LIMIT 1`,
-      { replacements: { code }, type: sequelize.QueryTypes.SELECT }
-    );
-    await syncAccountFromTenant(req.params.tenantCode);
-    res.json({ success: true, tenant: updated });
-  } catch (e) { res.status(500).json({ success: false, message: e.message }); }
-});
+router.put('/:tenantCode/settings', authenticate, verifyTenant, enregistrerParametres);
 
 // GET /dashboard
 router.get('/:tenantCode/dashboard', authenticate, verifyTenant, async (req, res) => {
   try {
     const code = req.params.tenantCode;
+    await preparerEncaissements();
     const q = (sql, rep) => sequelize.query(sql, { replacements: rep, type: sequelize.QueryTypes.SELECT }).then(r => r[0]).catch(() => ({ c: 0, t: 0 }));
     const [stu, sta, cls, fees, recent, pres, encaisse, impayes] = await Promise.all([
       q(`SELECT COUNT(*) as c FROM school_students WHERE tenant_code=:code AND statut='actif'`, { code }),
@@ -323,7 +280,7 @@ router.get('/:tenantCode/dashboard', authenticate, verifyTenant, async (req, res
       q(`SELECT COALESCE(SUM(montant-COALESCE(montant_paye,0)),0) as t FROM school_fees WHERE tenant_code=:code AND est_paye=false`, { code }),
       sequelize.query(`SELECT * FROM school_students WHERE tenant_code=:code ORDER BY created_at DESC LIMIT 6`, { replacements: { code }, type: sequelize.QueryTypes.SELECT }).catch(() => []),
       q(`SELECT COUNT(*) as c FROM school_attendance WHERE tenant_code=:code AND date_presence=CURRENT_DATE AND est_present=true`, { code }),
-      q(`SELECT COALESCE(SUM(montant_paye),0) as t FROM school_fees WHERE tenant_code=:code AND montant_paye>0 AND date_paiement>=date_trunc('month',CURRENT_DATE)`, { code }),
+      q(`SELECT COALESCE(SUM(montant),0) as t FROM ${tableEncaissements('school_fees', 'f.date_paiement')} WHERE tenant_code=:code AND date_encaisse>=date_trunc('month',CURRENT_DATE)`, { code }),
       q(`SELECT COUNT(*) as c FROM school_fees WHERE tenant_code=:code AND est_paye=false`, { code }),
     ]);
     // Noms lus par la page de gestion (totalStudents…), plus l'ancien format « stats »
@@ -667,6 +624,7 @@ router.post('/:tenantCode/grades', authenticate, verifyTenant, async (req, res) 
     if (!student_id || !matiere || note === undefined || note === null || note === '' || Number.isNaN(+note)) {
       return res.status(400).json({ success: false, message: 'Élève, matière et note obligatoires.' });
     }
+    if (+note < 0 || +note > (+note_max || 20)) return res.status(400).json({ success: false, message: `La note doit être entre 0 et ${+note_max || 20}.` });
     const [rows] = await sequelize.query(
       `INSERT INTO school_grades (tenant_code,student_id,classroom_id,matiere,note,note_max,coefficient,periode,commentaire,annee_scolaire) VALUES(:code,:sid,:cid,:mat,:note,:nmax,:coeff,:periode,:comm,:annee) RETURNING *`,
       { replacements: { code: req.params.tenantCode, sid: student_id, cid: classroom_id || null, mat: matiere, note, nmax: note_max || 20, coeff: coefficient || 1, periode, comm: commentaire, annee: anneeValide(annee_scolaire) || anneeScolaireEnCours() }, type: sequelize.QueryTypes.INSERT }
@@ -681,6 +639,7 @@ router.put('/:tenantCode/grades/:id', authenticate, verifyTenant, async (req, re
     if (!matiere || note === undefined || note === null || note === '' || Number.isNaN(+note)) {
       return res.status(400).json({ success: false, message: 'Matière et note obligatoires.' });
     }
+    if (+note < 0 || +note > (+note_max || 20)) return res.status(400).json({ success: false, message: `La note doit être entre 0 et ${+note_max || 20}.` });
     await sequelize.query(
       `UPDATE school_grades SET matiere=:mat,note=:note,note_max=:nmax,coefficient=:coeff,periode=:periode,commentaire=:comm,annee_scolaire=COALESCE(:annee,annee_scolaire) WHERE id=:id AND tenant_code=:code`,
       { replacements: { annee: anneeValide(annee_scolaire), mat: matiere, note, nmax: note_max || 20, coeff: coefficient || 1, periode, comm: commentaire, id: req.params.id, code: req.params.tenantCode } }
@@ -749,14 +708,27 @@ router.put('/:tenantCode/fees/:id/pay', authenticate, verifyTenant, async (req, 
     if (v !== null && (Number.isNaN(v) || v <= 0)) return res.status(400).json({ success: false, message: 'Montant du versement invalide.' });
     // « versement » : somme reçue aujourd'hui, ajoutée à ce qui est déjà payé
     // (jamais plus que le montant dû) ; sans montant précisé, le frais est réglé en entier
-    const [fee] = await sequelize.query(
+    await preparerEncaissements();
+    const code = req.params.tenantCode;
+    // Le versement et sa date : enregistrés ensemble, ou rien
+    const fee = await sequelize.transaction(async (t) => {
+      const [avant] = await sequelize.query(
+        `SELECT * FROM school_fees WHERE id=:id AND tenant_code=:code FOR UPDATE`,
+        { replacements: { id: req.params.id, code }, type: sequelize.QueryTypes.SELECT, transaction: t }
+      );
+      // Déjà soldé (double clic) : rien ne change, surtout pas la date du paiement
+      if (!avant || avant.est_paye) return avant;
+      const [apres] = await sequelize.query(
       `UPDATE school_fees SET
          montant_paye = CASE WHEN :v::numeric IS NOT NULL THEN LEAST(montant, COALESCE(montant_paye,0) + :v::numeric) ELSE COALESCE(:mp::numeric, montant) END,
          est_paye     = (CASE WHEN :v::numeric IS NOT NULL THEN LEAST(montant, COALESCE(montant_paye,0) + :v::numeric) ELSE COALESCE(:mp::numeric, montant) END) >= montant,
          date_paiement = CURRENT_DATE
        WHERE id=:id AND tenant_code=:code RETURNING *`,
-      { replacements: { v, mp: montant_paye === undefined || montant_paye === '' ? null : montant_paye, id: req.params.id, code: req.params.tenantCode }, type: sequelize.QueryTypes.SELECT }
-    );
+      { replacements: { v, mp: montant_paye === undefined || montant_paye === '' ? null : montant_paye, id: req.params.id, code }, type: sequelize.QueryTypes.SELECT, transaction: t }
+      );
+      await noterEncaissement(t, { code, source: 'school_fees', id: avant.id, avant: avant.montant_paye, dateAvant: avant.date_paiement, apres: apres.montant_paye });
+      return apres;
+    });
     if (!fee) return res.status(404).json({ success: false, message: 'Frais introuvable.' });
     res.json({ success: true, fee });
   } catch (e) { res.status(500).json({ success: false, message: e.message }); }
@@ -975,7 +947,7 @@ router.post('/:tenantCode/bulletins/generate', authenticate, verifyTenant, async
       `SELECT * FROM school_students WHERE tenant_code=:code AND statut='actif'`,
       { replacements: { code }, type: sequelize.QueryTypes.SELECT }
     );
-    const calcMention = (m) => !m ? '—' : m >= 18 ? 'Excellent' : m >= 16 ? 'Très bien' : m >= 14 ? 'Bien' : m >= 12 ? 'Assez bien' : m >= 10 ? 'Passable' : 'Insuffisant';
+    const calcMention = (m) => m == null ? '—' : m >= 18 ? 'Excellent' : m >= 16 ? 'Très bien' : m >= 14 ? 'Bien' : m >= 12 ? 'Assez bien' : m >= 10 ? 'Passable' : 'Insuffisant';
     const generated = [];
     for (const student of students) {
       const grades = await sequelize.query(
@@ -987,6 +959,8 @@ router.post('/:tenantCode/bulletins/generate', authenticate, verifyTenant, async
         if (g.note != null && g.note_max) { pts += (g.note / g.note_max) * 20 * (g.coefficient || 1); coeff += (g.coefficient || 1); }
       }
       const moy = coeff > 0 ? Math.round((pts / coeff) * 100) / 100 : null;
+      // Aucune note pour cette période : pas de bulletin vide envoyé aux parents
+      if (moy === null) continue;
       // Un bulletin déjà publié le reste : le régénérer ne le retire pas aux familles
       const [rows] = await sequelize.query(
         `INSERT INTO school_bulletins (tenant_code,student_id,periode,annee_scolaire,moyenne_generale,mention,is_published,published_at,effectif)
@@ -1028,6 +1002,7 @@ router.put('/:tenantCode/bulletins/:id/publish', authenticate, verifyTenant, asy
 // ─── DEMANDES DE PRÉ-INSCRIPTION (vitrine publique) ────────────────────────
 
 export async function ensureEnrollRequestsTable() {
+  return uneSeuleFois('school-management:ensureEnrollRequestsTable', async () => {
   await sequelize.query(`
     CREATE TABLE IF NOT EXISTS school_enroll_requests (
       id SERIAL PRIMARY KEY,
@@ -1041,6 +1016,7 @@ export async function ensureEnrollRequestsTable() {
       created_at TIMESTAMPTZ DEFAULT NOW()
     )
   `);
+  });
 }
 
 router.get('/:tenantCode/enroll-requests', authenticate, verifyTenant, async (req, res) => {
@@ -1084,6 +1060,7 @@ router.put('/:tenantCode/enroll-requests/:id/reject', authenticate, verifyTenant
 // ─── AVIS PARENTS / ÉLÈVES ──────────────────────────────────────────────────
 
 export async function ensureSchoolReviewsTable() {
+  return uneSeuleFois('school-management:ensureSchoolReviewsTable', async () => {
   await sequelize.query(`
     CREATE TABLE IF NOT EXISTS school_reviews (
       id SERIAL PRIMARY KEY,
@@ -1096,6 +1073,7 @@ export async function ensureSchoolReviewsTable() {
       created_at TIMESTAMPTZ DEFAULT NOW()
     )
   `);
+  });
 }
 
 router.get('/:tenantCode/reviews', authenticate, verifyTenant, async (req, res) => {
@@ -1125,7 +1103,7 @@ router.delete('/:tenantCode/reviews/:id', authenticate, verifyTenant, async (req
 
 // ── Rapport du mois (recettes, dépenses, bénéfice) ──
 ajouterRouteRapport(router, [authenticate, verifyTenant], {
-  recettes: [{ label: 'Frais encaissés', table: 'school_fees', montant: 'montant_paye', date: 'date_paiement', where: 'montant_paye > 0' }],
+  recettes: [{ label: 'Frais encaissés', table: tableEncaissements('school_fees', 'f.date_paiement'), montant: 'montant', date: 'date_encaisse' }],
 });
 
 // ── Pointage des cours (enseignants) et bibliothèque de l'école ──

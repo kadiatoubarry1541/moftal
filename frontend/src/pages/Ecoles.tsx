@@ -1,5 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
+import InvitationConnexion from '../components/InvitationConnexion';
+import { jetonSession } from '../utils/auth';
 import { config } from '../config/api';
 import { useTraduction } from '../i18n/traduction';
 
@@ -7,7 +9,6 @@ interface School {
   id: string;
   name: string;
   address?: string;
-  contact?: string;
   description?: string;
   createdByNumeroH: string;
   isActive: boolean;
@@ -30,7 +31,8 @@ export default function Ecoles() {
   const loadSchools = async () => {
     try {
       setLoading(true);
-      const token = localStorage.getItem('token');
+      const token = jetonSession();
+      if (!token) return;
       const res = await fetch(`${config.API_BASE_URL}/education/schools`, {
         headers: token ? { Authorization: `Bearer ${token}` } : {}
       });
@@ -194,6 +196,8 @@ export default function Ecoles() {
             <div className="flex items-center justify-center py-12">
               <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-violet-600"></div>
             </div>
+          ) : !jetonSession() ? (
+            <InvitationConnexion />
           ) : schools.length === 0 ? (
             <div className="text-center py-12 text-gray-500">
               <div className="text-5xl mb-3">🏫</div>
@@ -218,9 +222,6 @@ export default function Ecoles() {
                       <h3 className="font-bold text-gray-900 text-base">{s.name}</h3>
                       {s.address && (
                         <p className="text-gray-500 text-sm mt-0.5">📍 {s.address}</p>
-                      )}
-                      {s.contact && (
-                        <p className="text-gray-500 text-sm mt-0.5">📞 {s.contact}</p>
                       )}
                       {s.description && (
                         <p className="text-gray-600 text-sm mt-1">{s.description}</p>

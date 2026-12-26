@@ -4,6 +4,7 @@ import { authenticate } from '../middleware/auth.js';
 import { sequelize } from '../config/database.js';
 import { enforceGestionAccess } from '../middleware/gestionAccessGuard.js';
 import { avecAccesEmployes, ajouterRoutesAccesEmployes } from '../utils/accesEmployes.js';
+import { enregistrerParametres } from '../utils/routeParametres.js';
 
 const router = express.Router();
 
@@ -79,29 +80,7 @@ router.get('/:tenantCode/info', authenticate, verifyTenant, (req, res) => {
 });
 
 // PUT /api/mairie-mgmt/:tenantCode/settings
-router.put('/:tenantCode/settings', authenticate, verifyTenant, async (req, res) => {
-  try {
-    const { name, logo_url, address, phone, email, description } = req.body;
-    const code = req.params.tenantCode;
-    await sequelize.query(
-      `UPDATE management_tenants SET
-        name        = COALESCE(:name, name),
-        logo_url    = COALESCE(NULLIF(:logo, ''), logo_url),
-        address     = :address,
-        phone       = :phone,
-        email       = :email,
-        description = :desc
-       WHERE tenant_code = :code`,
-      { replacements: { name: name || null, hasLogo: logo_url !== undefined, logo: logo_url || null, address: address || null, phone: phone || null, email: email || null, desc: description || null, code } }
-    );
-    const [updated] = await sequelize.query(
-      `SELECT * FROM management_tenants WHERE tenant_code = :code LIMIT 1`,
-      { replacements: { code }, type: sequelize.QueryTypes.SELECT }
-    );
-    await syncAccountFromTenant(req.params.tenantCode);
-    res.json({ success: true, tenant: updated });
-  } catch (e) { res.status(500).json({ success: false, message: e.message }); }
-});
+router.put('/:tenantCode/settings', authenticate, verifyTenant, enregistrerParametres);
 
 // GET /api/mairie-mgmt/:tenantCode/dashboard
 router.get('/:tenantCode/dashboard', authenticate, verifyTenant, async (req, res) => {
@@ -419,11 +398,12 @@ router.delete('/:tenantCode/residences/:id', authenticate, verifyTenant, async (
 // ─── VALIDATION CHEF DE QUARTIER ─────────────────────────────────────────────
 router.patch('/:tenantCode/residences/:id/chef-validation', authenticate, verifyTenant, async (req, res) => {
   try {
-    const { chef_quartier_nom, chef_quartier_telephone, valide } = req.body;
+    const { chef_quartier_nom, chef_quartier_telephone } = req.body;
+    const valide = req.body.valide !== false && req.body.valide !== 'false';
     const newStatut = valide ? 'valide_chef' : 'en_attente';
     await sequelize.query(
       `UPDATE mairie_residences SET chef_quartier_nom=:cnom, chef_quartier_telephone=:ctel, chef_quartier_valide=:valide, chef_quartier_date=CASE WHEN :valide2 THEN NOW() ELSE NULL END, statut=:statut, updated_at=NOW() WHERE id=:id AND tenant_code=:code`,
-      { replacements: { cnom: chef_quartier_nom || null, ctel: chef_quartier_telephone || null, valide: valide !== false, valide2: valide !== false, statut: newStatut, id: req.params.id, code: req.params.tenantCode } }
+      { replacements: { cnom: chef_quartier_nom || null, ctel: chef_quartier_telephone || null, valide, valide2: valide, statut: newStatut, id: req.params.id, code: req.params.tenantCode } }
     );
     res.json({ success: true });
   } catch (e) { res.status(500).json({ success: false, message: e.message }); }

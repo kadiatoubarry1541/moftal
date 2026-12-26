@@ -9,9 +9,8 @@ const API_BASE = import.meta.env.VITE_API_URL || "http://localhost:5002";
 const PRO_TYPES = [
   { id: "clinic",          label: "Clinique / Hôpital",              icon: "🏥", desc: "Recevez et gérez les rendez-vous des patients" },
   { id: "health_worker",   label: "Médecin / Agent de santé",        icon: "👨‍⚕️", desc: "Publiez vos consultations et services médicaux individuels" },
-  { id: "school",          label: "École / Établissement / Franco-arabe", icon: "🏫", desc: "Gérez élèves, notes, bulletins, frais et membres — en français ou en arabe" },
-  { id: "mosque",          label: "Mosquée / Madrasa",               icon: "🕌", desc: "Registre fidèles, dons/zakat, annonces, élèves Coran" },
-  { id: "madrasa",         label: "Formation Religieuse",            icon: "📖", desc: "Daroul, médersa — élèves, bulletins, frais" },
+  { id: "school",          label: "École / Madrasa / Franco-arabe",  icon: "🏫", desc: "École, université, daroul ou école coranique : gérez élèves, notes, bulletins, frais et membres — en français ou en arabe" },
+  { id: "mosque",          label: "Mosquée",                         icon: "🕌", desc: "Registre fidèles, dons/zakat, annonces, élèves Coran" },
   { id: "commerce",        label: "Commerce / Boutique",             icon: "🛒", desc: "Stock, ventes journalières, clients, crédits, caisse" },
   { id: "security_agency", label: "Agent / Agence de sécurité",      icon: "🛡️", desc: "Police, gendarmerie, pompiers ou agent privé — proposez vos services" },
   { id: "journalist",      label: "Journaliste",                     icon: "📰", desc: "Publiez des informations sur Terre Adam" },
@@ -453,7 +452,12 @@ export default function InscriptionPro() {
           )}
 
           {/* ── Choix de formule ── */}
-          {selectedType && (
+          {selectedType === "health_worker" && (
+            <p className="mb-6 p-4 rounded-2xl border-2 border-blue-500 bg-blue-50 dark:bg-blue-900/30 text-sm text-gray-800 dark:text-gray-100">
+              🌐 <strong>Visibilité + Rendez-vous</strong> : 10 000 GNF par mois, après 3 mois gratuits (20 000 GNF hors d'Afrique).
+            </p>
+          )}
+          {selectedType && selectedType !== "health_worker" && (
             <div className="mb-6">
               <p className="text-sm font-semibold text-gray-800 dark:text-gray-100 mb-3">Quelle formule souhaitez-vous ? <span className="font-normal text-gray-400">(facultatif — Visibilité par défaut)</span></p>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">

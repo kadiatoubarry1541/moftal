@@ -13,7 +13,8 @@ test('plan du site : pages publiques et vitrines visibles', { skip: !process.env
   await ProfessionalAccount.sync({ alter: true });
   await Payment.sync();
   await sequelize.query(`CREATE TABLE IF NOT EXISTS management_tenants (
-    tenant_code VARCHAR(80) PRIMARY KEY, type VARCHAR(40), name VARCHAR(200), is_active BOOLEAN DEFAULT true)`);
+    tenant_code VARCHAR(80) PRIMARY KEY, type VARCHAR(40), name VARCHAR(200), owner_numero_h VARCHAR(255), is_active BOOLEAN DEFAULT true)`);
+  await sequelize.query('ALTER TABLE management_tenants ADD COLUMN IF NOT EXISTS owner_numero_h VARCHAR(255)');
 
   const codes = { ecole: 'TSTSM-ECOLE', salon: 'TSTSM-SALON', rdv: 'TSTSM-RDV', inactif: 'TSTSM-OFF', demo: 'DEMO-REF-TSTSM' };
   const nettoyer = async () => {
@@ -22,8 +23,8 @@ test('plan du site : pages publiques et vitrines visibles', { skip: !process.env
   };
   await nettoyer();
   const tenant = (code, type, actif = true) => sequelize.query(
-    'INSERT INTO management_tenants (tenant_code, type, name, is_active) VALUES (:code, :type, :code, :actif)',
-    { replacements: { code, type, actif } });
+    'INSERT INTO management_tenants (tenant_code, type, name, owner_numero_h, is_active) VALUES (:code, :type, :code, :proprio, :actif)',
+    { replacements: { code, type, actif, proprio: 'TEST-SITEMAP' } });
   await tenant(codes.ecole, 'school');
   await tenant(codes.salon, 'beauty');
   await tenant(codes.rdv, 'clinic');

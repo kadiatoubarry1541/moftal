@@ -1,3 +1,5 @@
+import { refusArticles } from '../utils/articlesVente.js';
+import { uneSeuleFois } from '../utils/uneSeuleFois.js';
 import express from 'express';
 import { suivreProduitsDansEchange } from '../services/syncEchange.js';
 import { syncAccountFromTenant } from '../utils/tenantSync.js';
@@ -7,6 +9,7 @@ import { enforceGestionAccess } from '../middleware/gestionAccessGuard.js';
 import { ensureTenantExtraColumns } from './clinic-management.js';
 import { ajouterRouteRapport } from '../utils/routeRapport.js';
 import { avecAccesEmployes, ajouterRoutesAccesEmployes } from '../utils/accesEmployes.js';
+import { enregistrerParametres } from '../utils/routeParametres.js';
 
 const router = express.Router();
 // Produits ajoutés ici → visibles aussi dans la page Échange
@@ -16,6 +19,7 @@ router.use('/:tenantCode/products', suivreProduitsDansEchange('commerce_products
 const verifyTenant = avecAccesEmployes(verifyTenantProprietaire);
 
 export async function ensureStaffTable() {
+  return uneSeuleFois('commerce-management:ensureStaffTable', async () => {
   await sequelize.query(`
     CREATE TABLE IF NOT EXISTS commerce_staff (
       id           SERIAL PRIMARY KEY,
@@ -29,6 +33,7 @@ export async function ensureStaffTable() {
       created_at   TIMESTAMPTZ DEFAULT NOW()
     );
   `);
+  });
 }
 
 // Vérifie que le tenant appartient à l'utilisateur connecté (propriétaire, membre du
@@ -79,6 +84,7 @@ function pasCaissier(req, res, next) {
 
 // ─── EXTRAS (traçabilité stock, annulation de vente) ───────────────────────────
 export async function ensureCommerceExtras() {
+  return uneSeuleFois('commerce-management:ensureCommerceExtras', async () => {
   await sequelize.query(`
     CREATE TABLE IF NOT EXISTS commerce_stock_movements (
       id           SERIAL PRIMARY KEY,
@@ -103,10 +109,12 @@ export async function ensureCommerceExtras() {
       created_at   TIMESTAMPTZ DEFAULT NOW()
     );
   `);
+  });
 }
 
 // ─── FOURNISSEURS & ACHATS ──────────────────────────────────────────────────────
 async function ensureSuppliersTables() {
+  return uneSeuleFois('commerce-management:ensureSuppliersTables', async () => {
   await sequelize.query(`
     CREATE TABLE IF NOT EXISTS commerce_suppliers (
       id           SERIAL PRIMARY KEY,
@@ -128,7 +136,11 @@ async function ensureSuppliersTables() {
       created_at    TIMESTAMPTZ DEFAULT NOW()
     );
   `);
+  });
 }
+
+// Champ laissé vide ou absent : la valeur enregistrée ne change pas
+const ouNul = (v) => (v === undefined || v === '' ? null : v);
 
 // Avec une transaction, une erreur fait tout annuler (rien de perdu en silence).
 async function logStockMovement(code, productId, delta, reason, transaction) {
@@ -192,6 +204,7 @@ router.delete('/:tenantCode/staff/:id', authenticate, verifyTenant, pasCaissier,
 
 // ─── AVIS CLIENTS ────────────────────────────────────────────────────────────────
 export async function ensureCommerceReviewsTable() {
+  return uneSeuleFois('commerce-management:ensureCommerceReviewsTable', async () => {
   await sequelize.query(`
     CREATE TABLE IF NOT EXISTS commerce_reviews (
       id           SERIAL PRIMARY KEY,
@@ -203,6 +216,7 @@ export async function ensureCommerceReviewsTable() {
       created_at   TIMESTAMPTZ DEFAULT NOW()
     );
   `);
+  });
 }
 
 router.get('/:tenantCode/reviews', authenticate, verifyTenant, async (req, res) => {
@@ -229,29 +243,7 @@ router.delete('/:tenantCode/reviews/:id', authenticate, verifyTenant, pasCaissie
 });
 
 // ─── PARAMÈTRES (nom, logo, contact, horaires, urgence) ────────────────────────
-router.put('/:tenantCode/settings', authenticate, verifyTenant, pasCaissier, async (req, res) => {
-  try {
-    await ensureTenantExtraColumns();
-    const { name, logo_url, address, phone, email, description, horaires, phone_urgence } = req.body;
-    const code = req.params.tenantCode;
-    await sequelize.query(
-      `UPDATE management_tenants SET
-        name          = COALESCE(:name, name),
-        logo_url      = COALESCE(NULLIF(:logo, ''), logo_url),
-        address       = :address,
-        phone         = :phone,
-        email         = :email,
-        description   = :desc,
-        horaires      = :horaires,
-        phone_urgence = :phone_urgence
-       WHERE tenant_code = :code`,
-      { replacements: { name: name || null, hasLogo: logo_url !== undefined, logo: logo_url || null, address: address || null, phone: phone || null, email: email || null, desc: description || null, horaires: horaires || null, phone_urgence: phone_urgence || null, code } }
-    );
-    const [updated] = await sequelize.query(`SELECT * FROM management_tenants WHERE tenant_code = :code LIMIT 1`, { replacements: { code }, type: sequelize.QueryTypes.SELECT });
-    await syncAccountFromTenant(req.params.tenantCode);
-    res.json({ success: true, tenant: updated });
-  } catch (e) { res.status(500).json({ success: false, message: e.message }); }
-});
+router.put('/:tenantCode/settings', authenticate, verifyTenant, pasCaissier, enregistrerParametres);
 
 // ─── DASHBOARD ────────────────────────────────────────────────────────────────
 router.get('/:tenantCode/dashboard', authenticate, verifyTenant, async (req, res) => {
@@ -306,7 +298,7 @@ router.post('/:tenantCode/products', authenticate, verifyTenant, async (req, res
     const code = req.params.tenantCode;
     const [rows] = await sequelize.query(
       `INSERT INTO commerce_products (tenant_code,nom,categorie,prix_vente,prix_achat,stock,stock_min,unite,code_barre,photo_url) VALUES(:code,:nom,:cat,:pv,:pa,:stk,:smin,:u,:cb,:photo) RETURNING *`,
-      { replacements: { code, nom, cat: categorie || null, pv: prix_vente || 0, pa: prix_achat || 0, stk: stock || 0, smin: stock_min || 5, u: unite || 'pièce', cb: code_barre || null, photo: photo_url || null }, type: sequelize.QueryTypes.INSERT }
+      { replacements: { code, nom, cat: categorie || null, pv: prix_vente || 0, pa: prix_achat || 0, stk: stock || 0, smin: stock_min ?? 5, u: unite || 'pièce', cb: code_barre || null, photo: photo_url || null }, type: sequelize.QueryTypes.INSERT }
     );
     if (stock) await logStockMovement(code, rows[0].id, +stock, 'creation');
     res.json({ success: true, product: rows[0] });
@@ -323,7 +315,7 @@ router.post('/:tenantCode/products/import', authenticate, verifyTenant, async (r
       if (!p.nom) continue;
       await sequelize.query(
         `INSERT INTO commerce_products (tenant_code,nom,categorie,prix_vente,prix_achat,stock,stock_min,unite) VALUES(:code,:nom,:cat,:pv,:pa,:stk,:smin,:u)`,
-        { replacements: { code, nom: p.nom, cat: p.categorie || null, pv: +p.prix_vente || 0, pa: +p.prix_achat || 0, stk: +p.stock || 0, smin: +p.stock_min || 5, u: p.unite || 'pièce' } }
+        { replacements: { code, nom: p.nom, cat: p.categorie || null, pv: +p.prix_vente || 0, pa: +p.prix_achat || 0, stk: +p.stock || 0, smin: p.stock_min === undefined || p.stock_min === null || p.stock_min === '' ? 5 : +p.stock_min || 0, u: p.unite || 'pièce' } }
       );
       count++;
     }
@@ -338,10 +330,11 @@ router.put('/:tenantCode/products/:id', authenticate, verifyTenant, async (req, 
     const code = req.params.tenantCode;
     const [before] = await sequelize.query(`SELECT stock FROM commerce_products WHERE id=:id AND tenant_code=:code`, { replacements: { id: req.params.id, code }, type: sequelize.QueryTypes.SELECT });
     await sequelize.query(
-      `UPDATE commerce_products SET nom=:nom,categorie=:cat,prix_vente=:pv,prix_achat=:pa,stock=:stk,stock_min=:smin,unite=:u,code_barre=:cb,photo_url=:photo WHERE id=:id AND tenant_code=:code`,
-      { replacements: { nom, cat: categorie, pv: prix_vente, pa: prix_achat, stk: stock, smin: stock_min, u: unite, cb: code_barre || null, photo: photo_url || null, id: req.params.id, code } }
+      `UPDATE commerce_products SET nom=COALESCE(:nom,nom),categorie=COALESCE(:cat,categorie),prix_vente=COALESCE(:pv,prix_vente),prix_achat=COALESCE(:pa,prix_achat),stock=COALESCE(:stk,stock),stock_min=COALESCE(:smin,stock_min),unite=COALESCE(:u,unite),code_barre=:cb,photo_url=:photo WHERE id=:id AND tenant_code=:code`,
+      { replacements: { nom: nom || null, cat: categorie ?? null, pv: ouNul(prix_vente), pa: ouNul(prix_achat), stk: ouNul(stock), smin: ouNul(stock_min), u: unite || null, cb: code_barre || null, photo: photo_url || null, id: req.params.id, code } }
     );
-    const delta = (+stock || 0) - (+(before?.stock) || 0);
+    if (!before) return res.status(404).json({ success: false, message: 'Produit introuvable.' });
+    const delta = ouNul(stock) === null ? 0 : +stock - (+before.stock || 0);
     if (delta) await logStockMovement(code, req.params.id, delta, 'modification');
     res.json({ success: true });
   } catch (e) { res.status(500).json({ success: false, message: e.message }); }
@@ -353,12 +346,14 @@ router.put('/:tenantCode/products/:id/stock', authenticate, verifyTenant, async 
     const { delta } = req.body;
     const code = req.params.tenantCode;
     // Seulement un produit de CET établissement (jamais celui d'un autre)
+    if (!Number.isFinite(+delta)) return res.status(400).json({ success: false, message: 'Quantité invalide.' });
     const [lignes] = await sequelize.query(
-      `UPDATE commerce_products SET stock=GREATEST(0,stock+:delta) WHERE id=:id AND tenant_code=:code RETURNING stock`,
-      { replacements: { delta: delta || 0, id: req.params.id, code } }
+      `WITH avant AS (SELECT id, stock FROM commerce_products WHERE id=:id AND tenant_code=:code FOR UPDATE)
+       UPDATE commerce_products p SET stock=GREATEST(0,p.stock+:delta) FROM avant WHERE p.id=avant.id RETURNING p.stock, avant.stock AS ancien`,
+      { replacements: { delta: +delta, id: req.params.id, code } }
     );
     if (!lignes.length) return res.status(404).json({ success: false, message: 'Produit introuvable.' });
-    await logStockMovement(code, req.params.id, delta || 0, 'ajustement_manuel');
+    await logStockMovement(code, req.params.id, lignes[0].stock - lignes[0].ancien, 'ajustement_manuel');
     res.json({ success: true, newStock: lignes[0].stock });
   } catch (e) { res.status(500).json({ success: false, message: e.message }); }
 });
@@ -397,6 +392,8 @@ router.post('/:tenantCode/sales', authenticate, verifyTenant, async (req, res) =
     const code = req.params.tenantCode;
     if (!Array.isArray(items) || items.length === 0) return res.status(400).json({ success: false, message: 'Ajoutez au moins un article.' });
     if (est_credit && !String(client_nom || '').trim()) return res.status(400).json({ success: false, message: 'Nom du client obligatoire pour une vente à crédit.' });
+    const refus = refusArticles(items);
+    if (refus) return res.status(400).json({ success: false, message: refus });
     const brut = (items || []).reduce((s, i) => s + (+i.prix_unitaire || 0) * (+i.quantite || 1), 0);
     const total = Math.max(0, brut - (+remise || 0));
     // Argent reçu : ce qui est saisi ; sinon tout (vente comptant) ou rien (crédit)
@@ -427,7 +424,7 @@ router.post('/:tenantCode/sales', authenticate, verifyTenant, async (req, res) =
           { replacements: { code, nom: nomClient }, type: sequelize.QueryTypes.SELECT, transaction: t }
         );
         if (existant) {
-          await sequelize.query(`UPDATE commerce_clients SET credit_total=COALESCE(credit_total,0)+:dette WHERE id=:id`, { replacements: { dette, id: existant.id }, transaction: t });
+          await sequelize.query(`UPDATE commerce_clients SET credit_total=COALESCE(credit_total,0)+:dette, is_active=true WHERE id=:id`, { replacements: { dette, id: existant.id }, transaction: t });
         } else {
           await sequelize.query(`INSERT INTO commerce_clients (tenant_code,nom,credit_total) VALUES(:code,:nom,:dette)`, { replacements: { code, nom: nomClient, dette }, transaction: t });
         }
@@ -640,13 +637,19 @@ router.post('/:tenantCode/purchases', authenticate, verifyTenant, pasCaissier, a
     const code = req.params.tenantCode;
     if (!product_id || !quantite) return res.status(400).json({ success: false, message: 'Produit et quantité requis.' });
     const total = (+prix_unitaire || 0) * (+quantite || 0);
-    const [rows] = await sequelize.query(
-      `INSERT INTO commerce_purchases (tenant_code,supplier_id,product_id,quantite,prix_unitaire,total) VALUES(:code,:sup,:pid,:qty,:pu,:total) RETURNING *`,
-      { replacements: { code, sup: supplier_id || null, pid: product_id, qty: quantite, pu: prix_unitaire || 0, total }, type: sequelize.QueryTypes.INSERT }
-    );
-    await sequelize.query(`UPDATE commerce_products SET stock=stock+:qty WHERE id=:id AND tenant_code=:code`, { replacements: { qty: quantite, id: product_id, code } });
-    await logStockMovement(code, product_id, +quantite, 'achat_fournisseur');
-    res.json({ success: true, purchase: rows[0] });
+    // Achat, stock et historique : ensemble, ou rien
+    const achat = await sequelize.transaction(async (t) => {
+      const [produits] = await sequelize.query(`UPDATE commerce_products SET stock=stock+:qty WHERE id=:id AND tenant_code=:code RETURNING id`, { replacements: { qty: quantite, id: product_id, code }, transaction: t });
+      if (!produits.length) return null;
+      const [rows] = await sequelize.query(
+        `INSERT INTO commerce_purchases (tenant_code,supplier_id,product_id,quantite,prix_unitaire,total) VALUES(:code,:sup,:pid,:qty,:pu,:total) RETURNING *`,
+        { replacements: { code, sup: supplier_id || null, pid: product_id, qty: quantite, pu: prix_unitaire || 0, total }, type: sequelize.QueryTypes.INSERT, transaction: t }
+      );
+      await logStockMovement(code, product_id, +quantite, 'achat_fournisseur', t);
+      return rows[0];
+    });
+    if (!achat) return res.status(404).json({ success: false, message: 'Produit introuvable.' });
+    res.json({ success: true, purchase: achat });
   } catch (e) { res.status(500).json({ success: false, message: e.message }); }
 });
 

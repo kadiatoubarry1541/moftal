@@ -202,7 +202,8 @@ export async function employesDansLePersonnel(tenantCode, tableStaff) {
 // Ce qu'un employé n'a pas le droit de faire, selon son niveau (null = autorisé).
 function refusEmploye(req, niveau) {
   if (niveau === 'total') return null;
-  const chemin = req.path || '';
+  // Les adresses du serveur ignorent les majuscules : le contrôle aussi
+  const chemin = (req.path || '').toLowerCase();
   if (/\/(settings|acces-employes|logo|members\/add)(\/|$)/.test(chemin)) {
     return "Seul le propriétaire de l'établissement peut faire cette action.";
   }

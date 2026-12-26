@@ -1414,7 +1414,8 @@ export default function AdminDashboard() {
                 </div>
                 <div className="px-5 py-3 bg-blue-50 border-t border-blue-100 flex flex-wrap gap-4 text-xs text-blue-700">
                   <span>✓ <strong>Espace Pro</strong> : dashboard rendez-vous, historique, profil (tous les 15 types)</span>
-                  <span>✓ <strong>Gestion Interne</strong> : patients/élèves, personnel, facturation, ordonnances (clinic &amp; school uniquement — 3 000 000 GNF, paiement unique à vie)</span>
+                  <span>✓ <strong>Gestion Interne</strong> : patients/élèves, personnel, facturation, ordonnances </span>
+                  <span>💰 <strong>Abonnement par mois</strong>, après 3 mois gratuits : Gestion Interne 20 000 GNF (écoles 15 000) · Visibilité 10 000 à 20 000 GNF · ONG 1 000</span>
                 </div>
               </div>
 
@@ -1470,7 +1471,7 @@ export default function AdminDashboard() {
                         Essais expirés — À facturer
                         <span className="ml-2 inline-flex items-center justify-center w-6 h-6 text-xs font-bold text-white bg-red-600 rounded-full">{expiredTrials.length}</span>
                       </h3>
-                      <span className="ml-auto text-xs text-red-600 font-medium">Ces comptes ne sont plus visibles publiquement</span>
+                      <span className="ml-auto text-xs text-red-600 font-medium">Visibles, mais accès limité jusqu'au paiement. Vous seul décidez de bloquer.</span>
                     </div>
                     <div className="space-y-2">
                       {expiredTrials.map(pro => {
@@ -1560,7 +1561,7 @@ export default function AdminDashboard() {
                               {droits.length
                                 ? SECTEURS_ECHANGE.filter((s) => droits.some((d) => d.secteur === s.id)).map((s) => {
                                     const d = droits.find((x) => x.secteur === s.id)!;
-                                    return <strong key={s.id} className={d.paye ? "text-emerald-700" : "text-amber-700"}>{s.label} {d.paye ? "✓ payé" : "(à payer)"}</strong>;
+                                    return <strong key={s.id} className={d.paye ? "text-emerald-700" : "text-amber-700"}>{s.label} {d.paye ? (d.essai ? "✓ 3 mois gratuits" : "✓ payé") : "(à payer)"}</strong>;
                                   })
                                 : <strong className="text-gray-500">non autorisé</strong>}
                               <button type="button" onClick={() => setDroitsAModifier(pro)}
@@ -1588,7 +1589,7 @@ export default function AdminDashboard() {
                                 {pro.subscriptionStatus === "active"
                                   ? expiringSoon ? `⚠️ ${pro.isTrial ? "Essai" : "Actif"} – expire dans ${daysLeft}j` : pro.isTrial ? "🎁 Essai gratuit" : "✅ Actif"
                                   : pro.subscriptionStatus === "blocked" ? "⛔ Suspendu (impayé)"
-                                  : pro.subscriptionStatus === "overdue" ? (pro.isTrial ? "💰 Essai expiré — À facturer" : "⚠️ En retard de paiement")
+                                  : pro.subscriptionStatus === "overdue" ? (expiry && now.getTime() - expiry.getTime() > 90 * 86400000 ? "⏰ Plus de 3 mois d'impayé — à vous de décider" : pro.isTrial ? "💰 Essai expiré — À facturer" : "⚠️ En retard de paiement")
                                   : "🧾 Jamais payé"}
                               </strong>
                               {expiry && (
@@ -2164,37 +2165,6 @@ export default function AdminDashboard() {
                     </div>
                   </div>
 
-                  {/* Référence Madrasa */}
-                  <div className="border border-cyan-200 rounded-2xl overflow-hidden shadow-sm">
-                    <div className="bg-gradient-to-r from-cyan-600 to-blue-600 px-5 py-4 flex items-center gap-3">
-                      <span className="text-4xl">📖</span>
-                      <div className="text-white">
-                        <h3 className="font-bold text-base">Madrasa Référence Admin</h3>
-                        <p className="text-xs opacity-75">Code : DEMO-REF-MDS</p>
-                      </div>
-                    </div>
-                    <div className="bg-cyan-50 px-5 py-3 text-sm text-cyan-800 border-b border-cyan-100">
-                      Élèves · Enseignants · Cours religieux · Présences · Certificats
-                    </div>
-                    <div className="bg-white p-4">
-                      <p className="text-xs text-gray-500 mb-3">Espace fonctionnel complet — identique à ce qu'achète une madrasa cliente (3 000 000 GNF — paiement unique, à vie).</p>
-                      <div className="flex flex-wrap gap-2">
-                        <button
-                          onClick={() => navigate("/gestion-madrasa/DEMO-REF-MDS")}
-                          className="flex-1 py-2.5 bg-cyan-600 hover:bg-cyan-700 text-white rounded-xl font-semibold text-sm transition-colors"
-                        >
-                          Gestion interne →
-                        </button>
-                        <button
-                          onClick={() => navigate("/madrasa/DEMO-REF-MDS")}
-                          className="flex-1 py-2.5 bg-cyan-50 hover:bg-cyan-100 text-cyan-700 border border-cyan-200 rounded-xl font-semibold text-sm transition-colors"
-                        >
-                          Vitrine publique →
-                        </button>
-                      </div>
-                    </div>
-                  </div>
-
                   {/* Référence Commerce */}
                   <div className="border border-orange-200 rounded-2xl overflow-hidden shadow-sm">
                     <div className="bg-gradient-to-r from-orange-500 to-yellow-500 px-5 py-4 flex items-center gap-3">
@@ -2693,6 +2663,16 @@ export default function AdminDashboard() {
                   <div className="text-2xl mb-2">📣</div>
                   <div className="font-semibold text-emerald-900">Publicités</div>
                   <div className="text-xs text-emerald-700">Approuver ou refuser les publicités proposées</div>
+                </button>
+                <button onClick={() => navigate("/admin/professeurs")} className="bg-purple-50 hover:bg-purple-100 border border-purple-200 rounded-xl p-5 text-left transition-colors">
+                  <div className="text-2xl mb-2">🎓</div>
+                  <div className="font-semibold text-purple-900">Professeurs</div>
+                  <div className="text-xs text-purple-700">Approuver ou refuser les professeurs indépendants</div>
+                </button>
+                <button onClick={() => navigate("/admin/zakat")} className="bg-green-50 hover:bg-green-100 border border-green-200 rounded-xl p-5 text-left transition-colors">
+                  <div className="text-2xl mb-2">🤲</div>
+                  <div className="font-semibold text-green-900">Zakat</div>
+                  <div className="text-xs text-green-700">Ajouter les personnes en difficulté à aider</div>
                 </button>
                 <button onClick={() => navigate("/admin/verification")} className="bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 rounded-xl p-5 text-left transition-colors">
                   <div className="text-2xl mb-2">✅</div>

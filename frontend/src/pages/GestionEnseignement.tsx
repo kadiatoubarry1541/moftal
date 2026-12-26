@@ -1064,7 +1064,7 @@ export default function GestionEnseignement({ mode }: Props) {
               <p style={{ margin: 0, fontSize: 13, color: "#475569" }}>
                 {tr("{prenom} ouvre ce lien, se connecte avec son numéro et choisit son mot de passe : il arrive directement dans son espace, avec les droits que vous lui avez donnés. Même sans compte Moftal.", { prenom: lienPour.prenom || tr("La personne") })}
               </p>
-              <EnvoiLien lien={lien} message={message} email={lienPour.email} sujet={tr("Application de {ecole}", { ecole: tenant.name })} />
+              <EnvoiLien lien={lien} tenantCode={tenantCode} message={message} telephone={lienPour.telephone} email={lienPour.email} sujet={tr("Application de {ecole}", { ecole: tenant.name })} />
               <button onClick={() => setLienPour(null)} style={{ marginTop: 12, width: "100%", padding: "10px", borderRadius: 10, border: "1px solid #e2e8f0", background: "white", fontWeight: 700, cursor: "pointer" }}>{tr("Fermer")}</button>
             </div>
           </div>
@@ -1682,7 +1682,7 @@ export default function GestionEnseignement({ mode }: Props) {
                           <button onClick={async () => {
                             const d = await get(`/grades?student_id=${b.student_id}&periode=${encodeURIComponent(b.periode || "")}`);
                             const notes = (d.grades || []).filter((g) => String(g.student_id) === String(b.student_id) && (g.periode || "") === (b.periode || "")
-                              && (isMadrasa || !b.annee_scolaire || !g.annee_scolaire || g.annee_scolaire === b.annee_scolaire));
+                              && (!b.annee_scolaire || !g.annee_scolaire || g.annee_scolaire === b.annee_scolaire));
                             printBulletin(b, tenant?.name || "", V.color, tenant?.logo_url, notes);
                           }} style={{ padding:"8px 14px",background:"#f8fafc",color:"#475569",border:"1px solid #e2e8f0",borderRadius:8,cursor:"pointer",fontWeight:600,fontSize:13 }} title={tr("Imprimer")} aria-label={tr("Imprimer")}>🖨</button>
                         </div>

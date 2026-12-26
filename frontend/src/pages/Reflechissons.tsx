@@ -28,9 +28,29 @@ interface ReflectionContent {
   duration?: number;
   views?: number;
   likes?: number;
+  aime?: boolean;
+  sauvegarde?: boolean;
   tags?: string[];
 }
 
+/** Lit la vidéo ou l'audio dans Moftal ; un fichier illisible est dit clairement. */
+function LecteurMedia({ genre, adresse }: { genre: 'video' | 'audio'; adresse?: string }) {
+  const [illisible, setIllisible] = useState(false);
+  if (illisible || !/^(https?:\/\/|\/)/i.test(adresse || '')) {
+    return (
+      <p className="mb-6 bg-gray-100 rounded-lg p-6 text-center text-gray-600">
+        {genre === 'video' ? 'Cette vidéo ne peut pas être lue.' : 'Cet audio ne peut pas être lu.'}
+      </p>
+    );
+  }
+  return (
+    <div className="mb-6">
+      {genre === 'video'
+        ? <video controls playsInline preload="metadata" src={adresse} onError={() => setIllisible(true)} className="w-full max-h-[60vh] rounded-lg bg-black" />
+        : <audio controls preload="metadata" src={adresse} onError={() => setIllisible(true)} className="w-full" />}
+    </div>
+  );
+}
 
 export default function Reflechissons() {
   // Le serveur n'a pas répondu : on l'affiche (jamais de fausses données)
@@ -40,24 +60,32 @@ export default function Reflechissons() {
   const [loading, setLoading] = useState(true);
   const [showCreateForm, setShowCreateForm] = useState(false);
   const [selectedReflection, setSelectedReflection] = useState<ReflectionContent | null>(null);
-  const [likedReflections, setLikedReflections] = useState<Set<string>>(new Set());
-  const [savedReflections, setSavedReflections] = useState<Set<string>>(new Set());
 
-  const toggleLikeReflection = (id: string) => {
-    setLikedReflections(prev => {
-      const next = new Set(prev);
-      if (next.has(id)) next.delete(id); else next.add(id);
-      return next;
-    });
+  // Le choix est affiché tout de suite, puis remis comme avant si le serveur ne l'a pas gardé
+  const reagir = async (id: string, genre: 'like' | 'sauvegarde') => {
+    const champ = genre === 'like' ? 'aime' as const : 'sauvegarde' as const;
+    const actif = !reflections.find(r => r.id === id)?.[champ];
+    const appliquer = (oui: boolean) => setReflections(liste => liste.map(r => r.id !== id ? r : {
+      ...r, [champ]: oui,
+      ...(genre === 'like' ? { likes: Math.max(0, (r.likes || 0) + (oui ? 1 : -1)) } : {}),
+    }));
+    appliquer(actif);
+    try {
+      const reponse = await fetch(`${API_BASE}/api/faith/reflections/${id}/${genre}`, {
+        method: 'PUT',
+        headers: { 'Authorization': `Bearer ${localStorage.getItem("token")}`, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ actif })
+      });
+      if (!reponse.ok) throw new Error();
+    } catch {
+      appliquer(!actif);
+      alert("Votre choix n'a pas été enregistré. Vérifiez votre connexion et réessayez.");
+    }
   };
-
-  const toggleSaveReflection = (id: string) => {
-    setSavedReflections(prev => {
-      const next = new Set(prev);
-      if (next.has(id)) next.delete(id); else next.add(id);
-      return next;
-    });
-  };
+  const likedReflections = new Set(reflections.filter(r => r.aime).map(r => r.id));
+  const savedReflections = new Set(reflections.filter(r => r.sauvegarde).map(r => r.id));
+  const toggleLikeReflection = (id: string) => reagir(id, 'like');
+  const toggleSaveReflection = (id: string) => reagir(id, 'sauvegarde');
 
   const shareReflection = async (reflection: ReflectionContent) => {
     const url = `${window.location.origin}/reflechissons?id=${reflection.id}`;
@@ -116,7 +144,11 @@ export default function Reflechissons() {
       
       if (response.ok) {
         const data = await response.json();
-        setReflections(data.reflections || []);
+        const liste: ReflectionContent[] = data.reflections || [];
+        setReflections(liste);
+        // Lien partagé (/reflechissons?id=…) : ouvre directement cette réflexion
+        const partagee = new URLSearchParams(window.location.search).get('id');
+        if (partagee) setSelectedReflection(liste.find(r => String(r.id) === partagee) || null);
       } else {
         setReflections([]); setErreurChargement(true);
       }
@@ -151,7 +183,8 @@ export default function Reflechissons() {
         setNewReflection({ title: '', description: '', type: 'message', content: '', category: 'reflexion', tags: [''] });
         loadReflections();
       } else {
-        alert('Erreur lors de la création de la réflexion');
+        const d = await response.json().catch(() => ({}));
+        alert(d.message || 'Erreur lors de la création de la réflexion');
       }
     } catch (error) {
       console.error('Erreur:', error);
@@ -381,13 +414,13 @@ export default function Reflechissons() {
               
               {/* Statistiques */}
               <div className="flex items-center gap-4 text-sm text-gray-600 mb-4">
-                {reflection.views && (
+                {!!reflection.views && (
                   <div className="flex items-center gap-1">
                     <span>👁️</span>
                     <span>{reflection.views}</span>
                   </div>
                 )}
-                {reflection.likes && (
+                {!!reflection.likes && (
                   <div className="flex items-center gap-1">
                     <span>❤️</span>
                     <span>{reflection.likes}</span>
@@ -548,23 +581,11 @@ export default function Reflechissons() {
               
               {/* Contenu selon le type */}
               {selectedReflection.type === 'video' && (
-                <div className="mb-6">
-                  <div className="bg-gray-100 rounded-lg p-8 text-center">
-                    <div className="text-6xl mb-4">🎥</div>
-                    <p className="text-gray-600">Lecteur vidéo</p>
-                    <p className="text-sm text-gray-500 mt-2">URL: {selectedReflection.content.videoUrl}</p>
-                  </div>
-                </div>
+                <LecteurMedia key={selectedReflection.id} genre="video" adresse={selectedReflection.content.videoUrl} />
               )}
               
               {selectedReflection.type === 'audio' && (
-                <div className="mb-6">
-                  <div className="bg-gray-100 rounded-lg p-8 text-center">
-                    <div className="text-6xl mb-4">🎵</div>
-                    <p className="text-gray-600">Lecteur audio</p>
-                    <p className="text-sm text-gray-500 mt-2">URL: {selectedReflection.content.audioUrl}</p>
-                  </div>
-                </div>
+                <LecteurMedia key={selectedReflection.id} genre="audio" adresse={selectedReflection.content.audioUrl} />
               )}
               
               {selectedReflection.type === 'message' && (

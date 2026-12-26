@@ -6,6 +6,7 @@ import { authenticate, requireAdmin, MASTER_ADMIN_NUMEROS } from '../middleware/
 import { listerEchecsSynchro } from '../middleware/echecsSynchro.js';
 import { modePaiementDjomy } from './djomyPayment.js';
 import { telechargementsPlayStore } from '../utils/playStore.js';
+import { supprimerCompte, soldeMoftalPay } from '../services/suppressionCompte.js';
 
 const router = express.Router();
 
@@ -67,7 +68,8 @@ router.get('/users', async (req, res) => {
       limit:  Math.min(parseInt(limit) || 10000, 50000),
       offset: parseInt(offset) || 0,
       order:  [['created_at', 'DESC']],
-      attributes: { exclude: ['password'] }
+      attributes: { exclude: ['password'] },
+      raw: true // liste longue : sans construire un objet complet par compte
     });
     
     res.json({
@@ -314,8 +316,14 @@ router.delete('/users/:numeroH', async (req, res) => {
       });
     }
     
-    // Supprimer l'utilisateur
-    await user.destroy();
+    // Argent encore sur Moftal Pay : à retirer avant (sinon il serait perdu)
+    const solde = await soldeMoftalPay(user.numeroH);
+    if (solde > 0) {
+      return res.status(409).json({ success: false, message: `Ce membre a encore ${solde.toLocaleString('fr-FR')} GNF sur Moftal Pay : son argent doit être retiré avant de supprimer le compte.` });
+    }
+
+    // Supprimer l'utilisateur, ses liens et ses données personnelles
+    await supprimerCompte(user);
     
     res.json({
       success: true,
@@ -542,28 +550,19 @@ router.get('/diagnostic-donnees', async (req, res) => {
 // @access  Admin
 router.get('/families', async (req, res) => {
   try {
-    // Grouper par famille
-    const families = await User.findAll({
-      attributes: ['nomFamille'],
-      group: ['nomFamille'],
-      order: [['nomFamille', 'ASC']]
+    // Tous les membres en une requête, puis regroupés par famille
+    // (seulement ce que l'écran montre : la fiche entière pesait 35 Mo pour 20 000 comptes)
+    const tous = await User.findAll({
+      attributes: ['numeroH', 'prenom', 'nomFamille', 'genre', 'type', 'role', 'photo', 'isActive'],
+      order: [['nomFamille', 'ASC'], ['prenom', 'ASC']],
+      raw: true
     });
-    
-    const familyData = await Promise.all(
-      families.map(async (family) => {
-        const members = await User.findAll({
-          where: { nomFamille: family.nomFamille },
-          attributes: { exclude: ['password'] },
-          order: [['prenom', 'ASC']]
-        });
-        
-        return {
-          nomFamille: family.nomFamille,
-          memberCount: members.length,
-          members
-        };
-      })
-    );
+    const parFamille = new Map();
+    for (const m of tous) {
+      if (!parFamille.has(m.nomFamille)) parFamille.set(m.nomFamille, []);
+      parFamille.get(m.nomFamille).push(m);
+    }
+    const familyData = [...parFamille].map(([nomFamille, members]) => ({ nomFamille, memberCount: members.length, members }));
     
     res.json({
       success: true,

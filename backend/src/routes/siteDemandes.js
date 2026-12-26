@@ -10,11 +10,8 @@ import { syncAccountFromTenant } from '../utils/tenantSync.js';
 import { photoDepuisFormulaire, enregistrerEnBase } from '../services/fichiersBase.js';
 import { synchroniserProduit } from '../services/syncEchange.js';
 import { isGlobalAdmin } from '../utils/sectorAdmin.js';
-import User from '../models/User.js';
-import { trouverPersonne } from '../utils/trouverPersonne.js';
-import { estLienMessagerie, REFUS_LIEN_MESSAGERIE } from '../utils/filtreContacts.js';
-import { estCompteAdmin } from '../utils/compteAdmin.js';
-import { envoyerDansMessagerie } from './friends.js';
+import { refusContact } from '../utils/filtreContacts.js';
+import { estUrgence } from '../utils/contactsPro.js';
 
 // Messages envoyés depuis le site d'un établissement (demande d'information,
 // devis, réservation, commande d'une boutique…). Ils arrivent directement dans
@@ -151,30 +148,6 @@ siteMgmtRouter.patch('/:tenantCode/demandes/:id', authenticate, verifyTenant, as
 // /api/site-mgmt/:tenantCode/photos-site (Espace Pro → Photos du site)
 ajouterRoutesPhotosSite(siteMgmtRouter, authenticate, verifyTenant);
 
-// Rappel ou message à un client : envoyé dans la messagerie Moftal, au nom de la
-// personne connectée (le responsable ou son employé), jamais par une autre application
-siteMgmtRouter.post('/:tenantCode/message-client', authenticate, verifyTenant, async (req, res) => {
-  try {
-    const telephone = texte(req.body?.telephone, 50);
-    const message = texte(req.body?.message, 1500);
-    if (!telephone || !message) return res.status(400).json({ success: false, message: 'Téléphone et message obligatoires.' });
-    const trouve = await trouverPersonne(telephone);
-    if (trouve.statut === 409) return res.status(409).json({ success: false, message: 'Plusieurs comptes Moftal ont ce numéro : le message ne peut pas être envoyé.' });
-    const client = trouve.personne && await User.findOne({ where: { numeroH: trouve.personne.numero_h } });
-    if (!client || estCompteAdmin(client)) {
-      return res.status(404).json({ success: false, message: "Cette personne n'a pas encore de compte Moftal avec ce numéro : le message ne peut pas lui être envoyé." });
-    }
-    const expediteur = await User.findOne({ where: { numeroH: req.user.employeNumeroH || req.user.numeroH } });
-    if (!expediteur || estCompteAdmin(expediteur)) return res.status(403).json({ success: false, message: "Le compte administrateur n'envoie pas de message aux clients." });
-    if (expediteur.numeroH === client.numeroH) return res.status(400).json({ success: false, message: "Ce numéro est le vôtre : le message n'a pas été envoyé." });
-    await envoyerDansMessagerie(expediteur, client.numeroH, message);
-    res.status(201).json({ success: true });
-  } catch (e) {
-    console.error('Message au client :', e.message);
-    res.status(500).json({ success: false, message: "Le message n'a pas été envoyé. Réessayez." });
-  }
-});
-
 // ─── Coordonnées publiées sur le site ───────────────────────────────────────
 // Le responsable écrit lui-même ce que le site affiche : présentation,
 // téléphone, e-mail, adresse, horaires. Enregistré dans la gestion (et recopié
@@ -202,7 +175,8 @@ siteMgmtRouter.put('/:tenantCode/coordonnees', authenticate, verifyTenant, async
     if (valeurs.email && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(valeurs.email)) {
       return res.status(400).json({ success: false, message: "Adresse e-mail invalide." });
     }
-    if (estLienMessagerie(valeurs.description)) return res.status(400).json({ success: false, message: REFUS_LIEN_MESSAGERIE });
+    const refus = estUrgence(req.tenant?.type) ? null : refusContact(valeurs.description, valeurs.address, valeurs.horaires);
+    if (refus) return res.status(400).json({ success: false, message: refus });
     const champs = Object.keys(valeurs);
     if (!champs.length) return res.status(400).json({ success: false, message: 'Aucune information envoyée.' });
     await sequelize.query(
@@ -233,6 +207,8 @@ siteMgmtRouter.put('/:tenantCode/valeurs', authenticate, verifyTenant, async (re
       .map((v) => ({ titre: String(v?.titre || '').trim().slice(0, 80), texte: String(v?.texte || '').trim().slice(0, 300) }))
       .filter((v) => v.titre || v.texte)
       .slice(0, 3);
+    const refus = estUrgence(req.tenant?.type) ? null : refusContact(liste);
+    if (refus) return res.status(400).json({ success: false, message: refus });
     await sequelize.query(`UPDATE management_tenants SET valeurs = CAST(:v AS JSONB) WHERE tenant_code = :code`,
       { replacements: { v: JSON.stringify(liste), code: req.params.tenantCode } });
     res.json({ success: true, valeurs: liste });

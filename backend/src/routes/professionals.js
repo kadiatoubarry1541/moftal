@@ -1,3 +1,4 @@
+import { uneSeuleFois } from '../utils/uneSeuleFois.js';
 import express from 'express';
 import { sansContacts, estUrgence } from '../utils/contactsPro.js';
 import { refusContact } from '../utils/filtreContacts.js';
@@ -11,11 +12,12 @@ import jwt from 'jsonwebtoken';
 import { config } from '../../config.js';
 import { authenticate, requireAdmin, isProvisionalNumeroH, estAdminUtilisateur, findUserFollowingAlias, jetonEncoreValide } from '../middleware/auth.js';
 import { refusNomReserve } from '../utils/nomsReserves.js';
+import { assurerGestion } from '../utils/creerGestion.js';
 import ProfessionalAccount, { STATUTS_VISIBLES } from '../models/ProfessionalAccount.js';
 import User from '../models/User.js';
 import Notification from '../models/Notification.js';
 import PageAdmin, { preparerPageAdmin } from '../models/PageAdmin.js';
-import { compteAGestionInterne } from '../middleware/gestionAccessGuard.js';
+import { abonnementAJour, compteAGestionInterne } from '../middleware/gestionAccessGuard.js';
 import { sequelize } from '../config/database.js';
 import {
   isGlobalAdmin,
@@ -30,6 +32,12 @@ import { mesAccesEmploye } from '../utils/accesEmployes.js';
 import { SECTEURS_ECHANGE, tousLesDroits, enregistrerDroits } from '../utils/droitsEchange.js';
 import { PRIX_VENDEUR_ECHANGE } from './payment.js';
 import { notifier } from '../utils/notifier.js';
+import { COLONNES_LISTE, avecAdresseLogo, empreinteSql, logoReduit } from '../utils/logoPublic.js';
+import { finEssaiGratuit } from '../utils/lancement.js';
+
+/** Métiers qui ont une gestion interne, et le début du code de leur établissement. */
+const PREFIXES_GESTION = { clinic: 'CLIN', school: 'ECO', enterprise: 'ENT', mosque: 'MSQ', madrasa: 'MDS', commerce: 'COM', ngo: 'NGO', journalist: 'JOUR', scientist: 'SCIEN', supplier: 'FOUR', security_agency: 'SECU', vendor: 'VENT', producer: 'PROD', broker: 'BROK', restaurant: 'REST', transport: 'TRANS', mairie: 'MAIR', beauty: 'BEAU', artisan: 'ARTIS', lawyer: 'AVOC', legal_advisor: 'JURI', immobilier: 'IMMO', reseau: 'RESEAU' };
+
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
@@ -98,6 +106,9 @@ function sanitizeAccountForPublic(account) {
   return sansPosition(sansContacts(rest));
 }
 
+/** Ligne d'une liste publique : le logo est une adresse, pas l'image entière. */
+const lignePublique = (account) => avecAdresseLogo(sanitizeAccountForPublic(account));
+
 /** Vue du propriétaire : garde ses coordonnées de paiement (billingInfo) et le
  * motif de refus, sans le justificatif ni l'attribution interne au petit admin. */
 function sanitizeAccountForOwner(account) {
@@ -137,18 +148,14 @@ function withValidation(account) {
  * gratuit de 3 mois. Utilisé aussi bien par l'endpoint d'approbation que par
  * l'inscription directe d'un admin global (qui n'a personne pour l'approuver).
  *
- * Exception : les vendeurs Échange (moftal_vendor) n'ont AUCUN essai gratuit —
- * ils doivent payer leur abonnement mensuel immédiatement après approbation
- * pour pouvoir publier (voir exchange.js / PRIX_VENDEUR_ECHANGE).
+ * Les vendeurs Échange (moftal_vendor) ont le même essai gratuit.
  */
 export async function finalizeApproval(account, approverUserId) {
-  const mgmtTypes = ['clinic', 'school', 'enterprise', 'mosque', 'madrasa', 'commerce', 'ngo', 'journalist', 'scientist', 'supplier', 'security_agency', 'lawyer', 'legal_advisor'];
   let tenantCode = account.tenant_code || null;
   // Formule « Visibilité + Rendez-vous » : pas de gestion interne ni de site client
   // (sauf Gestion Interne payée à part) → aucun établissement créé.
-  if (mgmtTypes.includes(account.type) && !tenantCode && await compteAGestionInterne(account)) {
-    const prefixMap = { clinic: 'CLIN', school: 'ECO', enterprise: 'ENT', mosque: 'MSQ', madrasa: 'MDS', commerce: 'COM', ngo: 'NGO', journalist: 'JOUR', scientist: 'SCIEN', supplier: 'FOUR', security_agency: 'SECU', lawyer: 'AVOC', legal_advisor: 'JURI' };
-    const prefix = prefixMap[account.type] || 'PRO';
+  if (PREFIXES_GESTION[account.type] && !tenantCode && await compteAGestionInterne(account)) {
+    const prefix = PREFIXES_GESTION[account.type] || 'PRO';
     tenantCode = `${prefix}-GN-${String(account.id).padStart(5, '0')}`;
     await sequelize.query(
       `INSERT INTO management_tenants (tenant_code, type, name, owner_numero_h, logo_url) VALUES (:code, :type, :name, :owner, :logo) ON CONFLICT (tenant_code) DO NOTHING`,
@@ -156,20 +163,8 @@ export async function finalizeApproval(account, approverUserId) {
     );
   }
 
-  if (account.type === 'moftal_vendor') {
-    // Pas d'essai gratuit : le vendeur doit payer son premier mois pour publier.
-    await account.update({
-      status: 'approved',
-      approvedAt: new Date(),
-      approvedBy: approverUserId,
-      isTrial: false,
-      ...(tenantCode ? { tenant_code: tenantCode } : {})
-    });
-    return account;
-  }
-
-  const finEssai = new Date();
-  finEssai.setMonth(finEssai.getMonth() + 3);
+  // 3 mois gratuits, jamais comptés avant le lancement officiel
+  const finEssai = finEssaiGratuit();
 
   await account.update({
     status: 'approved',
@@ -217,7 +212,9 @@ router.get('/verifier-nom', authenticate, async (req, res) => {
 // POST /api/professionals/register - Inscription d'un compte professionnel
 router.post('/register', authenticate, async (req, res) => {
   try {
-    const { type, subSector, name, description, address, city, country, phone, email, services, specialties, photo, justificatifDocument, planType } = req.body;
+    const { subSector, name, description, address, city, country, phone, email, services, specialties, photo, justificatifDocument, planType } = req.body;
+    // Une madrasa s'inscrit comme école (même gestion, plus complète)
+    const type = req.body.type === 'madrasa' ? 'school' : req.body.type;
     // Ni numéro ni e-mail dans les textes publics (règle 5 ; sauf urgences)
     const refusInscription = estUrgence(type) ? null : refusContact(name, description, services, specialties);
     if (refusInscription) return res.status(400).json({ success: false, message: refusInscription });
@@ -278,7 +275,8 @@ router.post('/register', authenticate, async (req, res) => {
       specialties: specialties || [],
       photo: logo,
       justificatifDocument: (justificatifDocument && String(justificatifDocument).trim()) || null,
-      planType: planType === 'full' ? 'full' : 'visibility',
+      // Médecin indépendant : Visibilité + Rendez-vous seulement (10 000 par mois)
+      planType: planType === 'full' && type !== 'health_worker' ? 'full' : 'visibility',
       ownerNumeroH: req.userId,
       status: 'pending'
     });
@@ -317,12 +315,13 @@ router.get('/approved', async (req, res) => {
       accounts = await ProfessionalAccount.getApprovedByType(type);
     } else {
       accounts = await ProfessionalAccount.findAll({
-        // Visible publiquement si approuvé + actif + abonnement actif ou en délai de grâce
+        // Visible publiquement si approuvé + actif + abonnement actif ou en attente de paiement
         where: { status: 'approved', isActive: true, subscriptionStatus: { [Op.in]: STATUTS_VISIBLES } },
-        order: [['name', 'ASC']]
+        order: [['name', 'ASC']],
+        attributes: COLONNES_LISTE
       });
     }
-    const sanitized = (accounts || []).map(sanitizeAccountForPublic);
+    const sanitized = (accounts || []).map(lignePublique);
     res.json({ success: true, accounts: sanitized });
   } catch (error) {
     console.error('Erreur liste approuvés:', error);
@@ -356,13 +355,13 @@ router.get('/autour', limiteAutour, async (req, res) => {
       latitude: { [Op.ne]: null }, longitude: { [Op.ne]: null }, positionAVerifier: { [Op.not]: true },
     };
     if (type) where.type = String(type);
-    const comptes = await ProfessionalAccount.findAll({ where });
+    const comptes = await ProfessionalAccount.findAll({ where, attributes: COLONNES_LISTE });
     const proches = comptes
       .map((c) => ({ c, m: distanceMetres(Number(lat), Number(lng), c.latitude, c.longitude) }))
       .filter(({ m }) => m <= rayonKm * 1000)
       .sort((a, b) => a.m - b.m)
       .slice(0, 100)
-      .map(({ c, m }) => ({ ...sanitizeAccountForPublic(c), distanceM: distancePublique(m) }));
+      .map(({ c, m }) => ({ ...lignePublique(c), distanceM: distancePublique(m) }));
     res.json({ success: true, rayonKm, accounts: proches });
   } catch (error) {
     console.error('Erreur autour de moi:', error);
@@ -376,7 +375,7 @@ router.get('/search', async (req, res) => {
     const { q, type } = req.query;
     if (!q) return res.json({ success: true, accounts: [] });
     const accounts = await ProfessionalAccount.searchAccounts(q, type || null);
-    const sanitized = (accounts || []).map(sanitizeAccountForPublic);
+    const sanitized = (accounts || []).map(lignePublique);
     res.json({ success: true, accounts: sanitized });
   } catch (error) {
     console.error('Erreur recherche:', error);
@@ -405,7 +404,7 @@ router.get('/detail/:id', async (req, res) => {
     const vue = (estProprietaire || estAdmin) ? sanitizeAccountForOwner(account) : sanitizeAccountForPublic(account);
     res.json({
       success: true,
-      account: { ...vue, hasGestionInterne: await compteAGestionInterne(account) },
+      account: { ...vue, hasGestionInterne: await compteAGestionInterne(account), ...((estProprietaire || estAdmin) ? { abonnementAJour: await abonnementAJour(account) } : {}) },
     });
   } catch (error) {
     res.status(500).json({ success: false, message: 'Erreur serveur' });
@@ -425,6 +424,46 @@ function decodeDataUrl(dataUrl) {
     : Buffer.from(decodeURIComponent(body), 'utf8');
   return { mime, buffer };
 }
+
+// Logos des listes : une page en charge beaucoup d'un coup, ils ont leur propre limite
+// (hors de la limite générale, voir server.js)
+const limiteLogos = rateLimit({
+  windowMs: 15 * 60 * 1000, max: 3000, keyGenerator: cleLimite, validate: validationLimite,
+  message: { success: false, message: 'Trop de demandes, réessayez plus tard.' },
+});
+
+/** Envoie le logo réduit. `table`, `cle` et `visible` sont fixés dans le code, jamais par le visiteur. */
+async function envoyerLogo(req, res, { table, colonne, cle, visible, valeur }) {
+  try {
+    const lire = (champ) => sequelize.query(
+      `SELECT ${champ} AS v FROM ${table} WHERE ${cle} = :valeur AND ${visible} LIMIT 1`,
+      { replacements: { valeur }, type: sequelize.QueryTypes.SELECT }
+    ).then(([ligne]) => ligne?.v);
+    const empreinte = await lire(empreinteSql(colonne));
+    if (!empreinte) return res.status(404).end();
+    const { mime, buffer } = await logoReduit(empreinte, async () => decodeDataUrl(await lire(colonne)));
+    if (!/^image\//i.test(mime)) return res.status(404).end();
+    res.set('Content-Type', mime);
+    // Adresse à jour : gardé un an par le téléphone. Ancienne adresse : une minute.
+    res.set('Cache-Control', req.query.v === empreinte ? 'public, max-age=31536000, immutable' : 'public, max-age=60');
+    res.set('Access-Control-Allow-Origin', '*');
+    // Un logo dessiné (SVG) ouvert seul ne peut rien exécuter
+    res.set('Content-Security-Policy', "default-src 'none'; style-src 'unsafe-inline'; img-src data:; sandbox");
+    return res.send(buffer);
+  } catch {
+    return res.status(500).end();
+  }
+}
+
+// GET /api/professionals/logo/:id — logo d'un compte des listes publiques
+router.get('/logo/:id', limiteLogos, (req, res) => envoyerLogo(req, res, {
+  table: 'professional_accounts', colonne: 'photo', cle: 'id::text', visible: "status = 'approved' AND is_active = true", valeur: req.params.id,
+}));
+
+// GET /api/professionals/logo-gestion/:tenantCode — logo d'un établissement (listes des sites)
+router.get('/logo-gestion/:tenantCode', limiteLogos, (req, res) => envoyerLogo(req, res, {
+  table: 'management_tenants', colonne: 'logo_url', cle: 'tenant_code', visible: 'is_active = true', valeur: req.params.tenantCode,
+}));
 
 // GET /api/professionals/pwa-icon/:id — sert le logo du pro comme image pour le manifest PWA
 router.get('/pwa-icon/:id', async (req, res) => {
@@ -606,14 +645,13 @@ router.get('/tenant-icon-badged/:tenantCode', async (req, res) => {
 // gestion qui dessine l'icône (logo, ou initiale sur la couleur du secteur) en PNG
 // 512×512 et l'enregistre ici. « source » dit à partir de quoi elle a été dessinée,
 // pour la redessiner quand le logo change.
-let tenantIconColumnsReady = false;
 async function ensureTenantIconColumns() {
-  if (tenantIconColumnsReady) return;
+  return uneSeuleFois('professionals:ensureTenantIconColumns', async () => {
   await sequelize.query(`
     ALTER TABLE management_tenants ADD COLUMN IF NOT EXISTS icon_png TEXT;
     ALTER TABLE management_tenants ADD COLUMN IF NOT EXISTS icon_source VARCHAR(200);
   `);
-  tenantIconColumnsReady = true;
+  });
 }
 
 // GET /api/professionals/tenant-icon-png/:tenantCode/source — d'où vient l'icône actuelle
@@ -809,22 +847,9 @@ router.post('/:id/ensure-tenant', authenticate, async (req, res) => {
       });
     }
 
-    const prefixMap = { clinic:'CLIN', school:'ECO', enterprise:'ENT', mosque:'MSQ', madrasa:'MDS', commerce:'COM', ngo:'NGO', journalist:'JOUR', scientist:'SCIEN', supplier:'FOUR', security_agency:'SECU', vendor:'VENT', producer:'PROD', broker:'BROK', restaurant:'REST', transport:'TRANS', mairie:'MAIR', beauty:'BEAU', artisan:'ARTIS', lawyer:'AVOC', legal_advisor:'JURI', immobilier:'IMMO', reseau:'RESEAU' };
-    const prefix = prefixMap[account.type] || 'PRO';
-    const tenantCode = account.tenant_code || `${prefix}-GN-${String(account.id).padStart(5, '0')}`;
-
-    await sequelize.query(
-      `INSERT INTO management_tenants (tenant_code, type, name, owner_numero_h, logo_url)
-       VALUES (:code, :type, :name, :owner, :logo)
-       ON CONFLICT (tenant_code) DO UPDATE SET logo_url = COALESCE(management_tenants.logo_url, EXCLUDED.logo_url)`,
-      { replacements: { code: tenantCode, type: account.type, name: account.name, owner: account.ownerNumeroH, logo: account.photo || null } }
-    );
-    // (Une vraie erreur d'enregistrement remonte au catch ci-dessous → 500 : jamais
-    // de « succès » si la gestion interne n'a pas été créée en base.)
-
-    if (!account.tenant_code) {
-      await account.update({ tenant_code: tenantCode });
-    }
+    // (Une vraie erreur d'enregistrement remonte au catch → 500 : jamais de
+    // « succès » si la gestion interne n'a pas été créée en base.)
+    const tenantCode = await assurerGestion(account);
 
     res.json({ success: true, tenantCode });
   } catch (e) {
@@ -1204,6 +1229,7 @@ router.post('/admin/subscription/:id', authenticate, requireAdmin, async (req, r
 
     // Calcul de la date de validité
     let newValidUntil = account.subscriptionValidUntil;
+    let periodeGardee = false;
     if (validUntil) {
       newValidUntil = new Date(validUntil);
     } else if (status === 'active') {
@@ -1212,9 +1238,12 @@ router.post('/admin/subscription/:id', authenticate, requireAdmin, async (req, r
         newValidUntil = new Date(account.subscriptionValidUntil);
         newValidUntil.setDate(newValidUntil.getDate() + 30);
       } else {
-        // Nouvelle activation : 30 jours depuis aujourd'hui
+        // Nouvelle activation : 30 jours depuis aujourd'hui, sans jamais raccourcir
+        // une période gratuite ou payée encore en cours (compte débloqué par l'admin)
         newValidUntil = new Date();
         newValidUntil.setDate(newValidUntil.getDate() + 30);
+        const enCours = account.subscriptionValidUntil ? new Date(account.subscriptionValidUntil) : null;
+        if (enCours && enCours > newValidUntil) { newValidUntil = enCours; periodeGardee = true; }
       }
     } else if (status === 'blocked' || status === 'overdue') {
       // Pas de changement sur la date (garder l'historique)
@@ -1226,23 +1255,11 @@ router.post('/admin/subscription/:id', authenticate, requireAdmin, async (req, r
       subscriptionStatus: status,
       subscriptionValidUntil: newValidUntil,
       // Dès qu'un admin confirme un paiement (activation manuelle), ce n'est plus un essai
-      ...(status === 'active' ? { isTrial: false } : {})
+      ...(status === 'active' && !periodeGardee ? { isTrial: false } : {})
     });
 
-    // Créer le tenant_code et l'entrée management si manquant lors d'une activation
-    if (status === 'active' && !account.tenant_code) {
-      const mgmtTypes = ['clinic', 'school', 'enterprise', 'mosque', 'madrasa', 'commerce', 'ngo', 'journalist', 'scientist', 'supplier', 'security_agency', 'lawyer', 'legal_advisor'];
-      if (mgmtTypes.includes(account.type)) {
-        const prefixMap = { clinic: 'CLIN', school: 'ECO', enterprise: 'ENT', mosque: 'MSQ', madrasa: 'MDS', commerce: 'COM', ngo: 'NGO', journalist: 'JOUR', scientist: 'SCIEN', supplier: 'FOUR', security_agency: 'SECU', lawyer: 'AVOC', legal_advisor: 'JURI' };
-        const prefix = prefixMap[account.type] || 'PRO';
-        const newTenantCode = `${prefix}-GN-${String(account.id).padStart(5, '0')}`;
-        await sequelize.query(
-          `INSERT INTO management_tenants (tenant_code, type, name, owner_numero_h) VALUES (:code, :type, :name, :owner) ON CONFLICT (tenant_code) DO NOTHING`,
-          { replacements: { code: newTenantCode, type: account.type, name: account.name, owner: account.ownerNumeroH } }
-        );
-        await account.update({ tenant_code: newTenantCode });
-      }
-    }
+    // Gestion interne créée si elle manque (jamais pour Visibilité + Rendez-vous)
+    if (status === 'active' && !account.tenant_code && account.type !== 'moftal_vendor') await assurerGestion(account);
 
     // Envoyer une notification si activation ou suspension
     if (status === 'active') {
@@ -1259,7 +1276,7 @@ router.post('/admin/subscription/:id', authenticate, requireAdmin, async (req, r
         recipientNumeroH: account.ownerNumeroH,
         type: 'subscription_blocked',
         title: 'Abonnement suspendu',
-        message: `L'accès à votre compte "${account.name}" a été suspendu pour impayé. Contactez l'administrateur pour régulariser.`,
+        message: `L'accès à votre compte "${account.name}" a été suspendu par l'administrateur. Contactez-le pour régulariser.`,
         relatedId: account.id
       });
     }
@@ -1292,9 +1309,7 @@ router.post('/admin/check-expired', authenticate, requireAdmin, async (req, res)
         recipientNumeroH: account.ownerNumeroH,
         type: 'subscription_expired',
         title: account.isTrial ? 'Essai gratuit terminé' : 'Abonnement expiré',
-        message: account.isTrial
-          ? `Votre essai gratuit de 3 mois pour "${account.name}" est terminé. Votre profil n'est plus visible publiquement. Contactez l'administrateur pour activer votre abonnement et continuer.`
-          : `Votre abonnement pour "${account.name}" a expiré. Veuillez contacter l'administrateur pour renouveler et conserver l'accès à votre dashboard.`,
+        message: `« ${account.name} » reste visible et reçoit toujours des demandes. Réglez votre abonnement pour les voir et retrouver vos données : tout est gardé.`,
         relatedId: account.id
       });
 
@@ -1415,7 +1430,7 @@ router.put('/admin/:id/droits-echange', authenticate, requireAdmin, async (req, 
       const LIBELLES = { primaire: 'Alimentation', secondaire: 'Mode & Beauté', tertiaire: 'Maison & Construction', quaternaire: 'Technologie & Véhicules', nourriture: 'Restaurants' };
       const detail = ouverts.map((s) => `${LIBELLES[s]} (${Number(PRIX_VENDEUR_ECHANGE[s]).toLocaleString('fr-FR')} GNF/mois)`).join(', ');
       await notifier(account.ownerNumeroH, 'echange_droit',
-        `🛒 Vous pouvez publier dans la page Échange : ${detail}. Payez l'abonnement vendeur de chaque secteur depuis la page Échange pour commencer à publier.`);
+        `🛒 Vous pouvez publier dans la page Échange : ${detail}, après l'essai. C'est gratuit pendant 3 mois : vous pouvez commencer à publier tout de suite.`);
     }
     const droits = (await tousLesDroits())[account.ownerNumeroH] || [];
     res.json({ success: true, ouverts, droits });
@@ -1440,6 +1455,9 @@ router.put('/admin/:id/formule', authenticate, requireAdmin, async (req, res) =>
     }
     const account = await ProfessionalAccount.findByPk(req.params.id);
     if (!account) return res.status(404).json({ success: false, message: 'Compte non trouvé' });
+    if (account.type === 'health_worker' && planType === 'full') {
+      return res.status(400).json({ success: false, message: 'Un médecin indépendant a seulement la formule Visibilité + Rendez-vous.' });
+    }
     await account.update({ planType });
     res.json({ success: true, account: { id: account.id, planType: account.planType } });
   } catch (e) {

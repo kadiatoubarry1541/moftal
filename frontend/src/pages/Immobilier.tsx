@@ -1,5 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
+import InvitationConnexion from '../components/InvitationConnexion';
+import { jetonSession } from '../utils/auth';
 import { config } from '../config/api';
 import ProSection from '../components/ProSection';
 import { useTraduction } from '../i18n/traduction';
@@ -47,9 +49,14 @@ export default function Immobilier() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
+    const token = jetonSession();
+    if (!token) { setLoading(false); return; }
     const load = async () => {
       try {
-        const res = await fetch(`${config.API_BASE_URL}/exchange/tertiaire/products`);
+        // Les produits d'Échanges demandent une connexion : sans le jeton, la liste restait vide
+        const res = await fetch(`${config.API_BASE_URL}/exchange/tertiaire/products`, {
+          headers: { Authorization: `Bearer ${token}` },
+        });
         if (res.ok) {
           const data = await res.json();
           const maisons = (data.products || []).filter(
@@ -96,6 +103,8 @@ export default function Immobilier() {
 
         {loading ? (
           <p className="text-sm text-gray-400">{tr("Chargement des annonces…")}</p>
+        ) : !jetonSession() ? (
+          <InvitationConnexion />
         ) : annonces.length === 0 ? (
           <p className="text-sm text-gray-500 italic">{tr("Aucune annonce de location disponible pour le moment.")}</p>
         ) : (

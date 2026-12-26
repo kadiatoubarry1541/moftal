@@ -27,7 +27,7 @@ async function evaluateEligibility(user) {
   if (!user.photo) raisons.push('Aucune photo de profil.');
   if (!user.tel1) raisons.push('Aucun numéro de téléphone renseigné.');
 
-  const ancienneteJours = (Date.now() - new Date(user.createdAt).getTime()) / 86400000;
+  const ancienneteJours = (Date.now() - new Date(user.created_at).getTime()) / 86400000;
   if (ancienneteJours < ANCIENNETE_MIN_JOURS) {
     raisons.push(`Compte trop récent (minimum ${ANCIENNETE_MIN_JOURS} jours).`);
   }

@@ -14,6 +14,7 @@ test('notification de paiement Djomy', { skip: !process.env.TEST_DB && 'TEST_DB 
   mock.module(new URL('../src/routes/payment.js', import.meta.url).href, {
     namedExports: {
       computeAmountForPurpose: async () => 1000,
+      DEBLOCAGE_EN_COURS: 'Déblocage en cours',
       debloquerPaiement: async (p) => { debloques.push(p.txRef); },
     },
   });
@@ -25,6 +26,7 @@ test('notification de paiement Djomy', { skip: !process.env.TEST_DB && 'TEST_DB 
   const { default: Payment } = await import('../src/models/Payment.js');
   const { sequelize } = await import('../src/config/database.js');
   await Payment.sync();
+  await sequelize.query('ALTER TABLE payments ADD COLUMN IF NOT EXISTS deblocage_erreur TEXT');
   await Payment.destroy({ where: { payerNumeroH: 'TEST-DJOMY' } });
 
   // Comme server.js : le texte exact reçu est gardé pour vérifier la signature

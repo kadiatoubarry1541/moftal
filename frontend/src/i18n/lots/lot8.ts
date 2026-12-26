@@ -43,6 +43,8 @@ const lot: Lot = {
   "Impossible de charger les commandes.": ["Unable to load orders.", "تعذر تحميل الطلبات.", "Ɲininiw ma se ka ladon.", "Ɗaɓɓaanɗe ɗee waawaa looweede."],
   "La commande n'a pas pu être mise à jour.": ["The order could not be updated.", "تعذر تحديث الطلب.", "Ɲinini ma se ka kura.", "Ɗaɓɓaande nden waawaa hesɗitineede."],
   "Toutes les commandes de l'Échange": ["All Exchange orders", "جميع طلبات التبادل", "Falenni ɲininiw bɛɛ", "Ɗaɓɓaanɗe Lombondiral fof"],
+  "Réglez votre abonnement pour voir le client et lui répondre.": ["Pay your subscription to see the customer and reply.", "سدّد اشتراكك لرؤية الزبون والرد عليه.", "", ""],
+  "Régler maintenant": ["Pay now", "سدّد الآن", "", ""],
   "Commandes reçues": ["Orders received", "الطلبات المستلمة", "Ɲinini sɔrɔlenw", "Ɗaɓɓaanɗe heɓaaɗe"],
   "Aucune commande pour le moment.": ["No orders yet.", "لا توجد طلبات حاليًا.", "Ɲinini si tɛ yen sisan.", "Alaa ɗaɓɓaande jooni."],
   "Livrée": ["Delivered", "تم التسليم", "A lasera", "Yettinaama"],
