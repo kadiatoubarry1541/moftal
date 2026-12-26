@@ -1,3 +1,4 @@
+import { apercuPhoto } from "../utils/apercuFichier";
 import { useTraduction } from "../i18n/traduction";
 import { useState, useEffect, useRef } from 'react';
 import CompteSolidariteQuartier, { type CompteSolidariteQuartierHandle } from './CompteSolidariteQuartier';
@@ -531,9 +532,9 @@ export default function DeveloppementGouvernemental({ scope, location, locationN
                 {actuMediaPreview ? (
                   <div className="relative">
                     {actuMediaType === 'video' ? (
-                      <video src={actuMediaPreview} controls className="w-full max-h-48 rounded-xl bg-black" />
+                      <video src={apercuPhoto(actuMediaPreview)} controls className="w-full max-h-48 rounded-xl bg-black" />
                     ) : (
-                      <img src={actuMediaPreview} alt={tr("Aperçu")} className="w-full max-h-48 object-contain rounded-xl" />
+                      <img src={apercuPhoto(actuMediaPreview)} alt={tr("Aperçu")} className="w-full max-h-48 object-contain rounded-xl" />
                     )}
                     <button
                       onClick={removeActuMedia}

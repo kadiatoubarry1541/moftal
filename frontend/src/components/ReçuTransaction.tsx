@@ -92,7 +92,7 @@ export function ReçuTransaction({
               ) : (
                 <div style={{ fontSize: 40, marginBottom: 8 }}>💰</div>
               )}
-              <div style={{ fontSize: 18, fontWeight: 900 }}>MOFTAL PAY</div>
+              <div style={{ fontSize: 18, fontWeight: 900 }}>{tr("MOFTAL PAY")}</div>
               {proNom && <div style={{ fontSize: 13, opacity: 0.9, marginTop: 4 }}>{proNom}</div>}
               {nomFamille && <div style={{ fontSize: 11, opacity: 0.7, marginTop: 2 }}>{tr("Famille {nom}", { nom: nomFamille })}</div>}
               <div style={{ fontSize: 10, opacity: 0.55, marginTop: 8, letterSpacing: 2 }}>{tr("RÉF. MF-{ref}", { ref: refCourt })}</div>
@@ -142,7 +142,7 @@ export function ReçuTransaction({
             <div style={{ background: '#f8fafc', padding: 14, textAlign: 'center', borderTop: '1px dashed #ccc' }}>
               <div style={{ fontSize: 10, color: '#888', lineHeight: 1.6 }}>
                 <div>{tr("Conservez ce reçu comme justificatif officiel")}</div>
-                <div style={{ marginTop: 4 }}>Moftal Pay · Moftal · {new Date().getFullYear()}</div>
+                <div style={{ marginTop: 4 }}>{tr("Moftal Pay · Moftal ·")}{" "}{new Date().getFullYear()}</div>
               </div>
             </div>
           </div>
