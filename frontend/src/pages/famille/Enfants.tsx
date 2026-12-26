@@ -1,3 +1,4 @@
+import { BoutonEcrire } from '../../components/AvatarPersonne'
 import { useTraduction } from "../../i18n/traduction";
 import { useEffect, useState } from 'react'
 import { isAdmin, getNumeroHForDisplay } from '../../utils/auth'
@@ -734,6 +735,7 @@ export default function Enfants({ inline, focusNumeroH }: { inline?: boolean; fo
                   />
                 ) : (
                   <div className="mt-2 flex items-center justify-end gap-3 flex-wrap">
+                    {link.child?.estVivant !== false && <BoutonEcrire className="mr-auto" numeroH={link.childNumeroH} nom={link.child ? `${link.child.prenom} ${link.child.nomFamille}` : ''} />}
                     {link.ficheFusionneeId && <AnnulerFusionFiche ficheId={link.ficheFusionneeId} onChange={loadMyChildren} />}
                     <button
                       onClick={() => handleLeaveLink(link.id)}

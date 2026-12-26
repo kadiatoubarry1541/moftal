@@ -40,7 +40,7 @@ function ensureTable() {
 
 // Photos, vidéos et messages vocaux arrivent en « data:…;base64,… » :
 // chacun est enregistré dans la table fichiers et remplacé par son adresse.
-async function enregistrerMedias(carte, numeroH) {
+export async function enregistrerMedias(carte, numeroH) {
   const sortie = {};
   for (const [cle, valeur] of Object.entries(carte || {})) {
     const m = typeof valeur === 'string' && valeur.match(/^data:((?:image|video|audio)\/[\w.+-]+)(?:;[^,]*)?;base64,(.+)$/);

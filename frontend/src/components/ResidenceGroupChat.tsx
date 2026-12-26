@@ -5,6 +5,8 @@ import { findLocationByCode } from '../utils/worldGeography'
 import { AudioRecorder } from './AudioRecorder'
 import { useI18n } from '../i18n/useI18n'
 import { useConversationLue } from '../utils/messagesNonLus'
+import AvatarPersonne, { NomPersonne } from './AvatarPersonne'
+import { legendeMedia } from '../utils/ecrire'
 import MicroVocal from './MicroVocal'
 import LecteurVocal from './LecteurVocal'
 import { DUREE_MAX_VIDEO, libelleDuree } from '../utils/dureesMedias'
@@ -96,6 +98,7 @@ export function ResidenceGroupChat({ group, myNumeroH, userData }: Props) {
 
   const selectedGroup = group
   const [messages, setMessages] = useState<ResidenceMessage[]>([])
+  const [photos, setPhotos] = useState<Record<string, string | null>>({})
   const [participationEnCours, setParticipationEnCours] = useState<string | null>(null)
 
   // « Je participe » à un événement : enregistré sur le serveur ; en cas
@@ -167,6 +170,7 @@ export function ResidenceGroupChat({ group, myNumeroH, userData }: Props) {
         headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
       })
       const data = await response.json()
+      setPhotos(data.photos || {})
       setMessages((data.messages || []).reverse())
       scrollToBottom()
     } catch (error) {
@@ -348,18 +352,19 @@ export function ResidenceGroupChat({ group, myNumeroH, userData }: Props) {
             const cat = getCategory(msg.category || 'information')
             const colors = getColors(cat?.color)
             return (
-              <div key={msg.id} className={`mb-4 flex ${isMyMessage ? 'justify-end' : 'justify-start'}`}>
-                <div className={`max-w-[82%] rounded-2xl shadow-sm overflow-hidden border-2 bg-white ${isMyMessage ? 'border-emerald-300' : 'border-gray-100'}`}>
+              <div key={msg.id} className={`mb-4 flex gap-2 ${isMyMessage ? 'justify-end' : 'justify-start'}`}>
+                {!isMyMessage && <AvatarPersonne nom={msg.authorName || ''} photo={photos[msg.numeroH]} numeroH={msg.numeroH} />}
+                <div className={`min-w-0 max-w-[82%] rounded-2xl shadow-sm overflow-hidden border-2 bg-white ${isMyMessage ? 'border-emerald-300' : 'border-gray-100'}`}>
                   <div className={`${colors.header} px-4 py-2.5 flex items-center gap-3`}>
                     <span className="text-3xl leading-none">{cat?.icon || 'ℹ️'}</span>
                     <span className="text-white font-bold text-sm tracking-wide uppercase">{cat ? t(cat.tKey) : t('terre_adam.qcat.information')}</span>
                   </div>
                   <div className="px-4 py-3">
                     <p className={`text-[11px] font-bold mb-1.5 ${isMyMessage ? 'text-right text-emerald-600' : 'text-emerald-600'}`}>
-                      {isMyMessage ? tr("Moi") : msg.authorName}
+                      {isMyMessage ? tr("Moi") : <NomPersonne nom={msg.authorName || ''} numeroH={msg.numeroH} />}
                     </p>
                     {(msg.type === 'text' || msg.messageType === 'text') && msg.content && (
-                      <p className="text-sm leading-relaxed text-gray-800">{msg.content}</p>
+                      <p className="text-sm leading-relaxed text-gray-800 whitespace-pre-line break-words">{msg.content}</p>
                     )}
                     {(msg.type === 'image' || msg.messageType === 'image') && msg.mediaUrl && (
                       <img src={toMediaUrl(msg.mediaUrl)} alt="" className="max-w-full h-auto rounded-lg" />
@@ -370,6 +375,7 @@ export function ResidenceGroupChat({ group, myNumeroH, userData }: Props) {
                     {(msg.type === 'audio' || msg.messageType === 'audio') && msg.mediaUrl && (
                       <LecteurVocal src={toMediaUrl(msg.mediaUrl)} couleur="#059669" moi={isMyMessage} />
                     )}
+                    {legendeMedia(msg) && <p className="mt-2 text-sm leading-relaxed text-gray-800 whitespace-pre-line break-words">{legendeMedia(msg)}</p>}
                     {msg.evenement && (
                       <div className="mt-3 flex items-center gap-2 flex-wrap">
                         <button

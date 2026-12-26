@@ -1,3 +1,4 @@
+import { BoutonEcrire } from '../../components/AvatarPersonne'
 import { useTraduction } from "../../i18n/traduction";
 import { useState, useEffect, useCallback, useMemo, lazy, Suspense } from 'react'
 import { getPhotoUrl, getSessionUser, isAdmin } from '../../utils/auth'
@@ -156,20 +157,28 @@ function MemberCard({ member, badge, onOpen }: { member: Member; badge?: string;
       <div className="min-w-0 flex-1 text-left">
         <p className="font-semibold text-gray-900 dark:text-white truncate">{member.prenom} {member.nomFamille}</p>
         {member.type === 'defunt' && <p className="text-xs text-gray-400">{tr("Défunt(e)")}</p>}
-        {badge && <p className="text-xs text-amber-600">{badge}</p>}
+        {badge && <p className="text-xs text-amber-600">{tr(badge)}</p>}
         {onOpen && <p className="text-xs font-semibold text-emerald-600">{tr("📷 Voir notre galerie")}</p>}
       </div>
       {onOpen && <span className="text-2xl text-emerald-500 flex-shrink-0">›</span>}
     </>
   )
   const cls = 'w-full flex items-center gap-3 rounded-xl border border-emerald-100 bg-white dark:bg-gray-800 dark:border-emerald-900/40 p-3 shadow-sm'
-  return onOpen ? (
+  const carte = onOpen ? (
     <button type="button" onClick={onOpen}
-      className={`${cls} hover:border-emerald-300 hover:bg-emerald-50/50 active:scale-[0.99] transition-all`}>
+      className={`${cls} min-w-0 hover:border-emerald-300 hover:bg-emerald-50/50 active:scale-[0.99] transition-all`}>
       {body}
     </button>
   ) : (
-    <div className={cls}>{body}</div>
+    <div className={`${cls} min-w-0`}>{body}</div>
+  )
+  // La famille s'écrit directement, sans demande d'ami
+  const ecrire = member.type !== 'defunt' && badge !== 'Vous'
+  return (
+    <div className="flex flex-col gap-1.5 min-w-0">
+      {carte}
+      {ecrire && <BoutonEcrire className="self-end" numeroH={member.numeroH} nom={`${member.prenom} ${member.nomFamille}`} />}
+    </div>
   )
 }
 
