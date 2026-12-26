@@ -1,3 +1,4 @@
+import { useTraduction } from "../i18n/traduction";
 import { DUREE_MAX_VIDEO } from '../utils/dureesMedias'
 import { useState, useRef, useEffect } from 'react'
 
@@ -9,6 +10,7 @@ interface VideoRecorderProps {
 }
 
 export function VideoRecorder({ onVideoRecorded, maxDuration: maxDemande = 30, compact = false }: VideoRecorderProps) {
+  const { tr } = useTraduction()
   // Une vidéo ne dépasse jamais 1 minute, où qu'elle soit enregistrée
   const maxDuration = Math.min(maxDemande, DUREE_MAX_VIDEO)
   const [error, setError] = useState<string | null>(null)
@@ -34,13 +36,13 @@ export function VideoRecorder({ onVideoRecorded, maxDuration: maxDemande = 30, c
     const mimeOk = file.type.startsWith('video/')
     const extOk = /\.(mp4|mov|avi|mkv|webm|3gp|3gpp|m4v|wmv|flv|ts|mts)$/i.test(file.name)
     if (file.type && !mimeOk && !extOk) {
-      setError('Le fichier sélectionné n\'est pas une vidéo reconnue.')
+      setError(tr("Le fichier sélectionné n'est pas une vidéo reconnue."))
       setValidating(false)
       return
     }
 
     if (file.size > 200 * 1024 * 1024) {
-      setError('La vidéo est trop volumineuse (maximum 200 MB).')
+      setError(tr("La vidéo est trop volumineuse (maximum 200 MB)."))
       setValidating(false)
       return
     }
@@ -106,7 +108,7 @@ export function VideoRecorder({ onVideoRecorded, maxDuration: maxDemande = 30, c
         <div style={{ display: 'flex', alignItems: 'center', gap: '10px', padding: '10px 14px', background: '#f0fdf4', border: '1px solid #86efac', borderRadius: '8px' }}>
           <span style={{ fontSize: '1.2rem' }}>✅</span>
           <div>
-            <div style={{ fontWeight: 600, color: '#15803d', fontSize: '0.9rem' }}>Vidéo prête</div>
+            <div style={{ fontWeight: 600, color: '#15803d', fontSize: '0.9rem' }}>{tr("Vidéo prête")}</div>
             <div style={{ color: '#166534', fontSize: '0.8rem' }}>{videoFile.name} — {videoDuration}s</div>
           </div>
         </div>
@@ -115,7 +117,7 @@ export function VideoRecorder({ onVideoRecorded, maxDuration: maxDemande = 30, c
           onClick={reset}
           style={{ width: '100%' }}
         >
-          Changer la vidéo
+          {tr("Changer la vidéo")}
         </button>
       </div>
     )
@@ -125,8 +127,8 @@ export function VideoRecorder({ onVideoRecorded, maxDuration: maxDemande = 30, c
     <div style={compact ? { display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px' } : { display: 'flex', flexDirection: 'column', gap: '16px' }}>
       {!compact && (
         <div style={{ padding: '14px', background: '#eff6ff', border: '1px solid #bfdbfe', borderRadius: '10px', fontSize: '0.9rem', color: '#1e40af', lineHeight: '1.5' }}>
-          Enregistrez une courte vidéo de présentation.<br />
-          <strong>Durée maximum : {maxDuration} secondes.</strong>
+          {tr("Enregistrez une courte vidéo de présentation.")}<br />
+          <strong>{tr("Durée maximum :")}{" "}{maxDuration}{" "}{tr("secondes.")}</strong>
         </div>
       )}
 
@@ -146,7 +148,7 @@ export function VideoRecorder({ onVideoRecorded, maxDuration: maxDemande = 30, c
         style={{ width: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px', padding: '14px' }}
       >
         <span style={{ fontSize: '1.3rem' }}>📷</span>
-        {compact ? 'Filmer' : 'Filmer maintenant'}
+        {compact ? tr("Filmer") : tr("Filmer maintenant")}
       </button>
 
       {/* Choisir depuis galerie */}
@@ -164,12 +166,12 @@ export function VideoRecorder({ onVideoRecorded, maxDuration: maxDemande = 30, c
         style={{ width: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px', padding: '14px' }}
       >
         <span style={{ fontSize: '1.3rem' }}>🎞️</span>
-        {compact ? 'Galerie' : 'Choisir depuis la galerie'}
+        {compact ? tr("Galerie") : tr("Choisir depuis la galerie")}
       </button>
 
       {validating && (
         <div style={{ gridColumn: '1 / -1', textAlign: 'center', color: '#6b7280', fontSize: '0.9rem', padding: '10px' }}>
-          Vérification de la vidéo…
+          {tr("Vérification de la vidéo…")}
         </div>
       )}
 

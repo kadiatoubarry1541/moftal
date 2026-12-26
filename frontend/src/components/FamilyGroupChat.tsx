@@ -1,3 +1,4 @@
+import { useTraduction } from "../i18n/traduction";
 import { voirDernierMessage } from "../utils/dernierMessage";
 import { useState, useEffect, useRef, useCallback } from 'react'
 import { getSocket } from '../services/socket'
@@ -63,6 +64,7 @@ const FAMILLE_COLORS: Record<string, { header: string }> = {
 }
 
 export function FamilyGroupChat({ myNumeroH, prenom, nomFamille }: Props) {
+  const { tr } = useTraduction()
   const { t } = useI18n()
 
   const [familyMessages, setFamilyMessages] = useState<FamilyMessage[]>([])
@@ -232,11 +234,11 @@ export function FamilyGroupChat({ myNumeroH, prenom, nomFamille }: Props) {
         alert(data.message || 'Erreur envoi média')
       }
     } catch {
-      alert('Erreur de connexion au serveur')
+      alert(tr("Erreur de connexion au serveur"))
     } finally {
       setIsSending(false)
     }
-  }, [newMessageCategory])
+  }, [newMessageCategory, tr])
 
   const startCall = useCallback((to: string, toName: string, callType: 'audio' | 'video') => {
     setOutgoingCall({ to, toName, callType })
@@ -309,7 +311,7 @@ export function FamilyGroupChat({ myNumeroH, prenom, nomFamille }: Props) {
             onClick={() => setFeedFilter('all')}
             className={`flex-shrink-0 px-3 py-1 rounded-full text-xs font-medium transition-colors ${feedFilter === 'all' ? 'bg-gray-800 text-white' : 'bg-gray-100 text-gray-600'}`}
           >
-            💬 Tout ({familyMessages.length})
+            {tr("💬 Tout (")}{familyMessages.length})
           </button>
           {FAMILLE_CATEGORIES.map(cat => {
             const count = familyMessages.filter(m => (m.category || 'information') === cat.id).length
@@ -320,7 +322,7 @@ export function FamilyGroupChat({ myNumeroH, prenom, nomFamille }: Props) {
                 onClick={() => setFeedFilter(feedFilter === cat.id ? 'all' : cat.id)}
                 className={`flex-shrink-0 flex items-center gap-1 px-3 py-1 rounded-full text-xs font-medium transition-colors whitespace-nowrap ${feedFilter === cat.id ? colors.header + ' text-white' : 'bg-gray-100 text-gray-600'}`}
               >
-                {cat.icon} {cat.label}
+                {cat.icon} {tr(cat.label)}
                 {count > 0 && (
                   <span className={`flex items-center gap-0.5 ${feedFilter === cat.id ? 'text-white' : 'text-red-600'}`}>
                     <span className={`w-1.5 h-1.5 rounded-full flex-shrink-0 ${feedFilter === cat.id ? 'bg-white' : 'bg-red-500'}`} />
@@ -337,14 +339,14 @@ export function FamilyGroupChat({ myNumeroH, prenom, nomFamille }: Props) {
             <div className="flex items-center justify-center h-full">
               <div className="flex flex-col items-center gap-2 text-gray-500">
                 <div className="h-8 w-8 border-2 border-green-500 border-t-transparent rounded-full animate-spin" />
-                <span className="text-sm">Chargement des messages...</span>
+                <span className="text-sm">{tr("Chargement des messages...")}</span>
               </div>
             </div>
           ) : familyMessages.length === 0 ? (
             <div className="flex items-center justify-center h-full">
               <div className="text-center text-gray-500 text-sm space-y-2">
-                <p>Aucun message pour le moment.</p>
-                <p>Soyez le premier à écrire à votre famille.</p>
+                <p>{tr("Aucun message pour le moment.")}</p>
+                <p>{tr("Soyez le premier à écrire à votre famille.")}</p>
               </div>
             </div>
           ) : (
@@ -366,13 +368,13 @@ export function FamilyGroupChat({ myNumeroH, prenom, nomFamille }: Props) {
                       </div>
                       <div className="px-4 py-3">
                         <p className={`text-[11px] font-bold mb-1.5 ${isMe ? 'text-right text-green-600' : 'text-green-600'}`}>
-                          {isMe ? 'Moi' : (msg.authorName || 'Membre de la famille')}
+                          {isMe ? tr("Moi") : (msg.authorName || 'Membre de la famille')}
                         </p>
                         {(msg.messageType === 'text' || !msg.messageType) && msg.content && (
                           <p className="text-sm leading-relaxed text-gray-800 whitespace-pre-line">{msg.content}</p>
                         )}
                         {msg.mediaUrl && msg.messageType === 'image' && (
-                          <img src={msg.mediaUrl} alt="Pièce jointe" className="rounded-lg max-h-60 object-cover w-full" />
+                          <img src={msg.mediaUrl} alt={tr("Pièce jointe")} className="rounded-lg max-h-60 object-cover w-full" />
                         )}
                         {msg.mediaUrl && msg.messageType === 'video' && (
                           <video src={msg.mediaUrl} controls className="rounded-lg max-h-60 w-full" />

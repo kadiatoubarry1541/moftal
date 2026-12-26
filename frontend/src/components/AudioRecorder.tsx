@@ -1,3 +1,4 @@
+import { useTraduction } from "../i18n/traduction";
 import { DUREE_MAX_AUDIO } from '../utils/dureesMedias';
 import { creerEnregistreurAudio, formatFichierAudio, messageErreurMicro } from '../utils/enregistrementAudio';
 import { useState, useRef, useEffect } from 'react';
@@ -23,6 +24,7 @@ interface AudioRecorderProps {
 }
 
 export function AudioRecorder({ onAudioRecorded, maxDuration: maxDemande = 10, compact = false, autoStart = false }: AudioRecorderProps) {
+  const { tr } = useTraduction()
   // Un audio ne dépasse jamais 5 secondes, où qu'il soit enregistré
   const maxDuration = Math.min(maxDemande, DUREE_MAX_AUDIO);
   const [isRecording, setIsRecording] = useState(false);
@@ -86,7 +88,7 @@ export function AudioRecorder({ onAudioRecorded, maxDuration: maxDemande = 10, c
       const name = (err as { name?: string })?.name;
       if (estNavigateurIntegre() && (name === 'NotAllowedError' || name === 'SecurityError' || !navigator.mediaDevices)) {
         setError(
-          "Le micro ne fonctionne pas ici car ce lien s'est ouvert dans le navigateur intégré d'une autre application, pas dans Chrome directement. Ouvre le menu (⋮ ou ⋯) en haut de l'écran et choisis \"Ouvrir dans le navigateur\" ou \"Ouvrir dans Chrome\"."
+          tr("Le micro ne fonctionne pas ici car ce lien s'est ouvert dans le navigateur intégré d'une autre application, pas dans Chrome directement. Ouvre le menu (⋮ ou ⋯) en haut de l'écran et choisis \"Ouvrir dans le navigateur\" ou \"Ouvrir dans Chrome\".")
         );
       } else {
         setError(messageErreurMicro(err));
@@ -126,7 +128,7 @@ export function AudioRecorder({ onAudioRecorded, maxDuration: maxDemande = 10, c
             className="flex items-center gap-1.5 px-3 py-1.5 bg-red-500 hover:bg-red-600 text-white rounded-full text-sm font-medium transition-colors"
           >
             <span className="w-2 h-2 bg-white rounded-full" />
-            🎙️ Enregistrer
+            {tr("🎙️ Enregistrer")}
           </button>
         ) : (
           <>
@@ -143,7 +145,7 @@ export function AudioRecorder({ onAudioRecorded, maxDuration: maxDemande = 10, c
               onClick={stopRecording}
               className="flex-shrink-0 px-3 py-1.5 bg-red-600 hover:bg-red-700 text-white rounded-full text-sm font-medium transition-colors"
             >
-              ⏹ Stop
+              {tr("⏹ Stop")}
             </button>
           </>
         )}
@@ -158,7 +160,7 @@ export function AudioRecorder({ onAudioRecorded, maxDuration: maxDemande = 10, c
       {!isRecording ? (
         <>
           <p className="text-sm text-slate-600 mb-2">
-            Cliquez pour enregistrer un message vocal (max {maxDuration}s).
+            {tr("Cliquez pour enregistrer un message vocal (max")}{" "}{maxDuration}s).
           </p>
           <button
             type="button"
@@ -166,7 +168,7 @@ export function AudioRecorder({ onAudioRecorded, maxDuration: maxDemande = 10, c
             className="px-4 py-2 bg-emerald-600 text-white rounded-lg hover:bg-emerald-700 text-sm font-medium flex items-center gap-2"
           >
             <span className="w-3 h-3 bg-white rounded-full" />
-            Démarrer l'enregistrement
+            {tr("Démarrer l'enregistrement")}
           </button>
         </>
       ) : (
@@ -188,7 +190,7 @@ export function AudioRecorder({ onAudioRecorded, maxDuration: maxDemande = 10, c
             onClick={stopRecording}
             className="px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 text-sm font-medium"
           >
-            Arrêter
+            {tr("Arrêter")}
           </button>
         </>
       )}

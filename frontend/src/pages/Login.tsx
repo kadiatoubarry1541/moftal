@@ -1,3 +1,4 @@
+import { useTraduction } from "../i18n/traduction";
 import { useState, useEffect } from 'react'
 import { retourApresConnexion } from "../utils/connexionRetour";
 import { useNavigate, Link, useLocation } from 'react-router-dom'
@@ -9,6 +10,7 @@ import { hasAcceptedTerms } from '../utils/conditionsUtilisation';
 import BoutonRetour from '../components/BoutonRetour'
 
 export function Login() {
+  const { tr } = useTraduction()
   const [numeroH, setNumeroH] = useState('')
   const [password, setPassword] = useState('')
   const [showPassword, setShowPassword] = useState(false)
@@ -73,9 +75,9 @@ export function Login() {
   }
 
   const choisirMotDePasse = async () => {
-    if (password.length < 6) { setError('Le mot de passe doit contenir au moins 6 caractères.'); return }
-    if (password !== confirmation) { setError('Les mots de passe ne correspondent pas.'); return }
-    if (!/^[0-9]{6}$/.test(codePremiere.replace(/\s+/g, ''))) { setError("Saisissez le code de première connexion (6 chiffres) que l'établissement vous a donné."); return }
+    if (password.length < 6) { setError(tr("Le mot de passe doit contenir au moins 6 caractères.")); return }
+    if (password !== confirmation) { setError(tr("Les mots de passe ne correspondent pas.")); return }
+    if (!/^[0-9]{6}$/.test(codePremiere.replace(/\s+/g, ''))) { setError(tr("Saisissez le code de première connexion (6 chiffres) que l'établissement vous a donné.")); return }
     const r = await fetch(`${config.API_BASE_URL}/auth/premiere-connexion`, {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ identifiant: numeroH.trim(), code: codePremiere.replace(/\s+/g, ''), password }),
@@ -107,7 +109,7 @@ export function Login() {
     setSlowServer(false)
     if (premiere) {
       setLoading(true)
-      try { await choisirMotDePasse() } catch { setIsNetworkError(true); setError('Serveur inaccessible. Réessayez dans quelques instants.') }
+      try { await choisirMotDePasse() } catch { setIsNetworkError(true); setError(tr("Serveur inaccessible. Réessayez dans quelques instants.")) }
       finally { setLoading(false) }
       return
     }
@@ -144,17 +146,17 @@ export function Login() {
         setConfirmation('')
       } else {
         if (result?.numeroHExists) {
-          setError('Mot de passe incorrect.')
+          setError(tr("Mot de passe incorrect."))
         } else if (result?.message) {
           setError(result.message)
         } else {
-          setError('Téléphone, e-mail, NuméroH ou mot de passe incorrect.')
+          setError(tr("Téléphone, e-mail, NuméroH ou mot de passe incorrect."))
         }
       }
     } catch {
       setSlowServer(false)
       setIsNetworkError(true)
-      setError('Serveur inaccessible. Réessayez dans quelques instants.')
+      setError(tr("Serveur inaccessible. Réessayez dans quelques instants."))
     } finally {
       setLoading(false)
     }
@@ -183,14 +185,14 @@ export function Login() {
                 value={numeroH} 
                 onChange={(e)=>{ setNumeroH(e.target.value); setPremiere(false) }} 
                 onKeyPress={(e) => e.key === 'Enter' && onSubmit()}
-                placeholder="Téléphone, e-mail ou NuméroH"
+                placeholder={tr("Téléphone, e-mail ou NuméroH")}
                 autoFocus
               />
             </div>
           </div>
           <div className="col-6">
             <div className="field">
-              <label>{premiere ? 'Choisissez votre mot de passe' : t('login.password')}</label>
+              <label>{premiere ? tr("Choisissez votre mot de passe") : t('login.password')}</label>
               <div className="relative">
                 <input
                   type={showPassword ? 'text' : 'password'}
@@ -204,7 +206,7 @@ export function Login() {
                   onClick={() => setShowPassword(v => !v)}
                   className="absolute right-2 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 dark:hover:text-gray-300"
                   tabIndex={-1}
-                  aria-label={showPassword ? 'Masquer le mot de passe' : 'Voir le mot de passe'}
+                  aria-label={showPassword ? tr("Masquer le mot de passe") : tr("Voir le mot de passe")}
                 >
                   {showPassword ? (
                     <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -224,16 +226,16 @@ export function Login() {
         {premiere && (
           <div className="stack">
             <div className="bg-emerald-50 dark:bg-emerald-900/20 border border-emerald-200 dark:border-emerald-800 text-emerald-800 dark:text-emerald-200 px-3 py-2.5 rounded-lg text-sm">
-              <b>Première connexion.</b> Vous avez été ajouté(e) par un établissement : saisissez le code à 6 chiffres qu'il vous a donné, puis choisissez votre mot de passe (au moins 6 caractères). Ensuite, vous vous connecterez toujours avec ce téléphone / cet e-mail et ce mot de passe.
+              <b>{tr("Première connexion.")}</b>{" "}{tr("Vous avez été ajouté(e) par un établissement : saisissez le code à 6 chiffres qu'il vous a donné, puis choisissez votre mot de passe (au moins 6 caractères). Ensuite, vous vous connecterez toujours avec ce téléphone / cet e-mail et ce mot de passe.")}
             </div>
             <div className="field">
-              <label>Code de première connexion</label>
+              <label>{tr("Code de première connexion")}</label>
               <input inputMode="numeric" maxLength={7} value={codePremiere} placeholder="Ex. : 123456"
                 onChange={(e)=>setCodePremiere(e.target.value.replace(/[^0-9 ]/g, ''))} autoComplete="one-time-code" />
-              <p className="text-xs text-gray-500 mt-1">Pas de code ? Demandez-le à l'établissement qui vous a ajouté(e).</p>
+              <p className="text-xs text-gray-500 mt-1">{tr("Pas de code ? Demandez-le à l'établissement qui vous a ajouté(e).")}</p>
             </div>
             <div className="field">
-              <label>Confirmez le mot de passe</label>
+              <label>{tr("Confirmez le mot de passe")}</label>
               <input type={showPassword ? 'text' : 'password'} value={confirmation} onChange={(e)=>setConfirmation(e.target.value)}
                 onKeyPress={(e) => e.key === 'Enter' && onSubmit()} autoComplete="new-password" />
             </div>
@@ -250,7 +252,7 @@ export function Login() {
               <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"/>
               <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8z"/>
             </svg>
-            <span>Démarrage du serveur en cours, veuillez patienter…</span>
+            <span>{tr("Démarrage du serveur en cours, veuillez patienter…")}</span>
           </div>
         )}
         {error && (
@@ -272,7 +274,7 @@ export function Login() {
                     <svg className="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
                     </svg>
-                    Réessayer
+                    {tr("Réessayer")}
                   </button>
                 </div>
               </>
@@ -294,12 +296,12 @@ export function Login() {
           disabled={loading}
           style={loading ? { opacity: 0.7, cursor: 'wait' } : undefined}
         >
-          {loading ? 'Connexion en cours…' : premiere ? 'Enregistrer et me connecter' : t('login.submit')}
+          {loading ? tr("Connexion en cours…") : premiere ? tr("Enregistrer et me connecter") : t('login.submit')}
         </button>
         </div>
         <div className="text-center mt-3">
           <Link to="/mot-de-passe-oublie" className="text-sm text-indigo-500 dark:text-indigo-400 underline hover:no-underline">
-            Mot de passe oublié ?
+            {tr("Mot de passe oublié ?")}
           </Link>
         </div>
         <div className="text-center mt-5 text-gray-600 dark:text-gray-400 text-sm sm:text-base">
@@ -307,11 +309,11 @@ export function Login() {
         </div>
         <div className="text-center mt-3">
           <Link to="/conditions-utilisation" className="text-xs text-gray-400 hover:text-gray-600 underline">
-            Consulter nos Conditions Générales d'Utilisation
+            {tr("Consulter nos Conditions Générales d'Utilisation")}
           </Link>
           {" · "}
           <Link to="/politique-confidentialite" className="text-xs text-gray-400 hover:text-gray-600 underline">
-            Politique de Confidentialité
+            {tr("Politique de Confidentialité")}
           </Link>
         </div>
       </div>

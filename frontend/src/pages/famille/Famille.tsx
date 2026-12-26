@@ -1,3 +1,4 @@
+import { useTraduction } from "../../i18n/traduction";
 import { lazy, Suspense, useState, useEffect, useRef } from 'react'
 import { Link, useNavigate, useLocation } from 'react-router-dom'
 import { isAdmin } from '../../utils/auth'
@@ -24,6 +25,7 @@ const MENU_ITEMS: { id: TabId; emoji: string; labelKey: string }[] = [
 const VALID_TAB_IDS = MENU_ITEMS.map(m => m.id)
 
 export default function Famille() {
+  const { tr } = useTraduction()
   const { t } = useI18n()
   const navigate = useNavigate()
   const location = useLocation()
@@ -75,7 +77,7 @@ export default function Famille() {
               // Depuis Famille, Amitié, Récit, Solidarité ou les catégories :
               // toujours retour direct à la page d'accueil.
               onClick={() => navigate('/compte')}
-              aria-label="Retour à l'accueil"
+              aria-label={tr("Retour à l'accueil")}
               style={{ background: 'none', color: 'white', border: 'none', padding: 0, cursor: 'pointer', fontSize: 34, fontWeight: 700, lineHeight: 1, opacity: 1 }}
             >
               ‹
@@ -106,7 +108,7 @@ export default function Famille() {
                 onClick={() => navigate('/probleme')}
                 className="inline-flex items-center gap-1 px-2.5 py-1 bg-green-600 hover:bg-green-500 text-white text-xs font-bold rounded-lg transition-colors flex-shrink-0"
               >
-                💰 Caisse
+                {tr("💰 Caisse")}
               </button>
             )}
             {activeTab === 'heritage' && (
