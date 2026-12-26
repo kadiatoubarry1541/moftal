@@ -26,7 +26,7 @@ export default function EnvoiLien({ lien, message, tenantCode, telephone, email,
         )}
         {email && (
           <a className={`${btn} bg-white border border-gray-300 text-gray-800`}
-            href={`mailto:${email}?subject=${encodeURIComponent(sujet)}&body=${encodeURIComponent(message)}`}>{tr("✉️ E-mail")}</a>
+            href={`mailto:${encodeURIComponent(email)}?subject=${encodeURIComponent(sujet)}&body=${encodeURIComponent(message)}`}>{tr("✉️ E-mail")}</a>
         )}
       </div>
     </div>

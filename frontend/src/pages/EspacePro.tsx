@@ -1,4 +1,4 @@
-﻿import { apercuPhoto } from "../utils/apercuFichier";
+﻿import { apercuFichier, apercuPhoto } from "../utils/apercuFichier";
 import { TYPE_LABELS, nomSecteur } from "../utils/typesPro";
 import { useTraduction } from "../i18n/traduction";
 import { useState, useEffect, useRef, useCallback } from "react";
@@ -1018,7 +1018,7 @@ export default function EspacePro() {
       };
       reader.readAsDataURL(file);
     };
-    vid.src = url;
+    vid.src = apercuFichier(url) || "";
   };
 
   const loadMesDemandes = async () => {
@@ -1970,7 +1970,7 @@ export default function EspacePro() {
                         if (file && (file.type.startsWith('audio/') || file.type.startsWith('video/'))) {
                           const url = URL.createObjectURL(file);
                           const el = document.createElement(file.type.startsWith('video/') ? 'video' : 'audio');
-                          el.src = url;
+                          el.src = apercuFichier(url) || "";
                           el.onloadedmetadata = () => {
                             URL.revokeObjectURL(url);
                             if (el.duration > 30) {
@@ -2897,7 +2897,7 @@ export default function EspacePro() {
               </div>
             ) : proVideoPreview ? (
               <div className="space-y-4 mt-3">
-                <video src={proVideoPreview} controls playsInline className="w-full rounded-xl bg-black" />
+                <video src={apercuFichier(proVideoPreview)} controls playsInline className="w-full rounded-xl bg-black" />
                 <div className="flex flex-wrap gap-3">
                   <button
                     onClick={sendProVideo}
