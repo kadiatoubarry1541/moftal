@@ -19,7 +19,9 @@ import { getIO } from '../socket.js';
 import { OFFRES_GALERIES, coutVideo, resumeOffre, placeDansGalerie, refusOffre } from '../utils/offreGaleries.js';
 import { notifierNouveauMessage } from '../services/notificationMessages.js';
 import { estCompteAdmin, sansComptesAdmin } from '../utils/compteAdmin.js';
-import { normalizeLoc, getImmediateFamilyNumeroHs, findMyFamilyTree, findMyQuartierGroups, liensDe, lienAvec, LIEN_MESSAGE } from '../utils/liens.js';
+import { normalizeLoc, liensDe, lienAvec, LIEN_MESSAGE } from '../utils/liens.js';
+import { relationsAvec, photoVisible } from '../utils/relationsFamille.js';
+import { conversationAvec } from '../services/conversations.js';
 import { lirePersonne } from '../utils/lirePersonne.js';
 
 // Upload en mémoire — jamais sur le disque du serveur — puis envoyé vers le stockage cloud.
@@ -713,22 +715,27 @@ router.get('/search-by-name', async (req, res) => {
 // ─── CONVERSATION PRIVÉE (bouton messagerie flottant : Arbre, Quartier, Amitié) —
 // déclarées avant "/:numeroH" ci-dessous, sinon cette route générique les capterait. ───
 
-// GET /api/friends/family-contacts — famille élargie, hors parents/conjoint(s)/enfants
+/** Comptes montrés dans la messagerie (jamais l'administration, ni un défunt). */
+async function contactsDe(numeros, extra = []) {
+  if (!numeros.length) return [];
+  return User.findAll({
+    where: {
+      numeroH: { [Op.in]: numeros }, isActive: true,
+      [Op.and]: [sequelize.literal(sansComptesAdmin('"User".')), sequelize.literal(`COALESCE("User"."type", '') <> 'defunt'`)]
+    },
+    attributes: ['numeroH', 'prenom', 'nomFamille', 'photo', 'treeVisibility', ...extra]
+  });
+}
+const contact = (u) => ({ numeroH: u.numeroH, prenom: u.prenom, nomFamille: u.nomFamille, photo: photoVisible(u) });
+
+// GET /api/friends/family-contacts — toute ma famille, avec ce que chacun est
+// pour moi (père, sœur, tante…) : on s'écrit directement, sans demande d'ami
 router.get('/family-contacts', async (req, res) => {
   try {
-    const numeroH = req.user.numeroH;
-    const tree = await findMyFamilyTree(numeroH);
-    if (!tree) return res.json({ success: true, contacts: [] });
-
-    const excluded = await getImmediateFamilyNumeroHs(numeroH);
-    const memberNumeroHs = (tree.members || []).filter(nh => !excluded.has(nh));
-    if (memberNumeroHs.length === 0) return res.json({ success: true, contacts: [] });
-
-    const users = await User.findAll({
-      where: { numeroH: { [Op.in]: memberNumeroHs }, [Op.and]: [sequelize.literal(sansComptesAdmin('"User".'))] },
-      attributes: ['numeroH', 'prenom', 'nomFamille', 'photo']
-    });
-    res.json({ success: true, contacts: users });
+    const { famille } = await liensDe(req.user);
+    const users = await contactsDe([...famille], ['genre']);
+    const relations = await relationsAvec(req.user.numeroH, users);
+    res.json({ success: true, contacts: users.map((u) => ({ ...contact(u), relation: relations.get(u.numeroH) || null })) });
   } catch (error) {
     console.error('Erreur /friends/family-contacts:', error);
     res.status(500).json({ success: false, message: 'Erreur serveur' });
@@ -738,17 +745,8 @@ router.get('/family-contacts', async (req, res) => {
 // GET /api/friends/quartier-contacts — membres du/des même(s) quartier(s)
 router.get('/quartier-contacts', async (req, res) => {
   try {
-    const numeroH = req.user.numeroH;
-    const user = await User.findOne({ where: { numeroH } });
-    const groups = await findMyQuartierGroups(user);
-    const memberNumeroHs = [...new Set(groups.flatMap(g => g.members || []))].filter(nh => nh !== numeroH);
-    if (memberNumeroHs.length === 0) return res.json({ success: true, contacts: [] });
-
-    const users = await User.findAll({
-      where: { numeroH: { [Op.in]: memberNumeroHs }, [Op.and]: [sequelize.literal(sansComptesAdmin('"User".'))] },
-      attributes: ['numeroH', 'prenom', 'nomFamille', 'photo']
-    });
-    res.json({ success: true, contacts: users });
+    const { voisin } = await liensDe(req.user);
+    res.json({ success: true, contacts: (await contactsDe([...voisin])).map(contact) });
   } catch (error) {
     console.error('Erreur /friends/quartier-contacts:', error);
     res.status(500).json({ success: false, message: 'Erreur serveur' });
@@ -765,81 +763,33 @@ router.get('/activity-contacts', async (req, res) => {
 
     const users = await User.findAll({
       where: { activite1, numeroH: { [Op.ne]: numeroH }, [Op.and]: [sequelize.literal(sansComptesAdmin('"User".'))] },
-      attributes: ['numeroH', 'prenom', 'nomFamille', 'photo', 'activite1'],
+      attributes: ['numeroH', 'prenom', 'nomFamille', 'photo', 'treeVisibility'],
       limit: 100
     });
-    res.json({ success: true, contacts: users });
+    res.json({ success: true, contacts: users.map(contact) });
   } catch (error) {
     console.error('Erreur /friends/activity-contacts:', error);
     res.status(500).json({ success: false, message: 'Erreur serveur' });
   }
 });
 
-// POST /api/friends/start-conversation — { toUser } → crée/réutilise un lien de
-// discussion privée si le destinataire fait partie d'une des 3 catégories
-// autorisées (famille élargie hors immédiate, quartier, même activité).
+// POST /api/friends/start-conversation — { toUser } → la conversation privée avec
+// cette personne (famille, voisin, ami, même activité), créée si besoin.
 router.post('/start-conversation', async (req, res) => {
   try {
-    const numeroH = req.user.numeroH;
     const { toUser } = req.body;
-    if (!toUser || toUser === numeroH) {
+    if (!toUser || typeof toUser !== 'string' || toUser === req.user.numeroH) {
       return res.status(400).json({ success: false, message: 'Destinataire invalide' });
     }
-    const [me, target] = await Promise.all([
-      User.findOne({ where: { numeroH } }),
-      User.findOne({ where: { numeroH: toUser } })
-    ]);
-    if (!target || estCompteAdmin(target) || estCompteAdmin(me)) return res.status(404).json({ success: false, message: 'Utilisateur introuvable' });
-
-    let eligible = false;
-
-    // 1) Même activité
-    if (me?.activite1 && target.activite1 && me.activite1.trim() === target.activite1.trim()) {
-      eligible = true;
+    const [me, target] = await Promise.all([User.findOne({ where: { numeroH: req.user.numeroH } }), User.findOne({ where: { numeroH: toUser } })]);
+    if (!me || !target || target.type === 'defunt' || estCompteAdmin(target) || estCompteAdmin(me)) {
+      return res.status(404).json({ success: false, message: 'Utilisateur introuvable' });
     }
-
-    // 2) Même quartier
-    if (!eligible) {
-      const groups = await findMyQuartierGroups(me);
-      if (groups.some(g => (g.members || []).includes(toUser))) eligible = true;
+    const conv = await conversationAvec(me, target);
+    if (!conv) {
+      return res.status(403).json({ success: false, message: 'Vous ne pouvez pas encore discuter avec cette personne : elle n\'est ni de votre famille, ni de votre quartier, ni de vos amis.' });
     }
-
-    // 3) Famille élargie, hors parents/conjoint(s)/enfants (déjà leur propre messagerie)
-    if (!eligible) {
-      const tree = await findMyFamilyTree(numeroH);
-      if (tree && (tree.members || []).includes(toUser)) {
-        const excluded = await getImmediateFamilyNumeroHs(numeroH);
-        if (!excluded.has(toUser)) eligible = true;
-      }
-    }
-
-    if (!eligible) {
-      return res.status(403).json({ success: false, message: 'Vous ne pouvez pas encore discuter avec cette personne.' });
-    }
-
-    let friend = await Friend.findOne({
-      where: {
-        [Op.or]: [
-          { userNumeroH: numeroH, friendNumeroH: toUser },
-          { userNumeroH: toUser, friendNumeroH: numeroH }
-        ]
-      }
-    });
-    if (!friend) {
-      friend = await Friend.create({
-        userNumeroH: numeroH,
-        friendNumeroH: toUser,
-        status: 'accepted',
-        origine: 'messagerie',
-        acceptedAt: new Date()
-      });
-    }
-
-    res.json({
-      success: true,
-      linkId: friend.id,
-      partner: { numeroH: target.numeroH, prenom: target.prenom, nomFamille: target.nomFamille }
-    });
+    res.json({ success: true, ...conv, partner: { numeroH: target.numeroH, prenom: target.prenom, nomFamille: target.nomFamille } });
   } catch (error) {
     console.error('Erreur /friends/start-conversation:', error);
     res.status(500).json({ success: false, message: 'Erreur serveur' });

@@ -1,3 +1,5 @@
+import { getPhotoUrl } from '../../utils/auth'
+import { BoutonEcrire } from '../../components/AvatarPersonne'
 import { useTraduction } from "../../i18n/traduction";
 import { useEffect, useState } from 'react'
 import DemandesFratrie from '../../components/DemandesFratrie'
@@ -539,7 +541,7 @@ export default function Parents({ inline, focusNumeroH }: { inline?: boolean; fo
                   <div className="flex items-center gap-3">
                     <div className="w-12 h-12 rounded-full overflow-hidden bg-gradient-to-br from-emerald-400 to-teal-600 flex items-center justify-center text-2xl flex-shrink-0 border-2 border-white shadow">
                       {link.parent?.photo ? (
-                        <img src={link.parent.photo.startsWith('http') ? link.parent.photo : (link.parent.photo.startsWith('/') ? link.parent.photo : '/' + link.parent.photo)} alt="" className="w-full h-full object-cover" />
+                        <img src={getPhotoUrl(link.parent.photo) || undefined} alt="" className="w-full h-full object-cover" />
                       ) : (
                         link.parentType === 'mere' ? '👩' : '👨'
                       )}
@@ -555,7 +557,8 @@ export default function Parents({ inline, focusNumeroH }: { inline?: boolean; fo
                     </div>
                   </div>
                 </button>
-                <div className="mt-2 flex justify-end">
+                <div className="mt-2 flex flex-wrap items-center justify-between gap-3">
+                  <BoutonEcrire numeroH={link.parentNumeroH} nom={link.parent ? `${link.parent.prenom} ${link.parent.nomFamille}` : ''} />
                   <button
                     onClick={() => handleLeaveLink(link.id)}
                     disabled={submitting}
@@ -576,7 +579,7 @@ export default function Parents({ inline, focusNumeroH }: { inline?: boolean; fo
                 <div className="bg-gradient-to-r from-emerald-600 to-teal-600 rounded-xl px-5 py-3 flex items-center gap-3">
                   <div className="w-10 h-10 rounded-full overflow-hidden bg-white/20 flex items-center justify-center text-xl flex-shrink-0">
                     {activeParent!.parent?.photo ? (
-                      <img src={activeParent!.parent.photo.startsWith('http') ? activeParent!.parent.photo : '/' + activeParent!.parent.photo} alt="" className="w-full h-full object-cover" />
+                      <img src={getPhotoUrl(activeParent!.parent.photo) || undefined} alt="" className="w-full h-full object-cover" />
                     ) : (
                       activeParent!.parentType === 'mere' ? '👩' : '👨'
                     )}

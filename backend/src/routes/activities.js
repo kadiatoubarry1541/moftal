@@ -10,6 +10,7 @@ import { notifierNouveauMessage } from '../services/notificationMessages.js';
 import { metierDuGroupe, lireOutil, trierOutils } from '../utils/outilsMetiers.js';
 import { refusContact } from '../utils/filtreContacts.js';
 import { lirePersonne } from '../utils/lirePersonne.js';
+import { photoVisible } from '../utils/relationsFamille.js';
 
 const router = express.Router();
 
@@ -436,9 +437,12 @@ router.get('/groups/:id/messages', async (req, res) => {
     const messages = await ActivityMessage.getGroupMessages(id, parseInt(limit), parseInt(offset));
     
     // Ajouter les noms des auteurs
+    // Photo de chaque auteur, une seule fois (jamais répétée à chaque message)
+    const photos = {};
     const messagesWithAuthors = await Promise.all(
       messages.map(async (msg) => {
-        const user = await lirePersonne(msg.numeroH, ['numeroH', 'prenom', 'nomFamille']);
+        const user = await lirePersonne(msg.numeroH, ['numeroH', 'prenom', 'nomFamille', 'photo', 'treeVisibility']);
+        photos[msg.numeroH] = photoVisible(user);
         return {
           ...msg.toJSON(),
           authorName: user ? `${user.prenom} ${user.nomFamille}` : 'Utilisateur inconnu'
@@ -448,6 +452,7 @@ router.get('/groups/:id/messages', async (req, res) => {
     
     res.json({
       success: true,
+      photos,
       messages: messagesWithAuthors
     });
   } catch (error) {
