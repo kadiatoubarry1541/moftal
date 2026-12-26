@@ -147,8 +147,10 @@ export function ArbreGenealogique({ userData, cercleCounts, treeHidden = [], onT
       const accueil = zone?.closest<HTMLElement>('.user-dashboard')
       const annonce = accueil?.querySelector<HTMLElement>('.zone-annonce')
       const marges = annonce ? getComputedStyle(annonce) : null
+      // La place gardée au-dessus de l'annonce pour le Guide IA et le bouton message
+      const boutons = annonce ? parseFloat(getComputedStyle(annonce, '::before').minHeight) || 0 : 0
       const dispo = accueil && annonce && marges
-        ? accueil.clientHeight - parseFloat(marges.paddingTop) - parseFloat(marges.paddingBottom) - ((annonce.firstElementChild as HTMLElement | null)?.offsetHeight ?? 0)
+        ? accueil.clientHeight - parseFloat(marges.paddingTop) - parseFloat(marges.paddingBottom) - boutons - ((annonce.firstElementChild as HTMLElement | null)?.offsetHeight ?? 0)
         : zone ? zone.clientHeight : window.innerHeight
       // Jamais plus petit que 180 (écran très court)
       const hauteur = window.innerHeight <= 500 && window.innerWidth > window.innerHeight

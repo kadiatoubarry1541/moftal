@@ -942,13 +942,20 @@ html[data-langue="ar"] :is(p, h1, h2, h3, h4, h5, h6, li, dt, dd, label, td, th,
 /* Annonce au milieu, entre l'arbre et les 6 boutons ; jamais collée à l'un ni à l'autre,
    même si l'arbre est grand (c'est alors lui qui défile). */
 .user-dashboard:has(.annonce-accueil) .arbre-accueil { flex: 0 1 auto; }
-.zone-annonce:has(.annonce-accueil) { flex: 1 0 auto; justify-content: center; padding-block: 20px 24px; }
+.zone-annonce:has(.annonce-accueil) { flex: 1 0 auto; padding-block: 20px 24px; }
+/* Au-dessus de l'annonce, toujours la place du Guide IA et du bouton message, l'un
+   au-dessus de l'autre, sous l'arbre (compté dans la taille de l'arbre : ArbreGenealogique) */
+.zone-annonce::before { content: ""; flex: 1 1 0; min-height: 96px; }
+.zone-annonce::after { content: ""; flex: 1 1 0; }
+/* Petit écran : l'annonce descend un peu plus, pour que le bouton message ne touche pas « VOUS » */
+@media (max-height: 680px) { .zone-annonce:has(.annonce-accueil) { padding-block: 34px 8px; } }
 @media (max-height: 500px) and (orientation: landscape) {
   .accueil-ecran { height: auto; }
   .accueil-entete { position: relative !important; }
   .accueil-ecran { padding-bottom: 86px; }
   .accueil-menu { position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; }
   .annonce-accueil { width: min(100%, 480px); }
+  .zone-annonce::before { min-height: 0; }
 }
 
 /* ── Grands écrans ── textes, boutons et cadres (mesurés en rem) grandissent
