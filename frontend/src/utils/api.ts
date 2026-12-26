@@ -402,6 +402,20 @@ export const api = {
     return { success: true }
   },
 
+  // Télécharger toutes ses données (droit d'accès)
+  async telechargerMesDonnees() {
+    const token = localStorage.getItem('token')
+    const response = await fetch(`${API_BASE_URL}/auth/mes-donnees`, { headers: token ? { Authorization: `Bearer ${token}` } : {} })
+    const data = await response.json().catch(() => ({}))
+    if (!response.ok || !data.success) return { success: false, message: data.message || "Vos données n'ont pas pu être préparées." }
+    const lien = document.createElement('a')
+    lien.href = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }))
+    lien.download = `mes-donnees-moftal-${new Date().toISOString().slice(0, 10)}.json`
+    lien.click()
+    setTimeout(() => URL.revokeObjectURL(lien.href), 60000)
+    return { success: true }
+  },
+
   // Supprimer son propre compte (mot de passe requis)
   async deleteAccount(password: string) {
     const token = localStorage.getItem('token')

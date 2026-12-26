@@ -19,7 +19,7 @@ import { fermerAutresSessions } from './sessionsAppareils.js';
 const TABLES_GARDEES = ['orders', 'exchange_products', 'suppliers', 'documents', 'document_validations', 'governments'];
 
 // Données personnelles et liens : effacés avec le compte.
-const DONNEES_PERSONNELLES = {
+export const DONNEES_PERSONNELLES = {
   friends: ['user_numero_h', 'friend_numero_h'],
   friend_requests: ['from_user', 'to_user'],
   friend_messages: ['numero_h'],

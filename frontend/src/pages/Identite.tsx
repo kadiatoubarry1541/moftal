@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { api } from "../utils/api";
+import { notify } from "../utils/toast";
 import { AppareilsConnectes } from "../components/AppareilsConnectes";
 import { PAGE_MAJ_PROFIL } from "../utils/profilPage";
 
@@ -128,6 +129,16 @@ export default function Identite() {
   const [deleteLoading, setDeleteLoading] = useState(false);
   const [showPasswordModal, setShowPasswordModal] = useState(false);
   const [showAppareils, setShowAppareils] = useState(false);
+  const [exportEnCours, setExportEnCours] = useState(false);
+  const telechargerDonnees = async () => {
+    setExportEnCours(true);
+    try {
+      const r = await api.telechargerMesDonnees();
+      if (r.success) notify.success("Vos données sont téléchargées.");
+      else notify.error(r.message || "Vos données n'ont pas pu être préparées.");
+    } catch { notify.error("Impossible de contacter le serveur."); }
+    finally { setExportEnCours(false); }
+  };
   const [currentPassword, setCurrentPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
   const [confirmNewPassword, setConfirmNewPassword] = useState("");
@@ -193,6 +204,14 @@ export default function Identite() {
               className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-blue-100 hover:bg-blue-200 text-blue-700 text-sm font-medium transition-colors duration-200 border border-blue-200"
             >
               📱 Mes appareils connectés
+            </button>
+            <button
+              type="button"
+              disabled={exportEnCours}
+              onClick={telechargerDonnees}
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-blue-100 hover:bg-blue-200 text-blue-700 text-sm font-medium transition-colors duration-200 border border-blue-200 disabled:opacity-60"
+            >
+              {exportEnCours ? "Préparation…" : "📥 Télécharger mes données"}
             </button>
             <button
               type="button"

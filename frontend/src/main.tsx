@@ -16,6 +16,7 @@ import { echangerCodeOuverture } from "./utils/codeOuverture";
 import { noterLancementApp, appPlayInstallee, estDansAppPlay } from "./utils/appMoftalInstallee";
 import { signalerApplicationOuverte } from "./utils/applicationInstallee";
 import { signalerErreur, erreurSansImportance } from "./utils/signalerErreur";
+import { demarrerSuiviSiAccord } from "./utils/consentement";
 
 // Supprimer les anciennes données de test qui stockaient des mots de passe en clair
 const keysToClean = [
@@ -164,6 +165,7 @@ window.addEventListener('beforeinstallprompt', (e) => {
 });
 
 function initAndRender() {
+  demarrerSuiviSiAccord();
   // App installée ouverte : notée en base pour cet appareil, pour que le site
   // dise ensuite « déjà installée » au lieu de proposer une 2e installation.
   signalerApplicationOuverte(estDansAppPlay());

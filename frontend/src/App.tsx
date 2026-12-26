@@ -24,6 +24,9 @@ import { cheminVitrineDepuisGestion, lireRetourGestion, ecrireRetourGestion } fr
 import { InvitationInstallerMoftal, AvertissementDoubleInstallation } from "./components/InstallAppButton";
 import { LangButton } from "./components/LangButton";
 import { useTraduction } from "./i18n/traduction";
+import { BandeauAccord } from "./components/AccordMesures";
+import { compterPage } from "./utils/audience";
+import { decrirePage } from "./utils/referencement";
 
 // Page d'accueil — chargée immédiatement (première vue de l'utilisateur)
 import { Home } from "./pages/Home";
@@ -111,6 +114,8 @@ const PublierFormation = lazy(() => import("./pages/PublierFormation"));
 const Publicite = lazy(() => import("./pages/Publicite"));
 const AdminPublicites = lazy(() => import("./pages/AdminPublicites"));
 const AdminDiagnostic = lazy(() => import("./pages/AdminDiagnostic"));
+const AdminAudience = lazy(() => import("./pages/AdminAudience"));
+const MentionsLegales = lazy(() => import("./pages/MentionsLegales"));
 const InfoWallou = lazy(() => import("./pages/InfoWallou"));
 const ConditionsUtilisation = lazy(() => import("./pages/ConditionsUtilisation"));
 const PolitiqueConfidentialite = lazy(() => import("./pages/PolitiqueConfidentialite"));
@@ -380,6 +385,10 @@ function App() {
     };
   // eslint-disable-next-line react-hooks/exhaustive-deps -- relancé seulement quand ces valeurs changent (voulu)
   }, [isEspaceTenant, proBrand?.logoUrl, proBrand?.name, proBrand?.color]);
+  // Titre et description de la page (l'espace d'un pro garde son propre nom, ci-dessus)
+  const titreDuPro = isEspaceTenant && !!proBrand?.name;
+  useEffect(() => (titreDuPro ? undefined : decrirePage(pathname)), [pathname, titreDuPro]);
+  useEffect(() => { compterPage(pathname); }, [pathname]);
   const isMoftalPayMode =
     pathname === "/compte-famille" ||
     pathname === "/moftal-pay-pro";
@@ -819,9 +828,11 @@ function App() {
           <Route path="/publicite" element={<Publicite />} />
           <Route path="/admin/publicites" element={<AdminSeulement><AdminPublicites /></AdminSeulement>} />
           <Route path="/admin/diagnostic" element={<AdminSeulement><AdminDiagnostic /></AdminSeulement>} />
+          <Route path="/admin/audience" element={<AdminSeulement><AdminAudience /></AdminSeulement>} />
           <Route path="/info-wallou" element={<InfoWallou />} />
           <Route path="/conditions-utilisation" element={<ConditionsUtilisation />} />
           <Route path="/politique-confidentialite" element={<PolitiqueConfidentialite />} />
+          <Route path="/mentions-legales" element={<MentionsLegales />} />
           <Route path="/paiement/resultat" element={<PaiementResultat />} />
           <Route path="/gestion-interne" element={<GestionInterne />} />
           <Route path="/gestion-clinique/:tenantCode" element={<GestionClinique />} />
@@ -1022,6 +1033,9 @@ function App() {
           </div>
         )} />
       </footer>}
+
+      {/* Jamais dans l'application d'un établissement : sans accord, rien n'y est enregistré */}
+      {!isGestionMode && pathname !== "/politique-confidentialite" && <BandeauAccord />}
 
       {/* Toast Notifications */}
       <Toaster

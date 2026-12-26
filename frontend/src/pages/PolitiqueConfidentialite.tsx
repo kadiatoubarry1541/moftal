@@ -1,5 +1,6 @@
 import { useNavigate } from 'react-router-dom';
 import { useTraduction } from '../i18n/traduction';
+import { ReglageAccord } from '../components/AccordMesures';
 import BoutonRetour from '../components/BoutonRetour';
 
 export default function PolitiqueConfidentialite() {
@@ -14,7 +15,7 @@ export default function PolitiqueConfidentialite() {
         <BoutonRetour forme="fleche" secours="/" className="absolute top-3 left-2" />
         <div className="text-4xl mb-3">🔒</div>
         <h1 className="text-white font-black text-2xl sm:text-3xl">{tr("Politique de Confidentialité")}</h1>
-        <p className="text-blue-200 text-sm mt-1">{tr("Moftal — Moftal · Mai 2026")}</p>
+        <p className="text-blue-200 text-sm mt-1">{tr("Moftal · Décembre 2026")}</p>
       </div>
 
       <div className="max-w-2xl mx-auto px-4 py-8 space-y-6">
@@ -82,7 +83,7 @@ export default function PolitiqueConfidentialite() {
         {/* Section 5 */}
         <Section titre="5. Vos droits">
           <ul className="space-y-1 text-sm text-gray-700 list-disc list-inside">
-            <li><strong>{tr("Droit d'accès")}</strong>{tr(" : vous pouvez voir toutes vos données depuis votre profil")}</li>
+            <li><strong>{tr("Droit d'accès")}</strong>{tr(" : vous pouvez voir vos données et les télécharger depuis la page « Identité »")}</li>
             <li><strong>{tr("Droit de modification")}</strong>{tr(" : vous pouvez modifier vos informations à tout moment")}</li>
             <li><strong>{tr("Droit de suppression")}</strong>{tr(" : vous pouvez supprimer votre compte et toutes vos données")}</li>
             <li><strong>{tr("Droit de retrait")}</strong>{tr(" : vous pouvez retirer votre consentement à tout moment")}</li>
@@ -108,9 +109,12 @@ export default function PolitiqueConfidentialite() {
 
         {/* Section 8 */}
         <Section titre="8. Cookies et données de navigation">
-          <p className="text-sm text-gray-700">
-            {tr("Nous utilisons uniquement des cookies techniques nécessaires au fonctionnement (session de connexion). Nous n'utilisons pas de cookies publicitaires ni de traceurs tiers.")}
-          </p>
+          <div className="text-sm text-gray-700 space-y-2">
+            <p>{tr("Votre appareil garde votre session de connexion et vos préférences (langue, choix ci-dessous) : c'est nécessaire au fonctionnement. Aucune publicité ne vous suit.")}</p>
+            <p>{tr("Nous comptons les pages vues par jour, en totaux anonymes : aucun compte, aucune adresse et aucun appareil n'est enregistré. Notre hébergeur mesure aussi la vitesse des pages, sans cookie.")}</p>
+            <p>{tr("Seulement si vous l'acceptez, un prestataire technique extérieur enregistre les pages ouvertes, les clics et les erreurs, pour corriger les problèmes du site. Les textes, les photos et tout ce que vous tapez sont masqués avant l'envoi.")}</p>
+          </div>
+          <ReglageAccord />
         </Section>
 
         {/* Section 9 */}

@@ -13,6 +13,7 @@ import { FamilyTree } from '../models/additional.js';
 import { addUserToFamilyTree, addDeceasedToFamilyTree, defuntDejaDeclare } from './familyTree.js';
 import { normalizeNumeroH, prefixeNumeroH, avecNumeroHLibre, prochainNumeroH } from '../utils/numeroH.js';
 import { supprimerCompte, soldeMoftalPay } from '../services/suppressionCompte.js';
+import { exporterDonnees } from '../services/exportDonnees.js';
 import ActivityGroup from '../models/ActivityGroup.js';
 import { config } from '../../config.js';
 import upload from '../middleware/upload.js';
@@ -1729,6 +1730,20 @@ router.put('/change-password', authenticate, [
   } catch (error) {
     console.error('Erreur lors du changement de mot de passe:', error);
     res.status(500).json({ success: false, message: 'Erreur serveur' });
+  }
+});
+
+// @route   GET /api/auth/mes-donnees
+// @desc    Télécharger toutes mes données (droit d'accès)
+// @access  Private
+router.get('/mes-donnees', authenticate, async (req, res) => {
+  try {
+    const donnees = await exporterDonnees(req.user.numeroH);
+    res.set('Cache-Control', 'no-store');
+    res.json({ success: true, ...donnees });
+  } catch (error) {
+    console.error('Erreur GET /auth/mes-donnees:', error);
+    res.status(500).json({ success: false, message: 'Vos données n\'ont pas pu être préparées. Réessayez.' });
   }
 });
 

@@ -1,0 +1,33 @@
+name: Surveillance du site
+
+# Contrôle régulier de moftal.com : site, serveur, plan du site, certificat HTTPS,
+# lenteur ; une fois par heure la base (pas plus : elle peut ainsi se mettre en veille) ;
+# et l'âge de la dernière sauvegarde.
+# Panne confirmée → UN ticket « 🚨 » est ouvert (GitHub prévient par e-mail), complété
+# si le problème change, puis fermé tout seul quand tout remarche.
+# GitHub peut retarder ces contrôles de quelques minutes : pour être prévenu à la minute,
+# ajouter en plus un service de surveillance extérieur sur https://moftal.com/api/health
+on:
+  schedule:
+    - cron: '7,22,37,52 * * * *'
+  workflow_dispatch:
+
+concurrency:
+  group: surveillance
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  issues: write
+  actions: read
+
+jobs:
+  controler:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - name: Contrôler, et prévenir si besoin
+        run: node scripts/surveillance.mjs
+        env:
+          GITHUB_TOKEN: ${{ github.token }}

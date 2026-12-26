@@ -131,9 +131,65 @@ jobs:
           path: frontend/dist
           retention-days: 3
 
+  parcours:
+    name: Parcours clés dans un vrai navigateur
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: moftal_parcours
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: '**/package-lock.json'
+
+      - name: Installer
+        run: |
+          npm ci --no-audit --no-fund --prefix backend
+          npm ci --no-audit --no-fund --prefix frontend
+          npm ci --no-audit --no-fund --prefix tests/parcours
+          cd tests/parcours && npx playwright install --with-deps chromium
+
+      - name: Construire le site pour le serveur de test
+        run: npm run build --prefix frontend
+        env:
+          VITE_API_URL: http://localhost:5002
+
+      - name: Inscription, connexion, vie privée, pages publiques…
+        run: npm test --prefix tests/parcours
+        env:
+          DB_HOST: localhost
+          DB_PORT: '5432'
+          DB_NAME: moftal_parcours
+          DB_USER: postgres
+          DB_PASSWORD: postgres
+
+      - name: Garder les captures en cas d'échec
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: parcours-echec
+          path: tests/parcours/test-results
+          retention-days: 7
+
   deploy:
     name: Mise en ligne (Cloudflare)
-    needs: [secrets, serveur, site]
+    needs: [secrets, serveur, site, parcours]
     if: (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -160,6 +216,11 @@ jobs:
         run: npx wrangler@3 deploy
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+
+      # Le site mis en ligne répond-il vraiment ? Sinon cette étape échoue (e-mail) :
+      # relancer « Revenir à la version précédente » dans l'onglet Actions.
+      - name: Contrôler le site en ligne
+        run: node scripts/surveillance.mjs --simple
 
       # Serveur Oracle (deploiement/oracle/GUIDE.md, étape 9) : mis à jour seulement
       # après toutes les vérifications. Sans les secrets ORACLE_*, cette étape ne fait rien.

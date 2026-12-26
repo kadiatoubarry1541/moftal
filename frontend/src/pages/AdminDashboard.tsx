@@ -2689,6 +2689,11 @@ export default function AdminDashboard() {
                   <div className="font-semibold text-teal-900">Vérifier la base de données</div>
                   <div className="text-xs text-teal-700">Preuve en chiffres réels que les données sont bien enregistrées</div>
                 </button>
+                <button onClick={() => navigate("/admin/audience")} className="bg-sky-50 hover:bg-sky-100 border border-sky-200 rounded-xl p-5 text-left transition-colors">
+                  <div className="text-2xl mb-2">📈</div>
+                  <div className="font-semibold text-sky-900">Audience</div>
+                  <div className="text-xs text-sky-700">Visiteurs, pages vues, inscriptions, rendez-vous et paiements</div>
+                </button>
                 <button onClick={() => navigate("/admin/governments")} className="bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 rounded-xl p-5 text-left transition-colors">
                   <div className="text-2xl mb-2">🏛️</div>
                   <div className="font-semibold text-indigo-900">Gouvernements</div>

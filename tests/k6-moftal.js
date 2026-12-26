@@ -22,7 +22,8 @@ export const options = {
   },
 };
 
-const BASE_URL = 'https://moftal.com';
+// Serveur de test par défaut. Autre adresse : k6 run -e BASE_URL=… k6-moftal.js
+const BASE_URL = __ENV.BASE_URL || 'http://localhost:5002';
 
 export default function () {
   // ===== TEST 1 : Page d'accueil =====
@@ -35,44 +36,7 @@ export default function () {
 
   sleep(1);
 
-  // ===== TEST 2 : API Inscription (simulation) =====
-  const emailTest = `testk6_${Math.random().toString(36).substr(2, 8)}@test.com`;
-  const inscription = http.post(
-    `${BASE_URL}/api/auth/register`,
-    JSON.stringify({
-      email: emailTest,
-      password: 'TestK6_2024!',
-      nom: 'Test',
-      prenom: 'K6',
-      telephone: '+224600000000',
-    }),
-    { headers: { 'Content-Type': 'application/json' } }
-  );
-  const ok2 = check(inscription, {
-    'Inscription répond (200 ou 400)': (r) => r.status < 500,
-    'Inscription pas une erreur serveur': (r) => r.status !== 500,
-  });
-  if (!ok2) erreurs.add(1);
-  tauxSucces.add(ok2);
-
-  sleep(1);
-
-  // ===== TEST 3 : API Connexion =====
-  const connexion = http.post(
-    `${BASE_URL}/api/auth/login`,
-    JSON.stringify({
-      email: 'test@moftal.com',
-      password: 'MotDePasseTest123!',
-    }),
-    { headers: { 'Content-Type': 'application/json' } }
-  );
-  const ok3 = check(connexion, {
-    'Connexion répond (pas erreur 500)': (r) => r.status !== 500,
-  });
-  if (!ok3) erreurs.add(1);
-  tauxSucces.add(ok3);
-
-  sleep(1);
+  // Lecture seulement : ce test ne crée aucun compte et n'essaie aucun mot de passe.
 
   // ===== TEST 4 : API Vitrines publiques (sans authentification) =====
   const vitrine = http.get(`${BASE_URL}/api/pro-public/clinic/DEMO-REF-CLINIC`);

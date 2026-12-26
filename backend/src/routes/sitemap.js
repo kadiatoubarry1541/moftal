@@ -17,7 +17,7 @@ const VITRINE = {
   transport: 'transport', mairie: 'mairie', vendor: 'vendeur', producer: 'producteur', beauty: 'beaute-vitrine',
   artisan: 'artisan', lawyer: 'juridique-vitrine', legal_advisor: 'juridique-vitrine', imam: 'imam',
 };
-const PAGES = ['/', '/services', '/professionnels', '/liste-professionnels', '/conditions-utilisation', '/politique-confidentialite'];
+const PAGES = ['/', '/services', '/professionnels', '/liste-professionnels', '/conditions-utilisation', '/politique-confidentialite', '/mentions-legales'];
 
 const xml = (texte) => String(texte).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 

@@ -32,6 +32,12 @@ function envoyerA(numeroH, evenement, donnees) {
   if (typeof numeroH === 'string' && onlineUsers.has(numeroH)) io.to(`user-${numeroH}`).emit(evenement, donnees);
 }
 
+/** Arrêt du serveur : les connexions sont coupées comme par le réseau, donc chaque
+ *  téléphone se reconnecte tout seul au nouveau serveur. */
+export function arreterSocket() {
+  io?.engine.close();
+}
+
 export function initSocket(httpServer, corsOrigins) {
   io = new Server(httpServer, {
     cors: {

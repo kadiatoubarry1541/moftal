@@ -10,8 +10,6 @@ interface Props {
 
 interface State {
   hasError: boolean;
-  error: Error | null;
-  errorInfo: ErrorInfo | null;
   // L'erreur a-t-elle vraiment été enregistrée sur le serveur ?
   signalee: boolean;
 }
@@ -19,11 +17,11 @@ interface State {
 export class ErrorBoundary extends Component<Props, State> {
   constructor(props: Props) {
     super(props);
-    this.state = { hasError: false, error: null, errorInfo: null, signalee: false };
+    this.state = { hasError: false, signalee: false };
   }
 
-  static getDerivedStateFromError(error: Error): Partial<State> {
-    return { hasError: true, error };
+  static getDerivedStateFromError(): Partial<State> {
+    return { hasError: true };
   }
 
   componentDidCatch(error: Error, errorInfo: ErrorInfo) {
@@ -51,9 +49,6 @@ export class ErrorBoundary extends Component<Props, State> {
       }
     }
 
-    // Enregistrer l'erreur dans le state pour l'afficher
-    this.setState({ errorInfo });
-
     // Enregistrée dans le journal des erreurs (page Diagnostic de l'admin)
     signalerErreur({
       message: error.message || String(error),
@@ -69,7 +64,7 @@ export class ErrorBoundary extends Component<Props, State> {
   }
 
   handleReset = () => {
-    this.setState({ hasError: false, error: null, errorInfo: null, signalee: false });
+    this.setState({ hasError: false, signalee: false });
   };
 
   render() {
@@ -78,10 +73,7 @@ export class ErrorBoundary extends Component<Props, State> {
         return this.props.fallback;
       }
 
-      const errorMessage = this.state.error?.message || trHors("Erreur inconnue");
-      const errorStack = this.state.error?.stack || "";
-      const componentStack = this.state.errorInfo?.componentStack || "";
-
+      // Le détail technique va dans le journal des erreurs, jamais à l'écran
       return (
         <div className="min-h-screen flex items-center justify-center bg-gray-50 dark:bg-gray-900 px-4">
           <div className="max-w-2xl w-full bg-white dark:bg-gray-800 rounded-xl shadow-lg p-8 text-center">
@@ -94,42 +86,6 @@ export class ErrorBoundary extends Component<Props, State> {
                 ? trHors("Nous nous excusons pour ce désagrément. L'erreur a été enregistrée et sera corrigée.")
                 : trHors("Nous nous excusons pour ce désagrément.")}
             </p>
-            
-            {/* Message d'erreur principal */}
-            {errorMessage && (
-              <div className="mb-4 p-3 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg">
-                <p className="text-sm text-red-800 dark:text-red-200 font-medium">
-                  {errorMessage}
-                </p>
-              </div>
-            )}
-
-            {/* Détails techniques */}
-            {(errorStack || componentStack) && (
-              <details className="mb-6 text-left">
-                <summary className="cursor-pointer text-sm text-gray-500 dark:text-gray-400 mb-2 hover:text-gray-700 dark:hover:text-gray-300">
-                  🔍 {trHors("Détails techniques")}
-                </summary>
-                <div className="space-y-4">
-                  {errorStack && (
-                    <div>
-                      <p className="text-xs font-semibold text-gray-600 dark:text-gray-400 mb-1">Stack trace:</p>
-                      <pre className="text-xs bg-gray-100 dark:bg-gray-700 p-4 rounded overflow-auto max-h-48 text-gray-800 dark:text-gray-200">
-                        {errorStack}
-                      </pre>
-                    </div>
-                  )}
-                  {componentStack && (
-                    <div>
-                      <p className="text-xs font-semibold text-gray-600 dark:text-gray-400 mb-1">Component stack:</p>
-                      <pre className="text-xs bg-gray-100 dark:bg-gray-700 p-4 rounded overflow-auto max-h-48 text-gray-800 dark:text-gray-200">
-                        {componentStack}
-                      </pre>
-                    </div>
-                  )}
-                </div>
-              </details>
-            )}
 
             {/* Boutons d'action */}
             <div className="flex gap-4 justify-center flex-wrap">

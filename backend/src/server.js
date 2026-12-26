@@ -11,7 +11,7 @@ import path from 'path';
 import fs from 'fs';
 import { fileURLToPath } from 'url';
 import { spawn } from 'child_process';
-import { initSocket } from './socket.js';
+import { initSocket, arreterSocket } from './socket.js';
 
 import connectDB, { sequelize } from '../config/database.js';
 import authRoutes from './routes/auth.js';
@@ -99,6 +99,9 @@ import { enregistrerErreur } from './services/journalErreurs.js';
 import { problemeCleJwt } from './utils/verifierCleJwt.js';
 import erreursRoutes from './routes/erreurs.js';
 import sitemapRoutes from './routes/sitemap.js';
+import audienceRoutes from './routes/audience.js';
+import { demarrerAudience, enregistrerAudience } from './services/audience.js';
+import { appliquerMigrations } from './db/migrations.js';
 import messageClientRoutes from './routes/messageClient.js';
 import { suivreErreursSql } from './utils/causeErreurSql.js';
 import { gestionStricte } from './middleware/gestionStricte.js';
@@ -231,6 +234,11 @@ surPanneServeur(enregistrerErreur);
 connectDB()
   .then(() => creerTablesManquantesSecondaires())
   .then(() => initAllTables())
+  // Changements numérotés et réversibles ; un échec est annulé en entier et signalé
+  .then(() => appliquerMigrations().catch((e) => {
+    console.error('🚨 Changement de la base refusé :', e.message);
+    enregistrerErreur({ origine: 'serveur', message: `Changement de la base refusé : ${e.message}`, pile: e.stack });
+  }))
   .then(() => ensureAdmin())
   // Avant la vérification des abonnements ; en cas d'échec, réessayé chaque heure
   .then(() => suivreCompteurTesteurs())
@@ -263,6 +271,7 @@ connectDB()
       reprendre();
       setInterval(reprendre, 10 * 60 * 1000);
       startMessageCleanup();
+      demarrerAudience();
     });
 
     // Écouter aussi sur 5002 pour compatibilité avec les anciens clients
@@ -277,6 +286,22 @@ connectDB()
     console.error('   ', error?.message || error);
     process.exit(1);
   });
+
+// Mise en ligne d'une nouvelle version : l'hébergeur demande l'arrêt (SIGTERM). On
+// finit les demandes en cours (paiement, enregistrement…) avant de s'arrêter.
+let arretDemande = false;
+for (const signal of ['SIGTERM', 'SIGINT']) {
+  process.on(signal, async () => {
+    if (arretDemande) return;
+    arretDemande = true;
+    console.log(`⏹️ Arrêt demandé (${signal}) : fin des demandes en cours…`);
+    if (iaProcess) iaProcess.kill();
+    setTimeout(() => process.exit(0), 10000).unref(); // jamais bloqué par un appel qui dure
+    await new Promise((fini) => { httpServer.close(fini); httpServer.closeIdleConnections(); arreterSocket(); });
+    await enregistrerAudience().catch((e) => console.warn('Audience :', e.message));
+    process.exit(0);
+  });
+}
 
 // Compression GZIP — réduit la taille des réponses de 70-90%
 app.use(compression({ level: 6 }));
@@ -489,6 +514,7 @@ app.use('/api/activities', activityRoutes);
 app.use('/api/residences', residenceRoutes);
 app.use('/api/erreurs', erreursRoutes); // journal des erreurs (site → serveur, et liste pour l'admin)
 app.use('/api/message-client', messageClientRoutes); // rappels aux clients, dans la messagerie Moftal
+app.use('/api/audience', audienceRoutes); // pages vues et visiteurs, totaux anonymes
 app.use('/api/sitemap.xml', sitemapRoutes); // plan du site (moteurs de recherche)
 app.use('/api/education', educationRoutes);
 app.use('/api/regions', regionRoutes);
@@ -581,8 +607,27 @@ app.use('/api/verification', verificationRoutes);
 app.use('/api/governments', governmentsRoutes);
 app.use('/api', additionalRoutes);
 
-// Route de test
+// La base répond-elle ? Posée une fois par minute au plus, quel que soit le nombre d'appels
+let essaiBase = null;
+const baseRepond = () => {
+  if (!essaiBase || Date.now() - essaiBase.le > 60000) {
+    essaiBase = {
+      le: Date.now(),
+      reponse: Promise.race([
+        sequelize.query('SELECT 1').then(() => true, () => false),
+        new Promise((fini) => { setTimeout(() => fini(false), 20000).unref(); }),
+      ]),
+    };
+  }
+  return essaiBase.reponse;
+};
+
+// Route de test. « ?base=1 » (surveillance, une fois par heure) vérifie aussi la base : 503 si en panne
 app.get('/api/health', async (req, res) => {
+  if (req.query.base === '1') {
+    const base = await baseRepond();
+    return res.status(base ? 200 : 503).json({ success: base, base, message: base ? 'Serveur et base fonctionnels' : 'Base de données injoignable' });
+  }
   // On ne force plus de requête vers la base ici : sur le plan gratuit Neon,
   // ça empêchait la base de se mettre en veille (elle restait active 24h/24)
   // et ça épuisait le quota d'heures de calcul mensuel en quelques jours.
