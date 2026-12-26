@@ -5,6 +5,7 @@ import { useI18n } from "./i18n/useI18n";
 import { InfosMoftal } from "./components/InfosMoftal";
 import ActiviteLogos from "./components/ActiviteLogos";
 import { useGlisserEntrePages } from "./utils/glisserEntrePages";
+import { useOngletVisible } from "./utils/ongletVisible";
 import { LANG_LABELS } from "./i18n/strings";
 import { getSessionUser, isAdmin, isMasterAdmin, getPhotoUrl, getNumeroHForDisplay } from "./utils/auth";
 import { Connecte, AdminSeulement } from "./components/GardeAcces";
@@ -76,6 +77,7 @@ const AdminBadges = lazy(() => import("./pages/AdminBadges"));
 const AdminModeration = lazy(() => import("./pages/AdminModeration"));
 const AdminPoints = lazy(() => import("./pages/AdminPoints"));
 const AdminRetraits = lazy(() => import("./pages/AdminRetraits"));
+const AdminReseaux = lazy(() => import("./pages/AdminReseaux"));
 const AdminProfesseurs = lazy(() => import("./pages/AdminProfesseurs"));
 const AdminZakat = lazy(() => import("./pages/AdminZakat"));
 const AdminVerification = lazy(() => import("./pages/AdminVerification"));
@@ -444,6 +446,7 @@ function App() {
   const showFullHeader = !isLoggedIn || isHome;
   // Glisser le doigt de côté : passer d'un des 6 espaces à l'autre
   useGlisserEntrePages(isLoggedIn);
+  useOngletVisible();
   // min-h-dvh (pas min-h-screen) : sur mobile, 100vh ne suit pas la barre
   // d'adresse qui apparaît/disparaît, ce qui laissait un grand vide entre
   // le pied de page et le vrai bas de l'écran. dvh suit la hauteur réelle visible.
@@ -666,7 +669,7 @@ function App() {
                     <div style={{ color: "rgba(255,255,255,0.95)", fontSize: 11, fontWeight: 700, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", maxWidth: 70 }}>
                       {currentUser.prenom || currentUser.nom || "Profil"}
                     </div>
-                    <div style={{ color: "#34d399", fontSize: 9, fontFamily: "monospace", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", maxWidth: 70 }}>
+                    <div style={{ color: "#34d399", fontSize: 10, fontFamily: "monospace", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", maxWidth: 70 }}>
                       {getNumeroHForDisplay(currentUser.numeroH, true, false)}
                     </div>
                   </div>
@@ -757,6 +760,7 @@ function App() {
           <Route path="/admin/governments" element={<AdminGovernments />} />
           <Route path="/admin/points" element={<AdminPoints />} />
           <Route path="/admin/retraits" element={<AdminRetraits />} />
+          <Route path="/admin/reseaux" element={<AdminSeulement><AdminReseaux /></AdminSeulement>} />
           <Route path="/admin/professeurs" element={<AdminSeulement><AdminProfesseurs /></AdminSeulement>} />
           <Route path="/admin/zakat" element={<AdminSeulement><AdminZakat /></AdminSeulement>} />
           <Route path="/admin/verification" element={<AdminVerification />} />
@@ -895,6 +899,7 @@ function App() {
           <Route path="/vendeurs" element={<Vendeurs />} />
           <Route path="/producteurs" element={<Producteurs />} />
           <Route path="/reseau-imam" element={<ReseauImam />} />
+          <Route path="/reseau/imam" element={<Navigate to="/reseau-imam" replace />} />
           <Route path="/reseau/:type" element={<ReseauPro />} />
           <Route path="/quartier" element={<Quartier />} />
           <Route path="/info" element={<Info />} />
@@ -1000,7 +1005,7 @@ function App() {
                         : <img src={`/icones/${item.id}.svg`} alt="" width={40} height={40} className="h-[34px] w-[34px] min-[350px]:h-10 min-[350px]:w-10 lg:h-11 lg:w-11 object-contain" />
                   }
                   <span className={`max-w-full whitespace-nowrap text-center leading-tight ${
-                    item.id === "terre-adam" ? "text-[8px] min-[350px]:text-[9.5px] tracking-tight lg:text-[13px] lg:tracking-normal" : "text-[8.5px] min-[350px]:text-[10.5px] min-[380px]:text-[11px] lg:text-[13px]"
+                    item.id === "terre-adam" ? "text-[8px] min-[350px]:text-[9.5px] tracking-tight lg:text-[13px] lg:tracking-normal" : "text-[9.5px] min-[350px]:text-[10.5px] min-[380px]:text-[11px] lg:text-[13px]"
                   } ${actif ? "font-extrabold text-emerald-800 dark:text-emerald-300" : "font-semibold text-gray-700 dark:text-gray-300"}`}
                     // Autres langues : un nom plus long rétrécit (ou passe sur deux lignes) pour tenir sous son dessin, sans toucher le voisin
                     style={lang === "fr" ? undefined : item.label.includes(" ") ? { whiteSpace: "normal" }

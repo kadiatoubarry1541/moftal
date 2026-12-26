@@ -234,7 +234,7 @@ export default function EntrepriseVitrine() {
           <div style={{ textAlign: "center", marginBottom: 40 }}>
             <h2 style={{ fontSize: 30, fontWeight: 800, color: "#0f172a", marginBottom: 8 }}>{tr("Nous Contacter")}</h2>
           </div>
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 24 }}>
+          <div className="grille-contacts" style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 24 }}>
             {[
               { icon: "📞", label: "Téléphone", val: ent.phone || tr("Après rendez-vous accepté") },
               { icon: "✉️", label: "Email", val: ent.email || tr("Après rendez-vous accepté") },

@@ -378,8 +378,8 @@ const lot: Lot = {
   "Lien de l'application :": ["App link:", "رابط التطبيق:", "Aplikasiyɔn siri :", "Jokkol aplikaasiyoŋ :"],
   "✅ Message copié": ["✅ Message copied", "✅ تم نسخ الرسالة", "✅ Bataki tara", "✅ Ɓatakuru nattaama"],
   "📋 Copier le message": ["📋 Copy the message", "📋 نسخ الرسالة", "📋 Bataki ta", "📋 Natto ɓatakuru"],
-  "📲 Message": ["📲 Message", "📲 رسالة", "📲 Bataki", "📲 Ɓatakuru"],
   "✉️ E-mail": ["✉️ Email", "✉️ البريد الإلكتروني", "✉️ Imeli", "✉️ Imeel"],
   "Favoris": ["Favourites", "المفضلة", "Fɛn diyalenw", "Ɓurɗe yiɗeede"],
+  "Ce lien ouvre une autre messagerie. Sur Moftal, on se parle dans la messagerie Moftal. Retirez-le, puis réessayez.": ["This link opens another messaging service. On Moftal, people talk in Moftal messaging. Remove it, then try again.", "هذا الرابط يفتح خدمة رسائل أخرى. في موفتال نتحدث عبر رسائل موفتال. احذفه ثم حاول مرة أخرى.", "Nin link bɛ bataki yɔrɔ wɛrɛ dayɛlɛ. Moftal kan, an bɛ kuma Moftal bataki yɔrɔ la. A bɔ, ka lasegin.", "Ngol jokkol udditay bataakuuji goɗɗi. E Moftal, en yewtay e nder bataakuuji Moftal. Ittu ngol, eto kadi."],
 };
 export default lot;

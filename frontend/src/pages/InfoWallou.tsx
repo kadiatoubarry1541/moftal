@@ -1507,8 +1507,8 @@ function MiniCard({ saved, onView, onEdit, onDelete }: { saved: SavedCard; onVie
         {/* Badges media petits */}
         {(hasVideo || hasAudio) && (
           <div className="flex gap-1 mt-2">
-            {hasVideo && <span className="px-1.5 py-0.5 bg-white/15 backdrop-blur-sm rounded-full text-[8px] text-white/75 font-semibold border border-white/10">▶ Vidéo</span>}
-            {hasAudio && <span className="px-1.5 py-0.5 bg-white/15 backdrop-blur-sm rounded-full text-[8px] text-white/75 font-semibold border border-white/10">♫ Audio</span>}
+            {hasVideo && <span className="px-1.5 py-0.5 bg-white/15 backdrop-blur-sm rounded-full text-[10px] text-white/75 font-semibold border border-white/10">▶ Vidéo</span>}
+            {hasAudio && <span className="px-1.5 py-0.5 bg-white/15 backdrop-blur-sm rounded-full text-[10px] text-white/75 font-semibold border border-white/10">♫ Audio</span>}
           </div>
         )}
       </div>
@@ -2175,39 +2175,14 @@ export default function InfoWallou() {
             </button>
           </div>
 
-          {/* ── Partager via messagerie ── */}
+          {/* ── Partager dans Moftal ── */}
           <div className="mt-5 rounded-2xl overflow-hidden" style={{ background: "rgba(255,255,255,0.04)", border: "1px solid rgba(255,255,255,0.08)" }}>
             <div className="px-4 pt-4 pb-2">
-              <p className="text-white font-bold text-sm mb-1">📤 Formats de partage</p>
-              <p className="text-gray-500 text-[11px] mb-3">Copiez le texte dans le format de votre choix</p>
-              <div className="grid grid-cols-3 gap-2">
-                <button onClick={() => copyToClipboard(generateShareText(card, selected!), 'message')}
-                  className="flex flex-col items-center gap-1.5 py-3 rounded-xl text-xs font-semibold transition-all"
-                  style={{ background: copiedFormat === 'message' ? "rgba(37,211,102,0.25)" : "rgba(37,211,102,0.1)", border: "1px solid rgba(37,211,102,0.25)", color: copiedFormat === 'message' ? "#4ade80" : "#22c55e" }}>
-                  <span className="text-xl">📱</span>
-                  {copiedFormat === 'message' ? '✅ Copié !' : 'Message'}
-                </button>
-                <button onClick={() => {
-                    const txt = generateShareText(card, selected!).replace(/\*/g, '').replace(/_/g, '');
-                    copyToClipboard(txt, 'sms');
-                  }}
-                  className="flex flex-col items-center gap-1.5 py-3 rounded-xl text-xs font-semibold transition-all"
-                  style={{ background: copiedFormat === 'sms' ? "rgba(99,102,241,0.25)" : "rgba(99,102,241,0.1)", border: "1px solid rgba(99,102,241,0.25)", color: copiedFormat === 'sms' ? "#a5b4fc" : "#818cf8" }}>
-                  <span className="text-xl">💬</span>
-                  {copiedFormat === 'sms' ? '✅ Copié !' : 'SMS'}
-                </button>
-                <button onClick={() => {
-                    const txt = generateShareText(card, selected!).replace(/\*/g, '').replace(/_/g, '');
-                    const subject = encodeURIComponent(getCardTitle(selected!));
-                    const body = encodeURIComponent(txt);
-                    window.open(`mailto:?subject=${subject}&body=${body}`);
-                  }}
-                  className="flex flex-col items-center gap-1.5 py-3 rounded-xl text-xs font-semibold transition-all"
-                  style={{ background: "rgba(234,88,12,0.1)", border: "1px solid rgba(234,88,12,0.25)", color: "#fb923c" }}>
-                  <span className="text-xl">📧</span>
-                  Email
-                </button>
-              </div>
+              <button onClick={() => copyToClipboard(generateShareText(card, selected!), 'message')}
+                className="w-full py-3 rounded-xl text-sm font-semibold transition-all"
+                style={{ background: copiedFormat === 'message' ? "rgba(37,211,102,0.25)" : "rgba(37,211,102,0.1)", border: "1px solid rgba(37,211,102,0.25)", color: copiedFormat === 'message' ? "#4ade80" : "#22c55e" }}>
+                {copiedFormat === 'message' ? '✅ Texte copié !' : '📋 Copier le texte de la carte'}
+              </button>
             </div>
 
             {/* ── Envoyer à un membre Moftal ── */}

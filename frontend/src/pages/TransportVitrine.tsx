@@ -213,7 +213,7 @@ export default function TransportVitrine() {
           <div style={{ textAlign: "center", marginBottom: 40 }}>
             <h2 style={{ fontSize: 30, fontWeight: 800, color: "#0f172a" }}>{tr("Réserver votre place")}</h2>
           </div>
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 24, marginBottom: 32 }}>
+          <div className="grille-contacts" style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 24, marginBottom: 32 }}>
             {[
               { icon: "📞", label: "Téléphone", val: co.phone || tr("Après rendez-vous accepté") },
               { icon: "✉️", label: "Email", val: co.email || tr("Après rendez-vous accepté") },
