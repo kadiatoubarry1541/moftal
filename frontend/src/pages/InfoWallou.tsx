@@ -1,5 +1,6 @@
 ﻿import { useState, useRef, useCallback, useEffect } from "react";
 import { trHors, useTraduction } from "../i18n/traduction";
+import { apercuFichier } from "../utils/apercuFichier";
 import { useNavigate } from "react-router-dom";
 import { BackToMoftalBadge } from "../components/InstallAppButton";
 import { reconcileInstalledFlag } from "../utils/reconcileInstalledFlag";
@@ -253,7 +254,7 @@ function VideoSlot({ value, onChange, label }: { value: string | null; onChange:
       r.onload = ev => onChange(ev.target?.result as string);
       r.readAsDataURL(f);
     };
-    v.src = URL.createObjectURL(f);
+    v.src = apercuFichier(URL.createObjectURL(f)) ?? "";
   };
   return (
     <div className="relative">

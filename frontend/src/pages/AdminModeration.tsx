@@ -1,3 +1,4 @@
+import { useTraduction } from "../i18n/traduction";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { config } from "../config/api";
@@ -35,6 +36,7 @@ const SOURCE_LABELS: Record<string, string> = {
 };
 
 export default function AdminModeration() {
+  const { tr } = useTraduction()
   const navigate = useNavigate();
   const API = (config.API_BASE_URL || "http://localhost:5002/api");
 
@@ -59,7 +61,7 @@ export default function AdminModeration() {
 
   const startScan = async () => {
     if (selectedSources.length === 0) {
-      setError("Sélectionne au moins une source à scanner.");
+      setError(tr("Choisissez au moins un endroit à contrôler."));
       return;
     }
     setScanning(true);
@@ -115,12 +117,12 @@ export default function AdminModeration() {
       {/* Header */}
       <div className="bg-gradient-to-r from-red-700 to-red-900 text-white px-6 py-5 flex items-center gap-4">
         <button onClick={() => navigate("/admin")} className="text-white/80 hover:text-white transition-colors whitespace-nowrap shrink-0">
-          ← Retour Admin
+          {tr("← Retour Admin")}
         </button>
         <div>
-          <h1 className="text-2xl font-bold">🔍 Contrôle IA — Modération des médias</h1>
+          <h1 className="text-2xl font-bold">{tr("🔍 Contrôle IA des photos et vidéos")}</h1>
           <p className="text-red-200 text-sm mt-0.5">
-            Détection automatique des images à caractère nudité ou explicite
+            {tr("Trouve automatiquement les images de nudité")}
           </p>
         </div>
       </div>
@@ -129,13 +131,13 @@ export default function AdminModeration() {
 
         {/* Panneau de contrôle */}
         <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
-          <h2 className="text-lg font-semibold text-gray-800 mb-4">⚙️ Paramètres du scan</h2>
+          <h2 className="text-lg font-semibold text-gray-800 mb-4">{tr("⚙️ Réglages du contrôle")}</h2>
 
           <div className="flex flex-wrap gap-3 mb-6">
             {(["gallery", "users", "problems"] as ScanSource[]).map(src => {
               const labels: Record<ScanSource, string> = {
                 gallery: "🖼️ Galerie familiale partagée",
-                users: "👤 Photos de profil & famille",
+                users: "👤 Photos de profil et famille",
                 problems: "🏥 Médias santé"
               };
               const active = selectedSources.includes(src);
@@ -149,7 +151,7 @@ export default function AdminModeration() {
                       : "bg-white text-gray-600 border-gray-300 hover:border-red-400"
                   }`}
                 >
-                  {labels[src]}
+                  {tr(labels[src])}
                 </button>
               );
             })}
@@ -163,18 +165,18 @@ export default function AdminModeration() {
             >
               {scanning ? (
                 <>
-                  <span className="animate-spin">⏳</span> Analyse en cours…
+                  <span className="animate-spin">⏳</span>{" "}{tr("Analyse en cours…")}
                 </>
               ) : (
-                <>🔍 Lancer le contrôle IA</>
+                <>{tr("🔍 Lancer le contrôle IA")}</>
               )}
             </button>
 
             {result && (
               <span className="text-sm text-gray-500">
-                {result.scanned} image{result.scanned > 1 ? "s" : ""} analysée{result.scanned > 1 ? "s" : ""} —{" "}
+                {tr(result.scanned > 1 ? "{n} images" : "{n} image", { n: result.scanned })}{" "}{tr("analysée(s)")}{result.scanned > 1 ? "s" : ""} —{" "}
                 <strong className={result.flaggedCount > 0 ? "text-red-600" : "text-green-600"}>
-                  {result.flaggedCount} signalée{result.flaggedCount > 1 ? "s" : ""}
+                  {tr(result.flaggedCount > 1 ? "{n} signalées" : "{n} signalée", { n: result.flaggedCount })}
                 </strong>
               </span>
             )}
@@ -187,7 +189,7 @@ export default function AdminModeration() {
                 <div className="w-2 h-2 bg-red-500 rounded-full animate-bounce" style={{ animationDelay: "150ms" }} />
                 <div className="w-2 h-2 bg-red-500 rounded-full animate-bounce" style={{ animationDelay: "300ms" }} />
               </div>
-              L'IA analyse toutes les images… cela peut prendre quelques minutes.
+              {tr("L'IA analyse toutes les images… cela peut prendre quelques minutes.")}
             </div>
           )}
         </div>
@@ -197,7 +199,7 @@ export default function AdminModeration() {
           <div className="bg-red-50 border border-red-200 text-red-700 rounded-xl p-4 flex items-start gap-3">
             <span className="text-2xl">⚠️</span>
             <div>
-              <p className="font-semibold">Erreur</p>
+              <p className="font-semibold">{tr("Erreur")}</p>
               <p className="text-sm mt-1">{error}</p>
             </div>
           </div>
@@ -207,9 +209,9 @@ export default function AdminModeration() {
         {result && result.flaggedCount === 0 && (
           <div className="bg-green-50 border border-green-200 rounded-2xl p-8 text-center">
             <div className="text-5xl mb-3">✅</div>
-            <h3 className="text-xl font-semibold text-green-800">Aucune image suspecte détectée</h3>
+            <h3 className="text-xl font-semibold text-green-800">{tr("Aucune image suspecte détectée")}</h3>
             <p className="text-green-600 mt-1 text-sm">
-              {result.scanned} image{result.scanned > 1 ? "s" : ""} analysée{result.scanned > 1 ? "s" : ""} — tout est conforme.
+              {tr(result.scanned > 1 ? "{n} images" : "{n} image", { n: result.scanned })}{" "}{tr("analysée(s)")}{result.scanned > 1 ? "s" : ""}{" "}{tr("— tout est conforme.")}
             </p>
           </div>
         )}
@@ -219,10 +221,10 @@ export default function AdminModeration() {
           <div className="space-y-4">
             <div className="flex items-center justify-between">
               <h2 className="text-lg font-semibold text-red-700">
-                🚨 {visibleFlagged.length} image{visibleFlagged.length > 1 ? "s" : ""} inappropriée{visibleFlagged.length > 1 ? "s" : ""} détectée{visibleFlagged.length > 1 ? "s" : ""}
+                🚨 {tr(visibleFlagged.length > 1 ? "{n} images" : "{n} image", { n: visibleFlagged.length })}{" "}{tr("inappropriée(s)")}{tr(visibleFlagged.length > 1 ? "{n} détectées" : "{n} détectée", { n: visibleFlagged.length > 1 ? "s" : "" })}
               </h2>
               <span className="text-xs text-gray-400">
-                {deleted.size} supprimée{deleted.size > 1 ? "s" : ""}
+                {tr(deleted.size > 1 ? "{n} supprimées" : "{n} supprimée", { n: deleted.size })}
               </span>
             </div>
 
@@ -242,19 +244,19 @@ export default function AdminModeration() {
                       {isVideo ? (
                         <div className="text-white text-center">
                           <div className="text-4xl mb-2">🎥</div>
-                          <p className="text-sm text-gray-300">Vidéo — aperçu non disponible</p>
+                          <p className="text-sm text-gray-300">{tr("Vidéo — aperçu non disponible")}</p>
                         </div>
                       ) : item.preview ? (
                         <img
                           src={item.preview}
-                          alt="Contenu signalé"
+                          alt={tr("Contenu signalé")}
                           className="h-full w-full object-cover opacity-70"
                           onError={e => {
                             (e.target as HTMLImageElement).style.display = "none";
                           }}
                         />
                       ) : (
-                        <div className="text-gray-400 text-sm">Aperçu indisponible</div>
+                        <div className="text-gray-400 text-sm">{tr("Aperçu indisponible")}</div>
                       )}
                       {/* Badge source */}
                       <span className="absolute top-2 left-2 bg-black/60 text-white text-xs px-2 py-1 rounded-full">
@@ -262,16 +264,16 @@ export default function AdminModeration() {
                       </span>
                       {/* Badge NSFW */}
                       <span className="absolute top-2 right-2 bg-red-600 text-white text-xs font-bold px-2 py-1 rounded-full">
-                        NSFW
+                        {tr("NSFW")}
                       </span>
                     </div>
 
                     {/* Infos */}
                     <div className="p-4">
-                      <p className="text-sm font-semibold text-gray-800 truncate">{item.label}</p>
+                      <p className="text-sm font-semibold text-gray-800 truncate">{tr(item.label)}</p>
                       <p className="text-xs text-gray-500 mt-1">
-                        Publié par : <strong>{item.uploaderName}</strong>
-                        {item.familyName && <> — Famille : <strong>{item.familyName}</strong></>}
+                        {tr("Publié par :")}{" "}<strong>{item.uploaderName}</strong>
+                        {item.familyName && <>{" "}{tr("— Famille :")}{" "}<strong>{item.familyName}</strong></>}
                       </p>
                       <p className="text-xs text-red-500 mt-1">🤖 {item.reason}</p>
 
@@ -281,9 +283,9 @@ export default function AdminModeration() {
                         className="mt-3 w-full flex items-center justify-center gap-2 px-4 py-2 bg-red-600 text-white rounded-lg text-sm font-semibold hover:bg-red-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
                       >
                         {isDeleting ? (
-                          <><span className="animate-spin">⏳</span> Suppression…</>
+                          <><span className="animate-spin">⏳</span>{" "}{tr("Suppression…")}</>
                         ) : (
-                          <>🗑️ Supprimer cette image</>
+                          <>{tr("🗑️ Supprimer cette image")}</>
                         )}
                       </button>
                     </div>
@@ -299,26 +301,19 @@ export default function AdminModeration() {
           <div className="bg-green-50 border border-green-200 rounded-2xl p-6 text-center">
             <div className="text-4xl mb-2">✅</div>
             <p className="font-semibold text-green-800">
-              Toutes les images signalées ont été supprimées.
+              {tr("Toutes les images signalées ont été supprimées.")}
             </p>
           </div>
         )}
 
         {/* Info technologie */}
         <div className="bg-blue-50 border border-blue-200 rounded-xl p-4 text-sm text-blue-700">
-          <strong>ℹ️ Technologie :</strong> Le contrôle utilise <strong>Hugging Face</strong> — modèle{" "}
-          <code className="bg-blue-100 px-1 rounded">Falconsai/nsfw_image_detection</code> (93% de précision),
-          gratuit. Ajoutez <code className="bg-blue-100 px-1 rounded">HF_TOKEN=votre_token</code> dans{" "}
-          <code className="bg-blue-100 px-1 rounded">backend/config.env</code>.
-          Token gratuit sur{" "}
-          <strong>huggingface.co → Settings → Access Tokens</strong>.
+          {tr("ℹ️ Contrôle automatique et gratuit, fiable à environ 93 % : vérifiez toujours l'image avant de supprimer.")}
         </div>
 
         {error?.includes("HF_TOKEN") && (
           <div className="bg-yellow-50 border border-yellow-200 rounded-xl p-4 text-sm text-yellow-800">
-            <strong>⚠️ Token manquant :</strong> Ajoutez{" "}
-            <code className="bg-yellow-100 px-1 rounded">HF_TOKEN=votre_token</code> dans{" "}
-            <code className="bg-yellow-100 px-1 rounded">backend/config.env</code> et relancez le serveur.
+            <strong>{tr("⚠️ Clé du contrôle manquante :")}</strong>{" "}{tr("demandez au technicien d'ajouter HF_TOKEN dans la configuration du serveur, puis de le relancer.")}
           </div>
         )}
       </div>

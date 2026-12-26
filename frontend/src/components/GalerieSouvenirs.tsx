@@ -1,3 +1,4 @@
+import { useTraduction } from "../i18n/traduction";
 import { useEffect, useRef, useState } from 'react';
 import { useI18n } from '../i18n/useI18n';
 import OffreGalerie from './OffreGalerie';
@@ -23,6 +24,7 @@ export default function GalerieSouvenirs({ linkId, moi, nomAmi, onClose }: {
   nomAmi: string;
   onClose: () => void;
 }) {
+  const { tr } = useTraduction();
   const { t } = useI18n();
   const [souvenirs, setSouvenirs] = useState<Souvenir[]>([]);
   const [chargement, setChargement] = useState(true);
@@ -155,7 +157,7 @@ export default function GalerieSouvenirs({ linkId, moi, nomAmi, onClose }: {
 
       {ouvert && (
         <div className="fixed inset-0 bg-black/90 flex flex-col items-center justify-center z-[60] p-4" onClick={(e) => { e.stopPropagation(); setOuvert(null); }}>
-          <button type="button" aria-label="Fermer" className="absolute top-3 right-3 w-11 h-11 rounded-full bg-white/20 text-white text-2xl leading-none">✕</button>
+          <button type="button" aria-label={tr("Fermer")} className="absolute top-3 right-3 w-11 h-11 rounded-full bg-white/20 text-white text-2xl leading-none">✕</button>
           {ouvert.mediaType === 'video' ? (
             <video src={ouvert.mediaUrl} controls autoPlay playsInline className="max-w-full max-h-[75vh] rounded-lg" onClick={(e) => e.stopPropagation()} />
           ) : (

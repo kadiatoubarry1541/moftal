@@ -805,7 +805,7 @@ export default function EditProfileModal({
               value={formData.dateNaissance || ""} onChange={(v) => handleInputChange("dateNaissance", v)} />
             {/* Génération : calculée depuis la date de naissance pour un compte provisoire */}
             {!provisoire && (
-              <ChampIdentite label="Génération" type="text" verrouille={Boolean(userData?.generation)}
+              <ChampIdentite label={tr("Génération")} type="text" verrouille={Boolean(userData?.generation)}
                 value={formData.generation || ""} onChange={(v) => handleInputChange("generation", v)} />
             )}
             {choixPays ? (
@@ -851,9 +851,9 @@ export default function EditProfileModal({
               </>
             ) : (
               <>
-                <ChampIdentite label="Pays" type="text" verrouille={Boolean(userData?.pays)}
+                <ChampIdentite label={tr("Pays")} type="text" verrouille={Boolean(userData?.pays)}
                   value={formData.pays || ""} onChange={(v) => handleInputChange("pays", v)} />
-                <ChampIdentite label="Région" type="text" verrouille={Boolean(userData?.region)}
+                <ChampIdentite label={tr("Région")} type="text" verrouille={Boolean(userData?.region)}
                   value={formData.region || ""} onChange={(v) => handleInputChange("region", v)} />
               </>
             )}

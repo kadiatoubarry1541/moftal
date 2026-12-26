@@ -1,3 +1,4 @@
+import { useTraduction } from "../i18n/traduction";
 import BoutonRetour from "../components/BoutonRetour";
 import { useEffect } from "react";
 import { useNavigate } from "react-router-dom";
@@ -7,6 +8,7 @@ import type { CompteProfessionnel } from "../types/pro";
 const API = (config.API_BASE_URL || "").replace(/\/api\/?$/, "") || (import.meta.env.VITE_API_URL || "");
 
 export default function MonEspacePro() {
+  const { tr } = useTraduction();
   const navigate = useNavigate();
   const token = localStorage.getItem("token");
 
@@ -54,7 +56,7 @@ export default function MonEspacePro() {
       <div className="flex flex-col items-center gap-3">
         <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600" />
         <p className="text-gray-500 dark:text-gray-400 text-sm">
-          Redirection vers votre espace professionnel...
+          {tr("Redirection vers votre espace professionnel...")}
         </p>
       </div>
     </div>

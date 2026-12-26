@@ -1,3 +1,4 @@
+import { useTraduction } from "../i18n/traduction";
 import { QRCodeSVG } from "qrcode.react";
 import { getPhotoUrl } from "../utils/auth";
 
@@ -34,6 +35,7 @@ const dateCourte = (d?: string | null) => {
 };
 
 export default function CartePatient({ patient, clinique, couleur = "#0d9488" }: { patient: DonneesCartePatient; clinique: CliniqueCarte; couleur?: string }) {
+  const { tr } = useTraduction();
   const photo = getPhotoUrl(patient.photo_url);
   const logo = getPhotoUrl(clinique.logo_url);
   const ligne = (libelle: string, valeur?: string | null, rouge = false) => valeur ? (
@@ -54,7 +56,7 @@ export default function CartePatient({ patient, clinique, couleur = "#0d9488" }:
         {logo && <img src={logo} alt="" style={{ width: 26, height: 26, borderRadius: 6, background: "white", objectFit: "contain" }} />}
         <div style={{ minWidth: 0, flex: 1 }}>
           <div style={{ fontSize: 12, fontWeight: 800, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{clinique.name || "Clinique"}</div>
-          <div style={{ fontSize: 9, opacity: 0.9, letterSpacing: "0.12em", fontWeight: 700 }}>CARTE PATIENT</div>
+          <div style={{ fontSize: 9, opacity: 0.9, letterSpacing: "0.12em", fontWeight: 700 }}>{tr("CARTE PATIENT")}</div>
         </div>
       </div>
       <div style={{ flex: 1, display: "flex", gap: 10, padding: "8px 12px" }}>
