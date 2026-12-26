@@ -5,6 +5,8 @@ import { authenticate, requireAdmin, isProvisionalNumeroH, estAdminUtilisateur }
 import { sequelize } from '../config/database.js';
 import ProfessionalWallet from '../models/ProfessionalWallet.js';
 import ProfessionalAccount from '../models/ProfessionalAccount.js';
+import { groupesDuResponsable } from '../utils/responsablesAide.js';
+import { notifier } from '../utils/notifier.js';
 import { formuleAvecMoftalPay } from '../utils/compteMoftalPayPro.js';
 
 const router = express.Router();
@@ -12,7 +14,7 @@ const router = express.Router();
 // ─── Création des tables au démarrage ─────────────────────────────────────────
 async function ensureZakatTables() {
   try {
-    // Table des personnes pauvres (gérées par l'admin)
+    // Table des personnes en difficulté (présentées par les chefs de famille, imams, chefs de quartier ou l'admin)
     await sequelize.query(`
       CREATE TABLE IF NOT EXISTS "zakat_poor_people" (
         "id"               UUID          PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -92,6 +94,11 @@ async function ensureZakatTables() {
     await sequelize.query(`ALTER TABLE "zakat_poor_people" ADD COLUMN IF NOT EXISTS "solde_recu" DECIMAL(15,2) DEFAULT 0;`).catch(() => {});
     // Accord de la personne : ses contacts sont donnés au donateur qui la choisit
     await sequelize.query(`ALTER TABLE "zakat_poor_people" ADD COLUMN IF NOT EXISTS "contact_partage" BOOLEAN NOT NULL DEFAULT false;`).catch(() => {});
+    // Qui présente la personne : « famille:… », « mosquee:… », « quartier:… » (vide = l'admin)
+    await sequelize.query(`ALTER TABLE "zakat_poor_people" ADD COLUMN IF NOT EXISTS "groupe" VARCHAR(120);`).catch(() => {});
+    await sequelize.query(`ALTER TABLE "zakat_poor_people" ADD COLUMN IF NOT EXISTS "groupe_nom" VARCHAR(255);`).catch(() => {});
+    // Retirée par l'admin : un responsable ne peut pas la remettre lui-même
+    await sequelize.query(`ALTER TABLE "zakat_poor_people" ADD COLUMN IF NOT EXISTS "retire_par_admin" BOOLEAN NOT NULL DEFAULT false;`).catch(() => {});
     await sequelize.query(`ALTER TABLE "zakat_poor_people" ADD COLUMN IF NOT EXISTS "total_recu" DECIMAL(15,2) DEFAULT 0;`).catch(() => {});
 
   } catch (err) {
@@ -416,7 +423,7 @@ router.get('/poor-people', async (req, res) => {
       SELECT id, numero_h, prenom, nom_famille, age, location, situation,
              needs, urgency, religion, phone, address, family_size,
              occupation, health_condition, is_active, solde_recu, total_recu,
-             verified_by, created_at
+             groupe_nom, created_at
       FROM zakat_poor_people
       WHERE is_active = true
       ORDER BY CASE urgency WHEN 'critical' THEN 1 WHEN 'high' THEN 2 WHEN 'medium' THEN 3 ELSE 4 END, created_at DESC
@@ -441,7 +448,7 @@ router.get('/poor-people', async (req, res) => {
       isActive: p.is_active,
       soldeRecu:  parseFloat(p.solde_recu)  || 0,
       totalRecu:  parseFloat(p.total_recu)  || 0,
-      verifiedBy: p.verified_by,
+      presentePar: p.groupe_nom || null,
       verifiedAt: p.created_at,
     }));
 
@@ -510,7 +517,7 @@ router.post('/calculer', async (req, res) => {
 // ROUTES ADMIN
 // ─────────────────────────────────────────────────────────────────────────────
 
-/** Fiche d'une personne en difficulté, remplie par l'admin. */
+/** Fiche d'une personne en difficulté. */
 async function lireFichePauvre(b = {}) {
   const texte = (v, max) => String(v ?? '').trim().slice(0, max);
   const f = {
@@ -533,74 +540,131 @@ async function lireFichePauvre(b = {}) {
   return { f };
 }
 
-// GET /api/zakat/admin/pauvres — toute la liste, y compris les personnes retirées
-router.get('/admin/pauvres', requireAdmin, async (req, res) => {
+// La même gestion pour l'admin (toute la liste) et pour un responsable (les
+// personnes qu'il a présentées avec son groupe, jamais celles des autres).
+async function chargerGroupes(req, res, next) {
+  try {
+    req.groupes = await groupesDuResponsable(req.user);
+    next();
+  } catch (err) {
+    console.error('zakat/responsable:', err);
+    res.status(500).json({ success: false, message: 'Erreur serveur.' });
+  }
+}
+function responsableSeulement(req, res, next) {
+  if (req.groupes.length) return next();
+  res.status(403).json({ success: false, message: "Seuls les chefs de famille, les imams et les chefs de quartier peuvent présenter une personne." });
+}
+/** Condition SQL : tout pour l'admin, seulement ses groupes pour un responsable. */
+const portee = (req) => (req.groupes ? ' AND groupe IN (:groupes)' : '');
+const cles = (req) => (req.groupes ? { groupes: req.groupes.map((g) => g.cle) } : {});
+
+/** Refus propres au groupe : un chef de famille ne présente que quelqu'un de sa famille. */
+async function refusGroupe(f, groupe, id = null) {
+  if (!f.numeroH) return null;
+  if (groupe?.membres && !groupe.membres.includes(f.numeroH)) return "Cette personne n'est pas dans l'arbre de votre famille.";
+  const [[deja]] = await sequelize.query(
+    'SELECT 1 AS ok FROM zakat_poor_people WHERE numero_h = :n AND is_active = true AND (CAST(:id AS text) IS NULL OR id::text <> :id)',
+    { replacements: { n: f.numeroH, id } }
+  );
+  return deja ? 'Cette personne est déjà dans la liste.' : null;
+}
+
+async function listerPersonnes(req, res) {
   try {
     const [rows] = await sequelize.query(`
       SELECT p.*, (SELECT COALESCE(SUM(o.montant), 0) FROM zakat_operations o WHERE o.type = 'don_au_pauvre' AND o.vers_id = p.id::text) AS dons
-        FROM zakat_poor_people p ORDER BY p.is_active DESC, p.created_at DESC`);
+        FROM zakat_poor_people p WHERE true${portee(req)} ORDER BY p.is_active DESC, p.created_at DESC`, { replacements: cles(req) });
     res.json({
       success: true,
+      ...(req.groupes ? { groupes: req.groupes.map(({ cle, type, nom }) => ({ cle, type, nom })) } : {}),
       personnes: rows.map((p) => ({
         id: p.id, numeroH: p.numero_h, prenom: p.prenom, nomFamille: p.nom_famille, age: p.age, location: p.location, situation: p.situation,
         needs: p.needs || [], urgency: p.urgency, religion: p.religion, phone: p.phone, address: p.address, familySize: p.family_size,
         occupation: p.occupation, healthCondition: p.health_condition, isActive: p.is_active, totalRecu: parseFloat(p.dons) || 0, solde: parseFloat(p.solde_recu) || 0,
-        contactPartage: p.contact_partage === true,
+        contactPartage: p.contact_partage === true, groupe: p.groupe || '', presentePar: p.groupe_nom || null, retireParAdmin: p.retire_par_admin === true,
       })),
     });
   } catch (err) {
     res.status(500).json({ success: false, message: err.message });
   }
-});
+}
 
-// POST /api/zakat/admin/ajouter-pauvre — Admin ajoute une personne pauvre
-router.post('/admin/ajouter-pauvre', requireAdmin, async (req, res) => {
+async function ajouterPersonne(req, res) {
   try {
     const { f, erreur } = await lireFichePauvre(req.body);
     if (erreur) return res.status(400).json({ success: false, message: erreur });
+    const groupe = req.groupes ? req.groupes.find((g) => g.cle === req.body.groupe) || (req.groupes.length === 1 ? req.groupes[0] : null) : null;
+    if (req.groupes && !groupe) return res.status(400).json({ success: false, message: 'Choisissez au nom de qui vous présentez cette personne.' });
+    const refus = await refusGroupe(f, groupe);
+    if (refus) return res.status(400).json({ success: false, message: refus });
     const [[row]] = await sequelize.query(`
       INSERT INTO zakat_poor_people
         (numero_h, prenom, nom_famille, age, location, situation, needs, urgency, religion,
-         phone, address, family_size, occupation, health_condition, contact_partage, verified_by, created_at, updated_at)
+         phone, address, family_size, occupation, health_condition, contact_partage, verified_by, groupe, groupe_nom, created_at, updated_at)
       VALUES
         (:numeroH, :prenom, :nomFamille, :age, :location, :situation, ARRAY(SELECT jsonb_array_elements_text(CAST(:needs AS jsonb))), :urgency, :religion,
-         :phone, :address, :familySize, :occupation, :healthCondition, :contactPartage, :verifiedBy, NOW(), NOW())
+         :phone, :address, :familySize, :occupation, :healthCondition, :contactPartage, :verifiedBy, :groupe, :groupeNom, NOW(), NOW())
       RETURNING id
-    `, { replacements: { ...f, verifiedBy: req.user.numeroH } });
+    `, { replacements: { ...f, verifiedBy: req.user.numeroH, groupe: groupe?.cle || null, groupeNom: groupe?.nom || null } });
+    // La personne sait qu'elle est présentée, et par qui
+    if (f.numeroH && f.numeroH !== req.user.numeroH) {
+      await notifier(f.numeroH, 'zakat_presente', `${groupe?.nom || "L'administration"} vous a mis dans la liste des personnes à aider. Pas d'accord ? Demandez-lui de vous retirer.`, 'Liste des personnes à aider');
+    }
     res.json({ success: true, message: 'Personne ajoutée.', id: row.id });
   } catch (err) {
     res.status(500).json({ success: false, message: err.message });
   }
-});
+}
 
-// PUT /api/zakat/admin/pauvre/:id — corriger une fiche, ou la remettre dans la liste
-router.put('/admin/pauvre/:id', requireAdmin, async (req, res) => {
+/** Corriger une fiche, ou la remettre dans la liste. */
+async function modifierPersonne(req, res) {
   try {
     const { f, erreur } = await lireFichePauvre(req.body);
     if (erreur) return res.status(400).json({ success: false, message: erreur });
-    const [lignes] = await sequelize.query(`
+    const [[fiche]] = await sequelize.query(`SELECT groupe, retire_par_admin FROM zakat_poor_people WHERE id::text = :id${portee(req)}`, { replacements: { id: req.params.id, ...cles(req) } });
+    if (!fiche) return res.status(404).json({ success: false, message: 'Personne introuvable.' });
+    if (req.groupes && fiche.retire_par_admin) return res.status(403).json({ success: false, message: "L'administration a retiré cette personne de la liste." });
+    const refus = await refusGroupe(f, req.groupes?.find((g) => g.cle === fiche.groupe), req.params.id);
+    if (refus) return res.status(400).json({ success: false, message: refus });
+    await sequelize.query(`
       UPDATE zakat_poor_people SET numero_h = :numeroH, prenom = :prenom, nom_famille = :nomFamille, age = :age, location = :location,
         situation = :situation, needs = ARRAY(SELECT jsonb_array_elements_text(CAST(:needs AS jsonb))), urgency = :urgency, religion = :religion,
         phone = :phone, address = :address, family_size = :familySize, occupation = :occupation, health_condition = :healthCondition, contact_partage = :contactPartage,
-        is_active = true, updated_at = NOW()
-      WHERE id = :id RETURNING id
+        is_active = true, retire_par_admin = false, updated_at = NOW()
+      WHERE id::text = :id
     `, { replacements: { ...f, id: req.params.id } });
-    if (!lignes.length) return res.status(404).json({ success: false, message: 'Personne introuvable.' });
     res.json({ success: true, message: 'Fiche enregistrée.' });
   } catch (err) {
     res.status(500).json({ success: false, message: err.message });
   }
-});
+}
 
-// DELETE /api/zakat/admin/pauvre/:id — désactiver une personne
-router.delete('/admin/pauvre/:id', requireAdmin, async (req, res) => {
+async function retirerPersonne(req, res) {
   try {
-    await sequelize.query(`UPDATE zakat_poor_people SET is_active = false, updated_at = NOW() WHERE id = :id`, { replacements: { id: req.params.id } });
+    const [lignes] = await sequelize.query(
+      `UPDATE zakat_poor_people SET is_active = false, retire_par_admin = retire_par_admin OR :parAdmin, updated_at = NOW() WHERE id::text = :id${portee(req)} RETURNING id`,
+      { replacements: { id: req.params.id, parAdmin: !req.groupes, ...cles(req) } }
+    );
+    if (!lignes.length) return res.status(404).json({ success: false, message: 'Personne introuvable.' });
     res.json({ success: true, message: 'Personne retirée de la liste.' });
   } catch (err) {
     res.status(500).json({ success: false, message: err.message });
   }
-});
+}
+
+// Responsables : chefs de famille, imams, chefs de quartier
+router.get('/responsable/acces', chargerGroupes, (req, res) => res.json({ success: true, responsable: req.groupes.length > 0 }));
+router.get('/responsable/pauvres', chargerGroupes, responsableSeulement, listerPersonnes);
+router.post('/responsable/pauvre', chargerGroupes, responsableSeulement, ajouterPersonne);
+router.put('/responsable/pauvre/:id', chargerGroupes, responsableSeulement, modifierPersonne);
+router.delete('/responsable/pauvre/:id', chargerGroupes, responsableSeulement, retirerPersonne);
+
+// Admin : toute la liste, y compris les personnes retirées
+router.get('/admin/pauvres', requireAdmin, listerPersonnes);
+router.post(['/admin/pauvre', '/admin/ajouter-pauvre'], requireAdmin, ajouterPersonne);
+router.put('/admin/pauvre/:id', requireAdmin, modifierPersonne);
+router.delete('/admin/pauvre/:id', requireAdmin, retirerPersonne);
 
 // GET /api/zakat/admin/toutes-operations — Admin voit tout
 router.get('/admin/toutes-operations', requireAdmin, async (req, res) => {

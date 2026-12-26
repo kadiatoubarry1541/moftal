@@ -2672,7 +2672,7 @@ export default function AdminDashboard() {
                 <button onClick={() => navigate("/admin/zakat")} className="bg-green-50 hover:bg-green-100 border border-green-200 rounded-xl p-5 text-left transition-colors">
                   <div className="text-2xl mb-2">🤲</div>
                   <div className="font-semibold text-green-900">Zakat</div>
-                  <div className="text-xs text-green-700">Ajouter les personnes en difficulté à aider</div>
+                  <div className="text-xs text-green-700">Voir, ajouter ou retirer les personnes à aider</div>
                 </button>
                 <button onClick={() => navigate("/admin/verification")} className="bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 rounded-xl p-5 text-left transition-colors">
                   <div className="text-2xl mb-2">✅</div>
