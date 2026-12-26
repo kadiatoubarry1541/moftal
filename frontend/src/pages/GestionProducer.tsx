@@ -1,4 +1,5 @@
 ﻿import { useState, useEffect } from "react";
+import { useTraduction } from "../i18n/traduction";
 import AccesRefuseGestion from "../components/AccesRefuseGestion";
 import { useParams, useNavigate } from "react-router-dom";
 import { getSessionUser } from "../utils/auth";
@@ -47,6 +48,7 @@ const STATUT_ORDER: Record<string, { bg: string; color: string; label: string }>
 };
 
 export default function GestionProducer() {
+  const { tr } = useTraduction()
   const [recherche, setRecherche] = useState("");
   const { tenantCode } = useParams<{ tenantCode: string }>();
   const navigate = useNavigate();
@@ -108,7 +110,7 @@ export default function GestionProducer() {
       setTenant(info.tenant);
       const d = await dashRes.json();
       if (d.success) setDash(d);
-    } catch { setError("Erreur de connexion"); }
+    } catch { setError(tr("Erreur de connexion")); }
     setLoading(false);
   }
 
@@ -124,7 +126,7 @@ export default function GestionProducer() {
     setSaving(true);
     try {
       const r = await fetch(`${b(tenantCode!)}${chemin}`, { method: "POST", headers: auth(), body: JSON.stringify(body) });
-      return await r.json().catch(() => ({ success: false, message: `Erreur du serveur (${r.status}) : rien n'a été enregistré.` }));
+      return await r.json().catch(() => ({ success: false, message: tr("Erreur du serveur ({code}) : rien n'a été enregistré.", { code: r.status }) }));
     } catch {
       return { success: false, message: "Erreur de connexion : rien n'a été enregistré." };
     } finally {
@@ -133,7 +135,7 @@ export default function GestionProducer() {
   }
 
   async function saveProd() {
-    if (!prodForm.nom) return alert("Nom requis");
+    if (!prodForm.nom) return alert(tr("Nom requis"));
     const d = await envoyer(`/products`, prodForm);
     if (d.success) { setShowAddProd(false); setProdForm({ nom: "", categorie: "", unite: "kg", prix_unitaire: "", stock: "0", description: "" }); loadProducts(); loadAll(); }
     else alert(d.message || "Erreur : rien n'a été enregistré.");
@@ -145,13 +147,13 @@ export default function GestionProducer() {
   }
 
   async function deleteProd(id: number) {
-    if (!confirm("Supprimer ce produit ?")) return;
+    if (!confirm(tr("Supprimer ce produit ?"))) return;
     if (!(await envoyerGestion(`${b(tenantCode!)}/products/${id}`, { method: "DELETE", headers: auth() }))) { return; }
     loadProducts(); loadAll();
   }
 
   async function saveLot() {
-    if (!lotForm.product_id || !lotForm.quantite_prevue) return alert("Produit et quantité requis");
+    if (!lotForm.product_id || !lotForm.quantite_prevue) return alert(tr("Produit et quantité requis"));
     const d = await envoyer(`/lots`, lotForm);
     if (d.success) { setShowAddLot(false); setLotForm({ product_id: "", quantite_prevue: "", date_debut: "", date_fin_prevue: "", notes: "" }); loadLots(); loadAll(); }
     else alert(d.message || "Erreur : rien n'a été enregistré.");
@@ -169,7 +171,7 @@ export default function GestionProducer() {
   }
 
   async function saveOrder() {
-    if (!ordForm.client_nom || !ordForm.product_id || !ordForm.quantite) return alert("Client, produit et quantité requis");
+    if (!ordForm.client_nom || !ordForm.product_id || !ordForm.quantite) return alert(tr("Client, produit et quantité requis"));
     const d = await envoyer(`/orders`, ordForm);
     if (d.success) { setShowAddOrder(false); setOrdForm({ client_nom: "", client_telephone: "", product_id: "", quantite: "", montant_total: "", date_livraison_prevue: "", notes: "" }); loadOrders(); loadAll(); }
     else alert(d.message || "Erreur : rien n'a été enregistré.");
@@ -181,20 +183,20 @@ export default function GestionProducer() {
   }
 
   async function saveStaff() {
-    if (!stForm.nom) return alert("Nom requis");
+    if (!stForm.nom) return alert(tr("Nom requis"));
     const d = await envoyer(`/staff`, stForm);
     if (d.success) { setShowAddStaff(false); setStForm({ nom: "", prenom: "", poste: "Ouvrier", telephone: "", salaire: "" }); loadStaff(); loadAll(); }
     else alert(d.message || "Erreur : rien n'a été enregistré.");
   }
 
   async function deleteStaff(id: number) {
-    if (!confirm("Retirer ce membre ?")) return;
+    if (!confirm(tr("Retirer ce membre ?"))) return;
     if (!(await envoyerGestion(`${b(tenantCode!)}/staff/${id}`, { method: "DELETE", headers: auth() }))) { return; }
     loadStaff(); loadAll();
   }
 
   async function saveAnn() {
-    if (!annForm.titre || !annForm.contenu) return alert("Titre et contenu requis");
+    if (!annForm.titre || !annForm.contenu) return alert(tr("Titre et contenu requis"));
     const d = await envoyer(`/announcements`, annForm);
     if (d.success) { setShowAddAnn(false); setAnnForm({ titre: "", contenu: "", type: "general" }); loadAnnouncements(); }
     else alert(d.message || "Erreur : rien n'a été enregistré.");
@@ -237,11 +239,11 @@ export default function GestionProducer() {
           <TenantLogo tenantCode={tenantCode} logoUrl={tenant?.logo_url} fallback="🏭" size={48} radius={12} style={{ background: "rgba(255,255,255,0.15)" }} />
           <div style={{ flex: 1, minWidth: 0, overflow: "hidden" }}>
             <h1 style={{ margin: 0, fontSize: 22, fontWeight: 700, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{tenant?.name || "Entreprise de Production"}</h1>
-            <p style={{ margin: 0, opacity: 0.85, fontSize: 14 }}>Gestion Interne — Producteur</p>
+            <p style={{ margin: 0, opacity: 0.85, fontSize: 14 }}>{tr("Gestion Interne — Producteur")}</p>
           </div>
           <div className="gestion-entete-actions" style={{ display: "flex", gap: 8, marginLeft: "auto", flexShrink: 0 }}>
             <InstallAppButton name={tenant?.name} logoUrl={tenant?.logo_url} themeColor={COLOR} />
-            <button onClick={() => goToMoftal(navigate)} title="Retour sur Moftal" style={{ display: "inline-flex", alignItems: "center", gap: 6, whiteSpace: "nowrap", ...btn("rgba(255,255,255,0.2)"), fontSize: 13 }}><MoftalMark /> Moftal</button>
+            <button onClick={() => goToMoftal(navigate)} title={tr("Retour sur Moftal")} style={{ display: "inline-flex", alignItems: "center", gap: 6, whiteSpace: "nowrap", ...btn("rgba(255,255,255,0.2)"), fontSize: 13 }}><MoftalMark /> Moftal</button>
           </div>
         </div>
       </div>
@@ -250,7 +252,7 @@ export default function GestionProducer() {
       <div style={{ display: "flex", gap: 8, marginBottom: 20, flexWrap: "wrap" }}>
         {TABS.map(t => (
           <button key={t.id} onClick={() => setTab(t.id)} style={{ padding: "8px 16px", borderRadius: 8, border: "none", cursor: "pointer", fontWeight: 600, fontSize: 14, background: tab === t.id ? COLOR : COLOR_BG, color: tab === t.id ? "white" : COLOR }}>
-            {t.emoji} {t.label}
+            {t.emoji} {tr(t.label)}
           </button>
         ))}
       </div>
@@ -270,19 +272,19 @@ export default function GestionProducer() {
               <div key={s.label} style={{ background: s.warn ? "#fff7ed" : COLOR_BG, border: `1px solid ${s.warn ? "#fed7aa" : COLOR_BDR}`, borderRadius: 10, padding: "14px 16px" }}>
                 <div style={{ fontSize: 22, marginBottom: 4 }}>{s.emoji}</div>
                 <div style={{ fontWeight: 700, fontSize: 20, color: s.warn ? "#ea580c" : COLOR }}>{s.val}</div>
-                <div style={{ fontSize: 12, color: "#64748b" }}>{s.label}</div>
+                <div style={{ fontSize: 12, color: "#64748b" }}>{tr(s.label)}</div>
               </div>
             ))}
           </div>
           {(dash?.recentOrders?.length > 0) && (
             <div style={{ background: "white", border: "1px solid #e2e8f0", borderRadius: 10, padding: 16 }}>
-              <h3 style={{ margin: "0 0 12px", fontSize: 15 }}>Dernières commandes</h3>
+              <h3 style={{ margin: "0 0 12px", fontSize: 15 }}>{tr("Dernières commandes")}</h3>
               {dash.recentOrders.map((o) => {
                 const st = STATUT_ORDER[o.statut] || STATUT_ORDER.en_attente;
                 return (
                   <div key={o.id} style={{ display: "flex", justifyContent: "space-between", padding: "8px 0", borderBottom: "1px solid #f1f5f9", fontSize: 14 }}>
                     <span style={{ fontWeight: 600 }}>{o.client_nom} · {o.produit_nom}</span>
-                    <span style={{ background: st.bg, color: st.color, padding: "2px 8px", borderRadius: 12, fontSize: 12, fontWeight: 600 }}>{st.label}</span>
+                    <span style={{ background: st.bg, color: st.color, padding: "2px 8px", borderRadius: 12, fontSize: 12, fontWeight: 600 }}>{tr(st.label)}</span>
                   </div>
                 );
               })}
@@ -296,31 +298,31 @@ export default function GestionProducer() {
         <div>
           <BarreRecherche valeur={recherche} onChange={setRecherche} />
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 16 }}>
-            <h2 style={{ margin: 0, fontSize: 18 }}>📦 Produits fabriqués</h2>
-            <button onClick={() => setShowAddProd(true)} style={btn(COLOR)}>+ Ajouter</button>
+            <h2 style={{ margin: 0, fontSize: 18 }}>{tr("📦 Produits fabriqués")}</h2>
+            <button onClick={() => setShowAddProd(true)} style={btn(COLOR)}>{tr("+ Ajouter")}</button>
           </div>
           {showAddProd && (
             <div style={{ background: COLOR_BG, border: `1px solid ${COLOR_BDR}`, borderRadius: 10, padding: 16, marginBottom: 16 }}>
               <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>
-                <div><label style={{ fontSize: 12, color: "#64748b" }}>Nom *</label><input style={inp} value={prodForm.nom} onChange={e => setProdForm(f => ({ ...f, nom: e.target.value }))} /></div>
-                <div><label style={{ fontSize: 12, color: "#64748b" }}>Catégorie</label><input style={inp} value={prodForm.categorie} onChange={e => setProdForm(f => ({ ...f, categorie: e.target.value }))} /></div>
-                <div><label style={{ fontSize: 12, color: "#64748b" }}>Unité</label>
+                <div><label style={{ fontSize: 12, color: "#64748b" }}>{tr("Nom *")}</label><input style={inp} value={prodForm.nom} onChange={e => setProdForm(f => ({ ...f, nom: e.target.value }))} /></div>
+                <div><label style={{ fontSize: 12, color: "#64748b" }}>{tr("Catégorie")}</label><input style={inp} value={prodForm.categorie} onChange={e => setProdForm(f => ({ ...f, categorie: e.target.value }))} /></div>
+                <div><label style={{ fontSize: 12, color: "#64748b" }}>{tr("Unité")}</label>
                   <select style={inp} value={prodForm.unite} onChange={e => setProdForm(f => ({ ...f, unite: e.target.value }))}>
                     {["kg", "tonne", "litre", "pièce", "carton", "sac", "m²", "m³"].map(u => <option key={u}>{u}</option>)}
                   </select>
                 </div>
-                <div><label style={{ fontSize: 12, color: "#64748b" }}>Prix unitaire (GNF)</label><input style={inp} type="number" value={prodForm.prix_unitaire} onChange={e => setProdForm(f => ({ ...f, prix_unitaire: e.target.value }))} /></div>
-                <div><label style={{ fontSize: 12, color: "#64748b" }}>Stock initial</label><input style={inp} type="number" value={prodForm.stock} onChange={e => setProdForm(f => ({ ...f, stock: e.target.value }))} /></div>
-                <div style={{ gridColumn: "1/-1" }}><label style={{ fontSize: 12, color: "#64748b" }}>Description</label><input style={inp} value={prodForm.description} onChange={e => setProdForm(f => ({ ...f, description: e.target.value }))} /></div>
+                <div><label style={{ fontSize: 12, color: "#64748b" }}>{tr("Prix unitaire (GNF)")}</label><input style={inp} type="number" value={prodForm.prix_unitaire} onChange={e => setProdForm(f => ({ ...f, prix_unitaire: e.target.value }))} /></div>
+                <div><label style={{ fontSize: 12, color: "#64748b" }}>{tr("Stock initial")}</label><input style={inp} type="number" value={prodForm.stock} onChange={e => setProdForm(f => ({ ...f, stock: e.target.value }))} /></div>
+                <div style={{ gridColumn: "1/-1" }}><label style={{ fontSize: 12, color: "#64748b" }}>{tr("Description")}</label><input style={inp} value={prodForm.description} onChange={e => setProdForm(f => ({ ...f, description: e.target.value }))} /></div>
               </div>
               <div style={{ display: "flex", gap: 8, marginTop: 12 }}>
-                <button onClick={saveProd} disabled={saving} style={btn(COLOR)}>{saving ? "..." : "Ajouter"}</button>
-                <button onClick={() => setShowAddProd(false)} style={btn("#e2e8f0", "#374151")}>Annuler</button>
+                <button onClick={saveProd} disabled={saving} style={btn(COLOR)}>{saving ? "..." : tr("Ajouter")}</button>
+                <button onClick={() => setShowAddProd(false)} style={btn("#e2e8f0", "#374151")}>{tr("Annuler")}</button>
               </div>
             </div>
           )}
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill,minmax(240px,1fr))", gap: 12 }}>
-            {products.length === 0 && <p style={{ color: "#94a3b8", fontStyle: "italic" }}>Aucun produit encore.</p>}
+            {products.length === 0 && <p style={{ color: "#94a3b8", fontStyle: "italic" }}>{tr("Aucun produit encore.")}</p>}
             {filtrer(products, recherche).map(p => (
               <div key={p.id} style={{ background: "white", border: "1px solid #e2e8f0", borderRadius: 10, padding: 14 }}>
                 {/* Case photo : la photo apparaît sur le site */}
@@ -332,7 +334,7 @@ export default function GestionProducer() {
                     <div style={{ fontWeight: 600 }}>{p.nom}</div>
                     {p.categorie && <div style={{ fontSize: 12, color: "#64748b" }}>{p.categorie}</div>}
                     <div style={{ fontSize: 13, color: COLOR, fontWeight: 700, marginTop: 4 }}>{fmtMoney(p.prix_unitaire)} / {p.unite}</div>
-                    <div style={{ fontSize: 13, marginTop: 4 }}>Stock: <strong>{p.stock} {p.unite}</strong></div>
+                    <div style={{ fontSize: 13, marginTop: 4 }}>{tr("Stock:")}{" "}<strong>{p.stock} {p.unite}</strong></div>
                   </div>
                   <button onClick={() => deleteProd(p.id)} style={{ background: "none", border: "none", cursor: "pointer", color: "#dc2626", fontSize: 18 }}>🗑</button>
                 </div>
@@ -356,30 +358,30 @@ export default function GestionProducer() {
         <div>
           <BarreRecherche valeur={recherche} onChange={setRecherche} />
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 16 }}>
-            <h2 style={{ margin: 0, fontSize: 18 }}>🏭 Lots de production</h2>
-            <button onClick={() => { setShowAddLot(true); if (!products.length) loadProducts(); }} style={btn(COLOR)}>+ Nouveau lot</button>
+            <h2 style={{ margin: 0, fontSize: 18 }}>{tr("🏭 Lots de production")}</h2>
+            <button onClick={() => { setShowAddLot(true); if (!products.length) loadProducts(); }} style={btn(COLOR)}>{tr("+ Nouveau lot")}</button>
           </div>
           {showAddLot && (
             <div style={{ background: COLOR_BG, border: `1px solid ${COLOR_BDR}`, borderRadius: 10, padding: 16, marginBottom: 16 }}>
               <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>
-                <div><label style={{ fontSize: 12, color: "#64748b" }}>Produit *</label>
+                <div><label style={{ fontSize: 12, color: "#64748b" }}>{tr("Produit *")}</label>
                   <select style={inp} value={lotForm.product_id} onChange={e => setLotForm(f => ({ ...f, product_id: e.target.value }))}>
-                    <option value="">Choisir</option>
+                    <option value="">{tr("Choisir")}</option>
                     {products.map(p => <option key={p.id} value={p.id}>{p.nom} ({p.unite})</option>)}
                   </select>
                 </div>
-                <div><label style={{ fontSize: 12, color: "#64748b" }}>Quantité prévue *</label><input style={inp} type="number" value={lotForm.quantite_prevue} onChange={e => setLotForm(f => ({ ...f, quantite_prevue: e.target.value }))} /></div>
-                <div><label style={{ fontSize: 12, color: "#64748b" }}>Date début</label><input style={inp} type="date" value={lotForm.date_debut} onChange={e => setLotForm(f => ({ ...f, date_debut: e.target.value }))} /></div>
-                <div><label style={{ fontSize: 12, color: "#64748b" }}>Date fin prévue</label><input style={inp} type="date" value={lotForm.date_fin_prevue} onChange={e => setLotForm(f => ({ ...f, date_fin_prevue: e.target.value }))} /></div>
-                <div style={{ gridColumn: "1/-1" }}><label style={{ fontSize: 12, color: "#64748b" }}>Notes</label><input style={inp} value={lotForm.notes} onChange={e => setLotForm(f => ({ ...f, notes: e.target.value }))} /></div>
+                <div><label style={{ fontSize: 12, color: "#64748b" }}>{tr("Quantité prévue *")}</label><input style={inp} type="number" value={lotForm.quantite_prevue} onChange={e => setLotForm(f => ({ ...f, quantite_prevue: e.target.value }))} /></div>
+                <div><label style={{ fontSize: 12, color: "#64748b" }}>{tr("Date début")}</label><input style={inp} type="date" value={lotForm.date_debut} onChange={e => setLotForm(f => ({ ...f, date_debut: e.target.value }))} /></div>
+                <div><label style={{ fontSize: 12, color: "#64748b" }}>{tr("Date fin prévue")}</label><input style={inp} type="date" value={lotForm.date_fin_prevue} onChange={e => setLotForm(f => ({ ...f, date_fin_prevue: e.target.value }))} /></div>
+                <div style={{ gridColumn: "1/-1" }}><label style={{ fontSize: 12, color: "#64748b" }}>{tr("Notes")}</label><input style={inp} value={lotForm.notes} onChange={e => setLotForm(f => ({ ...f, notes: e.target.value }))} /></div>
               </div>
               <div style={{ display: "flex", gap: 8, marginTop: 12 }}>
-                <button onClick={saveLot} disabled={saving} style={btn(COLOR)}>{saving ? "..." : "Créer"}</button>
-                <button onClick={() => setShowAddLot(false)} style={btn("#e2e8f0", "#374151")}>Annuler</button>
+                <button onClick={saveLot} disabled={saving} style={btn(COLOR)}>{saving ? "..." : tr("Créer")}</button>
+                <button onClick={() => setShowAddLot(false)} style={btn("#e2e8f0", "#374151")}>{tr("Annuler")}</button>
               </div>
             </div>
           )}
-          {lots.length === 0 && <p style={{ color: "#94a3b8", fontStyle: "italic" }}>Aucun lot encore.</p>}
+          {lots.length === 0 && <p style={{ color: "#94a3b8", fontStyle: "italic" }}>{tr("Aucun lot encore.")}</p>}
           {filtrer(lots, recherche).map(lot => {
             const st = STATUT_LOT[lot.statut] || STATUT_LOT.en_attente;
             return (
@@ -387,22 +389,22 @@ export default function GestionProducer() {
                 <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
                   <div>
                     <div style={{ fontWeight: 600 }}>{lot.produit_nom}</div>
-                    <div style={{ fontSize: 13, color: "#64748b" }}>Prévu: {lot.quantite_prevue} · Produit: {lot.quantite_produite || 0}</div>
-                    <div style={{ fontSize: 12, color: "#94a3b8" }}>Début: {fmtDate(lot.date_debut)} · Fin prévue: {fmtDate(lot.date_fin_prevue)}</div>
+                    <div style={{ fontSize: 13, color: "#64748b" }}>{tr("Prévu:")}{" "}{lot.quantite_prevue}{" "}{tr("· Produit:")}{" "}{lot.quantite_produite || 0}</div>
+                    <div style={{ fontSize: 12, color: "#94a3b8" }}>{tr("Début:")}{" "}{fmtDate(lot.date_debut)}{" "}{tr("· Fin prévue:")}{" "}{fmtDate(lot.date_fin_prevue)}</div>
                     {lot.notes && <div style={{ fontSize: 12, color: "#64748b", marginTop: 4, fontStyle: "italic" }}>{lot.notes}</div>}
                   </div>
-                  <span style={{ background: st.bg, color: st.color, padding: "4px 10px", borderRadius: 12, fontSize: 12, fontWeight: 600, whiteSpace: "nowrap", marginLeft: 12 }}>{st.label}</span>
+                  <span style={{ background: st.bg, color: st.color, padding: "4px 10px", borderRadius: 12, fontSize: 12, fontWeight: 600, whiteSpace: "nowrap", marginLeft: 12 }}>{tr(st.label)}</span>
                 </div>
                 {lot.statut === "en_attente" && (
                   <div style={{ display: "flex", gap: 6, marginTop: 10 }}>
-                    <button onClick={() => patchLot(lot.id, "en_cours")} style={btn("#eff6ff", "#2563eb")}>Démarrer</button>
-                    <button onClick={() => patchLot(lot.id, "annule")} style={btn("#fef2f2", "#dc2626")}>Annuler</button>
+                    <button onClick={() => patchLot(lot.id, "en_cours")} style={btn("#eff6ff", "#2563eb")}>{tr("Démarrer")}</button>
+                    <button onClick={() => patchLot(lot.id, "annule")} style={btn("#fef2f2", "#dc2626")}>{tr("Annuler")}</button>
                   </div>
                 )}
                 {lot.statut === "en_cours" && (
                   <div style={{ display: "flex", gap: 6, marginTop: 10 }}>
-                    <button onClick={() => patchLot(lot.id, "termine")} style={btn(COLOR)}>Terminer ✓</button>
-                    <button onClick={() => patchLot(lot.id, "annule")} style={btn("#fef2f2", "#dc2626")}>Annuler</button>
+                    <button onClick={() => patchLot(lot.id, "termine")} style={btn(COLOR)}>{tr("Terminer ✓")}</button>
+                    <button onClick={() => patchLot(lot.id, "annule")} style={btn("#fef2f2", "#dc2626")}>{tr("Annuler")}</button>
                   </div>
                 )}
               </div>
@@ -416,32 +418,32 @@ export default function GestionProducer() {
         <div>
           <BarreRecherche valeur={recherche} onChange={setRecherche} />
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 16 }}>
-            <h2 style={{ margin: 0, fontSize: 18 }}>📋 Commandes clients</h2>
-            <button onClick={() => { setShowAddOrder(true); if (!products.length) loadProducts(); }} style={btn(COLOR)}>+ Nouvelle</button>
+            <h2 style={{ margin: 0, fontSize: 18 }}>{tr("📋 Commandes clients")}</h2>
+            <button onClick={() => { setShowAddOrder(true); if (!products.length) loadProducts(); }} style={btn(COLOR)}>{tr("+ Nouvelle")}</button>
           </div>
           {showAddOrder && (
             <div style={{ background: COLOR_BG, border: `1px solid ${COLOR_BDR}`, borderRadius: 10, padding: 16, marginBottom: 16 }}>
               <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>
-                <div><label style={{ fontSize: 12, color: "#64748b" }}>Client *</label><input style={inp} value={ordForm.client_nom} onChange={e => setOrdForm(f => ({ ...f, client_nom: e.target.value }))} /></div>
-                <div><label style={{ fontSize: 12, color: "#64748b" }}>Téléphone</label><input style={inp} value={ordForm.client_telephone} onChange={e => setOrdForm(f => ({ ...f, client_telephone: e.target.value }))} /></div>
-                <div><label style={{ fontSize: 12, color: "#64748b" }}>Produit *</label>
+                <div><label style={{ fontSize: 12, color: "#64748b" }}>{tr("Client *")}</label><input style={inp} value={ordForm.client_nom} onChange={e => setOrdForm(f => ({ ...f, client_nom: e.target.value }))} /></div>
+                <div><label style={{ fontSize: 12, color: "#64748b" }}>{tr("Téléphone")}</label><input style={inp} value={ordForm.client_telephone} onChange={e => setOrdForm(f => ({ ...f, client_telephone: e.target.value }))} /></div>
+                <div><label style={{ fontSize: 12, color: "#64748b" }}>{tr("Produit *")}</label>
                   <select style={inp} value={ordForm.product_id} onChange={e => setOrdForm(f => ({ ...f, product_id: e.target.value }))}>
-                    <option value="">Choisir</option>
+                    <option value="">{tr("Choisir")}</option>
                     {products.map(p => <option key={p.id} value={p.id}>{p.nom} ({p.unite})</option>)}
                   </select>
                 </div>
-                <div><label style={{ fontSize: 12, color: "#64748b" }}>Quantité *</label><input style={inp} type="number" value={ordForm.quantite} onChange={e => setOrdForm(f => ({ ...f, quantite: e.target.value }))} /></div>
-                <div><label style={{ fontSize: 12, color: "#64748b" }}>Montant total (GNF)</label><input style={inp} type="number" value={ordForm.montant_total} onChange={e => setOrdForm(f => ({ ...f, montant_total: e.target.value }))} /></div>
-                <div><label style={{ fontSize: 12, color: "#64748b" }}>Livraison prévue</label><input style={inp} type="date" value={ordForm.date_livraison_prevue} onChange={e => setOrdForm(f => ({ ...f, date_livraison_prevue: e.target.value }))} /></div>
-                <div style={{ gridColumn: "1/-1" }}><label style={{ fontSize: 12, color: "#64748b" }}>Notes</label><input style={inp} value={ordForm.notes} onChange={e => setOrdForm(f => ({ ...f, notes: e.target.value }))} /></div>
+                <div><label style={{ fontSize: 12, color: "#64748b" }}>{tr("Quantité *")}</label><input style={inp} type="number" value={ordForm.quantite} onChange={e => setOrdForm(f => ({ ...f, quantite: e.target.value }))} /></div>
+                <div><label style={{ fontSize: 12, color: "#64748b" }}>{tr("Montant total (GNF)")}</label><input style={inp} type="number" value={ordForm.montant_total} onChange={e => setOrdForm(f => ({ ...f, montant_total: e.target.value }))} /></div>
+                <div><label style={{ fontSize: 12, color: "#64748b" }}>{tr("Livraison prévue")}</label><input style={inp} type="date" value={ordForm.date_livraison_prevue} onChange={e => setOrdForm(f => ({ ...f, date_livraison_prevue: e.target.value }))} /></div>
+                <div style={{ gridColumn: "1/-1" }}><label style={{ fontSize: 12, color: "#64748b" }}>{tr("Notes")}</label><input style={inp} value={ordForm.notes} onChange={e => setOrdForm(f => ({ ...f, notes: e.target.value }))} /></div>
               </div>
               <div style={{ display: "flex", gap: 8, marginTop: 12 }}>
-                <button onClick={saveOrder} disabled={saving} style={btn(COLOR)}>{saving ? "..." : "Enregistrer"}</button>
-                <button onClick={() => setShowAddOrder(false)} style={btn("#e2e8f0", "#374151")}>Annuler</button>
+                <button onClick={saveOrder} disabled={saving} style={btn(COLOR)}>{saving ? "..." : tr("Enregistrer")}</button>
+                <button onClick={() => setShowAddOrder(false)} style={btn("#e2e8f0", "#374151")}>{tr("Annuler")}</button>
               </div>
             </div>
           )}
-          {orders.length === 0 && <p style={{ color: "#94a3b8", fontStyle: "italic" }}>Aucune commande encore.</p>}
+          {orders.length === 0 && <p style={{ color: "#94a3b8", fontStyle: "italic" }}>{tr("Aucune commande encore.")}</p>}
           {filtrer(orders, recherche).map(ord => {
             const st = STATUT_ORDER[ord.statut] || STATUT_ORDER.en_attente;
             return (
@@ -449,27 +451,27 @@ export default function GestionProducer() {
                 <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
                   <div>
                     <div style={{ fontWeight: 600 }}>{ord.client_nom} {ord.client_telephone && <span style={{ fontSize: 12, color: "#64748b" }}>· {ord.client_telephone}</span>}</div>
-                    <div style={{ fontSize: 13, color: "#64748b" }}>{ord.produit_nom} · {ord.quantite} unités</div>
+                    <div style={{ fontSize: 13, color: "#64748b" }}>{ord.produit_nom} · {ord.quantite}{" "}{tr("unités")}</div>
                     <div style={{ fontSize: 13, color: COLOR, fontWeight: 700 }}>{fmtMoney(ord.montant_total)}</div>
-                    {ord.date_livraison_prevue && <div style={{ fontSize: 12, color: "#94a3b8" }}>Livraison prévue: {fmtDate(ord.date_livraison_prevue)}</div>}
+                    {ord.date_livraison_prevue && <div style={{ fontSize: 12, color: "#94a3b8" }}>{tr("Livraison prévue:")}{" "}{fmtDate(ord.date_livraison_prevue)}</div>}
                   </div>
                   <div style={{ display: "flex", flexDirection: "column", gap: 6, alignItems: "flex-end", marginLeft: 12 }}>
-                    <span style={{ background: st.bg, color: st.color, padding: "4px 10px", borderRadius: 12, fontSize: 12, fontWeight: 600, whiteSpace: "nowrap" }}>{st.label}</span>
+                    <span style={{ background: st.bg, color: st.color, padding: "4px 10px", borderRadius: 12, fontSize: 12, fontWeight: 600, whiteSpace: "nowrap" }}>{tr(st.label)}</span>
                     <button onClick={() => imprimerRecu({
                       titre: ord.statut === "livre" ? "Bon de livraison" : "Bon de commande", numero: ord.id, date: ord.date_livraison || ord.created_at,
                       etablissement: tenant || {}, couleur: COLOR, client: ord.client_nom, clientTelephone: ord.client_telephone,
                       details: ord.date_livraison_prevue ? [{ label: "Livraison prévue", valeur: fmtDate(ord.date_livraison_prevue) }] : [],
                       lignes: [{ libelle: ord.produit_nom || "Produit", quantite: ord.quantite, prixUnitaire: +ord.quantite ? Math.round((+ord.montant_total || 0) / +ord.quantite) : undefined, montant: +ord.montant_total || 0 }],
                       total: +ord.montant_total || 0, note: ord.notes,
-                    })} style={{ fontSize: 11, border: "1px solid #e2e8f0", background: "#f8fafc", borderRadius: 6, padding: "3px 8px", cursor: "pointer", fontWeight: 600 }}>🖨 {ord.statut === "livre" ? "Bon de livraison" : "Bon de commande"}</button>
+                    })} style={{ fontSize: 11, border: "1px solid #e2e8f0", background: "#f8fafc", borderRadius: 6, padding: "3px 8px", cursor: "pointer", fontWeight: 600 }}>🖨 {ord.statut === "livre" ? tr("Bon de livraison") : tr("Bon de commande")}</button>
                   </div>
                 </div>
                 {ord.statut !== "livre" && ord.statut !== "annule" && (
                   <div style={{ display: "flex", gap: 6, marginTop: 10, flexWrap: "wrap" }}>
-                    {ord.statut === "en_attente"    && <button onClick={() => patchOrder(ord.id, "en_production")} style={btn("#eff6ff", "#2563eb")}>En production</button>}
-                    {ord.statut === "en_production" && <button onClick={() => patchOrder(ord.id, "pret")}          style={btn("#f0fdf0", "#1a8f1a")}>Prêt</button>}
-                    {ord.statut === "pret"          && <button onClick={() => patchOrder(ord.id, "livre")}         style={btn(COLOR)}>Livré ✓</button>}
-                    <button onClick={() => patchOrder(ord.id, "annule")} style={btn("#fef2f2", "#dc2626")}>Annuler</button>
+                    {ord.statut === "en_attente"    && <button onClick={() => patchOrder(ord.id, "en_production")} style={btn("#eff6ff", "#2563eb")}>{tr("En production")}</button>}
+                    {ord.statut === "en_production" && <button onClick={() => patchOrder(ord.id, "pret")}          style={btn("#f0fdf0", "#1a8f1a")}>{tr("Prêt")}</button>}
+                    {ord.statut === "pret"          && <button onClick={() => patchOrder(ord.id, "livre")}         style={btn(COLOR)}>{tr("Livré ✓")}</button>}
+                    <button onClick={() => patchOrder(ord.id, "annule")} style={btn("#fef2f2", "#dc2626")}>{tr("Annuler")}</button>
                   </div>
                 )}
               </div>
@@ -483,30 +485,30 @@ export default function GestionProducer() {
         <div>
           <BarreRecherche valeur={recherche} onChange={setRecherche} />
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 16 }}>
-            <h2 style={{ margin: 0, fontSize: 18 }}>👷 Personnel</h2>
-            <button onClick={() => setShowAddStaff(true)} style={btn(COLOR)}>+ Ajouter</button>
+            <h2 style={{ margin: 0, fontSize: 18 }}>{tr("👷 Personnel")}</h2>
+            <button onClick={() => setShowAddStaff(true)} style={btn(COLOR)}>{tr("+ Ajouter")}</button>
           </div>
           {showAddStaff && (
             <div style={{ background: COLOR_BG, border: `1px solid ${COLOR_BDR}`, borderRadius: 10, padding: 16, marginBottom: 16 }}>
               <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>
-                <div><label style={{ fontSize: 12, color: "#64748b" }}>Nom *</label><input style={inp} value={stForm.nom} onChange={e => setStForm(f => ({ ...f, nom: e.target.value }))} /></div>
-                <div><label style={{ fontSize: 12, color: "#64748b" }}>Prénom</label><input style={inp} value={stForm.prenom} onChange={e => setStForm(f => ({ ...f, prenom: e.target.value }))} /></div>
-                <div><label style={{ fontSize: 12, color: "#64748b" }}>Poste</label>
+                <div><label style={{ fontSize: 12, color: "#64748b" }}>{tr("Nom *")}</label><input style={inp} value={stForm.nom} onChange={e => setStForm(f => ({ ...f, nom: e.target.value }))} /></div>
+                <div><label style={{ fontSize: 12, color: "#64748b" }}>{tr("Prénom")}</label><input style={inp} value={stForm.prenom} onChange={e => setStForm(f => ({ ...f, prenom: e.target.value }))} /></div>
+                <div><label style={{ fontSize: 12, color: "#64748b" }}>{tr("Poste")}</label>
                   <select style={inp} value={stForm.poste} onChange={e => setStForm(f => ({ ...f, poste: e.target.value }))}>
                     {["Ouvrier", "Chef d'atelier", "Technicien", "Contrôleur qualité", "Magasinier", "Directeur production"].map(p => <option key={p}>{p}</option>)}
                   </select>
                 </div>
-                <div><label style={{ fontSize: 12, color: "#64748b" }}>Téléphone</label><input style={inp} value={stForm.telephone} onChange={e => setStForm(f => ({ ...f, telephone: e.target.value }))} /></div>
-                <div><label style={{ fontSize: 12, color: "#64748b" }}>Salaire (GNF)</label><input style={inp} type="number" value={stForm.salaire} onChange={e => setStForm(f => ({ ...f, salaire: e.target.value }))} /></div>
+                <div><label style={{ fontSize: 12, color: "#64748b" }}>{tr("Téléphone")}</label><input style={inp} value={stForm.telephone} onChange={e => setStForm(f => ({ ...f, telephone: e.target.value }))} /></div>
+                <div><label style={{ fontSize: 12, color: "#64748b" }}>{tr("Salaire (GNF)")}</label><input style={inp} type="number" value={stForm.salaire} onChange={e => setStForm(f => ({ ...f, salaire: e.target.value }))} /></div>
               </div>
               <div style={{ display: "flex", gap: 8, marginTop: 12 }}>
-                <button onClick={saveStaff} disabled={saving} style={btn(COLOR)}>{saving ? "..." : "Ajouter"}</button>
-                <button onClick={() => setShowAddStaff(false)} style={btn("#e2e8f0", "#374151")}>Annuler</button>
+                <button onClick={saveStaff} disabled={saving} style={btn(COLOR)}>{saving ? "..." : tr("Ajouter")}</button>
+                <button onClick={() => setShowAddStaff(false)} style={btn("#e2e8f0", "#374151")}>{tr("Annuler")}</button>
               </div>
             </div>
           )}
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill,minmax(240px,1fr))", gap: 12 }}>
-            {staff.length === 0 && <p style={{ color: "#94a3b8", fontStyle: "italic" }}>Aucun membre du personnel.</p>}
+            {staff.length === 0 && <p style={{ color: "#94a3b8", fontStyle: "italic" }}>{tr("Aucun membre du personnel.")}</p>}
             {filtrer(staff, recherche).map(s => (
               <div key={s.id} style={{ background: "white", border: "1px solid #e2e8f0", borderRadius: 10, padding: 14 }}>
                 <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between" }}>
@@ -514,7 +516,7 @@ export default function GestionProducer() {
                     <div style={{ fontWeight: 600 }}>{s.nom} {s.prenom}</div>
                     <div style={{ fontSize: 13, color: COLOR }}>{s.poste}</div>
                     {s.telephone && <div style={{ fontSize: 12, color: "#64748b" }}>📞 {s.telephone}</div>}
-                    {s.salaire > 0 && <div style={{ fontSize: 12, color: "#64748b" }}>Salaire: {fmtMoney(s.salaire)}</div>}
+                    {s.salaire > 0 && <div style={{ fontSize: 12, color: "#64748b" }}>{tr("Salaire:")}{" "}{fmtMoney(s.salaire)}</div>}
                   </div>
                   <button onClick={() => deleteStaff(s.id)} style={{ background: "none", border: "none", cursor: "pointer", color: "#dc2626", fontSize: 18 }}>🗑</button>
                 </div>
@@ -529,27 +531,27 @@ export default function GestionProducer() {
         <div>
           <BarreRecherche valeur={recherche} onChange={setRecherche} />
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 16 }}>
-            <h2 style={{ margin: 0, fontSize: 18 }}>📣 Annonces</h2>
-            <button onClick={() => setShowAddAnn(true)} style={btn(COLOR)}>+ Publier</button>
+            <h2 style={{ margin: 0, fontSize: 18 }}>{tr("📣 Annonces")}</h2>
+            <button onClick={() => setShowAddAnn(true)} style={btn(COLOR)}>{tr("+ Publier")}</button>
           </div>
           {showAddAnn && (
             <div style={{ background: COLOR_BG, border: `1px solid ${COLOR_BDR}`, borderRadius: 10, padding: 16, marginBottom: 16 }}>
               <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
-                <div><label style={{ fontSize: 12, color: "#64748b" }}>Titre *</label><input style={inp} value={annForm.titre} onChange={e => setAnnForm(f => ({ ...f, titre: e.target.value }))} /></div>
-                <div><label style={{ fontSize: 12, color: "#64748b" }}>Contenu *</label><textarea style={{ ...inp, minHeight: 80, resize: "vertical" }} value={annForm.contenu} onChange={e => setAnnForm(f => ({ ...f, contenu: e.target.value }))} /></div>
-                <div><label style={{ fontSize: 12, color: "#64748b" }}>Type</label>
+                <div><label style={{ fontSize: 12, color: "#64748b" }}>{tr("Titre *")}</label><input style={inp} value={annForm.titre} onChange={e => setAnnForm(f => ({ ...f, titre: e.target.value }))} /></div>
+                <div><label style={{ fontSize: 12, color: "#64748b" }}>{tr("Contenu *")}</label><textarea style={{ ...inp, minHeight: 80, resize: "vertical" }} value={annForm.contenu} onChange={e => setAnnForm(f => ({ ...f, contenu: e.target.value }))} /></div>
+                <div><label style={{ fontSize: 12, color: "#64748b" }}>{tr("Type")}</label>
                   <select style={inp} value={annForm.type} onChange={e => setAnnForm(f => ({ ...f, type: e.target.value }))}>
                     {["general", "recrutement", "appel_offre", "evenement"].map(t => <option key={t}>{t}</option>)}
                   </select>
                 </div>
               </div>
               <div style={{ display: "flex", gap: 8, marginTop: 12 }}>
-                <button onClick={saveAnn} disabled={saving} style={btn(COLOR)}>{saving ? "..." : "Publier"}</button>
-                <button onClick={() => setShowAddAnn(false)} style={btn("#e2e8f0", "#374151")}>Annuler</button>
+                <button onClick={saveAnn} disabled={saving} style={btn(COLOR)}>{saving ? "..." : tr("Publier")}</button>
+                <button onClick={() => setShowAddAnn(false)} style={btn("#e2e8f0", "#374151")}>{tr("Annuler")}</button>
               </div>
             </div>
           )}
-          {announcements.length === 0 && <p style={{ color: "#94a3b8", fontStyle: "italic" }}>Aucune annonce.</p>}
+          {announcements.length === 0 && <p style={{ color: "#94a3b8", fontStyle: "italic" }}>{tr("Aucune annonce.")}</p>}
           {filtrer(announcements, recherche).map(a => (
             <div key={a.id} style={{ background: "white", border: "1px solid #e2e8f0", borderRadius: 10, padding: 14, marginBottom: 10 }}>
               <div style={{ fontWeight: 600 }}>{a.titre}</div>

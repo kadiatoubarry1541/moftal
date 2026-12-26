@@ -13,6 +13,7 @@ import { uploadToIDrive } from '../services/idriveStorage.js';
 import { notifierNouveauMessage } from '../services/notificationMessages.js';
 import { estResponsableQuartier, chefsParQuartier, estAdminPlateforme, normaliserLieu } from '../utils/responsablesQuartier.js';
 import { lirePersonne } from '../utils/lirePersonne.js';
+import { photoVisible } from '../utils/relationsFamille.js';
 
 // Événements du quartier : les messages de ces catégories peuvent recevoir des
 // participants (« Je participe »), enregistrés en base pour chaque personne.
@@ -118,6 +119,9 @@ router.get('/groups', async (req, res) => {
 
     // Normaliser : minuscule + sans accents → "TÉLIKO" = "teliko" = "Téliko" → même groupe
     const normalizedLocation = location ? normalizeLoc(location) : null;
+
+    // « Non spécifié » (compte sans quartier) n'est pas un lieu : jamais de groupe commun
+    if (normalizedLocation === 'non specifie') return res.json({ success: true, groups: [] });
 
     const where = { isActive: true };
     if (normalizedLocation) {
@@ -399,9 +403,12 @@ router.get('/groups/:id/messages', async (req, res) => {
     const participations = await participationsDe(evenements, req.user.numeroH);
 
     // Ajouter les noms des auteurs (et, pour un événement, ses participants)
+    // Photo de chaque auteur, une seule fois (jamais répétée à chaque message)
+    const photos = {};
     const messagesWithAuthors = await Promise.all(
       messages.map(async (msg) => {
-        const user = await lirePersonne(msg.numeroH, ['numeroH', 'prenom', 'nomFamille']);
+        const user = await lirePersonne(msg.numeroH, ['numeroH', 'prenom', 'nomFamille', 'photo', 'treeVisibility']);
+        photos[msg.numeroH] = photoVisible(user);
         const evenement = CATEGORIES_EVENEMENT.includes(msg.category);
         return {
           ...msg.toJSON(),
@@ -417,6 +424,7 @@ router.get('/groups/:id/messages', async (req, res) => {
 
     res.json({
       success: true,
+      photos,
       messages: messagesWithAuthors
     });
   } catch (error) {

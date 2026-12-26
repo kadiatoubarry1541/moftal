@@ -1,3 +1,4 @@
+import { useTraduction } from "../i18n/traduction";
 import { useEffect, useState } from "react";
 
 // Intercepte globalement les réponses API 402 (abonnement Gestion Interne non payé)
@@ -30,6 +31,7 @@ function installFetchGuard() {
 }
 
 export default function GestionPaymentGate() {
+  const { tr } = useTraduction();
   const [message, setMessage] = useState<string | null>(null);
 
   useEffect(() => {
@@ -69,11 +71,11 @@ export default function GestionPaymentGate() {
       >
         <div style={{ fontSize: 48, lineHeight: 1 }}>🔒</div>
         <h2 style={{ margin: "14px 0 8px", color: "#0f172a", fontSize: 19, fontWeight: 700 }}>
-          Abonnement à régler
+          {tr("Abonnement à régler")}
         </h2>
         <p style={{ color: "#475569", fontSize: 14, lineHeight: 1.55, margin: "0 0 6px" }}>{message}</p>
         <p style={{ color: "#64748b", fontSize: 12.5, lineHeight: 1.5, margin: "0 0 22px" }}>
-          Vos données restent conservées et seront de nouveau accessibles dès le règlement de votre abonnement.
+          {tr("Vos données restent conservées et seront de nouveau accessibles dès le règlement de votre abonnement.")}
         </p>
         <a
           href="/mes-comptes-pro"
@@ -88,7 +90,7 @@ export default function GestionPaymentGate() {
             fontSize: 14,
           }}
         >
-          Payer mon abonnement
+          {tr("Payer mon abonnement")}
         </a>
       </div>
     </div>

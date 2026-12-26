@@ -1,3 +1,4 @@
+import { useTraduction } from "../i18n/traduction";
 import { useState, useEffect, useRef, useCallback } from 'react'
 import { createPortal } from 'react-dom'
 import type { Socket } from 'socket.io-client'
@@ -33,6 +34,7 @@ async function serveursAppel(socket: Socket): Promise<RTCIceServer[]> {
 type CallState = 'calling' | 'receiving' | 'connected' | 'ended'
 
 export default function CallModal({ socket, currentUser, outgoingCall, incomingCall, adressesRecues, onClose }: CallModalProps) {
+  const { tr } = useTraduction()
   const [callState, setCallState] = useState<CallState>(outgoingCall ? 'calling' : 'receiving')
   const [enCommunication, setEnCommunication] = useState(false) // a décroché, connexion en cours
   const [isMuted, setIsMuted] = useState(false)
@@ -265,7 +267,7 @@ export default function CallModal({ socket, currentUser, outgoingCall, incomingC
           </div>
           <p className="text-white text-xl font-bold">{remoteName}</p>
           <p className="text-gray-400 text-sm mt-1">
-            {callState === 'calling' && (enCommunication ? 'Connexion...' : 'Appel en cours...')}
+            {callState === 'calling' && (enCommunication ? tr("Connexion...") : tr("Appel en cours..."))}
             {callState === 'receiving' && 'Appel entrant'}
             {callState === 'connected' && formatDuration(duration)}
             {callState === 'ended' && 'Appel terminé'}
@@ -292,11 +294,11 @@ export default function CallModal({ socket, currentUser, outgoingCall, incomingC
           {callState === 'receiving' ? (
             // Boutons répondre / refuser
             <div className="flex flex-wrap justify-around">
-              <button aria-label="Refuser l'appel" onClick={rejectCall}
+              <button aria-label={tr("Refuser l'appel")} onClick={rejectCall}
                 className="w-16 h-16 rounded-full bg-red-500 hover:bg-red-600 flex items-center justify-center text-2xl shadow-lg transition-transform active:scale-90">
                 📵
               </button>
-              <button aria-label="Décrocher" onClick={answerCall}
+              <button aria-label={tr("Décrocher")} onClick={answerCall}
                 className="w-16 h-16 rounded-full bg-green-500 hover:bg-green-600 flex items-center justify-center text-2xl shadow-lg transition-transform active:scale-90">
                 📞
               </button>
@@ -304,19 +306,19 @@ export default function CallModal({ socket, currentUser, outgoingCall, incomingC
           ) : (
             // Contrôles pendant l'appel
             <div className="flex flex-wrap justify-around items-center">
-              <button aria-label={isMuted ? 'Remettre le micro' : 'Couper le micro'} onClick={toggleMute}
+              <button aria-label={isMuted ? tr("Remettre le micro") : tr("Couper le micro")} onClick={toggleMute}
                 className={`w-12 h-12 rounded-full flex items-center justify-center text-xl transition-all ${isMuted ? 'bg-red-500' : 'bg-gray-700 hover:bg-gray-600'}`}>
                 {isMuted ? '🔇' : '🎤'}
               </button>
 
               {callType === 'video' && (
-                <button aria-label={isVideoOff ? 'Remettre la caméra' : 'Couper la caméra'} onClick={toggleVideo}
+                <button aria-label={isVideoOff ? tr("Remettre la caméra") : tr("Couper la caméra")} onClick={toggleVideo}
                   className={`w-12 h-12 rounded-full flex items-center justify-center text-xl transition-all ${isVideoOff ? 'bg-red-500' : 'bg-gray-700 hover:bg-gray-600'}`}>
                   {isVideoOff ? '📷' : '📹'}
                 </button>
               )}
 
-              <button aria-label="Raccrocher" onClick={() => endCall(true)}
+              <button aria-label={tr("Raccrocher")} onClick={() => endCall(true)}
                 className="w-16 h-16 rounded-full bg-red-500 hover:bg-red-600 flex items-center justify-center text-2xl shadow-lg transition-transform active:scale-90">
                 📵
               </button>

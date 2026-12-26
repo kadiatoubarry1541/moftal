@@ -1,3 +1,4 @@
+import { useTraduction } from "../i18n/traduction";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import BudgetPersonnel from "./BudgetPersonnel";
 import EmploiDuTemps from "./EmploiDuTemps";
@@ -48,6 +49,7 @@ const dateCourte = (iso: string) => {
  * Onglet « Mon budget » : le revenu partagé en parts (BudgetPersonnel).
  */
 export default function NotesPersonnelles({ onClose, genre }: { onClose: () => void; genre?: string }) {
+  const { tr } = useTraduction()
   const rubriques = useMemo(() => rubriquesPour(genre), [genre]);
   const [rubriqueActive, setRubriqueActive] = useState(rubriques[0].id);
   const [notes, setNotes] = useState<Note[]>([]);
@@ -68,11 +70,11 @@ export default function NotesPersonnelles({ onClose, genre }: { onClose: () => v
       if (res.ok && data.success) setNotes(data.notes || []);
       else setErreur(data.message || "Impossible de charger vos notes.");
     } catch {
-      setErreur("Impossible de charger vos notes : vérifiez votre connexion.");
+      setErreur(tr("Impossible de charger vos notes : vérifiez votre connexion."));
     } finally {
       setChargement(false);
     }
-  }, []);
+  }, [tr]);
 
   useEffect(() => { charger(); }, [charger]);
 
@@ -95,7 +97,7 @@ export default function NotesPersonnelles({ onClose, genre }: { onClose: () => v
         setBrouillons((b) => ({ ...b, [bloc]: "" }));
       } else alert(data.message || "La note n'a pas été enregistrée. Réessayez.");
     } catch {
-      alert("La note n'a pas été enregistrée : vérifiez votre connexion.");
+      alert(tr("La note n'a pas été enregistrée : vérifiez votre connexion."));
     } finally {
       setEnvoi(null);
     }
@@ -114,7 +116,7 @@ export default function NotesPersonnelles({ onClose, genre }: { onClose: () => v
       }
       alert(data.message || "La modification n'a pas été enregistrée. Réessayez.");
     } catch {
-      alert("La modification n'a pas été enregistrée : vérifiez votre connexion.");
+      alert(tr("La modification n'a pas été enregistrée : vérifiez votre connexion."));
     } finally {
       setOccupee(null);
     }
@@ -122,7 +124,7 @@ export default function NotesPersonnelles({ onClose, genre }: { onClose: () => v
   };
 
   const supprimer = async (id: string) => {
-    if (!confirm("Supprimer cette note ? C'est définitif.")) return;
+    if (!confirm(tr("Supprimer cette note ? C'est définitif."))) return;
     setOccupee(id);
     try {
       const res = await fetch(`${API_BASE}/api/notes-personnelles/${id}`, { method: "DELETE", headers: entetes() });
@@ -130,7 +132,7 @@ export default function NotesPersonnelles({ onClose, genre }: { onClose: () => v
       if (res.ok && data.success) setNotes((l) => l.filter((n) => n.id !== id));
       else alert(data.message || "La note n'a pas été supprimée. Réessayez.");
     } catch {
-      alert("La note n'a pas été supprimée : vérifiez votre connexion.");
+      alert(tr("La note n'a pas été supprimée : vérifiez votre connexion."));
     } finally {
       setOccupee(null);
     }
@@ -149,10 +151,10 @@ export default function NotesPersonnelles({ onClose, genre }: { onClose: () => v
     <div className="fixed inset-0 z-50 bg-white dark:bg-gray-900 flex flex-col">
       <div className="flex items-center gap-2 bg-gradient-to-r from-emerald-600 to-teal-700 text-white px-3 py-3 shadow flex-shrink-0"
         style={{ paddingTop: "max(12px, env(safe-area-inset-top))" }}>
-        <button type="button" onClick={onClose} className="text-3xl leading-none px-2" aria-label="Retour au Noyau">‹</button>
+        <button type="button" onClick={onClose} className="text-3xl leading-none px-2" aria-label={tr("Retour au Noyau")}>‹</button>
         <div className="min-w-0 flex-1">
-          <p className="font-bold truncate">🔒 Mes notes personnelles</p>
-          <p className="text-xs text-emerald-100">Visible uniquement par vous</p>
+          <p className="font-bold truncate">{tr("🔒 Mes notes personnelles")}</p>
+          <p className="text-xs text-emerald-100">{tr("Visible uniquement par vous")}</p>
         </div>
       </div>
 
@@ -195,11 +197,11 @@ export default function NotesPersonnelles({ onClose, genre }: { onClose: () => v
 
       <div className="flex-1 overflow-y-auto">
         {chargement ? (
-          <p className="p-8 text-center text-emerald-600">Chargement de vos notes…</p>
+          <p className="p-8 text-center text-emerald-600">{tr("Chargement de vos notes…")}</p>
         ) : erreur ? (
           <div className="p-8 text-center">
             <p className="text-red-600 text-sm mb-3">{erreur}</p>
-            <button type="button" onClick={charger} className="px-4 py-2 rounded-lg bg-emerald-600 text-white text-sm font-semibold">Réessayer</button>
+            <button type="button" onClick={charger} className="px-4 py-2 rounded-lg bg-emerald-600 text-white text-sm font-semibold">{tr("Réessayer")}</button>
           </div>
         ) : (
           <div className="max-w-3xl mx-auto p-3 space-y-4">
@@ -229,7 +231,7 @@ export default function NotesPersonnelles({ onClose, genre }: { onClose: () => v
                         <li key={n.id} className={`flex items-start gap-3 px-4 py-3 ${occupee === n.id ? "opacity-50" : ""}`}>
                           <input type="checkbox" checked={n.fait} disabled={occupee === n.id}
                             onChange={() => modifier(n.id, { fait: !n.fait })}
-                            className="mt-1 h-5 w-5 accent-emerald-600 shrink-0" aria-label="Marquer comme fait" />
+                            className="mt-1 h-5 w-5 accent-emerald-600 shrink-0" aria-label={tr("Marquer comme fait")} />
                           <div className="min-w-0 flex-1">
                             {edition?.id === n.id ? (
                               <div className="space-y-2">
@@ -238,9 +240,9 @@ export default function NotesPersonnelles({ onClose, genre }: { onClose: () => v
                                   className="w-full rounded-lg border border-gray-300 dark:border-gray-600 dark:bg-gray-900 dark:text-white p-2 text-sm" />
                                 <div className="flex flex-wrap gap-2">
                                   <button type="button" onClick={enregistrerEdition} disabled={!edition.texte.trim() || occupee === n.id}
-                                    className="px-3 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-semibold disabled:opacity-50">Enregistrer</button>
+                                    className="px-3 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-semibold disabled:opacity-50">{tr("Enregistrer")}</button>
                                   <button type="button" onClick={() => setEdition(null)}
-                                    className="px-3 py-1.5 rounded-lg border border-gray-200 text-gray-600 dark:text-gray-300 text-xs font-semibold">Annuler</button>
+                                    className="px-3 py-1.5 rounded-lg border border-gray-200 text-gray-600 dark:text-gray-300 text-xs font-semibold">{tr("Annuler")}</button>
                                 </div>
                               </div>
                             ) : (
@@ -253,9 +255,9 @@ export default function NotesPersonnelles({ onClose, genre }: { onClose: () => v
                           {edition?.id !== n.id && (
                             <div className="flex flex-wrap gap-1 shrink-0">
                               <button type="button" onClick={() => setEdition({ id: n.id, texte: n.texte })} disabled={occupee === n.id}
-                                className="w-8 h-8 rounded-full text-gray-500 hover:bg-gray-100 dark:hover:bg-gray-700" aria-label="Modifier">✏️</button>
+                                className="w-8 h-8 rounded-full text-gray-500 hover:bg-gray-100 dark:hover:bg-gray-700" aria-label={tr("Modifier")}>✏️</button>
                               <button type="button" onClick={() => supprimer(n.id)} disabled={occupee === n.id}
-                                className="w-8 h-8 rounded-full text-gray-500 hover:bg-red-50 dark:hover:bg-red-900/30" aria-label="Supprimer">🗑️</button>
+                                className="w-8 h-8 rounded-full text-gray-500 hover:bg-red-50 dark:hover:bg-red-900/30" aria-label={tr("Supprimer")}>🗑️</button>
                             </div>
                           )}
                         </li>
@@ -267,11 +269,11 @@ export default function NotesPersonnelles({ onClose, genre }: { onClose: () => v
                     onSubmit={(e) => { e.preventDefault(); ajouter(b.id); }}>
                     <input type="text" value={brouillons[b.id]} maxLength={2000}
                       onChange={(e) => setBrouillons((x) => ({ ...x, [b.id]: e.target.value }))}
-                      placeholder={b.id === "a_faire" ? "Écrire une chose à faire…" : "Écrire une chose à ne jamais faire…"}
+                      placeholder={b.id === "a_faire" ? tr("Écrire une chose à faire…") : tr("Écrire une chose à ne jamais faire…")}
                       className="min-w-0 flex-1 rounded-xl border border-gray-200 dark:border-gray-600 dark:bg-gray-900 dark:text-white px-3 py-2 text-sm" />
                     <button type="submit" disabled={!brouillons[b.id].trim() || envoi !== null}
                       className={`shrink-0 px-4 py-2 rounded-xl text-white text-sm font-semibold disabled:opacity-50 ${b.bouton}`}>
-                      {envoi === b.id ? "…" : "＋ Ajouter"}
+                      {envoi === b.id ? "…" : tr("＋ Ajouter")}
                     </button>
                   </form>
                 </section>

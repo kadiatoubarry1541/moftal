@@ -1,3 +1,4 @@
+import { useTraduction } from "../i18n/traduction";
 import BoutonRetour from '../components/BoutonRetour';
 import { useState, useEffect, useRef } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
@@ -105,6 +106,7 @@ type LieuTabId = 'quartier-1' | 'quartier-2' | 'quartier-3';
 // Récit : l'histoire des enfants d'Adam (même page qu'avant, déplacée depuis Solidarité)
 
 export default function TerreAdam() {
+  const { tr } = useTraduction()
   const { t } = useI18n();
   useMarquerVu('terreAdam');
   const [userData, setUserData] = useState<UserData | null>(null);
@@ -294,7 +296,7 @@ export default function TerreAdam() {
 
       // ❌ Les défunts n'ont pas de compte et ne peuvent pas accéder à cette page
       if (cachedUser.type === 'defunt' || cachedUser.isDeceased || cachedUser.numeroHD) {
-        alert("⚠️ Les défunts n'ont pas de compte. Leurs informations sont dans l'arbre généalogique.");
+        alert(tr("⚠️ Les défunts n'ont pas de compte. Leurs informations sont dans l'arbre généalogique."));
         navigate("/");
         return;
       }
@@ -484,7 +486,7 @@ export default function TerreAdam() {
       }
     } catch (error) {
       console.error('Erreur lors de l\'upload du logo:', error);
-      alert("Erreur réseau lors de l'envoi du logo");
+      alert(tr("Erreur réseau lors de l'envoi du logo"));
     } finally {
       setUploadingLogo(false);
     }
@@ -551,7 +553,7 @@ export default function TerreAdam() {
         id: `quartier-${i + 1}`,
         icone: '🏠',
         logo: code ? urlLogo(quartierTabLogos[code]) : null,
-        nom: loc?.name || (isRealLieu(code) ? String(code).trim() : `Résidence ${i + 1}`),
+        nom: loc?.name || (isRealLieu(code) ? String(code).trim() : `${tr("Résidence")} ${i + 1}`),
         niveau: t('terre_adam.default_quartier'),
         visible: isAdmin || isRealLieu(code),
       };
@@ -582,7 +584,7 @@ export default function TerreAdam() {
       niveaux.push({
         scope: 'quartier',
         location: code || `quartier-${i + 1}`,
-        locationName: (code && findLocationByCode(code)?.name) || code || `Résidence ${i + 1}`,
+        locationName: (code && findLocationByCode(code)?.name) || code || `${tr("Résidence")} ${i + 1}`,
       });
     });
     const nomSp = userSousPrefecture?.name || userData?.sousPrefecture || (userData?.pays ? getCountryGeoLabels(userData.pays).level3.label : t('terre_adam.default_commune'));
@@ -609,7 +611,7 @@ export default function TerreAdam() {
   };
 
   const gererExemples = async (action: 'publier' | 'retirer') => {
-    if (action === 'retirer' && !window.confirm('Retirer toutes les publications d\'exemple de la page Terre ?')) return;
+    if (action === 'retirer' && !window.confirm(tr("Retirer toutes les publications d'exemple de la page Terre ?"))) return;
     setExemplesBusy(true);
     setExemplesMsg(null);
     try {
@@ -620,7 +622,7 @@ export default function TerreAdam() {
       });
       const d = await res.json().catch(() => ({}));
       if (!res.ok || !d.success) {
-        setExemplesMsg(`❌ ${d.message || 'Erreur du serveur'}`);
+        setExemplesMsg(`❌ ${d.message || tr("Erreur du serveur")}`);
         return;
       }
       setExemplesMsg(action === 'publier'
@@ -643,7 +645,7 @@ export default function TerreAdam() {
           : recitOuvert
           ? { icone: '📜', nom: t('famille.menu.recit') }
           : activeTab === 'lieux'
-          ? { icone: '🏠', nom: activeQuartierName || `Résidence ${activeQuartierSlotNum}` }
+          ? { icone: '🏠', nom: activeQuartierName || tr("Résidence {n}", { n: activeQuartierSlotNum }) }
           : { icone: niveauxInfo[activeTab].icone, nom: niveauxInfo[activeTab].nom };
         const idActif = tribuOuverte ? 'tribu' : recitOuvert ? 'recit' : activeTab === 'lieux' ? activeLieuTab : activeTab;
         // Page Quartier : le groupe (logo, nom, membres) est dans cette seule barre
@@ -674,7 +676,7 @@ export default function TerreAdam() {
                       className="relative w-9 h-9 rounded-full bg-emerald-500 flex items-center justify-center text-white font-bold text-base flex-shrink-0 overflow-hidden"
                     >
                       {logoEntete ? (
-                        <img src={logoEntete} alt="Logo du quartier" className="w-full h-full object-cover" />
+                        <img src={logoEntete} alt={tr("Logo du quartier")} className="w-full h-full object-cover" />
                       ) : (
                         (groupeEntete.title || groupeEntete.name || '?').charAt(0).toUpperCase()
                       )}
@@ -691,7 +693,7 @@ export default function TerreAdam() {
                         {groupeEntete.title || groupeEntete.name}
                       </span>
                       <span style={{ display: 'block', fontSize: 11, color: '#94a3b8', lineHeight: 1.2 }}>
-                        {nbMembres(groupeEntete)} membre{nbMembres(groupeEntete) > 1 ? 's' : ''}
+                        {tr(nbMembres(groupeEntete) > 1 ? "{n} membres" : "{n} membre", { n: nbMembres(groupeEntete) })}
                       </span>
                     </button>
                   </>
@@ -704,8 +706,8 @@ export default function TerreAdam() {
                   <button
                     type="button"
                     onClick={() => navigate('/quartier')}
-                    aria-label="Responsables du quartier"
-                    title="Responsables du quartier"
+                    aria-label={tr("Responsables du quartier")}
+                    title={tr("Responsables du quartier")}
                     style={{ background: 'rgba(255,255,255,0.1)', border: 'none', borderRadius: 9999, padding: '4px 8px', cursor: 'pointer', fontSize: 16, lineHeight: 1, flexShrink: 0 }}
                   >
                     👑
@@ -715,8 +717,8 @@ export default function TerreAdam() {
                 <button
                   type="button"
                   onClick={() => setMenuOuvert(true)}
-                  aria-label="Autres pages"
-                  style={{ position: 'relative', background: 'none', border: 'none', padding: 8, marginRight: -8, cursor: 'pointer', display: 'flex', flexDirection: 'column', gap: 4 }}
+                  aria-label={tr("Autres pages")}
+                  style={{ position: 'relative', background: 'none', border: 'none', padding: 8, marginRight: -8, cursor: 'pointer', display: 'flex', flexDirection: 'column', justifyContent: 'center', flexShrink: 0, gap: 4 }}
                 >
                   <span style={{ display: 'block', width: 22, height: 2.5, borderRadius: 2, background: 'white' }} />
                   <span style={{ display: 'block', width: 22, height: 2.5, borderRadius: 2, background: 'white' }} />
@@ -802,16 +804,16 @@ export default function TerreAdam() {
       <div key={exemplesCle} className="max-w-7xl mx-auto px-2 sm:px-4 py-2 sm:py-4" hidden={pageAPart}>
         {isAdmin && (
           <div className="mb-2 p-2.5 rounded-xl bg-amber-50 border border-amber-200">
-            <p className="text-xs font-bold text-amber-900">🧪 Publications d'exemple (visible par l'admin)</p>
-            <p className="text-[11px] text-amber-800 mt-0.5">Remplit chaque niveau — quartier, sous-préfecture, préfecture, région, pays, continent et Monde — pour voir le rendu.</p>
+            <p className="text-xs font-bold text-amber-900">{tr("🧪 Publications d'exemple (visible par l'admin)")}</p>
+            <p className="text-[11px] text-amber-800 mt-0.5">{tr("Remplit chaque niveau — quartier, sous-préfecture, préfecture, région, pays, continent et Monde — pour voir le rendu.")}</p>
             <div className="flex flex-wrap gap-2 mt-2">
               <button type="button" disabled={exemplesBusy} onClick={() => gererExemples('publier')}
                 className="px-3 py-1.5 rounded-full bg-amber-600 text-white text-xs font-semibold disabled:opacity-50">
-                {exemplesBusy ? '…' : '➕ Publier les exemples'}
+                {exemplesBusy ? '…' : tr("➕ Publier les exemples")}
               </button>
               <button type="button" disabled={exemplesBusy} onClick={() => gererExemples('retirer')}
                 className="px-3 py-1.5 rounded-full bg-white border border-amber-300 text-amber-800 text-xs font-semibold disabled:opacity-50">
-                🗑️ Retirer les exemples
+                {tr("🗑️ Retirer les exemples")}
               </button>
             </div>
             {exemplesMsg && <p className="text-[11px] mt-1.5 text-amber-900">{exemplesMsg}</p>}
@@ -838,7 +840,7 @@ export default function TerreAdam() {
                             ref={quartierDevRef}
                             scope="quartier"
                             location={code || `quartier-${slotNum}`}
-                            locationName={name || `Résidence ${slotNum}`}
+                            locationName={name || tr("Résidence {n}", { n: slotNum })}
                             isJournalist={isJournalist}
                             isAdmin={isAdmin}
                             higherLevels={higherLevelsFrom('quartier')}
@@ -858,14 +860,14 @@ export default function TerreAdam() {
                                 onClick={() => { setFilterScope('all'); loadGroups(); }}
                                 className={`px-3 py-1 rounded-full text-xs font-medium transition-colors ${filterScope === 'all' ? 'bg-emerald-600 text-white' : 'bg-gray-100 text-gray-600 hover:bg-gray-200'}`}
                               >
-                                🌍 Tout
+                                {tr("🌍 Tout")}
                               </button>
                               <button
                                 type="button"
                                 onClick={() => { setFilterScope('quartier'); loadGroups(); }}
                                 className={`px-3 py-1 rounded-full text-xs font-medium transition-colors ${filterScope === 'quartier' ? 'bg-emerald-600 text-white' : 'bg-gray-100 text-gray-600 hover:bg-gray-200'}`}
                               >
-                                🏘️ Ce quartier
+                                {tr("🏘️ Ce quartier")}
                               </button>
                             </div>
                           </div>
@@ -896,7 +898,7 @@ export default function TerreAdam() {
                             <QuartierActualites
                               scope="quartier"
                               location={activeQuartierCode || `quartier-${activeQuartierSlotNum}`}
-                              locationName={activeQuartierName || `Résidence ${activeQuartierSlotNum}`}
+                              locationName={activeQuartierName || tr("Résidence {n}", { n: activeQuartierSlotNum })}
                               isJournalist={isJournalist}
                               isAdmin={isAdmin}
                             />
@@ -1055,7 +1057,7 @@ export default function TerreAdam() {
             <div className="flex-1 overflow-y-auto p-5 flex flex-col items-center gap-5">
               <label className={`relative w-24 h-24 rounded-full bg-emerald-500 flex items-center justify-center text-white font-bold text-3xl overflow-hidden ${canEditLogo ? 'cursor-pointer' : ''}`}>
                 {logoSrc ? (
-                  <img src={logoSrc} alt="Logo du quartier" className="w-full h-full object-cover" />
+                  <img src={logoSrc} alt={tr("Logo du quartier")} className="w-full h-full object-cover" />
                 ) : (
                   (selectedGroup.title || selectedGroup.name || '?').charAt(0).toUpperCase()
                 )}
@@ -1070,11 +1072,11 @@ export default function TerreAdam() {
                   onClick={() => quartierLogoInputRef.current?.click()}
                   className="text-emerald-700 text-sm font-semibold -mt-3"
                 >
-                  📷 Changer la photo
+                  {tr("📷 Changer la photo")}
                 </button>
               )}
               <p className="text-gray-500 text-sm -mt-2">
-                {nbMembres(selectedGroup)} membre{nbMembres(selectedGroup) > 1 ? 's' : ''}
+                {tr(nbMembres(selectedGroup) > 1 ? "{n} membres" : "{n} membre", { n: nbMembres(selectedGroup) })}
               </p>
               <div className="w-full max-w-sm space-y-3">
                 {/* Liste des membres : seulement les 3 responsables du quartier */}
@@ -1102,7 +1104,7 @@ export default function TerreAdam() {
                   className="w-full flex items-center justify-between gap-3 p-4 bg-gradient-to-r from-green-700 to-emerald-600 rounded-xl shadow"
                 >
                   <span className="flex items-center gap-3 font-bold text-white text-sm">
-                    {isAdmin || selectedGroup.estResponsable ? t('terre_adam.caisse') : '💰 Déposer pour le quartier'}
+                    {isAdmin || selectedGroup.estResponsable ? t('terre_adam.caisse') : tr("💰 Déposer pour le quartier")}
                   </span>
                   <span className="text-white/80">›</span>
                 </button>
@@ -1168,7 +1170,7 @@ export default function TerreAdam() {
             <div className="bg-emerald-700 px-4 py-3 flex items-center justify-between flex-shrink-0">
               <div>
                 <h2 className="text-white font-bold text-base">{t('terre_adam.group_members')}</h2>
-                <p className="text-emerald-200 text-xs mt-0.5">{nbMembres(selectedGroup)} personne{nbMembres(selectedGroup) > 1 ? 's' : ''}</p>
+                <p className="text-emerald-200 text-xs mt-0.5">{tr(nbMembres(selectedGroup) > 1 ? "{n} personnes" : "{n} personne", { n: nbMembres(selectedGroup) })}</p>
               </div>
               <button onClick={() => setShowMembersList(false)} className="text-white text-2xl font-bold leading-none">×</button>
             </div>

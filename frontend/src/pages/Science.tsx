@@ -1,3 +1,4 @@
+import { useTraduction } from "../i18n/traduction";
 import BoutonRetour from '../components/BoutonRetour';
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
@@ -40,6 +41,7 @@ interface ScienceComment {
 }
 
 export default function Science() {
+  const { tr } = useTraduction()
   const { t } = useI18n();
   // Le serveur n'a pas répondu : on l'affiche (jamais de fausses données)
   const [erreurChargement, setErreurChargement] = useState(false);
@@ -64,7 +66,7 @@ export default function Science() {
     } else {
       try {
         await navigator.clipboard.writeText(url);
-        alert('Lien copié !');
+        alert(tr("Lien copié !"));
       } catch {
         alert(url);
       }
@@ -171,7 +173,7 @@ export default function Science() {
       });
       
       if (response.ok) {
-        alert('Permission accordée avec succès !');
+        alert(tr("Permission accordée avec succès !"));
         setShowPermissionForm(false);
         setNewPermission({
           numeroH: '',
@@ -184,7 +186,7 @@ export default function Science() {
       }
     } catch (error) {
       console.error('Erreur:', error);
-      alert('Erreur lors de l\'octroi de permission');
+      alert(tr("Erreur lors de l'octroi de permission"));
     }
   };
 
@@ -244,7 +246,7 @@ export default function Science() {
       // Vérifier la taille du fichier (max 100MB)
       const maxSize = 100 * 1024 * 1024; // 100MB
       if (file.size > maxSize) {
-        alert(`Le fichier est trop volumineux. Taille maximale: 100MB. Votre fichier: ${(file.size / 1024 / 1024).toFixed(2)}MB`);
+        alert(tr("Le fichier est trop volumineux (maximum 100 Mo). Votre fichier : {n} Mo", { n: (file.size / 1024 / 1024).toFixed(2) }));
         e.target.value = ''; // Réinitialiser l'input
         return;
       }
@@ -258,7 +260,7 @@ export default function Science() {
     
     // Validation améliorée
     if (newPost.type === 'text' && !newPost.title && !newPost.content) {
-      alert('Veuillez remplir au moins le titre ou le contenu pour un post texte');
+      alert(tr("Veuillez remplir au moins le titre ou le contenu pour un post texte"));
       return;
     }
     
@@ -270,7 +272,7 @@ export default function Science() {
     try {
       const token = localStorage.getItem("token");
       if (!token) {
-        alert('Vous devez être connecté pour publier');
+        alert(tr("Vous devez être connecté pour publier"));
         return;
       }
       
@@ -307,7 +309,7 @@ export default function Science() {
       const responseData = await response.json();
 
       if (response.ok) {
-        alert('Post créé avec succès !');
+        alert(tr("Post créé avec succès !"));
         setShowCreatePost(false);
         setShowMediaCapture(false);
         setSelectedFile(null);
@@ -373,7 +375,7 @@ export default function Science() {
                   onClick={handleCreatePost}
                   className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg transition-colors flex items-center gap-2"
                 >
-                  ➕ Nouveau Post
+                  {tr("➕ Nouveau Post")}
                 </button>
               )}
               {isAdmin && (
@@ -381,13 +383,13 @@ export default function Science() {
                   onClick={() => setShowPermissionForm(true)}
                   className="bg-purple-600 hover:bg-purple-700 text-white px-4 py-2 rounded-lg transition-colors flex items-center gap-2"
                 >
-                  🔐 Accorder une permission
+                  {tr("🔐 Accorder une permission")}
                 </button>
               )}
               {!hasPermission && !isAdmin && (
                 <div className="bg-yellow-50 border border-yellow-200 rounded-lg px-4 py-2">
                   <p className="text-yellow-800 text-sm">
-                    ⚠️ Vous n'avez pas la permission de publier
+                    {tr("⚠️ Vous n'avez pas la permission de publier")}
                   </p>
                 </div>
               )}
@@ -396,7 +398,7 @@ export default function Science() {
                 onClick={() => navigate('/moi')}
                 className="bg-gray-100 hover:bg-gray-200 text-gray-700 px-4 py-2 rounded-lg transition-colors whitespace-nowrap shrink-0"
               >
-                ← Retour
+                {tr("← Retour")}
               </button>
               )}
             </div>
@@ -423,7 +425,7 @@ export default function Science() {
                 }`}
               >
                 <span className="text-base sm:text-lg">{tab.icon}</span>
-                <span className="text-center leading-tight">{tab.label}</span>
+                <span className="text-center leading-tight">{tr(tab.label)}</span>
               </button>
             ))}
           </nav>
@@ -547,7 +549,7 @@ export default function Science() {
                             })}
                             className="text-xs text-blue-600 hover:text-blue-800"
                           >
-                            {expandedComments.has(post.id) ? 'Masquer les commentaires' : `Voir ${post.comments.length} commentaire${post.comments.length > 1 ? 's' : ''} →`}
+                            {expandedComments.has(post.id) ? tr("Masquer les commentaires") : tr("Voir {n} commentaire(s) →", { n: post.comments.length })}
                           </button>
                           {expandedComments.has(post.id) && (
                             <div className="mt-2 space-y-2">
@@ -574,13 +576,13 @@ export default function Science() {
                     onClick={handleCreatePost}
                     className="bg-blue-600 hover:bg-blue-700 text-white px-6 py-3 rounded-lg transition-colors"
                   >
-                    Créer le premier post
+                    {tr("Créer le premier post")}
                   </button>
                 )}
                 {!hasPermission && !isAdmin && (
                   <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-4 max-w-md mx-auto">
                     <p className="text-yellow-800 text-sm">
-                      ⚠️ Vous n'avez pas la permission de publier. Contactez un administrateur pour obtenir l'autorisation.
+                      {tr("⚠️ Vous n'avez pas la permission de publier. Contactez un administrateur pour obtenir l'autorisation.")}
                     </p>
                   </div>
                 )}
@@ -596,7 +598,7 @@ export default function Science() {
           <div className="bg-white rounded-lg p-6 w-full max-w-3xl max-h-[90vh] overflow-y-auto">
             <div className="flex justify-between items-center mb-6">
               <h3 className="text-2xl font-bold text-gray-900">
-              📝 Nouveau Post - {tabInfo.title}
+              {tr("📝 Nouveau Post -")}{" "}{tabInfo.title}
             </h3>
               <button
                 onClick={() => {
@@ -614,7 +616,7 @@ export default function Science() {
               {/* Titre */}
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">
-                  Titre du post *
+                  {tr("Titre du post *")}
                 </label>
                 <input
                   type="text"
@@ -628,7 +630,7 @@ export default function Science() {
               {/* Sélection du type de contenu avec cartes visuelles */}
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-3">
-                  Type de contenu *
+                  {tr("Type de contenu *")}
                 </label>
                 <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
                   <button
@@ -686,7 +688,7 @@ export default function Science() {
               {(newPost.type === 'image' || newPost.type === 'video' || newPost.type === 'audio') && (
                 <div className="bg-gradient-to-br from-blue-50 to-indigo-50 rounded-lg border-2 border-blue-200 p-6">
                   <label className="block text-sm font-medium text-gray-700 mb-3">
-                    {newPost.type === 'image' ? '📷' : newPost.type === 'video' ? '🎥' : '🎵'} Fichier média
+                    {newPost.type === 'image' ? '📷' : newPost.type === 'video' ? '🎥' : '🎵'}{" "}{tr("Fichier média")}
                   </label>
                   <div className="space-y-3">
                     <div className="flex gap-3">
@@ -695,10 +697,10 @@ export default function Science() {
                       onClick={() => setShowMediaCapture(true)}
                         className="flex-1 px-4 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors flex items-center justify-center gap-2 font-medium"
                     >
-                        📷 Capturer
+                        {tr("📷 Capturer")}
                     </button>
                       <label className="flex-1 px-4 py-3 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors flex items-center justify-center gap-2 font-medium cursor-pointer">
-                        📁 Choisir un fichier
+                        {tr("📁 Choisir un fichier")}
                     <input
                       type="file"
                       accept={newPost.type === 'image' ? 'image/*' : newPost.type === 'video' ? 'video/*' : 'audio/*'}
@@ -727,14 +729,14 @@ export default function Science() {
               {/* Zone pour le contenu texte */}
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">
-                  Contenu {newPost.type === 'text' && '*'}
+                  {tr("Contenu")}{" "}{newPost.type === 'text' && '*'}
                 </label>
                 <textarea
                   value={newPost.content}
                   onChange={(e) => setNewPost({...newPost, content: e.target.value})}
                   className="w-full border border-gray-300 rounded-lg px-4 py-3 focus:outline-none focus:ring-2 focus:ring-blue-500"
                   rows={6}
-                  placeholder={newPost.type === 'text' ? "Rédigez votre post scientifique..." : "Ajoutez une description ou un commentaire (optionnel)..."}
+                  placeholder={newPost.type === 'text' ? tr("Rédigez votre post scientifique...") : tr("Ajoutez une description ou un commentaire (optionnel)...")}
                 />
               </div>
             </div>
@@ -748,7 +750,7 @@ export default function Science() {
                 }}
                 className="flex-1 bg-gray-300 hover:bg-gray-400 text-gray-700 py-3 px-4 rounded-lg transition-colors font-medium"
               >
-                Annuler
+                {tr("Annuler")}
               </button>
               <button
                 onClick={() => submitCreatePost()}
@@ -834,13 +836,13 @@ export default function Science() {
                   onClick={grantPermission}
                   className="px-6 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors duration-200"
                 >
-                  ✅ Accorder la permission
+                  {tr("✅ Accorder la permission")}
                 </button>
                 <button
                   onClick={() => setShowPermissionForm(false)}
                   className="px-6 py-2 bg-gray-500 text-white rounded-lg hover:bg-gray-600 transition-colors duration-200"
                 >
-                  ❌ Annuler
+                  {tr("❌ Annuler")}
                 </button>
               </div>
             </div>

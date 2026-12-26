@@ -1,3 +1,4 @@
+import { useTraduction } from "../../i18n/traduction";
 import { useState, useEffect, useRef, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { config } from '../../config/api';
@@ -116,6 +117,7 @@ function calculateAge(dateNaissance?: string): number | null {
 }
 
 export default function Inspir() {
+  const { tr } = useTraduction()
   const navigate = useNavigate();
   const [userData, setUserData] = useState<UserData | null>(null);
   const [loading, setLoading] = useState(true);
@@ -245,7 +247,7 @@ export default function Inspir() {
   // Publier un livre
   const handlePublierLivre = async () => {
     if (!livreTitre.trim() || !livreFile) {
-      alert('Le titre et le fichier PDF sont obligatoires.');
+      alert(tr("Le titre et le fichier PDF sont obligatoires."));
       return;
     }
     setSendingLivre(true);
@@ -280,7 +282,7 @@ export default function Inspir() {
         alert(err.message || `Erreur ${res.status}`);
       }
     } catch {
-      alert('Erreur réseau.');
+      alert(tr("Erreur réseau."));
     } finally {
       setSendingLivre(false);
     }
@@ -374,7 +376,7 @@ export default function Inspir() {
     input.value = '';
     if (!file) return;
     const type = typeDuFichier(file);
-    if (!type) { alert('Choisissez une photo, une vidéo ou un audio.'); return; }
+    if (!type) { alert(tr("Choisissez une photo, une vidéo ou un audio.")); return; }
     if (type === 'image') { setMediaFile(file); return; }
     const max = type === 'video' ? DUREE_MAX_VIDEO : DUREE_MAX_AUDIO;
     const el = document.createElement(type === 'video' ? 'video' : 'audio');
@@ -382,7 +384,7 @@ export default function Inspir() {
     el.onloadedmetadata = () => {
       URL.revokeObjectURL(el.src);
       if (isFinite(el.duration) && el.duration > max) {
-        alert(type === 'video' ? 'La vidéo ne doit pas dépasser 1 minute.' : `L'audio ne doit pas dépasser ${DUREE_MAX_AUDIO} secondes.`);
+        alert(type === 'video' ? 'La vidéo ne doit pas dépasser 1 minute.' : tr("L'audio ne doit pas dépasser {n} secondes.", { n: DUREE_MAX_AUDIO }));
         return;
       }
       setMediaFile(file);
@@ -419,12 +421,12 @@ export default function Inspir() {
       if (res.ok) {
         const data = await res.json();
         if (data.success) { resetForm(); setComposer(false); await loadPosts(); }
-        else alert("Erreur lors de la publication.");
+        else alert(tr("Erreur lors de la publication."));
       } else {
         const err = await res.json().catch(() => ({}));
         alert(err.message || `Erreur ${res.status}`);
       }
-    } catch { alert("Erreur réseau. Vérifiez que le backend est démarré."); }
+    } catch { alert(tr("Connexion impossible. Vérifiez votre connexion internet, puis réessayez.")); }
     finally { setSending(false); }
   };
 
@@ -446,7 +448,7 @@ export default function Inspir() {
         <BoutonRetour forme="sombre" className="absolute top-3 left-2" />
         <div className="text-center">
           <div className="w-12 h-12 border-4 border-blue-500 border-t-transparent rounded-full animate-spin mx-auto mb-4" />
-          <p className="text-gray-500">Chargement...</p>
+          <p className="text-gray-500">{tr("Chargement...")}</p>
         </div>
       </div>
     );
@@ -460,20 +462,20 @@ export default function Inspir() {
         <div className="max-w-3xl lg:max-w-6xl mx-auto px-4 py-3 flex items-center gap-1">
           <BoutonRetour forme="sombre" secours="/famille" className="-ml-3" />
           <div className="min-w-0 flex-1">
-            <h1 className="text-xl font-black text-gray-900">🤝 Inspir</h1>
-            <p className="text-gray-500 text-xs">Le bien que l'on fait pour l'autre</p>
+            <h1 className="text-xl font-black text-gray-900">{tr("🤝 Inspir")}</h1>
+            <p className="text-gray-500 text-xs">{tr("Le bien que l'on fait pour l'autre")}</p>
           </div>
           {view === 'fil' ? (
             <button onClick={() => openView('bibliotheque')}
               className="flex-shrink-0 inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-sm font-bold text-white shadow-sm"
               style={{ background: 'linear-gradient(135deg,#f59e0b,#ea580c)' }}>
-              📚 Bibliothèque
+              {tr("📚 Bibliothèque")}
             </button>
           ) : (
             <button onClick={() => openView('fil')}
               className="flex-shrink-0 inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-sm font-bold text-white shadow-sm"
               style={{ background: 'linear-gradient(135deg,#2563eb,#1e40af)' }}>
-              🎬 Vidéos & Photos
+              {tr("🎬 Vidéos & Photos")}
             </button>
           )}
         </div>
@@ -492,7 +494,7 @@ export default function Inspir() {
                     className={`flex-shrink-0 px-4 py-2 rounded-full text-sm font-bold transition-all ${
                       active ? 'bg-blue-600 text-white shadow-sm' : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
                     }`}>
-                    {label}
+                    {tr(label)}
                   </button>
                 );
               })}
@@ -512,7 +514,7 @@ export default function Inspir() {
               <button onClick={() => { resetForm(); setComposer(true); }}
                 className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full font-bold text-sm text-white shadow-sm"
                 style={{ background: 'linear-gradient(135deg,#2563eb,#1e40af)' }}>
-                ＋ Publier
+                {tr("＋ Publier")}
               </button>
             </div>
 
@@ -520,8 +522,8 @@ export default function Inspir() {
             <div className="fixed inset-0 z-[60] bg-black/50 flex items-end sm:items-center justify-center" onClick={() => !sending && setComposer(false)}>
             <div className="bg-white w-full sm:max-w-lg rounded-t-2xl sm:rounded-2xl p-4 space-y-3 max-h-[92vh] overflow-y-auto" onClick={e => e.stopPropagation()}>
               <div className="flex items-center justify-between">
-                <h3 className="font-bold text-gray-900">Nouvelle publication{sectionTab !== 'tout' || sections.length === 1 ? <span className="font-normal text-gray-500"> · {SECTION_INFO[targetSection].pour.toLowerCase()}</span> : null}</h3>
-                <button onClick={() => setComposer(false)} aria-label="Fermer" className="text-gray-400 text-2xl leading-none">×</button>
+                <h3 className="font-bold text-gray-900">{tr("Nouvelle publication")}{sectionTab !== 'tout' || sections.length === 1 ? <span className="font-normal text-gray-500"> · {SECTION_INFO[targetSection].pour.toLowerCase()}</span> : null}</h3>
+                <button onClick={() => setComposer(false)} aria-label={tr("Fermer")} className="text-gray-400 text-2xl leading-none">×</button>
               </div>
 
               {sectionTab === 'tout' && sections.length > 1 && (
@@ -536,7 +538,7 @@ export default function Inspir() {
               )}
 
               <textarea value={content} onChange={e => setContent(e.target.value)}
-                placeholder="Ajouter une description…"
+                placeholder={tr("Ajouter une description…")}
                 rows={2}
                 className="w-full px-4 py-2.5 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-400 resize-none" />
 
@@ -547,30 +549,30 @@ export default function Inspir() {
                     {typeDuFichier(mediaFile) === 'video' && <video src={URL.createObjectURL(mediaFile)} controls playsInline className="w-full" style={{ maxHeight: 260 }} />}
                     {typeDuFichier(mediaFile) === 'audio' && <audio src={URL.createObjectURL(mediaFile)} controls className="w-full p-2" />}
                   </div>
-                  <button onClick={() => setMediaFile(null)} className="text-red-500 text-xs font-semibold">✕ Retirer</button>
+                  <button onClick={() => setMediaFile(null)} className="text-red-500 text-xs font-semibold">{tr("✕ Retirer")}</button>
                 </div>
               ) : isRecording ? (
                 <div className="flex items-center gap-3 p-3 bg-red-50 rounded-xl border border-red-200">
                   <div className="w-3 h-3 bg-red-500 rounded-full animate-pulse flex-shrink-0" />
                   <span className="text-red-700 text-sm font-bold">{formatTime(audioTimer)} / {formatTime(DUREE_MAX_AUDIO)}</span>
-                  <button onClick={stopRecording} className="ml-auto px-3 py-1.5 bg-red-600 text-white rounded-xl text-xs font-bold">⏹ Arrêter</button>
+                  <button onClick={stopRecording} className="ml-auto px-3 py-1.5 bg-red-600 text-white rounded-xl text-xs font-bold">{tr("⏹ Arrêter")}</button>
                 </div>
               ) : (
                 <div className="grid grid-cols-4 gap-2">
                   <label className="flex flex-col items-center gap-1 py-3 rounded-xl border border-gray-200 text-xs font-bold text-gray-700 cursor-pointer hover:bg-gray-50">
-                    <span className="text-xl">📷</span>Photo
+                    <span className="text-xl">📷</span>{tr("Photo")}
                     <input type="file" accept="image/*" capture="environment" className="hidden" onChange={e => choisirFichier(e.target)} />
                   </label>
                   <label className="flex flex-col items-center gap-1 py-3 rounded-xl border border-gray-200 text-xs font-bold text-gray-700 cursor-pointer hover:bg-gray-50">
-                    <span className="text-xl">🖼️</span>Galerie
+                    <span className="text-xl">🖼️</span>{tr("Galerie")}
                     <input type="file" accept="image/*,video/*,audio/*" className="hidden" onChange={e => choisirFichier(e.target)} />
                   </label>
                   <label className="flex flex-col items-center gap-1 py-3 rounded-xl border border-gray-200 text-xs font-bold text-gray-700 cursor-pointer hover:bg-gray-50">
-                    <span className="text-xl">🎥</span>Filmer
+                    <span className="text-xl">🎥</span>{tr("Filmer")}
                     <input type="file" accept="video/*" capture="user" className="hidden" onChange={e => choisirFichier(e.target)} />
                   </label>
                   <button onClick={startRecording} className="flex flex-col items-center gap-1 py-3 rounded-xl border border-gray-200 text-xs font-bold text-gray-700 hover:bg-gray-50">
-                    <span className="text-xl">🎤</span>Voix
+                    <span className="text-xl">🎤</span>{tr("Voix")}
                   </button>
                 </div>
               )}
@@ -578,7 +580,7 @@ export default function Inspir() {
               <button onClick={() => { const t = mediaFile && typeDuFichier(mediaFile); if (t) handleSend(t); }} disabled={sending || !mediaFile}
                 className="w-full py-3 rounded-xl font-bold text-sm text-white transition-all disabled:opacity-40 disabled:cursor-not-allowed"
                 style={{ background: 'linear-gradient(135deg,#2563eb,#1e40af)' }}>
-                {sending ? 'Publication en cours...' : 'Publier'}
+                {sending ? tr("Publication en cours...") : tr("Publier")}
               </button>
             </div>
             </div>
@@ -588,8 +590,8 @@ export default function Inspir() {
             {feedPosts.length === 0 ? (
               <div className="bg-white rounded-2xl border border-gray-100 p-10 text-center">
                 <div className="text-4xl mb-3">🎬</div>
-                <p className="text-gray-400 text-sm">Aucun contenu pour le moment.</p>
-                <p className="text-gray-300 text-xs mt-1">Soyez le premier à publier !</p>
+                <p className="text-gray-400 text-sm">{tr("Aucun contenu pour le moment.")}</p>
+                <p className="text-gray-300 text-xs mt-1">{tr("Soyez le premier à publier !")}</p>
               </div>
             ) : (
               <div className="-mx-4 sm:mx-0 grid grid-cols-1 gap-3 lg:grid-cols-2 items-start" style={{ maxWidth: 'none' }}>
@@ -633,7 +635,7 @@ export default function Inspir() {
                       {post.messageType === 'audio' && mediaUrl && (
                         <div className="px-4 pb-4">
                           <div className="rounded-2xl p-4 flex flex-col gap-3" style={{ background: 'linear-gradient(135deg,#eef2ff,#e0f2fe)' }}>
-                            <div className="flex items-center gap-2 text-indigo-700 font-semibold text-sm">🎵 Audio</div>
+                            <div className="flex items-center gap-2 text-indigo-700 font-semibold text-sm">{tr("🎵 Audio")}</div>
                             <audio src={mediaUrl} controls preload="metadata" className="w-full" />
                           </div>
                         </div>
@@ -658,7 +660,7 @@ export default function Inspir() {
                   className={`py-2.5 rounded-xl text-sm font-bold transition-all ${
                     biblioTab === t.id ? 'bg-amber-500 text-white shadow-sm' : 'text-gray-500 hover:bg-gray-50'
                   }`}>
-                  {t.label}
+                  {tr(t.label)}
                 </button>
               ))}
             </div>
@@ -669,53 +671,52 @@ export default function Inspir() {
               <div className="bg-white rounded-2xl border border-amber-200 shadow-sm overflow-hidden">
                 <div className="bg-gradient-to-r from-amber-500 to-orange-500 px-6 py-8 text-center text-white">
                   <div className="text-5xl mb-3">📚</div>
-                  <h2 className="text-2xl font-black mb-1">Bibliothèque Inspir</h2>
-                  <p className="text-amber-100 text-sm">Des livres publiés par la communauté, pour vous</p>
+                  <h2 className="text-2xl font-black mb-1">{tr("Bibliothèque Inspir")}</h2>
+                  <p className="text-amber-100 text-sm">{tr("Des livres publiés par la communauté, pour vous")}</p>
                 </div>
                 <div className="p-6 text-center space-y-4">
                   <div className="bg-amber-50 rounded-xl p-4 border border-amber-100">
                     <p className="text-gray-700 text-sm leading-relaxed">
-                      Accédez à tous les livres publiés par les membres de la communauté.
-                      Vous pourrez aussi <strong>publier vos propres livres</strong> pour les partager avec la famille humaine.
+                      {tr("Accédez à tous les livres publiés par les membres de la communauté. Vous pourrez aussi")}{" "}<strong>{tr("publier vos propres livres")}</strong>{" "}{tr("pour les partager avec la famille humaine.")}
                     </p>
                   </div>
                   <div className="text-center">
                     <div className="text-3xl font-black text-amber-600">{prixLivres.toLocaleString()} GNF</div>
-                    <div className="text-gray-500 text-xs">par an</div>
+                    <div className="text-gray-500 text-xs">{tr("par an")}</div>
                   </div>
                   <button
                     onClick={acheterAbonnementLivres}
                     disabled={achatLivresLoading}
                     className="w-full py-4 rounded-xl font-bold text-white text-sm transition-all disabled:opacity-50"
                     style={{ background: 'linear-gradient(135deg,#f59e0b,#ea580c)' }}>
-                    {achatLivresLoading ? 'Redirection vers le paiement...' : `📚 S'abonner pour ${prixLivres.toLocaleString()} GNF/an`}
+                    {achatLivresLoading ? tr("Redirection vers le paiement...") : tr("📚 S'abonner pour {prix} GNF/an", { prix: prixLivres.toLocaleString() })}
                   </button>
-                  <p className="text-gray-400 text-xs">Paiement sécurisé · Orange Money · MTN MoMo · Carte</p>
+                  <p className="text-gray-400 text-xs">{tr("Paiement sécurisé · Orange Money · MTN MoMo · Carte")}</p>
                 </div>
               </div>
             ) : (
               <>
                 {/* Formulaire publication livre */}
                 <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-4 space-y-3">
-                  <h3 className="font-bold text-gray-800 text-sm flex items-center gap-2">📖 Publier un livre</h3>
+                  <h3 className="font-bold text-gray-800 text-sm flex items-center gap-2">{tr("📖 Publier un livre")}</h3>
                   <input
                     type="text"
                     value={livreTitre}
                     onChange={e => setLivreTitre(e.target.value)}
-                    placeholder="Titre du livre *"
+                    placeholder={tr("Titre du livre *")}
                     className="w-full px-4 py-2 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-amber-400"
                   />
                   <input
                     type="text"
                     value={livreAuteur}
                     onChange={e => setLivreAuteur(e.target.value)}
-                    placeholder={`Auteur (par défaut : ${userData?.prenom} ${userData?.nomFamille})`}
+                    placeholder={tr("Auteur (par défaut : {nom})", { nom: `${userData?.prenom} ${userData?.nomFamille}` })}
                     className="w-full px-4 py-2 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-amber-400"
                   />
                   <textarea
                     value={livreDescription}
                     onChange={e => setLivreDescription(e.target.value)}
-                    placeholder="Description courte du livre..."
+                    placeholder={tr("Description courte du livre...")}
                     rows={2}
                     className="w-full px-4 py-2 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-amber-400 resize-none"
                   />
@@ -728,8 +729,8 @@ export default function Inspir() {
                     ) : (
                       <>
                         <span className="text-3xl mb-1">📄</span>
-                        <span className="text-sm font-semibold text-gray-600">Joindre le PDF du livre *</span>
-                        <span className="text-xs text-gray-400">Fichier PDF uniquement</span>
+                        <span className="text-sm font-semibold text-gray-600">{tr("Joindre le PDF du livre *")}</span>
+                        <span className="text-xs text-gray-400">{tr("Fichier PDF uniquement")}</span>
                       </>
                     )}
                     <input type="file" accept=".pdf" className="hidden"
@@ -740,18 +741,18 @@ export default function Inspir() {
                     disabled={sendingLivre || !livreTitre.trim() || !livreFile}
                     className="w-full py-3 rounded-xl font-bold text-sm text-white transition-all disabled:opacity-40"
                     style={{ background: 'linear-gradient(135deg,#f59e0b,#ea580c)' }}>
-                    {sendingLivre ? 'Publication en cours...' : '📚 Publier le livre'}
+                    {sendingLivre ? tr("Publication en cours...") : tr("📚 Publier le livre")}
                   </button>
                 </div>
 
                 {/* Liste des livres */}
                 <div className="space-y-3">
-                  <h3 className="font-bold text-gray-700 text-sm px-1">📚 Livres disponibles ({livres.length})</h3>
+                  <h3 className="font-bold text-gray-700 text-sm px-1">{tr("📚 Livres disponibles (")}{livres.length})</h3>
                   {livres.length === 0 ? (
                     <div className="bg-white rounded-2xl border border-gray-100 p-10 text-center">
                       <div className="text-4xl mb-3">📚</div>
-                      <p className="text-gray-400 text-sm">Aucun livre publié pour le moment.</p>
-                      <p className="text-gray-300 text-xs mt-1">Soyez le premier à partager un livre !</p>
+                      <p className="text-gray-400 text-sm">{tr("Aucun livre publié pour le moment.")}</p>
+                      <p className="text-gray-300 text-xs mt-1">{tr("Soyez le premier à partager un livre !")}</p>
                     </div>
                   ) : (
                     <div className="space-y-3">
@@ -772,7 +773,7 @@ export default function Inspir() {
                                 {mediaUrl && (
                                   <a href={mediaUrl} target="_blank" rel="noopener noreferrer"
                                     className="inline-flex items-center gap-1 px-3 py-1.5 bg-amber-50 border border-amber-200 rounded-xl text-xs font-semibold text-amber-700 hover:bg-amber-100 transition-colors">
-                                    📥 Télécharger / Lire
+                                    {tr("📥 Télécharger / Lire")}
                                   </a>
                                 )}
                                 <span className="text-xs text-gray-400">
@@ -794,7 +795,7 @@ export default function Inspir() {
               <>
                 <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-4 space-y-3">
                   <div className="flex items-center justify-between gap-2">
-                    <h3 className="font-bold text-gray-800 text-sm">📄 Publier un écrit ou un PDF</h3>
+                    <h3 className="font-bold text-gray-800 text-sm">{tr("📄 Publier un écrit ou un PDF")}</h3>
                   </div>
                   {sectionTab === 'tout' && sections.length > 1 && (
                     <div className="flex gap-2 overflow-x-auto" style={{ scrollbarWidth: 'none' }}>
@@ -807,11 +808,11 @@ export default function Inspir() {
                     </div>
                   )}
                   <textarea value={content} onChange={e => setContent(e.target.value)}
-                    placeholder="Rédigez votre texte ou message ici..."
+                    placeholder={tr("Rédigez votre texte ou message ici...")}
                     rows={4}
                     className="w-full px-4 py-3 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-amber-400 resize-none" />
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="text-xs text-gray-400">ou joindre un PDF :</span>
+                    <span className="text-xs text-gray-400">{tr("ou joindre un PDF :")}</span>
                     <input type="file" accept=".pdf"
                       onChange={e => { const f = e.target.files?.[0]; if (f) setMediaFile(f); }}
                       className="flex-1 min-w-0 text-xs border border-gray-200 rounded-xl px-3 py-2 bg-gray-50" />
@@ -825,17 +826,17 @@ export default function Inspir() {
                   <button onClick={() => handleSend('text')} disabled={sending || (!content.trim() && !mediaFile)}
                     className="w-full py-3 rounded-xl font-bold text-sm text-white transition-all disabled:opacity-40 disabled:cursor-not-allowed"
                     style={{ background: 'linear-gradient(135deg,#f59e0b,#ea580c)' }}>
-                    {sending ? 'Publication en cours...' : '✦ Publier'}
+                    {sending ? tr("Publication en cours...") : tr("✦ Publier")}
                   </button>
                 </div>
 
                 <div className="space-y-3">
-                  <h3 className="font-bold text-gray-700 text-sm px-1">📄 Écrits & PDF ({ecritsPosts.length})</h3>
+                  <h3 className="font-bold text-gray-700 text-sm px-1">{tr("📄 Écrits & PDF (")}{ecritsPosts.length})</h3>
                   {ecritsPosts.length === 0 ? (
                     <div className="bg-white rounded-2xl border border-gray-100 p-10 text-center">
                       <div className="text-4xl mb-3">📄</div>
-                      <p className="text-gray-400 text-sm">Aucun écrit pour le moment.</p>
-                      <p className="text-gray-300 text-xs mt-1">Soyez le premier à publier !</p>
+                      <p className="text-gray-400 text-sm">{tr("Aucun écrit pour le moment.")}</p>
+                      <p className="text-gray-300 text-xs mt-1">{tr("Soyez le premier à publier !")}</p>
                     </div>
                   ) : ecritsPosts.map(post => {
                     const mediaUrl = mediaSrc(post.mediaUrl);
@@ -861,7 +862,7 @@ export default function Inspir() {
                           {mediaUrl && (
                             <a href={mediaUrl} target="_blank" rel="noopener noreferrer"
                               className="inline-flex items-center gap-2 mt-2 px-3 py-1.5 bg-amber-50 border border-amber-200 rounded-xl text-xs font-semibold text-amber-700 hover:bg-amber-100 transition-colors">
-                              📄 Lire / Télécharger le PDF
+                              {tr("📄 Lire / Télécharger le PDF")}
                             </a>
                           )}
                         </div>

@@ -1,4 +1,5 @@
 ﻿import { useState, useEffect } from "react";
+import { useTraduction } from "../i18n/traduction";
 import { useParams, useNavigate } from "react-router-dom";
 import { config } from "../config/api";
 import { nomMedicament, type Consultation, type Ordonnance, type Patient, type RendezVous } from "../types/clinique";
@@ -51,6 +52,7 @@ function fmtDate(d: string) {
 }
 
 function StatusBadge({ statut }: { statut: string }) {
+  const { tr } = useTraduction();
   const map: Record<string, { bg: string; color: string; label: string }> = {
     confirmed: { bg: "#f0fdf0", color: "#1a8f1a", label: "Confirmé" },
     done:      { bg: "#eff6ff", color: "#0369a1", label: "Terminé" },
@@ -59,11 +61,12 @@ function StatusBadge({ statut }: { statut: string }) {
   };
   const s = map[statut] || map.pending;
   return (
-    <span style={{ padding: "3px 10px", borderRadius: 20, fontSize: 11, fontWeight: 600, background: s.bg, color: s.color }}>{s.label}</span>
+    <span style={{ padding: "3px 10px", borderRadius: 20, fontSize: 11, fontWeight: 600, background: s.bg, color: s.color }}>{tr(s.label)}</span>
   );
 }
 
 export default function EspacePatientClinique() {
+  const { tr } = useTraduction()
   const { tenantCode } = useParams<{ tenantCode: string }>();
   const navigate = useNavigate();
   const [tab, setTab] = useState<Tab>("appointments");
@@ -123,9 +126,9 @@ export default function EspacePatientClinique() {
           setError(d.message || "Accès refusé.");
         }
       })
-      .catch(() => setError("Impossible de joindre le serveur."))
+      .catch(() => setError(tr("Impossible de joindre le serveur.")))
       .finally(() => setLoading(false));
-  }, [tenantCode, token, navigate]);
+  }, [tenantCode, token, navigate, tr]);
 
   const handleRdvSubmit = async () => {
     if (!rdvForm.date_rdv) { showToast("Veuillez choisir une date", false); return; }
@@ -158,7 +161,7 @@ export default function EspacePatientClinique() {
       <BoutonRetour forme="sombre" className="absolute top-3 left-2" />
       <div style={{ textAlign: "center" }}>
         <div style={{ width: 44, height: 44, border: `3px solid #e2e8f0`, borderTopColor: TEAL, borderRadius: "50%", animation: "spin 0.8s linear infinite", margin: "0 auto 16px" }} />
-        <p style={{ color: TEAL_DARK, fontSize: 14, fontWeight: 600 }}>Chargement de votre espace...</p>
+        <p style={{ color: TEAL_DARK, fontSize: 14, fontWeight: 600 }}>{tr("Chargement de votre espace...")}</p>
         <style>{`@keyframes spin{to{transform:rotate(360deg)}}`}</style>
       </div>
     </div>
@@ -170,33 +173,33 @@ export default function EspacePatientClinique() {
       <style>{`@keyframes spin{to{transform:rotate(360deg)}}`}</style>
       {/* Header */}
       <div style={{ background: TEAL, padding: "16px 24px", display: "flex", alignItems: "center", gap: 14 }}>
-        <button onClick={() => navigate(`/clinique/${tenantCode}`)} style={{ background: "rgba(255,255,255,0.15)", color: "white", border: "none", borderRadius: 8, padding: "6px 14px", cursor: "pointer", fontSize: 13, fontWeight: 600 }}>← Vitrine</button>
+        <button onClick={() => navigate(`/clinique/${tenantCode}`)} style={{ background: "rgba(255,255,255,0.15)", color: "white", border: "none", borderRadius: 8, padding: "6px 14px", cursor: "pointer", fontSize: 13, fontWeight: 600 }}>{tr("← Vitrine")}</button>
         {clinic && <span style={{ color: "white", fontWeight: 700, fontSize: 16 }}>{clinic.name}</span>}
       </div>
       <div style={{ flex: 1, display: "flex", alignItems: "center", justifyContent: "center", padding: 24 }}>
         <div style={{ maxWidth: 480, textAlign: "center", background: "white", borderRadius: 20, padding: "48px 32px", boxShadow: "0 8px 40px rgba(0,0,0,0.1)" }}>
           <div style={{ fontSize: 64, marginBottom: 20 }}>🏥</div>
-          <h2 style={{ fontSize: 22, fontWeight: 800, color: "#0f172a", marginBottom: 12 }}>Non enregistré</h2>
+          <h2 style={{ fontSize: 22, fontWeight: 800, color: "#0f172a", marginBottom: 12 }}>{tr("Non enregistré")}</h2>
           <p style={{ color: "#64748b", lineHeight: 1.7, marginBottom: 24, fontSize: 14 }}>
-            {error || `Vous n'êtes pas encore enregistré comme patient de ${clinic?.name || "cette clinique"}.`}
+            {error || tr("Vous n'êtes pas encore enregistré comme patient de {nom}.", { nom: clinic?.name || tr("cette clinique") })}
           </p>
           <div style={{ background: "#f0fdfa", border: "1px solid #99f6e4", borderRadius: 12, padding: "16px 20px", marginBottom: 24, textAlign: "left" }}>
-            <div style={{ fontWeight: 700, color: TEAL_DARK, marginBottom: 6, fontSize: 13 }}>Comment s'inscrire ?</div>
+            <div style={{ fontWeight: 700, color: TEAL_DARK, marginBottom: 6, fontSize: 13 }}>{tr("Comment s'inscrire ?")}</div>
             <ol style={{ margin: 0, paddingLeft: 20, color: "#475569", fontSize: 13, lineHeight: 2 }}>
-              <li>Présentez-vous à l'accueil de la clinique</li>
-              <li>Communiquez votre numéro Moftal (numéro H)</li>
-              <li>Le personnel vous enregistre dans le système</li>
-              <li>Accédez ensuite à votre espace en ligne</li>
+              <li>{tr("Présentez-vous à l'accueil de la clinique")}</li>
+              <li>{tr("Communiquez votre numéro Moftal (numéro H)")}</li>
+              <li>{tr("Le personnel vous enregistre dans le système")}</li>
+              <li>{tr("Accédez ensuite à votre espace en ligne")}</li>
             </ol>
           </div>
           <div style={{ display: "flex", gap: 10, justifyContent: "center", flexWrap: "wrap" }}>
             <button onClick={() => navigate(`/clinique/${tenantCode}`)}
               style={{ background: TEAL, color: "white", border: "none", borderRadius: 10, padding: "10px 24px", fontWeight: 700, cursor: "pointer", fontSize: 14 }}>
-              Voir la clinique
+              {tr("Voir la clinique")}
             </button>
             <button onClick={() => navigate(-1)}
               style={{ background: "#f1f5f9", color: "#475569", border: "1px solid #e2e8f0", borderRadius: 10, padding: "10px 24px", fontWeight: 600, cursor: "pointer", fontSize: 14 }}>
-              Retour
+              {tr("Retour")}
             </button>
           </div>
         </div>
@@ -207,9 +210,9 @@ export default function EspacePatientClinique() {
   if (error && !notRegistered) return (
     <div style={{ display: "flex", alignItems: "center", justifyContent: "center", height: "100vh" }}>
       <div style={{ textAlign: "center", maxWidth: 400, padding: 24 }}>
-        <h2 style={{ fontSize: 20, fontWeight: 700, color: "#0f172a", marginBottom: 8 }}>Erreur d'accès</h2>
+        <h2 style={{ fontSize: 20, fontWeight: 700, color: "#0f172a", marginBottom: 8 }}>{tr("Erreur d'accès")}</h2>
         <p style={{ color: "#64748b", marginBottom: 20 }}>{error}</p>
-        <button onClick={() => navigate("/login-membre")} style={{ padding: "10px 24px", background: TEAL, color: "white", border: "none", borderRadius: 8, cursor: "pointer", fontWeight: 600 }}>Se connecter</button>
+        <button onClick={() => navigate("/login-membre")} style={{ padding: "10px 24px", background: TEAL, color: "white", border: "none", borderRadius: 8, cursor: "pointer", fontWeight: 600 }}>{tr("Se connecter")}</button>
         <div style={{ marginTop: 12 }}><BoutonRetour secours={`/clinique/${tenantCode}`} /></div>
       </div>
     </div>
@@ -241,7 +244,7 @@ export default function EspacePatientClinique() {
           <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
             <button onClick={() => navigate(`/clinique/${tenantCode}`)}
               style={{ background: "rgba(255,255,255,0.15)", color: "white", border: "none", borderRadius: 8, padding: "6px 14px", cursor: "pointer", fontSize: 12, fontWeight: 600 }}>
-              ← Vitrine
+              {tr("← Vitrine")}
             </button>
             <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
               <div style={{ width: 36, height: 36, borderRadius: 9, background: "rgba(255,255,255,0.2)", overflow: "hidden", display: "flex", alignItems: "center", justifyContent: "center" }}>
@@ -250,7 +253,7 @@ export default function EspacePatientClinique() {
               </div>
               <div>
                 <div style={{ fontWeight: 700, fontSize: 15, color: "white" }}>{clinic?.name}</div>
-                <div style={{ fontSize: 10, color: "rgba(255,255,255,0.6)" }}>Espace Patient</div>
+                <div style={{ fontSize: 10, color: "rgba(255,255,255,0.6)" }}>{tr("Espace Patient")}</div>
               </div>
             </div>
           </div>
@@ -277,7 +280,7 @@ export default function EspacePatientClinique() {
               <div style={{ fontWeight: 700, fontSize: 18, color: "#0f172a" }}>{patient?.prenom} {patient?.nom}</div>
               <div style={{ fontSize: 12, color: "#64748b", marginTop: 2 }}>
                 {patient?.sexe && `${patient.sexe} · `}
-                {patient?.date_naissance && `Né(e) le ${fmtDate(patient.date_naissance)} · `}
+                {patient?.date_naissance && `${tr("Né(e) le {date}", { date: fmtDate(patient.date_naissance) })} · `}
                 {patient?.groupe_sanguin && <span style={{ background: "#fef2f2", color: "#ef4444", padding: "1px 7px", borderRadius: 12, fontWeight: 700 }}>{patient.groupe_sanguin}</span>}
               </div>
             </div>
@@ -289,7 +292,7 @@ export default function EspacePatientClinique() {
               { label: "Allergies", val: patient?.allergies || "Aucune connue" },
             ].map((item, i) => (
               <div key={i}>
-                <div style={{ fontSize: 10, fontWeight: 700, color: "#94a3b8", textTransform: "uppercase", letterSpacing: "0.06em", marginBottom: 2 }}>{item.label}</div>
+                <div style={{ fontSize: 10, fontWeight: 700, color: "#94a3b8", textTransform: "uppercase", letterSpacing: "0.06em", marginBottom: 2 }}>{tr(item.label)}</div>
                 <div style={{ fontSize: 13, fontWeight: 600, color: "#0f172a", fontFamily: item.mono ? "monospace" : "inherit" }}>{item.val}</div>
               </div>
             ))}
@@ -308,7 +311,7 @@ export default function EspacePatientClinique() {
                 transition: "all 0.15s"
               }}>
               <span>{t.icon}</span>
-              <span>{t.label}</span>
+              <span>{tr(t.label)}</span>
               {t.count !== undefined && t.count > 0 && (
                 <span style={{ background: tab === t.id ? "rgba(255,255,255,0.25)" : "#e2e8f0", color: tab === t.id ? "white" : "#64748b", fontSize: 11, fontWeight: 700, padding: "1px 7px", borderRadius: 10 }}>{t.count}</span>
               )}
@@ -321,26 +324,26 @@ export default function EspacePatientClinique() {
           <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
             {envois.length === 0 && (
               <div style={{ background: "white", borderRadius: 12, border: "1px solid #e2e8f0", padding: "40px 20px", textAlign: "center", color: "#94a3b8", fontSize: 13 }}>
-                Aucun document reçu pour l'instant. Votre clinique peut vous envoyer votre carte, vos ordonnances et vos résultats.
+                {tr("Aucun document reçu pour l'instant. Votre clinique peut vous envoyer votre carte, vos ordonnances et vos résultats.")}
               </div>
             )}
             {envois.map(e => (
               <div key={e.id} style={{ background: "white", borderRadius: 12, border: "1px solid #e2e8f0", padding: 18, boxShadow: "0 1px 3px rgba(0,0,0,0.06)" }}>
-                <div style={{ fontSize: 11, color: "#94a3b8", marginBottom: 10 }}>Reçu le {fmtDate(e.created_at)}</div>
+                <div style={{ fontSize: 11, color: "#94a3b8", marginBottom: 10 }}>{tr("Reçu le")}{" "}{fmtDate(e.created_at)}</div>
                 {e.type === "carte" && patient && (
                   <>
-                    <div style={{ fontWeight: 700, color: "#0f172a", marginBottom: 10 }}>🪪 Votre carte patient</div>
+                    <div style={{ fontWeight: 700, color: "#0f172a", marginBottom: 10 }}>{tr("🪪 Votre carte patient")}</div>
                     <div ref={impressionCarte.ref} style={{ display: "flex", justifyContent: "center" }}>
                       <CartePatient patient={patient} clinique={{ name: clinic?.name, logo_url: clinic?.logo_url, phone: clinic?.phone, address: clinic?.address }} couleur={TEAL} />
                     </div>
-                    <button onClick={impressionCarte.imprimer} style={{ marginTop: 12, padding: "8px 16px", background: "white", color: TEAL_DARK, border: `1px solid ${TEAL}`, borderRadius: 8, cursor: "pointer", fontSize: 13, fontWeight: 700 }}>🖨️ Imprimer ma carte</button>
+                    <button onClick={impressionCarte.imprimer} style={{ marginTop: 12, padding: "8px 16px", background: "white", color: TEAL_DARK, border: `1px solid ${TEAL}`, borderRadius: 8, cursor: "pointer", fontSize: 13, fontWeight: 700 }}>{tr("🖨️ Imprimer ma carte")}</button>
                   </>
                 )}
                 {e.type === "ordonnance" && e.document && (
                   <>
-                    <div style={{ fontWeight: 700, color: "#0f172a" }}>💊 Ordonnance {e.document.numero_ordo ? `N° ${e.document.numero_ordo}` : ""}</div>
+                    <div style={{ fontWeight: 700, color: "#0f172a" }}>{tr("💊 Ordonnance")}{" "}{e.document.numero_ordo ? `N° ${e.document.numero_ordo}` : ""}</div>
                     {e.document.s_nom && <div style={{ fontSize: 12, color: "#64748b", marginTop: 2 }}>Dr. {e.document.s_prenom} {e.document.s_nom}</div>}
-                    {e.document.diagnostic && <p style={{ fontSize: 13, color: "#475569", margin: "8px 0" }}><strong>Diagnostic :</strong> {e.document.diagnostic}</p>}
+                    {e.document.diagnostic && <p style={{ fontSize: 13, color: "#475569", margin: "8px 0" }}><strong>{tr("Diagnostic :")}</strong> {e.document.diagnostic}</p>}
                     {(e.document.medicaments || []).length > 0 && (
                       <div style={{ background: "#f8fafc", borderRadius: 8, padding: "10px 12px", marginTop: 6 }}>
                         {(e.document.medicaments || []).map((m, i) => <div key={i} style={{ fontSize: 13, color: "#334155", padding: "2px 0" }}>◆ {nomMedicament(m)}</div>)}
@@ -350,18 +353,18 @@ export default function EspacePatientClinique() {
                     <button onClick={() => { const d = e.document!; documentPatient(`Ordonnance ${d.numero_ordo ? "N° " + d.numero_ordo : ""}`, clinic, `${patient?.prenom || ""} ${patient?.nom || ""}`,
                         `${d.s_nom ? `<p class="t">Dr. ${echap(d.s_prenom || "")} ${echap(d.s_nom)} — ${new Date(d.created_at || e.created_at).toLocaleDateString("fr-FR")}</p>` : ""}${d.diagnostic ? `<p class="t"><b>Diagnostic :</b> ${echap(d.diagnostic)}</p>` : ""}${(d.medicaments || []).map(m => `<div class="l">◆ ${echap(nomMedicament(m))}</div>`).join("")}${d.notes ? `<p class="t" style="margin-top:10px"><i>${echap(d.notes)}</i></p>` : ""}`,
                         `ordonnance-${d.numero_ordo || d.id}`); }}
-                      style={{ marginTop: 10, padding: "8px 14px", background: "white", color: TEAL_DARK, border: `1px solid ${TEAL}`, borderRadius: 8, cursor: "pointer", fontSize: 13, fontWeight: 700 }}>🖨️ Imprimer / PDF</button>
+                      style={{ marginTop: 10, padding: "8px 14px", background: "white", color: TEAL_DARK, border: `1px solid ${TEAL}`, borderRadius: 8, cursor: "pointer", fontSize: 13, fontWeight: 700 }}>{tr("🖨️ Imprimer / PDF")}</button>
                   </>
                 )}
                 {e.type === "examen" && e.document && (
                   <>
-                    <div style={{ fontWeight: 700, color: "#0f172a" }}>🧪 Résultat : {e.document.type_examen}</div>
-                    {e.document.date_resultat && <div style={{ fontSize: 12, color: "#64748b", marginTop: 2 }}>Rendu le {fmtDate(e.document.date_resultat)}</div>}
+                    <div style={{ fontWeight: 700, color: "#0f172a" }}>{tr("🧪 Résultat :")}{" "}{e.document.type_examen}</div>
+                    {e.document.date_resultat && <div style={{ fontSize: 12, color: "#64748b", marginTop: 2 }}>{tr("Rendu le")}{" "}{fmtDate(e.document.date_resultat)}</div>}
                     {e.document.resultat && <p style={{ fontSize: 13, color: "#334155", margin: "8px 0", whiteSpace: "pre-wrap" }}>{e.document.resultat}</p>}
                     <button onClick={() => { const d = e.document!; documentPatient(`Résultat d'examen`, clinic, `${patient?.prenom || ""} ${patient?.nom || ""}`,
                         `<p class="t"><b>${echap(d.type_examen || "")}</b>${d.date_resultat ? ` — rendu le ${new Date(d.date_resultat).toLocaleDateString("fr-FR")}` : ""}</p>${d.resultat ? `<p class="t" style="white-space:pre-wrap">${echap(d.resultat)}</p>` : ""}`,
                         `resultat-${d.type_examen || d.id}`); }}
-                      style={{ margin: "4px 8px 4px 0", padding: "8px 14px", background: "white", color: TEAL_DARK, border: `1px solid ${TEAL}`, borderRadius: 8, cursor: "pointer", fontSize: 13, fontWeight: 700 }}>🖨️ Imprimer / PDF</button>
+                      style={{ margin: "4px 8px 4px 0", padding: "8px 14px", background: "white", color: TEAL_DARK, border: `1px solid ${TEAL}`, borderRadius: 8, cursor: "pointer", fontSize: 13, fontWeight: 700 }}>{tr("🖨️ Imprimer / PDF")}</button>
                     {e.document.a_fichier && (
                       <button onClick={async () => {
                         try {
@@ -370,11 +373,11 @@ export default function EspacePatientClinique() {
                           if (!d.success) { showToast(d.message || "Fichier introuvable", false); return; }
                           const a = document.createElement("a"); a.href = d.fichier; a.download = `resultat-${e.document!.id}`; a.target = "_blank"; a.click();
                         } catch { showToast("Connexion impossible. Réessayez.", false); }
-                      }} style={{ padding: "8px 16px", background: TEAL, color: "white", border: "none", borderRadius: 8, cursor: "pointer", fontSize: 13, fontWeight: 700 }}>📄 Ouvrir le document</button>
+                      }} style={{ padding: "8px 16px", background: TEAL, color: "white", border: "none", borderRadius: 8, cursor: "pointer", fontSize: 13, fontWeight: 700 }}>{tr("📄 Ouvrir le document")}</button>
                     )}
                   </>
                 )}
-                {e.type !== "carte" && !e.document && <div style={{ fontSize: 13, color: "#94a3b8" }}>Ce document n'est plus disponible.</div>}
+                {e.type !== "carte" && !e.document && <div style={{ fontSize: 13, color: "#94a3b8" }}>{tr("Ce document n'est plus disponible.")}</div>}
               </div>
             ))}
           </div>
@@ -386,10 +389,10 @@ export default function EspacePatientClinique() {
             {appointments.length === 0 ? (
               <div style={{ background: "white", borderRadius: 16, border: "1px solid #e2e8f0", padding: "60px 20px", textAlign: "center" }}>
                 <div style={{ fontSize: 48, marginBottom: 12 }}>📅</div>
-                <div style={{ fontSize: 15, fontWeight: 600, color: "#0f172a", marginBottom: 6 }}>Aucun rendez-vous</div>
-                <div style={{ fontSize: 13, color: "#94a3b8", marginBottom: 20 }}>Vous n'avez pas encore de rendez-vous dans cette clinique.</div>
+                <div style={{ fontSize: 15, fontWeight: 600, color: "#0f172a", marginBottom: 6 }}>{tr("Aucun rendez-vous")}</div>
+                <div style={{ fontSize: 13, color: "#94a3b8", marginBottom: 20 }}>{tr("Vous n'avez pas encore de rendez-vous dans cette clinique.")}</div>
                 <button onClick={() => setTab("rdv")} style={{ background: TEAL, color: "white", border: "none", borderRadius: 10, padding: "10px 24px", fontWeight: 700, cursor: "pointer", fontSize: 14 }}>
-                  Demander un RDV
+                  {tr("Demander un RDV")}
                 </button>
               </div>
             ) : appointments.map(a => (
@@ -419,8 +422,8 @@ export default function EspacePatientClinique() {
             {prescriptions.length === 0 ? (
               <div style={{ background: "white", borderRadius: 16, border: "1px solid #e2e8f0", padding: "60px 20px", textAlign: "center" }}>
                 <div style={{ fontSize: 48, marginBottom: 12 }}>💊</div>
-                <div style={{ fontSize: 15, fontWeight: 600, color: "#0f172a", marginBottom: 6 }}>Aucune ordonnance</div>
-                <div style={{ fontSize: 13, color: "#94a3b8" }}>Vos ordonnances apparaîtront ici après vos consultations.</div>
+                <div style={{ fontSize: 15, fontWeight: 600, color: "#0f172a", marginBottom: 6 }}>{tr("Aucune ordonnance")}</div>
+                <div style={{ fontSize: 13, color: "#94a3b8" }}>{tr("Vos ordonnances apparaîtront ici après vos consultations.")}</div>
               </div>
             ) : prescriptions.map(p => {
               const meds: Ordonnance["medicaments"] = Array.isArray(p.medicaments) ? p.medicaments : [];
@@ -428,20 +431,20 @@ export default function EspacePatientClinique() {
                 <div key={p.id} style={{ background: "white", borderRadius: 14, border: "1px solid #e2e8f0", padding: "20px 22px", boxShadow: "0 1px 4px rgba(0,0,0,0.05)" }}>
                   <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", marginBottom: 12, flexWrap: "wrap", gap: 8 }}>
                     <div>
-                      <div style={{ fontWeight: 700, fontSize: 15, color: "#0f172a" }}>Ordonnance du {fmtDate(p.date_prescription || p.created_at)}</div>
+                      <div style={{ fontWeight: 700, fontSize: 15, color: "#0f172a" }}>{tr("Ordonnance du")}{" "}{fmtDate(p.date_prescription || p.created_at)}</div>
                       {(p.s_prenom || p.s_nom) && <div style={{ fontSize: 13, color: "#64748b", marginTop: 3 }}>Dr. {p.s_prenom} {p.s_nom}</div>}
                     </div>
                     <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center" }}>
                       {p.pharma_statut === "dispense"
-                        ? <span style={{ background: "#f0fdf0", color: "#1a8f1a", padding: "3px 10px", borderRadius: 20, fontSize: 11, fontWeight: 700 }}>✓ Dispensée</span>
-                        : <span style={{ background: "#fffbeb", color: "#d97706", padding: "3px 10px", borderRadius: 20, fontSize: 11, fontWeight: 700 }}>⏳ En attente pharmacie</span>
+                        ? <span style={{ background: "#f0fdf0", color: "#1a8f1a", padding: "3px 10px", borderRadius: 20, fontSize: 11, fontWeight: 700 }}>{tr("✓ Dispensée")}</span>
+                        : <span style={{ background: "#fffbeb", color: "#d97706", padding: "3px 10px", borderRadius: 20, fontSize: 11, fontWeight: 700 }}>{tr("⏳ En attente pharmacie")}</span>
                       }
                       <span style={{ background: "#f0fdfa", color: TEAL_DARK, padding: "3px 12px", borderRadius: 20, fontSize: 12, fontWeight: 600, fontFamily: "monospace" }}>N° {p.numero_ordo}</span>
                     </div>
                   </div>
                   {p.diagnostic && (
                     <div style={{ background: "#fffbeb", borderRadius: 8, padding: "10px 14px", marginBottom: 12, fontSize: 13, color: "#78350f", borderLeft: "3px solid #fbbf24" }}>
-                      <strong>Diagnostic :</strong> {p.diagnostic}
+                      <strong>{tr("Diagnostic :")}</strong> {p.diagnostic}
                     </div>
                   )}
                   {meds.length > 0 && (
@@ -467,8 +470,8 @@ export default function EspacePatientClinique() {
             {records.length === 0 ? (
               <div style={{ background: "white", borderRadius: 16, border: "1px solid #e2e8f0", padding: "60px 20px", textAlign: "center" }}>
                 <div style={{ fontSize: 48, marginBottom: 12 }}>📋</div>
-                <div style={{ fontSize: 15, fontWeight: 600, color: "#0f172a", marginBottom: 6 }}>Aucune consultation</div>
-                <div style={{ fontSize: 13, color: "#94a3b8" }}>Vos consultations et examens apparaîtront ici.</div>
+                <div style={{ fontSize: 15, fontWeight: 600, color: "#0f172a", marginBottom: 6 }}>{tr("Aucune consultation")}</div>
+                <div style={{ fontSize: 13, color: "#94a3b8" }}>{tr("Vos consultations et examens apparaîtront ici.")}</div>
               </div>
             ) : records.map(r => (
               <div key={r.id} style={{ background: "white", borderRadius: 14, border: "1px solid #e2e8f0", padding: "20px 22px", boxShadow: "0 1px 4px rgba(0,0,0,0.05)" }}>
@@ -488,12 +491,12 @@ export default function EspacePatientClinique() {
                 </div>
                 {r.diagnostic && (
                   <div style={{ background: "#f8fafc", borderRadius: 8, padding: "10px 14px", marginBottom: 8, fontSize: 13, borderLeft: `3px solid ${TEAL}` }}>
-                    <strong style={{ color: "#475569" }}>Diagnostic : </strong>{r.diagnostic}
+                    <strong style={{ color: "#475569" }}>{tr("Diagnostic :")}{" "}</strong>{r.diagnostic}
                   </div>
                 )}
                 {r.traitement && (
                   <div style={{ background: "#f0fdfa", borderRadius: 8, padding: "10px 14px", fontSize: 13, borderLeft: "3px solid #4ade4a" }}>
-                    <strong style={{ color: "#0f4b0f" }}>Traitement : </strong>{r.traitement}
+                    <strong style={{ color: "#0f4b0f" }}>{tr("Traitement :")}{" "}</strong>{r.traitement}
                   </div>
                 )}
               </div>
@@ -505,47 +508,47 @@ export default function EspacePatientClinique() {
         {tab === "rdv" && (
           <div style={{ maxWidth: 560, margin: "0 auto" }}>
             <div style={{ background: "white", borderRadius: 16, border: "1px solid #e2e8f0", padding: "32px 28px", boxShadow: "0 2px 12px rgba(0,0,0,0.06)" }}>
-              <h2 style={{ margin: "0 0 6px", fontSize: 20, fontWeight: 700, color: "#0f172a" }}>Demander un rendez-vous</h2>
-              <p style={{ margin: "0 0 28px", fontSize: 13, color: "#64748b" }}>Votre demande sera envoyée à {clinic?.name}. Le personnel vous confirmera par la suite.</p>
+              <h2 style={{ margin: "0 0 6px", fontSize: 20, fontWeight: 700, color: "#0f172a" }}>{tr("Demander un rendez-vous")}</h2>
+              <p style={{ margin: "0 0 28px", fontSize: 13, color: "#64748b" }}>{tr("Votre demande sera envoyée à")}{" "}{clinic?.name}{tr(". Le personnel vous confirmera par la suite.")}</p>
 
               {rdvSuccess ? (
                 <div style={{ textAlign: "center", padding: "32px 0" }}>
                   <div style={{ fontSize: 56, marginBottom: 16 }}>✅</div>
-                  <div style={{ fontSize: 17, fontWeight: 700, color: "#1a8f1a", marginBottom: 8 }}>Demande envoyée !</div>
-                  <div style={{ fontSize: 13, color: "#64748b" }}>Le personnel de la clinique va traiter votre demande.</div>
+                  <div style={{ fontSize: 17, fontWeight: 700, color: "#1a8f1a", marginBottom: 8 }}>{tr("Demande envoyée !")}</div>
+                  <div style={{ fontSize: 13, color: "#64748b" }}>{tr("Le personnel de la clinique va traiter votre demande.")}</div>
                 </div>
               ) : (
                 <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
                   <div>
-                    <label style={{ fontSize: 11, fontWeight: 700, color: "#64748b", textTransform: "uppercase", letterSpacing: "0.05em", display: "block", marginBottom: 6 }}>Service *</label>
+                    <label style={{ fontSize: 11, fontWeight: 700, color: "#64748b", textTransform: "uppercase", letterSpacing: "0.05em", display: "block", marginBottom: 6 }}>{tr("Service *")}</label>
                     <select value={rdvForm.service} onChange={e => setRdvForm(f => ({ ...f, service: e.target.value }))}
                       style={{ width: "100%", border: "1px solid #e2e8f0", borderRadius: 8, padding: "9px 12px", fontSize: 13, color: "#0f172a", outline: "none" }}>
-                      <option value="">Choisir un service...</option>
+                      <option value="">{tr("Choisir un service...")}</option>
                       {SERVICES.map(s => <option key={s} value={s}>{s}</option>)}
                     </select>
                   </div>
                   <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
                     <div>
-                      <label style={{ fontSize: 11, fontWeight: 700, color: "#64748b", textTransform: "uppercase", letterSpacing: "0.05em", display: "block", marginBottom: 6 }}>Date *</label>
+                      <label style={{ fontSize: 11, fontWeight: 700, color: "#64748b", textTransform: "uppercase", letterSpacing: "0.05em", display: "block", marginBottom: 6 }}>{tr("Date *")}</label>
                       <input type="date" value={rdvForm.date_rdv} onChange={e => setRdvForm(f => ({ ...f, date_rdv: e.target.value }))}
                         min={new Date().toISOString().split("T")[0]}
                         style={{ width: "100%", border: "1px solid #e2e8f0", borderRadius: 8, padding: "9px 12px", fontSize: 13, color: "#0f172a", outline: "none", boxSizing: "border-box" }} />
                     </div>
                     <div>
-                      <label style={{ fontSize: 11, fontWeight: 700, color: "#64748b", textTransform: "uppercase", letterSpacing: "0.05em", display: "block", marginBottom: 6 }}>Heure (optionnel)</label>
+                      <label style={{ fontSize: 11, fontWeight: 700, color: "#64748b", textTransform: "uppercase", letterSpacing: "0.05em", display: "block", marginBottom: 6 }}>{tr("Heure (optionnel)")}</label>
                       <input type="time" value={rdvForm.heure} onChange={e => setRdvForm(f => ({ ...f, heure: e.target.value }))}
                         style={{ width: "100%", border: "1px solid #e2e8f0", borderRadius: 8, padding: "9px 12px", fontSize: 13, color: "#0f172a", outline: "none", boxSizing: "border-box" }} />
                     </div>
                   </div>
                   <div>
-                    <label style={{ fontSize: 11, fontWeight: 700, color: "#64748b", textTransform: "uppercase", letterSpacing: "0.05em", display: "block", marginBottom: 6 }}>Motif de consultation</label>
+                    <label style={{ fontSize: 11, fontWeight: 700, color: "#64748b", textTransform: "uppercase", letterSpacing: "0.05em", display: "block", marginBottom: 6 }}>{tr("Motif de consultation")}</label>
                     <textarea value={rdvForm.motif} onChange={e => setRdvForm(f => ({ ...f, motif: e.target.value }))} rows={3}
-                      placeholder="Décrivez brièvement le motif de votre consultation..."
+                      placeholder={tr("Décrivez brièvement le motif de votre consultation...")}
                       style={{ width: "100%", border: "1px solid #e2e8f0", borderRadius: 8, padding: "9px 12px", fontSize: 13, color: "#0f172a", outline: "none", resize: "vertical", boxSizing: "border-box" }} />
                   </div>
                   <button onClick={handleRdvSubmit} disabled={rdvSaving}
                     style={{ background: rdvSaving ? "#94a3b8" : TEAL, color: "white", border: "none", borderRadius: 10, padding: "12px 24px", fontWeight: 700, fontSize: 14, cursor: rdvSaving ? "not-allowed" : "pointer", transition: "all 0.15s" }}>
-                    {rdvSaving ? "Envoi en cours..." : "Envoyer la demande →"}
+                    {rdvSaving ? tr("Envoi en cours...") : tr("Envoyer la demande →")}
                   </button>
                 </div>
               )}
@@ -557,18 +560,18 @@ export default function EspacePatientClinique() {
         {tab === "avis" && (
           <div style={{ maxWidth: 560, margin: "0 auto" }}>
             <div style={{ background: "white", borderRadius: 16, border: "1px solid #e2e8f0", padding: "32px 28px", boxShadow: "0 2px 12px rgba(0,0,0,0.06)" }}>
-              <h2 style={{ margin: "0 0 6px", fontSize: 20, fontWeight: 700, color: "#0f172a" }}>Laisser un avis</h2>
-              <p style={{ margin: "0 0 28px", fontSize: 13, color: "#64748b" }}>Votre avis sera visible sur la page publique de {clinic?.name} après validation.</p>
+              <h2 style={{ margin: "0 0 6px", fontSize: 20, fontWeight: 700, color: "#0f172a" }}>{tr("Laisser un avis")}</h2>
+              <p style={{ margin: "0 0 28px", fontSize: 13, color: "#64748b" }}>{tr("Votre avis sera visible sur la page publique de")}{" "}{clinic?.name}{" "}{tr("après validation.")}</p>
               {reviewSent ? (
                 <div style={{ textAlign: "center", padding: "32px 0" }}>
                   <div style={{ fontSize: 56, marginBottom: 16 }}>✅</div>
-                  <div style={{ fontSize: 17, fontWeight: 700, color: "#1a8f1a", marginBottom: 8 }}>Merci pour votre avis !</div>
-                  <div style={{ fontSize: 13, color: "#64748b" }}>Il sera publié après validation par la clinique.</div>
+                  <div style={{ fontSize: 17, fontWeight: 700, color: "#1a8f1a", marginBottom: 8 }}>{tr("Merci pour votre avis !")}</div>
+                  <div style={{ fontSize: 13, color: "#64748b" }}>{tr("Il sera publié après validation par la clinique.")}</div>
                 </div>
               ) : (
                 <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
                   <div>
-                    <label style={{ fontSize: 11, fontWeight: 700, color: "#64748b", textTransform: "uppercase", letterSpacing: "0.05em", display: "block", marginBottom: 8 }}>Votre note</label>
+                    <label style={{ fontSize: 11, fontWeight: 700, color: "#64748b", textTransform: "uppercase", letterSpacing: "0.05em", display: "block", marginBottom: 8 }}>{tr("Votre note")}</label>
                     <div style={{ display: "flex", gap: 6 }}>
                       {[1,2,3,4,5].map(n => (
                         <button key={n} onClick={() => setReviewNote(n)} style={{ background: "none", border: "none", cursor: "pointer", fontSize: 32, color: n <= reviewNote ? "#f59e0b" : "#e2e8f0", lineHeight: 1 }}>★</button>
@@ -576,9 +579,9 @@ export default function EspacePatientClinique() {
                     </div>
                   </div>
                   <div>
-                    <label style={{ fontSize: 11, fontWeight: 700, color: "#64748b", textTransform: "uppercase", letterSpacing: "0.05em", display: "block", marginBottom: 6 }}>Commentaire (optionnel)</label>
+                    <label style={{ fontSize: 11, fontWeight: 700, color: "#64748b", textTransform: "uppercase", letterSpacing: "0.05em", display: "block", marginBottom: 6 }}>{tr("Commentaire (optionnel)")}</label>
                     <textarea value={reviewComment} onChange={e => setReviewComment(e.target.value)} rows={4}
-                      placeholder="Partagez votre expérience..."
+                      placeholder={tr("Partagez votre expérience...")}
                       style={{ width: "100%", border: "1px solid #e2e8f0", borderRadius: 8, padding: "9px 12px", fontSize: 13, color: "#0f172a", outline: "none", resize: "vertical", boxSizing: "border-box" }} />
                   </div>
                   <button onClick={async () => {
@@ -595,7 +598,7 @@ export default function EspacePatientClinique() {
                     finally { setReviewSaving(false); }
                   }} disabled={reviewSaving}
                     style={{ background: reviewSaving ? "#94a3b8" : TEAL, color: "white", border: "none", borderRadius: 10, padding: "12px 24px", fontWeight: 700, fontSize: 14, cursor: reviewSaving ? "not-allowed" : "pointer" }}>
-                    {reviewSaving ? "Envoi..." : "Envoyer mon avis →"}
+                    {reviewSaving ? tr("Envoi...") : tr("Envoyer mon avis →")}
                   </button>
                 </div>
               )}

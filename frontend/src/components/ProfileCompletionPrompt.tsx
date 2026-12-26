@@ -63,22 +63,26 @@ export default function ProfileCompletionPrompt() {
 
   return (
     <>
+      {/* Sur téléphone, le bouton passe sous le texte : à côté, il l'écrasait (un mot par ligne). */}
       {/* Rappel discret : sous les fenêtres du site (z-50), jamais par-dessus leurs boutons */}
       {provisional && !onCompletePage && !dansAppEtablissement && !dismissed && !blockedMessage && (
         <div role="status" style={{ position: "fixed", left: 12, right: 12, bottom: 64, zIndex: 49, maxWidth: 480, margin: "0 auto" }}
-          className="flex items-center gap-3 rounded-2xl bg-white border border-amber-200 shadow-lg px-4 py-3">
+          className="flex flex-wrap sm:flex-nowrap items-start sm:items-center gap-x-3 gap-y-2 rounded-2xl bg-white border border-amber-200 shadow-lg px-4 py-3">
           <span className="text-2xl">👤</span>
-          <div className="flex-1 min-w-0">
+          <div className="w-[calc(100%-5.75rem)] sm:w-auto sm:flex-1 min-w-0">
             <p className="text-sm font-bold text-gray-900">{tr("Mettez votre profil à jour")}</p>
             <p className="text-xs text-gray-500">{tr("1 minute pour recevoir votre NuméroH, tout débloquer et pouvoir récupérer votre compte (avec un email).")}</p>
           </div>
           <button type="button" onClick={goComplete}
-            className="flex-shrink-0 px-3 py-2 rounded-xl text-xs font-bold text-white"
+            className="order-last sm:order-none flex-1 sm:flex-none px-3 py-2 rounded-xl text-xs font-bold text-white"
             style={{ background: "linear-gradient(135deg,#f59e0b,#ea580c)" }}>
             {tr("Mettre à jour")}
           </button>
           <button type="button" aria-label={tr("Plus tard")} onClick={() => { setDismissed(true); try { sessionStorage.setItem("profil-rappel-ferme", "1"); } catch { /* */ } }}
-            className="flex-shrink-0 text-gray-400 text-lg px-1">✕</button>
+            className="flex-shrink-0 text-gray-500 sm:text-gray-400 text-xs sm:text-lg px-2 py-2 sm:p-1">
+            {/* Téléphone : à gauche du bouton, car la bulle des messages cachait la croix */}
+            <span className="sm:hidden">{tr("Plus tard")}</span><span className="hidden sm:inline">✕</span>
+          </button>
         </div>
       )}
 

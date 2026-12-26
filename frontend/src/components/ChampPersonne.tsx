@@ -1,3 +1,4 @@
+import { useTraduction } from "../i18n/traduction";
 import { useEffect, useRef, useState } from "react";
 import PhotoProfil from "./PhotoProfil";
 
@@ -20,6 +21,7 @@ export default function ChampPersonne({ value, onChange, onPasDeCompte, classNam
   onPasDeCompte?: () => void;
   className?: string;
 }) {
+  const { tr } = useTraduction()
   const [saisie, setSaisie] = useState(value || "");
   const [trouve, setTrouve] = useState<Personne | null>(null);
   const [etat, setEtat] = useState<"" | "recherche" | "introuvable">("");
@@ -75,24 +77,24 @@ export default function ChampPersonne({ value, onChange, onPasDeCompte, classNam
         type="text"
         value={saisie}
         onChange={(e) => { setSaisie(e.target.value); if (trouve) setTrouve(null); }}
-        placeholder="NuméroH, téléphone ou e-mail"
+        placeholder={tr("NuméroH, téléphone ou e-mail")}
         autoComplete="off"
         className="w-full px-3 py-2.5 border border-slate-300 rounded-lg text-sm bg-white text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500"
       />
-      {etat === "recherche" && <p className="text-xs text-slate-500 mt-1.5">Recherche…</p>}
+      {etat === "recherche" && <p className="text-xs text-slate-500 mt-1.5">{tr("Recherche…")}</p>}
       {trouve && (
         <div className="mt-2 flex items-center gap-3 rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2">
           <PhotoProfil photo={trouve.photo} prenom={trouve.prenom} nomFamille={trouve.nomFamille} className="w-10 h-10 shrink-0" />
           <div className="min-w-0">
             <p className="text-sm font-semibold text-emerald-900 truncate">✓ {trouve.prenom} {trouve.nomFamille}</p>
-            <p className="text-xs text-emerald-700">Compte Moftal trouvé</p>
+            <p className="text-xs text-emerald-700">{tr("Compte Moftal trouvé")}</p>
           </div>
         </div>
       )}
       {etat === "introuvable" && <p className="text-xs text-red-600 mt-1.5">{message}</p>}
       {onPasDeCompte && (
         <button type="button" onClick={onPasDeCompte} className="mt-2 text-sm font-semibold text-emerald-700 underline text-left">
-          👶 Cette personne n'a pas de compte (enfant) ? Ajoutez-la ici
+          {tr("👶 Cette personne n'a pas de compte (enfant) ? Ajoutez-la ici")}
         </button>
       )}
     </div>

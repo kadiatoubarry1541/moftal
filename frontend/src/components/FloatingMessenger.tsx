@@ -1,7 +1,7 @@
 import { IconeMessage } from './IconeMessage'
 import CallModal from './CallModal'
 import { getSocket } from '../services/socket'
-import { trHors } from '../i18n/traduction'
+import { trHors, useTraduction } from '../i18n/traduction'
 import { useState, useEffect, useRef } from 'react'
 import { FriendChat } from './FriendChat'
 import { CoupleChat } from './CoupleChat'
@@ -14,6 +14,8 @@ import { isActivityBlocked } from '../utils/activityIcons'
 import { ActivityIcon } from './ActivityIconBadge'
 import LienBadge, { type Lien } from './LienBadge'
 import { chargerMessagesNonLus, marquerConversationLue, EVENEMENT_MESSAGES_LUS, type MessagesNonLus } from '../utils/messagesNonLus'
+import AvatarPersonne from './AvatarPersonne'
+import { EVENEMENT_ECRIRE, legendeMedia, type PersonneAEcrire } from '../utils/ecrire'
 import { texteCompteur } from '../utils/compteur'
 
 const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:5002'
@@ -37,7 +39,23 @@ interface Contact {
   nomFamille?: string
   photo?: string
   lien?: Lien
+  /** Ce que la personne est pour moi : Père, Sœur, Tante… */
+  relation?: string | null
 }
+
+// Rayons de la messagerie : chaque lien a le sien, jamais mélangé avec un autre
+type Rayon = 'tout' | 'famille' | 'voisins' | 'amis' | 'groupes'
+const RAYONS: { id: Rayon; emoji: string; titre: string }[] = [
+  { id: 'tout', emoji: '💬', titre: 'Tout' },
+  { id: 'famille', emoji: '🏠', titre: 'Famille' },
+  { id: 'voisins', emoji: '🏘️', titre: 'Voisins' },
+  { id: 'amis', emoji: '👥', titre: 'Amis' },
+  { id: 'groupes', emoji: '👨‍👩‍👧‍👦', titre: 'Groupes' },
+]
+const rayonDuLien = (lien?: Lien | null): Rayon => (lien === 'famille' ? 'famille' : lien === 'voisin' ? 'voisins' : 'amis')
+// Au-delà, on cherche la personne par son nom
+const MAX_CONTACTS = 60
+const sansAccent = (s: string) => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
 
 type ChatType = 'friend' | 'couple' | 'parent' | 'child' | 'family' | 'residence' | 'activity'
 
@@ -143,6 +161,8 @@ function cleNonLus(type: ChatType, linkId: string): string {
 
 function previewForMessage(m: RawMessage): string {
   const kind = m.messageType || m.type
+  const legende = legendeMedia(m).split('\n')[0]
+  if (legende) return `${kind === 'video' ? '🎥' : '📷'} ${legende}`
   if (kind === 'image') return '📷 Photo'
   if (kind === 'video') return '🎥 Vidéo'
   if (kind === 'audio') return '🎤 Message vocal'
@@ -199,6 +219,7 @@ function isAdminUser(u: SessionUser | null): boolean {
 }
 
 export function FloatingMessenger() {
+  const { tr } = useTraduction()
   const [open, setOpen] = useState(false)
   const [userData, setUserData] = useState<SessionUser | null>(null)
   const [conversations, setConversations] = useState<Conversation[]>([])
@@ -206,6 +227,8 @@ export function FloatingMessenger() {
   const [activityGroups, setActivityGroups] = useState<Record<string, ActivityGroupInfo>>({})
   const [contacts, setContacts] = useState<Contact[]>([])
   const [loading, setLoading] = useState(false)
+  const [rayon, setRayon] = useState<Rayon>('tout')
+  const [recherche, setRecherche] = useState('')
   const [starting, setStarting] = useState<string | null>(null)
   const [chat, setChat] = useState<{ type: ChatType; linkId: string; label: string; numeroH?: string } | null>(null)
   const [appel, setAppel] = useState<{ to: string; toName: string; callType: 'audio' | 'video' } | null>(null)
@@ -352,7 +375,7 @@ export function FloatingMessenger() {
         me?.quartierCode || me?.lieu1 || me?.lieuResidence1 || null,
         me?.quartierCode2 || me?.lieu2 || me?.lieuResidence2 || null,
         me?.quartierCode3 || me?.lieu3 || me?.lieuResidence3 || null,
-      ].filter((c): c is string => !!c)
+      ].filter((c): c is string => !!c && normalizeLoc(c) !== 'non specifie')
       const admin = isAdminUser(me)
 
       // Mes activités professionnelles (Activité 1, 2, 3) — un groupe par
@@ -552,6 +575,18 @@ export function FloatingMessenger() {
     setChat({ type: conv.type, linkId: conv.linkId, label: conv.label, numeroH: conv.numeroH })
   }
 
+  // Écrire à une personne vue ailleurs sur Moftal (quartier, arbre, groupe…)
+  useEffect(() => {
+    if (!userData?.numeroH) return
+    const ecrire = (e: Event) => {
+      const { numeroH, nom } = (e as CustomEvent<PersonneAEcrire>).detail || {}
+      if (numeroH && numeroH !== userData.numeroH) startConversation({ numeroH, prenom: nom })
+    }
+    window.addEventListener(EVENEMENT_ECRIRE, ecrire)
+    return () => window.removeEventListener(EVENEMENT_ECRIRE, ecrire)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [userData?.numeroH])
+
   const startConversation = async (contact: Contact) => {
     setStarting(contact.numeroH)
     try {
@@ -563,14 +598,15 @@ export function FloatingMessenger() {
       })
       const data = await res.json()
       if (data.success) {
-        depuisListe.current = true
+        // Ouverte depuis la liste : « retour » y revient ; depuis une page, on y reste
+        if (open) depuisListe.current = true
         setOpen(false)
-        setChat({ type: 'friend', linkId: data.linkId, label: `${contact.prenom || ''} ${contact.nomFamille || ''}`.trim(), numeroH: contact.numeroH })
+        setChat({ type: data.type || 'friend', linkId: data.linkId, label: `${contact.prenom || ''} ${contact.nomFamille || ''}`.trim(), numeroH: contact.numeroH })
       } else {
         alert(data.message || "Impossible d'ouvrir cette conversation")
       }
     } catch {
-      alert('Erreur de connexion au serveur')
+      alert(tr("Erreur de connexion au serveur"))
     } finally {
       setStarting(null)
     }
@@ -578,7 +614,13 @@ export function FloatingMessenger() {
 
   // Contacts "nouvelle conversation" qui n'ont pas déjà une conversation existante affichée au-dessus
   const conversationNumeroHs = new Set(conversations.map(c => c.numeroH))
-  const newContacts = contacts.filter(c => !conversationNumeroHs.has(c.numeroH))
+  const relations = new Map(contacts.map(c => [c.numeroH, c.relation]))
+  const cherche = sansAccent(recherche.trim())
+  const garde = (r: Rayon, nom: string, relation?: string | null) =>
+    (rayon === 'tout' || rayon === r) && (!cherche || sansAccent(`${nom} ${relation ? `${relation} ${tr(relation)}` : ''}`).includes(cherche))
+  const conversationsVues = conversations.filter(c =>
+    garde(c.type === 'family' || c.type === 'residence' || c.type === 'activity' ? 'groupes' : rayonDuLien(c.lien), c.label, relations.get(c.numeroH)))
+  const newContacts = contacts.filter(c => !conversationNumeroHs.has(c.numeroH) && garde(rayonDuLien(c.lien), `${c.prenom || ''} ${c.nomFamille || ''}`, c.relation))
 
   return (
     <>
@@ -600,18 +642,21 @@ export function FloatingMessenger() {
           .bouton-messagerie { width: 46px; height: 46px; min-width: 46px; min-height: 46px; animation: none; }
           .bouton-messagerie svg { width: 26px; height: 26px; }
         }
+        /* Accueil sans place libre sous l'arbre : à gauche du Guide IA, même taille, immobile */
+        .messagerie-a-cote .bouton-messagerie { width: 48px; height: 48px; min-width: 48px; min-height: 48px; animation: none; }
+        .messagerie-a-cote .bouton-messagerie svg { width: 27px; height: 27px; }
         @media (prefers-reduced-motion: reduce) { .bouton-messagerie { animation: none; } }
       `}</style>
       <button
-        aria-label="Ouvrir la messagerie"
+        aria-label={tr("Ouvrir la messagerie")}
         onClick={openPicker}
         className="bouton-messagerie fixed z-50 rounded-full bg-gradient-to-r from-emerald-500 to-sky-500 text-white shadow-lg hover:shadow-xl active:scale-95 transition-shadow flex items-center justify-center text-2xl"
-        style={{ right: 'max(1rem, env(safe-area-inset-right, 0px))', bottom: 'var(--bas-messagerie, clamp(4.5rem, 14dvh, 7rem))' }}
+        style={{ right: 'var(--droite-messagerie, max(1rem, env(safe-area-inset-right, 0px)))', bottom: 'var(--bas-messagerie, clamp(4.5rem, 14dvh, 7rem))' }}
       >
         <IconeMessage taille={32} />
         {nonLus.total > 0 && (
           <span
-            aria-label={`${nonLus.total} message${nonLus.total > 1 ? 's' : ''} non lu${nonLus.total > 1 ? 's' : ''}`}
+            aria-label={tr("{n} message(s) non lu(s)", { n: nonLus.total })}
             className="absolute -top-1 -right-1 min-w-[22px] h-[22px] px-1.5 rounded-full bg-red-600 text-white text-xs font-bold flex items-center justify-center ring-2 ring-white"
           >
             {texteCompteur(nonLus.total)}
@@ -625,16 +670,30 @@ export function FloatingMessenger() {
           <div className="absolute inset-0 bg-black/40" onClick={fermerMessagerie} aria-hidden />
           <div className="relative bg-white rounded-none sm:rounded-xl shadow-xl w-full h-full sm:h-auto sm:max-h-[85vh] sm:w-[min(96vw,460px)] overflow-hidden flex flex-col">
             <div className="flex items-center justify-between px-4 py-3 border-b flex-shrink-0">
-              <h3 className="text-base font-semibold flex items-center gap-1.5"><IconeMessage taille={20} bulle="#0d9488" points="#ffffff" /> Messages</h3>
-              <button className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-lg hover:bg-gray-100" onClick={fermerMessagerie} aria-label="Fermer">✕</button>
+              <h3 className="text-base font-semibold flex items-center gap-1.5"><IconeMessage taille={20} bulle="#0d9488" points="#ffffff" />{" "}{tr("Messages")}</h3>
+              <button className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-lg hover:bg-gray-100" onClick={fermerMessagerie} aria-label={tr("Fermer")}>✕</button>
+            </div>
+
+            <div className="flex-shrink-0 border-b px-3 py-2 space-y-2">
+              <input type="search" value={recherche} onChange={e => setRecherche(e.target.value)}
+                placeholder={tr("Chercher un nom, une tante, un voisin…")} aria-label={tr("Chercher une personne")}
+                className="w-full min-w-0 px-3 py-2 rounded-full border border-gray-200 bg-gray-50 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-300" />
+              <div className="flex gap-1.5 overflow-x-auto" role="tablist">
+                {RAYONS.map(r => (
+                  <button key={r.id} role="tab" aria-selected={rayon === r.id} onClick={() => setRayon(r.id)}
+                    className={`flex-shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap ${rayon === r.id ? 'bg-emerald-600 text-white' : 'bg-gray-100 text-gray-700'}`}>
+                    <span aria-hidden>{r.emoji}</span> {tr(r.titre)}
+                  </button>
+                ))}
+              </div>
             </div>
 
             <div className="overflow-y-auto flex-1 min-h-0">
               {loading ? (
-                <div className="text-center py-8 text-sm text-gray-500">Chargement...</div>
+                <div className="text-center py-8 text-sm text-gray-500">{tr("Chargement...")}</div>
               ) : (
                 <>
-                  {conversations.map(conv => {
+                  {conversationsVues.map(conv => {
                     const nbNonLus = nonLus.conversations[cleNonLus(conv.type, conv.linkId)] || 0
                     return (
                     <button
@@ -642,17 +701,17 @@ export function FloatingMessenger() {
                       onClick={() => openConversation(conv)}
                       className="w-full flex items-center gap-3 px-4 py-3 text-left hover:bg-gray-50 border-b border-gray-100"
                     >
-                      <div className="relative w-11 h-11 rounded-full bg-emerald-100 overflow-hidden flex items-center justify-center text-emerald-700 font-bold shrink-0">
+                      <div className="relative w-11 h-11 rounded-full bg-emerald-100 flex items-center justify-center text-emerald-700 font-bold shrink-0">
                         {conv.type === 'activity' && conv.activityName
                           ? <ActivityIcon name={conv.activityName} size={22} />
-                          : conv.photo ? <img src={conv.photo} alt="" className="w-full h-full object-cover" /> : (conv.label?.[0] || '?')}
+                          : <AvatarPersonne nom={conv.label} photo={conv.photo} taille={44} />}
                         <span className="absolute -bottom-0.5 -right-0.5 text-[11px] leading-none">{conv.icon}</span>
                       </div>
                       <div className="flex-1 min-w-0">
-                        <p className="font-semibold text-gray-900 text-sm truncate">{conv.label}</p>
-                        {conv.lien && <LienBadge lien={conv.lien} className="mt-0.5" />}
+                        <p className="font-semibold text-gray-900 text-sm truncate">{tr(conv.label)}</p>
+                        {conv.lien && <LienBadge lien={conv.lien} relation={conv.lien === 'famille' ? relations.get(conv.numeroH) : null} className="mt-0.5" />}
                         <p className={`text-xs truncate ${nbNonLus > 0 ? 'text-gray-900 font-semibold' : 'text-gray-500'}`}>
-                          {conv.lastMessage ? (conv.lastMessageMine ? `Vous : ${conv.lastMessage}` : conv.lastMessage) : 'Dites bonjour 👋'}
+                          {conv.lastMessage ? (conv.lastMessageMine ? `Vous : ${conv.lastMessage}` : conv.lastMessage) : tr("Dites bonjour 👋")}
                         </p>
                       </div>
                       <div className="flex flex-col items-end gap-1 shrink-0 self-start pt-0.5">
@@ -671,30 +730,31 @@ export function FloatingMessenger() {
 
                   {newContacts.length > 0 && (
                     <div className="p-3 space-y-2">
-                      <p className="text-xs font-semibold text-gray-400 uppercase px-0.5">Nouvelle conversation</p>
-                      {newContacts.map(c => (
+                      <p className="text-xs font-semibold text-gray-400 uppercase px-0.5">{tr("Nouvelle conversation")}</p>
+                      {newContacts.slice(0, MAX_CONTACTS).map(c => (
                         <div key={c.numeroH} className="flex items-center gap-3 border border-gray-200 rounded-xl p-2.5">
-                          <div className="w-9 h-9 rounded-full bg-emerald-100 overflow-hidden flex items-center justify-center text-emerald-700 font-bold shrink-0">
-                            {c.photo ? <img src={c.photo} alt="" className="w-full h-full object-cover" /> : (c.prenom?.[0] || '?')}
-                          </div>
+                          <AvatarPersonne nom={c.prenom || ''} photo={c.photo} />
                           <div className="flex-1 min-w-0">
-                            <p className="font-semibold text-gray-900 text-sm truncate">{c.prenom} {c.nomFamille}</p>
-                            {c.lien && <LienBadge lien={c.lien} className="mt-0.5" />}
+                            <p className="font-semibold text-gray-900 text-sm break-words">{c.prenom} {c.nomFamille}</p>
+                            {c.lien && <LienBadge lien={c.lien} relation={c.relation} className="mt-0.5" />}
                           </div>
                           <button
                             onClick={() => startConversation(c)}
                             disabled={starting === c.numeroH}
                             className="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white rounded-lg text-xs font-semibold shrink-0"
                           >
-                            {starting === c.numeroH ? '...' : 'Écrire'}
+                            {starting === c.numeroH ? '...' : tr("Écrire")}
                           </button>
                         </div>
                       ))}
                     </div>
                   )}
 
-                  {conversations.length === 0 && newContacts.length === 0 && (
-                    <div className="text-center py-8 text-sm text-gray-500">Personne à écrire pour le moment.</div>
+                  {newContacts.length > MAX_CONTACTS && (
+                    <p className="text-center pb-4 text-xs text-gray-500">{tr("Cherchez un nom pour voir les autres.")}</p>
+                  )}
+                  {conversationsVues.length === 0 && newContacts.length === 0 && (
+                    <div className="text-center py-8 px-4 text-sm text-gray-500">{tr("Personne à écrire pour le moment.")}</div>
                   )}
                 </>
               )}
@@ -708,7 +768,7 @@ export function FloatingMessenger() {
         <div className="fixed inset-0 z-50 flex items-center justify-center p-0 sm:p-4" onClick={fermerMessagerie}>
           <div className="bg-white rounded-none sm:rounded-lg w-full h-full sm:h-auto sm:max-w-lg overflow-hidden" onClick={e => e.stopPropagation()}>
             <div className="bg-violet-600 px-4 py-3 flex items-center justify-between">
-              <h3 className="text-white font-bold text-base flex items-center gap-1.5 min-w-0"><IconeMessage taille={20} /> <span className="truncate">{chat.label}</span></h3>
+              <h3 className="text-white font-bold text-base flex items-center gap-1.5 min-w-0"><IconeMessage taille={20} /> <span className="truncate">{tr(chat.label)}</span></h3>
               <div className="flex items-center gap-2 flex-shrink-0">
                 {/* Discussion à deux : appel audio ou vidéo, dans Moftal */}
                 {chat.numeroH && (['audio', 'video'] as const).map(callType => (
@@ -718,13 +778,13 @@ export function FloatingMessenger() {
                     {callType === 'audio' ? '📞' : '📹'}
                   </button>
                 ))}
-                <button onClick={fermerMessagerie} aria-label="Fermer la discussion" className="w-10 h-10 text-white/80 hover:text-white text-xl leading-none">✕</button>
+                <button onClick={fermerMessagerie} aria-label={tr("Fermer la discussion")} className="w-10 h-10 text-white/80 hover:text-white text-xl leading-none">✕</button>
               </div>
             </div>
             <div className="p-3">
-              {chat.type === 'friend' && <FriendChat linkId={chat.linkId} myNumeroH={userData.numeroH} partnerLabel={chat.label} />}
-              {chat.type === 'couple' && <CoupleChat linkId={chat.linkId} myNumeroH={userData.numeroH} partnerLabel={chat.label} />}
-              {(chat.type === 'parent' || chat.type === 'child') && <ParentChildChat linkId={chat.linkId} myNumeroH={userData.numeroH} partnerLabel={chat.label} />}
+              {chat.type === 'friend' && <FriendChat key={chat.linkId} linkId={chat.linkId} myNumeroH={userData.numeroH} partnerLabel={chat.label} />}
+              {chat.type === 'couple' && <CoupleChat key={chat.linkId} linkId={chat.linkId} myNumeroH={userData.numeroH} partnerLabel={chat.label} />}
+              {(chat.type === 'parent' || chat.type === 'child') && <ParentChildChat key={chat.linkId} linkId={chat.linkId} myNumeroH={userData.numeroH} partnerLabel={chat.label} />}
               {chat.type === 'family' && <FamilyGroupChat myNumeroH={userData.numeroH} prenom={userData.prenom} nomFamille={userData.nomFamille} />}
               {chat.type === 'residence' && residenceGroups[chat.linkId] && (
                 <ResidenceGroupChat group={residenceGroups[chat.linkId]} myNumeroH={userData.numeroH} userData={userData} />

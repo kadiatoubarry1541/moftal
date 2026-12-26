@@ -1,3 +1,4 @@
+import { useTraduction } from "../i18n/traduction";
 import { useCallback, useEffect, useState } from "react";
 import { config } from "../config/api";
 import PhotoProfil from "./PhotoProfil";
@@ -18,6 +19,7 @@ const NIVEAUX: Record<string, string> = { quartier: "Quartier", "sous-prefecture
 const entetes = () => ({ Authorization: `Bearer ${localStorage.getItem("token")}`, "Content-Type": "application/json" });
 
 export default function AdminResponsables() {
+  const { tr } = useTraduction()
   const [statut, setStatut] = useState<"en_attente" | "approuve" | "refuse">("en_attente");
   const [demandes, setDemandes] = useState<Demande[]>([]);
   const [chargement, setChargement] = useState(true);
@@ -41,10 +43,10 @@ export default function AdminResponsables() {
   const decider = async (d: Demande, action: "approuver" | "refuser") => {
     let motif = "";
     if (action === "refuser") {
-      const reponse = window.prompt(`Refuser ${d.nom || d.numeroH} ? Raison (facultatif) :`);
+      const reponse = window.prompt(tr("Refuser {nom} ? Raison (facultatif) :", { nom: d.nom || d.numeroH }));
       if (reponse === null) return;
       motif = reponse;
-    } else if (!window.confirm(`Valider ${d.nom || d.numeroH} comme ${d.roleLibelle} — ${d.locationName || d.location} ?`)) return;
+    } else if (!window.confirm(tr("Valider {nom} comme {role} — {lieu} ?", { nom: d.nom || d.numeroH, role: tr(d.roleLibelle), lieu: d.locationName || d.location }))) return;
     setEnCours(d.id); setMessage("");
     try {
       const r = await fetch(`${config.API_BASE_URL}/responsables/admin/${d.id}/${action}`, {
@@ -61,23 +63,22 @@ export default function AdminResponsables() {
   return (
     <div className="space-y-4">
       <div>
-        <h2 className="text-xl font-bold text-gray-900">👑 Chefs de quartier, maires…</h2>
+        <h2 className="text-xl font-bold text-gray-900">{tr("👑 Chefs de quartier, maires…")}</h2>
         <p className="text-sm text-gray-500 mt-1">
-          Vérifiez la personne avant de valider. Validé : elle publie pour sa localité ; un chef de quartier
-          devient l'un des 3 responsables du quartier (caisse et liste des membres).
+          {tr("Vérifiez la personne avant de valider. Validé : elle publie pour sa localité ; un chef de quartier devient l'un des 3 responsables du quartier (caisse et liste des membres).")}
         </p>
       </div>
       <div className="flex flex-wrap gap-2">
         {([["en_attente", "⏳ En attente"], ["approuve", "✅ Validés"], ["refuse", "❌ Refusés"]] as const).map(([id, label]) => (
           <button key={id} type="button" onClick={() => setStatut(id)}
             className={`px-3 py-1.5 rounded-full text-sm font-semibold ${statut === id ? "bg-gray-900 text-white" : "bg-gray-100 text-gray-700"}`}>
-            {label}
+            {tr(label)}
           </button>
         ))}
       </div>
       {message && <p className="text-sm bg-blue-50 text-blue-800 rounded-lg px-3 py-2">{message}</p>}
-      {chargement ? <p className="text-sm text-gray-500">Chargement…</p> : demandes.length === 0 ? (
-        <p className="text-sm text-gray-500 bg-white rounded-xl border p-6 text-center">Aucune demande.</p>
+      {chargement ? <p className="text-sm text-gray-500">{tr("Chargement…")}</p> : demandes.length === 0 ? (
+        <p className="text-sm text-gray-500 bg-white rounded-xl border p-6 text-center">{tr("Aucune demande.")}</p>
       ) : (
         <div className="space-y-3">
           {demandes.map((d) => (
@@ -88,16 +89,16 @@ export default function AdminResponsables() {
                   <p className="font-bold text-gray-900 truncate">{d.nom || d.numeroH}</p>
                   <p className="text-xs text-gray-500 font-mono truncate">{d.numeroH}{d.tel1 ? ` · ${d.tel1}` : ""}</p>
                   <p className="text-sm text-amber-800 font-semibold">{d.roleLibelle} — {NIVEAUX[d.scope] || d.scope} : {d.locationName || d.location}</p>
-                  <p className="text-xs text-gray-400 truncate">Activités : {[d.activite1, d.activite2, d.activite3].filter(Boolean).join(", ") || "—"}</p>
-                  {d.motifRefus && <p className="text-xs text-red-600">Raison : {d.motifRefus}</p>}
+                  <p className="text-xs text-gray-400 truncate">{tr("Activités :")}{" "}{[d.activite1, d.activite2, d.activite3].filter(Boolean).join(", ") || "—"}</p>
+                  {d.motifRefus && <p className="text-xs text-red-600">{tr("Raison :")}{" "}{d.motifRefus}</p>}
                 </div>
               </div>
               {d.statut === "en_attente" && (
                 <div className="flex flex-wrap gap-2 flex-shrink-0">
                   <button type="button" disabled={enCours === d.id} onClick={() => void decider(d, "approuver")}
-                    className="px-4 py-2 rounded-lg bg-green-600 text-white text-sm font-bold disabled:opacity-50">Valider</button>
+                    className="px-4 py-2 rounded-lg bg-green-600 text-white text-sm font-bold disabled:opacity-50">{tr("Valider")}</button>
                   <button type="button" disabled={enCours === d.id} onClick={() => void decider(d, "refuser")}
-                    className="px-4 py-2 rounded-lg bg-red-50 text-red-700 border border-red-200 text-sm font-bold disabled:opacity-50">Refuser</button>
+                    className="px-4 py-2 rounded-lg bg-red-50 text-red-700 border border-red-200 text-sm font-bold disabled:opacity-50">{tr("Refuser")}</button>
                 </div>
               )}
             </div>

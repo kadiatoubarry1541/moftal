@@ -481,12 +481,10 @@ const man: Record<string, string> = {
   'sante.emergency_label': 'Kɔrɔtɔ :',
   'sante.services_label': 'Baaraw :',
   'sante.call_btn': 'A wele',
-  'sante.route_btn': 'Sira',
   'sante.doctors_title': 'Dɔkɔtɔrɔ Sɛbɛw',
   'sante.years_experience': 'san dɔnniya',
   'sante.specialties_label': 'Baaraw :',
   'sante.qualifications_label': 'Diplɔmuw :',
-  'sante.appointment_msg': "I ni ce, ne b'a fɛ ka lajɛ dɔ sigi.",
   'sante.book_appointment_btn': 'Lajɛ sigi',
   'sante.contact_btn': 'A sɔrɔ',
   'sante.clinics_hospitals_title': 'Kilinikiw ni Lopitaliw',
@@ -670,7 +668,7 @@ const man: Record<string, string> = {
   'footer.tagline': "Bɛɛ faamu Adama denw ye",
   'footer.system': "Denbaya & Baaralu",
   'footer.conditions': "Sariyaw",
-  'footer.privacy': "Politique de Confidentialité",
+  'footer.privacy': "Gundo marali sariya",
   'footer.pro_space': 'Moftal · Kɛcogo Baara',
 
   // Boutons

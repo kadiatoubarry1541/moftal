@@ -1,3 +1,7 @@
+import AvatarPersonne, { NomPersonne } from './AvatarPersonne'
+import { legendeMedia } from '../utils/ecrire'
+import { useTraduction } from "../i18n/traduction";
+import { voirDernierMessage } from "../utils/dernierMessage";
 import { useState, useEffect, useRef } from 'react'
 import { AudioRecorder } from './AudioRecorder'
 import { hideIncrement } from '../utils/formatNumeroH'
@@ -54,7 +58,9 @@ function renderTextWithLinks(text: string) {
 }
 
 export function ActivityGroupChat({ group, myNumeroH, userData }: { group: ActivityGroupInfo; myNumeroH: string; userData: ActivityUserData }) {
+  const { tr } = useTraduction()
   const [messages, setMessages] = useState<ActivityMessage[]>([])
+  const [photos, setPhotos] = useState<Record<string, string | null>>({})
   useConversationLue(`activity:${group.id}`, messages.length)
   const [loading, setLoading] = useState(true)
   const [feedFilter, setFeedFilter] = useState<'all' | 'opportunite'>('all')
@@ -75,8 +81,9 @@ export function ActivityGroupChat({ group, myNumeroH, userData }: { group: Activ
       })
       if (response.ok) {
         const data = await response.json()
+        setPhotos(data.photos || {})
         setMessages((data.messages || []).reverse())
-        setTimeout(() => messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' }), 100)
+        setTimeout(() => voirDernierMessage(messagesEndRef.current, (data.messages || []).length), 100)
       }
     } catch {
       // non bloquant
@@ -120,10 +127,10 @@ export function ActivityGroupChat({ group, myNumeroH, userData }: { group: Activ
         setNewPost({ content: '', type: 'text', category: 'information', mediaFile: null })
         await loadMessages()
       } else {
-        alert("Erreur lors de l'envoi du message")
+        alert(tr("Erreur lors de l'envoi du message"))
       }
     } catch {
-      alert('Erreur de connexion au serveur')
+      alert(tr("Erreur de connexion au serveur"))
     }
   }
 
@@ -140,17 +147,15 @@ export function ActivityGroupChat({ group, myNumeroH, userData }: { group: Activ
     return (
       <div key={msg.id} className={`mb-4 flex ${isMine ? 'justify-end' : 'justify-start'} items-end`}>
         {!isMine && (
-          <div className={`w-9 h-9 rounded-full ${avatarBg} text-white flex items-center justify-center text-xs font-bold mr-2 flex-shrink-0`}>
-            {initials}
-          </div>
+          <span className="mr-2 flex-shrink-0"><AvatarPersonne nom={displayName} photo={photos[msg.numeroH || '']} numeroH={msg.numeroH} /></span>
         )}
         <div className={`max-w-xs lg:max-w-md px-4 py-2 rounded-lg ${isMine ? bgColor + ' text-white' : 'bg-white text-gray-900'} shadow-sm`}>
           <div className={`mb-1 ${isMine ? 'text-right' : 'text-left'}`}>
-            <p className="text-xs font-semibold opacity-90">{displayName}</p>
+            <p className="text-xs font-semibold opacity-90">{isMine ? displayName : <NomPersonne nom={displayName} numeroH={msg.numeroH} />}</p>
             <p className="text-xs opacity-60">{hideIncrement(displayNumero)}</p>
           </div>
           {msg.messageType === 'text' && msg.content && (
-            <p className="text-sm">
+            <p className="text-sm whitespace-pre-line break-words">
               {msg.category && msg.category !== 'information' && (
                 <span className="mr-1">{ACTIVITE_CATEGORIES.find(c => c.id === msg.category)?.icon}</span>
               )}
@@ -158,10 +163,11 @@ export function ActivityGroupChat({ group, myNumeroH, userData }: { group: Activ
             </p>
           )}
           {msg.messageType === 'image' && msg.mediaUrl && (
-            <img src={`${API_BASE_URL.replace('/api', '')}${msg.mediaUrl}`} alt="Image" className="max-w-full h-auto rounded-lg mb-1" />
+            <img src={`${/^https?:/.test(msg.mediaUrl) ? '' : API_BASE_URL.replace('/api', '')}${msg.mediaUrl}`} alt={tr("Image")} className="max-w-full h-auto rounded-lg mb-1" />
           )}
+          {legendeMedia(msg) && <p className="text-sm whitespace-pre-line break-words">{legendeMedia(msg)}</p>}
           {msg.messageType === 'video' && msg.mediaUrl && (
-            <video src={`${API_BASE_URL.replace('/api', '')}${msg.mediaUrl}`} controls className="max-w-full h-auto rounded-lg mb-1" />
+            <video src={`${/^https?:/.test(msg.mediaUrl) ? '' : API_BASE_URL.replace('/api', '')}${msg.mediaUrl}`} controls className="max-w-full h-auto rounded-lg mb-1" />
           )}
           {msg.messageType === 'audio' && msg.mediaUrl && (
             <div className="mb-1"><LecteurVocal src={/^(https?:|data:|blob:)/.test(msg.mediaUrl) ? msg.mediaUrl : `${API_BASE_URL.replace('/api', '')}${msg.mediaUrl}`} couleur="#2563eb" moi={isMine} /></div>
@@ -186,11 +192,11 @@ export function ActivityGroupChat({ group, myNumeroH, userData }: { group: Activ
       <div className="flex flex-wrap gap-2 p-2 border-b bg-gray-50">
         <button type="button" onClick={() => setFeedFilter('all')}
           className={`flex-1 py-1.5 rounded-lg text-xs font-medium text-center ${feedFilter === 'all' ? 'bg-gray-800 text-white' : 'bg-gray-100 text-gray-700 hover:bg-gray-200'}`}>
-          💬 Messages
+          {tr("💬 Messages")}
         </button>
         <button type="button" onClick={() => setFeedFilter('opportunite')}
           className={`flex-1 py-1.5 rounded-lg text-xs font-medium text-center ${feedFilter === 'opportunite' ? 'bg-amber-500 text-white' : 'bg-amber-50 text-amber-800 hover:bg-amber-100'}`}>
-          🌟 Opportunités
+          {tr("🌟 Opportunités")}
         </button>
       </div>
 
@@ -198,12 +204,12 @@ export function ActivityGroupChat({ group, myNumeroH, userData }: { group: Activ
         {loading ? (
           <div className="text-center py-12">
             <div className="w-9 h-9 border-4 border-amber-200 border-t-amber-500 rounded-full animate-spin mx-auto mb-3" />
-            <p className="text-gray-400 text-sm">Connexion au groupe…</p>
+            <p className="text-gray-400 text-sm">{tr("Connexion au groupe…")}</p>
           </div>
         ) : filtered.length === 0 ? (
           <div className="text-center text-gray-500 py-8">
-            <p>{feedFilter === 'opportunite' ? 'Aucune opportunité pour le moment.' : 'Aucun message pour le moment.'}</p>
-            <p className="text-sm mt-1">Soyez le premier à écrire dans ce groupe !</p>
+            <p>{feedFilter === 'opportunite' ? tr("Aucune opportunité pour le moment.") : tr("Aucun message pour le moment.")}</p>
+            <p className="text-sm mt-1">{tr("Soyez le premier à écrire dans ce groupe !")}</p>
           </div>
         ) : (
           filtered.map(msg => renderMessage(msg))
@@ -213,7 +219,7 @@ export function ActivityGroupChat({ group, myNumeroH, userData }: { group: Activ
 
       {!loading && (
         <div className="relative bg-gray-200 px-3 py-2 border-t flex items-center gap-2">
-          <label className="flex-shrink-0 w-9 h-9 rounded-full bg-white border border-gray-300 flex items-center justify-center text-lg text-gray-500 hover:bg-gray-100 cursor-pointer transition-colors" title="Envoyer une photo ou une vidéo">
+          <label className="flex-shrink-0 w-9 h-9 rounded-full bg-white border border-gray-300 flex items-center justify-center text-lg text-gray-500 hover:bg-gray-100 cursor-pointer transition-colors" title={tr("Envoyer une photo ou une vidéo")}>
             📷
             <input type="file" accept="image/*,video/*" className="hidden"
               onChange={(e) => {
@@ -234,13 +240,13 @@ export function ActivityGroupChat({ group, myNumeroH, userData }: { group: Activ
             ) : newPost.mediaFile ? (
               <div className="flex items-center gap-2 px-3 py-2 bg-green-50 border border-green-200 rounded-full">
                 <span className="text-sm text-green-700 flex-1 truncate">
-                  {newPost.type === 'audio' ? '🎙️ Audio prêt' : newPost.type === 'video' ? '🎥 Vidéo prête' : '📷 Photo prête'}
+                  {newPost.type === 'audio' ? tr("🎙️ Audio prêt") : newPost.type === 'video' ? tr("🎥 Vidéo prête") : tr("📷 Photo prête")}
                 </span>
                 <button type="button" onClick={() => setNewPost(prev => ({ ...prev, type: 'text', mediaFile: null }))} className="text-red-500 hover:text-red-700 text-xs font-medium flex-shrink-0">✕</button>
               </div>
             ) : (
               <>
-                <button type="button" onClick={() => setShowCategoryGrid(v => !v)} title="Choisir le type de publication"
+                <button type="button" onClick={() => setShowCategoryGrid(v => !v)} title={tr("Choisir le type de publication")}
                   className={`absolute left-1 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full overflow-hidden flex items-center justify-center transition-colors ${showCategoryGrid ? 'bg-green-100' : 'hover:bg-gray-200'}`}>
                   <span className="text-base leading-none">{ACTIVITE_CATEGORIES.find(c => c.id === newPost.category)?.icon}</span>
                 </button>
@@ -277,7 +283,7 @@ export function ActivityGroupChat({ group, myNumeroH, userData }: { group: Activ
           {(newPost.content.trim() || newPost.mediaFile) && (
             <button onClick={() => { sendMessage(); setShowCategoryGrid(false) }}
               className="flex-shrink-0 w-9 h-9 rounded-full bg-green-600 hover:bg-green-700 text-white flex items-center justify-center text-sm font-bold transition-colors"
-              title="Envoyer">
+              title={tr("Envoyer")}>
               ✓
             </button>
           )}

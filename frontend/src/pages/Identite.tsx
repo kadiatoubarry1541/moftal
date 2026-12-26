@@ -1,3 +1,4 @@
+import { useTraduction } from "../i18n/traduction";
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { api } from "../utils/api";
@@ -44,6 +45,7 @@ function parseNumeroH(numeroH: string) {
 }
 
 function NumeroHDecoder({ numeroH, userData }: { numeroH: string; userData: UserData }) {
+  const { tr } = useTraduction()
   const parsed = parseNumeroH(numeroH);
   if (!parsed) return null;
 
@@ -56,13 +58,13 @@ function NumeroHDecoder({ numeroH, userData }: { numeroH: string; userData: User
   const formatYear = (y: number) => y < 0 ? `${Math.abs(y)} av. J.-C.` : `${y}`;
 
   const segments = [
-    { code: parsed.generation, label: "Génération", value: `Génération ${parsed.genNum} — ${formatYear(parsed.yearStart)} à ${formatYear(parsed.yearEnd)}`, bg: "bg-emerald-100", text: "text-emerald-800", border: "border-emerald-300", dot: "bg-emerald-500" },
+    { code: parsed.generation, label: "Génération", value: tr("Génération {n} — {debut} à {fin}", { n: parsed.genNum, debut: formatYear(parsed.yearStart), fin: formatYear(parsed.yearEnd) }), bg: "bg-emerald-100", text: "text-emerald-800", border: "border-emerald-300", dot: "bg-emerald-500" },
     { code: parsed.continent, label: "Continent", value: continentName, bg: "bg-blue-100", text: "text-blue-800", border: "border-blue-300", dot: "bg-blue-500" },
     { code: parsed.pays, label: "Pays", value: paysName, bg: "bg-amber-100", text: "text-amber-800", border: "border-amber-300", dot: "bg-amber-500" },
     { code: parsed.region, label: "Région", value: regionName, bg: "bg-purple-100", text: "text-purple-800", border: "border-purple-300", dot: "bg-purple-500" },
     { code: parsed.ethnie, label: "Ethnie", value: ethnieName, bg: "bg-orange-100", text: "text-orange-800", border: "border-orange-300", dot: "bg-orange-500" },
     { code: parsed.famille, label: "Famille", value: familleName, bg: "bg-rose-100", text: "text-rose-800", border: "border-rose-300", dot: "bg-rose-500" },
-    { code: parsed.sequence, label: "Numéro unique", value: `N° ${parsed.sequence} dans votre lignée`, bg: "bg-slate-100", text: "text-slate-700", border: "border-slate-300", dot: "bg-slate-400" },
+    { code: parsed.sequence, label: "Numéro unique", value: tr("N° {n} dans votre lignée", { n: parsed.sequence }), bg: "bg-slate-100", text: "text-slate-700", border: "border-slate-300", dot: "bg-slate-400" },
   ];
 
   return (
@@ -71,8 +73,8 @@ function NumeroHDecoder({ numeroH, userData }: { numeroH: string; userData: User
       <div className="bg-gradient-to-r from-blue-600 to-indigo-700 px-6 py-4 flex items-center gap-3">
         <div className="w-9 h-9 bg-white/20 rounded-lg flex items-center justify-center text-white text-lg flex-shrink-0">🔬</div>
         <div>
-          <h4 className="text-white font-bold text-base tracking-wide">Décodage de votre NumeroH</h4>
-          <p className="text-blue-100 text-xs mt-0.5">Votre identifiant humain unique — il encode toute votre origine</p>
+          <h4 className="text-white font-bold text-base tracking-wide">{tr("Décodage de votre NumeroH")}</h4>
+          <p className="text-blue-100 text-xs mt-0.5">{tr("Votre identifiant humain unique — il encode toute votre origine")}</p>
         </div>
       </div>
 
@@ -95,7 +97,7 @@ function NumeroHDecoder({ numeroH, userData }: { numeroH: string; userData: User
                 <span className={`w-3 h-3 rounded-full ${s.dot}`} />
               </div>
               <div className="min-w-0">
-                <div className={`text-xs font-semibold uppercase tracking-wider ${s.text} opacity-70`}>{s.label}</div>
+                <div className={`text-xs font-semibold uppercase tracking-wider ${s.text} opacity-70`}>{tr(s.label)}</div>
                 <div className={`font-mono font-bold text-sm ${s.text}`}>{s.code}</div>
                 <div className="text-slate-600 text-sm mt-0.5 leading-snug">{s.value}</div>
               </div>
@@ -107,9 +109,8 @@ function NumeroHDecoder({ numeroH, userData }: { numeroH: string; userData: User
         <div className="mt-5 flex items-start gap-2 p-3 bg-white rounded-xl border border-blue-100">
           <span className="text-blue-500 mt-0.5">ℹ️</span>
           <p className="text-xs text-slate-500 leading-relaxed">
-            Ce NumeroH est <strong className="text-slate-700">votre identité permanente</strong> sur la plateforme.
-            Il est unique dans toute l'humanité et encode votre génération, votre origine géographique, votre ethnie et votre famille.
-            <strong className="text-slate-700"> Retenez-le bien</strong> — il vous sera toujours demandé pour vous connecter.
+            {tr("Ce NumeroH est")}{" "}<strong className="text-slate-700">{tr("votre identité permanente")}</strong>{" "}{tr("sur la plateforme. Il est unique dans toute l'humanité et encode votre génération, votre origine géographique, votre ethnie et votre famille.")}
+            <strong className="text-slate-700">{" "}{tr("Retenez-le bien")}</strong>{" "}{tr("— il vous sera toujours demandé pour vous connecter.")}
           </p>
         </div>
       </div>
@@ -120,6 +121,7 @@ function NumeroHDecoder({ numeroH, userData }: { numeroH: string; userData: User
 const CONFIRM_DELETE_TEXT = "SUPPRIMER";
 
 export default function Identite() {
+  const { tr } = useTraduction()
   const [userData, setUserData] = useState<UserData | null>(null);
   const [showDeleteModal, setShowDeleteModal] = useState(false);
   const [deletePassword, setDeletePassword] = useState("");
@@ -164,13 +166,13 @@ export default function Identite() {
         onClick={() => window.history.back()}
         className="mb-6 px-4 py-2 bg-gray-100 hover:bg-gray-200 text-gray-700 font-medium rounded-lg transition-colors duration-200 flex items-center gap-2 whitespace-nowrap shrink-0"
       >
-        ← Retour
+        {tr("← Retour")}
       </button>
 
       <div className="bg-white rounded-xl shadow-sm border-l-4 border-l-blue-500 border border-slate-200 p-6 hover:shadow-md transition-shadow duration-200">
         <div className="flex items-center justify-between mb-6 gap-3 flex-wrap">
           <h3 className="text-xl font-semibold text-slate-700 flex items-center gap-2">
-            🆔 Mon Identité
+            {tr("🆔 Mon Identité")}
           </h3>
           <div className="flex flex-wrap items-center gap-2">
             <button
@@ -185,14 +187,14 @@ export default function Identite() {
               }}
               className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-blue-100 hover:bg-blue-200 text-blue-700 text-sm font-medium transition-colors duration-200 border border-blue-200"
             >
-              🔒 Changer mon mot de passe
+              {tr("🔒 Changer mon mot de passe")}
             </button>
             <button
               type="button"
               onClick={() => setShowAppareils(true)}
               className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-blue-100 hover:bg-blue-200 text-blue-700 text-sm font-medium transition-colors duration-200 border border-blue-200"
             >
-              📱 Mes appareils connectés
+              {tr("📱 Mes appareils connectés")}
             </button>
             <button
               type="button"
@@ -204,13 +206,13 @@ export default function Identite() {
               }}
               className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-red-100 hover:bg-red-200 text-red-700 text-sm font-medium transition-colors duration-200 border border-red-200"
             >
-              🗑️ Supprimer mon compte
+              {tr("🗑️ Supprimer mon compte")}
             </button>
             <button
               onClick={() => navigate(PAGE_MAJ_PROFIL)}
               className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-purple-600 hover:bg-purple-700 text-white text-sm font-medium transition-colors duration-200"
             >
-              ✏️ Mettre à jour
+              {tr("✏️ Mettre à jour")}
             </button>
           </div>
         </div>
@@ -218,7 +220,7 @@ export default function Identite() {
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           <div className="space-y-4">
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">Prénom</label>
+              <label className="block text-sm font-medium text-gray-700 mb-2">{tr("Prénom")}</label>
               <input
                 type="text"
                 value={userData.prenom || ""}
@@ -227,7 +229,7 @@ export default function Identite() {
               />
             </div>
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">Nom de famille</label>
+              <label className="block text-sm font-medium text-gray-700 mb-2">{tr("Nom de famille")}</label>
               <input
                 type="text"
                 value={userData.nomFamille || ""}
@@ -236,7 +238,7 @@ export default function Identite() {
               />
             </div>
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">NuméroH</label>
+              <label className="block text-sm font-medium text-gray-700 mb-2">{tr("NuméroH")}</label>
               <input
                 type="text"
                 value={userData.numeroH || ""}
@@ -245,7 +247,7 @@ export default function Identite() {
               />
             </div>
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">Genre</label>
+              <label className="block text-sm font-medium text-gray-700 mb-2">{tr("Genre")}</label>
               <input
                 type="text"
                 value={userData.genre || ""}
@@ -257,7 +259,7 @@ export default function Identite() {
           
           <div className="space-y-4">
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">Date de naissance</label>
+              <label className="block text-sm font-medium text-gray-700 mb-2">{tr("Date de naissance")}</label>
               <input
                 type="text"
                 value={userData.dateNaissance || ""}
@@ -266,7 +268,7 @@ export default function Identite() {
               />
             </div>
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">Lieu de naissance</label>
+              <label className="block text-sm font-medium text-gray-700 mb-2">{tr("Lieu de naissance")}</label>
               <input
                 type="text"
                 value={userData.lieuNaissance || ""}
@@ -275,7 +277,7 @@ export default function Identite() {
               />
             </div>
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">Ethnie</label>
+              <label className="block text-sm font-medium text-gray-700 mb-2">{tr("Ethnie")}</label>
               <input
                 type="text"
                 value={userData.ethnie || ""}
@@ -284,7 +286,7 @@ export default function Identite() {
               />
             </div>
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">Pays</label>
+              <label className="block text-sm font-medium text-gray-700 mb-2">{tr("Pays")}</label>
               <input
                 type="text"
                 value={userData.pays || ""}
@@ -297,7 +299,7 @@ export default function Identite() {
         
         <div className="mt-6 p-4 bg-blue-50 rounded-lg">
           <p className="text-blue-800 text-sm">
-            ℹ️ Ces informations sont protégées et ne peuvent être modifiées que par un administrateur.
+            {tr("ℹ️ Ces informations sont protégées et ne peuvent être modifiées que par un administrateur.")}
           </p>
         </div>
       </div>
@@ -308,36 +310,36 @@ export default function Identite() {
       {showPasswordModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50" onClick={() => !passwordLoading && setShowPasswordModal(false)}>
           <div className="bg-white rounded-xl shadow-xl max-w-md w-full p-6 space-y-4" onClick={(e) => e.stopPropagation()}>
-            <h3 className="text-lg font-semibold text-slate-800">Changer mon mot de passe</h3>
+            <h3 className="text-lg font-semibold text-slate-800">{tr("Changer mon mot de passe")}</h3>
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Mot de passe actuel</label>
+              <label className="block text-sm font-medium text-gray-700 mb-1">{tr("Mot de passe actuel")}</label>
               <input
                 type="password"
                 value={currentPassword}
                 onChange={(e) => { setCurrentPassword(e.target.value); setPasswordError(""); }}
-                placeholder="Votre mot de passe actuel"
+                placeholder={tr("Votre mot de passe actuel")}
                 className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
                 disabled={passwordLoading}
               />
             </div>
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Nouveau mot de passe</label>
+              <label className="block text-sm font-medium text-gray-700 mb-1">{tr("Nouveau mot de passe")}</label>
               <input
                 type="password"
                 value={newPassword}
                 onChange={(e) => { setNewPassword(e.target.value); setPasswordError(""); }}
-                placeholder="Au moins 6 caractères"
+                placeholder={tr("Au moins 6 caractères")}
                 className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
                 disabled={passwordLoading}
               />
             </div>
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Confirmer le nouveau mot de passe</label>
+              <label className="block text-sm font-medium text-gray-700 mb-1">{tr("Confirmer le nouveau mot de passe")}</label>
               <input
                 type="password"
                 value={confirmNewPassword}
                 onChange={(e) => { setConfirmNewPassword(e.target.value); setPasswordError(""); }}
-                placeholder="Retapez le nouveau mot de passe"
+                placeholder={tr("Retapez le nouveau mot de passe")}
                 className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
                 disabled={passwordLoading}
               />
@@ -355,7 +357,7 @@ export default function Identite() {
                 className="px-4 py-2 rounded-lg bg-gray-100 hover:bg-gray-200 text-gray-700 text-sm font-medium"
                 disabled={passwordLoading}
               >
-                Fermer
+                {tr("Fermer")}
               </button>
               <button
                 type="button"
@@ -389,7 +391,7 @@ export default function Identite() {
                 className="px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium disabled:opacity-50"
                 disabled={passwordLoading}
               >
-                {passwordLoading ? "Modification…" : "Changer le mot de passe"}
+                {passwordLoading ? tr("Modification…") : tr("Changer le mot de passe")}
               </button>
             </div>
           </div>
@@ -402,24 +404,24 @@ export default function Identite() {
       {showDeleteModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50" onClick={() => !deleteLoading && setShowDeleteModal(false)}>
           <div className="bg-white rounded-xl shadow-xl max-w-md w-full p-6 space-y-4" onClick={(e) => e.stopPropagation()}>
-            <h3 className="text-lg font-semibold text-slate-800">Supprimer mon compte</h3>
+            <h3 className="text-lg font-semibold text-slate-800">{tr("Supprimer mon compte")}</h3>
             <p className="text-sm text-slate-600">
-              Cette action est irréversible. Saisissez votre mot de passe et tapez <strong>{CONFIRM_DELETE_TEXT}</strong> pour confirmer.
+              {tr("Cette action est irréversible. Saisissez votre mot de passe et tapez")}{" "}<strong>{CONFIRM_DELETE_TEXT}</strong>{" "}{tr("pour confirmer.")}
             </p>
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Mot de passe</label>
+              <label className="block text-sm font-medium text-gray-700 mb-1">{tr("Mot de passe")}</label>
               <input
                 type="password"
                 value={deletePassword}
                 onChange={(e) => { setDeletePassword(e.target.value); setDeleteError(""); }}
-                placeholder="Votre mot de passe"
+                placeholder={tr("Votre mot de passe")}
                 className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-red-500 focus:border-red-500"
                 disabled={deleteLoading}
               />
             </div>
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">
-                Taper &quot;{CONFIRM_DELETE_TEXT}&quot; pour confirmer
+                {tr("Taper \"")}{CONFIRM_DELETE_TEXT}{tr("\" pour confirmer")}
               </label>
               <input
                 type="text"
@@ -440,7 +442,7 @@ export default function Identite() {
                 className="px-4 py-2 rounded-lg bg-gray-100 hover:bg-gray-200 text-gray-700 text-sm font-medium"
                 disabled={deleteLoading}
               >
-                Annuler
+                {tr("Annuler")}
               </button>
               <button
                 type="button"
@@ -450,7 +452,7 @@ export default function Identite() {
                     return;
                   }
                   if (deleteConfirmText.trim() !== CONFIRM_DELETE_TEXT) {
-                    setDeleteError(`Veuillez taper exactement "${CONFIRM_DELETE_TEXT}" pour confirmer.`);
+                    setDeleteError(tr("Veuillez taper exactement « {texte} » pour confirmer.", { texte: CONFIRM_DELETE_TEXT }));
                     return;
                   }
                   setDeleteLoading(true);
@@ -476,7 +478,7 @@ export default function Identite() {
                 className="px-4 py-2 rounded-lg bg-red-600 hover:bg-red-700 text-white text-sm font-medium disabled:opacity-50"
                 disabled={deleteLoading}
               >
-                {deleteLoading ? "Suppression…" : "Supprimer mon compte"}
+                {deleteLoading ? tr("Suppression…") : tr("Supprimer mon compte")}
               </button>
             </div>
           </div>

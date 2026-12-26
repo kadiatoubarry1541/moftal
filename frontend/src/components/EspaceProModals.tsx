@@ -53,12 +53,12 @@ export function PublierModal({ modal, onChange, onSubmit, onDelete, onClose }: {
       <div style={{ background:"white", borderRadius:20, width:"100%", maxWidth:560, maxHeight:"90vh", overflowY:"auto", boxShadow:"0 20px 60px rgba(0,0,0,0.3)" }} onClick={e => e.stopPropagation()}>
 
         {/* Header */}
-        <div style={{ padding:"20px 24px 0", display:"flex", alignItems:"center", justifyContent:"space-between" }}>
-          <div>
+        <div style={{ padding:"20px 24px 0", display:"flex", alignItems:"center", justifyContent:"space-between", flexWrap:"nowrap", gap:12 }}>
+          <div style={{ minWidth:0 }}>
             <h2 style={{ margin:0, fontSize:18, fontWeight:800, color:"#0f172a" }}>{tr("Nouvelle publication")}</h2>
             <p style={{ margin:"4px 0 0", fontSize:13, color:"#64748b" }}>{modal.name}</p>
           </div>
-          <button onClick={onClose} style={{ width:32, height:32, borderRadius:"50%", border:"none", background:"#f1f5f9", cursor:"pointer", fontSize:18, color:"#64748b", display:"flex", alignItems:"center", justifyContent:"center" }}>×</button>
+          <button onClick={onClose} className="no-touch-target" style={{ width:38, height:38, borderRadius:"50%", flexShrink:0, border:"none", background:"#f1f5f9", cursor:"pointer", fontSize:18, color:"#64748b", display:"flex", alignItems:"center", justifyContent:"center" }}>×</button>
         </div>
 
         {modal.step === "loading" ? (
@@ -69,7 +69,7 @@ export function PublierModal({ modal, onChange, onSubmit, onDelete, onClose }: {
             {/* Type de publication */}
             <div style={{ marginBottom:16 }}>
               <label style={{ fontSize:12, fontWeight:700, color:"#475569", textTransform:"uppercase", letterSpacing:"0.05em", display:"block", marginBottom:8 }}>{tr("Type de publication")}</label>
-              <div style={{ display:"grid", gridTemplateColumns:"repeat(3,1fr)", gap:8 }}>
+              <div className="grille-choix" style={{ display:"grid", gridTemplateColumns:"repeat(3,1fr)", gap:8 }}>
                 {PUB_TYPES.map(pt => (
                   <button key={pt.value} onClick={() => onChange({ ...modal.form, type: pt.value })}
                     style={{ padding:"8px 6px", border:`2px solid ${modal.form.type === pt.value ? "#2563eb" : "#e2e8f0"}`, background: modal.form.type === pt.value ? "#eff6ff" : "white", borderRadius:10, cursor:"pointer", fontSize:12, fontWeight:700, color: modal.form.type === pt.value ? "#1d4ed8" : "#475569", textAlign:"center", transition:"all 0.15s" }}>
@@ -211,12 +211,12 @@ export function ProfilModalComp({ modal, onChange, onSubmit, onClose }: {
       <div style={{ background:"white", borderRadius:20, width:"100%", maxWidth:540, maxHeight:"90vh", overflowY:"auto", boxShadow:"0 20px 60px rgba(0,0,0,0.3)" }} onClick={e => e.stopPropagation()}>
 
         {/* Header */}
-        <div style={{ padding:"20px 24px 0", display:"flex", alignItems:"center", justifyContent:"space-between" }}>
-          <div>
+        <div style={{ padding:"20px 24px 0", display:"flex", alignItems:"center", justifyContent:"space-between", flexWrap:"nowrap", gap:12 }}>
+          <div style={{ minWidth:0 }}>
             <h2 style={{ margin:0, fontSize:18, fontWeight:800, color:"#0f172a" }}>{tr("Modifier le profil")}</h2>
             <p style={{ margin:"4px 0 0", fontSize:13, color:"#64748b" }}>{modal.name}</p>
           </div>
-          <button onClick={onClose} style={{ width:32, height:32, borderRadius:"50%", border:"none", background:"#f1f5f9", cursor:"pointer", fontSize:18, color:"#64748b", display:"flex", alignItems:"center", justifyContent:"center" }}>×</button>
+          <button onClick={onClose} className="no-touch-target" style={{ width:38, height:38, borderRadius:"50%", flexShrink:0, border:"none", background:"#f1f5f9", cursor:"pointer", fontSize:18, color:"#64748b", display:"flex", alignItems:"center", justifyContent:"center" }}>×</button>
         </div>
 
         <div style={{ padding:"16px 24px 24px" }}>
@@ -233,7 +233,7 @@ export function ProfilModalComp({ modal, onChange, onSubmit, onClose }: {
             </div>
             <div style={{ marginBottom:14 }}>
               <label style={{ fontSize:12, fontWeight:700, color:"#475569", textTransform:"uppercase", letterSpacing:"0.05em", display:"block", marginBottom:6 }}>{tr("Ville")}</label>
-              <input value={modal.form.city} onChange={e => onChange({ ...modal.form, city: e.target.value })} placeholder="Conakry"
+              <input value={modal.form.city} onChange={e => onChange({ ...modal.form, city: e.target.value })} placeholder={tr("Conakry")}
                 style={{ width:"100%", padding:"11px 14px", border:"1.5px solid #e2e8f0", borderRadius:10, fontSize:14, outline:"none", boxSizing:"border-box", fontFamily:"inherit" }}
               />
             </div>
@@ -248,7 +248,7 @@ export function ProfilModalComp({ modal, onChange, onSubmit, onClose }: {
             </div>
             <div style={{ marginBottom:14 }}>
               <label style={{ fontSize:12, fontWeight:700, color:"#475569", textTransform:"uppercase", letterSpacing:"0.05em", display:"block", marginBottom:6 }}>{tr("Email")}</label>
-              <input value={modal.form.email} onChange={e => onChange({ ...modal.form, email: e.target.value })} placeholder="contact@etablissement.com" type="email"
+              <input value={modal.form.email} onChange={e => onChange({ ...modal.form, email: e.target.value })} placeholder={tr("contact@etablissement.com")} type="email"
                 style={{ width:"100%", padding:"11px 14px", border:"1.5px solid #e2e8f0", borderRadius:10, fontSize:14, outline:"none", boxSizing:"border-box", fontFamily:"inherit" }}
               />
             </div>
@@ -262,7 +262,7 @@ export function ProfilModalComp({ modal, onChange, onSubmit, onClose }: {
               {modal.form.photo ? (
                 // Logo obligatoire : il se remplace, il ne se retire pas
                 <div style={{ position:"relative" }}>
-                  <img src={modal.form.photo} alt="logo" style={{ width:64, height:64, borderRadius:12, objectFit:"contain", background:"white", border:"1.5px solid #e2e8f0" }} />
+                  <img src={modal.form.photo} alt="" style={{ width:64, height:64, borderRadius:12, objectFit:"contain", background:"white", border:"1.5px solid #e2e8f0" }} />
                 </div>
               ) : (
                 <div style={{ width:64, height:64, borderRadius:12, background:"#f1f5f9", border:"1.5px dashed #cbd5e1", display:"flex", alignItems:"center", justifyContent:"center", fontSize:24 }}>🏢</div>
@@ -356,7 +356,7 @@ export function OffreGestionInterne({ accesGI, disabled, onChoisir, onVisibilite
           ))}
         </div>
         <p style={{ fontSize:11, color:"#bfdbfe", marginTop:12, marginBottom:0, textAlign:"center" }}>
-          Mobile money · Carte bancaire
+          {tr("Mobile money · Carte bancaire")}
         </p>
       </div>
 

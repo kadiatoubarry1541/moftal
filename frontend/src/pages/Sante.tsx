@@ -267,7 +267,7 @@ export default function Sante() {
                 }`}
               >
                 <span className="text-base sm:text-lg">{tab.icon}</span>
-                <span className="text-center leading-tight">{tab.label}</span>
+                <span className="text-center leading-tight">{tr(tab.label)}</span>
               </button>
             ))}
           </nav>
@@ -309,11 +309,11 @@ export default function Sante() {
                 className="border border-gray-300 rounded-lg px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
               >
                 <option value="">{t('solidarite.all_cities')}</option>
-                <option value="Conakry">Conakry</option>
-                <option value="Kindia">Kindia</option>
-                <option value="Kankan">Kankan</option>
-                <option value="Labé">Labé</option>
-                <option value="N\'Zérékoré">N'Zérékoré</option>
+                <option value="Conakry">{tr("Conakry")}</option>
+                <option value="Kindia">{tr("Kindia")}</option>
+                <option value="Kankan">{tr("Kankan")}</option>
+                <option value="Labé">{tr("Labé")}</option>
+                <option value="N\'Zérékoré">{tr("N'Zérékoré")}</option>
               </select>
             )}
             {activeTab === 'medecins' && (
@@ -324,11 +324,11 @@ export default function Sante() {
                   className="border border-gray-300 rounded-lg px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
                 >
                   <option value="">{t('solidarite.all_cities')}</option>
-                  <option value="Conakry">Conakry</option>
-                  <option value="Kindia">Kindia</option>
-                  <option value="Kankan">Kankan</option>
-                  <option value="Labé">Labé</option>
-                  <option value="N\'Zérékoré">N'Zérékoré</option>
+                  <option value="Conakry">{tr("Conakry")}</option>
+                  <option value="Kindia">{tr("Kindia")}</option>
+                  <option value="Kankan">{tr("Kankan")}</option>
+                  <option value="Labé">{tr("Labé")}</option>
+                  <option value="N\'Zérékoré">{tr("N'Zérékoré")}</option>
                 </select>
                 <select
                   value={selectedSpecialty}
@@ -357,7 +357,7 @@ export default function Sante() {
               {loadErrors.hospitals ? (
                 <p className="mb-4 p-3 rounded-lg bg-red-50 text-red-700 text-sm">{loadErrors.hospitals}</p>
               ) : filteredHospitals.length === 0 && (
-                <p className="mb-4 text-gray-500 text-sm">Aucun hôpital trouvé.</p>
+                <p className="mb-4 text-gray-500 text-sm">{tr("Aucun hôpital trouvé.")}</p>
               )}
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-6">
                 {filteredHospitals.map((hospital) => {
@@ -418,14 +418,6 @@ export default function Sante() {
                       <a href={`tel:${hospital.phone}`} className="flex-1 text-center bg-blue-600 hover:bg-blue-700 text-white py-2 px-4 rounded-lg transition-colors">
                         {t('sante.call_btn')}
                       </a>
-                      <a
-                        href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(hospital.name + ', ' + hospital.address)}`}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="flex-1 text-center bg-green-600 hover:bg-green-700 text-white py-2 px-4 rounded-lg transition-colors"
-                      >
-                        {t('sante.route_btn')}
-                      </a>
                     </div>
                   </div>
                   );
@@ -442,7 +434,7 @@ export default function Sante() {
               {loadErrors.doctors ? (
                 <p className="mb-4 p-3 rounded-lg bg-red-50 text-red-700 text-sm">{loadErrors.doctors}</p>
               ) : filteredDoctors.length === 0 && (
-                <p className="mb-4 text-gray-500 text-sm">Aucun médecin trouvé.</p>
+                <p className="mb-4 text-gray-500 text-sm">{tr("Aucun médecin trouvé.")}</p>
               )}
               <div className="grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-6">
                 {filteredDoctors.map((doctor) => {

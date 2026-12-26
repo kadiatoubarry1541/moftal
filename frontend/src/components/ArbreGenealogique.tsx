@@ -1,4 +1,6 @@
-﻿import { useState, useEffect, useLayoutEffect, useRef } from 'react'
+import { ecrireA } from '../utils/ecrire'
+import { useState, useEffect, useLayoutEffect, useRef } from 'react'
+import { useTraduction } from "../i18n/traduction";
 import { useNavigate } from 'react-router-dom'
 import { getNumeroHForDisplay } from '../utils/auth'
 import './ArbreGenealogique.css'
@@ -77,6 +79,7 @@ interface ArbreGenealogiqueProps {
 }
 
 export function ArbreGenealogique({ userData, cercleCounts, treeHidden = [], onTreeHiddenChange, onOpenGallery, filtres, onSignalerDeces, vue = 'complet' }: ArbreGenealogiqueProps) {
+  const { tr } = useTraduction()
   // Pastille sur « Galerie » : photos et vidéos ajoutées par la famille depuis la dernière visite
   const nouveautes = useNouveautes()
   const { t } = useI18n()
@@ -111,7 +114,7 @@ export function ArbreGenealogique({ userData, cercleCounts, treeHidden = [], onT
   // Arbre complet : 40 % par défaut. Accueil : 100 % = tout l'arbre tient à l'écran.
   const zoomDepart = vue === 'accueil' ? 1 : 0.4
   const [zoom, setZoom] = useState(zoomDepart)
-  // Accueil : place disponible pour l'arbre (largeur du cadre, hauteur jusqu'au bas visible)
+  // Place disponible pour l'arbre (largeur du cadre ; accueil : aussi la hauteur jusqu'au bas visible)
   const [place, setPlace] = useState({ largeur: 0, hauteur: 0 })
   // Conteneur de l'arbre : l'arbre est toujours centré à l'écran
   const arbreScrollRef = useRef<HTMLDivElement>(null)
@@ -120,7 +123,18 @@ export function ArbreGenealogique({ userData, cercleCounts, treeHidden = [], onT
 
   useLayoutEffect(() => {
     const el = arbreScrollRef.current
-    if (vue !== 'accueil' || !el) return
+    if (!el) return
+    if (vue !== 'accueil') {
+      const suivre = () => {
+        const style = getComputedStyle(el)
+        const largeur = el.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight)
+        setPlace(p => (Math.abs(p.largeur - largeur) < 1 ? p : { largeur, hauteur: 0 }))
+      }
+      suivre()
+      const ro = new ResizeObserver(suivre)
+      ro.observe(el)
+      return () => ro.disconnect()
+    }
     // La zone de l'accueil qui défile : l'arbre doit tenir dedans, sans pousser
     let zone: HTMLElement | null = el.parentElement
     while (zone && !/auto|scroll/.test(getComputedStyle(zone).overflowY)) zone = zone.parentElement
@@ -128,16 +142,31 @@ export function ArbreGenealogique({ userData, cercleCounts, treeHidden = [], onT
       const style = getComputedStyle(el)
       const largeur = el.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight)
       const haut = el.getBoundingClientRect().top - (zone ? zone.getBoundingClientRect().top - zone.scrollTop : 0)
-      // 50 : marges sous l'arbre. Jamais plus petit que 180 (écran très court)
+      // Place totale de l'accueil, moins l'annonce et ses marges : la zone de l'arbre ne
+      // prend que sa hauteur utile (l'annonce se place au milieu du reste).
+      const accueil = zone?.closest<HTMLElement>('.user-dashboard')
+      const annonce = accueil?.querySelector<HTMLElement>('.zone-annonce')
+      const marges = annonce ? getComputedStyle(annonce) : null
+      const dispo = accueil && annonce && marges
+        ? accueil.clientHeight - parseFloat(marges.paddingTop) - parseFloat(marges.paddingBottom) - ((annonce.firstElementChild as HTMLElement | null)?.offsetHeight ?? 0)
+        : zone ? zone.clientHeight : window.innerHeight
+      // Jamais plus petit que 180 (écran très court)
       const hauteur = window.innerHeight <= 500 && window.innerWidth > window.innerHeight
         ? Math.max(180, window.innerHeight - 110) // téléphone couché : la page défile
-        : Math.max(180, (zone ? zone.clientHeight : window.innerHeight) - haut - 50)
+        : Math.max(180, dispo - haut - 2)
       setPlace(p => (Math.abs(p.largeur - largeur) < 1 && Math.abs(p.hauteur - hauteur) < 1 ? p : { largeur, hauteur }))
     }
     mesurer()
     const ro = new ResizeObserver(mesurer)
     ro.observe(el)
     if (zone) ro.observe(zone)
+    // L'annonce arrive après coup, et l'écran peut tourner : on remesure
+    const cadre = zone?.closest('.user-dashboard')
+    if (cadre) {
+      ro.observe(cadre)
+      const annonce = cadre.querySelector('.zone-annonce')
+      if (annonce) ro.observe(annonce)
+    }
     return () => ro.disconnect()
   }, [vue])
 
@@ -159,6 +188,18 @@ export function ArbreGenealogique({ userData, cercleCounts, treeHidden = [], onT
     const id = requestAnimationFrame(centrer)
     return () => cancelAnimationFrame(id)
   }, [zoom, place, familyMembers.length])
+  // Un prénom long reste dans sa case : le texte se resserre juste ce qu'il faut
+  useLayoutEffect(() => {
+    arbreScrollRef.current?.querySelectorAll<SVGTextElement>('.tree-svg text:not([text-anchor])').forEach(texte => {
+      texte.removeAttribute('textLength')
+      texte.removeAttribute('lengthAdjust')
+      const place = 100 // case de 160 : 54 à 58 pour la photo, puis le bord
+      if (texte.getComputedTextLength() > place) {
+        texte.setAttribute('textLength', String(place))
+        texte.setAttribute('lengthAdjust', 'spacingAndGlyphs')
+      }
+    })
+  })
   const navigate = useNavigate()
   // Petits-enfants RÉELS : liens parent-enfant confirmés (cross-comptes), un
   // par enfant G2, chargés depuis /api/parent-child/children-of/:numeroH —
@@ -219,12 +260,12 @@ export function ArbreGenealogique({ userData, cercleCounts, treeHidden = [], onT
   // Arbre de la famille de sa mère (on en est membre) : même fenêtre, sans galerie à part
   const handleViewArbreParent = async (numeroH: string, prenom: string) => {
     if (!numeroH) return
-    setSpouseTreeModal({ open: true, data: null, loading: true, titre: `Arbre familial de ${prenom}` })
+    setSpouseTreeModal({ open: true, data: null, loading: true, titre: tr('Arbre familial de {nom}', { nom: prenom }) })
     try {
       const token = localStorage.getItem('token')
       const res = await fetch(`${API_BASE}/api/family-tree/arbre-de/${encodeURIComponent(numeroH)}`, { headers: { Authorization: `Bearer ${token}` } })
       const data = await res.json().catch(() => ({}))
-      setSpouseTreeModal({ open: true, data: res.ok ? data : null, loading: false, titre: `Arbre familial de ${prenom}`,
+      setSpouseTreeModal({ open: true, data: res.ok ? data : null, loading: false, titre: tr('Arbre familial de {nom}', { nom: prenom }),
         refus: res.ok ? undefined : (res.status === 403 ? 'conjoint' : 'erreur'), message: res.ok ? undefined : data?.message })
     } catch {
       setSpouseTreeModal({ open: true, data: null, loading: false })
@@ -592,13 +633,13 @@ export function ArbreGenealogique({ userData, cercleCounts, treeHidden = [], onT
         body: JSON.stringify({ memberNumeroH, type: newDoc.type, description: newDoc.description.trim(), annee: newDoc.annee.trim() || undefined })
       })
       const data = await res.json()
-      if (!data.success) { alert(data.message || "Le document n'a pas été enregistré. Réessayez."); return }
+      if (!data.success) { alert(data.message || tr("Le document n'a pas été enregistré. Réessayez.")); return }
       const d = data.document
       setFamilyDocs(prev => ({ ...prev, [memberNumeroH]: [...(prev[memberNumeroH] || []), { id: d.id, type: d.type, description: d.description, annee: d.annee }] }))
       setNewDoc({ type: 'naissance', description: '', annee: '' })
       setShowAddDoc(false)
     } catch {
-      alert("Erreur de connexion : le document n'a pas été enregistré. Réessayez.")
+      alert(tr("Erreur de connexion : le document n'a pas été enregistré. Réessayez."))
     }
   }
 
@@ -606,10 +647,10 @@ export function ArbreGenealogique({ userData, cercleCounts, treeHidden = [], onT
     try {
       const res = await fetch(`${API_BASE}/api/family-data/documents/${docId}`, { method: 'DELETE', headers: familyDataHeaders() })
       const data = await res.json()
-      if (!data.success) { alert(data.message || "La suppression n'a pas été enregistrée."); return }
+      if (!data.success) { alert(data.message || tr("La suppression n'a pas été enregistrée.")); return }
       setFamilyDocs(prev => ({ ...prev, [memberNumeroH]: (prev[memberNumeroH] || []).filter(d => d.id !== docId) }))
     } catch {
-      alert("Erreur de connexion : la suppression n'a pas été enregistrée.")
+      alert(tr("Erreur de connexion : la suppression n'a pas été enregistrée."))
     }
   }
 
@@ -654,7 +695,7 @@ export function ArbreGenealogique({ userData, cercleCounts, treeHidden = [], onT
 
   const handleAddMember = async () => {
     if (!newMember.numeroH || !newMember.relation) {
-      alert('Merci de renseigner le NuméroH et la relation.')
+      alert(tr("Merci de renseigner le NuméroH et la relation."))
       return
     }
     if (addMemberType !== 'vivant') { resetAddMemberForm(); return }
@@ -675,9 +716,9 @@ export function ArbreGenealogique({ userData, cercleCounts, treeHidden = [], onT
         })
         const data = await res.json()
         alert(data.message || (data.success
-          ? `Demande envoyée à ${toName}. Elle apparaîtra dans son arbre dès qu'il/elle confirme.`
+          ? tr("Demande envoyée à {nom}. Elle apparaîtra dans son arbre dès qu'il/elle confirme.", { nom: toName })
           : "Erreur lors de l'envoi de la demande."))
-      } catch { alert('Erreur réseau. Vérifiez votre connexion.') }
+      } catch { alert(tr("Erreur réseau. Vérifiez votre connexion.")) }
       resetAddMemberForm()
       return
     }
@@ -694,9 +735,9 @@ export function ArbreGenealogique({ userData, cercleCounts, treeHidden = [], onT
         })
         const data = await res.json()
         alert(data.message || (data.success
-          ? `Demande envoyée à ${toName}. Le lien apparaîtra dès sa confirmation.`
+          ? tr("Demande envoyée à {nom}. Le lien apparaîtra dès sa confirmation.", { nom: toName })
           : "Erreur lors de l'envoi de la demande."))
-      } catch { alert('Erreur réseau. Vérifiez votre connexion.') }
+      } catch { alert(tr("Erreur réseau. Vérifiez votre connexion.")) }
       resetAddMemberForm()
       return
     }
@@ -710,9 +751,9 @@ export function ArbreGenealogique({ userData, cercleCounts, treeHidden = [], onT
         })
         const data = await res.json()
         alert(data.message || (data.success
-          ? `Demande envoyée à ${toName}. Le lien apparaîtra dès sa confirmation.`
+          ? tr("Demande envoyée à {nom}. Le lien apparaîtra dès sa confirmation.", { nom: toName })
           : "Erreur lors de l'envoi de la demande."))
-      } catch { alert('Erreur réseau. Vérifiez votre connexion.') }
+      } catch { alert(tr("Erreur réseau. Vérifiez votre connexion.")) }
       resetAddMemberForm()
       return
     }
@@ -728,9 +769,9 @@ export function ArbreGenealogique({ userData, cercleCounts, treeHidden = [], onT
         })
         const data = await res.json()
         alert(data.message || (data.success
-          ? `Demande envoyée à ${toName}. Le lien apparaîtra dès sa confirmation.`
+          ? tr("Demande envoyée à {nom}. Le lien apparaîtra dès sa confirmation.", { nom: toName })
           : "Erreur lors de l'envoi de la demande."))
-      } catch { alert('Erreur réseau. Vérifiez votre connexion.') }
+      } catch { alert(tr("Erreur réseau. Vérifiez votre connexion.")) }
       resetAddMemberForm()
       return
     }
@@ -743,9 +784,9 @@ export function ArbreGenealogique({ userData, cercleCounts, treeHidden = [], onT
         body: JSON.stringify({ numeroH: newMember.numeroH.trim(), relation: newMember.relation, cote: newMember.cote || undefined })
       })
       const data = await res.json().catch(() => ({}))
-      alert(data.message || (res.ok ? `Demande envoyée à ${toName}.` : "Erreur : la demande n'a pas été enregistrée."))
+      alert(data.message || (res.ok ? tr('Demande envoyée à {nom}.', { nom: toName }) : "Erreur : la demande n'a pas été enregistrée."))
       if (res.ok && data.success) resetAddMemberForm()
-    } catch { alert('Erreur réseau. Vérifiez votre connexion.') }
+    } catch { alert(tr("Erreur réseau. Vérifiez votre connexion.")) }
   }
 
 
@@ -837,8 +878,8 @@ export function ArbreGenealogique({ userData, cercleCounts, treeHidden = [], onT
         )}
 
         {/* Textes */}
-        <text x={textX} y={titleY} fontSize={12} fontWeight="bold" fill={textDark}>{opts?.label || (person.genre === 'FEMME' ? 'Femme' : 'Homme')}</text>
-        <text x={textX} y={nameY} fontSize={12} fill={textMuted}>{fullName}</text>
+        <text x={textX} y={titleY} fontSize={12} fontWeight="bold" fill={textDark}>{tr(opts?.label || (person.genre === 'FEMME' ? 'Femme' : 'Homme'))}</text>
+        <text x={textX} y={nameY} fontSize={12} fill={textMuted}>{tr(fullName)}</text>
         <text x={textX} y={numY} fontSize={11} fill={stroke} fontWeight="bold">{numero}</text>
       </g>
     )
@@ -860,7 +901,7 @@ export function ArbreGenealogique({ userData, cercleCounts, treeHidden = [], onT
   // Petit badge "+" dans le coin inférieur droit des cartes vides — n'efface pas la carte existante
   const renderPlusButton = (cx: number, cy: number, label: string, relation: string, cote: '' | 'pere' | 'mere' = '') => (
     <g style={{ cursor: 'pointer' }} onClick={() => openAddForm(relation, cote)}>
-      <title>{label}</title>
+      <title>{tr(label)}</title>
       {/* Posé sur le coin bas-droit de la case : ne cache jamais le NuméroH */}
       <circle cx={cx + 68} cy={cy + 42} r={11} fill="#22a722" stroke="white" strokeWidth="2"/>
       <text x={cx + 68} y={cy + 47} textAnchor="middle" fontSize="15" fill="white" fontWeight="bold">+</text>
@@ -877,7 +918,7 @@ export function ArbreGenealogique({ userData, cercleCounts, treeHidden = [], onT
     const autres = (conjointsDe[numeroH!]?.length || 1) - 1
     return (
       <g>
-        <title>{`${c.statut === 'separe' ? 'Séparé(e)' : 'Conjoint(e)'} : ${c.prenom || ''} ${c.nomFamille || ''}`.trim()}</title>
+        <title>{`${c.statut === 'separe' ? tr('Séparé(e)') : tr('Conjoint(e)')} : ${c.prenom || ''} ${c.nomFamille || ''}`.trim()}</title>
         <rect x={x + 4} y={y} width={72} height={22} rx={11} fill={c.statut === 'separe' ? '#f3f4f6' : '#fff7ed'} stroke={c.statut === 'separe' ? '#9ca3af' : '#fb923c'} strokeWidth={1} />
         <circle cx={x + 15} cy={y + 11} r={8} fill="#fed7aa" />
         {c.photo && <image href={photoSure(c.photo)} x={x + 7} y={y + 3} width={16} height={16} preserveAspectRatio="xMidYMid slice" clipPath={`url(#${id})`} />}
@@ -905,7 +946,7 @@ export function ArbreGenealogique({ userData, cercleCounts, treeHidden = [], onT
     const displayName = (prenom || '—').length > 13 ? (prenom || '—').substring(0, 12) + '…' : (prenom || '—')
     // Enfant sans compte (fiche « ENF-… ») : pas de NuméroH à afficher
     // NuméroH sans son compteur confidentiel — jamais coupé au milieu
-    const displayNum = (numeroH || '').startsWith('ENF-') ? 'Sans compte'
+    const displayNum = (numeroH || '').startsWith('ENF-') ? tr('Sans compte')
       : getNumeroHForDisplay(numeroH, false)
     return (
       <g style={{ cursor: onClick ? 'pointer' : undefined }} onClick={onClick}>
@@ -915,14 +956,14 @@ export function ArbreGenealogique({ userData, cercleCounts, treeHidden = [], onT
           ? <image href={photoSure(photo)} x={cx - 16} y={cy - 16} width={32} height={32} clipPath={`url(#${clipId})`} preserveAspectRatio="xMidYMid slice"/>
           : <circle cx={cx} cy={cy} r={16} fill={color} opacity={0.2}/>
         }
-        <text x={x + 58} y={y + 17} fontSize={10} fontWeight="bold" fill={color}>{label}</text>
-        <text x={x + 58} y={y + 30} fontSize={11} fill="#374151" fontWeight="500">{displayName}</text>
+        <text x={x + 58} y={y + 17} fontSize={10} fontWeight="bold" fill={color}>{tr(label)}</text>
+        <text x={x + 58} y={y + 30} fontSize={11} fill="#374151" fontWeight="500">{tr(displayName)}</text>
         <text x={x + 58} y={y + 44} fontSize={10} fill={dateDeces || /^DM\d/i.test(String(numeroH || '').trim()) ? '#dc2626' : color} fontWeight="bold">{displayNum}</text>
         {(dateNaissance || dateDeces) && (
           <text x={x + 58} y={y + 59} fontSize={9} fill="#9ca3af">
             {dateDeces
-              ? (/^\d{4}/.test(dateDeces) ? `† ${dateDeces.substring(0, 4)}` : '† décédé·e')
-              : dateNaissance ? `né·e ${dateNaissance.substring(0, 4)}` : ''}
+              ? (/^\d{4}/.test(dateDeces) ? `† ${dateDeces.substring(0, 4)}` : tr("† décédé·e"))
+              : dateNaissance ? tr("né·e {annee}", { annee: dateNaissance.substring(0, 4) }) : ''}
           </text>
         )}
       </g>
@@ -1045,7 +1086,7 @@ export function ArbreGenealogique({ userData, cercleCounts, treeHidden = [], onT
           <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 12 }}>
             <span style={{ fontSize: 22 }}>🔔</span>
             <strong style={{ color: '#92400e', fontSize: 16 }}>
-              {pendingInvitations.length} invitation{pendingInvitations.length > 1 ? 's' : ''} en attente
+              {tr(pendingInvitations.length > 1 ? '{n} invitations en attente' : '{n} invitation en attente', { n: pendingInvitations.length })}
             </strong>
           </div>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
@@ -1075,10 +1116,10 @@ export function ArbreGenealogique({ userData, cercleCounts, treeHidden = [], onT
                     {inv.fromName}
                   </div>
                   <div style={{ fontSize: 12, color: '#6b7280' }}>
-                    NuméroH : <span style={{ fontWeight: 600, color: '#1a8f1a' }}>{inv.fromNumeroH}</span>
+                    {tr("NuméroH :")}{" "}<span style={{ fontWeight: 600, color: '#1a8f1a' }}>{inv.fromNumeroH}</span>
                   </div>
                   <div style={{ fontSize: 13, color: '#374151', marginTop: 2 }}>
-                    Vous invite en tant que <span style={{ fontWeight: 700, color: '#d97706' }}>{inv.relation}</span>
+                    {tr("Vous invite en tant que")}{" "}<span style={{ fontWeight: 700, color: '#d97706' }}>{inv.relation}</span>
                   </div>
                   {inv.message && (
                     <div style={{ fontSize: 12, color: '#6b7280', fontStyle: 'italic', marginTop: 2 }}>
@@ -1103,7 +1144,7 @@ export function ArbreGenealogique({ userData, cercleCounts, treeHidden = [], onT
                       cursor: 'pointer', fontSize: 13
                     }}
                   >
-                    ✅ Accepter
+                    {tr("✅ Accepter")}
                   </button>
                   <button
                     onClick={async () => {
@@ -1120,7 +1161,7 @@ export function ArbreGenealogique({ userData, cercleCounts, treeHidden = [], onT
                       cursor: 'pointer', fontSize: 13
                     }}
                   >
-                    ❌ Refuser
+                    {tr("❌ Refuser")}
                   </button>
                 </div>
               </div>
@@ -1135,14 +1176,14 @@ export function ArbreGenealogique({ userData, cercleCounts, treeHidden = [], onT
       <div className="arbre-header">
         <div className="tree-progress">
           <div className={`tree-progress-ligne${vue === 'accueil' ? ' tree-progress-ligne-accueil' : ''}`}>
-            <span className="tree-progress-titre"><img src="/icones/famille-arbre.svg" alt="" width={27} height={28} className="tree-progress-logo" />Arbre généalogique</span>
+            <span className="tree-progress-titre"><img src="/icones/famille-arbre.svg" alt="" width={27} height={28} className="tree-progress-logo" />{tr("Arbre généalogique")}</span>
             {vue === 'accueil' && (
               <button
                 type="button"
                 className="tree-progress-voir-plus no-touch-target"
                 onClick={() => navigate('/famille', { state: { tab: 'heritage' } })}
               >
-                Voir plus ›
+                {tr("Voir plus ›")}
               </button>
             )}
           </div>
@@ -1154,7 +1195,7 @@ export function ArbreGenealogique({ userData, cercleCounts, treeHidden = [], onT
                 className="tree-progress-nombre no-touch-target"
                 onClick={() => setShowStats(true)}
               >
-                {visibleMembers.length} membre{visibleMembers.length > 1 ? 's' : ''} ›
+                {tr(visibleMembers.length > 1 ? '{n} membres' : '{n} membre', { n: visibleMembers.length })} ›
               </button>
               <button
                 type="button"
@@ -1164,7 +1205,7 @@ export function ArbreGenealogique({ userData, cercleCounts, treeHidden = [], onT
                   setAddMemberType(null)
                 }}
               >
-                + Ajouter
+                {tr("+ Ajouter")}
               </button>
             </span>
           </div>
@@ -1175,7 +1216,7 @@ export function ArbreGenealogique({ userData, cercleCounts, treeHidden = [], onT
                 className="view-btn no-touch-target"
                 onClick={() => navigate('/famille/noyau')}
               >
-                🧬 Noyau
+                {tr("🧬 Noyau")}
               </button>
               {onOpenGallery && (
                 <button
@@ -1183,21 +1224,21 @@ export function ArbreGenealogique({ userData, cercleCounts, treeHidden = [], onT
                   onClick={onOpenGallery}
                 >
                   <Pastille className="absolute -top-3 -right-2.5" n={nouveautes.galerie} />
-                  📷 Galerie
+                  {tr("📷 Galerie")}
                 </button>
               )}
               <button
                 className="view-btn view-btn-inspir no-touch-target"
                 onClick={() => navigate('/famille/inspir')}
               >
-                🤝 Inspir
+                {tr("🤝 Inspir")}
               </button>
               <button
                 className="view-btn view-btn-recit no-touch-target relative"
                 onClick={() => navigate('/recit')}
               >
                 <Pastille className="absolute -top-3 -right-2.5" n={nouveautes.recit} />
-                📜 Récit
+                {tr("📜 Récit")}
               </button>
             </div>
           )}
@@ -1207,19 +1248,19 @@ export function ArbreGenealogique({ userData, cercleCounts, treeHidden = [], onT
       {/* Formulaire d'ajout de membre */}
       {showAddMemberForm && (
         <div className="add-member-form">
-          <h4>Ajouter un nouveau membre de la famille</h4>
+          <h4>{tr("Ajouter un nouveau membre de la famille")}</h4>
 
           {/* Choix du type de membre à ajouter */}
           <div className="form-grid">
             <div className="form-group">
-              <label>Que souhaitez-vous ajouter ?</label>
+              <label>{tr("Que souhaitez-vous ajouter ?")}</label>
               <div className="add-member-type-buttons" style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
                 <button
                   type="button"
                   className={`view-btn ${addMemberType === 'vivant' ? 'active' : ''}`}
                   onClick={() => setAddMemberType('vivant')}
                 >
-                  👤 Ajouter un vivant
+                  {tr("👤 Ajouter un vivant")}
                 </button>
                 <button
                   type="button"
@@ -1230,7 +1271,7 @@ export function ArbreGenealogique({ userData, cercleCounts, treeHidden = [], onT
                     navigate('/defunt')
                   }}
                 >
-                  🕊️ Ajouter un défunt
+                  {tr("🕊️ Ajouter un défunt")}
                 </button>
               </div>
             </div>
@@ -1241,7 +1282,7 @@ export function ArbreGenealogique({ userData, cercleCounts, treeHidden = [], onT
             <>
               <div className="form-grid">
                 <div className="form-group">
-                  <label>Personne à inviter *</label>
+                  <label>{tr("Personne à inviter *")}</label>
                   <ChampPersonne
                     value={newMember.numeroH}
                     onChange={(numeroH) => setNewMember(prev => ({ ...prev, numeroH }))}
@@ -1250,44 +1291,41 @@ export function ArbreGenealogique({ userData, cercleCounts, treeHidden = [], onT
                 </div>
 
                 <div className="form-group">
-                  <label>Relation souhaitée *</label>
+                  <label>{tr("Relation souhaitée *")}</label>
                   <select
                     value={newMember.relation}
                     onChange={(e) => setNewMember({...newMember, relation: e.target.value as typeof newMember.relation})}
                   >
-                    <option value="">Sélectionner une relation</option>
-                    <option value="pere">Père</option>
-                    <option value="mere">Mère</option>
-                    <option value="enfant">Enfant</option>
-                    <option value="conjoint">Conjoint(e)</option>
-                    <option value="frere">Frère</option>
-                    <option value="soeur">Sœur</option>
-                    <optgroup label="Famille élargie">
-                      <option value="grand-pere">Grand-père</option>
-                      <option value="grand-mere">Grand-mère</option>
-                      <option value="oncle">Oncle</option>
-                      <option value="tante">Tante</option>
-                      <option value="cousin">Cousin</option>
-                      <option value="cousine">Cousine</option>
-                      <option value="neveu">Neveu</option>
-                      <option value="niece">Nièce</option>
+                    <option value="">{tr("Sélectionner une relation")}</option>
+                    <option value="pere">{tr("Père")}</option>
+                    <option value="mere">{tr("Mère")}</option>
+                    <option value="enfant">{tr("Enfant")}</option>
+                    <option value="conjoint">{tr("Conjoint(e)")}</option>
+                    <option value="frere">{tr("Frère")}</option>
+                    <option value="soeur">{tr("Sœur")}</option>
+                    <optgroup label={tr("Famille élargie")}>
+                      <option value="grand-pere">{tr("Grand-père")}</option>
+                      <option value="grand-mere">{tr("Grand-mère")}</option>
+                      <option value="oncle">{tr("Oncle")}</option>
+                      <option value="tante">{tr("Tante")}</option>
+                      <option value="cousin">{tr("Cousin")}</option>
+                      <option value="cousine">{tr("Cousine")}</option>
+                      <option value="neveu">{tr("Neveu")}</option>
+                      <option value="niece">{tr("Nièce")}</option>
                     </optgroup>
                   </select>
                   <p style={{ fontSize: 12, color: '#888', marginTop: 6 }}>
-                    Vous pouvez ajouter toute votre famille vous-même. Chaque personne vivante
-                    reçoit la demande et la confirme ; elle apparaît dans votre arbre dès sa
-                    confirmation. Pour une personne décédée, utilisez « Ajouter un défunt » :
-                    elle entre directement dans l'arbre.
+                    {tr("Vous pouvez ajouter toute votre famille vous-même. Chaque personne vivante reçoit la demande et la confirme ; elle apparaît dans votre arbre dès sa confirmation. Pour une personne décédée, utilisez « Ajouter un défunt » : elle entre directement dans l'arbre.")}
                   </p>
                 </div>
 
                 {COTE_REQUIS.includes(newMember.relation) && (
                   <div className="form-group">
-                    <label>De quel côté ? *</label>
+                    <label>{tr("De quel côté ? *")}</label>
                     <select value={newMember.cote} onChange={(e) => setNewMember({ ...newMember, cote: e.target.value as '' | 'pere' | 'mere' })}>
-                      <option value="">Choisir</option>
-                      <option value="pere">Famille de mon père</option>
-                      <option value="mere">Famille de ma mère</option>
+                      <option value="">{tr("Choisir")}</option>
+                      <option value="pere">{tr("Famille de mon père")}</option>
+                      <option value="mere">{tr("Famille de ma mère")}</option>
                     </select>
                   </div>
                 )}
@@ -1299,7 +1337,7 @@ export function ArbreGenealogique({ userData, cercleCounts, treeHidden = [], onT
                   onClick={handleAddMember}
                   disabled={!newMember.numeroH || !newMember.relation || (COTE_REQUIS.includes(newMember.relation) && !newMember.cote)}
                 >
-                  Envoyer l'invitation
+                  {tr("Envoyer l'invitation")}
                 </button>
                 <button 
                   className="btn-cancel"
@@ -1308,7 +1346,7 @@ export function ArbreGenealogique({ userData, cercleCounts, treeHidden = [], onT
                     setAddMemberType(null)
                   }}
                 >
-                  Annuler
+                  {tr("Annuler")}
                 </button>
               </div>
             </>
@@ -1325,16 +1363,16 @@ export function ArbreGenealogique({ userData, cercleCounts, treeHidden = [], onT
           onClick={() => setShowZoomMenu(v => !v)}
           className="no-touch-target shrink-0 h-7 px-3 rounded-full border border-gray-200 bg-white text-xs font-semibold text-gray-600 shadow-sm active:bg-gray-50"
         >
-          🔍 Zoom ({Math.round(zoom * 100)}%)
+          {tr("🔍 Zoom (")}{Math.round(zoom * 100)}%)
         </button>
         {showZoomMenu && (
           <div className="absolute right-0 top-8 z-20 text-left flex flex-col gap-2 p-2 rounded-xl border border-gray-200 bg-white shadow-lg">
             <div className="flex items-center justify-between gap-2 px-1">
-              <span className="text-[11px] font-bold text-gray-400 uppercase">Zoom</span>
+              <span className="text-[11px] font-bold text-gray-400 uppercase">{tr("Zoom")}</span>
               <button
                 type="button"
                 onClick={() => setShowZoomMenu(false)}
-                aria-label="Fermer"
+                aria-label={tr("Fermer")}
                 className="w-6 h-6 flex items-center justify-center rounded-full text-gray-400 hover:bg-gray-100 hover:text-gray-600 text-sm leading-none"
               >✕</button>
             </div>
@@ -1355,19 +1393,19 @@ export function ArbreGenealogique({ userData, cercleCounts, treeHidden = [], onT
               type="button"
               onClick={() => setZoom(1.0)}
               className="shrink-0 h-9 px-3 rounded-full border border-gray-200 bg-white text-xs font-semibold text-gray-600 shadow-sm active:bg-gray-50"
-            >↺ Normal</button>}
+            >{tr("↺ Normal")}</button>}
             <button
               type="button"
               onClick={() => setZoom(zoomDepart)}
               className="shrink-0 h-9 px-3 rounded-full border border-blue-200 bg-blue-50 text-xs font-semibold text-blue-700 shadow-sm active:bg-blue-100"
-            >🔍 Vue globale</button>
+            >{tr("🔍 Vue globale")}</button>
             {filtres && (
               <>
-                <span className="text-[11px] font-bold text-gray-400 uppercase px-1 pt-1">Afficher</span>
+                <span className="text-[11px] font-bold text-gray-400 uppercase px-1 pt-1">{tr("Afficher")}</span>
                 {filtres.options.map(o => (
                   <button key={o.cle} type="button" onClick={() => { filtres.onChange(o.cle); setShowZoomMenu(false) }}
                     className={`shrink-0 h-9 px-3 rounded-full border text-xs font-semibold shadow-sm text-left ${filtres.valeur === o.cle ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-white text-gray-600 border-gray-200 active:bg-gray-50'}`}>
-                    {filtres.valeur === o.cle ? '✓ ' : ''}{o.libelle}
+                    {filtres.valeur === o.cle ? '✓ ' : ''}{tr(o.libelle)}
                   </button>
                 ))}
               </>
@@ -1603,7 +1641,9 @@ export function ArbreGenealogique({ userData, cercleCounts, treeHidden = [], onT
         const SVG_VISIBLE_HT = SVG_H - SVG_TOP_T
         // Accueil : l'arbre entier tient dans la place disponible, centré ; le zoom part de là.
         // Tablette, ordinateur : il grandit pour remplir l'écran (2,2 fois au plus)
-        const echelle = !reduit ? zoom
+        // Arbre complet, vue globale : un petit arbre se resserre un peu pour tenir en entier
+        const echelle = !reduit
+          ? (zoom === zoomDepart && place.largeur ? Math.min(zoom, Math.max(0.3, place.largeur / SVG_WT)) : zoom)
           : zoom * Math.min(2.2, (place.largeur || 320) / SVG_WT, (place.hauteur || 320) / SVG_VISIBLE_HT)
         const caseOncle = (o: CaseOncle, x: number) => renderSVGNode(
           o.genre, x, 190, o.prenom, o.numeroH, o.relation === 'tante' ? 'Tante' : 'Oncle',
@@ -1646,8 +1686,8 @@ export function ArbreGenealogique({ userData, cercleCounts, treeHidden = [], onT
               <circle cx={gppX+26} cy={75} r={20} fill="#A0522D" opacity="0.25"/>
               {photoSure(gpp?.photo) && <image href={photoSure(gpp?.photo)} x={gppX+6} y={55} width={40} height={40} preserveAspectRatio="xMidYMid slice" clipPath="url(#c-gpp)"/>}
               <defs><clipPath id="c-gpp"><circle cx={gppX+26} cy={75} r={20}/></clipPath></defs>
-              <text x={gppX+54} y={66} fontSize={11} fontWeight="bold" fill="#2c5530">Grand-père</text>
-              <text x={gppX+54} y={80} fontSize={11} fill="#555">{gpp?.isDeceased ? '† ' : ''}{gpp?.prenom||'Grand-père'}</text>
+              <text x={gppX+54} y={66} fontSize={11} fontWeight="bold" fill="#2c5530">{tr("Grand-père")}</text>
+              <text x={gppX+54} y={80} fontSize={11} fill="#555">{gpp?.isDeceased ? '† ' : ''}{tr(gpp?.prenom||'Grand-père')}</text>
               <text x={gppX+54} y={94} fontSize={10} fill={couleurNumero(gpp, '#A0522D')} fontWeight="bold">{numeroAffiche(gpp)}</text>
               <line x1={gppX+NW} y1={75} x2={gmpX} y2={75} stroke="#1a8f1a" strokeWidth={2}/>
 
@@ -1655,8 +1695,8 @@ export function ArbreGenealogique({ userData, cercleCounts, treeHidden = [], onT
               <circle cx={gmpX+26} cy={75} r={20} fill="#A0522D" opacity="0.25"/>
               {photoSure(gmp?.photo) && <image href={photoSure(gmp?.photo)} x={gmpX+6} y={55} width={40} height={40} preserveAspectRatio="xMidYMid slice" clipPath="url(#c-gmp)"/>}
               <defs><clipPath id="c-gmp"><circle cx={gmpX+26} cy={75} r={20}/></clipPath></defs>
-              <text x={gmpX+54} y={66} fontSize={11} fontWeight="bold" fill="#2c5530">Grand-mère</text>
-              <text x={gmpX+54} y={80} fontSize={11} fill="#555">{gmp?.isDeceased ? '† ' : ''}{gmp?.prenom||'Grand-mère'}</text>
+              <text x={gmpX+54} y={66} fontSize={11} fontWeight="bold" fill="#2c5530">{tr("Grand-mère")}</text>
+              <text x={gmpX+54} y={80} fontSize={11} fill="#555">{gmp?.isDeceased ? '† ' : ''}{tr(gmp?.prenom||'Grand-mère')}</text>
               <text x={gmpX+54} y={94} fontSize={10} fill={couleurNumero(gmp, '#A0522D')} fontWeight="bold">{numeroAffiche(gmp)}</text>
               {/* Verticale couple paternel → père G0 : au centre du gap entre gpp et gmp */}
               <line x1={pMidX} y1={75} x2={pMidX} y2={190} stroke="#1a8f1a" strokeWidth={2}/>
@@ -1665,8 +1705,8 @@ export function ArbreGenealogique({ userData, cercleCounts, treeHidden = [], onT
               <circle cx={gpmX+26} cy={75} r={20} fill="#A0522D" opacity="0.25"/>
               {photoSure(gpm?.photo) && <image href={photoSure(gpm?.photo)} x={gpmX+6} y={55} width={40} height={40} preserveAspectRatio="xMidYMid slice" clipPath="url(#c-gpm)"/>}
               <defs><clipPath id="c-gpm"><circle cx={gpmX+26} cy={75} r={20}/></clipPath></defs>
-              <text x={gpmX+54} y={66} fontSize={11} fontWeight="bold" fill="#2c5530">Grand-père</text>
-              <text x={gpmX+54} y={80} fontSize={11} fill="#555">{gpm?.isDeceased ? '† ' : ''}{gpm?.prenom||'Grand-père'}</text>
+              <text x={gpmX+54} y={66} fontSize={11} fontWeight="bold" fill="#2c5530">{tr("Grand-père")}</text>
+              <text x={gpmX+54} y={80} fontSize={11} fill="#555">{gpm?.isDeceased ? '† ' : ''}{tr(gpm?.prenom||'Grand-père')}</text>
               <text x={gpmX+54} y={94} fontSize={10} fill={couleurNumero(gpm, '#A0522D')} fontWeight="bold">{numeroAffiche(gpm)}</text>
               <line x1={gpmX+NW} y1={75} x2={gmmX} y2={75} stroke="#1a8f1a" strokeWidth={2}/>
 
@@ -1674,8 +1714,8 @@ export function ArbreGenealogique({ userData, cercleCounts, treeHidden = [], onT
               <circle cx={gmmX+26} cy={75} r={20} fill="#A0522D" opacity="0.25"/>
               {photoSure(gmm?.photo) && <image href={photoSure(gmm?.photo)} x={gmmX+6} y={55} width={40} height={40} preserveAspectRatio="xMidYMid slice" clipPath="url(#c-gmm)"/>}
               <defs><clipPath id="c-gmm"><circle cx={gmmX+26} cy={75} r={20}/></clipPath></defs>
-              <text x={gmmX+54} y={66} fontSize={11} fontWeight="bold" fill="#2c5530">Grand-mère</text>
-              <text x={gmmX+54} y={80} fontSize={11} fill="#555">{gmm?.isDeceased ? '† ' : ''}{gmm?.prenom||'Grand-mère'}</text>
+              <text x={gmmX+54} y={66} fontSize={11} fontWeight="bold" fill="#2c5530">{tr("Grand-mère")}</text>
+              <text x={gmmX+54} y={80} fontSize={11} fill="#555">{gmm?.isDeceased ? '† ' : ''}{tr(gmm?.prenom||'Grand-mère')}</text>
               <text x={gmmX+54} y={94} fontSize={10} fill={couleurNumero(gmm, '#A0522D')} fontWeight="bold">{numeroAffiche(gmm)}</text>
               {/* Verticale couple maternel → mère G0 : au centre du gap entre gpm et gmm */}
               <line x1={mMidX} y1={75} x2={mMidX} y2={190} stroke="#1a8f1a" strokeWidth={2}/>
@@ -1695,19 +1735,19 @@ export function ArbreGenealogique({ userData, cercleCounts, treeHidden = [], onT
             <circle cx={pX+26} cy={225} r={20} fill="#CD853F" opacity="0.25"/>
             {photoSure(pereMember?.photo) && <image href={photoSure(pereMember?.photo)} x={pX+6} y={205} width={40} height={40} preserveAspectRatio="xMidYMid slice" clipPath="url(#c-pere)"/>}
             <defs><clipPath id="c-pere"><circle cx={pX+26} cy={225} r={20}/></clipPath></defs>
-            <text x={pX+54} y={216} fontSize={11} fontWeight="bold" fill="#2c5530">Mari / Père</text>
-            <text x={pX+54} y={230} fontSize={11} fill="#555">{pereMember?.isDeceased ? '† ' : ''}{pereMember?.prenom||userData.prenomPere||'Père'}</text>
+            <text x={pX+54} y={216} fontSize={11} fontWeight="bold" fill="#2c5530">{tr("Mari / Père")}</text>
+            <text x={pX+54} y={230} fontSize={11} fill="#555">{pereMember?.isDeceased ? '† ' : ''}{tr(pereMember?.prenom||userData.prenomPere||'Père')}</text>
             <text x={pX+54} y={244} fontSize={10} fill={couleurNumero(pereMember, '#CD853F')} fontWeight="bold">{numeroAffiche(pereMember || { numeroH: userData.numeroHPere })}</text>
 
             <line x1={pX+NW} y1={225} x2={mX} y2={225} stroke="#1a8f1a" strokeWidth={2}/>
-            <text x={pmMidX} y={217} textAnchor="middle" fontSize={11} fill="#FF9800" fontWeight="bold">Conjoints</text>
+            <text x={pmMidX} y={217} textAnchor="middle" fontSize={11} fill="#FF9800" fontWeight="bold">{tr("Conjoints")}</text>
 
             {renderNodeShape((mereMember?.genre) || 'FEMME', mX, 190, NW, NH, '#CD853F', 3, 'white', () => setSelectedMember(mereMember||null))}
             <circle cx={mX+26} cy={225} r={20} fill="#CD853F" opacity="0.25"/>
             {photoSure(mereMember?.photo) && <image href={photoSure(mereMember?.photo)} x={mX+6} y={205} width={40} height={40} preserveAspectRatio="xMidYMid slice" clipPath="url(#c-mere)"/>}
             <defs><clipPath id="c-mere"><circle cx={mX+26} cy={225} r={20}/></clipPath></defs>
-            <text x={mX+54} y={216} fontSize={11} fontWeight="bold" fill="#2c5530">Femme / Mère</text>
-            <text x={mX+54} y={230} fontSize={11} fill="#555">{mereMember?.isDeceased ? '† ' : ''}{mereMember?.prenom||userData.prenomMere||'Mère'}</text>
+            <text x={mX+54} y={216} fontSize={11} fontWeight="bold" fill="#2c5530">{tr("Femme / Mère")}</text>
+            <text x={mX+54} y={230} fontSize={11} fill="#555">{mereMember?.isDeceased ? '† ' : ''}{tr(mereMember?.prenom||userData.prenomMere||'Mère')}</text>
             <text x={mX+54} y={244} fontSize={10} fill={couleurNumero(mereMember, '#CD853F')} fontWeight="bold">{numeroAffiche(mereMember || { numeroH: userData.numeroHMere })}</text>
 
             {/* Part exactement de la ligne "Conjoints" (y=225, entre père et mère) — avant,
@@ -1721,7 +1761,7 @@ export function ArbreGenealogique({ userData, cercleCounts, treeHidden = [], onT
             {mereMember?.id.startsWith('real-') && !mereMember.isDeceased && (
               <g style={{cursor:'pointer'}} onClick={()=>handleViewArbreParent(mereMember.numeroH, mereMember.prenom)}>
                 <rect x={mX+2} y={265} width={72} height={16} rx={6} fill="#CD853F" opacity="0.9"/>
-                <text x={mX+38} y={276} fontSize={9} textAnchor="middle" fill="white" fontWeight="bold">Voir arbre</text>
+                <text x={mX+38} y={276} fontSize={9} textAnchor="middle" fill="white" fontWeight="bold">{tr("Voir arbre")}</text>
               </g>
             )}
           </g>
@@ -1780,7 +1820,7 @@ export function ArbreGenealogique({ userData, cercleCounts, treeHidden = [], onT
               return (
                 <g key={`vide-${r}`}>
                   {renderSVGNode(r === 'frere' ? 'HOMME' : 'FEMME', x, 350, nom, '', nom, undefined, undefined, undefined, `c-ph-${r}`, undefined)}
-                  {renderPlusButton(x+80, 375, `Lier ${nom.toLowerCase()}`, r)}
+                  {renderPlusButton(x+80, 375, tr(`Lier ${nom.toLowerCase()}`), r)}
                 </g>
               )
             })}
@@ -1795,7 +1835,7 @@ export function ArbreGenealogique({ userData, cercleCounts, treeHidden = [], onT
             <circle cx={vousX+26} cy={385} r={20} fill="#667eea" opacity="0.4"/>
             {userData.photo && <image href={photoSure(userData.photo)} x={vousX+6} y={365} width={40} height={40} preserveAspectRatio="xMidYMid slice" clipPath="url(#c-vous)"/>}
             <defs><clipPath id="c-vous"><circle cx={vousX+26} cy={385} r={20}/></clipPath></defs>
-            <text x={vousX+54} y={377} fontSize={11} fontWeight="bold" fill="#667eea">VOUS</text>
+            <text x={vousX+54} y={377} fontSize={11} fontWeight="bold" fill="#667eea">{tr("VOUS")}</text>
             <text x={vousX+54} y={391} fontSize={11} fill="#555">{userData.prenom}</text>
             <text x={vousX+54} y={405} fontSize={10} fill="#667eea" fontWeight="bold">{numeroAffiche(userData)}</text>
             <circle cx={vousX+NW-8} cy={358} r={5} fill="#FF9800"/>
@@ -1826,8 +1866,8 @@ export function ArbreGenealogique({ userData, cercleCounts, treeHidden = [], onT
                 {photoSure(conjointAffiche?.photo) && <image href={photoSure(conjointAffiche?.photo)} x={conjX+6} y={365} width={40} height={40} preserveAspectRatio="xMidYMid slice" clipPath="url(#c-conj)"/>}
                 <defs><clipPath id="c-conj"><circle cx={conjX+26} cy={385} r={20}/></clipPath></defs>
                 <text x={conjX+54} y={377} fontSize={11} fontWeight="bold" fill="#2c5530">
-                  {conjointAffiche?.genre?.toUpperCase()==='HOMME' ? 'Époux' : 'Épouse'}{autresConjoints.length > 0 ? ' 1' : ''}
-                  {!realConjoint && (exConjoint ? ' (séparés)' : ' (non confirmé)')}
+                  {conjointAffiche?.genre?.toUpperCase()==='HOMME' ? tr("Époux") : tr("Épouse")}{autresConjoints.length > 0 ? ' 1' : ''}
+                  {!realConjoint && (exConjoint ? tr(" (séparés)") : tr(" (non confirmé)"))}
                 </text>
                 <text x={conjX+54} y={391} fontSize={11} fill="#555">{conjointAffiche?.prenom}</text>
                 <text x={conjX+54} y={405} fontSize={10} fill="#667eea" fontWeight="bold">{numeroAffiche(conjointAffiche)}</text>
@@ -1835,7 +1875,7 @@ export function ArbreGenealogique({ userData, cercleCounts, treeHidden = [], onT
                 {realConjoint && (
                   <g style={{cursor:'pointer'}} onClick={()=>handleViewSpouseTree(conjointAffiche?.numeroH || '')}>
                     <rect x={conjX+2} y={425} width={72} height={16} rx={6} fill="#667eea" opacity="0.85"/>
-                    <text x={conjX+38} y={436} fontSize={9} textAnchor="middle" fill="white" fontWeight="bold">Voir arbre</text>
+                    <text x={conjX+38} y={436} fontSize={9} textAnchor="middle" fill="white" fontWeight="bold">{tr("Voir arbre")}</text>
                   </g>
                 )}
                 {!realConjoint && !exConjoint && renderPlusButton(conjX+80, 375, 'Lier conjoint(e)', 'conjoint')}
@@ -1857,14 +1897,14 @@ export function ArbreGenealogique({ userData, cercleCounts, treeHidden = [], onT
                       {photoSure(c.photo) && <image href={photoSure(c.photo)} x={x+6} y={365} width={40} height={40} preserveAspectRatio="xMidYMid slice" clipPath={`url(#${clip})`}/>}
                       <defs><clipPath id={clip}><circle cx={x+26} cy={385} r={20}/></clipPath></defs>
                       <text x={x+54} y={377} fontSize={11} fontWeight="bold" fill="#2c5530">
-                        {c.genre?.toUpperCase()==='HOMME' ? 'Époux' : 'Épouse'} {k + 2}{separe ? ' (séparés)' : ''}
+                        {c.genre?.toUpperCase()==='HOMME' ? tr("Époux") : tr("Épouse")} {k + 2}{separe ? tr(" (séparés)") : ''}
                       </text>
                       <text x={x+54} y={391} fontSize={11} fill="#555">{c.prenom}</text>
                       <text x={x+54} y={405} fontSize={10} fill="#667eea" fontWeight="bold">{numeroAffiche(c)}</text>
                       {!separe && (
                         <g style={{cursor:'pointer'}} onClick={()=>handleViewSpouseTree(c.numeroH)}>
                           <rect x={x+2} y={425} width={72} height={16} rx={6} fill="#667eea" opacity="0.85"/>
-                          <text x={x+38} y={436} fontSize={9} textAnchor="middle" fill="white" fontWeight="bold">Voir arbre</text>
+                          <text x={x+38} y={436} fontSize={9} textAnchor="middle" fill="white" fontWeight="bold">{tr("Voir arbre")}</text>
                         </g>
                       )}
                     </g>
@@ -1995,7 +2035,7 @@ export function ArbreGenealogique({ userData, cercleCounts, treeHidden = [], onT
         }
         const libelle = (r: string, b?: string) => {
           const base = r === 'oncle' ? 'Oncle' : r === 'tante' ? 'Tante' : r === 'cousin' ? 'Cousin' : r === 'neveu' ? 'Neveu' : r === 'niece' ? 'Nièce' : 'Cousine'
-          return b === 'paternel' || b === 'pere' ? `${base} (côté père)` : b === 'maternel' || b === 'mere' ? `${base} (côté mère)` : base
+          return b === 'paternel' || b === 'pere' ? `${tr(base)} (${tr("côté père")})` : b === 'maternel' || b === 'mere' ? `${tr(base)} (${tr("côté mère")})` : tr(base)
         }
         // Chaque personne s'ouvre comme dans l'arbre (fiche, masquer de mon arbre…)
         const puce = (cle: string, titre: string, nom: string, decede?: boolean, membre?: FamilyMember) => (
@@ -2020,12 +2060,12 @@ export function ArbreGenealogique({ userData, cercleCounts, treeHidden = [], onT
         })
         return (
           <div className="arbre-controls mt-4 p-3 bg-emerald-50 dark:bg-emerald-900/20 rounded-lg border border-emerald-200 dark:border-emerald-800">
-            <h4 className="text-sm font-semibold text-emerald-900 dark:text-emerald-200 mb-2">🌳 Famille élargie</h4>
+            <h4 className="text-sm font-semibold text-emerald-900 dark:text-emerald-200 mb-2">{tr("🌳 Famille élargie")}</h4>
             <ul className="flex flex-wrap gap-2">
               {elargie.map(m => puce(m.id, libelle(m.relation, m.branche), `${m.prenom || ''} ${m.nomFamille || ''}`.trim(), m.isDeceased, m))}
-              {decl.map(l => puce(`decl-${l.id}`, (LIBELLE_DECL[l.relation] || l.relation) + (l.cote ? ` (côté ${l.cote === 'pere' ? 'père' : 'mère'})` : ''),
+              {decl.map(l => puce(`decl-${l.id}`, tr(LIBELLE_DECL[l.relation] || l.relation) + (l.cote ? ` (${l.cote === 'pere' ? tr("côté père") : tr("côté mère")})` : ''),
                 `${l.personne.prenom || ''} ${l.personne.nomFamille || ''}`.trim(), !!l.personne.decede, fiche(`decl-${l.id}`, l.personne, l.relation)))}
-              {nev.map(n => puce(`nev-${n.numeroH}`, n.genre === 'FEMME' ? 'Nièce' : 'Neveu', `${n.prenom || ''} ${n.nomFamille || ''}`.trim() + (n.parentPrenom ? ` (enfant de ${n.parentPrenom})` : ''), !!(n.decede || n.dateDeces),
+              {nev.map(n => puce(`nev-${n.numeroH}`, n.genre === 'FEMME' ? tr('Nièce') : tr('Neveu'), `${n.prenom || ''} ${n.nomFamille || ''}`.trim() + (n.parentPrenom ? ` (${tr("enfant de {nom}", { nom: n.parentPrenom })})` : ''), !!(n.decede || n.dateDeces),
                 fiche(`nev-${n.numeroH}`, n, n.genre === 'FEMME' ? 'niece' : 'neveu')))}
             </ul>
           </div>
@@ -2035,8 +2075,8 @@ export function ArbreGenealogique({ userData, cercleCounts, treeHidden = [], onT
       {/* Personnes masquées : liste avec bouton Réafficher */}
       {treeHidden.length > 0 && onTreeHiddenChange && (
         <div className="arbre-controls mt-4 p-3 bg-amber-50 dark:bg-amber-900/20 rounded-lg border border-amber-200 dark:border-amber-800">
-          <h4 className="text-sm font-semibold text-amber-900 dark:text-amber-200 mb-2">👁️ Personnes masquées dans mon arbre</h4>
-          <p className="text-xs text-amber-800 dark:text-amber-300 mb-2">Vous ne les voyez plus dans l&apos;arbre. Cliquez sur « Réafficher » pour les faire réapparaître.</p>
+          <h4 className="text-sm font-semibold text-amber-900 dark:text-amber-200 mb-2">{tr("👁️ Personnes masquées dans mon arbre")}</h4>
+          <p className="text-xs text-amber-800 dark:text-amber-300 mb-2">{tr("Vous ne les voyez plus dans l'arbre. Cliquez sur « Réafficher » pour les faire réapparaître.")}</p>
           <ul className="space-y-1">
             {treeHidden.map((numeroH) => (
               <li key={numeroH} className="flex items-center justify-between gap-2 text-sm">
@@ -2053,7 +2093,7 @@ export function ArbreGenealogique({ userData, cercleCounts, treeHidden = [], onT
                   }}
                   className="px-2 py-1 rounded bg-amber-600 hover:bg-amber-700 text-white text-xs font-medium"
                 >
-                  Réafficher
+                  {tr("Réafficher")}
                 </button>
               </li>
             ))}
@@ -2069,7 +2109,7 @@ export function ArbreGenealogique({ userData, cercleCounts, treeHidden = [], onT
           <div className="member-details-modal">
             <div className="modal-content">
               <div className="modal-header">
-                <h3>Détails de {selectedMember.prenom} {selectedMember.nomFamille}</h3>
+                <h3>{tr("Détails de")}{" "}{selectedMember.prenom} {selectedMember.nomFamille}</h3>
                 <button onClick={() => setSelectedMember(null)}>✕</button>
               </div>
               
@@ -2085,13 +2125,22 @@ export function ArbreGenealogique({ userData, cercleCounts, treeHidden = [], onT
                 </div>
                 
                 <div className="detail-info">
+                  {!isCurrentUser && !selectedMember.isDeceased && selectedMember.numeroH && selectedMember.numeroH !== 'N/A' && !selectedMember.numeroH.startsWith('ENF-') && (
+                    <button
+                      type="button"
+                      onClick={() => { ecrireA({ numeroH: selectedMember.numeroH, nom: `${selectedMember.prenom} ${selectedMember.nomFamille}`.trim() }); setSelectedMember(null); }}
+                      className="mb-3 w-full text-sm px-3 py-2.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-semibold"
+                    >
+                      {tr("💬 Écrire")}
+                    </button>
+                  )}
                   {onSignalerDeces && !isCurrentUser && !selectedMember.isDeceased && selectedMember.numeroH && selectedMember.numeroH !== 'N/A' && (
                     <button
                       type="button"
                       onClick={() => { onSignalerDeces({ numeroH: selectedMember.numeroH, prenom: selectedMember.prenom, nomFamille: selectedMember.nomFamille }); setSelectedMember(null); }}
                       className="mb-3 w-full text-sm px-3 py-2 rounded-lg border border-gray-300 text-gray-600 hover:bg-red-50 hover:border-red-300 hover:text-red-600 transition-colors"
                     >
-                      🕯️ Signaler décès
+                      {tr("🕯️ Signaler décès")}
                     </button>
                   )}
                   {canHide && (
@@ -2107,48 +2156,48 @@ export function ArbreGenealogique({ userData, cercleCounts, treeHidden = [], onT
                         }}
                         className="px-3 py-2 rounded-lg font-medium text-sm bg-amber-600 hover:bg-amber-700 text-white"
                       >
-                        🙈 Masquer cette personne de mon arbre
+                        {tr("🙈 Masquer cette personne de mon arbre")}
                       </button>
                       <p className="text-xs text-gray-600 dark:text-gray-400 mt-2">
-                        Elle ne sera plus visible dans votre arbre. Vous pourrez la réafficher plus tard via la liste « Personnes masquées ».
+                        {tr("Elle ne sera plus visible dans votre arbre. Vous pourrez la réafficher plus tard via la liste « Personnes masquées ».")}
                       </p>
                     </div>
                   )}
                   <div className="info-grid">
                     <div className="info-item">
-                      <span className="label">NumeroH:</span>
+                      <span className="label">{tr("NumeroH:")}</span>
                       <span className="value">{getNumeroHForDisplay(selectedMember.numeroH, isCurrentUser)}</span>
                     </div>
                     {isCurrentUser && (
                       <>
                         <div className="info-item">
-                          <span className="label">Genre:</span>
+                          <span className="label">{tr("Genre:")}</span>
                           <span className="value">{selectedMember.genre}</span>
                         </div>
                         <div className="info-item">
-                          <span className="label">Relation:</span>
-                          <span className="value">{isCurrentUser ? '⭐ Vous' : `${getRelationIcon(selectedMember.relation)} ${selectedMember.relation}`}</span>
+                          <span className="label">{tr("Relation:")}</span>
+                          <span className="value">{isCurrentUser ? tr("⭐ Vous") : `${getRelationIcon(selectedMember.relation)} ${selectedMember.relation}`}</span>
                         </div>
                         <div className="info-item">
-                          <span className="label">Génération:</span>
+                          <span className="label">{tr("Génération:")}</span>
                           <span className="value">{selectedMember.generation}</span>
                         </div>
                         {selectedMember.dateNaissance && (
                           <div className="info-item">
-                            <span className="label">Date de naissance:</span>
+                            <span className="label">{tr("Date de naissance:")}</span>
                             <span className="value">{new Date(selectedMember.dateNaissance).toLocaleDateString()}</span>
                           </div>
                         )}
                         {selectedMember.dateDeces && (
                           <div className="info-item">
-                            <span className="label">Date de décès:</span>
+                            <span className="label">{tr("Date de décès:")}</span>
                             <span className="value">{new Date(selectedMember.dateDeces).toLocaleDateString()}</span>
                           </div>
                         )}
                         <div className="info-item">
-                          <span className="label">Statut:</span>
+                          <span className="label">{tr("Statut:")}</span>
                           <span className="value">
-                            {selectedMember.isDeceased ? '🕊️ Décédé' : '❤️ Vivant'}
+                            {selectedMember.isDeceased ? tr("🕊️ Décédé") : tr("❤️ Vivant")}
                           </span>
                         </div>
                       </>
@@ -2159,19 +2208,19 @@ export function ArbreGenealogique({ userData, cercleCounts, treeHidden = [], onT
                   {selectedMember.numeroH && selectedMember.numeroH !== 'N/A' && (
                     <div className="mt-4 border-t border-gray-100 pt-4">
                       <div className="flex flex-wrap items-center justify-between mb-2 gap-3">
-                        <h4 className="text-sm font-bold text-gray-800">📄 Documents historiques</h4>
+                        <h4 className="text-sm font-bold text-gray-800">{tr("📄 Documents historiques")}</h4>
                         <button
                           type="button"
                           onClick={() => setShowAddDoc(v => !v)}
                           className="text-xs px-2 py-1 bg-blue-600 text-white rounded-lg font-medium"
                         >
-                          {showAddDoc ? 'Annuler' : '+ Ajouter'}
+                          {showAddDoc ? tr("Annuler") : tr("+ Ajouter")}
                         </button>
                       </div>
 
                       {/* Liste des documents */}
                       {(familyDocs[selectedMember.numeroH] || []).length === 0 && !showAddDoc && (
-                        <p className="text-xs text-gray-400 italic">Aucun document. Actes de naissance, de mariage, photos anciennes…</p>
+                        <p className="text-xs text-gray-400 italic">{tr("Aucun document. Actes de naissance, de mariage, photos anciennes…")}</p>
                       )}
                       {(familyDocs[selectedMember.numeroH] || []).map((doc, i) => (
                         <div key={doc.id || i} className="flex items-start gap-2 bg-gray-50 rounded-lg px-3 py-2 mb-1 border border-gray-100">
@@ -2198,26 +2247,26 @@ export function ArbreGenealogique({ userData, cercleCounts, treeHidden = [], onT
                             onChange={e => setNewDoc(v => ({ ...v, type: e.target.value }))}
                             className="w-full rounded-lg border border-gray-200 px-2 py-1.5 text-xs outline-none focus:border-blue-400"
                           >
-                            <option value="naissance">🟢 Acte de naissance</option>
-                            <option value="mariage">💍 Acte de mariage</option>
-                            <option value="deces">🕯️ Acte de décès</option>
-                            <option value="militaire">🎖️ Dossier militaire</option>
-                            <option value="recensement">📋 Recensement</option>
-                            <option value="photo">📷 Photo ancienne</option>
-                            <option value="autre">📄 Autre document</option>
+                            <option value="naissance">{tr("🟢 Acte de naissance")}</option>
+                            <option value="mariage">{tr("💍 Acte de mariage")}</option>
+                            <option value="deces">{tr("🕯️ Acte de décès")}</option>
+                            <option value="militaire">{tr("🎖️ Dossier militaire")}</option>
+                            <option value="recensement">{tr("📋 Recensement")}</option>
+                            <option value="photo">{tr("📷 Photo ancienne")}</option>
+                            <option value="autre">{tr("📄 Autre document")}</option>
                           </select>
                           <input
                             type="text"
                             value={newDoc.description}
                             onChange={e => setNewDoc(v => ({ ...v, description: e.target.value }))}
-                            placeholder="Description (ex: Archives de Conakry, 1952)"
+                            placeholder={tr("Description (ex: Archives de Conakry, 1952)")}
                             className="w-full rounded-lg border border-gray-200 px-2 py-1.5 text-xs outline-none focus:border-blue-400"
                           />
                           <input
                             type="text"
                             value={newDoc.annee}
                             onChange={e => setNewDoc(v => ({ ...v, annee: e.target.value }))}
-                            placeholder="Année (optionnel)"
+                            placeholder={tr("Année (optionnel)")}
                             className="w-full rounded-lg border border-gray-200 px-2 py-1.5 text-xs outline-none focus:border-blue-400"
                           />
                           <button
@@ -2226,7 +2275,7 @@ export function ArbreGenealogique({ userData, cercleCounts, treeHidden = [], onT
                             disabled={!newDoc.description.trim()}
                             className="w-full py-1.5 bg-blue-600 text-white rounded-lg text-xs font-bold disabled:opacity-50"
                           >
-                            Enregistrer le document
+                            {tr("Enregistrer le document")}
                           </button>
                         </div>
                       )}
@@ -2246,17 +2295,17 @@ export function ArbreGenealogique({ userData, cercleCounts, treeHidden = [], onT
         <div className="member-details-modal">
           <div className="modal-content">
             <div className="modal-header">
-              <h3>📊 Aperçu de l'arbre</h3>
+              <h3>{tr("📊 Aperçu de l'arbre")}</h3>
               <button onClick={() => setShowStats(false)}>✕</button>
             </div>
             <div className="modal-body">
               <div className="arbre-stats">
-                <h4 className="mb-2">📊 Statistiques</h4>
+                <h4 className="mb-2">{tr("📊 Statistiques")}</h4>
                 <div className="stat-card">
-                  <p><strong>Total membres:</strong> {visibleMembers.length}</p>
-                  <p><strong>Vivants:</strong> {visibleMembers.filter(m => !m.isDeceased).length}</p>
-                  <p><strong>Décédés:</strong> {visibleMembers.filter(m => m.isDeceased).length}</p>
-                  <p><strong>Générations:</strong> {generations.length}</p>
+                  <p><strong>{tr("Total membres:")}</strong> {visibleMembers.length}</p>
+                  <p><strong>{tr("Vivants:")}</strong> {visibleMembers.filter(m => !m.isDeceased).length}</p>
+                  <p><strong>{tr("Décédés:")}</strong> {visibleMembers.filter(m => m.isDeceased).length}</p>
+                  <p><strong>{tr("Générations:")}</strong> {generations.length}</p>
 
                   {cercle && (
                     <div className="mt-4 text-left">
@@ -2264,7 +2313,7 @@ export function ArbreGenealogique({ userData, cercleCounts, treeHidden = [], onT
                         {t('wiz.live.title4')}
                       </h5>
                       <p className="text-xs sm:text-sm text-white/80 mb-3">
-                        Effectifs calculés automatiquement à partir de votre arbre familial.
+                        {tr("Effectifs calculés automatiquement à partir de votre arbre familial.")}
                       </p>
                       <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
                         <div>
@@ -2371,14 +2420,14 @@ export function ArbreGenealogique({ userData, cercleCounts, treeHidden = [], onT
                 {/* Ancienne vue liste intégrée dans la modale Statistiques */}
                 <div className="list-view">
                   <div className="flex items-center justify-between mt-4 mb-2 flex-wrap gap-2">
-                    <h4 className="m-0">📋 Détails des membres</h4>
+                    <h4 className="m-0">{tr("📋 Détails des membres")}</h4>
                     <div className="filter-controls">
-                      <label>Génération:</label>
+                      <label>{tr("Génération:")}</label>
                       <select
                         value={generationFilter}
                         onChange={(e) => setGenerationFilter(e.target.value)}
                       >
-                        <option value="all">Toutes</option>
+                        <option value="all">{tr("Toutes")}</option>
                         {generations.map(gen => (
                           <option key={gen} value={gen}>{gen}</option>
                         ))}
@@ -2406,17 +2455,17 @@ export function ArbreGenealogique({ userData, cercleCounts, treeHidden = [], onT
                           
                           <div className="member-details">
                             <h4>{member.prenom} {member.nomFamille}</h4>
-                            <p><strong>NumeroH:</strong> {getNumeroHForDisplay(member.numeroH, isCurrentUser)}</p>
+                            <p><strong>{tr("NumeroH:")}</strong> {getNumeroHForDisplay(member.numeroH, isCurrentUser)}</p>
                             {isCurrentUser && (
                               <>
-                                <p><strong>Relation:</strong> ⭐ Vous</p>
-                                <p><strong>Génération:</strong> G1</p>
-                                <p><strong>Genre:</strong> {member.genre}</p>
+                                <p><strong>{tr("Relation:")}</strong>{" "}{tr("⭐ Vous")}</p>
+                                <p><strong>{tr("Génération:")}</strong> G1</p>
+                                <p><strong>{tr("Genre:")}</strong> {member.genre}</p>
                                 {member.dateNaissance && (
                                   <p><strong>Né:</strong> {new Date(member.dateNaissance).toLocaleDateString()}</p>
                                 )}
                                 {member.dateDeces && (
-                                  <p><strong>Décédé:</strong> {new Date(member.dateDeces).toLocaleDateString()}</p>
+                                  <p><strong>{tr("Décédé:")}</strong> {new Date(member.dateDeces).toLocaleDateString()}</p>
                                 )}
                               </>
                             )}
@@ -2425,9 +2474,9 @@ export function ArbreGenealogique({ userData, cercleCounts, treeHidden = [], onT
                           {isCurrentUser && (
                             <div className="member-status">
                               {member.isDeceased ? (
-                                <span className="status deceased">🕊️ Décédé</span>
+                                <span className="status deceased">{tr("🕊️ Décédé")}</span>
                               ) : (
-                                <span className="status alive">❤️ Vivant</span>
+                                <span className="status alive">{tr("❤️ Vivant")}</span>
                               )}
                             </div>
                           )}
@@ -2440,7 +2489,7 @@ export function ArbreGenealogique({ userData, cercleCounts, treeHidden = [], onT
                 {/* Mes invitations de famille (statistiques d'invitations) */}
                 <div className="mt-6">
                   <h4 className="mb-2 text-base font-semibold text-white">
-                    📩 Mes invitations de famille
+                    {tr("📩 Mes invitations de famille")}
                   </h4>
                   <div className="bg-white rounded-xl p-3 sm:p-4">
                     <InvitationsReceived userData={userData} />
@@ -2449,7 +2498,7 @@ export function ArbreGenealogique({ userData, cercleCounts, treeHidden = [], onT
 
                 {/* Légende — regroupée ici avec les statistiques */}
                 <div className="mt-6">
-                  <h4 className="mb-2">📘 Légende</h4>
+                  <h4 className="mb-2">{tr("📘 Légende")}</h4>
                   {recommendations.length > 0 && (
                     <div
                       className="tree-recommendations"
@@ -2463,7 +2512,7 @@ export function ArbreGenealogique({ userData, cercleCounts, treeHidden = [], onT
                       }}
                     >
                       <h4 style={{ marginTop: 0, color: '#92400E', fontSize: '14px' }}>
-                        💡 Recommandations pour compléter votre arbre généalogique :
+                        {tr("💡 Recommandations pour compléter votre arbre généalogique :")}
                       </h4>
                       <ul style={{ marginBottom: 0, paddingLeft: '20px' }}>
                         {recommendations.map((rec, index) => (
@@ -2480,34 +2529,34 @@ export function ArbreGenealogique({ userData, cercleCounts, treeHidden = [], onT
 
                   <div className="tree-legend-card">
                     <div className="legend-section">
-                      <div className="legend-section-title">Générations :</div>
+                      <div className="legend-section-title">{tr("Générations :")}</div>
                       <div className="legend-row">
                         <span className="legend-color" style={{ backgroundColor: '#A0522D' }} />
-                        <span>G-1 : Grands-parents</span>
+                        <span>{tr("G-1 : Grands-parents")}</span>
                       </div>
                       <div className="legend-row">
                         <span className="legend-color" style={{ backgroundColor: '#CD853F' }} />
-                        <span>G0 : Parents</span>
+                        <span>{tr("G0 : Parents")}</span>
                       </div>
                       <div className="legend-row">
                         <span className="legend-color" style={{ backgroundColor: '#667eea' }} />
-                        <span>G1 : Vous / Fratrie</span>
+                        <span>{tr("G1 : Vous / Fratrie")}</span>
                       </div>
                       <div className="legend-row">
                         <span className="legend-color" style={{ backgroundColor: '#4CAF50' }} />
-                        <span>G2 : Enfants</span>
+                        <span>{tr("G2 : Enfants")}</span>
                       </div>
                     </div>
                     <div className="legend-section">
-                      <div className="legend-section-title">Genres :</div>
+                      <div className="legend-section-title">{tr("Genres :")}</div>
                       <div className="legend-row">
-                        <span className="legend-shape legend-male" /> <span>= Homme</span>
+                        <span className="legend-shape legend-male" /> <span>{tr("= Homme")}</span>
                       </div>
                       <div className="legend-row">
-                        <span className="legend-shape legend-female" /> <span>= Femme</span>
+                        <span className="legend-shape legend-female" /> <span>{tr("= Femme")}</span>
                       </div>
                       <div className="legend-row">
-                        <span className="legend-dot" /> <span>= Vous</span>
+                        <span className="legend-dot" /> <span>{tr("= Vous")}</span>
                       </div>
                     </div>
                   </div>
@@ -2523,38 +2572,36 @@ export function ArbreGenealogique({ userData, cercleCounts, treeHidden = [], onT
         <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.55)', zIndex: 9999, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
           <div style={{ background: '#fff', borderRadius: 16, padding: 28, maxWidth: 520, width: '95%', maxHeight: '80vh', overflowY: 'auto', boxShadow: '0 8px 32px rgba(0,0,0,0.25)' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
-              <h3 style={{ margin: 0, color: '#2c5530', fontSize: 18 }}>{spouseTreeModal.titre || `Arbre familial de ${realConjoint?.prenom || userData.conjointPrenom || ''}`}</h3>
+              <h3 style={{ margin: 0, color: '#2c5530', fontSize: 18 }}>{spouseTreeModal.titre || tr("Arbre familial de {nom}", { nom: realConjoint?.prenom || userData.conjointPrenom || '' })}</h3>
               <button onClick={() => setSpouseTreeModal({ open: false, data: null, loading: false })}
                 style={{ background: 'none', border: 'none', fontSize: 22, cursor: 'pointer', color: '#666' }}>✕</button>
             </div>
 
-            {spouseTreeModal.loading && <p style={{ textAlign: 'center', color: '#888' }}>Chargement...</p>}
+            {spouseTreeModal.loading && <p style={{ textAlign: 'center', color: '#888' }}>{tr("Chargement...")}</p>}
 
             {!spouseTreeModal.loading && spouseTreeModal.data && (
               <>
                 {/* Famille de ma mère : j'en fais partie (rien à voir avec un couple) */}
                 {!spouseTreeModal.conjoint && (
                   <div style={{ background: '#fdf2e9', border: '1px solid #CD853F', borderRadius: 8, padding: 10, marginBottom: 14, fontSize: 13, color: '#7c3d12' }}>
-                    Voici les membres de l&apos;arbre de sa famille.
-                    {spouseTreeModal.data.tree?.familyCode && <> Code : <strong>{spouseTreeModal.data.tree.familyCode}</strong></>}
+                    {tr("Voici les membres de l'arbre de sa famille.")}
+                    {spouseTreeModal.data.tree?.familyCode && <>{" "}{tr("Code :")}{" "}<strong>{spouseTreeModal.data.tree.familyCode}</strong></>}
                   </div>
                 )}
                 {spouseTreeModal.conjoint && spouseTreeModal.data.accessLevel === 'visit' && (
                   <div style={{ background: '#fef3c7', border: '1px solid #f59e0b', borderRadius: 8, padding: 10, marginBottom: 14, fontSize: 13, color: '#92400e' }}>
-                    Visite de sa famille : l&apos;arbre, ses membres et sa galerie.
-                    Le groupe de messages de sa famille s&apos;ouvre après <strong>un an de couple</strong>,
-                    dans <strong>{spouseTreeModal.data.daysUntilFullAccess}</strong> jour(s).
+                    {tr("Visite de sa famille : l'arbre, ses membres et sa galerie. Le groupe de messages de sa famille s'ouvre après")}{" "}<strong>{tr("un an de couple")}</strong>{tr(", dans")}{" "}<strong>{spouseTreeModal.data.daysUntilFullAccess}</strong>{" "}{tr("jour(s).")}
                   </div>
                 )}
                 {spouseTreeModal.conjoint && spouseTreeModal.data.accessLevel === 'full' && (
                   <div style={{ background: '#dcfcdc', border: '1px solid #22a722', borderRadius: 8, padding: 10, marginBottom: 14, fontSize: 13, color: '#0f4b0f' }}>
-                    Union de {spouseTreeModal.data.unionDays} jour(s) : vous avez aussi le groupe de messages de sa famille (Messages → famille).
-                    {spouseTreeModal.data.tree?.familyCode && <> Code : <strong>{spouseTreeModal.data.tree.familyCode}</strong></>}
+                    {tr("Union de")}{" "}{spouseTreeModal.data.unionDays}{" "}{tr("jour(s) : vous avez aussi le groupe de messages de sa famille (Messages → famille).")}
+                    {spouseTreeModal.data.tree?.familyCode && <>{" "}{tr("Code :")}{" "}<strong>{spouseTreeModal.data.tree.familyCode}</strong></>}
                   </div>
                 )}
                 {spouseTreeModal.data.tree && (
                   <div>
-                    <strong style={{ fontSize: 14, color: '#444' }}>Membres ({spouseTreeModal.data.tree.memberCount || spouseTreeModal.data.tree.members?.length || 0})</strong>
+                    <strong style={{ fontSize: 14, color: '#444' }}>{tr("Membres (")}{spouseTreeModal.data.tree.memberCount || spouseTreeModal.data.tree.members?.length || 0})</strong>
                     <div style={{ marginTop: 10, display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(96px, 1fr))', gap: 10 }}>
                       {(spouseTreeModal.data.tree.members || []).map((m) => (
                         <div key={m.numeroH} style={{ textAlign: 'center', fontSize: 12 }}>
@@ -2576,14 +2623,14 @@ export function ArbreGenealogique({ userData, cercleCounts, treeHidden = [], onT
                       {!galerieConjoint.ouverte ? (
                         <button type="button" onClick={() => void ouvrirGalerieConjoint()}
                           style={{ background: '#667eea', color: 'white', border: 'none', borderRadius: 8, padding: '8px 14px', fontWeight: 700, cursor: 'pointer', fontSize: 13 }}>
-                          🖼️ Voir la galerie de sa famille
+                          {tr("🖼️ Voir la galerie de sa famille")}
                         </button>
                       ) : galerieConjoint.chargement ? (
-                        <p style={{ color: '#888', fontSize: 13 }}>Chargement de la galerie…</p>
+                        <p style={{ color: '#888', fontSize: 13 }}>{tr("Chargement de la galerie…")}</p>
                       ) : galerieConjoint.erreur ? (
                         <p style={{ color: '#e53e3e', fontSize: 13 }}>{galerieConjoint.erreur}</p>
                       ) : galerieConjoint.items.length === 0 ? (
-                        <p style={{ color: '#888', fontSize: 13 }}>Sa famille n&apos;a encore rien partagé dans sa galerie.</p>
+                        <p style={{ color: '#888', fontSize: 13 }}>{tr("Sa famille n'a encore rien partagé dans sa galerie.")}</p>
                       ) : (
                         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(90px, 1fr))', gap: 8 }}>
                           {galerieConjoint.items.map((it) => {
@@ -2603,8 +2650,8 @@ export function ArbreGenealogique({ userData, cercleCounts, treeHidden = [], onT
             {!spouseTreeModal.loading && !spouseTreeModal.data && (
               <p style={{ color: spouseTreeModal.refus === 'conjoint' ? '#92400e' : '#e53e3e', textAlign: 'center' }}>
                 {spouseTreeModal.refus === 'conjoint'
-                  ? `🔒 ${spouseTreeModal.message || 'Seul(e) son mari ou son épouse peut ouvrir sa famille.'}`
-                  : "Impossible de charger l'arbre. Réessayez."}
+                  ? `🔒 ${spouseTreeModal.message || tr("Seul son mari ou son épouse peut ouvrir sa famille.")}`
+                  : tr("Impossible de charger l'arbre. Réessayez.")}
               </p>
             )}
           </div>

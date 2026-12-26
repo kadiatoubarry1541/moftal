@@ -5,6 +5,7 @@ import { useI18n } from "./i18n/useI18n";
 import { InfosMoftal } from "./components/InfosMoftal";
 import ActiviteLogos from "./components/ActiviteLogos";
 import { useGlisserEntrePages } from "./utils/glisserEntrePages";
+import { useOngletVisible } from "./utils/ongletVisible";
 import { LANG_LABELS } from "./i18n/strings";
 import { getSessionUser, isAdmin, isMasterAdmin, getPhotoUrl, getNumeroHForDisplay } from "./utils/auth";
 import { Connecte, AdminSeulement } from "./components/GardeAcces";
@@ -76,6 +77,7 @@ const AdminBadges = lazy(() => import("./pages/AdminBadges"));
 const AdminModeration = lazy(() => import("./pages/AdminModeration"));
 const AdminPoints = lazy(() => import("./pages/AdminPoints"));
 const AdminRetraits = lazy(() => import("./pages/AdminRetraits"));
+const AdminReseaux = lazy(() => import("./pages/AdminReseaux"));
 const AdminProfesseurs = lazy(() => import("./pages/AdminProfesseurs"));
 const PersonnesAAider = lazy(() => import("./pages/PersonnesAAider"));
 const AdminVerification = lazy(() => import("./pages/AdminVerification"));
@@ -444,6 +446,7 @@ function App() {
   const showFullHeader = !isLoggedIn || isHome;
   // Glisser le doigt de côté : passer d'un des 6 espaces à l'autre
   useGlisserEntrePages(isLoggedIn);
+  useOngletVisible();
   // min-h-dvh (pas min-h-screen) : sur mobile, 100vh ne suit pas la barre
   // d'adresse qui apparaît/disparaît, ce qui laissait un grand vide entre
   // le pied de page et le vrai bas de l'écran. dvh suit la hauteur réelle visible.
@@ -474,7 +477,7 @@ function App() {
                   le carreau profil agrandi vers le haut) */}
               <div className="flex items-center gap-2 flex-shrink-0 mt-1">
                 {isAccueilConnecte && (
-                  <Link to="/" className="flex-shrink-0 hover:opacity-80 transition-opacity" aria-label="Accueil">
+                  <Link to="/" className="flex-shrink-0 hover:opacity-80 transition-opacity" aria-label={tr("Accueil")}>
                     <img src="/logo-moftal.svg" alt="Moftal" width="66" height="66" className="block w-[50px] h-[50px] min-[360px]:w-[66px] min-[360px]:h-[66px]"/>
                   </Link>
                 )}
@@ -498,7 +501,7 @@ function App() {
                       <span className="w-[58px] h-[58px] min-[360px]:w-[94px] min-[360px]:h-[94px] rounded-full overflow-hidden flex-shrink-0 block">
                         <img
                           src={photoUrl || DefaultAvatar}
-                          alt="Photo de profil"
+                          alt={tr("Photo de profil")}
                           className="w-full h-full object-cover block"
                           onError={(e) => { (e.target as HTMLImageElement).src = DefaultAvatar; }}
                         />
@@ -531,7 +534,7 @@ function App() {
                   </div>
                   {/* Logos attribués par l'admin : des renseignements de la personne, sur sa carte */}
                   {profileLogos.length > 0 && (
-                    <div className="flex flex-col items-center gap-0.5 flex-shrink-0" title="Logos attribués">
+                    <div className="flex flex-col items-center gap-0.5 flex-shrink-0" title={tr("Logos attribués")}>
                       {profileLogos.slice(0, 3).map(ul => (
                         <span
                           key={ul.id}
@@ -549,7 +552,7 @@ function App() {
                       role="button"
                       onClick={(e) => { e.stopPropagation(); navigate("/admin"); }}
                       className="w-8 h-8 flex items-center justify-center rounded-lg bg-red-600 hover:bg-red-700 text-white text-sm transition-colors flex-shrink-0"
-                      aria-label="Administration"
+                      aria-label={tr("Administration")}
                     >
                       👑
                     </span>
@@ -562,7 +565,7 @@ function App() {
                 {isAccueilConnecte && <NotificationBell />}
                 {/* Choix de la langue : visiteurs seulement. Connecté, il est dans les Paramètres. */}
                 {!isLoggedIn && (
-                  <div ref={langRef} className="relative">
+                  <div ref={langRef} className="relative mr-3 sm:mr-0">{/* loin du bord : jamais coupé sur un téléphone */}
                     <button
                       type="button"
                       onClick={() => setLangOpen((o) => !o)}
@@ -666,7 +669,7 @@ function App() {
                     <div style={{ color: "rgba(255,255,255,0.95)", fontSize: 11, fontWeight: 700, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", maxWidth: 70 }}>
                       {currentUser.prenom || currentUser.nom || "Profil"}
                     </div>
-                    <div style={{ color: "#34d399", fontSize: 9, fontFamily: "monospace", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", maxWidth: 70 }}>
+                    <div style={{ color: "#34d399", fontSize: 10, fontFamily: "monospace", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", maxWidth: 70 }}>
                       {getNumeroHForDisplay(currentUser.numeroH, true, false)}
                     </div>
                   </div>
@@ -675,17 +678,17 @@ function App() {
               {vitrineDeLaGestion && (
                 <button
                   onClick={() => navigate(vitrineDeLaGestion)}
-                  title="Voir le site vitrine"
+                  title={tr("Voir le site vitrine")}
                   style={{ background: "rgba(255,255,255,0.12)", color: "white", border: "1px solid rgba(255,255,255,0.3)", borderRadius: 8, padding: "6px 8px", cursor: "pointer", fontSize: 12, fontWeight: 700, whiteSpace: "nowrap", flexShrink: 0 }}
                 >
-                  🌐 Site
+                  {tr("🌐 Site")}
                 </button>
               )}
               <button
                 onClick={() => isEspaceTenant ? setPanneauProOuvert(true) : navigate("/gestion-interne?tab=pro")}
                 style={{ background: "#1a8f1a", color: "white", border: "none", borderRadius: 8, padding: "6px 10px", cursor: "pointer", fontSize: 12, fontWeight: 700, whiteSpace: "nowrap", flexShrink: 0 }}
               >
-                Espace Pro
+                {tr("Espace Pro")}
               </button>
             </div>
           </div>
@@ -702,7 +705,7 @@ function App() {
           court (pas de grand vide à traverser en scrollant pour l'atteindre). */}
       {/* Sites publics : un seul bouton « Langue », en haut à droite */}
       {isVitrineMode && (
-        <div style={{ display: "flex", justifyContent: "flex-end", padding: "6px 12px", background: "white", borderBottom: "1px solid #f1f5f9" }}>
+        <div style={{ display: "flex", justifyContent: "flex-end", padding: "6px 28px 6px 12px", background: "white", borderBottom: "1px solid #f1f5f9" }}>
           <LangButton />
         </div>
       )}
@@ -757,6 +760,7 @@ function App() {
           <Route path="/admin/governments" element={<AdminGovernments />} />
           <Route path="/admin/points" element={<AdminPoints />} />
           <Route path="/admin/retraits" element={<AdminRetraits />} />
+          <Route path="/admin/reseaux" element={<AdminSeulement><AdminReseaux /></AdminSeulement>} />
           <Route path="/admin/professeurs" element={<AdminSeulement><AdminProfesseurs /></AdminSeulement>} />
           <Route path="/admin/zakat" element={<AdminSeulement><PersonnesAAider admin /></AdminSeulement>} />
           <Route path="/personnes-a-aider" element={<Connecte><PersonnesAAider /></Connecte>} />
@@ -896,6 +900,7 @@ function App() {
           <Route path="/vendeurs" element={<Vendeurs />} />
           <Route path="/producteurs" element={<Producteurs />} />
           <Route path="/reseau-imam" element={<ReseauImam />} />
+          <Route path="/reseau/imam" element={<Navigate to="/reseau-imam" replace />} />
           <Route path="/reseau/:type" element={<ReseauPro />} />
           <Route path="/quartier" element={<Quartier />} />
           <Route path="/info" element={<Info />} />
@@ -968,7 +973,7 @@ function App() {
       {/* Accueil connecté : les 6 boutons en barre tout en bas (le pied de page est dans
           « Aide », sur la page du profil ; le Guide IA est au-dessus de l'annonce). */}
       {isAccueilConnecte && !isFullscreenPage && (
-        <nav aria-label="Menu principal" className="accueil-menu shrink-0 bg-white dark:bg-gray-900" style={{ paddingBottom: 'max(0.25rem, env(safe-area-inset-bottom, 0px))' }}>
+        <nav aria-label={tr("Menu principal")} className="accueil-menu shrink-0 bg-white dark:bg-gray-900" style={{ paddingBottom: 'max(0.25rem, env(safe-area-inset-bottom, 0px))' }}>
           <div className="grid grid-cols-6 gap-0.5 px-1 pt-1 pb-1">
             {([
               { id: "heritage",   label: t('famille.menu.heritage'),                path: "/famille",    pastille: nouveautes.galerie },
@@ -1001,8 +1006,11 @@ function App() {
                         : <img src={`/icones/${item.id}.svg`} alt="" width={40} height={40} className="h-[34px] w-[34px] min-[350px]:h-10 min-[350px]:w-10 lg:h-11 lg:w-11 object-contain" />
                   }
                   <span className={`max-w-full whitespace-nowrap text-center leading-tight ${
-                    item.id === "terre-adam" ? "text-[8px] min-[350px]:text-[9.5px] tracking-tight lg:text-[13px] lg:tracking-normal" : "text-[8.5px] min-[350px]:text-[10.5px] min-[380px]:text-[11px] lg:text-[13px]"
-                  } ${actif ? "font-extrabold text-emerald-800 dark:text-emerald-300" : "font-semibold text-gray-700 dark:text-gray-300"}`}>
+                    item.id === "terre-adam" ? "text-[8px] min-[350px]:text-[9.5px] tracking-tight lg:text-[13px] lg:tracking-normal" : "text-[9.5px] min-[350px]:text-[10.5px] min-[380px]:text-[11px] lg:text-[13px]"
+                  } ${actif ? "font-extrabold text-emerald-800 dark:text-emerald-300" : "font-semibold text-gray-700 dark:text-gray-300"}`}
+                    // Autres langues : un nom plus long rétrécit (ou passe sur deux lignes) pour tenir sous son dessin, sans toucher le voisin
+                    style={lang === "fr" ? undefined : item.label.includes(" ") ? { whiteSpace: "normal" }
+                      : item.label.length > 8 ? { fontSize: `min(13px, ${Math.max(24.5 / item.label.length, 2.28).toFixed(2)}vw)` } : undefined}>
                     {item.label}
                   </span>
                 </button>

@@ -1,5 +1,6 @@
-﻿import PresenterPersonne from "../components/PresenterPersonne";
+import PresenterPersonne from "../components/PresenterPersonne";
 import { useState, useEffect } from 'react';
+import { useTraduction } from "../i18n/traduction";
 import { useNavigate } from 'react-router-dom';
 import { getDeviseUtilisateur, formaterMontant, type DeviseInfo } from '../utils/currency';
 import { ReçuTransaction, type DonneesReçu } from '../components/ReçuTransaction';
@@ -29,6 +30,7 @@ const TYPE_MAP: Record<string, string> = {
 };
 
 export default function CompteFamille() {
+  const { tr } = useTraduction()
   const navigate = useNavigate();
   const devise: DeviseInfo = getDeviseUtilisateur();
 
@@ -112,7 +114,7 @@ export default function CompteFamille() {
 
   function deposer() {
     const montant = parseInt(montantDepot);
-    if (!montant || montant < 1000) return alert('Montant minimum : 1 000 GNF');
+    if (!montant || montant < 1000) return alert(tr("Montant minimum : 1 000 GNF"));
     setShowDepotPayment(true);
   }
 
@@ -136,7 +138,7 @@ export default function CompteFamille() {
 
   async function acheterRiz() {
     const sacs = parseInt(nombreSacs);
-    if (!sacs || sacs < 1) return alert('Indiquez un nombre de sacs valide');
+    if (!sacs || sacs < 1) return alert(tr("Indiquez un nombre de sacs valide"));
     setLoadingRiz(true);
     try {
       const r = await fetch(`${API}/api/family-fund/acheter-riz`, {
@@ -185,8 +187,8 @@ export default function CompteFamille() {
 
   async function payerPro() {
     const montant = parseInt(montantPayerPro);
-    if (!montant || montant < 100) return alert('Montant minimum : 100 GNF');
-    if (!proSelectionne) return alert('Sélectionnez un professionnel dans les résultats');
+    if (!montant || montant < 100) return alert(tr("Montant minimum : 100 GNF"));
+    if (!proSelectionne) return alert(tr("Sélectionnez un professionnel dans les résultats"));
     setLoadingPayerPro(true);
     try {
       const r = await fetch(`${API}/api/moftal-pay/paiement-interne`, {
@@ -233,15 +235,15 @@ export default function CompteFamille() {
     <div className="min-h-screen flex flex-col" style={{ background: '#0d2040' }}>
       <div style={{ background:"linear-gradient(135deg,#0d2040,#1e3a5f)", padding:"0 16px", height:56, display:"flex", alignItems:"center", justifyContent:"space-between", position:"sticky", top:0, zIndex:100 }}>
         <button onClick={() => navigate(-1)} style={{ whiteSpace: "nowrap", flexShrink: 0, background:"none", border:"none", color:"rgba(255,255,255,0.8)", fontSize:14, cursor:"pointer", display:"flex", alignItems:"center", gap:6, padding:"8px 12px", borderRadius:8 }}>
-          ← Retour
+          {tr("← Retour")}
         </button>
-        <img src="/logo-moftal-pay.svg" alt="Moftal Pay" style={{ height:40, width:"auto" }} />
+        <img src="/logo-moftal-pay.svg" alt={tr("Moftal Pay")} style={{ height:40, width:"auto" }} />
         <div style={{ width:80 }} />
       </div>
       <div className="flex-1 flex items-center justify-center" style={{ background: '#f0f4ff' }}>
         <div className="text-center">
           <div className="text-4xl mb-3">💰</div>
-          <p className="text-gray-500">Chargement du compte famille...</p>
+          <p className="text-gray-500">{tr("Chargement du compte famille...")}</p>
         </div>
       </div>
     </div>
@@ -255,9 +257,9 @@ export default function CompteFamille() {
         <button onClick={() => navigate(-1)} style={{ whiteSpace: "nowrap", flexShrink: 0, background:"none", border:"none", color:"rgba(255,255,255,0.8)", fontSize:14, cursor:"pointer", display:"flex", alignItems:"center", gap:6, padding:"8px 12px", borderRadius:8, transition:"all 0.15s" }}
           onMouseEnter={e => (e.currentTarget.style.background="rgba(255,255,255,0.1)")}
           onMouseLeave={e => (e.currentTarget.style.background="none")}>
-          ← Retour
+          {tr("← Retour")}
         </button>
-        <img src="/logo-moftal-pay.svg" alt="Moftal Pay" style={{ height:40, width:"auto" }} />
+        <img src="/logo-moftal-pay.svg" alt={tr("Moftal Pay")} style={{ height:40, width:"auto" }} />
         <div style={{ width:80 }} />
       </div>
 
@@ -293,9 +295,9 @@ export default function CompteFamille() {
       {/* Header */}
       <div className="w-full py-8 px-4 text-center" style={{ background: 'linear-gradient(135deg,#1e3a5f,#2563eb)' }}>
         <div className="text-4xl mb-2">💰</div>
-        <h1 className="text-white font-black text-2xl">Moftal Pay — Compte Famille</h1>
-        <p className="text-blue-200 text-xs font-semibold tracking-widest mt-0.5">MOFTAL</p>
-        <p className="text-blue-200 text-sm mt-1">Solidarité · Santé · Entraide</p>
+        <h1 className="text-white font-black text-2xl">{tr("Moftal Pay — Compte Famille")}</h1>
+        <p className="text-blue-200 text-xs font-semibold tracking-widest mt-0.5">{tr("MOFTAL")}</p>
+        <p className="text-blue-200 text-sm mt-1">{tr("Solidarité · Santé · Entraide")}</p>
       </div>
 
       <div className="max-w-2xl mx-auto px-4 mt-6 space-y-4">
@@ -313,14 +315,14 @@ export default function CompteFamille() {
           <div className="bg-white rounded-2xl p-6 shadow-sm border border-blue-100">
             <div className="text-center mb-4">
               <div className="mb-3 flex justify-center"><LogoArbreFamille size={72} /></div>
-              <h2 className="font-bold text-gray-900 text-lg mb-1">Moftal Pay s'ouvre à 3 membres</h2>
+              <h2 className="font-bold text-gray-900 text-lg mb-1">{tr("Moftal Pay s'ouvre à 3 membres")}</h2>
               <p className="text-gray-500 text-sm">
-                Votre arbre familial doit rassembler <strong>3 membres</strong> pour activer le Moftal Pay.
+                {tr("Votre arbre familial doit rassembler")}{" "}<strong>{tr("3 membres")}</strong>{" "}{tr("pour activer le Moftal Pay.")}
               </p>
             </div>
             <div className="mb-4">
               <div className="flex justify-between text-xs font-semibold mb-1.5">
-                <span className="text-gray-600">Membres actuels</span>
+                <span className="text-gray-600">{tr("Membres actuels")}</span>
                 <span style={{ color: '#2563eb' }}>{nbMembres} / 3</span>
               </div>
               <div className="w-full h-3 bg-blue-100 rounded-full overflow-hidden">
@@ -330,15 +332,15 @@ export default function CompteFamille() {
                 />
               </div>
               <p className="text-blue-600 text-xs font-bold mt-1.5 text-center">
-                Encore {3 - nbMembres} membre{3 - nbMembres > 1 ? 's' : ''} à inviter dans l'arbre
+                {tr("Encore")}{" "}{tr(3 - nbMembres > 1 ? "{n} membres" : "{n} membre", { n: 3 - nbMembres })}{" "}{tr("à inviter dans l'arbre")}
               </p>
             </div>
             <div className="rounded-xl p-3 text-sm space-y-1" style={{ background: '#f0f7ff' }}>
-              <p className="font-semibold text-blue-900 text-xs mb-1">Ce qui s'active à 3 membres :</p>
+              <p className="font-semibold text-blue-900 text-xs mb-1">{tr("Ce qui s'active à 3 membres :")}</p>
               {CATEGORIES.map(c => (
                 <div key={c.key} className="flex items-center gap-2 text-xs text-gray-600">
                   <span>{c.icon}</span>
-                  <span>{c.label} — {c.pct}% de chaque dépôt</span>
+                  <span>{tr(c.label)} — {c.pct}{tr("% de chaque dépôt")}</span>
                 </div>
               ))}
             </div>
@@ -349,9 +351,9 @@ export default function CompteFamille() {
         {!existe && !msgErreur && nbMembres >= 3 && (
           <div className="bg-white rounded-2xl p-6 text-center shadow-sm border border-green-100">
             <div className="text-5xl mb-3">⏳</div>
-            <h2 className="font-bold text-gray-900 text-lg mb-1">Activation en cours…</h2>
-            <p className="text-green-600 font-semibold text-sm mb-2">🎉 {nbMembres} membres dans l'arbre</p>
-            <p className="text-gray-500 text-sm">Rechargez la page dans quelques instants.</p>
+            <h2 className="font-bold text-gray-900 text-lg mb-1">{tr("Activation en cours…")}</h2>
+            <p className="text-green-600 font-semibold text-sm mb-2">🎉 {nbMembres}{" "}{tr("membres dans l'arbre")}</p>
+            <p className="text-gray-500 text-sm">{tr("Rechargez la page dans quelques instants.")}</p>
           </div>
         )}
 
@@ -362,12 +364,12 @@ export default function CompteFamille() {
             {!peutVoirBudget && (
               <div className="bg-white rounded-2xl p-6 text-center shadow-sm border border-amber-100">
                 <div className="text-5xl mb-3">🔒</div>
-                <h2 className="font-bold text-amber-900 text-lg mb-2">Solde protégé</h2>
+                <h2 className="font-bold text-amber-900 text-lg mb-2">{tr("Solde protégé")}</h2>
                 <p className="text-amber-700 text-sm">
-                  Seuls les <strong>3 chefs de la famille</strong> voient le solde.
+                  {tr("Seuls les")}{" "}<strong>{tr("3 chefs de la famille")}</strong>{" "}{tr("voient le solde.")}
                 </p>
                 <p className="text-gray-500 text-xs mt-3">
-                  💵 Vous pouvez déposer de l'argent. Vos reçus restent ici.
+                  {tr("💵 Vous pouvez déposer de l'argent. Vos reçus restent ici.")}
                 </p>
               </div>
             )}
@@ -377,12 +379,12 @@ export default function CompteFamille() {
               <>
                 <div className="rounded-2xl p-6 text-white"
                   style={{ background: 'linear-gradient(135deg,#1e3a5f,#2563eb)' }}>
-                  <p className="text-blue-200 text-sm mb-1 text-center">Famille {compte.nomFamille}</p>
+                  <p className="text-blue-200 text-sm mb-1 text-center">{tr("Famille")}{" "}{compte.nomFamille}</p>
                   {compte.familyCode && (
                     <div className="flex items-center justify-center gap-2 mb-2">
                       <span className="text-lg">🩸</span>
                       <span className="font-black text-white tracking-widest text-base">{compte.familyCode}</span>
-                      {compte.bloodNumber && <span className="text-blue-300 text-xs">· Sang n°{compte.bloodNumber}</span>}
+                      {compte.bloodNumber && <span className="text-blue-300 text-xs">{tr("· Sang n°")}{compte.bloodNumber}</span>}
                     </div>
                   )}
                   <p className="font-black text-4xl text-center mb-0.5">
@@ -393,15 +395,15 @@ export default function CompteFamille() {
                       ≈ {compte.soldes.total.toLocaleString()} FG
                     </p>
                   )}
-                  <p className="text-blue-200 text-xs text-center mb-4">Transferts internes gratuits · {nbMembres} membres</p>
+                  <p className="text-blue-200 text-xs text-center mb-4">{tr("Transferts internes gratuits ·")}{" "}{nbMembres}{" "}{tr("membres")}</p>
 
                   <div className="grid grid-cols-2 gap-3 mb-4">
                     <div className="rounded-xl p-3 text-center" style={{ background: 'rgba(255,255,255,0.12)' }}>
-                      <p className="text-blue-200 text-xs mb-0.5">Total déposé</p>
+                      <p className="text-blue-200 text-xs mb-0.5">{tr("Total déposé")}</p>
                       <p className="text-white font-black text-base">{formaterMontant(compte.totalDepose ?? 0, devise)}</p>
                     </div>
                     <div className="rounded-xl p-3 text-center" style={{ background: 'rgba(255,255,255,0.12)' }}>
-                      <p className="text-blue-200 text-xs mb-0.5">Total dépensé</p>
+                      <p className="text-blue-200 text-xs mb-0.5">{tr("Total dépensé")}</p>
                       <p className="text-white font-black text-base">{formaterMontant(compte.totalDepense ?? 0, devise)}</p>
                     </div>
                   </div>
@@ -409,7 +411,7 @@ export default function CompteFamille() {
                   <button onClick={() => setShowRepartition(v => !v)}
                     className="w-full py-2.5 rounded-xl text-sm font-bold"
                     style={{ background: 'rgba(255,255,255,0.18)', color: '#fff' }}>
-                    {showRepartition ? '▲ Masquer la répartition' : '▼ Voir la répartition'}
+                    {showRepartition ? tr("▲ Masquer la répartition") : tr("▼ Voir la répartition")}
                   </button>
                 </div>
 
@@ -424,7 +426,7 @@ export default function CompteFamille() {
                         </div>
                         <div className="flex-1">
                           <div className="flex items-center justify-between">
-                            <span className="font-bold text-gray-900 text-sm">{cat.label}</span>
+                            <span className="font-bold text-gray-900 text-sm">{tr(cat.label)}</span>
                             <span className="text-xs font-bold rounded-full px-2 py-0.5 text-white"
                               style={{ background: cat.color }}>{cat.pct}%</span>
                           </div>
@@ -432,7 +434,7 @@ export default function CompteFamille() {
                             {formaterMontant(compte.soldes?.[cat.key] || 0, devise)}
                           </p>
                           {cat.key === 'reserve' && (
-                            <p className="text-xs text-gray-400 mt-0.5">🔒 Bloqué — vote unanime requis</p>
+                            <p className="text-xs text-gray-400 mt-0.5">{tr("🔒 Bloqué — vote unanime requis")}</p>
                           )}
                         </div>
                       </div>
@@ -445,47 +447,47 @@ export default function CompteFamille() {
             {/* ─── Administrateurs de l'arbre ─── */}
             <div className="bg-white rounded-2xl p-5 shadow-sm border border-gray-100">
               <h3 className="font-bold text-gray-900 mb-1 flex items-center gap-2">
-                <span>👑</span> Chefs de la famille
+                <span>👑</span>{" "}{tr("Chefs de la famille")}
               </h3>
               <p className="text-xs text-blue-600 bg-blue-50 rounded-lg px-3 py-2 mb-3">
-                Les chefs sont désignés depuis l'arbre familial
+                {tr("Les chefs sont désignés depuis l'arbre familial")}
               </p>
               <div className="space-y-2">
                 {/* Patriarche en premier — le plus important */}
                 <div className="flex items-center gap-3 p-3 rounded-xl border border-amber-200" style={{ background: '#fff8e6' }}>
                   <span className="text-xl">🦁</span>
                   <div className="flex-1">
-                    <p className="font-bold text-sm text-amber-900">Patriarche</p>
-                    <p className="text-xs text-gray-500">Le plus âgé · Chef à vie · Premier responsable</p>
+                    <p className="font-bold text-sm text-amber-900">{tr("Patriarche")}</p>
+                    <p className="text-xs text-gray-500">{tr("Le plus âgé · Chef à vie · Premier responsable")}</p>
                   </div>
                   {compte.conseillerNom
                     ? <span className="text-xs font-bold text-amber-700 bg-amber-100 rounded-full px-2 py-0.5">{compte.conseillerNom}</span>
-                    : <span className="text-xs text-gray-400 italic">Non désigné</span>}
+                    : <span className="text-xs text-gray-400 italic">{tr("Non désigné")}</span>}
                 </div>
                 <div className="flex items-center gap-3 p-3 rounded-xl" style={{ background: '#f0f7ff' }}>
                   <span className="text-xl">🎙️</span>
                   <div className="flex-1">
-                    <p className="font-bold text-sm text-blue-900">Porte-parole</p>
-                    <p className="text-xs text-gray-500">Élu par la famille · Remplaçable</p>
+                    <p className="font-bold text-sm text-blue-900">{tr("Porte-parole")}</p>
+                    <p className="text-xs text-gray-500">{tr("Élu par la famille · Remplaçable")}</p>
                   </div>
                   {compte.gerant1
                     ? <span className="text-xs font-bold text-blue-700 bg-blue-100 rounded-full px-2 py-0.5">#{compte.gerant1}</span>
-                    : <span className="text-xs text-gray-400 italic">Non désigné</span>}
+                    : <span className="text-xs text-gray-400 italic">{tr("Non désigné")}</span>}
                 </div>
                 <div className="flex items-center gap-3 p-3 rounded-xl" style={{ background: '#f0f7ff' }}>
                   <span className="text-xl">🤲</span>
                   <div className="flex-1">
-                    <p className="font-bold text-sm text-blue-900">Délégué</p>
-                    <p className="text-xs text-gray-500">Élu par la famille · Remplaçable</p>
+                    <p className="font-bold text-sm text-blue-900">{tr("Délégué")}</p>
+                    <p className="text-xs text-gray-500">{tr("Élu par la famille · Remplaçable")}</p>
                   </div>
                   {compte.gerant2
                     ? <span className="text-xs font-bold text-blue-700 bg-blue-100 rounded-full px-2 py-0.5">#{compte.gerant2}</span>
-                    : <span className="text-xs text-gray-400 italic">Non désigné</span>}
+                    : <span className="text-xs text-gray-400 italic">{tr("Non désigné")}</span>}
                 </div>
               </div>
               {compte.estAdmin && (
                 <p className="mt-3 text-center text-xs font-bold text-green-700 bg-green-50 rounded-lg px-3 py-1.5">
-                  ✅ Vous êtes administrateur de ce compte
+                  {tr("✅ Vous êtes administrateur de ce compte")}
                 </p>
               )}
               {compte.estAdmin && <div className="mt-3"><PresenterPersonne /></div>}
@@ -493,23 +495,23 @@ export default function CompteFamille() {
 
             {/* ─── Formulaire dépôt (tous les membres) ─── */}
             <div className="bg-white rounded-2xl p-5 shadow-sm border border-gray-100">
-              <h3 className="font-bold text-gray-900 mb-1">💵 Faire un dépôt</h3>
+              <h3 className="font-bold text-gray-900 mb-1">{tr("💵 Faire un dépôt")}</h3>
               <p className="text-xs text-gray-400 mb-3">
-                Réparti automatiquement : 20% réserve · 40% santé · 20% nourriture · 5% urgence · 15% projet
+                {tr("Réparti automatiquement : 20% réserve · 40% santé · 20% nourriture · 5% urgence · 15% projet")}
               </p>
               <div className="flex gap-3">
                 <input
                   type="number"
                   value={montantDepot}
                   onChange={e => setMontantDepot(e.target.value)}
-                  placeholder="Montant en GNF (min 1 000)"
+                  placeholder={tr("Montant en GNF (min 1 000)")}
                   min="1000"
                   className="flex-1 rounded-xl border border-gray-200 px-4 py-2.5 text-sm outline-none focus:border-blue-400"
                 />
                 <button onClick={deposer}
                   className="px-5 py-2.5 rounded-xl text-white font-bold text-sm disabled:opacity-50"
                   style={{ background: 'linear-gradient(135deg,#1a8f1a,#156315)' }}>
-                  Déposer
+                  {tr("Déposer")}
                 </button>
               </div>
             </div>
@@ -521,26 +523,26 @@ export default function CompteFamille() {
                   onClick={() => { setShowPayerPro(!showPayerPro); setShowAcheterRiz(false); }}
                   className="w-full py-3 rounded-2xl text-white font-bold text-sm"
                   style={{ background: 'linear-gradient(135deg,#0ea5e9,#2563eb)' }}>
-                  {showPayerPro ? '✕ Annuler' : '🏥 Payer une clinique / hôpital'}
+                  {showPayerPro ? tr("✕ Annuler") : tr("🏥 Payer une clinique / hôpital")}
                 </button>
 
                 {showPayerPro && (
                   <div className="bg-white rounded-2xl p-5 shadow-sm border border-blue-100 space-y-3">
-                    <h3 className="font-bold text-gray-900">Paiement vers une clinique</h3>
+                    <h3 className="font-bold text-gray-900">{tr("Paiement vers une clinique")}</h3>
                     <p className="text-xs text-blue-700 font-semibold bg-blue-50 rounded-lg px-3 py-2">
-                      💸 Transfert interne <strong>100% gratuit</strong> · Budget santé : {(compte.soldes?.sante ?? 0).toLocaleString()} FG
+                      {tr("💸 Transfert interne")}{" "}<strong>{tr("100% gratuit")}</strong>{" "}{tr("· Budget santé :")}{" "}{(compte.soldes?.sante ?? 0).toLocaleString()} FG
                     </p>
 
                     {/* Recherche */}
                     <div>
                       <label className="text-xs font-bold text-gray-600 block mb-1">
-                        Chercher une clinique / hôpital vérifié
+                        {tr("Chercher une clinique / hôpital vérifié")}
                       </label>
                       <input
                         type="text"
                         value={rechercheProQ}
                         onChange={e => rechercherPros(e.target.value)}
-                        placeholder="Tapez le nom (min 2 caractères)..."
+                        placeholder={tr("Tapez le nom (min 2 caractères)...")}
                         className="w-full rounded-xl border border-gray-200 px-4 py-2.5 text-sm outline-none focus:border-blue-400"
                       />
                     </div>
@@ -558,16 +560,16 @@ export default function CompteFamille() {
                             </div>
                             <div className="flex-1 min-w-0">
                               <p className="text-sm font-bold text-gray-800 truncate">{pro.name}</p>
-                              <p className="text-xs text-gray-400">Santé · {pro.city || ''}</p>
+                              <p className="text-xs text-gray-400">{tr("Santé ·")}{" "}{pro.city || ''}</p>
                             </div>
-                            <span className="text-blue-500 text-xs font-bold">Choisir →</span>
+                            <span className="text-blue-500 text-xs font-bold">{tr("Choisir →")}</span>
                           </button>
                         ))}
                       </div>
                     )}
 
                     {rechercheProQ.length >= 2 && proResults.length === 0 && !proSelectionne && (
-                      <p className="text-xs text-gray-400 text-center py-2">Aucune clinique Moftal trouvée pour "{rechercheProQ}"</p>
+                      <p className="text-xs text-gray-400 text-center py-2">{tr("Aucune clinique Moftal trouvée pour \"")}{rechercheProQ}"</p>
                     )}
 
                     {/* Pro sélectionné */}
@@ -587,7 +589,7 @@ export default function CompteFamille() {
 
                     {/* Montant */}
                     <div>
-                      <label className="text-xs font-bold text-gray-600 block mb-1">Montant (GNF)</label>
+                      <label className="text-xs font-bold text-gray-600 block mb-1">{tr("Montant (GNF)")}</label>
                       <input
                         type="number" min="100" step="100"
                         value={montantPayerPro}
@@ -599,12 +601,12 @@ export default function CompteFamille() {
 
                     {/* Description */}
                     <div>
-                      <label className="text-xs font-bold text-gray-600 block mb-1">Motif (optionnel)</label>
+                      <label className="text-xs font-bold text-gray-600 block mb-1">{tr("Motif (optionnel)")}</label>
                       <input
                         type="text"
                         value={descriptionPayerPro}
                         onChange={e => setDescriptionPayerPro(e.target.value)}
-                        placeholder="Ex: Consultation médicale Aminata"
+                        placeholder={tr("Ex: Consultation médicale Aminata")}
                         className="w-full rounded-xl border border-gray-200 px-4 py-2.5 text-sm outline-none focus:border-blue-400"
                       />
                     </div>
@@ -614,7 +616,7 @@ export default function CompteFamille() {
                       disabled={loadingPayerPro || !proSelectionne}
                       className="w-full py-3 rounded-xl text-white font-bold text-sm disabled:opacity-50 transition-all"
                       style={{ background: 'linear-gradient(135deg,#0ea5e9,#2563eb)' }}>
-                      {loadingPayerPro ? 'Traitement...' : `💸 Envoyer ${montantPayerPro ? parseInt(montantPayerPro).toLocaleString() + ' FG' : ''} → ${proSelectionne?.name || '...'}`}
+                      {loadingPayerPro ? tr("Traitement...") : `💸 Envoyer ${montantPayerPro ? parseInt(montantPayerPro).toLocaleString() + ' FG' : ''} → ${proSelectionne?.name || '...'}`}
                     </button>
                   </div>
                 )}
@@ -628,28 +630,28 @@ export default function CompteFamille() {
                   onClick={() => { setShowAcheterRiz(!showAcheterRiz); setShowPayerPro(false); }}
                   className="w-full py-3 rounded-2xl text-white font-bold text-sm"
                   style={{ background: 'linear-gradient(135deg,#d97706,#92400e)' }}>
-                  {showAcheterRiz ? '✕ Annuler' : '🌾 Acheter du riz'}
+                  {showAcheterRiz ? tr("✕ Annuler") : tr("🌾 Acheter du riz")}
                 </button>
 
                 {showAcheterRiz && (
                   <div className="bg-white rounded-2xl p-5 shadow-sm border border-amber-100 space-y-3">
-                    <h3 className="font-bold text-gray-900">Achat de riz</h3>
+                    <h3 className="font-bold text-gray-900">{tr("Achat de riz")}</h3>
                     <p className="text-xs text-amber-700 font-semibold bg-amber-50 rounded-lg px-3 py-2">
-                      🌾 Vendu directement par l'administrateur · Budget alimentation : {(compte.soldes?.nourriture ?? 0).toLocaleString()} FG
+                      {tr("🌾 Vendu directement par l'administrateur · Budget alimentation :")}{" "}{(compte.soldes?.nourriture ?? 0).toLocaleString()} FG
                     </p>
 
                     {!rizInfo || !rizInfo.disponible ? (
                       <p className="text-sm text-gray-500 text-center py-3">
-                        Le riz n'est pas disponible pour le moment. Réessayez plus tard.
+                        {tr("Le riz n'est pas disponible pour le moment. Réessayez plus tard.")}
                       </p>
                     ) : (
                       <>
                         <div className="flex items-center justify-between rounded-xl bg-amber-50 border border-amber-100 px-4 py-3">
-                          <span className="text-sm font-semibold text-amber-900">Prix par sac</span>
+                          <span className="text-sm font-semibold text-amber-900">{tr("Prix par sac")}</span>
                           <span className="font-black text-amber-900">{Number(rizInfo.prixParSac).toLocaleString()} GNF</span>
                         </div>
                         <div>
-                          <label className="text-xs font-bold text-gray-600 block mb-1">Nombre de sacs</label>
+                          <label className="text-xs font-bold text-gray-600 block mb-1">{tr("Nombre de sacs")}</label>
                           <input
                             type="number" min="1" step="1"
                             value={nombreSacs}
@@ -660,7 +662,7 @@ export default function CompteFamille() {
                         </div>
                         {nombreSacs && parseInt(nombreSacs) > 0 && (
                           <p className="text-sm text-gray-600 text-center">
-                            Total : <strong>{(parseInt(nombreSacs) * Number(rizInfo.prixParSac)).toLocaleString()} GNF</strong>
+                            {tr("Total :")}{" "}<strong>{(parseInt(nombreSacs) * Number(rizInfo.prixParSac)).toLocaleString()} GNF</strong>
                           </p>
                         )}
                         <button
@@ -668,7 +670,7 @@ export default function CompteFamille() {
                           disabled={loadingRiz || !nombreSacs || parseInt(nombreSacs) < 1}
                           className="w-full py-3 rounded-xl text-white font-bold text-sm disabled:opacity-50 transition-all"
                           style={{ background: 'linear-gradient(135deg,#d97706,#92400e)' }}>
-                          {loadingRiz ? 'Traitement...' : 'Confirmer la commande'}
+                          {loadingRiz ? tr("Traitement...") : tr("Confirmer la commande")}
                         </button>
                       </>
                     )}
@@ -680,7 +682,7 @@ export default function CompteFamille() {
             {/* ─── Historique : tout pour les 3 chefs, ses propres dépôts pour les autres ─── */}
             {transactions.length > 0 && (
               <div className="bg-white rounded-2xl p-5 shadow-sm border border-gray-100">
-                <h3 className="font-bold text-gray-900 mb-3">{peutVoirBudget ? 'Historique récent' : '🧾 Mes dépôts'}</h3>
+                <h3 className="font-bold text-gray-900 mb-3">{peutVoirBudget ? tr("Historique récent") : tr("🧾 Mes dépôts")}</h3>
                 <div className="space-y-3">
                   {transactions.map(t => (
                     <div key={t.id} className="flex items-start gap-3 pb-3 border-b border-gray-50 last:border-0">
@@ -692,7 +694,7 @@ export default function CompteFamille() {
                             {t.type === 'depot' ? '+' : '-'}{formaterMontant(t.montant, devise)}
                           </span>
                         </div>
-                        {t.acteurNom && <p className="text-xs text-gray-400">par {t.acteurNom}</p>}
+                        {t.acteurNom && <p className="text-xs text-gray-400">{tr("par")}{" "}{t.acteurNom}</p>}
                         {t.beneficiaireNom && <p className="text-xs text-gray-500">→ {t.beneficiaireNom}</p>}
                         {t.description && <p className="text-xs text-gray-400">{t.description}</p>}
                         <div className="flex items-center justify-between mt-0.5">
@@ -715,7 +717,7 @@ export default function CompteFamille() {
                             })}
                             className="text-xs text-blue-600 underline"
                           >
-                            🧾 Reçu
+                            {tr("🧾 Reçu")}
                           </button>
                         </div>
                       </div>
@@ -732,25 +734,25 @@ export default function CompteFamille() {
           <div className="flex items-center gap-3 mb-3">
             <div className="text-3xl">🏛️</div>
             <div>
-              <h3 className="font-bold text-gray-900 text-base">Mairie de votre commune</h3>
-              <p className="text-gray-500 text-xs">Actes de naissance, mariage, résidence…</p>
+              <h3 className="font-bold text-gray-900 text-base">{tr("Mairie de votre commune")}</h3>
+              <p className="text-gray-500 text-xs">{tr("Actes de naissance, mariage, résidence…")}</p>
             </div>
           </div>
           <p className="text-gray-600 text-sm mb-4">
-            Prenez rendez-vous à la mairie pour obtenir les papiers officiels de votre famille.
+            {tr("Prenez rendez-vous à la mairie pour obtenir les papiers officiels de votre famille.")}
           </p>
           <button
             onClick={() => navigate('/mairie', { state: { depuis: 'famille' } })}
             className="w-full py-3 rounded-xl font-bold text-sm text-white"
             style={{ background: 'linear-gradient(135deg,#1e3a8a,#2563eb)' }}
           >
-            🏛️ Prendre rendez-vous à la mairie
+            {tr("🏛️ Prendre rendez-vous à la mairie")}
           </button>
         </div>
 
         <button onClick={() => navigate(-1)}
           className="w-full py-3 rounded-2xl text-blue-700 font-semibold text-sm bg-white border border-blue-100 shadow-sm whitespace-nowrap shrink-0">
-          ← Retour
+          {tr("← Retour")}
         </button>
       </div>
     </div>

@@ -1,3 +1,5 @@
+import { apercuFichier, photoEnregistree } from "../utils/apercuFichier";
+import { useTraduction } from "../i18n/traduction";
 import { useState, useEffect, useRef, useMemo } from "react";
 import { useNavigate } from "react-router-dom";
 import RecadrerPhoto from "./RecadrerPhoto";
@@ -67,10 +69,11 @@ interface EditProfileModalProps {
 function ChampIdentite({ label, type, value, verrouille, onChange, list }: {
   label: string; type: string; value: string; verrouille: boolean; onChange: (v: string) => void; list?: string;
 }) {
+  const { tr } = useTraduction()
   return (
     <div>
       <label className="block text-sm font-medium text-gray-700 mb-1">
-        {label} {verrouille ? "(non modifiable)" : <span className="text-xs text-amber-600 font-normal">(à renseigner — non modifiable ensuite)</span>}
+        {tr(label)} {verrouille ? tr("(non modifiable)") : <span className="text-xs text-amber-600 font-normal">{tr("(à renseigner — non modifiable ensuite)")}</span>}
       </label>
       <input
         type={type}
@@ -92,6 +95,7 @@ export default function EditProfileModal({
   userData,
   onUpdate,
 }: EditProfileModalProps) {
+  const { tr } = useTraduction()
   const [formData, setFormData] = useState<UserData | null>(null);
   const [photoFile, setPhotoFile] = useState<File | null>(null);
   const [photoPreview, setPhotoPreview] = useState<string | null>(null);
@@ -242,7 +246,7 @@ export default function EditProfileModal({
     e.preventDefault();
     if (!formData) return;
     if (emailChange && !motDePasseEmail) {
-      setError("Saisissez votre mot de passe pour changer d'adresse e-mail.");
+      setError(tr("Saisissez votre mot de passe pour changer d'adresse e-mail."));
       return;
     }
 
@@ -508,7 +512,7 @@ export default function EditProfileModal({
         return;
       }
       if (msg.includes("Failed to fetch") || msg.includes("NetworkError") || msg.includes("Load failed")) {
-        setError("La connexion a été coupée pendant l'envoi. Vérifiez votre connexion internet puis réessayez.");
+        setError(tr("La connexion a été coupée pendant l'envoi. Vérifiez votre connexion internet puis réessayez."));
       } else {
         setError(msg || "Une erreur est survenue");
       }
@@ -545,7 +549,7 @@ export default function EditProfileModal({
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center justify-between mb-6">
-          <h3 className="text-2xl font-bold">Mettre à jour mon profil</h3>
+          <h3 className="text-2xl font-bold">{tr("Mettre à jour mon profil")}</h3>
           <button
             className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors"
             onClick={onClose}
@@ -575,10 +579,9 @@ export default function EditProfileModal({
         <form onSubmit={handleSubmit} className="space-y-4">
           {provisoire && !success && (
             <div className="p-4 rounded-xl border-2 border-amber-300 bg-amber-50">
-              <p className="text-sm font-bold text-amber-900">Complétez votre profil pour recevoir votre NuméroH</p>
+              <p className="text-sm font-bold text-amber-900">{tr("Complétez votre profil pour recevoir votre NuméroH")}</p>
               <p className="text-xs text-amber-800 mt-1">
-                Prénom, nom de famille, date de naissance, pays, région et ethnie (marqués *) créent votre
-                NuméroH, votre identifiant dans l'arbre familial. Tout le reste peut être rempli maintenant ou plus tard.
+                {tr("Prénom, nom de famille, date de naissance, pays, région et ethnie (marqués *) créent votre NuméroH, votre identifiant dans l'arbre familial. Tout le reste peut être rempli maintenant ou plus tard.")}
               </p>
             </div>
           )}
@@ -589,7 +592,7 @@ export default function EditProfileModal({
               {photoPreview && !photoCassee ? (
                 <img
                   src={photoPreview}
-                  alt="Photo de profil"
+                  alt={tr("Photo de profil")}
                   onError={() => setPhotoCassee(true)}
                   className="w-32 h-32 rounded-full object-cover border-4 border-blue-500"
                 />
@@ -612,7 +615,7 @@ export default function EditProfileModal({
                 onClick={() => fileInputRef.current?.click()}
                 className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg transition-colors"
               >
-                📷 Choisir une photo
+                {tr("📷 Choisir une photo")}
               </button>
               {photoARecadrer && (
                 <RecadrerPhoto
@@ -628,40 +631,38 @@ export default function EditProfileModal({
               )}
             </div>
             {photoCassee && !photoFile && (
-              <p className="text-sm text-gray-600 text-center">Ajoutez votre photo de profil.</p>
+              <p className="text-sm text-gray-600 text-center">{tr("Ajoutez votre photo de profil.")}</p>
             )}
           </div>
 
           {/* Vitrine du profil — ce que les autres voient de vous sur votre carte (badge 🪪) */}
           <div className="border border-emerald-200 rounded-xl p-4 bg-emerald-50">
-            <h4 className="text-base font-semibold text-emerald-800 mb-1">🪪 Ma vitrine (badge de profil)</h4>
+            <h4 className="text-base font-semibold text-emerald-800 mb-1">{tr("🪪 Ma vitrine (badge de profil)")}</h4>
             <p className="text-xs text-emerald-700 mb-3">
-              C'est ce que les autres verront de vous sur votre carte de profil : votre activité,
-              2 photos et une courte vidéo (5 secondes maximum). Une fois les 4 éléments remplis,
-              un V s'affiche sur votre badge.
+              {tr("C'est ce que les autres verront de vous sur votre carte de profil : votre activité, 2 photos et une courte vidéo (5 secondes maximum). Une fois les 4 éléments remplis, un V s'affiche sur votre badge.")}
             </p>
 
             <div className="grid grid-cols-2 gap-3 mb-3">
               <div className="text-center">
                 {vitrinePhoto1Preview ? (
-                  <img src={vitrinePhoto1Preview} alt="Photo vitrine 1" className="w-full h-28 object-cover rounded-lg border border-emerald-200 mb-1" />
+                  <img src={vitrinePhoto1File ? apercuFichier(vitrinePhoto1Preview) : photoEnregistree(userData.vitrinePhoto1)} alt={tr("Photo vitrine 1")} className="w-full h-28 object-cover rounded-lg border border-emerald-200 mb-1" />
                 ) : (
-                  <div className="w-full h-28 rounded-lg border border-dashed border-emerald-300 bg-white flex items-center justify-center text-xs text-gray-400 mb-1">Photo 1</div>
+                  <div className="w-full h-28 rounded-lg border border-dashed border-emerald-300 bg-white flex items-center justify-center text-xs text-gray-400 mb-1">{tr("Photo 1")}</div>
                 )}
                 <input ref={vitrinePhoto1InputRef} type="file" accept="image/*" onChange={handleVitrinePhotoChange(1)} style={{ display: "none" }} />
                 <button type="button" onClick={() => vitrinePhoto1InputRef.current?.click()} className="text-xs px-2.5 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg transition-colors">
-                  📷 {formData.vitrinePhoto1 ? "Remplacer" : "Choisir"}
+                  📷 {formData.vitrinePhoto1 ? tr("Remplacer") : tr("Choisir")}
                 </button>
               </div>
               <div className="text-center">
                 {vitrinePhoto2Preview ? (
-                  <img src={vitrinePhoto2Preview} alt="Photo vitrine 2" className="w-full h-28 object-cover rounded-lg border border-emerald-200 mb-1" />
+                  <img src={vitrinePhoto2File ? apercuFichier(vitrinePhoto2Preview) : photoEnregistree(userData.vitrinePhoto2)} alt={tr("Photo vitrine 2")} className="w-full h-28 object-cover rounded-lg border border-emerald-200 mb-1" />
                 ) : (
-                  <div className="w-full h-28 rounded-lg border border-dashed border-emerald-300 bg-white flex items-center justify-center text-xs text-gray-400 mb-1">Photo 2</div>
+                  <div className="w-full h-28 rounded-lg border border-dashed border-emerald-300 bg-white flex items-center justify-center text-xs text-gray-400 mb-1">{tr("Photo 2")}</div>
                 )}
                 <input ref={vitrinePhoto2InputRef} type="file" accept="image/*" onChange={handleVitrinePhotoChange(2)} style={{ display: "none" }} />
                 <button type="button" onClick={() => vitrinePhoto2InputRef.current?.click()} className="text-xs px-2.5 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg transition-colors">
-                  📷 {formData.vitrinePhoto2 ? "Remplacer" : "Choisir"}
+                  📷 {formData.vitrinePhoto2 ? tr("Remplacer") : tr("Choisir")}
                 </button>
               </div>
             </div>
@@ -677,10 +678,10 @@ export default function EditProfileModal({
             <div className="flex items-center gap-3 flex-wrap">
               <input ref={vitrineVideoInputRef} type="file" accept="video/*" onChange={handleVitrineVideoChange} style={{ display: "none" }} />
               <button type="button" onClick={() => vitrineVideoInputRef.current?.click()} className="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-sm transition-colors">
-                {formData.vitrineVideo ? "🔄 Remplacer la vidéo (5s max)" : "🎥 Ajouter une vidéo (5s max)"}
+                {formData.vitrineVideo ? tr("🔄 Remplacer la vidéo (5s max)") : tr("🎥 Ajouter une vidéo (5s max)")}
               </button>
               {vitrineVideoFile && (
-                <span className="text-sm text-green-700 font-medium">✓ Nouvelle vidéo prête</span>
+                <span className="text-sm text-green-700 font-medium">{tr("✓ Nouvelle vidéo prête")}</span>
               )}
             </div>
             {vitrineVideoError && (
@@ -692,7 +693,7 @@ export default function EditProfileModal({
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">
-                Prénom *
+                {tr("Prénom *")}
               </label>
               <input
                 type="text"
@@ -704,7 +705,7 @@ export default function EditProfileModal({
             </div>
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">
-                Nom de famille *
+                {tr("Nom de famille *")}
               </label>
               <input
                 type="text"
@@ -717,7 +718,7 @@ export default function EditProfileModal({
             </div>
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">
-                E-mail
+                {tr("E-mail")}
               </label>
               <input
                 type="email"
@@ -727,13 +728,13 @@ export default function EditProfileModal({
               />
               {!formData.email && (
                 <p className="text-xs text-amber-700 mt-1">
-                  ⚠️ Sans e-mail, votre compte ne pourra pas être récupéré si vous oubliez votre mot de passe.
+                  {tr("⚠️ Sans e-mail, votre compte ne pourra pas être récupéré si vous oubliez votre mot de passe.")}
                 </p>
               )}
               {emailChange && (
                 <div className="mt-2">
                   <label className="block text-xs font-medium text-gray-700 mb-1">
-                    Votre mot de passe (obligatoire pour changer d'e-mail)
+                    {tr("Votre mot de passe (obligatoire pour changer d'e-mail)")}
                   </label>
                   <input
                     type="password"
@@ -747,7 +748,7 @@ export default function EditProfileModal({
             </div>
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">
-                Téléphone
+                {tr("Téléphone")}
               </label>
               <input
                 type="tel"
@@ -761,9 +762,9 @@ export default function EditProfileModal({
             </div>
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">
-                Personne en situation de handicap ?
+                {tr("Personne en situation de handicap ?")}
                 {formData.handicap && (
-                  <span className="ml-2 text-xs text-amber-600 font-normal">🔒 Non modifiable après première saisie</span>
+                  <span className="ml-2 text-xs text-amber-600 font-normal">{tr("🔒 Non modifiable après première saisie")}</span>
                 )}
               </label>
               {formData.handicap ? (
@@ -779,38 +780,38 @@ export default function EditProfileModal({
                   onChange={(e) => handleInputChange("handicap", e.target.value)}
                   className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
                 >
-                  <option value="">— Sélectionner —</option>
-                  <option value="NON">Non</option>
-                  <option value="OUI">Oui</option>
+                  <option value="">{tr("— Sélectionner —")}</option>
+                  <option value="NON">{tr("Non")}</option>
+                  <option value="OUI">{tr("Oui")}</option>
                 </select>
               )}
             </div>
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">
-                Genre
+                {tr("Genre")}
               </label>
               <select
                 value={formData.genre || ""}
                 onChange={(e) => handleInputChange("genre", e.target.value)}
                 className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
               >
-                <option value="">Sélectionner</option>
-                <option value="HOMME">Homme</option>
-                <option value="FEMME">Femme</option>
-                <option value="AUTRE">Autre</option>
+                <option value="">{tr("Sélectionner")}</option>
+                <option value="HOMME">{tr("Homme")}</option>
+                <option value="FEMME">{tr("Femme")}</option>
+                <option value="AUTRE">{tr("Autre")}</option>
               </select>
             </div>
             <ChampIdentite label={provisoire ? "Date de naissance *" : "Date de naissance"} type="date" verrouille={Boolean(userData?.dateNaissance)}
               value={formData.dateNaissance || ""} onChange={(v) => handleInputChange("dateNaissance", v)} />
             {/* Génération : calculée depuis la date de naissance pour un compte provisoire */}
             {!provisoire && (
-              <ChampIdentite label="Génération" type="text" verrouille={Boolean(userData?.generation)}
+              <ChampIdentite label={tr("Génération")} type="text" verrouille={Boolean(userData?.generation)}
                 value={formData.generation || ""} onChange={(v) => handleInputChange("generation", v)} />
             )}
             {choixPays ? (
               <>
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">{provisoire ? "Pays *" : "Pays"}</label>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">{provisoire ? tr("Pays *") : tr("Pays")}</label>
                   <select
                     value={geo.paysCode ? `${geo.continentCode}_${geo.paysCode}` : ""}
                     onChange={(e) => {
@@ -821,14 +822,14 @@ export default function EditProfileModal({
                     }}
                     className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
                   >
-                    <option value="">— Choisir un pays —</option>
+                    <option value="">{tr("— Choisir un pays —")}</option>
                     {countries.map((c) => (
                       <option key={`${c.continentCode}_${c.code}`} value={`${c.continentCode}_${c.code}`}>{c.name}</option>
                     ))}
                   </select>
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">{provisoire ? "Région *" : "Région"}</label>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">{provisoire ? tr("Région *") : tr("Région")}</label>
                   <input
                     type="text"
                     list="region-options"
@@ -840,7 +841,7 @@ export default function EditProfileModal({
                       if (r) setGeo((g) => ({ ...g, regionCode: r.code }));
                       handleInputChange("region", v);
                     }}
-                    placeholder={geo.paysCode ? "Choisissez ou tapez votre région" : "Choisissez d'abord le pays"}
+                    placeholder={geo.paysCode ? tr("Choisissez ou tapez votre région") : tr("Choisissez d'abord le pays")}
                     className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:bg-gray-100"
                   />
                   <datalist id="region-options">
@@ -850,9 +851,9 @@ export default function EditProfileModal({
               </>
             ) : (
               <>
-                <ChampIdentite label="Pays" type="text" verrouille={Boolean(userData?.pays)}
+                <ChampIdentite label={tr("Pays")} type="text" verrouille={Boolean(userData?.pays)}
                   value={formData.pays || ""} onChange={(v) => handleInputChange("pays", v)} />
-                <ChampIdentite label="Région" type="text" verrouille={Boolean(userData?.region)}
+                <ChampIdentite label={tr("Région")} type="text" verrouille={Boolean(userData?.region)}
                   value={formData.region || ""} onChange={(v) => handleInputChange("region", v)} />
               </>
             )}
@@ -862,7 +863,7 @@ export default function EditProfileModal({
             <datalist id="famille-options">{FAMILLES.map((x) => <option key={x} value={x} />)}</datalist>
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">
-                Nationalité
+                {tr("Nationalité")}
               </label>
               <input
                 type="text"
@@ -873,65 +874,65 @@ export default function EditProfileModal({
             </div>
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">
-                Religion
+                {tr("Religion")}
               </label>
               <input
                 type="text"
                 value={formData.religion || ""}
                 onChange={(e) => handleInputChange("religion", e.target.value)}
-                placeholder="Ex: Islam, Christianisme..."
+                placeholder={tr("Ex: Islam, Christianisme...")}
                 className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
               />
             </div>
             <div className="md:col-span-2">
               <label className="block text-sm font-medium text-gray-700 mb-1">
-                🌐 Langues parlées
+                {tr("🌐 Langues parlées")}
               </label>
               <input
                 type="text"
                 value={formData.languesAutre || ""}
                 onChange={(e) => handleInputChange("languesAutre", e.target.value)}
-                placeholder="Ex: Français ; Pulaar ; Soussou ; Malinké ; Anglais"
+                placeholder={tr("Ex: Français ; Pulaar ; Soussou ; Malinké ; Anglais")}
                 className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
               />
-              <p className="text-xs text-gray-400 mt-1">Séparez chaque langue par un point-virgule ( ; )</p>
+              <p className="text-xs text-gray-400 mt-1">{tr("Séparez chaque langue par un point-virgule ( ; )")}</p>
             </div>
           </div>
 
           {/* Compléter votre profil : jusqu'à 3 activités et 3 quartiers */}
           <div className="border-t pt-4">
-            <h4 className="text-lg font-semibold mb-2">Compléter votre profil à 100%</h4>
+            <h4 className="text-lg font-semibold mb-2">{tr("Compléter votre profil à 100%")}</h4>
             <p className="text-sm text-gray-500 mb-4">
-              Ajoutez jusqu'à 3 activités professionnelles et jusqu'à 3 quartiers ou lieux de résidence.
+              {tr("Ajoutez jusqu'à 3 activités professionnelles et jusqu'à 3 quartiers ou lieux de résidence.")}
             </p>
             <div className="grid grid-cols-1 gap-4">
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Activité principale</label>
+                <label className="block text-sm font-medium text-gray-700 mb-1">{tr("Activité principale")}</label>
                 <ActiviteChoix
                   value={formData.activite1 || ""}
                   onChange={(v) => handleInputChange("activite1", v)}
-                  placeholder="Sélectionner une activité"
+                  placeholder={tr("Sélectionner une activité")}
                   className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
                 />
                 {/* Spécialité — apparaît dès qu'une activité est choisie */}
                 {formData.activite1 && (
                   <div className="mt-2">
                     <label className="block text-xs font-semibold text-emerald-700 mb-1">
-                      🎯 Spécialité dans « {formData.activite1} »
-                      <span className="text-gray-400 font-normal ml-1">(optionnel)</span>
+                      {tr("🎯 Spécialité dans «")}{" "}{formData.activite1} »
+                      <span className="text-gray-400 font-normal ml-1">{tr("(optionnel)")}</span>
                     </label>
                     <input
                       type="text"
                       value={formData.specialite || ""}
                       onChange={(e) => handleInputChange("specialite", e.target.value)}
-                      placeholder="Ex : Cardiologie, Maraîchage, Développement web…"
+                      placeholder={tr("Ex : Cardiologie, Maraîchage, Développement web…")}
                       className="w-full px-3 py-2 border-2 border-emerald-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-400 bg-emerald-50/30 text-sm"
                     />
                     {/* Preuve d'activité */}
                     <div className="mt-3 pt-3 border-t border-gray-100">
                       <label className="block text-xs font-semibold text-gray-600 mb-2">
-                        📎 Preuve d'activité
-                        <span className="text-gray-400 font-normal ml-1">(diplôme, attestation, carte pro…)</span>
+                        {tr("📎 Preuve d'activité")}
+                        <span className="text-gray-400 font-normal ml-1">{tr("(diplôme, attestation, carte pro…)")}</span>
                       </label>
                       <input
                         type="file"
@@ -948,7 +949,7 @@ export default function EditProfileModal({
                         onClick={() => preuveInputRef.current?.click()}
                         className="inline-flex items-center gap-2 px-3 py-2 border border-dashed border-gray-400 rounded-lg text-sm text-gray-600 bg-gray-50 hover:bg-gray-100 transition-colors"
                       >
-                        📎 {preuveFile ? preuveFile.name : (formData.preuve ? 'Changer la preuve' : 'Joindre un document')}
+                        📎 {preuveFile ? preuveFile.name : (formData.preuve ? tr("Changer la preuve") : tr("Joindre un document"))}
                       </button>
                       {preuveFile && (
                         <button
@@ -956,11 +957,11 @@ export default function EditProfileModal({
                           onClick={() => { setPreuveFile(null); if (preuveInputRef.current) preuveInputRef.current.value = '' }}
                           className="ml-2 text-xs text-red-500 hover:underline"
                         >
-                          Supprimer
+                          {tr("Supprimer")}
                         </button>
                       )}
                       {formData.preuve && !preuveFile && (
-                        <p className="text-xs text-green-600 mt-1">✓ Preuve déjà enregistrée</p>
+                        <p className="text-xs text-green-600 mt-1">{tr("✓ Preuve déjà enregistrée")}</p>
                       )}
                     </div>
                   </div>
@@ -969,8 +970,8 @@ export default function EditProfileModal({
               {/* Statut matrimonial */}
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">
-                  💍 Statut matrimonial
-                  <span className="text-gray-400 font-normal ml-1">(vous pouvez le mettre à jour à tout moment)</span>
+                  {tr("💍 Statut matrimonial")}
+                  <span className="text-gray-400 font-normal ml-1">{tr("(vous pouvez le mettre à jour à tout moment)")}</span>
                 </label>
                 <div className="flex flex-wrap gap-2">
                   {[
@@ -996,31 +997,31 @@ export default function EditProfileModal({
                 </div>
               </div>
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Activité 2 (optionnel)</label>
+                <label className="block text-sm font-medium text-gray-700 mb-1">{tr("Activité 2 (optionnel)")}</label>
                 <ActiviteChoix
                   value={formData.activite2 || ""}
                   onChange={(v) => handleInputChange("activite2", v)}
-                  placeholder="Ajouter une 2e activité..."
+                  placeholder={tr("Ajouter une 2e activité...")}
                   className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Activité 3 (optionnel)</label>
+                <label className="block text-sm font-medium text-gray-700 mb-1">{tr("Activité 3 (optionnel)")}</label>
                 <ActiviteChoix
                   value={formData.activite3 || ""}
                   onChange={(v) => handleInputChange("activite3", v)}
-                  placeholder="Ajouter une 3e activité..."
+                  placeholder={tr("Ajouter une 3e activité...")}
                   className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Quartier / lieu de résidence 1</label>
+                <label className="block text-sm font-medium text-gray-700 mb-1">{tr("Quartier / lieu de résidence 1")}</label>
                 <input
                   type="text"
                   list="lieu1-options"
                   value={formData.lieu1 || ""}
                   onChange={(e) => handleInputChange("lieu1", e.target.value)}
-                  placeholder="Choisissez dans la liste ou tapez le nom de votre quartier"
+                  placeholder={tr("Choisissez dans la liste ou tapez le nom de votre quartier")}
                   className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
                 />
                 <datalist id="lieu1-options">
@@ -1030,13 +1031,13 @@ export default function EditProfileModal({
                 </datalist>
               </div>
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Quartier / lieu 2 (optionnel)</label>
+                <label className="block text-sm font-medium text-gray-700 mb-1">{tr("Quartier / lieu 2 (optionnel)")}</label>
                 <input
                   type="text"
                   list="lieu2-options"
                   value={formData.lieu2 || ""}
                   onChange={(e) => handleInputChange("lieu2", e.target.value)}
-                  placeholder="Choisissez dans la liste ou tapez le nom du lieu"
+                  placeholder={tr("Choisissez dans la liste ou tapez le nom du lieu")}
                   className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
                 />
                 <datalist id="lieu2-options">
@@ -1046,13 +1047,13 @@ export default function EditProfileModal({
                 </datalist>
               </div>
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Quartier / lieu 3 (optionnel)</label>
+                <label className="block text-sm font-medium text-gray-700 mb-1">{tr("Quartier / lieu 3 (optionnel)")}</label>
                 <input
                   type="text"
                   list="lieu3-options"
                   value={formData.lieu3 || ""}
                   onChange={(e) => handleInputChange("lieu3", e.target.value)}
-                  placeholder="Choisissez dans la liste ou tapez le nom du lieu"
+                  placeholder={tr("Choisissez dans la liste ou tapez le nom du lieu")}
                   className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
                 />
                 <datalist id="lieu3-options">
@@ -1063,13 +1064,13 @@ export default function EditProfileModal({
               </div>
               {/* Préfecture : sa salle dans Terre ADAM (comme à l'inscription) */}
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Préfecture</label>
+                <label className="block text-sm font-medium text-gray-700 mb-1">{tr("Préfecture")}</label>
                 <input
                   type="text"
                   list="prefecture-options"
                   value={formData.prefecture || ""}
                   onChange={(e) => handleInputChange("prefecture", e.target.value)}
-                  placeholder="Choisissez dans la liste ou tapez le nom de la préfecture"
+                  placeholder={tr("Choisissez dans la liste ou tapez le nom de la préfecture")}
                   className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
                 />
                 <datalist id="prefecture-options">
@@ -1079,13 +1080,13 @@ export default function EditProfileModal({
                 </datalist>
               </div>
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Sous-préfecture</label>
+                <label className="block text-sm font-medium text-gray-700 mb-1">{tr("Sous-préfecture")}</label>
                 <input
                   type="text"
                   list="sous-prefecture-options"
                   value={formData.sousPrefecture || ""}
                   onChange={(e) => handleInputChange("sousPrefecture", e.target.value)}
-                  placeholder="Choisissez dans la liste ou tapez le nom de la sous-préfecture"
+                  placeholder={tr("Choisissez dans la liste ou tapez le nom de la sous-préfecture")}
                   className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
                 />
                 <datalist id="sous-prefecture-options">
@@ -1099,11 +1100,11 @@ export default function EditProfileModal({
 
           {/* Informations familiales */}
           <div className="border-t pt-4">
-            <h4 className="text-lg font-semibold mb-4">Informations familiales</h4>
+            <h4 className="text-lg font-semibold mb-4">{tr("Informations familiales")}</h4>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">
-                  NuméroH / NumeroHD du père
+                  {tr("NuméroH / NumeroHD du père")}
                 </label>
                 <input
                   type="text"
@@ -1114,7 +1115,7 @@ export default function EditProfileModal({
               </div>
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">
-                  NuméroH / NumeroHD de la mère
+                  {tr("NuméroH / NumeroHD de la mère")}
                 </label>
                 <input
                   type="text"
@@ -1133,14 +1134,14 @@ export default function EditProfileModal({
               onClick={onClose}
               className="flex-1 px-4 py-2 bg-gray-300 hover:bg-gray-400 text-gray-700 rounded-lg transition-colors"
             >
-              Annuler
+              {tr("Annuler")}
             </button>
             <button
               type="submit"
               disabled={loading || Boolean(success)}
               className="flex-1 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
             >
-              {loading ? "Enregistrement..." : provisoire ? "✅ Enregistrer et recevoir mon NuméroH" : "Enregistrer"}
+              {loading ? tr("Enregistrement...") : provisoire ? tr("✅ Enregistrer et recevoir mon NuméroH") : tr("Enregistrer")}
             </button>
           </div>
         </form>

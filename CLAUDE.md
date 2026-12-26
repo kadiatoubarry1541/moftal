@@ -100,7 +100,7 @@ On montre uniquement ce que le modèle montre, rien de plus.
 ## 7. Zakat et Solidarité : les personnes à aider
 
 - La liste est alimentée par ceux qui connaissent les gens : chefs de famille (Patriarche,
-  Porte-parole, Délégué, seulement pour leur famille), imams d'une mosquée approuvée, chefs de
+  Porte-parole, Délégué, seulement pour leur famille), imams validés par l'admin, chefs de
   quartier (`groupesDuResponsable`, `backend/src/utils/responsablesAide.js`). L'admin peut aussi
   ajouter, et retirer une fiche.
 - Le donateur choisit lui-même une personne et lui donne **directement** : l'argent ne passe ni

@@ -81,6 +81,7 @@ const PROVISIONAL_PRO_SPACE_ROUTES = [
   /^\/api\/djomy\/(initiate|gateway|status\/)/, // paiement Djomy (PaymentModal) : payer / débloquer son abonnement
   /^\/api\/education/,                  // outils de la gestion école
   /^\/api\/upload\/?(\?|$)/,             // envoi d'une photo / vidéo depuis la gestion
+  /^\/api\/message-client\//,          // rappels aux clients, dans la messagerie Moftal
   /^\/api\/installations/,              // app de la gestion déjà installée sur cet appareil ?
 ];
 
@@ -204,8 +205,8 @@ export const authenticate = async (req, res, next) => {
           && !(await estEmployeDeLaGestion(user.numeroH, req.originalUrl))
           // Enseignant, parent ou élève ajouté par l'école : pareil, dans cette école
           && !(await estMembreEcoleDeLaGestion(user.numeroH, req.originalUrl))
-          // Envoi d'un fichier (photo, vidéo) par un employé, depuis sa gestion
-          && !(/^\/api\/upload\/?(\?|$)/.test(req.originalUrl || '') && await aUnAccesEmploye(user.numeroH))) {
+          // Envoi d'un fichier ou d'un rappel à un client par un employé, depuis sa gestion
+          && !(/^\/api\/(upload\/?(\?|$)|message-client\/)/.test(req.originalUrl || '') && await aUnAccesEmploye(user.numeroH))) {
         return res.status(403).json({
           success: false,
           code: 'PROFILE_INCOMPLETE',

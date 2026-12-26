@@ -1,3 +1,5 @@
+import { useTraduction } from "../i18n/traduction";
+import { voirDernierMessage } from "../utils/dernierMessage";
 import BoutonRetour from '../components/BoutonRetour';
 import { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
@@ -300,6 +302,7 @@ const getCountryFlag = (pays: string): { emoji: string; label: string } | null =
 };
 
 export default function Pays() {
+  const { tr } = useTraduction()
   // Le serveur n'a pas répondu : on l'affiche (jamais de fausses données)
   const [erreurChargement, setErreurChargement] = useState(false);
   const [userData, setUserData] = useState<UserData | null>(null);
@@ -415,6 +418,21 @@ export default function Pays() {
     }
   };
 
+  // Adhésion automatique à l'ouverture de la page : une seule demande par groupe, sans
+  // fenêtre d'alerte (la page se charge plusieurs fois : la même alerte s'affichait 5 fois).
+  const adhesions = useRef(new Map<string, Promise<unknown>>());
+  const adhererUneFois = (adresse: string) => {
+    let demande = adhesions.current.get(adresse);
+    if (!demande) {
+      demande = fetch(adresse, {
+        method: 'POST',
+        headers: { 'Authorization': `Bearer ${localStorage.getItem("token")}`, 'Content-Type': 'application/json' }
+      }).catch(() => { adhesions.current.delete(adresse); });
+      adhesions.current.set(adresse, demande);
+    }
+    return demande;
+  };
+
   const loadRegionGroups = async () => {
     try {
       const token = localStorage.getItem("token");
@@ -450,7 +468,7 @@ export default function Pays() {
         // Rejoindre automatiquement le groupe si pas déjà membre
         if (!firstGroup.members.includes(userData?.numeroH || '')) {
           try {
-            await handleJoinGroup(firstGroup.id);
+            await adhererUneFois(`${API_BASE_URL}/regions/groups/${firstGroup.id}/join`);
             // Recharger les groupes après avoir rejoint
             const updatedResponse = await fetch(`${API_BASE_URL}/regions/groups`, {
               headers: {
@@ -511,7 +529,7 @@ export default function Pays() {
       }
     } catch (error) {
       console.error('Erreur lors de l\'adhésion au groupe:', error);
-      alert('Impossible de rejoindre ce groupe : vérifiez votre connexion.');
+      alert(tr("Impossible de rejoindre ce groupe : vérifiez votre connexion."));
     }
       setSelectedGroup(group);
     }
@@ -534,7 +552,7 @@ export default function Pays() {
         setRegionMessages((data.messages || []).reverse());
         // Scroller vers le bas après le chargement
         setTimeout(() => {
-          messagesEndRefRegion.current?.scrollIntoView({ behavior: 'smooth' });
+          voirDernierMessage(messagesEndRefRegion.current, (data.messages || []).length);
         }, 100);
       }
     } catch (error) {
@@ -544,17 +562,17 @@ export default function Pays() {
 
   const sendRegionMessage = async () => {
     if (!selectedGroup) {
-      alert('Veuillez sélectionner un groupe');
+      alert(tr("Veuillez sélectionner un groupe"));
       return;
     }
     
     if (newRegionPost.type === 'text' && !newRegionPost.content.trim()) {
-      alert('Veuillez entrer un message');
+      alert(tr("Veuillez entrer un message"));
       return;
     }
     
     if (newRegionPost.type !== 'text' && !newRegionPost.mediaFile) {
-      alert('Veuillez sélectionner un fichier média');
+      alert(tr("Veuillez sélectionner un fichier média"));
       return;
     }
     
@@ -597,10 +615,10 @@ export default function Pays() {
           await loadRegionMessages();
           // Scroller vers le bas après l'envoi
           setTimeout(() => {
-            messagesEndRefRegion.current?.scrollIntoView({ behavior: 'smooth' });
+            voirDernierMessage(messagesEndRefRegion.current);
           }, 100);
         } else {
-          alert('Erreur lors de l\'envoi du message');
+          alert(tr("Erreur lors de l'envoi du message"));
         }
       } else {
         const errorData = await response.json().catch(() => ({ message: 'Erreur lors de l\'envoi du message' }));
@@ -613,9 +631,9 @@ export default function Pays() {
       console.error('Message d\'erreur:', (error as Error).message);
       
       if ((error as Error).message === 'Failed to fetch' || (error as Error).name === 'TypeError' || (error as Error).message?.includes('fetch')) {
-        alert(`❌ Erreur de connexion: Impossible de se connecter au serveur.\n\nVérifiez que:\n1. Le backend est démarré sur le port 5002\n2. L'URL ${API_BASE_URL} est correcte\n3. Votre connexion internet fonctionne\n\nPour démarrer le backend:\ncd backend\nnpm run dev`);
+        alert(tr("Connexion impossible : votre message n'est pas envoyé. Vérifiez votre connexion, puis réessayez."));
       } else {
-        alert(`Erreur: ${(error as Error).message || 'Impossible d\'envoyer le message. Vérifiez votre connexion.'}`);
+        alert(`${tr("Erreur")} : ${(error as Error).message || tr("Impossible d'envoyer le message. Vérifiez votre connexion.")}`);
       }
     }
   };
@@ -662,7 +680,7 @@ export default function Pays() {
         // Rejoindre automatiquement le groupe si pas déjà membre
         if (!(firstGroup.estMembre ?? firstGroup.members.includes(userData?.numeroH || ''))) {
           try {
-            await joinResidenceGroup(firstGroup.id);
+            await adhererUneFois(`${API_BASE_URL}/residences/groups/${firstGroup.id}/join`);
             // Recharger les groupes après avoir rejoint
             const updatedResponse = await fetch(`${API_BASE_URL}/residences/groups?type=${residenceActiveTab}`, {
               headers: {
@@ -733,7 +751,7 @@ export default function Pays() {
         alert(d.message || "L'action n'a pas été enregistrée. Réessayez.");
       }
     } catch {
-      alert("Connexion impossible : l'action n'a pas été enregistrée. Réessayez.");
+      alert(tr("Connexion impossible : l'action n'a pas été enregistrée. Réessayez."));
     }
   };
 
@@ -754,7 +772,7 @@ export default function Pays() {
         setResidenceMessages((data.messages || []).reverse());
         // Scroller vers le bas après le chargement
         setTimeout(() => {
-          messagesEndRefResidence.current?.scrollIntoView({ behavior: 'smooth' });
+          voirDernierMessage(messagesEndRefResidence.current, (data.messages || []).length);
         }, 100);
       }
     } catch (error) {
@@ -764,17 +782,17 @@ export default function Pays() {
 
   const sendResidenceMessage = async () => {
     if (!selectedResidenceGroup) {
-      alert('Veuillez sélectionner un groupe');
+      alert(tr("Veuillez sélectionner un groupe"));
       return;
     }
     
     if (newResidencePost.type === 'text' && !newResidencePost.content.trim()) {
-      alert('Veuillez entrer un message');
+      alert(tr("Veuillez entrer un message"));
       return;
     }
     
     if (newResidencePost.type !== 'text' && !newResidencePost.mediaFile) {
-      alert('Veuillez sélectionner un fichier média');
+      alert(tr("Veuillez sélectionner un fichier média"));
       return;
     }
     
@@ -817,10 +835,10 @@ export default function Pays() {
           await loadResidenceMessages();
           // Scroller vers le bas après l'envoi
           setTimeout(() => {
-            messagesEndRefResidence.current?.scrollIntoView({ behavior: 'smooth' });
+            voirDernierMessage(messagesEndRefResidence.current);
           }, 100);
         } else {
-          alert('Erreur lors de l\'envoi du message');
+          alert(tr("Erreur lors de l'envoi du message"));
         }
       } else {
         const errorData = await response.json().catch(() => ({ message: 'Erreur lors de l\'envoi du message' }));
@@ -833,9 +851,9 @@ export default function Pays() {
       console.error('Message d\'erreur:', (error as Error).message);
       
       if ((error as Error).message === 'Failed to fetch' || (error as Error).name === 'TypeError' || (error as Error).message?.includes('fetch')) {
-        alert(`❌ Erreur de connexion: Impossible de se connecter au serveur.\n\nVérifiez que:\n1. Le backend est démarré sur le port 5002\n2. L'URL ${API_BASE_URL} est correcte\n3. Votre connexion internet fonctionne\n\nPour démarrer le backend:\ncd backend\nnpm run dev`);
+        alert(tr("Connexion impossible : votre message n'est pas envoyé. Vérifiez votre connexion, puis réessayez."));
       } else {
-        alert(`Erreur: ${(error as Error).message || 'Impossible d\'envoyer le message. Vérifiez votre connexion.'}`);
+        alert(`${tr("Erreur")} : ${(error as Error).message || tr("Impossible d'envoyer le message. Vérifiez votre connexion.")}`);
       }
     }
   };
@@ -871,7 +889,7 @@ export default function Pays() {
         <BoutonRetour forme="sombre" className="absolute top-3 left-2" />
         <div className="text-center">
           <div className="animate-spin rounded-full h-32 w-32 border-b-2 border-blue-600 mx-auto"></div>
-          <p className="mt-4 text-gray-600">Chargement des régions...</p>
+          <p className="mt-4 text-gray-600">{tr("Chargement des régions...")}</p>
         </div>
       </div>
     );
@@ -893,7 +911,7 @@ export default function Pays() {
                 </div>
               </div>
               <div className="min-w-0">
-                <h1 className="text-xl sm:text-2xl md:text-3xl font-bold text-gray-900 dark:text-gray-100">Pays</h1>
+                <h1 className="text-xl sm:text-2xl md:text-3xl font-bold text-gray-900 dark:text-gray-100">{tr("Pays")}</h1>
               </div>
             </div>
             <div className="flex space-x-4">
@@ -901,7 +919,7 @@ export default function Pays() {
                 onClick={() => navigate('/moi')}
                 className="bg-gray-100 hover:bg-gray-200 text-gray-700 px-4 py-2 rounded-lg transition-colors whitespace-nowrap shrink-0"
       >
-        ← Retour
+        {tr("← Retour")}
       </button>
             </div>
           </div>
@@ -926,7 +944,7 @@ export default function Pays() {
               }`}
             >
               <span className="mr-2">{tab.icon}</span>
-              {tab.label}
+              {tr(tab.label)}
             </button>
           ))}
           </nav>
@@ -944,7 +962,7 @@ export default function Pays() {
                   {flag ? flag.emoji : '🌍'}
                 </span>
                 <div>
-                  <p className="text-xs text-gray-400 font-medium uppercase tracking-widest">Pays</p>
+                  <p className="text-xs text-gray-400 font-medium uppercase tracking-widest">{tr("Pays")}</p>
                   <p className="text-xl font-bold text-gray-900">{userData.pays}</p>
                 </div>
               </div>
@@ -974,7 +992,7 @@ export default function Pays() {
                     }`}
                   >
                     <span>{tab.icon}</span>
-                    {tab.label}
+                    {tr(tab.label)}
                   </button>
                 ))}
               </div>
@@ -1002,8 +1020,8 @@ export default function Pays() {
                   ) : (
                     <div className="text-center py-8">
                       <div className="text-6xl mb-4">🏠</div>
-                      <p className="text-gray-500 mb-4">Aucun Organisation pour ce lieu de résidence</p>
-                      <p className="text-sm text-gray-400">Les organisations sont créées automatiquement lors de l'enregistrement des utilisateurs</p>
+                      <p className="text-gray-500 mb-4">{tr("Aucun Organisation pour ce lieu de résidence")}</p>
+                      <p className="text-sm text-gray-400">{tr("Les organisations sont créées automatiquement lors de l'enregistrement des utilisateurs")}</p>
               </div>
                   )}
                 </div>
@@ -1016,7 +1034,7 @@ export default function Pays() {
                   <div className="flex-1 overflow-y-auto bg-gray-100 p-4" style={{ minHeight: '300px', maxHeight: 'calc(70vh - 200px)' }}>
                     {residenceMessages.length === 0 ? (
                       <div className="text-center text-gray-500 py-8">
-                        <p>Aucun message pour le moment.</p>
+                        <p>{tr("Aucun message pour le moment.")}</p>
                     </div>
                     ) : (
                       residenceMessages.map((msg) => {
@@ -1049,7 +1067,7 @@ export default function Pays() {
                               {msg.messageType === 'image' && msg.mediaUrl && (
                                 <img
                                   src={`${API_BASE_URL.replace('/api', '')}${msg.mediaUrl}`}
-                                  alt="Image"
+                                  alt={tr("Image")}
                                   className="max-w-full h-auto rounded-lg mb-1"
                                 />
                               )}
@@ -1089,10 +1107,10 @@ export default function Pays() {
                             onChange={(e) => setNewResidencePost({...newResidencePost, category: e.target.value as typeof newResidencePost.category})}
                             className="w-full pl-10 pr-10 py-2.5 bg-white border border-gray-300 rounded-lg text-sm font-medium text-gray-700 appearance-none cursor-pointer hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
                       >
-                            <option value="information">Information</option>
-                            <option value="rencontre">Rencontre</option>
-                            <option value="deces">Décès</option>
-                            <option value="reunion">Réunion</option>
+                            <option value="information">{tr("Information")}</option>
+                            <option value="rencontre">{tr("Rencontre")}</option>
+                            <option value="deces">{tr("Décès")}</option>
+                            <option value="reunion">{tr("Réunion")}</option>
                           </select>
                           {/* Icône bleue "i" à gauche */}
                           <div className="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none">
@@ -1152,15 +1170,15 @@ export default function Pays() {
                                   sendResidenceMessage();
                                 }
                               }}
-                              placeholder="Tapez un message..."
+                              placeholder={tr("Tapez un message...")}
                               className="w-full px-4 py-2.5 bg-gray-100 border border-gray-300 rounded-full text-sm text-gray-700 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-green-500 focus:bg-white transition-colors"
                         />
                           ) : newResidencePost.type === 'audio' ? (
                             <div className="flex gap-2 items-center flex-1">
                               {newResidencePost.mediaFile ? (
                                 <div className="flex items-center gap-2 px-3 py-2 bg-green-50 border border-green-200 rounded-lg flex-1">
-                                  <span className="text-sm text-green-700 flex-1">🎙️ Audio prêt</span>
-                                  <button type="button" onClick={() => setNewResidencePost({...newResidencePost, mediaFile: null})} className="text-red-500 hover:text-red-700 text-xs font-medium">✕ Annuler</button>
+                                  <span className="text-sm text-green-700 flex-1">{tr("🎙️ Audio prêt")}</span>
+                                  <button type="button" onClick={() => setNewResidencePost({...newResidencePost, mediaFile: null})} className="text-red-500 hover:text-red-700 text-xs font-medium">{tr("✕ Annuler")}</button>
                                 </div>
                               ) : (
                                 <div className="flex-1">
@@ -1235,8 +1253,8 @@ export default function Pays() {
             ) : (
               <div className="text-center py-8">
                 <div className="text-6xl mb-4">{getRegionIcon(activeTab)}</div>
-                <p className="text-gray-500 mb-4">Aucun Organisation dans cette région</p>
-                  <p className="text-sm text-gray-400">Les organisations sont créées automatiquement lors de l'enregistrement des utilisateurs</p>
+                <p className="text-gray-500 mb-4">{tr("Aucun Organisation dans cette région")}</p>
+                  <p className="text-sm text-gray-400">{tr("Les organisations sont créées automatiquement lors de l'enregistrement des utilisateurs")}</p>
                 </div>
               )}
           </div>
@@ -1249,7 +1267,7 @@ export default function Pays() {
                 <div className="flex-1 overflow-y-auto bg-gray-100 p-4" style={{ minHeight: '300px', maxHeight: 'calc(70vh - 200px)' }}>
                   {regionMessages.length === 0 ? (
                     <div className="text-center text-gray-500 py-8">
-                      <p>Aucun message pour le moment.</p>
+                      <p>{tr("Aucun message pour le moment.")}</p>
                 </div>
               ) : (
                     regionMessages.map((msg) => {
@@ -1282,7 +1300,7 @@ export default function Pays() {
                             {msg.messageType === 'image' && msg.mediaUrl && (
                               <img
                                 src={`${API_BASE_URL.replace('/api', '')}${msg.mediaUrl}`}
-                                alt="Image"
+                                alt={tr("Image")}
                                 className="max-w-full h-auto rounded-lg mb-1"
                               />
                             )}
@@ -1322,10 +1340,10 @@ export default function Pays() {
                           onChange={(e) => setNewRegionPost({...newRegionPost, category: e.target.value as typeof newRegionPost.category})}
                           className="w-full pl-10 pr-10 py-2.5 bg-white border border-gray-300 rounded-lg text-sm font-medium text-gray-700 appearance-none cursor-pointer hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
                         >
-                          <option value="information">Information</option>
-                          <option value="rencontre">Rencontre</option>
-                          <option value="deces">Décès</option>
-                          <option value="reunion">Réunion</option>
+                          <option value="information">{tr("Information")}</option>
+                          <option value="rencontre">{tr("Rencontre")}</option>
+                          <option value="deces">{tr("Décès")}</option>
+                          <option value="reunion">{tr("Réunion")}</option>
                         </select>
                         {/* Icône bleue "i" à gauche */}
                         <div className="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none">
@@ -1385,15 +1403,15 @@ export default function Pays() {
                                 sendRegionMessage();
                               }
                             }}
-                            placeholder="Tapez un message..."
+                            placeholder={tr("Tapez un message...")}
                             className="w-full px-4 py-2.5 bg-gray-100 border border-gray-300 rounded-full text-sm text-gray-700 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-green-500 focus:bg-white transition-colors"
                           />
                         ) : newRegionPost.type === 'audio' ? (
                           <div className="flex gap-2 items-center flex-1">
                             {newRegionPost.mediaFile ? (
                               <div className="flex items-center gap-2 px-3 py-2 bg-green-50 border border-green-200 rounded-lg flex-1">
-                                <span className="text-sm text-green-700 flex-1">🎙️ Audio prêt</span>
-                                <button type="button" onClick={() => setNewRegionPost({...newRegionPost, mediaFile: null})} className="text-red-500 hover:text-red-700 text-xs font-medium">✕ Annuler</button>
+                                <span className="text-sm text-green-700 flex-1">{tr("🎙️ Audio prêt")}</span>
+                                <button type="button" onClick={() => setNewRegionPost({...newRegionPost, mediaFile: null})} className="text-red-500 hover:text-red-700 text-xs font-medium">{tr("✕ Annuler")}</button>
                               </div>
                             ) : (
                               <div className="flex-1">
@@ -1470,7 +1488,7 @@ export default function Pays() {
               <circle cx="200" cy="140" r="30" fill="#fff"/>
               <text x="200" y="145" textAnchor="middle" fontSize="24" fill="#C41E3A" fontWeight="bold">📍</text>
               <text x="200" y="280" textAnchor="middle" fontSize="20" fill="#333" fontWeight="bold">
-                Communauté Unie 🌍
+                {tr("Communauté Unie 🌍")}
               </text>
             </svg>
           </div>

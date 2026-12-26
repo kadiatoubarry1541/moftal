@@ -1,3 +1,4 @@
+import { useTraduction } from "../../i18n/traduction";
 import BoutonRetour from "../../components/BoutonRetour";
 import { useState, useEffect, useRef, useCallback, forwardRef, useImperativeHandle } from 'react';
 import { Link } from 'react-router-dom';
@@ -106,6 +107,7 @@ export interface MesAmoursHandle {
 }
 
 const MesAmours = forwardRef<MesAmoursHandle, { embedded?: boolean }>(function MesAmours({ embedded = false }, ref) {
+  const { tr } = useTraduction()
   const { t } = useI18n();
   const [userData, setUserData] = useState<UserData | null>(null);
   const [friends, setFriends] = useState<Friend[]>([]);
@@ -342,7 +344,7 @@ const MesAmours = forwardRef<MesAmoursHandle, { embedded?: boolean }>(function M
     try {
       const token = localStorage.getItem("token");
       if (!token || !userData?.numeroH) {
-        alert("Vous devez être connecté pour publier une story.");
+        alert(tr("Vous devez être connecté pour publier une story."));
         return;
       }
 
@@ -366,7 +368,7 @@ const MesAmours = forwardRef<MesAmoursHandle, { embedded?: boolean }>(function M
       }
     } catch (error) {
       console.error('Erreur lors de la publication de la story:', error);
-      alert('Erreur de connexion au serveur');
+      alert(tr("Erreur de connexion au serveur"));
     } finally {
       setUploadingStory(false);
     }
@@ -506,7 +508,7 @@ const MesAmours = forwardRef<MesAmoursHandle, { embedded?: boolean }>(function M
       });
       const data = await response.json();
       if (response.ok) {
-        alert('Demande d\'amitié envoyée !');
+        alert(tr("Demande d'amitié envoyée !"));
         setShowAddFriend(false);
         setQrScannedUser(null);
         loadFriendRequests();
@@ -514,7 +516,7 @@ const MesAmours = forwardRef<MesAmoursHandle, { embedded?: boolean }>(function M
         alert(data?.message || 'Erreur lors de l\'envoi');
       }
     } catch {
-      alert('Erreur de connexion');
+      alert(tr("Erreur de connexion"));
     }
   };
 
@@ -528,13 +530,13 @@ const MesAmours = forwardRef<MesAmoursHandle, { embedded?: boolean }>(function M
       });
       const d = await res.json();
       if (res.ok) {
-        alert("Demande d'amitié envoyée !");
+        alert(tr("Demande d'amitié envoyée !"));
         setShowAddFriend(false);
         loadFriendRequests();
       } else {
         alert(d?.message || "Erreur lors de l'envoi");
       }
-    } catch { alert('Erreur de connexion'); }
+    } catch { alert(tr("Erreur de connexion")); }
   };
 
   const importContactMatches = async () => {
@@ -580,7 +582,7 @@ const MesAmours = forwardRef<MesAmoursHandle, { embedded?: boolean }>(function M
     try {
       const token = localStorage.getItem("token");
       if (!token) {
-        alert("Vous devez être connecté pour envoyer une demande d'amitié.");
+        alert(tr("Vous devez être connecté pour envoyer une demande d'amitié."));
         return;
       }
 
@@ -598,7 +600,7 @@ const MesAmours = forwardRef<MesAmoursHandle, { embedded?: boolean }>(function M
 
       const data = await response.json();
       if (response.ok) {
-        alert('Demande d\'amitié envoyée avec succès !');
+        alert(tr("Demande d'amitié envoyée avec succès !"));
         setShowAddFriend(false);
         setAddFriendForm({ numeroH: '', message: '' });
         loadFriendRequests();
@@ -607,7 +609,7 @@ const MesAmours = forwardRef<MesAmoursHandle, { embedded?: boolean }>(function M
       }
     } catch (error) {
       console.error('Erreur lors de l\'envoi:', error);
-      alert('Erreur de connexion au serveur');
+      alert(tr("Erreur de connexion au serveur"));
     }
   };
 
@@ -636,7 +638,7 @@ const MesAmours = forwardRef<MesAmoursHandle, { embedded?: boolean }>(function M
       }
     } catch (error) {
       console.error('Erreur lors de la réponse:', error);
-      alert('Erreur de connexion au serveur');
+      alert(tr("Erreur de connexion au serveur"));
     }
   };
 
@@ -671,15 +673,15 @@ const MesAmours = forwardRef<MesAmoursHandle, { embedded?: boolean }>(function M
       });
 
       if (response.ok) {
-        alert('Informations mises à jour !');
+        alert(tr("Informations mises à jour !"));
         setShowEditInfo(false);
         loadUserInfo();
       } else {
-        alert('Erreur lors de la mise à jour');
+        alert(tr("Erreur lors de la mise à jour"));
       }
     } catch (error) {
       console.error('Erreur lors de la mise à jour:', error);
-      alert('Erreur lors de la mise à jour');
+      alert(tr("Erreur lors de la mise à jour"));
     }
   };
 
@@ -790,7 +792,7 @@ const MesAmours = forwardRef<MesAmoursHandle, { embedded?: boolean }>(function M
         {!embedded && <BoutonRetour forme="sombre" className="absolute top-3 left-2" />}
         <div className="text-center">
           <div className="animate-spin rounded-full h-32 w-32 border-b-2 border-emerald-600 mx-auto"></div>
-          <p className="mt-4 text-gray-600">Chargement de vos amours...</p>
+          <p className="mt-4 text-gray-600">{tr("Chargement de vos amours...")}</p>
         </div>
       </div>
     );
@@ -807,7 +809,7 @@ const MesAmours = forwardRef<MesAmoursHandle, { embedded?: boolean }>(function M
               className="inline-flex items-center gap-2 px-4 py-2.5 bg-gray-100 hover:bg-gray-200 dark:bg-gray-700 dark:hover:bg-gray-600 text-gray-700 dark:text-gray-200 font-medium rounded-lg transition-colors shadow-sm border border-gray-200 dark:border-gray-600"
             >
               <span aria-hidden>←</span>
-              Retour à Famille
+              {tr("Retour à Famille")}
             </Link>
           </div>
         </div>
@@ -820,7 +822,7 @@ const MesAmours = forwardRef<MesAmoursHandle, { embedded?: boolean }>(function M
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex justify-between items-center py-3">
             <div className="flex items-center gap-2">
-              <h1 className="text-xl sm:text-2xl font-bold text-gray-900">💕 Amitié</h1>
+              <h1 className="text-xl sm:text-2xl font-bold text-gray-900">{tr("💕 Amitié")}</h1>
             </div>
             <button
               type="button"
@@ -899,7 +901,7 @@ const MesAmours = forwardRef<MesAmoursHandle, { embedded?: boolean }>(function M
               ) : (
                 <>
                   <span className="text-2xl leading-none">➕</span>
-                  <span className="text-[10px] font-bold text-center leading-tight text-gray-900">Story</span>
+                  <span className="text-[10px] font-bold text-center leading-tight text-gray-900">{tr("Story")}</span>
                 </>
               )}
             </button>
@@ -1018,7 +1020,7 @@ const MesAmours = forwardRef<MesAmoursHandle, { embedded?: boolean }>(function M
                 </span>
                 <p className="text-white font-semibold text-sm truncate">{viewingStory.authorName}</p>
               </div>
-              <button onClick={() => setViewingStory(null)} className="text-white text-2xl leading-none">&times;</button>
+              <button onClick={() => setViewingStory(null)} className="text-white text-2xl leading-none">×</button>
             </div>
             <div className="rounded-xl overflow-hidden bg-black">
               {(() => {
@@ -1045,7 +1047,7 @@ const MesAmours = forwardRef<MesAmoursHandle, { embedded?: boolean }>(function M
             {/* Header */}
             <div className="flex items-center justify-between px-6 pt-5 pb-3">
               <h3 className="text-xl font-bold text-gray-900">{t('amitie.add_friend.title')}</h3>
-              <button onClick={() => { stopQRScanner(); setShowAddFriend(false); }} className="text-gray-400 hover:text-gray-600 text-2xl leading-none">&times;</button>
+              <button onClick={() => { stopQRScanner(); setShowAddFriend(false); }} className="text-gray-400 hover:text-gray-600 text-2xl leading-none">×</button>
             </div>
 
             {/* Contacts du téléphone déjà sur Moftal — ajout direct en un clic */}
@@ -1056,7 +1058,7 @@ const MesAmours = forwardRef<MesAmoursHandle, { embedded?: boolean }>(function M
                   {isContactPickerSupported() && (
                     <button onClick={importContactMatches} disabled={contactMatchesLoading}
                       className="flex-1 py-2.5 border-2 border-dashed border-emerald-300 rounded-lg text-emerald-600 text-sm font-semibold hover:bg-emerald-50 flex items-center justify-center gap-2 disabled:opacity-50">
-                      📱 {contactMatchesLoading ? '...' : 'Voir mes contacts'}
+                      📱 {contactMatchesLoading ? '...' : tr("Voir mes contacts")}
                     </button>
                   )}
                   <button onClick={() => { setAddMode('qr'); setQrScannedUser(null); setQrScanError(''); }}
@@ -1066,7 +1068,7 @@ const MesAmours = forwardRef<MesAmoursHandle, { embedded?: boolean }>(function M
                 </div>
                 {contactMatches && (
                   contactMatches.length === 0 ? (
-                    <p className="text-sm text-gray-500 text-center mt-2">{contactsErreur ? "Connexion impossible : la recherche n'a pas pu se faire. Réessayez." : `Parmi les ${contactsChoisis} numéro(s) choisi(s), aucun nouveau contact à ajouter (déjà amis ou pas encore sur Moftal). Pour en vérifier d'autres, rouvrez la liste et cochez-les tous.`}</p>
+                    <p className="text-sm text-gray-500 text-center mt-2">{contactsErreur ? tr("Connexion impossible : la recherche n'a pas pu se faire. Réessayez.") : tr("Parmi les {n} numéro(s) choisi(s), aucun nouveau contact à ajouter (déjà amis ou pas encore sur Moftal). Pour en vérifier d'autres, rouvrez la liste et cochez-les tous.", { n: contactsChoisis })}</p>
                   ) : (
                     <div className="mt-2 space-y-2 max-h-48 overflow-y-auto">
                       {contactMatches.map(c => (
@@ -1077,7 +1079,7 @@ const MesAmours = forwardRef<MesAmoursHandle, { embedded?: boolean }>(function M
                           <p className="flex-1 min-w-0 text-sm font-medium text-gray-900 truncate">{c.prenom} {c.nomFamille}</p>
                           <button onClick={() => sendFriendRequestTo(c.numeroH)}
                             className="px-3 py-1 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-xs font-semibold shrink-0">
-                            Ajouter
+                            {tr("Ajouter")}
                           </button>
                         </div>
                       ))}
@@ -1290,7 +1292,7 @@ const MesAmours = forwardRef<MesAmoursHandle, { embedded?: boolean }>(function M
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
           <div className="bg-white rounded-lg p-6 w-full max-w-lg">
             <h3 className="text-xl font-bold text-gray-900 mb-4">
-              ℹ️ Informations de {selectedFriend.prenom} {selectedFriend.nomFamille}
+              {tr("ℹ️ Informations de")}{" "}{selectedFriend.prenom} {selectedFriend.nomFamille}
             </h3>
             <div className="space-y-4">
               <div className="flex items-center">
@@ -1324,28 +1326,28 @@ const MesAmours = forwardRef<MesAmoursHandle, { embedded?: boolean }>(function M
                 <>
                   {selectedFriend.bio && (
                     <div>
-                      <label className="block text-sm font-medium text-gray-700 mb-1">Bio</label>
+                      <label className="block text-sm font-medium text-gray-700 mb-1">{tr("Bio")}</label>
                       <p className="text-gray-900">{selectedFriend.bio}</p>
                     </div>
                   )}
 
                   {selectedFriend.location && (
                     <div>
-                      <label className="block text-sm font-medium text-gray-700 mb-1">Localisation</label>
+                      <label className="block text-sm font-medium text-gray-700 mb-1">{tr("Localisation")}</label>
                       <p className="text-gray-900">{selectedFriend.location}</p>
                     </div>
                   )}
 
                   {selectedFriend.occupation && (
                     <div>
-                      <label className="block text-sm font-medium text-gray-700 mb-1">Profession</label>
+                      <label className="block text-sm font-medium text-gray-700 mb-1">{tr("Profession")}</label>
                       <p className="text-gray-900">{selectedFriend.occupation}</p>
                     </div>
                   )}
 
                   {selectedFriend.hobbies && selectedFriend.hobbies.length > 0 && (
                     <div>
-                      <label className="block text-sm font-medium text-gray-700 mb-1">Hobbies</label>
+                      <label className="block text-sm font-medium text-gray-700 mb-1">{tr("Hobbies")}</label>
                       <div className="flex flex-wrap gap-1">
                         {selectedFriend.hobbies.map((hobby, index) => (
                           <span key={index} className="bg-emerald-100 text-emerald-800 px-2 py-1 rounded text-xs">
@@ -1357,12 +1359,12 @@ const MesAmours = forwardRef<MesAmoursHandle, { embedded?: boolean }>(function M
                   )}
 
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">Amis en commun</label>
+                    <label className="block text-sm font-medium text-gray-700 mb-1">{tr("Amis en commun")}</label>
                     <p className="text-gray-900">{selectedFriend.mutualFriends}</p>
                   </div>
 
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">Intérêts communs</label>
+                    <label className="block text-sm font-medium text-gray-700 mb-1">{tr("Intérêts communs")}</label>
                     <div className="flex flex-wrap gap-1">
                       {selectedFriend.commonInterests.map((interest, index) => (
                         <span key={index} className="bg-emerald-100 text-emerald-800 px-2 py-1 rounded text-xs">
@@ -1391,7 +1393,7 @@ const MesAmours = forwardRef<MesAmoursHandle, { embedded?: boolean }>(function M
                 onClick={() => setShowInfoModal(false)}
                 className="flex-1 bg-gray-300 hover:bg-gray-400 text-gray-700 py-2 px-4 rounded-lg transition-colors"
               >
-                Fermer
+                {tr("Fermer")}
               </button>
             </div>
           </div>
@@ -1413,10 +1415,10 @@ const MesAmours = forwardRef<MesAmoursHandle, { embedded?: boolean }>(function M
       {showEditInfo && (
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
           <div className="bg-white rounded-lg p-6 w-full max-w-2xl max-h-[90vh] overflow-y-auto">
-            <h3 className="text-xl font-bold text-gray-900 mb-4">✏️ Modifier mes Informations</h3>
+            <h3 className="text-xl font-bold text-gray-900 mb-4">{tr("✏️ Modifier mes Informations")}</h3>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Bio</label>
+                <label className="block text-sm font-medium text-gray-700 mb-1">{tr("Bio")}</label>
                 <textarea
                   value={editInfoForm.bio}
                   onChange={(e) => setEditInfoForm({...editInfoForm, bio: e.target.value})}
@@ -1425,7 +1427,7 @@ const MesAmours = forwardRef<MesAmoursHandle, { embedded?: boolean }>(function M
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Localisation</label>
+                <label className="block text-sm font-medium text-gray-700 mb-1">{tr("Localisation")}</label>
                 <input
                   type="text"
                   value={editInfoForm.location}
@@ -1434,7 +1436,7 @@ const MesAmours = forwardRef<MesAmoursHandle, { embedded?: boolean }>(function M
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Profession</label>
+                <label className="block text-sm font-medium text-gray-700 mb-1">{tr("Profession")}</label>
                 <input
                   type="text"
                   value={editInfoForm.occupation}
@@ -1443,7 +1445,7 @@ const MesAmours = forwardRef<MesAmoursHandle, { embedded?: boolean }>(function M
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Éducation</label>
+                <label className="block text-sm font-medium text-gray-700 mb-1">{tr("Éducation")}</label>
                 <input
                   type="text"
                   value={editInfoForm.education}
@@ -1452,7 +1454,7 @@ const MesAmours = forwardRef<MesAmoursHandle, { embedded?: boolean }>(function M
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Date de naissance</label>
+                <label className="block text-sm font-medium text-gray-700 mb-1">{tr("Date de naissance")}</label>
                 <input
                   type="date"
                   value={editInfoForm.birthDate}
@@ -1461,21 +1463,21 @@ const MesAmours = forwardRef<MesAmoursHandle, { embedded?: boolean }>(function M
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Statut marital</label>
+                <label className="block text-sm font-medium text-gray-700 mb-1">{tr("Statut marital")}</label>
                 <select
                   value={editInfoForm.maritalStatus}
                   onChange={(e) => setEditInfoForm({...editInfoForm, maritalStatus: e.target.value})}
                   className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-emerald-500"
                 >
-                  <option value="">Sélectionner</option>
-                  <option value="Célibataire">Célibataire</option>
-                  <option value="Marié(e)">Marié(e)</option>
-                  <option value="Divorcé(e)">Divorcé(e)</option>
-                  <option value="Veuf/Veuve">Veuf/Veuve</option>
+                  <option value="">{tr("Sélectionner")}</option>
+                  <option value="Célibataire">{tr("Célibataire")}</option>
+                  <option value="Marié(e)">{tr("Marié(e)")}</option>
+                  <option value="Divorcé(e)">{tr("Divorcé(e)")}</option>
+                  <option value="Veuf/Veuve">{tr("Veuf/Veuve")}</option>
                 </select>
               </div>
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Nombre d'enfants</label>
+                <label className="block text-sm font-medium text-gray-700 mb-1">{tr("Nombre d'enfants")}</label>
                 <input
                   type="number"
                   value={editInfoForm.children}
@@ -1485,33 +1487,33 @@ const MesAmours = forwardRef<MesAmoursHandle, { embedded?: boolean }>(function M
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Hobbies (séparés par des virgules)</label>
+                <label className="block text-sm font-medium text-gray-700 mb-1">{tr("Hobbies (séparés par des virgules)")}</label>
                 <input
                   type="text"
                   value={editInfoForm.hobbies}
                   onChange={(e) => setEditInfoForm({...editInfoForm, hobbies: e.target.value})}
                   className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-emerald-500"
-                  placeholder="Musique, Sport, Lecture"
+                  placeholder={tr("Musique, Sport, Lecture")}
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Intérêts (séparés par des virgules)</label>
+                <label className="block text-sm font-medium text-gray-700 mb-1">{tr("Intérêts (séparés par des virgules)")}</label>
                 <input
                   type="text"
                   value={editInfoForm.interests}
                   onChange={(e) => setEditInfoForm({...editInfoForm, interests: e.target.value})}
                   className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-emerald-500"
-                  placeholder="Voyage, Cinéma, Art"
+                  placeholder={tr("Voyage, Cinéma, Art")}
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Langues (séparées par des virgules)</label>
+                <label className="block text-sm font-medium text-gray-700 mb-1">{tr("Langues (séparées par des virgules)")}</label>
                 <input
                   type="text"
                   value={editInfoForm.languages}
                   onChange={(e) => setEditInfoForm({...editInfoForm, languages: e.target.value})}
                   className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-emerald-500"
-                  placeholder="Français, Anglais, Soussou"
+                  placeholder={tr("Français, Anglais, Soussou")}
                 />
               </div>
               <div className="md:col-span-2">
@@ -1522,7 +1524,7 @@ const MesAmours = forwardRef<MesAmoursHandle, { embedded?: boolean }>(function M
                     onChange={(e) => setEditInfoForm({...editInfoForm, isPublic: e.target.checked})}
                     className="mr-2"
                   />
-                  <span className="text-sm font-medium text-gray-700">Rendre mes informations publiques</span>
+                  <span className="text-sm font-medium text-gray-700">{tr("Rendre mes informations publiques")}</span>
                 </label>
               </div>
             </div>
@@ -1531,13 +1533,13 @@ const MesAmours = forwardRef<MesAmoursHandle, { embedded?: boolean }>(function M
                 onClick={() => setShowEditInfo(false)}
                 className="flex-1 bg-gray-300 hover:bg-gray-400 text-gray-700 py-2 px-4 rounded-lg transition-colors"
               >
-                Annuler
+                {tr("Annuler")}
               </button>
               <button
                 onClick={submitEditInfo}
                 className="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white py-2 px-4 rounded-lg transition-colors"
               >
-                Sauvegarder
+                {tr("Sauvegarder")}
               </button>
             </div>
           </div>

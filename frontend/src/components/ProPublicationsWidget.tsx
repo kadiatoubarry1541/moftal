@@ -1,3 +1,4 @@
+import { useTraduction } from "../i18n/traduction";
 import { useState, useEffect } from "react";
 import { config } from "../config/api";
 
@@ -31,6 +32,7 @@ interface Props {
 }
 
 export default function ProPublicationsWidget({ tenantCode, accentColor = "#0891b2", accentDark = "#0e7490" }: Props) {
+  const { tr } = useTraduction()
   const [pubs, setPubs] = useState<Publication[]>([]);
   const [loading, setLoading] = useState(true);
   const [openVideo, setOpenVideo] = useState<string | null>(null);
@@ -52,10 +54,10 @@ export default function ProPublicationsWidget({ tenantCode, accentColor = "#0891
         {/* Titre section */}
         <div style={{ textAlign: "center", marginBottom: 40 }}>
           <h2 style={{ fontSize: 28, fontWeight: 800, color: "#0f172a", margin: "0 0 10px" }}>
-            📢 Publications & Actualités
+            {tr("📢 Publications & Actualités")}
           </h2>
           <p style={{ color: "#64748b", fontSize: 15, margin: 0 }}>
-            Produits disponibles, promotions et annonces récentes
+            {tr("Produits disponibles, promotions et annonces récentes")}
           </p>
         </div>
 
@@ -89,7 +91,7 @@ export default function ProPublicationsWidget({ tenantCode, accentColor = "#0891
                       <span style={{ fontSize: 24, paddingLeft: 4 }}>▶</span>
                     </div>
                     <span style={{ position: "absolute", bottom: 8, right: 10, background: "rgba(0,0,0,0.6)", color: "white", fontSize: 11, padding: "2px 8px", borderRadius: 6, fontWeight: 600 }}>
-                      📹 Vidéo
+                      {tr("📹 Vidéo")}
                     </span>
                   </div>
                   <video
@@ -118,7 +120,7 @@ export default function ProPublicationsWidget({ tenantCode, accentColor = "#0891
                     {TYPE_LABELS[pub.type] || pub.type}
                   </span>
                   <span style={{ background: pub.disponible ? "#dcfce7" : "#f1f5f9", color: pub.disponible ? "#16a34a" : "#94a3b8", fontSize: 11, padding: "3px 10px", borderRadius: 20, fontWeight: 600 }}>
-                    {pub.disponible ? "✅ Disponible" : "Indisponible"}
+                    {pub.disponible ? tr("✅ Disponible") : tr("Indisponible")}
                   </span>
                 </div>
 

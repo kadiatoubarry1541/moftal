@@ -30,6 +30,7 @@ test('personnes à aider présentées par les responsables', { skip: !process.en
   const sql = (q) => sequelize.query(q);
   const nettoyer = async () => {
     await sql("DELETE FROM zakat_poor_people WHERE nom_famille = 'Aidetest'");
+    await sql("DELETE FROM imam_network_profiles WHERE numero_h LIKE 'AIDE-%'");
     await sql("DELETE FROM mosque_imams WHERE tenant_code = 'MSQ-AIDE'");
     await sql("DELETE FROM management_tenants WHERE tenant_code = 'MSQ-AIDE'");
     await sql("DELETE FROM notifications WHERE recipient_numero_h LIKE 'AIDE-%'");
@@ -40,7 +41,7 @@ test('personnes à aider présentées par les responsables', { skip: !process.en
   await nettoyer();
   t.after(async () => { await nettoyer(); srv.close(); await sequelize.close(); });
 
-  for (const n of ['CHEF', 'MEMBRE', 'IMAM', 'IMAM2', 'QUARTIER', 'AUTRE', 'ADMIN']) {
+  for (const n of ['CHEF', 'MEMBRE', 'IMAM', 'IMAM2', 'QUARTIER', 'RESEAU', 'AUTRE', 'ADMIN']) {
     await User.create({ numeroH: `AIDE-${n}`, prenom: n, nomFamille: 'Aidetest', genre: 'HOMME', generation: 'G96', type: 'vivant', password: 'x', dateNaissance: '1990-01-01' });
   }
   const arbre = await FamilyTree.create({ rootMember: 'AIDE-CHEF', familyName: 'Aidetest', members: ['AIDE-CHEF', 'AIDE-MEMBRE'], isActive: true });
@@ -56,6 +57,12 @@ test('personnes à aider présentées par les responsables', { skip: !process.en
   assert.equal(await acces('AIDE-IMAM'), false, 'mosquée pas encore approuvée');
   await mosquee.update({ status: 'approved' });
   assert.deepEqual([await acces('AIDE-IMAM'), await acces('AIDE-IMAM2')], [true, true]);
+
+  // Imam du réseau : seulement après l'accord de l'admin
+  await sql("INSERT INTO imam_network_profiles (numero_h, nom_mosquee, ville, pays) VALUES ('AIDE-RESEAU', 'Mosquée Centre', 'Labé', 'Guinée')");
+  assert.equal(await acces('AIDE-RESEAU'), false);
+  await sql("UPDATE imam_network_profiles SET statut = 'approved' WHERE numero_h = 'AIDE-RESEAU'");
+  assert.equal(await acces('AIDE-RESEAU'), true);
 
   const fiche = { prenom: 'Awa', nomFamille: 'Aidetest', location: 'Labé', situation: 'Veuve', phone: '622003344', contactPartage: true };
   assert.equal((await appel('AIDE-AUTRE', 'POST', '/responsable/pauvre', fiche)).success, false);

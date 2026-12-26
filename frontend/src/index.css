@@ -939,6 +939,10 @@ html[data-langue="ar"] :is(p, h1, h2, h3, h4, h5, h6, li, dt, dd, label, td, th,
    lisible et la barre des 6 boutons reste collée en bas. */
 .accueil-ecran { height: 100dvh; }
 .annonce-accueil { width: min(100%, 88dvh); }
+/* Annonce au milieu, entre l'arbre et les 6 boutons ; jamais collée à l'un ni à l'autre,
+   même si l'arbre est grand (c'est alors lui qui défile). */
+.user-dashboard:has(.annonce-accueil) .arbre-accueil { flex: 0 1 auto; }
+.zone-annonce:has(.annonce-accueil) { flex: 1 0 auto; justify-content: center; padding-block: 16px 28px; }
 @media (max-height: 500px) and (orientation: landscape) {
   .accueil-ecran { height: auto; }
   .accueil-entete { position: relative !important; }
@@ -966,4 +970,13 @@ html[data-langue="ar"] :is(p, h1, h2, h3, h4, h5, h6, li, dt, dd, label, td, th,
   .pro-page [style*="margin: 0px auto"]:is([style*="max-width: 900px"], [style*="max-width: 960px"], [style*="max-width: 980px"], [style*="max-width: 1000px"], [style*="max-width: 1100px"]) {
     max-width: 1360px !important;
   }
+}
+
+/* ── Fenêtres qui s'ouvrent par-dessus la page ── jamais plus hautes que l'écran : sur
+   petit téléphone ou téléphone couché, elles défilent et leurs boutons restent atteignables. */
+.fixed.inset-0.flex > [class*="max-w-"]:is([class*="bg-"], [class*="rounded-"]):not([class*="max-h-"]):not([class*="h-full"]):not(.absolute),
+[style*="position: fixed"][style*="inset: 0"][style*="display: flex"] > div[style*="max-width"]:not([style*="max-height"]):not([style*="height: 100"]) {
+  max-height: calc(100vh - 2rem);
+  max-height: calc(100dvh - 2rem);
+  overflow-y: auto !important;
 }

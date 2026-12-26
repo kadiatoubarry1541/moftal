@@ -1,3 +1,4 @@
+import { photoVisible } from '../utils/relationsFamille.js';
 import express from 'express';
 import multer from 'multer';
 import { fileURLToPath } from 'url';
@@ -1203,29 +1204,50 @@ function conditionGroupe(membres) {
     OR "FamilyTreeMessage"."id" IN (SELECT message_id FROM messages_famille_groupe WHERE pour_famille_de IN (${liste})))`);
 }
 
+/** Ses groupes de messages : sa famille, et celle de chaque conjoint. */
+export async function groupesDeMessages(user) {
+  const moi = user.numeroH;
+  const liens = await CoupleLink.findAll({
+    where: { [Op.or]: [{ husbandNumeroH: moi }, { wifeNumeroH: moi }], status: 'active', isActive: true, isArchived: false }
+  });
+  const groupes = [{ conjoint: null, titre: 'Ma famille', ouvert: true }];
+  for (const l of liens) {
+    const autre = l.husbandNumeroH === moi ? l.wifeNumeroH : l.husbandNumeroH;
+    if (!autre) continue;
+    const { niveau, lien } = await accesFamilleConjoint(moi, autre);
+    const c = await User.findOne({ where: { numeroH: autre }, attributes: ['prenom', 'nomFamille'] });
+    groupes.push({
+      conjoint: autre,
+      titre: `Famille de ${c?.prenom || 'mon conjoint'}`,
+      ouvert: niveau === 'complet',
+      joursRestants: niveau === 'visite' ? JOURS_ACCES_COMPLET_CONJOINT - lien.jours : 0
+    });
+  }
+  return groupes;
+}
+
+/** Écrit dans le groupe de sa famille (ou de celle de son conjoint) et prévient ses membres. */
+export async function ecrireAuGroupeFamille(user, { content, messageType = 'text', mediaUrl = null, category = 'information' }, conjoint = null) {
+  await ensureGroupesMessages();
+  const groupe = await groupeDemande(user, conjoint);
+  const familyName = user.nomFamille || user.familyName;
+  const message = await FamilyTreeMessage.create({ familyName, numeroH: user.numeroH, messageType, content, mediaUrl, category });
+  if (groupe.conjoint) {
+    await sequelize.query(`INSERT INTO messages_famille_groupe (message_id, pour_famille_de) VALUES (:id, :pour)`,
+      { replacements: { id: message.id, pour: groupe.conjoint }, type: QueryTypes.INSERT });
+  }
+  const msgData = { ...message.toJSON(), authorName: `${user.prenom} ${user.nomFamille}`, familyName, groupeConjoint: groupe.conjoint };
+  // Temps réel et notifications : seulement les membres du groupe
+  diffuserMessageFamille(user, msgData, message, groupe);
+  return msgData;
+}
+
 // @route   GET /api/family-tree/mes-groupes
 // @desc    Groupes de messages de la personne : sa famille, et celle de chaque
 //          conjoint (ouvert après un an de couple, bloqué une fois séparés)
 router.get('/mes-groupes', async (req, res) => {
   try {
-    const moi = req.user.numeroH;
-    const liens = await CoupleLink.findAll({
-      where: { [Op.or]: [{ husbandNumeroH: moi }, { wifeNumeroH: moi }], status: 'active', isActive: true, isArchived: false }
-    });
-    const groupes = [{ conjoint: null, titre: 'Ma famille', ouvert: true }];
-    for (const l of liens) {
-      const autre = l.husbandNumeroH === moi ? l.wifeNumeroH : l.husbandNumeroH;
-      if (!autre) continue;
-      const { niveau, lien } = await accesFamilleConjoint(moi, autre);
-      const c = await User.findOne({ where: { numeroH: autre }, attributes: ['prenom', 'nomFamille'] });
-      groupes.push({
-        conjoint: autre,
-        titre: `Famille de ${c?.prenom || 'mon conjoint'}`,
-        ouvert: niveau === 'complet',
-        joursRestants: niveau === 'visite' ? JOURS_ACCES_COMPLET_CONJOINT - lien.jours : 0
-      });
-    }
-    res.json({ success: true, groupes });
+    res.json({ success: true, groupes: await groupesDeMessages(req.user) });
   } catch (error) {
     console.error('mes-groupes:', error);
     res.status(500).json({ success: false, message: 'Erreur serveur.' });
@@ -1289,7 +1311,7 @@ router.get('/messages', async (req, res) => {
     // Auteurs lus en une seule requête (avant : une requête par message)
     const auteurs = new Map((await User.findAll({
       where: { numeroH: { [Op.in]: [...new Set(messages.map((m) => m.numeroH))] } },
-      attributes: ['numeroH', 'prenom', 'nomFamille'],
+      attributes: ['numeroH', 'prenom', 'nomFamille', 'photo', 'treeVisibility'],
     })).map((a) => [a.numeroH, a]));
     const messagesWithAuthors = messages.map((msg) => {
       const author = auteurs.get(msg.numeroH);
@@ -1302,6 +1324,8 @@ router.get('/messages', async (req, res) => {
     res.json({
       success: true,
       familyName,
+      // Photo de chaque auteur, une seule fois (jamais répétée à chaque message)
+      photos: Object.fromEntries([...auteurs.values()].map((a) => [a.numeroH, photoVisible(a)])),
       groupe: groupe ? { conjoint: groupe.conjoint, titre: groupe.titre } : null,
       messages: messagesWithAuthors
     });
@@ -1332,36 +1356,15 @@ router.post('/messages', async (req, res) => {
       return res.status(400).json({ success: false, message: 'Le contenu du message est requis' });
     }
 
-    await ensureGroupesMessages();
-    let groupe;
+    let msgData;
     try {
-      groupe = await groupeDemande(user, req.body.conjoint ? String(req.body.conjoint) : null);
+      msgData = await ecrireAuGroupeFamille(user, {
+        content: String(content || '').trim(), messageType: messageType || 'text', mediaUrl: mediaUrl || null, category: category || 'information'
+      }, req.body.conjoint ? String(req.body.conjoint) : null);
     } catch (e) {
-      return res.status(e.status || 500).json({ success: false, message: e.message });
+      if (!e.status) throw e;
+      return res.status(e.status).json({ success: false, message: e.message });
     }
-
-    const message = await FamilyTreeMessage.create({
-      familyName,
-      numeroH: user.numeroH,
-      messageType: messageType || 'text',
-      content: String(content || '').trim(),
-      mediaUrl: mediaUrl || null,
-      category: category || 'information'
-    });
-    if (groupe.conjoint) {
-      await sequelize.query(`INSERT INTO messages_famille_groupe (message_id, pour_famille_de) VALUES (:id, :pour)`,
-        { replacements: { id: message.id, pour: groupe.conjoint }, type: QueryTypes.INSERT });
-    }
-
-    const msgData = {
-      ...message.toJSON(),
-      authorName: `${user.prenom} ${user.nomFamille}`,
-      familyName,
-      groupeConjoint: groupe.conjoint
-    };
-
-    // Temps réel et notifications : seulement les membres du groupe
-    diffuserMessageFamille(user, msgData, message, groupe);
 
     res.status(201).json({ success: true, message: msgData });
   } catch (error) {

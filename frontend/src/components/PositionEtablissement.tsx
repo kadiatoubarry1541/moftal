@@ -1,3 +1,5 @@
+import { apercuPhoto } from "../utils/apercuFichier";
+import { useTraduction } from "../i18n/traduction";
 import { lazy, Suspense, useMemo, useState } from "react";
 import { compressImage } from "../utils/compressImage";
 
@@ -31,6 +33,7 @@ function lireFichier(file: File): Promise<string> {
 }
 
 export default function PositionEtablissement({ compte, onEnregistre }: { compte: ComptePosition; onEnregistre?: (c: ComptePosition) => void }) {
+  const { tr } = useTraduction()
   const [point, setPoint] = useState<{ latitude: number; longitude: number } | null>(
     compte.latitude != null && compte.longitude != null ? { latitude: Number(compte.latitude), longitude: Number(compte.longitude) } : null,
   );
@@ -136,18 +139,18 @@ export default function PositionEtablissement({ compte, onEnregistre }: { compte
 
   return (
     <div className="bg-white border border-gray-200 rounded-2xl p-4 mb-4">
-      <h3 className="font-bold text-gray-900 mb-1">📍 Position de mon établissement</h3>
+      <h3 className="font-bold text-gray-900 mb-1">{tr("📍 Position de mon établissement")}</h3>
       <p className="text-xs text-gray-500 mb-3">
-        Vos clients verront ce point, le repère et la photo <strong>seulement après un rendez-vous accepté</strong>, pour arriver jusqu'à votre porte.
+        {tr("Vos clients verront ce point, le repère et la photo")}{" "}<strong>{tr("seulement après un rendez-vous accepté")}</strong>{tr(", pour arriver jusqu'à votre porte.")}
       </p>
 
       <button type="button" onClick={localiser} disabled={gps}
         className="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold disabled:opacity-60 mb-2">
-        {gps ? "Recherche de votre position…" : "📍 Je suis dans mon établissement"}
+        {gps ? tr("Recherche de votre position…") : tr("📍 Je suis dans mon établissement")}
       </button>
       {precision != null && (
         <p className={`text-xs mb-2 ${precision > 50 ? "text-amber-700" : "text-emerald-700"}`}>
-          Précision : environ {precision} m.{precision > 50 ? " Sortez devant l'entrée et réessayez, ou faites glisser le point." : ""}
+          {tr("Précision : environ")}{" "}{precision} m.{precision > 50 ? tr(" Sortez devant l'entrée et réessayez, ou faites glisser le point.") : ""}
         </p>
       )}
 
@@ -159,20 +162,20 @@ export default function PositionEtablissement({ compte, onEnregistre }: { compte
           onDeplacer={(_, latitude, longitude) => { setPoint({ latitude, longitude }); setPrecision(null); }}
         />
       </Suspense>
-      <p className="text-[11px] text-gray-400 mt-1 mb-3">Vous pouvez aussi toucher la carte ou faire glisser le point pour l'ajuster.</p>
+      <p className="text-[11px] text-gray-400 mt-1 mb-3">{tr("Vous pouvez aussi toucher la carte ou faire glisser le point pour l'ajuster.")}</p>
 
-      <label className="block text-xs font-semibold text-gray-700 mb-1">Repère pour vos clients *</label>
+      <label className="block text-xs font-semibold text-gray-700 mb-1">{tr("Repère pour vos clients *")}</label>
       <textarea value={repere} onChange={(e) => setRepere(e.target.value)} rows={2} maxLength={300}
-        placeholder="Ex : portail bleu en face de la grande mosquée, 2e boutique à gauche"
+        placeholder={tr("Ex : portail bleu en face de la grande mosquée, 2e boutique à gauche")}
         className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm mb-3 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
 
-      <label className="block text-xs font-semibold text-gray-700 mb-1">Photo de la façade</label>
+      <label className="block text-xs font-semibold text-gray-700 mb-1">{tr("Photo de la façade")}</label>
       <div className="flex items-center gap-3 mb-3">
         <div className="w-24 h-16 rounded-lg bg-gray-100 border border-gray-200 overflow-hidden flex items-center justify-center text-xl">
-          {apercu ? <img src={apercu} alt="Façade" className="w-full h-full object-cover" /> : "🏠"}
+          {apercu ? <img src={apercuPhoto(apercu)} alt={tr("Façade")} className="w-full h-full object-cover" /> : "🏠"}
         </div>
         <label className="text-sm font-semibold text-emerald-700 cursor-pointer">
-          {apercu ? "Changer la photo" : "📷 Ajouter une photo"}
+          {apercu ? tr("Changer la photo") : tr("📷 Ajouter une photo")}
           <input type="file" accept="image/*" capture="environment" className="hidden" onChange={choisirPhoto} />
         </label>
       </div>
@@ -180,7 +183,7 @@ export default function PositionEtablissement({ compte, onEnregistre }: { compte
       {message && <p className={`text-sm rounded-lg px-3 py-2 mb-3 ${message.ok ? "bg-emerald-50 text-emerald-800" : "bg-amber-50 text-amber-800"}`}>{message.texte}</p>}
       <button type="button" onClick={() => void enregistrer()} disabled={envoi}
         className="w-full py-3 rounded-xl bg-gray-900 hover:bg-black text-white font-bold disabled:opacity-60">
-        {envoi ? "Enregistrement…" : "✓ Enregistrer la position"}
+        {envoi ? tr("Enregistrement…") : tr("✓ Enregistrer la position")}
       </button>
     </div>
   );

@@ -296,7 +296,7 @@ export default function MadrasaVitrine() {
           <div style={{ textAlign: "center", marginBottom: 44 }}>
             <h2 style={{ fontSize: 30, fontWeight: 800, color: "#0f172a", marginBottom: 8 }}>{tr("Nous Contacter")}</h2>
           </div>
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 24, maxWidth: 780, margin: "0 auto" }}>
+          <div className="grille-contacts" style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 24, maxWidth: 780, margin: "0 auto" }}>
             {[
               { icon: "📞", label: "Téléphone", val: madrasa.phone || tr("Après rendez-vous accepté") },
               { icon: "✉️", label: "Email", val: madrasa.email || tr("Après rendez-vous accepté") },

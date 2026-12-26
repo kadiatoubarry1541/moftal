@@ -1,4 +1,5 @@
 import PresenterPersonne from "../components/PresenterPersonne";
+import { useTraduction } from "../i18n/traduction";
 import LectureCours, { type ContenuCours } from "../components/LectureCours";
 import { imprimerCertificat, type Certificat } from "../utils/certificat";
 import { useState, useEffect } from 'react';
@@ -7,7 +8,6 @@ import { useNavigate } from 'react-router-dom';
 import { isAdmin } from '../utils/auth';
 import DonDirect from '../components/DonDirect';
 import { useI18n } from '../i18n/useI18n';
-import { useTraduction } from '../i18n/traduction';
 
 const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:5002';
 
@@ -152,8 +152,8 @@ interface Progress {
 
 
 export default function Zaka() {
+  const { tr } = useTraduction()
   const { t } = useI18n();
-  const { tr } = useTraduction();
   const [userData, setUserData] = useState<UserData | null>(null);
   const [selectedCourse, setSelectedCourse] = useState<Course | null>(null);
   const [activeTab, setActiveTab] = useState<'pauvres' | 'mon-compte' | 'dons' | 'zakat' | 'communaute' | 'formation-religieux'>('pauvres');
@@ -338,7 +338,7 @@ export default function Zaka() {
       }
     } catch (error) {
       console.error('Erreur lors du chargement des formations:', error);
-      alert('Erreur lors du chargement des formations');
+      alert(tr("Erreur lors du chargement des formations"));
       setFormations([]);
     }
   };
@@ -360,7 +360,7 @@ export default function Zaka() {
       }
     } catch (error) {
       console.error('Erreur lors du chargement des stages:', error);
-      alert('Erreur lors du chargement des stages');
+      alert(tr("Erreur lors du chargement des stages"));
       setStages([]);
     }
   };
@@ -382,7 +382,7 @@ export default function Zaka() {
       }
     } catch (error) {
       console.error('Erreur lors du chargement des cours:', error);
-      alert('Erreur lors du chargement des cours');
+      alert(tr("Erreur lors du chargement des cours"));
       setCourses([]);
     }
   };
@@ -402,7 +402,7 @@ export default function Zaka() {
       }
     } catch (error) {
       console.error('Erreur lors du chargement des inscriptions:', error);
-      alert('Erreur lors du chargement des inscriptions');
+      alert(tr("Erreur lors du chargement des inscriptions"));
     }
   };
   
@@ -421,7 +421,7 @@ export default function Zaka() {
       }
     } catch (error) {
       console.error('Erreur lors du chargement des demandes de stage:', error);
-      alert('Erreur lors du chargement des demandes de stage');
+      alert(tr("Erreur lors du chargement des demandes de stage"));
     }
   };
   
@@ -440,7 +440,7 @@ export default function Zaka() {
       }
     } catch (error) {
       console.error('Erreur lors du chargement du progrès:', error);
-      alert('Erreur lors du chargement du progrès');
+      alert(tr("Erreur lors du chargement du progrès"));
     }
   };
   
@@ -459,7 +459,7 @@ export default function Zaka() {
       }
     } catch (error) {
       console.error('Erreur lors du chargement des certificats:', error);
-      alert('Erreur lors du chargement des certificats');
+      alert(tr("Erreur lors du chargement des certificats"));
     }
   };
   
@@ -478,14 +478,14 @@ export default function Zaka() {
       });
       
       if (response.ok) {
-        alert('Vous avez rejoint la communauté !');
+        alert(tr("Vous avez rejoint la communauté !"));
         loadCommunities();
       } else {
-        alert('Erreur lors de l\'adhésion');
+        alert(tr("Erreur lors de l'adhésion"));
       }
     } catch (error) {
       console.error('Erreur lors de l\'adhésion:', error);
-      alert('Erreur lors de l\'adhésion');
+      alert(tr("Erreur lors de l'adhésion"));
     }
   };
   
@@ -506,7 +506,7 @@ export default function Zaka() {
       });
       
       if (response.ok) {
-        alert('Inscription envoyée avec succès !');
+        alert(tr("Inscription envoyée avec succès !"));
         setShowRegistrationForm(false);
         setRegistrationForm({ numeroH: '', motivation: '' });
         loadMyRegistrations();
@@ -515,7 +515,7 @@ export default function Zaka() {
       }
     } catch (error) {
       console.error('Erreur lors de l\'inscription:', error);
-      alert('Erreur lors de l\'inscription');
+      alert(tr("Erreur lors de l'inscription"));
     }
   };
   
@@ -536,7 +536,7 @@ export default function Zaka() {
       });
       
       if (response.ok) {
-        alert('Demande envoyée avec succès !');
+        alert(tr("Demande envoyée avec succès !"));
         setShowStageRequestForm(false);
         setStageRequestForm({ numeroH: '', subject: '', message: '' });
         loadMyStageRequests();
@@ -545,7 +545,7 @@ export default function Zaka() {
       }
     } catch (error) {
       console.error('Erreur lors de l\'envoi de la demande:', error);
-      alert('Erreur lors de l\'envoi de la demande');
+      alert(tr("Erreur lors de l'envoi de la demande"));
     }
   };
 
@@ -647,15 +647,15 @@ export default function Zaka() {
       if (response.ok) {
         const data = await response.json();
         const zakatAmount = data.montantZakat ?? totalWealth * 0.025;
-        alert(`Votre zakat s'élève à ${zakatAmount.toLocaleString()} ${zakatForm.currency}`);
+        alert(tr("Votre zakat s'élève à {montant}", { montant: `${zakatAmount.toLocaleString()} ${zakatForm.currency}` }));
         setShowZakatForm(false);
         loadZakatCalculations();
       } else {
-        alert('Erreur lors du calcul');
+        alert(tr("Erreur lors du calcul"));
       }
     } catch (error) {
       console.error('Erreur lors du calcul:', error);
-      alert('Erreur lors du calcul');
+      alert(tr("Erreur lors du calcul"));
     }
   };
 
@@ -812,7 +812,7 @@ export default function Zaka() {
                   <p className="text-sm text-blue-700">
                     <strong>{t('zaka.admin_view_badge')}</strong> {t('zaka.admin_view_poor_desc')}
                   </p>
-                  <button onClick={() => navigate('/admin/zakat')} className="mt-3 bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold px-4 py-2 rounded-lg">Gérer la liste</button>
+                  <button onClick={() => navigate('/admin/zakat')} className="mt-3 bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold px-4 py-2 rounded-lg">{tr("Gérer la liste")}</button>
                 </div>
               ) : (
                 <div className="mb-4 p-4 bg-green-50 rounded-lg">
@@ -824,7 +824,7 @@ export default function Zaka() {
               {loadErrors.poorPeople ? (
                 <div className="mb-4 p-4 bg-red-50 text-red-700 rounded-lg text-sm">{loadErrors.poorPeople}</div>
               ) : filteredPoorPeople.length === 0 && (
-                <div className="mb-4 p-4 bg-gray-50 text-gray-600 rounded-lg text-sm">Aucun bénéficiaire pour le moment.</div>
+                <div className="mb-4 p-4 bg-gray-50 text-gray-600 rounded-lg text-sm">{tr("Aucun bénéficiaire pour le moment.")}</div>
               )}
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
               {filteredPoorPeople.map((person) => (
@@ -853,7 +853,7 @@ export default function Zaka() {
                       {person.age > 0 && (
                         <div className="flex items-center text-sm text-gray-600">
                           <span className="mr-2">🎂</span>
-                          <span>{person.age} ans</span>
+                          <span>{person.age}{" "}{tr("ans")}</span>
                         </div>
                       )}
                       <div className="flex items-center text-sm text-gray-600">
@@ -1570,7 +1570,7 @@ export default function Zaka() {
                   onChange={(e) => setNewCommunity({...newCommunity, religion: e.target.value})}
                   className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
                 >
-                  <option value="Islam">Islam</option>
+                  <option value="Islam">{tr("Islam")}</option>
                 </select>
               </div>
               <div>
@@ -1595,7 +1595,7 @@ export default function Zaka() {
               </button>
               <button
                 onClick={() => {
-                  alert('Communauté créée !');
+                  alert(tr("Communauté créée !"));
                   setShowCreateCommunity(false);
                 }}
                 className="flex-1 bg-blue-600 hover:bg-blue-700 text-white py-2 px-4 rounded-lg transition-colors"
