@@ -6,6 +6,7 @@ import LogoEtablissement from "../components/LogoEtablissement";
 import { CouverturePhotoSite, GalerieVitrine } from "../components/PhotosVitrine";
 import { usePhotosSite } from "../utils/photosSite";
 import { useTraduction } from "../i18n/traduction";
+import { useEnteteEtablissement } from "../utils/entetePage";
 import type { EtablissementPublic, DonneesVitrine, PublicationScienceVitrine, MembreVitrine } from "../types/vitrine";
 import BoutonRetour from "../components/BoutonRetour";
 
@@ -28,6 +29,7 @@ export default function ScientifiqueVitrine() {
   const navigate = useNavigate();
   const { tr } = useTraduction();
   const [lab, setLab]         = useState<EtablissementPublic | null>(null);
+  useEnteteEtablissement(lab?.name, lab?.description);
   const [data, setData]       = useState<DonneesVitrine<{ publications: PublicationScienceVitrine[]; members: MembreVitrine[] }> | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError]     = useState<string | null>(null);

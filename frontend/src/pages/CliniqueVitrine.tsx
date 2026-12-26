@@ -6,6 +6,7 @@ import LogoEtablissement from "../components/LogoEtablissement";
 import { CouverturePhotoSite, GalerieVitrine } from "../components/PhotosVitrine";
 import { usePhotosSite } from "../utils/photosSite";
 import { useTraduction } from "../i18n/traduction";
+import { useEnteteEtablissement } from "../utils/entetePage";
 import type { EtablissementPublic } from "../types/vitrine";
 import type { AvisPatient, Personnel } from "../types/clinique";
 import BoutonRetour from "../components/BoutonRetour";
@@ -46,6 +47,7 @@ export default function CliniqueVitrine() {
   const navigate = useNavigate();
   const { tr } = useTraduction();
   const [clinic, setClinic] = useState<EtablissementPublic | null>(null);
+  useEnteteEtablissement(clinic?.name, clinic?.description);
   const [staff, setStaff] = useState<Personnel[]>([]);
   const [services, setServices] = useState<string[]>([]);
   const [hasPharmacy, setHasPharmacy] = useState(false);

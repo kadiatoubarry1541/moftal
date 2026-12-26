@@ -4,6 +4,7 @@ import { notifierMembreEtablissement } from '../utils/notificationsEtablissement
 import { authenticate } from '../middleware/auth.js';
 import { sansContacts } from '../utils/contactsPro.js';
 import { sequelize } from '../config/database.js';
+import { texteCourt, telephoneValide, dateValide } from '../utils/champsFormulaire.js';
 import { ensurePharmacyTable, ensureAppointmentRequestsTable, ensureTenantExtraColumns, ensureReviewsTable, preparerEnvoisPatient, ensureExamsTable } from './clinic-management.js';
 
 const router = express.Router();
@@ -224,8 +225,14 @@ router.post('/:tenantCode/quick-request', async (req, res) => {
   try {
     const { tenantCode } = req.params;
     await ensureAppointmentRequestsTable();
-    const { nom, telephone, service, date_souhaitee, motif } = req.body;
+    const nom = texteCourt(req.body?.nom, 150);
+    const telephone = texteCourt(req.body?.telephone, 50);
+    const service = texteCourt(req.body?.service, 100);
+    const date_souhaitee = texteCourt(req.body?.date_souhaitee, 30);
+    const motif = texteCourt(req.body?.motif, 2000);
     if (!nom || !telephone) return res.status(400).json({ success: false, message: 'Nom et téléphone requis.' });
+    if (!telephoneValide(telephone)) return res.status(400).json({ success: false, message: 'Numéro de téléphone invalide.' });
+    if (date_souhaitee && !dateValide(date_souhaitee)) return res.status(400).json({ success: false, message: 'Date invalide.' });
     // Seulement pour une clinique qui existe et est active (pas de demandes vers un code inventé)
     const [clinique] = await sequelize.query(
       `SELECT tenant_code FROM management_tenants WHERE tenant_code = :code AND is_active = true LIMIT 1`,

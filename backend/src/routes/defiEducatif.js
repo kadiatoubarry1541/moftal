@@ -2,7 +2,7 @@ import express from 'express';
 import { attraperErreursAsync } from '../utils/routerAsync.js';
 import multer from 'multer';
 import { Op } from 'sequelize';
-import { authenticate, requireAdmin } from '../middleware/auth.js';
+import { authenticate, requireAdmin, estAdminUtilisateur } from '../middleware/auth.js';
 import { Game, GamePlayer, GameQuestion, GameAnswer, GameDeposit, GameTransaction, User } from '../models/index.js';
 import { sequelize } from '../config/database.js';
 import { initGameModels } from '../models/initGameModels.js';
@@ -1054,6 +1054,14 @@ router.get('/games/:id/pending-answers', async (req, res) => {
 router.get('/games/:id/transactions', async (req, res) => {
   try {
     const { id } = req.params;
+
+    // Les montants d'un défi ne se montrent qu'à ses participants (et à l'administrateur)
+    const jeu = await Game.findByPk(id);
+    if (!jeu) return res.status(404).json({ success: false, message: 'Jeu non trouvé' });
+    const moi = req.user.numeroH;
+    const participe = [jeu.juryNumeroH, jeu.createdBy].includes(moi) || estAdminUtilisateur(req.user)
+      || !!(await GamePlayer.findOne({ where: { gameId: id, numeroH: moi } }));
+    if (!participe) return res.status(403).json({ success: false, message: 'Réservé aux participants de ce défi.' });
 
     const transactions = await GameTransaction.findAll({
       where: { gameId: id },

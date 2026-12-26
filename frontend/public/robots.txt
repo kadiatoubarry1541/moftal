@@ -1,4 +1,7 @@
 User-agent: *
 Allow: /
+Disallow: /admin
+Disallow: /gestion-
+Disallow: /espace-pro/
 
 Sitemap: https://moftal.com/api/sitemap.xml

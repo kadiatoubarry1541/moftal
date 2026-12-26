@@ -8,6 +8,7 @@ import LogoEtablissement from "../components/LogoEtablissement";
 import { CouverturePhotoSite, GalerieVitrine } from "../components/PhotosVitrine";
 import { usePhotosSite } from "../utils/photosSite";
 import { useTraduction } from "../i18n/traduction";
+import { useEnteteEtablissement } from "../utils/entetePage";
 import type { EtablissementPublic, DonneesVitrine, PlatVitrine } from "../types/vitrine";
 import BoutonRetour from "../components/BoutonRetour";
 
@@ -31,6 +32,7 @@ export default function RestaurantVitrine() {
   const navigate = useNavigate();
   const { tr } = useTraduction();
   const [resto, setResto]      = useState<EtablissementPublic | null>(null);
+  useEnteteEtablissement(resto?.name, resto?.description);
   const [data, setData]        = useState<DonneesVitrine<{ dishes: PlatVitrine[] }> | null>(null);
   const [loading, setLoading]  = useState(true);
   const [error, setError]      = useState<string | null>(null);

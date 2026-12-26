@@ -6,6 +6,7 @@ import LogoEtablissement from "../components/LogoEtablissement";
 import { CouverturePhotoSite, GalerieVitrine } from "../components/PhotosVitrine";
 import { usePhotosSite } from "../utils/photosSite";
 import { useTraduction } from "../i18n/traduction";
+import { useEnteteEtablissement } from "../utils/entetePage";
 import type { EtablissementPublic, DonneesVitrine, ImamVitrine, AnnonceVitrine, PredicationVitrine } from "../types/vitrine";
 import BoutonRetour from "../components/BoutonRetour";
 
@@ -25,6 +26,7 @@ export default function MosqueeVitrine() {
   const navigate = useNavigate();
   const { tr } = useTraduction();
   const [mosque, setMosque]   = useState<EtablissementPublic | null>(null);
+  useEnteteEtablissement(mosque?.name, mosque?.description);
   const [data, setData]       = useState<DonneesVitrine<{ imams: ImamVitrine[]; announcements: AnnonceVitrine[]; predications: PredicationVitrine[] }> | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError]     = useState<string | null>(null);

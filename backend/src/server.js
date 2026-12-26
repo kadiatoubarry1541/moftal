@@ -102,6 +102,7 @@ import sitemapRoutes from './routes/sitemap.js';
 import messageClientRoutes from './routes/messageClient.js';
 import { suivreErreursSql } from './utils/causeErreurSql.js';
 import { gestionStricte } from './middleware/gestionStricte.js';
+import { FORMULAIRES_PUBLICS, limiteParEtablissement, limiteTotale } from './middleware/limiteFormulaires.js';
 import { idempotence } from './middleware/idempotence.js';
 import { echecsSynchro } from './middleware/echecsSynchro.js';
 import quotasRoutes from './routes/quotas.js';
@@ -479,6 +480,8 @@ const limiteurCompte = rateLimit({
 app.post('/api/auth/login', limiteurConnexion, limiteurCompte);
 // Anti-robot (Cloudflare Turnstile) : création de compte et code « mot de passe oublié »
 app.post(['/api/auth/register', '/api/auth/register-quick', '/api/auth/forgot-password/verify'], verifierAntiRobot);
+// Formulaires sans compte (demandes, commandes, avis) : limités contre les robots
+app.post(FORMULAIRES_PUBLICS, limiteTotale, limiteParEtablissement);
 app.use('/api/auth', authRoutes);
 // Badges : gérés depuis l'espace admin (/api/admin/badges), réservés aux admins
 app.use('/api/admin/badges', badgeRoutes);

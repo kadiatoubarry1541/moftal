@@ -79,7 +79,11 @@ export function erreursDonnees(req, res, next) {
         && ERREURS_DE_DONNEES.some((r) => r.test(corps.message))) {
       res.status(400);
       const clair = MESSAGES.find(([r]) => r.test(corps.message));
-      if (clair) corps = { ...corps, message: clair[1], detail: corps.message };
+      if (clair) {
+        console.warn('Donnée refusée — %s %s :', req.method, req.originalUrl, corps.message);
+        const { error: _e, details: _d, ...reste } = corps;
+        corps = { ...reste, message: clair[1] };
+      }
     }
     // Même refus, mais la route l'a caché derrière « Erreur serveur lors de… » :
     // la vraie cause vient de la requête SQL refusée (utils/causeErreurSql.js)

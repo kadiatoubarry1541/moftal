@@ -8,6 +8,7 @@ import GaleriePhotosSite from "../components/ecole/GaleriePhotosSite";
 import { usePhotosSite } from "../utils/photosSite";
 import { getPhotoUrl } from "../utils/auth";
 import { useTraduction } from "../i18n/traduction";
+import { useEnteteEtablissement } from "../utils/entetePage";
 import type { EtablissementPublic, DonneesVitrine, TarifEcole, EnseignantVitrine, ClasseVitrine } from "../types/vitrine";
 import type { AvisEnseignement } from "../types/enseignement";
 import BoutonRetour from "../components/BoutonRetour";
@@ -40,6 +41,7 @@ export default function EcoleVitrine() {
   const navigate = useNavigate();
   const { tr, locale } = useTraduction();
   const [school, setSchool] = useState<EtablissementPublic | null>(null);
+  useEnteteEtablissement(school?.name, school?.description);
   const [data, setData]     = useState<DonneesVitrine<{ staff: EnseignantVitrine[]; classrooms: ClasseVitrine[]; feeTypes: TarifEcole[]; matieres: string[] }> | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError]   = useState<string | null>(null);

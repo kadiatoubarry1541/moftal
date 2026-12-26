@@ -8,6 +8,7 @@ import { CouverturePhotoSite, GalerieVitrine } from "../components/PhotosVitrine
 import { usePhotosSite } from "../utils/photosSite";
 import EcrireAuSite from "../components/EcrireAuSite";
 import { useTraduction } from "../i18n/traduction";
+import { useEnteteEtablissement } from "../utils/entetePage";
 import type { EtablissementPublic } from "../types/vitrine";
 import type { AvisCommerce, Produit } from "../types/commerce";
 import BoutonRetour from "../components/BoutonRetour";
@@ -53,6 +54,7 @@ export default function CommerceVitrine() {
   const { tr } = useTraduction();
 
   const [store, setStore]         = useState<EtablissementPublic | null>(null);
+  useEnteteEtablissement(store?.name, store?.description);
   const [products, setProducts]   = useState<Produit[]>([]);
   const [categories, setCategories] = useState<string[]>([]);
   const [loading, setLoading]     = useState(true);
