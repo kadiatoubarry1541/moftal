@@ -739,7 +739,7 @@ export default function InscriptionPro() {
                   <div className="p-4 bg-orange-50 dark:bg-orange-900/20 border-2 border-orange-200 dark:border-orange-700 rounded-xl">
                     <h3 className="font-bold text-orange-800 dark:text-orange-200 mb-4 flex items-center gap-2">
                       {tr("🍽️ Menu du restaurant")}
-                      <span className="text-xs font-normal text-orange-600 dark:text-orange-400">({tr(menuItems.length > 1 ? "{n} plats" : "{n} plat", { n: menuItems.length })}{" "}{tr("ajouté")}{menuItems.length > 1 ? "s" : ""})</span>
+                      <span className="text-xs font-normal text-orange-600 dark:text-orange-400">({tr(menuItems.length > 1 ? "{n} plats" : "{n} plat", { n: menuItems.length })}{" "}{tr("ajouté(s)")})</span>
                     </h3>
 
                     {/* Formulaire d'ajout d'un plat */}

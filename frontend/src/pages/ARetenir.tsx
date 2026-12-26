@@ -270,7 +270,7 @@ export default function ARetenir() {
     }
     if (!canPublishSection(sectionId)) {
       const required = SECTION_AGE_REQUIREMENTS[sectionId] || 25;
-      toast.error(`Vous devez avoir au moins ${required} ans pour publier cette section`);
+      toast.error(tr("Vous devez avoir au moins {n} ans pour publier cette section", { n: required }));
       return;
     }
 
@@ -377,7 +377,7 @@ export default function ARetenir() {
                 : s
             ));
           }
-          toast.success(`${type === 'photo' ? 'Photo' : 'Vidéo'} uploadée avec succès`);
+          toast.success(type === 'photo' ? tr("Photo ajoutée") : tr("Vidéo ajoutée"));
         }
       } else {
         const errorData = await response.json();
@@ -402,7 +402,7 @@ export default function ARetenir() {
       }
       return s;
     }));
-    toast.success(`${type === 'photo' ? 'Photo' : 'Vidéo'} supprimée`);
+    toast.success(type === 'photo' ? tr("Photo supprimée") : tr("Vidéo supprimée"));
   };
 
   const handleSaveAll = async () => {
@@ -562,7 +562,7 @@ export default function ARetenir() {
                     <textarea
                       value={section.content}
                       onChange={(e) => handleContentChange(section.id, e.target.value)}
-                      placeholder={`Racontez votre histoire pour cette section...\n\nExemple : ${section.description}`}
+                      placeholder={`${tr("Racontez votre histoire pour cette section...")}\n\n${tr("Exemple :")} ${tr(section.description)}`}
                       className="w-full min-h-[300px] px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-amber-500 focus:border-transparent resize-y font-serif text-gray-700 leading-relaxed"
                     />
                     <div className="mt-2 flex flex-col gap-2">

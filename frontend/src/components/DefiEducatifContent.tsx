@@ -203,7 +203,7 @@ export default function DefiEducatifContent({ userData }: DefiEducatifContentPro
       if (response.ok && gameData?.id) {
         setGame(gameData);
         setCurrentView('player');
-        addLog('system', `Bienvenue au défi de partage ! Total initial de 50 000 points. ${userNumeroH} doit poser une question.`);
+        addLog('system', tr("Bienvenue au défi de partage ! Total initial de 50 000 points. {nom} doit poser une question.", { nom: userNumeroH }));
         return;
       }
       alert(data.message || "Le jeu n'a pas pu être créé. Réessayez.");
@@ -243,7 +243,7 @@ export default function DefiEducatifContent({ userData }: DefiEducatifContentPro
 
       if (response.ok) {
         await loadGame(game.id);
-        addLog('system', `Un invité a rejoint le jeu : ${guestNumeroH.trim()}`);
+        addLog('system', tr("Un invité a rejoint le jeu : {nom}", { nom: guestNumeroH.trim() }));
         setGuestNumeroH('');
       } else {
         const d = await response.json().catch(() => ({}));
@@ -342,7 +342,7 @@ export default function DefiEducatifContent({ userData }: DefiEducatifContentPro
           setMediaRecorder(null);
         }
       }, limite);
-      addLog('system', `Enregistrement ${type === 'audio' ? 'audio' : 'vidéo'} démarré`);
+      addLog('system', tr("Enregistrement démarré"));
     } catch (error) {
       addLog('system', `Erreur : ${messageErreurMicro(error)}`);
     }
@@ -672,7 +672,7 @@ export default function DefiEducatifContent({ userData }: DefiEducatifContentPro
             <div className="space-y-4">
               <div className="bg-white/5 rounded-lg p-4">
                 <p className="text-sm text-white/70 mb-4">
-                  {userData ? `Connecté: ${userData.numeroH}` : tr("Non connecté")}
+                  {userData ? `${tr("Connecté :")} ${userData.numeroH}` : tr("Non connecté")}
                 </p>
                 <button
                   onClick={createGame}

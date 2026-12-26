@@ -384,7 +384,7 @@ export default function Inspir() {
     el.onloadedmetadata = () => {
       URL.revokeObjectURL(el.src);
       if (isFinite(el.duration) && el.duration > max) {
-        alert(type === 'video' ? 'La vidéo ne doit pas dépasser 1 minute.' : `L'audio ne doit pas dépasser ${DUREE_MAX_AUDIO} secondes.`);
+        alert(type === 'video' ? 'La vidéo ne doit pas dépasser 1 minute.' : tr("L'audio ne doit pas dépasser {n} secondes.", { n: DUREE_MAX_AUDIO }));
         return;
       }
       setMediaFile(file);
@@ -689,7 +689,7 @@ export default function Inspir() {
                     disabled={achatLivresLoading}
                     className="w-full py-4 rounded-xl font-bold text-white text-sm transition-all disabled:opacity-50"
                     style={{ background: 'linear-gradient(135deg,#f59e0b,#ea580c)' }}>
-                    {achatLivresLoading ? tr("Redirection vers le paiement...") : `📚 S'abonner pour ${prixLivres.toLocaleString()} GNF/an`}
+                    {achatLivresLoading ? tr("Redirection vers le paiement...") : tr("📚 S'abonner pour {prix} GNF/an", { prix: prixLivres.toLocaleString() })}
                   </button>
                   <p className="text-gray-400 text-xs">{tr("Paiement sécurisé · Orange Money · MTN MoMo · Carte")}</p>
                 </div>
@@ -710,7 +710,7 @@ export default function Inspir() {
                     type="text"
                     value={livreAuteur}
                     onChange={e => setLivreAuteur(e.target.value)}
-                    placeholder={`Auteur (par défaut : ${userData?.prenom} ${userData?.nomFamille})`}
+                    placeholder={tr("Auteur (par défaut : {nom})", { nom: `${userData?.prenom} ${userData?.nomFamille}` })}
                     className="w-full px-4 py-2 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-amber-400"
                   />
                   <textarea

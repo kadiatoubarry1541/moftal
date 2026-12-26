@@ -1,4 +1,5 @@
 ﻿import { useState, useEffect } from "react";
+import { useTraduction } from "../i18n/traduction";
 import AccesRefuseGestion from "../components/AccesRefuseGestion";
 import { useParams, useNavigate } from "react-router-dom";
 import { config } from "../config/api";
@@ -38,6 +39,7 @@ const STATUT_COLORS: Record<string, { bg: string; color: string; label: string }
 };
 
 export default function GestionScientifique() {
+  const { tr } = useTraduction()
   const [edition, setEdition] = useState<EditionFiche | null>(null);
   const { tenantCode } = useParams<{ tenantCode: string }>();
   const navigate = useNavigate();
@@ -87,7 +89,7 @@ export default function GestionScientifique() {
       setTenant(tData.tenant);
       const dData = await dRes.json();
       if (dData.success) setDash(dData);
-    } catch { setError("Erreur de connexion au serveur"); }
+    } catch { setError(tr("Erreur de connexion au serveur")); }
     setLoading(false);
   }
 
@@ -102,7 +104,7 @@ export default function GestionScientifique() {
     setSaving(false); setShowAddMember(false); setMForm({ nom: "", prenom: "", telephone: "", numero_h: "", titre: "Chercheur", domaine: "", institution: "" });
     loadMembers(); loadAll();
   }
-  async function deleteMember(id: number) { if (!confirm("Retirer ce chercheur ?")) return; if (!(await envoyerGestion(`${BASE(tenantCode!)}/members/${id}`, { method: "DELETE", headers: auth() }))) return; loadMembers(); loadAll(); }
+  async function deleteMember(id: number) { if (!confirm(tr("Retirer ce chercheur ?"))) return; if (!(await envoyerGestion(`${BASE(tenantCode!)}/members/${id}`, { method: "DELETE", headers: auth() }))) return; loadMembers(); loadAll(); }
 
   async function addPublication() {
     if (!pForm.titre.trim()) return; setSaving(true);
@@ -112,7 +114,7 @@ export default function GestionScientifique() {
     loadPublications(); loadAll();
   }
   async function updatePubStatut(id: number, statut: string) { if (!(await envoyerGestion(`${BASE(tenantCode!)}/publications/${id}/statut`, { method: "PATCH", headers: auth(), body: JSON.stringify({ statut }) }))) return; loadPublications(); loadAll(); }
-  async function deletePub(id: number) { if (!confirm("Supprimer cette publication ?")) return; if (!(await envoyerGestion(`${BASE(tenantCode!)}/publications/${id}`, { method: "DELETE", headers: auth() }))) return; loadPublications(); loadAll(); }
+  async function deletePub(id: number) { if (!confirm(tr("Supprimer cette publication ?"))) return; if (!(await envoyerGestion(`${BASE(tenantCode!)}/publications/${id}`, { method: "DELETE", headers: auth() }))) return; loadPublications(); loadAll(); }
 
   async function addProject() {
     if (!prjForm.titre.trim()) return; setSaving(true);
@@ -121,7 +123,7 @@ export default function GestionScientifique() {
     loadProjects(); loadAll();
   }
   async function updatePrjStatut(id: number, statut: string) { if (!(await envoyerGestion(`${BASE(tenantCode!)}/projects/${id}/statut`, { method: "PATCH", headers: auth(), body: JSON.stringify({ statut }) }))) return; loadProjects(); loadAll(); }
-  async function deleteProject(id: number) { if (!confirm("Supprimer ce projet ?")) return; if (!(await envoyerGestion(`${BASE(tenantCode!)}/projects/${id}`, { method: "DELETE", headers: auth() }))) return; loadProjects(); loadAll(); }
+  async function deleteProject(id: number) { if (!confirm(tr("Supprimer ce projet ?"))) return; if (!(await envoyerGestion(`${BASE(tenantCode!)}/projects/${id}`, { method: "DELETE", headers: auth() }))) return; loadProjects(); loadAll(); }
 
   async function addAnn() {
     if (!aForm.titre.trim() || !aForm.contenu.trim()) return; setSaving(true);
@@ -129,7 +131,7 @@ export default function GestionScientifique() {
     setSaving(false); setShowAddAnn(false); setAForm({ titre: "", contenu: "", type: "general" });
     loadAnnouncements(); loadAll();
   }
-  async function deleteAnn(id: number) { if (!confirm("Supprimer cette annonce ?")) return; if (!(await envoyerGestion(`${BASE(tenantCode!)}/announcements/${id}`, { method: "DELETE", headers: auth() }))) return; loadAnnouncements(); loadAll(); }
+  async function deleteAnn(id: number) { if (!confirm(tr("Supprimer cette annonce ?"))) return; if (!(await envoyerGestion(`${BASE(tenantCode!)}/announcements/${id}`, { method: "DELETE", headers: auth() }))) return; loadAnnouncements(); loadAll(); }
 
   if (loading) return <div style={{ display:"flex", alignItems:"center", justifyContent:"center", height:300 }}><div style={{ width:32, height:32, border:"3px solid #c7d2fe", borderTopColor:INDIGO, borderRadius:"50%", animation:"spin 0.8s linear infinite" }} /><style>{`@keyframes spin{to{transform:rotate(360deg)}}`}</style></div>;
   if (error) return <AccesRefuseGestion message={error} couleur={INDIGO} emoji="🔬" />;
@@ -163,16 +165,16 @@ export default function GestionScientifique() {
           <TenantLogo tenantCode={tenantCode} logoUrl={tenant?.logo_url} fallback="🔬" size={56} radius={12} style={{ background: "rgba(255,255,255,0.15)" }} />
           <div style={{ flex:1, minWidth:0, overflow:"hidden" }}>
             <div style={{ fontWeight:800, color:"white", fontSize:20, overflow:"hidden", textOverflow:"ellipsis", whiteSpace:"nowrap" }}>{tenant?.name || "Scientifiques"}</div>
-            <div style={{ fontSize:12, color:"rgba(255,255,255,0.75)", marginTop:2 }}>Scientifiques & Recherche</div>
+            <div style={{ fontSize:12, color:"rgba(255,255,255,0.75)", marginTop:2 }}>{tr("Scientifiques & Recherche")}</div>
           </div>
           <div className="gestion-entete-actions" style={{ display:"flex", gap:8, flexShrink:0 }}>
             <InstallAppButton name={tenant?.name} logoUrl={tenant?.logo_url} themeColor={INDIGO} />
-            <button className="gestion-btn-secondary" onClick={() => navigate(`/scientifique/${tenantCode}`)} style={{ background:"rgba(255,255,255,0.15)", color:"white", border:"1px solid rgba(255,255,255,0.3)", borderRadius:8, padding:"8px 14px", cursor:"pointer", fontWeight:600, fontSize:13 }}>🌐 Vitrine</button>
-            <button onClick={() => goToMoftal(navigate)} title="Retour sur Moftal" style={{ display: "inline-flex", alignItems: "center", gap: 6, whiteSpace: "nowrap", background:"rgba(255,255,255,0.15)", color:"white", border:"none", borderRadius:8, padding:"8px 16px", cursor:"pointer", fontWeight:600, fontSize:13 }}><MoftalMark /> Moftal</button>
+            <button className="gestion-btn-secondary" onClick={() => navigate(`/scientifique/${tenantCode}`)} style={{ background:"rgba(255,255,255,0.15)", color:"white", border:"1px solid rgba(255,255,255,0.3)", borderRadius:8, padding:"8px 14px", cursor:"pointer", fontWeight:600, fontSize:13 }}>{tr("🌐 Vitrine")}</button>
+            <button onClick={() => goToMoftal(navigate)} title={tr("Retour sur Moftal")} style={{ display: "inline-flex", alignItems: "center", gap: 6, whiteSpace: "nowrap", background:"rgba(255,255,255,0.15)", color:"white", border:"none", borderRadius:8, padding:"8px 16px", cursor:"pointer", fontWeight:600, fontSize:13 }}><MoftalMark /> Moftal</button>
           </div>
         </div>
         <div style={{ display:"flex", gap:4, overflowX:"auto" }}>
-          {TABS.map(t => <button key={t.key} onClick={() => setTab(t.key)} style={{ padding:"10px 18px", background:tab===t.key?"white":"transparent", color:tab===t.key?INDIGO:"rgba(255,255,255,0.8)", border:"none", borderRadius:"8px 8px 0 0", cursor:"pointer", fontWeight:tab===t.key?700:500, fontSize:13, whiteSpace:"nowrap", display:"flex", alignItems:"center", gap:6 }}><span>{t.emoji}</span>{t.label}</button>)}
+          {TABS.map(t => <button key={t.key} onClick={() => setTab(t.key)} style={{ padding:"10px 18px", background:tab===t.key?"white":"transparent", color:tab===t.key?INDIGO:"rgba(255,255,255,0.8)", border:"none", borderRadius:"8px 8px 0 0", cursor:"pointer", fontWeight:tab===t.key?700:500, fontSize:13, whiteSpace:"nowrap", display:"flex", alignItems:"center", gap:6 }}><span>{t.emoji}</span>{tr(t.label)}</button>)}
         </div>
       </div>
 
@@ -192,7 +194,7 @@ export default function GestionScientifique() {
               ].map((s,i) => (
                 <div key={i} style={{ background:"white", borderRadius:12, border:"1px solid #e2e8f0", padding:"16px 18px", borderLeft:`3px solid ${s.color}`, boxShadow:"0 1px 3px rgba(0,0,0,0.05)" }}>
                   <div style={{ display:"flex", alignItems:"center", justifyContent:"space-between", marginBottom:10 }}>
-                    <span style={{ fontSize:11, fontWeight:600, color:"#64748b", textTransform:"uppercase", letterSpacing:"0.05em" }}>{s.label}</span>
+                    <span style={{ fontSize:11, fontWeight:600, color:"#64748b", textTransform:"uppercase", letterSpacing:"0.05em" }}>{tr(s.label)}</span>
                     <div style={{ width:30, height:30, borderRadius:8, background:s.bg, display:"flex", alignItems:"center", justifyContent:"center" }}>
                       <svg width="14" height="14" fill="none" stroke={s.color} strokeWidth={1.8} viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d={s.icon} /></svg>
                     </div>
@@ -205,9 +207,9 @@ export default function GestionScientifique() {
             {/* Banner recherche */}
             <div style={{ background:"linear-gradient(135deg,#312e81,#4338ca)", borderRadius:14, padding:"18px 24px", color:"white", display:"flex", alignItems:"center", justifyContent:"space-between", boxShadow:"0 4px 20px rgba(67,56,202,0.35)" }}>
               <div>
-                <div style={{ fontSize:11, fontWeight:600, opacity:0.75, textTransform:"uppercase", letterSpacing:"0.05em", marginBottom:4 }}>Réseau de recherche</div>
-                <div style={{ fontSize:26, fontWeight:800 }}>{dash.totalMembers ?? 0} chercheurs actifs</div>
-                <div style={{ fontSize:12, opacity:0.7, marginTop:4 }}>{dash.totalPublications ?? 0} publications · {dash.projetsEnCours ?? 0} projets en cours</div>
+                <div style={{ fontSize:11, fontWeight:600, opacity:0.75, textTransform:"uppercase", letterSpacing:"0.05em", marginBottom:4 }}>{tr("Réseau de recherche")}</div>
+                <div style={{ fontSize:26, fontWeight:800 }}>{dash.totalMembers ?? 0}{" "}{tr("chercheurs actifs")}</div>
+                <div style={{ fontSize:12, opacity:0.7, marginTop:4 }}>{dash.totalPublications ?? 0}{" "}{tr("publications ·")}{" "}{dash.projetsEnCours ?? 0}{" "}{tr("projets en cours")}</div>
               </div>
               <div style={{ width:52, height:52, borderRadius:"50%", background:"rgba(255,255,255,0.15)", display:"flex", alignItems:"center", justifyContent:"center" }}>
                 <svg width="24" height="24" fill="none" stroke="white" strokeWidth={1.8} viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" /></svg>
@@ -216,7 +218,7 @@ export default function GestionScientifique() {
 
             {/* Actions rapides */}
             <div style={{ background:"white", borderRadius:12, border:"1px solid #e2e8f0", padding:"16px 20px" }}>
-              <div style={{ fontSize:13, fontWeight:700, color:"#0f172a", marginBottom:12 }}>Actions rapides</div>
+              <div style={{ fontSize:13, fontWeight:700, color:"#0f172a", marginBottom:12 }}>{tr("Actions rapides")}</div>
               <div style={{ display:"grid", gridTemplateColumns:"repeat(4,1fr)", gap:8 }}>
                 {[
                   { label:"Ajouter chercheur", tab:"members",       emoji:"🔬" },
@@ -229,7 +231,7 @@ export default function GestionScientifique() {
                     onMouseEnter={e=>{(e.currentTarget as HTMLElement).style.background=INDIGO;}}
                     onMouseLeave={e=>{(e.currentTarget as HTMLElement).style.background=INDIGO_BG;}}>
                     <span style={{ fontSize:22 }}>{a.emoji}</span>
-                    <span style={{ fontSize:11, fontWeight:600, color:INDIGO }}>{a.label}</span>
+                    <span style={{ fontSize:11, fontWeight:600, color:INDIGO }}>{tr(a.label)}</span>
                   </button>
                 ))}
               </div>
@@ -239,8 +241,8 @@ export default function GestionScientifique() {
             {dash.recentPublications?.length > 0 ? (
               <div style={{ background:"white", borderRadius:12, border:"1px solid #e2e8f0", overflow:"hidden" }}>
                 <div style={{ padding:"14px 20px", borderBottom:"1px solid #f1f5f9", display:"flex", justifyContent:"space-between", alignItems:"center" }}>
-                  <span style={{ fontWeight:700, fontSize:14, color:"#0f172a" }}>Publications récentes</span>
-                  <button onClick={()=>setTab("publications")} style={{ fontSize:12, color:INDIGO, background:"none", border:"none", cursor:"pointer", fontWeight:600 }}>Voir toutes →</button>
+                  <span style={{ fontWeight:700, fontSize:14, color:"#0f172a" }}>{tr("Publications récentes")}</span>
+                  <button onClick={()=>setTab("publications")} style={{ fontSize:12, color:INDIGO, background:"none", border:"none", cursor:"pointer", fontWeight:600 }}>{tr("Voir toutes →")}</button>
                 </div>
                 {dash.recentPublications.map((p) =>{
                   const sc=STATUT_COLORS[p.statut]||STATUT_COLORS.en_cours;
@@ -253,7 +255,7 @@ export default function GestionScientifique() {
                         <div style={{ fontWeight:600, color:"#0f172a", fontSize:13, overflow:"hidden", textOverflow:"ellipsis", whiteSpace:"nowrap" }}>{p.titre}</div>
                         <div style={{ fontSize:11, color:"#64748b" }}>{p.auteur_nom||"Auteur"} · {fmtDate(p.date_pub)} · {p.type_pub}</div>
                       </div>
-                      <span style={{ padding:"3px 10px", background:sc.bg, color:sc.color, borderRadius:20, fontSize:11, fontWeight:600, flexShrink:0 }}>{sc.label}</span>
+                      <span style={{ padding:"3px 10px", background:sc.bg, color:sc.color, borderRadius:20, fontSize:11, fontWeight:600, flexShrink:0 }}>{tr(sc.label)}</span>
                     </div>
                   );
                 })}
@@ -261,7 +263,7 @@ export default function GestionScientifique() {
             ) : (
               <div style={{ textAlign:"center", padding:"40px", color:"#94a3b8" }}>
                 <div style={{ fontSize:48 }}>🔬</div>
-                <div style={{ fontSize:13, marginTop:8 }}>Aucune donnée. Commencez par ajouter des chercheurs.</div>
+                <div style={{ fontSize:13, marginTop:8 }}>{tr("Aucune donnée. Commencez par ajouter des chercheurs.")}</div>
               </div>
             )}
           </div>
@@ -270,29 +272,29 @@ export default function GestionScientifique() {
         {tab === "members" && (
           <div style={{ animation:"fadeIn 0.2s ease" }}>
             <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center", marginBottom:20 }}>
-              <h2 style={{ margin:0, fontSize:17, fontWeight:800 }}>Chercheurs & scientifiques ({members.length})</h2>
-              <button onClick={() => setShowAddMember(true)} style={btnP}>+ Ajouter</button>
+              <h2 style={{ margin:0, fontSize:17, fontWeight:800 }}>{tr("Chercheurs & scientifiques (")}{members.length})</h2>
+              <button onClick={() => setShowAddMember(true)} style={btnP}>{tr("+ Ajouter")}</button>
             </div>
             {showAddMember && (
               <div style={{ background:INDIGO_BG, border:`1px solid ${INDIGO_BORDER}`, borderRadius:12, padding:"20px 24px", marginBottom:20 }}>
-                <h3 style={{ margin:"0 0 16px", fontSize:15, fontWeight:700, color:"#3730a3" }}>Nouveau chercheur</h3>
+                <h3 style={{ margin:"0 0 16px", fontSize:15, fontWeight:700, color:"#3730a3" }}>{tr("Nouveau chercheur")}</h3>
                 <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:12 }}>
-                  <div><label style={lbl}>Nom *</label><input value={mForm.nom} onChange={e => setMForm({...mForm, nom:e.target.value})} placeholder="Nom" style={inp} /></div>
-                  <div><label style={lbl}>Prénom</label><input value={mForm.prenom} onChange={e => setMForm({...mForm, prenom:e.target.value})} placeholder="Prénom" style={inp} /></div>
-                  <div><label style={lbl}>Téléphone</label><input value={mForm.telephone} onChange={e => setMForm({...mForm, telephone:e.target.value})} placeholder="+224..." style={inp} /></div>
-                  <div><label style={lbl}>Numéro H</label><input value={mForm.numero_h} onChange={e => setMForm({...mForm, numero_h:e.target.value})} placeholder="Optionnel" style={inp} /></div>
-                  <div><label style={lbl}>Titre</label><select value={mForm.titre} onChange={e => setMForm({...mForm, titre:e.target.value})} style={inp}><option>Chercheur</option><option>Docteur</option><option>Professeur</option><option>Ingénieur</option><option>Étudiant doctorat</option></select></div>
-                  <div><label style={lbl}>Domaine</label><input value={mForm.domaine} onChange={e => setMForm({...mForm, domaine:e.target.value})} placeholder="Ex: Médecine, Physique..." style={inp} /></div>
-                  <div style={{ gridColumn:"1/-1" }}><label style={lbl}>Institution</label><input value={mForm.institution} onChange={e => setMForm({...mForm, institution:e.target.value})} placeholder="Université, laboratoire..." style={inp} /></div>
+                  <div><label style={lbl}>{tr("Nom *")}</label><input value={mForm.nom} onChange={e => setMForm({...mForm, nom:e.target.value})} placeholder={tr("Nom")} style={inp} /></div>
+                  <div><label style={lbl}>{tr("Prénom")}</label><input value={mForm.prenom} onChange={e => setMForm({...mForm, prenom:e.target.value})} placeholder={tr("Prénom")} style={inp} /></div>
+                  <div><label style={lbl}>{tr("Téléphone")}</label><input value={mForm.telephone} onChange={e => setMForm({...mForm, telephone:e.target.value})} placeholder="+224..." style={inp} /></div>
+                  <div><label style={lbl}>{tr("Numéro H")}</label><input value={mForm.numero_h} onChange={e => setMForm({...mForm, numero_h:e.target.value})} placeholder={tr("Optionnel")} style={inp} /></div>
+                  <div><label style={lbl}>{tr("Titre")}</label><select value={mForm.titre} onChange={e => setMForm({...mForm, titre:e.target.value})} style={inp}><option value="Chercheur">{tr("Chercheur")}</option><option value="Docteur">{tr("Docteur")}</option><option value="Professeur">{tr("Professeur")}</option><option value="Ingénieur">{tr("Ingénieur")}</option><option value="Étudiant doctorat">{tr("Étudiant doctorat")}</option></select></div>
+                  <div><label style={lbl}>{tr("Domaine")}</label><input value={mForm.domaine} onChange={e => setMForm({...mForm, domaine:e.target.value})} placeholder={tr("Ex: Médecine, Physique...")} style={inp} /></div>
+                  <div style={{ gridColumn:"1/-1" }}><label style={lbl}>{tr("Institution")}</label><input value={mForm.institution} onChange={e => setMForm({...mForm, institution:e.target.value})} placeholder={tr("Université, laboratoire...")} style={inp} /></div>
                 </div>
                 <div style={{ display:"flex", gap:10, marginTop:16 }}>
-                  <button onClick={addMember} disabled={saving} style={btnP}>{saving?"Enregistrement...":"Enregistrer"}</button>
-                  <button onClick={() => setShowAddMember(false)} style={btnS}>Annuler</button>
+                  <button onClick={addMember} disabled={saving} style={btnP}>{saving?tr("Enregistrement..."):tr("Enregistrer")}</button>
+                  <button onClick={() => setShowAddMember(false)} style={btnS}>{tr("Annuler")}</button>
                 </div>
               </div>
             )}
             <div style={{ display:"flex", flexDirection:"column", gap:8 }}>
-              {members.length === 0 && <div style={{ textAlign:"center", padding:"40px", color:"#94a3b8" }}>Aucun chercheur enregistré</div>}
+              {members.length === 0 && <div style={{ textAlign:"center", padding:"40px", color:"#94a3b8" }}>{tr("Aucun chercheur enregistré")}</div>}
               {members.map((m) => (
                 <div key={m.id} style={{ background:"white", border:`1px solid ${INDIGO_BORDER}`, borderRadius:10, padding:"14px 18px", display: "flex", flexWrap: "wrap", alignItems:"center", gap:14 }}>
                   <div style={{ width:42, height:42, borderRadius:10, background:INDIGO_BG, display:"flex", alignItems:"center", justifyContent:"center", fontSize:22 }}>🔬</div>
@@ -301,8 +303,8 @@ export default function GestionScientifique() {
                     <div style={{ fontSize:12, color:"#64748b", marginTop:2 }}>{m.domaine} {m.institution ? `· ${m.institution}` : ""} {m.telephone ? `· ${m.telephone}` : ""}</div>
                   </div>
                   {m.numero_h && <span style={{ fontFamily:"monospace", fontSize:11, background:"#f1f5f9", color:"#64748b", padding:"2px 8px", borderRadius:6 }}>{m.numero_h}</span>}
-                  {peutGerer && <button onClick={() => setEdition({ titre: "Modifier", url: `${BASE(tenantCode!)}/members/${m.id}`, item: m, colonnes: ["nom", "prenom", "telephone", "numero_h", "titre", "domaine", "institution"], onSaved: () => { loadMembers(); loadAll(); loadPublications(); loadAll(); } })} style={{ background: "none", border: "1px solid #e2e8f0", borderRadius: 6, padding: "3px 8px", cursor: "pointer", fontSize: 12, color: "#475569", marginRight: 6 }}>✏️ Modifier</button>}
-                  {peutGerer && <button onClick={() => deleteMember(m.id)} style={{ background:"#fee2e2", color:"#dc2626", border:"none", borderRadius:6, padding:"5px 10px", cursor:"pointer", fontSize:12, fontWeight:600 }}>Retirer</button>}
+                  {peutGerer && <button onClick={() => setEdition({ titre: "Modifier", url: `${BASE(tenantCode!)}/members/${m.id}`, item: m, colonnes: ["nom", "prenom", "telephone", "numero_h", "titre", "domaine", "institution"], onSaved: () => { loadMembers(); loadAll(); loadPublications(); loadAll(); } })} style={{ background: "none", border: "1px solid #e2e8f0", borderRadius: 6, padding: "3px 8px", cursor: "pointer", fontSize: 12, color: "#475569", marginRight: 6 }}>{tr("✏️ Modifier")}</button>}
+                  {peutGerer && <button onClick={() => deleteMember(m.id)} style={{ background:"#fee2e2", color:"#dc2626", border:"none", borderRadius:6, padding:"5px 10px", cursor:"pointer", fontSize:12, fontWeight:600 }}>{tr("Retirer")}</button>}
                 </div>
               ))}
             </div>
@@ -312,29 +314,29 @@ export default function GestionScientifique() {
         {tab === "publications" && (
           <div style={{ animation:"fadeIn 0.2s ease" }}>
             <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center", marginBottom:20 }}>
-              <h2 style={{ margin:0, fontSize:17, fontWeight:800 }}>Publications & travaux ({publications.length})</h2>
-              <button onClick={() => setShowAddPub(true)} style={btnP}>+ Nouvelle publication</button>
+              <h2 style={{ margin:0, fontSize:17, fontWeight:800 }}>{tr("Publications & travaux (")}{publications.length})</h2>
+              <button onClick={() => setShowAddPub(true)} style={btnP}>{tr("+ Nouvelle publication")}</button>
             </div>
             {showAddPub && (
               <div style={{ background:INDIGO_BG, border:`1px solid ${INDIGO_BORDER}`, borderRadius:12, padding:"20px 24px", marginBottom:20 }}>
-                <h3 style={{ margin:"0 0 16px", fontSize:15, fontWeight:700, color:"#3730a3" }}>Nouvelle publication</h3>
+                <h3 style={{ margin:"0 0 16px", fontSize:15, fontWeight:700, color:"#3730a3" }}>{tr("Nouvelle publication")}</h3>
                 <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:12 }}>
-                  <div style={{ gridColumn:"1/-1" }}><label style={lbl}>Titre *</label><input value={pForm.titre} onChange={e => setPForm({...pForm, titre:e.target.value})} placeholder="Titre de la publication" style={inp} /></div>
-                  <div><label style={lbl}>Auteur</label><select value={pForm.auteur_id} onChange={e => setPForm({...pForm, auteur_id:e.target.value})} style={inp}><option value="">— Non précisé —</option>{members.map((m) => <option key={m.id} value={m.id}>{m.nom} {m.prenom}</option>)}</select></div>
-                  <div><label style={lbl}>Type</label><select value={pForm.type_pub} onChange={e => setPForm({...pForm, type_pub:e.target.value})} style={inp}><option value="article">Article</option><option value="these">Thèse</option><option value="rapport">Rapport</option><option value="brevet">Brevet</option><option value="communication">Communication</option></select></div>
-                  <div><label style={lbl}>Domaine</label><input value={pForm.domaine} onChange={e => setPForm({...pForm, domaine:e.target.value})} placeholder="Médecine, Physique..." style={inp} /></div>
-                  <div><label style={lbl}>Statut</label><select value={pForm.statut} onChange={e => setPForm({...pForm, statut:e.target.value})} style={inp}><option value="en_cours">En cours</option><option value="soumis">Soumis</option><option value="publie">Publié</option></select></div>
-                  <div><label style={lbl}>Date</label><input type="date" value={pForm.date_pub} onChange={e => setPForm({...pForm, date_pub:e.target.value})} style={inp} /></div>
-                  <div style={{ gridColumn:"1/-1" }}><label style={lbl}>Résumé</label><textarea value={pForm.resume} onChange={e => setPForm({...pForm, resume:e.target.value})} rows={3} placeholder="Résumé de la publication..." style={{...inp, resize:"vertical"}} /></div>
+                  <div style={{ gridColumn:"1/-1" }}><label style={lbl}>{tr("Titre *")}</label><input value={pForm.titre} onChange={e => setPForm({...pForm, titre:e.target.value})} placeholder={tr("Titre de la publication")} style={inp} /></div>
+                  <div><label style={lbl}>{tr("Auteur")}</label><select value={pForm.auteur_id} onChange={e => setPForm({...pForm, auteur_id:e.target.value})} style={inp}><option value="">{tr("— Non précisé —")}</option>{members.map((m) => <option key={m.id} value={m.id}>{m.nom} {m.prenom}</option>)}</select></div>
+                  <div><label style={lbl}>{tr("Type")}</label><select value={pForm.type_pub} onChange={e => setPForm({...pForm, type_pub:e.target.value})} style={inp}><option value="article">{tr("Article")}</option><option value="these">{tr("Thèse")}</option><option value="rapport">{tr("Rapport")}</option><option value="brevet">{tr("Brevet")}</option><option value="communication">{tr("Communication")}</option></select></div>
+                  <div><label style={lbl}>{tr("Domaine")}</label><input value={pForm.domaine} onChange={e => setPForm({...pForm, domaine:e.target.value})} placeholder={tr("Médecine, Physique...")} style={inp} /></div>
+                  <div><label style={lbl}>{tr("Statut")}</label><select value={pForm.statut} onChange={e => setPForm({...pForm, statut:e.target.value})} style={inp}><option value="en_cours">{tr("En cours")}</option><option value="soumis">{tr("Soumis")}</option><option value="publie">{tr("Publié")}</option></select></div>
+                  <div><label style={lbl}>{tr("Date")}</label><input type="date" value={pForm.date_pub} onChange={e => setPForm({...pForm, date_pub:e.target.value})} style={inp} /></div>
+                  <div style={{ gridColumn:"1/-1" }}><label style={lbl}>{tr("Résumé")}</label><textarea value={pForm.resume} onChange={e => setPForm({...pForm, resume:e.target.value})} rows={3} placeholder={tr("Résumé de la publication...")} style={{...inp, resize:"vertical"}} /></div>
                 </div>
                 <div style={{ display:"flex", gap:10, marginTop:16 }}>
-                  <button onClick={addPublication} disabled={saving} style={btnP}>{saving?"Enregistrement...":"Enregistrer"}</button>
-                  <button onClick={() => setShowAddPub(false)} style={btnS}>Annuler</button>
+                  <button onClick={addPublication} disabled={saving} style={btnP}>{saving?tr("Enregistrement..."):tr("Enregistrer")}</button>
+                  <button onClick={() => setShowAddPub(false)} style={btnS}>{tr("Annuler")}</button>
                 </div>
               </div>
             )}
             <div style={{ display:"flex", flexDirection:"column", gap:10 }}>
-              {publications.length === 0 && <div style={{ textAlign:"center", padding:"40px", color:"#94a3b8" }}>Aucune publication enregistrée</div>}
+              {publications.length === 0 && <div style={{ textAlign:"center", padding:"40px", color:"#94a3b8" }}>{tr("Aucune publication enregistrée")}</div>}
               {publications.map((p) => {
                 const sc = STATUT_COLORS[p.statut] || STATUT_COLORS.en_cours;
                 return (
@@ -343,10 +345,10 @@ export default function GestionScientifique() {
                       <div style={{ fontWeight:700, color:"#0f172a", fontSize:15 }}>{p.titre}</div>
                       <div style={{ display: "flex", flexWrap: "wrap", gap:6 }}>
                         <select value={p.statut} onChange={e => updatePubStatut(p.id, e.target.value)} style={{ padding:"3px 8px", border:`1px solid ${sc.color}33`, borderRadius:8, fontSize:12, color:sc.color, background:sc.bg, fontWeight:600, cursor:"pointer" }}>
-                          <option value="en_cours">En cours</option><option value="soumis">Soumis</option><option value="publie">Publié</option><option value="rejete">Rejeté</option>
+                          <option value="en_cours">{tr("En cours")}</option><option value="soumis">{tr("Soumis")}</option><option value="publie">{tr("Publié")}</option><option value="rejete">{tr("Rejeté")}</option>
                         </select>
-                        {peutGerer && <button onClick={() => setEdition({ titre: "Modifier", url: `${BASE(tenantCode!)}/publications/${p.id}`, item: p, colonnes: ["auteur_id", "auteur_nom", "titre", "type_pub", "domaine", "statut", "date_pub", "resume"], onSaved: () => { loadPublications(); loadAll(); loadProjects(); loadAll(); } })} style={{ background: "none", border: "1px solid #e2e8f0", borderRadius: 6, padding: "3px 8px", cursor: "pointer", fontSize: 12, color: "#475569", marginRight: 6 }}>✏️ Modifier</button>}
-                        {peutGerer && <button onClick={() => deletePub(p.id)} style={{ background:"#fee2e2", color:"#dc2626", border:"none", borderRadius:6, padding:"4px 10px", cursor:"pointer", fontSize:12 }}>Suppr.</button>}
+                        {peutGerer && <button onClick={() => setEdition({ titre: "Modifier", url: `${BASE(tenantCode!)}/publications/${p.id}`, item: p, colonnes: ["auteur_id", "auteur_nom", "titre", "type_pub", "domaine", "statut", "date_pub", "resume"], onSaved: () => { loadPublications(); loadAll(); loadProjects(); loadAll(); } })} style={{ background: "none", border: "1px solid #e2e8f0", borderRadius: 6, padding: "3px 8px", cursor: "pointer", fontSize: 12, color: "#475569", marginRight: 6 }}>{tr("✏️ Modifier")}</button>}
+                        {peutGerer && <button onClick={() => deletePub(p.id)} style={{ background:"#fee2e2", color:"#dc2626", border:"none", borderRadius:6, padding:"4px 10px", cursor:"pointer", fontSize:12 }}>{tr("Suppr.")}</button>}
                       </div>
                     </div>
                     <div style={{ fontSize:12, color:"#64748b", marginBottom:4 }}>
@@ -364,29 +366,29 @@ export default function GestionScientifique() {
         {tab === "projects" && (
           <div style={{ animation:"fadeIn 0.2s ease" }}>
             <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center", marginBottom:20 }}>
-              <h2 style={{ margin:0, fontSize:17, fontWeight:800 }}>Projets de recherche ({projects.length})</h2>
-              <button onClick={() => setShowAddProject(true)} style={btnP}>+ Nouveau projet</button>
+              <h2 style={{ margin:0, fontSize:17, fontWeight:800 }}>{tr("Projets de recherche (")}{projects.length})</h2>
+              <button onClick={() => setShowAddProject(true)} style={btnP}>{tr("+ Nouveau projet")}</button>
             </div>
             {showAddProject && (
               <div style={{ background:INDIGO_BG, border:`1px solid ${INDIGO_BORDER}`, borderRadius:12, padding:"20px 24px", marginBottom:20 }}>
-                <h3 style={{ margin:"0 0 16px", fontSize:15, fontWeight:700, color:"#3730a3" }}>Nouveau projet de recherche</h3>
+                <h3 style={{ margin:"0 0 16px", fontSize:15, fontWeight:700, color:"#3730a3" }}>{tr("Nouveau projet de recherche")}</h3>
                 <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:12 }}>
-                  <div style={{ gridColumn:"1/-1" }}><label style={lbl}>Titre *</label><input value={prjForm.titre} onChange={e => setPrjForm({...prjForm, titre:e.target.value})} placeholder="Titre du projet" style={inp} /></div>
-                  <div style={{ gridColumn:"1/-1" }}><label style={lbl}>Description</label><textarea value={prjForm.description} onChange={e => setPrjForm({...prjForm, description:e.target.value})} rows={2} style={{...inp, resize:"vertical"}} /></div>
-                  <div><label style={lbl}>Responsable</label><input value={prjForm.responsable} onChange={e => setPrjForm({...prjForm, responsable:e.target.value})} placeholder="Nom du responsable" style={inp} /></div>
-                  <div><label style={lbl}>Statut</label><select value={prjForm.statut} onChange={e => setPrjForm({...prjForm, statut:e.target.value})} style={inp}><option value="planifie">Planifié</option><option value="en_cours">En cours</option><option value="termine">Terminé</option><option value="suspendu">Suspendu</option></select></div>
-                  <div><label style={lbl}>Date début</label><input type="date" value={prjForm.date_debut} onChange={e => setPrjForm({...prjForm, date_debut:e.target.value})} style={inp} /></div>
-                  <div><label style={lbl}>Date fin</label><input type="date" value={prjForm.date_fin} onChange={e => setPrjForm({...prjForm, date_fin:e.target.value})} style={inp} /></div>
-                  <div style={{ gridColumn:"1/-1" }}><label style={lbl}>Budget (GNF)</label><input type="number" value={prjForm.budget} onChange={e => setPrjForm({...prjForm, budget:e.target.value})} placeholder="0" style={inp} /></div>
+                  <div style={{ gridColumn:"1/-1" }}><label style={lbl}>{tr("Titre *")}</label><input value={prjForm.titre} onChange={e => setPrjForm({...prjForm, titre:e.target.value})} placeholder={tr("Titre du projet")} style={inp} /></div>
+                  <div style={{ gridColumn:"1/-1" }}><label style={lbl}>{tr("Description")}</label><textarea value={prjForm.description} onChange={e => setPrjForm({...prjForm, description:e.target.value})} rows={2} style={{...inp, resize:"vertical"}} /></div>
+                  <div><label style={lbl}>{tr("Responsable")}</label><input value={prjForm.responsable} onChange={e => setPrjForm({...prjForm, responsable:e.target.value})} placeholder={tr("Nom du responsable")} style={inp} /></div>
+                  <div><label style={lbl}>{tr("Statut")}</label><select value={prjForm.statut} onChange={e => setPrjForm({...prjForm, statut:e.target.value})} style={inp}><option value="planifie">{tr("Planifié")}</option><option value="en_cours">{tr("En cours")}</option><option value="termine">{tr("Terminé")}</option><option value="suspendu">{tr("Suspendu")}</option></select></div>
+                  <div><label style={lbl}>{tr("Date début")}</label><input type="date" value={prjForm.date_debut} onChange={e => setPrjForm({...prjForm, date_debut:e.target.value})} style={inp} /></div>
+                  <div><label style={lbl}>{tr("Date fin")}</label><input type="date" value={prjForm.date_fin} onChange={e => setPrjForm({...prjForm, date_fin:e.target.value})} style={inp} /></div>
+                  <div style={{ gridColumn:"1/-1" }}><label style={lbl}>{tr("Budget (GNF)")}</label><input type="number" value={prjForm.budget} onChange={e => setPrjForm({...prjForm, budget:e.target.value})} placeholder="0" style={inp} /></div>
                 </div>
                 <div style={{ display:"flex", gap:10, marginTop:16 }}>
-                  <button onClick={addProject} disabled={saving} style={btnP}>{saving?"Enregistrement...":"Enregistrer"}</button>
-                  <button onClick={() => setShowAddProject(false)} style={btnS}>Annuler</button>
+                  <button onClick={addProject} disabled={saving} style={btnP}>{saving?tr("Enregistrement..."):tr("Enregistrer")}</button>
+                  <button onClick={() => setShowAddProject(false)} style={btnS}>{tr("Annuler")}</button>
                 </div>
               </div>
             )}
             <div style={{ display:"flex", flexDirection:"column", gap:10 }}>
-              {projects.length === 0 && <div style={{ textAlign:"center", padding:"40px", color:"#94a3b8" }}>Aucun projet enregistré</div>}
+              {projects.length === 0 && <div style={{ textAlign:"center", padding:"40px", color:"#94a3b8" }}>{tr("Aucun projet enregistré")}</div>}
               {projects.map((p) => {
                 const sc = STATUT_COLORS[p.statut] || STATUT_COLORS.en_cours;
                 return (
@@ -395,10 +397,10 @@ export default function GestionScientifique() {
                       <div style={{ fontWeight:700, color:"#0f172a", fontSize:15 }}>{p.titre}</div>
                       <div style={{ display: "flex", flexWrap: "wrap", gap:6 }}>
                         <select value={p.statut} onChange={e => updatePrjStatut(p.id, e.target.value)} style={{ padding:"3px 8px", border:`1px solid ${sc.color}33`, borderRadius:8, fontSize:12, color:sc.color, background:sc.bg, fontWeight:600, cursor:"pointer" }}>
-                          <option value="planifie">Planifié</option><option value="en_cours">En cours</option><option value="termine">Terminé</option><option value="suspendu">Suspendu</option>
+                          <option value="planifie">{tr("Planifié")}</option><option value="en_cours">{tr("En cours")}</option><option value="termine">{tr("Terminé")}</option><option value="suspendu">{tr("Suspendu")}</option>
                         </select>
-                        {peutGerer && <button onClick={() => setEdition({ titre: "Modifier", url: `${BASE(tenantCode!)}/projects/${p.id}`, item: p, colonnes: ["titre", "description", "responsable", "statut", "date_debut", "date_fin", "budget"], onSaved: () => { loadProjects(); loadAll(); loadAnnouncements(); loadAll(); } })} style={{ background: "none", border: "1px solid #e2e8f0", borderRadius: 6, padding: "3px 8px", cursor: "pointer", fontSize: 12, color: "#475569", marginRight: 6 }}>✏️ Modifier</button>}
-                        {peutGerer && <button onClick={() => deleteProject(p.id)} style={{ background:"#fee2e2", color:"#dc2626", border:"none", borderRadius:6, padding:"4px 10px", cursor:"pointer", fontSize:12 }}>Suppr.</button>}
+                        {peutGerer && <button onClick={() => setEdition({ titre: "Modifier", url: `${BASE(tenantCode!)}/projects/${p.id}`, item: p, colonnes: ["titre", "description", "responsable", "statut", "date_debut", "date_fin", "budget"], onSaved: () => { loadProjects(); loadAll(); loadAnnouncements(); loadAll(); } })} style={{ background: "none", border: "1px solid #e2e8f0", borderRadius: 6, padding: "3px 8px", cursor: "pointer", fontSize: 12, color: "#475569", marginRight: 6 }}>{tr("✏️ Modifier")}</button>}
+                        {peutGerer && <button onClick={() => deleteProject(p.id)} style={{ background:"#fee2e2", color:"#dc2626", border:"none", borderRadius:6, padding:"4px 10px", cursor:"pointer", fontSize:12 }}>{tr("Suppr.")}</button>}
                       </div>
                     </div>
                     {p.description && <div style={{ fontSize:13, color:"#374151", marginBottom:6 }}>{p.description}</div>}
@@ -413,32 +415,32 @@ export default function GestionScientifique() {
         {tab === "announcements" && (
           <div style={{ animation:"fadeIn 0.2s ease" }}>
             <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center", marginBottom:20 }}>
-              <h2 style={{ margin:0, fontSize:17, fontWeight:800 }}>Annonces ({announcements.length})</h2>
-              <button onClick={() => setShowAddAnn(true)} style={btnP}>+ Publier</button>
+              <h2 style={{ margin:0, fontSize:17, fontWeight:800 }}>{tr("Annonces (")}{announcements.length})</h2>
+              <button onClick={() => setShowAddAnn(true)} style={btnP}>{tr("+ Publier")}</button>
             </div>
             {showAddAnn && (
               <div style={{ background:INDIGO_BG, border:`1px solid ${INDIGO_BORDER}`, borderRadius:12, padding:"20px 24px", marginBottom:20 }}>
-                <h3 style={{ margin:"0 0 16px", fontSize:15, fontWeight:700, color:"#3730a3" }}>Nouvelle annonce</h3>
+                <h3 style={{ margin:"0 0 16px", fontSize:15, fontWeight:700, color:"#3730a3" }}>{tr("Nouvelle annonce")}</h3>
                 <div style={{ display:"flex", flexDirection:"column", gap:12 }}>
-                  <div><label style={lbl}>Titre *</label><input value={aForm.titre} onChange={e => setAForm({...aForm, titre:e.target.value})} style={inp} /></div>
-                  <div><label style={lbl}>Type</label><select value={aForm.type} onChange={e => setAForm({...aForm, type:e.target.value})} style={inp}><option value="general">Général</option><option value="appel_projet">Appel à projets</option><option value="conference">Conférence</option><option value="recrutement">Recrutement</option></select></div>
-                  <div><label style={lbl}>Contenu *</label><textarea value={aForm.contenu} onChange={e => setAForm({...aForm, contenu:e.target.value})} rows={4} style={{...inp, resize:"vertical"}} /></div>
+                  <div><label style={lbl}>{tr("Titre *")}</label><input value={aForm.titre} onChange={e => setAForm({...aForm, titre:e.target.value})} style={inp} /></div>
+                  <div><label style={lbl}>{tr("Type")}</label><select value={aForm.type} onChange={e => setAForm({...aForm, type:e.target.value})} style={inp}><option value="general">{tr("Général")}</option><option value="appel_projet">{tr("Appel à projets")}</option><option value="conference">{tr("Conférence")}</option><option value="recrutement">{tr("Recrutement")}</option></select></div>
+                  <div><label style={lbl}>{tr("Contenu *")}</label><textarea value={aForm.contenu} onChange={e => setAForm({...aForm, contenu:e.target.value})} rows={4} style={{...inp, resize:"vertical"}} /></div>
                 </div>
                 <div style={{ display:"flex", gap:10, marginTop:16 }}>
-                  <button onClick={addAnn} disabled={saving} style={btnP}>{saving?"Publication...":"Publier"}</button>
-                  <button onClick={() => setShowAddAnn(false)} style={btnS}>Annuler</button>
+                  <button onClick={addAnn} disabled={saving} style={btnP}>{saving?tr("Publication..."):tr("Publier")}</button>
+                  <button onClick={() => setShowAddAnn(false)} style={btnS}>{tr("Annuler")}</button>
                 </div>
               </div>
             )}
             <div style={{ display:"flex", flexDirection:"column", gap:10 }}>
-              {announcements.length === 0 && <div style={{ textAlign:"center", padding:"40px", color:"#94a3b8" }}>Aucune annonce publiée</div>}
+              {announcements.length === 0 && <div style={{ textAlign:"center", padding:"40px", color:"#94a3b8" }}>{tr("Aucune annonce publiée")}</div>}
               {announcements.map((a) => (
                 <div key={a.id} style={{ background:"white", border:`1px solid ${INDIGO_BORDER}`, borderRadius:12, padding:"16px 20px" }}>
                   <div style={{ display: "flex", flexWrap: "wrap", justifyContent:"space-between", marginBottom:8 }}>
                     <div><div style={{ fontWeight:700, color:"#0f172a", fontSize:15 }}>{a.titre}</div><div style={{ fontSize:11, color:"#94a3b8" }}>{fmtDate(a.created_at)}</div></div>
                     <div style={{ display: "flex", flexWrap: "wrap", gap:8 }}>
                       <span style={{ padding:"2px 10px", background:INDIGO_BG, color:INDIGO, borderRadius:20, fontSize:11, fontWeight:600 }}>{a.type}</span>
-                      {peutGerer && <button onClick={() => deleteAnn(a.id)} style={{ background:"#fee2e2", color:"#dc2626", border:"none", borderRadius:6, padding:"4px 10px", cursor:"pointer", fontSize:12 }}>Suppr.</button>}
+                      {peutGerer && <button onClick={() => deleteAnn(a.id)} style={{ background:"#fee2e2", color:"#dc2626", border:"none", borderRadius:6, padding:"4px 10px", cursor:"pointer", fontSize:12 }}>{tr("Suppr.")}</button>}
                     </div>
                   </div>
                   <div style={{ fontSize:13, color:"#374151", lineHeight:1.6 }}>{a.contenu}</div>

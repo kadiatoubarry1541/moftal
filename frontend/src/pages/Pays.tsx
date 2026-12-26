@@ -633,7 +633,7 @@ export default function Pays() {
       if ((error as Error).message === 'Failed to fetch' || (error as Error).name === 'TypeError' || (error as Error).message?.includes('fetch')) {
         alert(tr("Connexion impossible : votre message n'est pas envoyé. Vérifiez votre connexion, puis réessayez."));
       } else {
-        alert(`Erreur: ${(error as Error).message || 'Impossible d\'envoyer le message. Vérifiez votre connexion.'}`);
+        alert(`${tr("Erreur")} : ${(error as Error).message || tr("Impossible d'envoyer le message. Vérifiez votre connexion.")}`);
       }
     }
   };
@@ -853,7 +853,7 @@ export default function Pays() {
       if ((error as Error).message === 'Failed to fetch' || (error as Error).name === 'TypeError' || (error as Error).message?.includes('fetch')) {
         alert(tr("Connexion impossible : votre message n'est pas envoyé. Vérifiez votre connexion, puis réessayez."));
       } else {
-        alert(`Erreur: ${(error as Error).message || 'Impossible d\'envoyer le message. Vérifiez votre connexion.'}`);
+        alert(`${tr("Erreur")} : ${(error as Error).message || tr("Impossible d'envoyer le message. Vérifiez votre connexion.")}`);
       }
     }
   };

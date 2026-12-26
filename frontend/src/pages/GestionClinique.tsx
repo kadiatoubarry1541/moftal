@@ -1,4 +1,5 @@
 ﻿import { Fragment, useState, useEffect, useCallback } from "react";
+import { useTraduction } from "../i18n/traduction";
 import AccesRefuseGestion from "../components/AccesRefuseGestion";
 import { useParams, useNavigate } from "react-router-dom";
 import { useEcranTelephone } from "../hooks/useEcranTelephone";
@@ -154,6 +155,7 @@ ${f.notes?`<p style="font-size:12px;color:#64748b;margin-top:8px;font-style:ital
 // ── COMPONENT ────────────────────────────────────────────────────────────────
 
 export default function GestionClinique() {
+  const { tr } = useTraduction()
   const { tenantCode } = useParams<{ tenantCode: string }>();
   const navigate = useNavigate();
   const [section, setSection] = useState<Section>("dashboard");
@@ -399,7 +401,7 @@ export default function GestionClinique() {
       } else if (modal === "add-appointment") {
         if (!form.patient_id || !form.date_rdv) { showToast("Patient et date obligatoires", false); return; }
         let d = await post("/appointments", form);
-        if (!d.success && d.conflict && confirm(`${d.message}\n\nCréer quand même ce rendez-vous ?`)) {
+        if (!d.success && d.conflict && confirm(`${d.message}\n\n${tr("Créer quand même ce rendez-vous ?")}`)) {
           d = await post("/appointments", { ...form, force: true });
         }
         if (d.success) { setAppointments(p => [d.appointment, ...p]); get("/appointments").then(r => r.appointments && setAppointments(r.appointments)); setModal(null); setForm({}); showToast("Rendez-vous créé"); }
@@ -475,7 +477,7 @@ export default function GestionClinique() {
     <div style={{ display: "flex", alignItems: "center", justifyContent: "center", height: "100vh", background: "#f8fafc" }}>
       <div style={{ textAlign: "center" }}>
         <div style={{ width: 40, height: 40, border: "3px solid #e2e8f0", borderTopColor: TEAL, borderRadius: "50%", animation: "spin 0.8s linear infinite", margin: "0 auto 12px" }} />
-        <p style={{ color: "#64748b", fontSize: 14 }}>Chargement de l'espace clinique...</p>
+        <p style={{ color: "#64748b", fontSize: 14 }}>{tr("Chargement de l'espace clinique...")}</p>
       </div>
     </div>
   );
@@ -494,7 +496,7 @@ export default function GestionClinique() {
   const BtnAdd = ({ label, onClick }: { label: string; onClick: () => void }) => (
     <button onClick={onClick} style={{ display: "flex", alignItems: "center", gap: 6, padding: "8px 16px", background: TEAL, color: "white", border: "none", borderRadius: 8, cursor: "pointer", fontSize: 13, fontWeight: 600 }}>
       <svg width="14" height="14" fill="none" stroke="currentColor" strokeWidth={2.5} viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M12 4v16m8-8H4" /></svg>
-      {label}
+      {tr(label)}
     </button>
   );
 
@@ -543,14 +545,14 @@ export default function GestionClinique() {
                 <svg width="16" height="16" fill="none" stroke={active ? TEAL : "#64748b"} strokeWidth={active ? 2.2 : 1.8} viewBox="0 0 24 24" style={{ flexShrink: 0 }}>
                   <path strokeLinecap="round" strokeLinejoin="round" d={n.icon} />
                 </svg>
-                {!collapsed && <span style={{ flex: 1, textAlign: "start" }}>{n.label}</span>}
+                {!collapsed && <span style={{ flex: 1, textAlign: "start" }}>{tr(n.label)}</span>}
                 {!collapsed && isUrgent && <span style={{ background: "#ef4444", color: "white", fontSize: 10, fontWeight: 700, padding: "1px 6px", borderRadius: 10 }}>{stats.urgences}</span>}
               </button>
             );
           })}
         </nav>
         <div style={{ borderTop: "1px solid #e2e8f0", padding: 8, flexShrink: 0 }}>
-          <button onClick={() => goToMoftal(navigate)} title={collapsed ? "Retour sur Moftal" : undefined}
+          <button onClick={() => goToMoftal(navigate)} title={collapsed ? tr("Retour sur Moftal") : undefined}
             style={{ display: "flex", alignItems: "center", gap: 9, width: "100%", padding: collapsed ? "8px 0" : "8px 11px", borderRadius: 8, border: "none", cursor: "pointer", background: "transparent", color: "#475569", fontSize: 12, justifyContent: collapsed ? "center" : "flex-start" }}
             onMouseEnter={e => { (e.currentTarget as HTMLElement).style.color = "#0f172a"; }}
             onMouseLeave={e => { (e.currentTarget as HTMLElement).style.color = "#475569"; }}>
@@ -571,7 +573,7 @@ export default function GestionClinique() {
         {isAdminViewing && (
           <div style={{ background: "#0369a1", color: "white", padding: "8px 24px", fontSize: 12, fontWeight: 600, display: "flex", alignItems: "center", gap: 8, flexShrink: 0 }}>
             <svg width="14" height="14" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" /><path strokeLinecap="round" strokeLinejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" /></svg>
-            Mode Administrateur · <span style={{ fontFamily: "monospace", fontSize: 11, background: "rgba(255,255,255,0.2)", padding: "1px 6px", borderRadius: 4 }}>{tenant.owner_numero_h}</span>
+            {tr("Mode Administrateur ·")}{" "}<span style={{ fontFamily: "monospace", fontSize: 11, background: "rgba(255,255,255,0.2)", padding: "1px 6px", borderRadius: 4 }}>{tenant.owner_numero_h}</span>
           </div>
         )}
 
@@ -597,7 +599,7 @@ export default function GestionClinique() {
               </button>
             )}
             <div style={{ minWidth: 0 }}>
-              <h1 className="clinic-header-title" style={{ margin: 0, fontSize: 17, fontWeight: 700, color: "#0f172a", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{currentNav.label}</h1>
+              <h1 className="clinic-header-title" style={{ margin: 0, fontSize: 17, fontWeight: 700, color: "#0f172a", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{tr(currentNav.label)}</h1>
               <p className="clinic-header-sub" style={{ margin: 0, marginTop: 2, fontSize: 12, color: "#94a3b8" }}>{tenant.name} · {new Date().toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" })}</p>
             </div>
           </div>
@@ -611,17 +613,17 @@ export default function GestionClinique() {
               onClick={() => navigate(`/clinique/${tenantCode}`)}
               className="clinic-header-btn-secondary"
               style={{ display: "flex", alignItems: "center", gap: 6, padding: "8px 14px", background: "#f0fdfa", color: TEAL_DARK, border: `1px solid #99f6e4`, borderRadius: 8, cursor: "pointer", fontSize: 12, fontWeight: 600 }}
-              title="Voir la page vitrine publique de la clinique"
+              title={tr("Voir la page vitrine publique de la clinique")}
             >
-              🌐 Vitrine
+              {tr("🌐 Vitrine")}
             </button>
             <button
               onClick={() => navigate("/moftal-pay-pro")}
               className="clinic-header-btn-secondary"
               style={{ display: "flex", alignItems: "center", gap: 6, padding: "8px 14px", background: "linear-gradient(135deg,#1a8f1a,#0891b2)", color: "white", border: "none", borderRadius: 8, cursor: "pointer", fontSize: 12, fontWeight: 600 }}
-              title="Moftal Pay"
+              title={tr("Moftal Pay")}
             >
-              💰 Moftal Pay
+              {tr("💰 Moftal Pay")}
             </button>
             {section === "patients"      && <BtnAdd label="Nouveau patient"    onClick={() => { setModal("add-patient"); setForm({}); }} />}
             {section === "staff"         && <BtnAdd label="Ajouter personnel"  onClick={() => { setModal("add-staff"); setForm({}); }} />}
@@ -662,7 +664,7 @@ export default function GestionClinique() {
                     ...list.map((p) => [p.numero_matricule, p.nom, p.prenom, p.sexe || "", p.date_naissance || "", p.groupe_sanguin || "", p.telephone || "", p.solde_du || 0]),
                   ]);
                 }} style={{ display: "flex", alignItems: "center", gap: 6, padding: "8px 16px", background: "white", color: TEAL_DARK, border: `1px solid ${TEAL}55`, borderRadius: 8, cursor: "pointer", fontSize: 12, fontWeight: 600 }}>
-                  ⬇️ Exporter le rapport (CSV / Excel)
+                  {tr("⬇️ Exporter le rapport (CSV / Excel)")}
                 </button>
               </div>
               {/* Alertes pharmacie */}
@@ -674,8 +676,8 @@ export default function GestionClinique() {
                         <span style={{ color: "white", fontSize: 14 }}>💊</span>
                       </div>
                       <div>
-                        <div style={{ fontWeight: 700, color: "#92400e", fontSize: 13 }}>{pharmacyStats.pending} ordonnance{pharmacyStats.pending>1?"s":""} en attente à la pharmacie</div>
-                        <div style={{ fontSize: 11, color: "#b45309" }}>Cliquez pour traiter</div>
+                        <div style={{ fontWeight: 700, color: "#92400e", fontSize: 13 }}>{tr("{n} ordonnance(s) en attente à la pharmacie", { n: pharmacyStats.pending })}</div>
+                        <div style={{ fontSize: 11, color: "#b45309" }}>{tr("Cliquez pour traiter")}</div>
                       </div>
                     </div>
                   )}
@@ -685,8 +687,8 @@ export default function GestionClinique() {
                         <svg width="14" height="14" fill="none" stroke="white" strokeWidth={2.5} viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M12 9v2m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z" /></svg>
                       </div>
                       <div>
-                        <div style={{ fontWeight: 700, color: "#991b1b", fontSize: 13 }}>{pharmacyStats.rupture} médicament{pharmacyStats.rupture>1?"s":""} en rupture de stock</div>
-                        <div style={{ fontSize: 11, color: "#b91c1c" }}>Réapprovisionnement nécessaire</div>
+                        <div style={{ fontWeight: 700, color: "#991b1b", fontSize: 13 }}>{tr("{n} médicament(s) en rupture de stock", { n: pharmacyStats.rupture })}</div>
+                        <div style={{ fontSize: 11, color: "#b91c1c" }}>{tr("Réapprovisionnement nécessaire")}</div>
                       </div>
                     </div>
                   )}
@@ -699,8 +701,8 @@ export default function GestionClinique() {
                     <svg width="16" height="16" fill="none" stroke="white" strokeWidth={2.5} viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M12 9v2m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z" /></svg>
                   </div>
                   <div>
-                    <div style={{ fontWeight: 700, color: "#991b1b", fontSize: 14 }}>🚨 {stats.urgences} urgence{stats.urgences > 1 ? "s" : ""} en attente</div>
-                    <div style={{ fontSize: 12, color: "#b91c1c" }}>Cliquez pour voir les rendez-vous urgents</div>
+                    <div style={{ fontWeight: 700, color: "#991b1b", fontSize: 14 }}>🚨 {tr(stats.urgences > 1 ? "{n} urgences" : "{n} urgence", { n: stats.urgences })}{" "}{tr("en attente")}</div>
+                    <div style={{ fontSize: 12, color: "#b91c1c" }}>{tr("Cliquez pour voir les rendez-vous urgents")}</div>
                   </div>
                 </div>
               )}
@@ -714,7 +716,7 @@ export default function GestionClinique() {
                 ].map((s, i) => (
                   <div key={i} style={{ background: "white", borderRadius: 12, border: "1px solid #e2e8f0", padding: "16px 18px", borderLeft: `3px solid ${s.color}`, boxShadow: "0 1px 3px rgba(0,0,0,0.06)" }}>
                     <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 10 }}>
-                      <span style={{ fontSize: 10, fontWeight: 600, color: "#64748b", textTransform: "uppercase", letterSpacing: "0.05em" }}>{s.label}</span>
+                      <span style={{ fontSize: 10, fontWeight: 600, color: "#64748b", textTransform: "uppercase", letterSpacing: "0.05em" }}>{tr(s.label)}</span>
                       <div style={{ width: 28, height: 28, borderRadius: 7, background: s.bg, display: "flex", alignItems: "center", justifyContent: "center" }}>
                         <svg width="13" height="13" fill="none" stroke={s.color} strokeWidth={1.8} viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d={s.icon} /></svg>
                       </div>
@@ -733,7 +735,7 @@ export default function GestionClinique() {
                 ].map((s, i) => (
                   <div key={i} style={{ background: "white", borderRadius: 12, border: "1px solid #e2e8f0", padding: "16px 18px", borderLeft: `3px solid ${s.color}`, boxShadow: "0 1px 3px rgba(0,0,0,0.06)" }}>
                     <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 10 }}>
-                      <span style={{ fontSize: 10, fontWeight: 600, color: "#64748b", textTransform: "uppercase", letterSpacing: "0.05em" }}>{s.label}</span>
+                      <span style={{ fontSize: 10, fontWeight: 600, color: "#64748b", textTransform: "uppercase", letterSpacing: "0.05em" }}>{tr(s.label)}</span>
                       <div style={{ width: 28, height: 28, borderRadius: 7, background: s.bg, display: "flex", alignItems: "center", justifyContent: "center" }}>
                         <svg width="13" height="13" fill="none" stroke={s.color} strokeWidth={1.8} viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d={s.icon} /></svg>
                       </div>
@@ -746,11 +748,11 @@ export default function GestionClinique() {
               {/* Revenue cards */}
               <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 14 }}>
                 <div style={{ background: "linear-gradient(135deg,#156315,#1a8f1a)", borderRadius: 12, padding: "18px 20px", color: "white", boxShadow: "0 4px 16px rgba(13,148,136,0.3)" }}>
-                  <div style={{ fontSize: 11, fontWeight: 600, opacity: 0.8, textTransform: "uppercase", letterSpacing: "0.05em", marginBottom: 8 }}>Revenus ce mois</div>
+                  <div style={{ fontSize: 11, fontWeight: 600, opacity: 0.8, textTransform: "uppercase", letterSpacing: "0.05em", marginBottom: 8 }}>{tr("Revenus ce mois")}</div>
                   <div style={{ fontSize: 24, fontWeight: 700 }}>{fmtMoney(stats?.revenueMonth)}</div>
                 </div>
                 <div style={{ background: "linear-gradient(135deg,#0f4b0f,#1a8f1a)", borderRadius: 12, padding: "18px 20px", color: "white", boxShadow: "0 4px 16px rgba(34,167,34,0.3)" }}>
-                  <div style={{ fontSize: 11, fontWeight: 600, opacity: 0.8, textTransform: "uppercase", letterSpacing: "0.05em", marginBottom: 8 }}>Revenus aujourd'hui</div>
+                  <div style={{ fontSize: 11, fontWeight: 600, opacity: 0.8, textTransform: "uppercase", letterSpacing: "0.05em", marginBottom: 8 }}>{tr("Revenus aujourd'hui")}</div>
                   <div style={{ fontSize: 24, fontWeight: 700 }}>{fmtMoney(stats?.revenueToday)}</div>
                 </div>
               </div>
@@ -758,11 +760,11 @@ export default function GestionClinique() {
               {/* Recent patients */}
               <div style={{ background: "white", borderRadius: 12, border: "1px solid #e2e8f0", overflow: "hidden", boxShadow: "0 1px 3px rgba(0,0,0,0.06)" }}>
                 <div style={{ padding: "16px 20px", borderBottom: "1px solid #f1f5f9", display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-                  <h3 style={{ margin: 0, fontSize: 14, fontWeight: 600, color: "#0f172a" }}>Patients récemment enregistrés</h3>
-                  <button onClick={() => loadSection("patients")} style={{ fontSize: 12, color: TEAL, background: "none", border: "none", cursor: "pointer", fontWeight: 600 }}>Voir tous →</button>
+                  <h3 style={{ margin: 0, fontSize: 14, fontWeight: 600, color: "#0f172a" }}>{tr("Patients récemment enregistrés")}</h3>
+                  <button onClick={() => loadSection("patients")} style={{ fontSize: 12, color: TEAL, background: "none", border: "none", cursor: "pointer", fontWeight: 600 }}>{tr("Voir tous →")}</button>
                 </div>
                 {recentPatients.length === 0 ? (
-                  <div style={{ padding: "32px 20px", textAlign: "center", color: "#94a3b8", fontSize: 13 }}>Aucun patient enregistré pour le moment</div>
+                  <div style={{ padding: "32px 20px", textAlign: "center", color: "#94a3b8", fontSize: 13 }}>{tr("Aucun patient enregistré pour le moment")}</div>
                 ) : recentPatients.map(p => (
                   <div key={p.id} style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 12, padding: "12px 20px", borderBottom: "1px solid #f8fafc" }}>
                     <div style={{ width: 36, height: 36, borderRadius: "50%", background: `linear-gradient(135deg,${TEAL},${TEAL_LIGHT})`, display: "flex", alignItems: "center", justifyContent: "center", color: "white", fontWeight: 700, fontSize: 13, flexShrink: 0 }}>{p.prenom?.charAt(0)}</div>
@@ -784,10 +786,10 @@ export default function GestionClinique() {
               <div style={{ display: "flex", gap: 10 }}>
                 <div style={{ position: "relative", flex: 1 }}>
                   <svg style={{ position: "absolute", left: 10, top: "50%", transform: "translateY(-50%)" }} width="14" height="14" fill="none" stroke="#94a3b8" strokeWidth={2} viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" /></svg>
-                  <input value={search} onChange={e => setSearch(e.target.value)} placeholder="Rechercher par nom, prénom, matricule, téléphone..." style={{ width: "100%", border: "1px solid #e2e8f0", borderRadius: 8, padding: "8px 12px 8px 32px", fontSize: 13, color: "#0f172a", outline: "none", boxSizing: "border-box" }} />
+                  <input value={search} onChange={e => setSearch(e.target.value)} placeholder={tr("Rechercher par nom, prénom, matricule, téléphone...")} style={{ width: "100%", border: "1px solid #e2e8f0", borderRadius: 8, padding: "8px 12px 8px 32px", fontSize: 13, color: "#0f172a", outline: "none", boxSizing: "border-box" }} />
                 </div>
                 <select value={bloodFilter} onChange={e => setBloodFilter(e.target.value)} style={{ border: "1px solid #e2e8f0", borderRadius: 8, padding: "8px 12px", fontSize: 13, color: "#0f172a", outline: "none" }}>
-                  <option value="">Tous groupes</option>
+                  <option value="">{tr("Tous groupes")}</option>
                   {BLOOD_GROUPS.map(g => <option key={g} value={g}>{g}</option>)}
                 </select>
               </div>
@@ -802,7 +804,7 @@ export default function GestionClinique() {
                   </thead>
                   <tbody>
                     {filteredPatients.length === 0 ? (
-                      <tr><td colSpan={9} style={{ padding: "40px", textAlign: "center", color: "#94a3b8", fontSize: 13 }}>Aucun patient trouvé</td></tr>
+                      <tr><td colSpan={9} style={{ padding: "40px", textAlign: "center", color: "#94a3b8", fontSize: 13 }}>{tr("Aucun patient trouvé")}</td></tr>
                     ) : filteredPatients.map(p => (
                       <tr key={p.id} style={{ borderBottom: "1px solid #f8fafc" }}
                         onMouseEnter={e => (e.currentTarget as HTMLElement).style.background = "#fafafa"}
@@ -830,17 +832,17 @@ export default function GestionClinique() {
                               setHistoryPatient(p);
                               const d = await get(`/records?patient_id=${p.id}`);
                               if (d.success) setHistoryRecords(d.records);
-                            }} style={{ color: TEAL_DARK, background: "none", border: "none", cursor: "pointer", fontSize: 12, fontWeight: 600 }}>📈 Historique</button>
-                            <button onClick={() => setCartePatient(p)} style={{ color: "#0369a1", background: "none", border: "none", cursor: "pointer", fontSize: 12, fontWeight: 600, whiteSpace: "nowrap" }}>🪪 Carte</button>
-                            <button onClick={() => { setForm({ id: p.id, nom: p.nom, prenom: p.prenom, date_naissance: p.date_naissance ? String(p.date_naissance).slice(0, 10) : "", sexe: p.sexe || "", telephone: p.telephone || "", adresse: p.adresse || "", groupe_sanguin: p.groupe_sanguin || "", allergies: p.allergies || "", photo_url: p.photo_url || null }); setModal("add-patient"); }} style={{ color: "#475569", background: "none", border: "none", cursor: "pointer", fontSize: 12, fontWeight: 600 }}>Modifier</button>
-                            <button onClick={async () => { if (confirm(`Supprimer le dossier de ${p.prenom} ${p.nom} ?`)) { const d = await del(`/patients/${p.id}`); if (d.success) { setPatients(ps => ps.filter(x => x.id !== p.id)); showToast("Patient supprimé"); } else showToast(d.message || "Erreur", false); }}} style={{ color: "#ef4444", background: "none", border: "none", cursor: "pointer", fontSize: 12, fontWeight: 600 }}>Supprimer</button>
+                            }} style={{ color: TEAL_DARK, background: "none", border: "none", cursor: "pointer", fontSize: 12, fontWeight: 600 }}>{tr("📈 Historique")}</button>
+                            <button onClick={() => setCartePatient(p)} style={{ color: "#0369a1", background: "none", border: "none", cursor: "pointer", fontSize: 12, fontWeight: 600, whiteSpace: "nowrap" }}>{tr("🪪 Carte")}</button>
+                            <button onClick={() => { setForm({ id: p.id, nom: p.nom, prenom: p.prenom, date_naissance: p.date_naissance ? String(p.date_naissance).slice(0, 10) : "", sexe: p.sexe || "", telephone: p.telephone || "", adresse: p.adresse || "", groupe_sanguin: p.groupe_sanguin || "", allergies: p.allergies || "", photo_url: p.photo_url || null }); setModal("add-patient"); }} style={{ color: "#475569", background: "none", border: "none", cursor: "pointer", fontSize: 12, fontWeight: 600 }}>{tr("Modifier")}</button>
+                            <button onClick={async () => { if (confirm(tr("Supprimer le dossier de {nom} ?", { nom: `${p.prenom} ${p.nom}` }))) { const d = await del(`/patients/${p.id}`); if (d.success) { setPatients(ps => ps.filter(x => x.id !== p.id)); showToast("Patient supprimé"); } else showToast(d.message || "Erreur", false); }}} style={{ color: "#ef4444", background: "none", border: "none", cursor: "pointer", fontSize: 12, fontWeight: 600 }}>{tr("Supprimer")}</button>
                           </div>
                         </td>
                       </tr>
                     ))}
                   </tbody>
                 </table>
-                {filteredPatients.length > 0 && <div style={{ padding: "10px 16px", borderTop: "1px solid #f1f5f9", fontSize: 12, color: "#94a3b8" }}>{filteredPatients.length} patient{filteredPatients.length > 1 ? "s" : ""}</div>}
+                {filteredPatients.length > 0 && <div style={{ padding: "10px 16px", borderTop: "1px solid #f1f5f9", fontSize: 12, color: "#94a3b8" }}>{tr(filteredPatients.length > 1 ? "{n} patients" : "{n} patient", { n: filteredPatients.length })}</div>}
               </div>
             </div>
           )}
@@ -850,7 +852,7 @@ export default function GestionClinique() {
             <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill,minmax(280px,1fr))", gap: 16 }}>
               {staff.length === 0 ? (
                 <div style={{ background: "white", borderRadius: 12, border: "1px solid #e2e8f0", padding: "60px 20px", textAlign: "center", gridColumn: "1/-1" }}>
-                  <div style={{ fontSize: 13, color: "#94a3b8" }}>Aucun membre du personnel enregistré</div>
+                  <div style={{ fontSize: 13, color: "#94a3b8" }}>{tr("Aucun membre du personnel enregistré")}</div>
                 </div>
               ) : staff.map(s => {
                 const roleStyle = ROLE_COLORS[s.role] || ROLE_COLORS["Autre"];
@@ -872,9 +874,9 @@ export default function GestionClinique() {
                     </div>
                     {(s.telephone || s.email) && (
                       <button onClick={() => setLienPour({ prenom: s.prenom, telephone: s.telephone, email: s.email, role: s.role || "membre du personnel" })}
-                        style={{ marginTop: 14, marginInlineEnd: 8, color: "#0369a1", background: "#eff6ff", border: "1px solid #bfdbfe", borderRadius: 6, cursor: "pointer", fontSize: 11, fontWeight: 700, padding: "4px 10px" }}>📲 Envoyer le lien</button>
+                        style={{ marginTop: 14, marginInlineEnd: 8, color: "#0369a1", background: "#eff6ff", border: "1px solid #bfdbfe", borderRadius: 6, cursor: "pointer", fontSize: 11, fontWeight: 700, padding: "4px 10px" }}>{tr("📲 Envoyer le lien")}</button>
                     )}
-                    <button onClick={async () => { if (confirm(`Retirer ${s.prenom} ${s.nom} du personnel ?`)) { const d = await del(`/staff/${s.id}`); if (d.success) { setStaff(ss => ss.filter(x => x.id !== s.id)); showToast("Personnel retiré"); } else showToast(d.message || "Erreur", false); }}} style={{ marginTop: 14, color: "#ef4444", background: "#fef2f2", border: "1px solid #fecaca", borderRadius: 6, cursor: "pointer", fontSize: 11, fontWeight: 600, padding: "4px 10px" }}>Retirer</button>
+                    <button onClick={async () => { if (confirm(`Retirer ${s.prenom} ${s.nom} du personnel ?`)) { const d = await del(`/staff/${s.id}`); if (d.success) { setStaff(ss => ss.filter(x => x.id !== s.id)); showToast("Personnel retiré"); } else showToast(d.message || "Erreur", false); }}} style={{ marginTop: 14, color: "#ef4444", background: "#fef2f2", border: "1px solid #fecaca", borderRadius: 6, cursor: "pointer", fontSize: 11, fontWeight: 600, padding: "4px 10px" }}>{tr("Retirer")}</button>
                   </div>
                 );
               })}
@@ -891,7 +893,7 @@ export default function GestionClinique() {
                 ] as { id: "list"|"requests"; label: string; badge?: number }[]).map(t => (
                   <button key={t.id} onClick={() => setAppointmentsTab(t.id)}
                     style={{ flex: "1 1 auto", display: "flex", alignItems: "center", justifyContent: "center", gap: 7, padding: "9px 10px", borderRadius: 7, border: "none", cursor: "pointer", fontSize: 13, fontWeight: appointmentsTab === t.id ? 700 : 500, background: appointmentsTab === t.id ? TEAL : "transparent", color: appointmentsTab === t.id ? "white" : "#64748b", transition: "all 0.15s" }}>
-                    {t.label}
+                    {tr(t.label)}
                     {!!t.badge && (
                       <span style={{ background: appointmentsTab === t.id ? "rgba(255,255,255,0.25)" : "#ef4444", color: "white", fontSize: 10, fontWeight: 700, padding: "1px 7px", borderRadius: 10 }}>{t.badge}</span>
                     )}
@@ -903,7 +905,7 @@ export default function GestionClinique() {
                 <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
                   {appointmentRequests.length === 0 ? (
                     <div style={{ background: "white", borderRadius: 12, border: "1px solid #e2e8f0", padding: "60px 20px", textAlign: "center" }}>
-                      <div style={{ fontSize: 13, color: "#94a3b8" }}>Aucune demande de rendez-vous reçue depuis la vitrine publique</div>
+                      <div style={{ fontSize: 13, color: "#94a3b8" }}>{tr("Aucune demande de rendez-vous reçue depuis la vitrine publique")}</div>
                     </div>
                   ) : appointmentRequests.map(r => (
                     <div key={r.id} style={{ background: "white", borderRadius: 12, border: "1px solid #e2e8f0", padding: "16px 20px", boxShadow: "0 1px 3px rgba(0,0,0,0.06)", opacity: r.statut === "nouvelle" ? 1 : 0.6 }}>
@@ -911,7 +913,7 @@ export default function GestionClinique() {
                         <div>
                           <div style={{ fontWeight: 700, color: "#0f172a", fontSize: 14 }}>{r.nom} · <span style={{ fontWeight: 500, color: "#64748b" }}>{r.telephone}</span></div>
                           <div style={{ fontSize: 12, color: "#64748b", marginTop: 4 }}>
-                            {r.service && <>{r.service} · </>}{r.date_souhaitee ? fmtDate(r.date_souhaitee) : "Date non précisée"}
+                            {r.service && <>{r.service} · </>}{r.date_souhaitee ? fmtDate(r.date_souhaitee) : tr("Date non précisée")}
                           </div>
                           {r.motif && <div style={{ fontSize: 12, color: "#94a3b8", marginTop: 4 }}>{r.motif}</div>}
                         </div>
@@ -921,16 +923,16 @@ export default function GestionClinique() {
                               const d = await put(`/appointment-requests/${r.id}/convert`, {});
                               if (d.success) { setAppointmentRequests(rs => rs.map(x => x.id === r.id ? { ...x, statut: "converti" } : x)); showToast("Patient et rendez-vous créés"); }
                               else showToast(d.message || "Erreur", false);
-                            }} style={{ padding: "6px 12px", background: TEAL, color: "white", border: "none", borderRadius: 8, cursor: "pointer", fontSize: 12, fontWeight: 700 }}>Créer RDV</button>
+                            }} style={{ padding: "6px 12px", background: TEAL, color: "white", border: "none", borderRadius: 8, cursor: "pointer", fontSize: 12, fontWeight: 700 }}>{tr("Créer RDV")}</button>
                             <button onClick={async () => {
                               const d = await put(`/appointment-requests/${r.id}/reject`, {});
                               if (d.success) setAppointmentRequests(rs => rs.map(x => x.id === r.id ? { ...x, statut: "rejetee" } : x));
                               else showToast(d.message || "Erreur", false);
-                            }} style={{ padding: "6px 12px", background: "#fef2f2", color: "#ef4444", border: "1px solid #fecaca", borderRadius: 8, cursor: "pointer", fontSize: 12, fontWeight: 600 }}>Rejeter</button>
+                            }} style={{ padding: "6px 12px", background: "#fef2f2", color: "#ef4444", border: "1px solid #fecaca", borderRadius: 8, cursor: "pointer", fontSize: 12, fontWeight: 600 }}>{tr("Rejeter")}</button>
                           </div>
                         ) : (
                           <span style={{ padding: "3px 10px", borderRadius: 20, fontSize: 11, fontWeight: 600, background: r.statut === "converti" ? "#f0fdf0" : "#fef2f2", color: r.statut === "converti" ? "#1a8f1a" : "#ef4444", flexShrink: 0 }}>
-                            {r.statut === "converti" ? "✓ Converti" : "Rejetée"}
+                            {r.statut === "converti" ? tr("✓ Converti") : tr("Rejetée")}
                           </span>
                         )}
                       </div>
@@ -951,7 +953,7 @@ export default function GestionClinique() {
                 </thead>
                 <tbody>
                   {appointments.length === 0 ? (
-                    <tr><td colSpan={8} style={{ padding: "40px", textAlign: "center", color: "#94a3b8", fontSize: 13 }}>Aucun rendez-vous</td></tr>
+                    <tr><td colSpan={8} style={{ padding: "40px", textAlign: "center", color: "#94a3b8", fontSize: 13 }}>{tr("Aucun rendez-vous")}</td></tr>
                   ) : appointments.map(a => {
                     const statusMap: Record<string, { bg: string; color: string; label: string }> = {
                       confirmed: { bg: "#f0fdf0", color: "#1a8f1a", label: "Confirmé" },
@@ -970,25 +972,25 @@ export default function GestionClinique() {
                         <td style={{ padding: "11px 16px", fontWeight: 600, color: "#0f172a" }}>{a.p_prenom} {a.p_nom}</td>
                         <td style={{ padding: "11px 16px", color: "#475569" }}>{a.s_prenom ? `${a.s_prenom} ${a.s_nom}` : "—"}</td>
                         <td style={{ padding: "11px 16px" }}>
-                          {isUrgent ? <span style={{ padding: "2px 8px", background: "#fef2f2", color: "#ef4444", borderRadius: 20, fontSize: 11, fontWeight: 700 }}>🚨 Urgences</span> : <span style={{ color: "#64748b" }}>{a.service || "—"}</span>}
+                          {isUrgent ? <span style={{ padding: "2px 8px", background: "#fef2f2", color: "#ef4444", borderRadius: 20, fontSize: 11, fontWeight: 700 }}>{tr("🚨 Urgences")}</span> : <span style={{ color: "#64748b" }}>{a.service || "—"}</span>}
                         </td>
                         <td style={{ padding: "11px 16px", color: "#64748b", fontSize: 12, maxWidth: 140, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{a.motif || "—"}</td>
                         <td style={{ padding: "11px 16px" }}>
-                          <span style={{ padding: "3px 10px", borderRadius: 20, fontSize: 11, fontWeight: 600, background: st.bg, color: st.color }}>{st.label}</span>
+                          <span style={{ padding: "3px 10px", borderRadius: 20, fontSize: 11, fontWeight: 600, background: st.bg, color: st.color }}>{tr(st.label)}</span>
                         </td>
                         <td style={{ padding: "11px 16px" }}>
                           <div style={{ display: "flex", gap: 4 }}>
                             {a.statut !== "confirmed" && a.statut !== "done" && (
-                              <button onClick={async () => { const d = await put(`/appointments/${a.id}`, { statut: "confirmed" }); if (d.success) { setAppointments(as => as.map(x => x.id === a.id ? { ...x, statut: "confirmed" } : x)); showToast("RDV confirmé"); } else showToast(d.message || "Erreur", false); }} style={{ padding: "4px 8px", background: "#f0fdf0", color: "#1a8f1a", border: "1px solid #bbf7bb", borderRadius: 6, cursor: "pointer", fontSize: 11, fontWeight: 600 }}>Confirmer</button>
+                              <button onClick={async () => { const d = await put(`/appointments/${a.id}`, { statut: "confirmed" }); if (d.success) { setAppointments(as => as.map(x => x.id === a.id ? { ...x, statut: "confirmed" } : x)); showToast("RDV confirmé"); } else showToast(d.message || "Erreur", false); }} style={{ padding: "4px 8px", background: "#f0fdf0", color: "#1a8f1a", border: "1px solid #bbf7bb", borderRadius: 6, cursor: "pointer", fontSize: 11, fontWeight: 600 }}>{tr("Confirmer")}</button>
                             )}
                             {a.statut === "confirmed" && (
-                              <button onClick={async () => { const d = await put(`/appointments/${a.id}`, { statut: "done" }); if (d.success) { setAppointments(as => as.map(x => x.id === a.id ? { ...x, statut: "done" } : x)); showToast("RDV terminé"); } else showToast(d.message || "Erreur", false); }} style={{ padding: "4px 8px", background: "#eff6ff", color: "#0369a1", border: "1px solid #bfdbfe", borderRadius: 6, cursor: "pointer", fontSize: 11, fontWeight: 600 }}>Terminé</button>
+                              <button onClick={async () => { const d = await put(`/appointments/${a.id}`, { statut: "done" }); if (d.success) { setAppointments(as => as.map(x => x.id === a.id ? { ...x, statut: "done" } : x)); showToast("RDV terminé"); } else showToast(d.message || "Erreur", false); }} style={{ padding: "4px 8px", background: "#eff6ff", color: "#0369a1", border: "1px solid #bfdbfe", borderRadius: 6, cursor: "pointer", fontSize: 11, fontWeight: 600 }}>{tr("Terminé")}</button>
                             )}
                             {a.statut !== "cancelled" && a.statut !== "done" && (
-                              <button onClick={() => envoyerRappel(tenantCode, a.p_tel, `Bonjour ${a.p_prenom || ""}, ${tenant?.name || "la clinique"} vous rappelle votre rendez-vous le ${dateTexte(a.date_rdv)}${a.heure ? ` à ${a.heure}` : ""}${a.s_nom ? ` avec ${a.s_prenom || ""} ${a.s_nom}` : ""}. Merci de prévenir en cas d'empêchement.`)} style={{ padding:"5px 10px",background:"#f0fdf4",color:"#15803d",border:"1px solid #bbf7d0",borderRadius:6,cursor:"pointer",fontSize:11,fontWeight:600 }}>📲 Rappel</button>
+                              <button onClick={() => envoyerRappel(tenantCode, a.p_tel, `Bonjour ${a.p_prenom || ""}, ${tenant?.name || "la clinique"} vous rappelle votre rendez-vous le ${dateTexte(a.date_rdv)}${a.heure ? ` à ${a.heure}` : ""}${a.s_nom ? ` avec ${a.s_prenom || ""} ${a.s_nom}` : ""}. Merci de prévenir en cas d'empêchement.`)} style={{ padding:"5px 10px",background:"#f0fdf4",color:"#15803d",border:"1px solid #bbf7d0",borderRadius:6,cursor:"pointer",fontSize:11,fontWeight:600 }}>{tr("📲 Rappel")}</button>
                             )}
                             {a.statut !== "cancelled" && a.statut !== "done" && (
-                              <button onClick={async () => { const d = await put(`/appointments/${a.id}`, { statut: "cancelled" }); if (d.success) { setAppointments(as => as.map(x => x.id === a.id ? { ...x, statut: "cancelled" } : x)); showToast("RDV annulé"); } else showToast(d.message || "Erreur", false); }} style={{ padding: "4px 8px", background: "#fef2f2", color: "#ef4444", border: "1px solid #fecaca", borderRadius: 6, cursor: "pointer", fontSize: 11, fontWeight: 600 }}>Annuler</button>
+                              <button onClick={async () => { const d = await put(`/appointments/${a.id}`, { statut: "cancelled" }); if (d.success) { setAppointments(as => as.map(x => x.id === a.id ? { ...x, statut: "cancelled" } : x)); showToast("RDV annulé"); } else showToast(d.message || "Erreur", false); }} style={{ padding: "4px 8px", background: "#fef2f2", color: "#ef4444", border: "1px solid #fecaca", borderRadius: 6, cursor: "pointer", fontSize: 11, fontWeight: 600 }}>{tr("Annuler")}</button>
                             )}
                           </div>
                         </td>
@@ -1007,7 +1009,7 @@ export default function GestionClinique() {
             <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
               {prescriptions.length === 0 ? (
                 <div style={{ background: "white", borderRadius: 12, border: "1px solid #e2e8f0", padding: "60px 20px", textAlign: "center" }}>
-                  <div style={{ fontSize: 13, color: "#94a3b8" }}>Aucune ordonnance créée</div>
+                  <div style={{ fontSize: 13, color: "#94a3b8" }}>{tr("Aucune ordonnance créée")}</div>
                 </div>
               ) : prescriptions.map(p => (
                 <div key={p.id} style={{ background: "white", borderRadius: 12, border: "1px solid #e2e8f0", padding: 20, boxShadow: "0 1px 3px rgba(0,0,0,0.06)" }}>
@@ -1020,18 +1022,18 @@ export default function GestionClinique() {
                       <span style={{ padding: "3px 10px", background: "#f0fdfa", color: TEAL_DARK, borderRadius: 20, fontSize: 11, fontWeight: 600, fontFamily: "monospace" }}>N° {p.numero_ordo}</span>
                       <button onClick={() => printPrescription(p, tenant.name, tenant.logo_url)} style={{ display: "flex", alignItems: "center", gap: 5, padding: "5px 12px", background: "#f0fdfa", color: TEAL_DARK, border: `1px solid #99f6e4`, borderRadius: 8, cursor: "pointer", fontSize: 12, fontWeight: 600 }}>
                         <svg width="12" height="12" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" /></svg>
-                        Imprimer
+                        {tr("Imprimer")}
                       </button>
                       <button onClick={() => envoyerAuPatient(p.patient_id, "ordonnance", p.id)} disabled={envoiEnCours === `ordonnance-${p.id}`}
                         style={{ padding: "5px 12px", background: TEAL, color: "white", border: "none", borderRadius: 8, cursor: "pointer", fontSize: 12, fontWeight: 700 }}>
-                        {envoiEnCours === `ordonnance-${p.id}` ? "…" : "📤 Envoyer au patient"}
+                        {envoiEnCours === `ordonnance-${p.id}` ? "…" : tr("📤 Envoyer au patient")}
                       </button>
                     </div>
                   </div>
-                  {p.diagnostic && <p style={{ fontSize: 13, color: "#475569", marginBottom: 10 }}><strong>Diagnostic :</strong> {p.diagnostic}</p>}
+                  {p.diagnostic && <p style={{ fontSize: 13, color: "#475569", marginBottom: 10 }}><strong>{tr("Diagnostic :")}</strong> {p.diagnostic}</p>}
                   {Array.isArray(p.medicaments) && p.medicaments.length > 0 && (
                     <div style={{ background: "#f8fafc", borderRadius: 8, padding: "12px 14px" }}>
-                      <p style={{ fontSize: 11, fontWeight: 600, color: "#64748b", textTransform: "uppercase", letterSpacing: "0.05em", marginBottom: 6 }}>Médicaments</p>
+                      <p style={{ fontSize: 11, fontWeight: 600, color: "#64748b", textTransform: "uppercase", letterSpacing: "0.05em", marginBottom: 6 }}>{tr("Médicaments")}</p>
                       {p.medicaments.map((m, i) => <div key={i} style={{ fontSize: 13, color: "#475569", padding: "2px 0" }}>◆ {nomMedicament(m)}</div>)}
                     </div>
                   )}
@@ -1046,7 +1048,7 @@ export default function GestionClinique() {
             <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
               {records.length === 0 ? (
                 <div style={{ background: "white", borderRadius: 12, border: "1px solid #e2e8f0", padding: "60px 20px", textAlign: "center" }}>
-                  <div style={{ fontSize: 13, color: "#94a3b8" }}>Aucun dossier médical enregistré</div>
+                  <div style={{ fontSize: 13, color: "#94a3b8" }}>{tr("Aucun dossier médical enregistré")}</div>
                 </div>
               ) : records.map(r => (
                 <div key={r.id} style={{ background: "white", borderRadius: 12, border: "1px solid #e2e8f0", padding: 20, boxShadow: "0 1px 3px rgba(0,0,0,0.06)", borderLeft: `3px solid ${TEAL}` }}>
@@ -1061,8 +1063,8 @@ export default function GestionClinique() {
                       {r.temperature && <span style={{ color: +r.temperature > 38 ? "#ef4444" : "#475569" }}>🌡️ {r.temperature}°C</span>}
                     </div>
                   </div>
-                  {r.diagnostic && <p style={{ fontSize: 13, color: "#475569", marginBottom: 6 }}><strong>Diagnostic :</strong> {r.diagnostic}</p>}
-                  {r.traitement && <p style={{ fontSize: 13, color: "#475569" }}><strong>Traitement :</strong> {r.traitement}</p>}
+                  {r.diagnostic && <p style={{ fontSize: 13, color: "#475569", marginBottom: 6 }}><strong>{tr("Diagnostic :")}</strong> {r.diagnostic}</p>}
+                  {r.traitement && <p style={{ fontSize: 13, color: "#475569" }}><strong>{tr("Traitement :")}</strong> {r.traitement}</p>}
                 </div>
               ))}
             </div>
@@ -1075,13 +1077,13 @@ export default function GestionClinique() {
                 {([{ id: "laboratoire", label: "🧪 Laboratoire" }, { id: "imagerie", label: "📷 Imagerie" }] as { id: "laboratoire"|"imagerie"; label: string }[]).map(t => (
                   <button key={t.id} onClick={() => setExamsCategory(t.id)}
                     style={{ flex: 1, padding: "9px 10px", borderRadius: 7, border: "none", cursor: "pointer", fontSize: 13, fontWeight: examsCategory === t.id ? 700 : 500, background: examsCategory === t.id ? TEAL : "transparent", color: examsCategory === t.id ? "white" : "#64748b", transition: "all 0.15s" }}>
-                    {t.label}
+                    {tr(t.label)}
                   </button>
                 ))}
               </div>
               {exams.filter(e => e.categorie === examsCategory).length === 0 ? (
                 <div style={{ background: "white", borderRadius: 12, border: "1px solid #e2e8f0", padding: "60px 20px", textAlign: "center" }}>
-                  <div style={{ fontSize: 13, color: "#94a3b8" }}>Aucun examen {examsCategory === "laboratoire" ? "de laboratoire" : "d'imagerie"} enregistré</div>
+                  <div style={{ fontSize: 13, color: "#94a3b8" }}>{tr("Aucun examen")}{" "}{examsCategory === "laboratoire" ? tr("de laboratoire") : tr("d'imagerie")}{" "}{tr("enregistré")}</div>
                 </div>
               ) : exams.filter(e => e.categorie === examsCategory).map(e => {
                 const done = e.statut === "termine";
@@ -1090,23 +1092,23 @@ export default function GestionClinique() {
                     <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", marginBottom: 10, flexWrap: "wrap", gap: 8 }}>
                       <div>
                         <div style={{ fontWeight: 700, color: "#0f172a", fontSize: 15 }}>{e.p_prenom} {e.p_nom}</div>
-                        <div style={{ fontSize: 12, color: "#64748b", marginTop: 2 }}>{e.type_examen} · Prescrit le {fmtDate(e.date_prescription)} {e.s_nom ? `· Dr. ${e.s_nom}` : ""}</div>
+                        <div style={{ fontSize: 12, color: "#64748b", marginTop: 2 }}>{e.type_examen}{" "}{tr("· Prescrit le")}{" "}{fmtDate(e.date_prescription)} {e.s_nom ? `· Dr. ${e.s_nom}` : ""}</div>
                       </div>
-                      <span style={{ padding: "3px 10px", borderRadius: 20, fontSize: 11, fontWeight: 700, background: done ? "#f0fdf0" : "#fffbeb", color: done ? "#1a8f1a" : "#d97706" }}>{done ? "✓ Résultat disponible" : "⏳ En attente"}</span>
+                      <span style={{ padding: "3px 10px", borderRadius: 20, fontSize: 11, fontWeight: 700, background: done ? "#f0fdf0" : "#fffbeb", color: done ? "#1a8f1a" : "#d97706" }}>{done ? tr("✓ Résultat disponible") : tr("⏳ En attente")}</span>
                     </div>
                     {done ? (
                       <>
                         {e.resultat && <p style={{ fontSize: 13, color: "#475569", marginBottom: 6 }}>{e.resultat}</p>}
-                        <p style={{ fontSize: 11, color: "#94a3b8" }}>Résultat rendu le {fmtDate(e.date_resultat)}</p>
+                        <p style={{ fontSize: 11, color: "#94a3b8" }}>{tr("Résultat rendu le")}{" "}{fmtDate(e.date_resultat)}</p>
                         <button onClick={() => envoyerAuPatient(e.patient_id, "examen", e.id)} disabled={envoiEnCours === `examen-${e.id}`}
                           style={{ marginTop: 8, padding: "6px 14px", background: TEAL, color: "white", border: "none", borderRadius: 8, cursor: "pointer", fontSize: 12, fontWeight: 700 }}>
-                          {envoiEnCours === `examen-${e.id}` ? "…" : "📤 Envoyer le résultat au patient"}
+                          {envoiEnCours === `examen-${e.id}` ? "…" : tr("📤 Envoyer le résultat au patient")}
                         </button>
                       </>
                     ) : (
                       <button onClick={() => { setResultModalExam(e); setForm({ resultat: "", statut: "termine", date_resultat: new Date().toISOString().slice(0,10) }); }}
                         style={{ padding: "6px 14px", background: TEAL, color: "white", border: "none", borderRadius: 8, cursor: "pointer", fontSize: 12, fontWeight: 700 }}>
-                        Saisir le résultat
+                        {tr("Saisir le résultat")}
                       </button>
                     )}
                   </div>
@@ -1128,7 +1130,7 @@ export default function GestionClinique() {
                 </thead>
                 <tbody>
                   {vaccinations.length === 0 ? (
-                    <tr><td colSpan={6} style={{ padding: "40px", textAlign: "center", color: "#94a3b8", fontSize: 13 }}>Aucune vaccination enregistrée</td></tr>
+                    <tr><td colSpan={6} style={{ padding: "40px", textAlign: "center", color: "#94a3b8", fontSize: 13 }}>{tr("Aucune vaccination enregistrée")}</td></tr>
                   ) : vaccinations.map(v => {
                     const rappelDue = v.prochain_rappel && new Date(v.prochain_rappel) <= new Date();
                     return (
@@ -1143,7 +1145,7 @@ export default function GestionClinique() {
                             : <span style={{ color: "#94a3b8" }}>—</span>}
                         </td>
                         <td style={{ padding: "11px 16px" }}>
-                          <button onClick={async () => { if (confirm("Supprimer cette entrée du carnet de vaccination ?")) { const d = await del(`/vaccinations/${v.id}`); if (d.success) { setVaccinations(vs => vs.filter(x => x.id !== v.id)); showToast("Entrée supprimée"); } else showToast(d.message || "Erreur", false); }}} style={{ color: "#ef4444", background: "none", border: "none", cursor: "pointer", fontSize: 12, fontWeight: 600 }}>Supprimer</button>
+                          <button onClick={async () => { if (confirm(tr("Supprimer cette entrée du carnet de vaccination ?"))) { const d = await del(`/vaccinations/${v.id}`); if (d.success) { setVaccinations(vs => vs.filter(x => x.id !== v.id)); showToast("Entrée supprimée"); } else showToast(d.message || "Erreur", false); }}} style={{ color: "#ef4444", background: "none", border: "none", cursor: "pointer", fontSize: 12, fontWeight: 600 }}>{tr("Supprimer")}</button>
                         </td>
                       </tr>
                     );
@@ -1160,7 +1162,7 @@ export default function GestionClinique() {
                 {([{ id: "admissions", label: "Admissions" }, { id: "beds", label: "Chambres & lits" }] as { id: "admissions"|"beds"; label: string }[]).map(t => (
                   <button key={t.id} onClick={() => setHospitalTab(t.id)}
                     style={{ flex: 1, padding: "9px 10px", borderRadius: 7, border: "none", cursor: "pointer", fontSize: 13, fontWeight: hospitalTab === t.id ? 700 : 500, background: hospitalTab === t.id ? TEAL : "transparent", color: hospitalTab === t.id ? "white" : "#64748b" }}>
-                    {t.label}
+                    {tr(t.label)}
                   </button>
                 ))}
               </div>
@@ -1169,7 +1171,7 @@ export default function GestionClinique() {
                 <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
                   {admissions.length === 0 ? (
                     <div style={{ background: "white", borderRadius: 12, border: "1px solid #e2e8f0", padding: "60px 20px", textAlign: "center" }}>
-                      <div style={{ fontSize: 13, color: "#94a3b8" }}>Aucune admission enregistrée</div>
+                      <div style={{ fontSize: 13, color: "#94a3b8" }}>{tr("Aucune admission enregistrée")}</div>
                     </div>
                   ) : admissions.map(a => {
                     const enCours = a.statut === "en_cours";
@@ -1177,20 +1179,20 @@ export default function GestionClinique() {
                       <div key={a.id} style={{ background: "white", borderRadius: 12, border: "1px solid #e2e8f0", padding: 18, boxShadow: "0 1px 3px rgba(0,0,0,0.06)", borderLeft: `3px solid ${enCours ? "#d97706" : TEAL}` }}>
                         <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: 8, flexWrap: "wrap" }}>
                           <div>
-                            <div style={{ fontWeight: 700, color: "#0f172a", fontSize: 15 }}>{a.p_prenom} {a.p_nom} {a.bed_numero && <span style={{ fontWeight: 500, color: "#64748b", fontSize: 12 }}>· Chambre/Lit {a.bed_numero}</span>}</div>
-                            <div style={{ fontSize: 12, color: "#64748b", marginTop: 2 }}>Admis le {new Date(a.date_admission).toLocaleString("fr-FR")} {a.s_nom ? `· Dr. ${a.s_nom}` : ""}</div>
+                            <div style={{ fontWeight: 700, color: "#0f172a", fontSize: 15 }}>{a.p_prenom} {a.p_nom} {a.bed_numero && <span style={{ fontWeight: 500, color: "#64748b", fontSize: 12 }}>{tr("· Chambre/Lit")}{" "}{a.bed_numero}</span>}</div>
+                            <div style={{ fontSize: 12, color: "#64748b", marginTop: 2 }}>{tr("Admis le")}{" "}{new Date(a.date_admission).toLocaleString("fr-FR")} {a.s_nom ? `· Dr. ${a.s_nom}` : ""}</div>
                             {a.motif_admission && <p style={{ fontSize: 13, color: "#475569", marginTop: 6 }}>{a.motif_admission}</p>}
-                            {a.date_sortie && <div style={{ fontSize: 12, color: "#94a3b8", marginTop: 4 }}>Sorti le {new Date(a.date_sortie).toLocaleString("fr-FR")}</div>}
+                            {a.date_sortie && <div style={{ fontSize: 12, color: "#94a3b8", marginTop: 4 }}>{tr("Sorti le")}{" "}{new Date(a.date_sortie).toLocaleString("fr-FR")}</div>}
                           </div>
                           {enCours ? (
                             <button onClick={async () => {
                               const d = await put(`/admissions/${a.id}/discharge`, {});
                               if (d.success) { loadSection("hospitalisation"); showToast("Patient sorti, lit libéré"); } else showToast(d.message || "Erreur : rien n'a été enregistré", false);
                             }} style={{ padding: "6px 14px", background: "#f0fdf0", color: "#1a8f1a", border: "1px solid #bbf7bb", borderRadius: 8, cursor: "pointer", fontSize: 12, fontWeight: 700, flexShrink: 0 }}>
-                              Enregistrer la sortie
+                              {tr("Enregistrer la sortie")}
                             </button>
                           ) : (
-                            <span style={{ padding: "3px 10px", borderRadius: 20, fontSize: 11, fontWeight: 600, background: "#f0fdf0", color: "#1a8f1a", flexShrink: 0 }}>✓ Sorti</span>
+                            <span style={{ padding: "3px 10px", borderRadius: 20, fontSize: 11, fontWeight: 600, background: "#f0fdf0", color: "#1a8f1a", flexShrink: 0 }}>{tr("✓ Sorti")}</span>
                           )}
                         </div>
                       </div>
@@ -1203,7 +1205,7 @@ export default function GestionClinique() {
                 <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill,minmax(180px,1fr))", gap: 12 }}>
                   {beds.length === 0 ? (
                     <div style={{ background: "white", borderRadius: 12, border: "1px solid #e2e8f0", padding: "60px 20px", textAlign: "center", gridColumn: "1/-1" }}>
-                      <div style={{ fontSize: 13, color: "#94a3b8" }}>Aucune chambre/lit enregistré</div>
+                      <div style={{ fontSize: 13, color: "#94a3b8" }}>{tr("Aucune chambre/lit enregistré")}</div>
                     </div>
                   ) : beds.map(b => {
                     const occupe = b.statut === "occupe";
@@ -1212,10 +1214,10 @@ export default function GestionClinique() {
                         <div style={{ fontSize: 24, marginBottom: 6 }}>{occupe ? "🛌" : "🛏️"}</div>
                         <div style={{ fontWeight: 700, color: "#0f172a", fontSize: 14 }}>{b.numero}</div>
                         <div style={{ fontSize: 11, color: "#94a3b8", marginBottom: 8 }}>{b.type_chambre}</div>
-                        <span style={{ padding: "2px 10px", borderRadius: 20, fontSize: 11, fontWeight: 700, background: occupe ? "#fef2f2" : "#f0fdf0", color: occupe ? "#ef4444" : "#1a8f1a" }}>{occupe ? "Occupé" : "Libre"}</span>
+                        <span style={{ padding: "2px 10px", borderRadius: 20, fontSize: 11, fontWeight: 700, background: occupe ? "#fef2f2" : "#f0fdf0", color: occupe ? "#ef4444" : "#1a8f1a" }}>{occupe ? tr("Occupé") : tr("Libre")}</span>
                         {!occupe && (
                           <div style={{ marginTop: 8 }}>
-                            <button onClick={async () => { if (confirm(`Supprimer ${b.numero} ?`)) { const d = await del(`/beds/${b.id}`); if (d.success) { setBeds(bs => bs.filter(x => x.id !== b.id)); } else showToast(d.message || "Erreur", false); }}} style={{ color: "#ef4444", background: "none", border: "none", cursor: "pointer", fontSize: 11, fontWeight: 600 }}>Supprimer</button>
+                            <button onClick={async () => { if (confirm(`Supprimer ${b.numero} ?`)) { const d = await del(`/beds/${b.id}`); if (d.success) { setBeds(bs => bs.filter(x => x.id !== b.id)); } else showToast(d.message || "Erreur", false); }}} style={{ color: "#ef4444", background: "none", border: "none", cursor: "pointer", fontSize: 11, fontWeight: 600 }}>{tr("Supprimer")}</button>
                           </div>
                         )}
                       </div>
@@ -1234,11 +1236,11 @@ export default function GestionClinique() {
               <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
                 <div style={{ background: "white", borderRadius: 12, border: "1px solid #e2e8f0", padding: "16px 20px", display: "flex", alignItems: "center", gap: 16 }}>
                   <div style={{ fontSize: 28, fontWeight: 800, color: TEAL_DARK }}>{moyenne}<span style={{ fontSize: 14, color: "#94a3b8", fontWeight: 500 }}> / 5</span></div>
-                  <div style={{ fontSize: 13, color: "#64748b" }}>{approved.length} avis publié{approved.length > 1 ? "s" : ""} sur la vitrine · {reviews.filter(r => r.statut === "en_attente").length} en attente de validation</div>
+                  <div style={{ fontSize: 13, color: "#64748b" }}>{tr(approved.length > 1 ? "{n} avis publiés" : "{n} avis publié", { n: approved.length })}{" "}{tr("sur la vitrine ·")}{" "}{reviews.filter(r => r.statut === "en_attente").length}{" "}{tr("en attente de validation")}</div>
                 </div>
                 {reviews.length === 0 ? (
                   <div style={{ background: "white", borderRadius: 12, border: "1px solid #e2e8f0", padding: "60px 20px", textAlign: "center" }}>
-                    <div style={{ fontSize: 13, color: "#94a3b8" }}>Aucun avis reçu pour le moment</div>
+                    <div style={{ fontSize: 13, color: "#94a3b8" }}>{tr("Aucun avis reçu pour le moment")}</div>
                   </div>
                 ) : reviews.map(r => (
                   <div key={r.id} style={{ background: "white", borderRadius: 12, border: "1px solid #e2e8f0", padding: 18, boxShadow: "0 1px 3px rgba(0,0,0,0.06)" }}>
@@ -1251,11 +1253,11 @@ export default function GestionClinique() {
                       </div>
                       <div style={{ display: "flex", gap: 6, flexShrink: 0 }}>
                         {r.statut === "en_attente" && (
-                          <button onClick={async () => { const d = await put(`/reviews/${r.id}`, { statut: "approuve" }); if (d.success) { setReviews(rs => rs.map(x => x.id === r.id ? { ...x, statut: "approuve" } : x)); } else showToast(d.message || "Erreur", false); }} style={{ padding: "5px 12px", background: "#f0fdf0", color: "#1a8f1a", border: "1px solid #bbf7bb", borderRadius: 6, cursor: "pointer", fontSize: 11, fontWeight: 600 }}>Approuver</button>
+                          <button onClick={async () => { const d = await put(`/reviews/${r.id}`, { statut: "approuve" }); if (d.success) { setReviews(rs => rs.map(x => x.id === r.id ? { ...x, statut: "approuve" } : x)); } else showToast(d.message || "Erreur", false); }} style={{ padding: "5px 12px", background: "#f0fdf0", color: "#1a8f1a", border: "1px solid #bbf7bb", borderRadius: 6, cursor: "pointer", fontSize: 11, fontWeight: 600 }}>{tr("Approuver")}</button>
                         )}
-                        <button onClick={async () => { if (confirm("Supprimer cet avis ?")) { const d = await del(`/reviews/${r.id}`); if (d.success) { setReviews(rs => rs.filter(x => x.id !== r.id)); } else showToast(d.message || "Erreur", false); }}} style={{ padding: "5px 12px", background: "#fef2f2", color: "#ef4444", border: "1px solid #fecaca", borderRadius: 6, cursor: "pointer", fontSize: 11, fontWeight: 600 }}>Supprimer</button>
+                        <button onClick={async () => { if (confirm(tr("Supprimer cet avis ?"))) { const d = await del(`/reviews/${r.id}`); if (d.success) { setReviews(rs => rs.filter(x => x.id !== r.id)); } else showToast(d.message || "Erreur", false); }}} style={{ padding: "5px 12px", background: "#fef2f2", color: "#ef4444", border: "1px solid #fecaca", borderRadius: 6, cursor: "pointer", fontSize: 11, fontWeight: 600 }}>{tr("Supprimer")}</button>
                       </div>
-                      {r.statut === "en_attente" && <span style={{ padding: "2px 8px", background: "#fffbeb", color: "#d97706", borderRadius: 20, fontSize: 10, fontWeight: 700, flexShrink: 0 }}>En attente</span>}
+                      {r.statut === "en_attente" && <span style={{ padding: "2px 8px", background: "#fffbeb", color: "#d97706", borderRadius: 20, fontSize: 10, fontWeight: 700, flexShrink: 0 }}>{tr("En attente")}</span>}
                     </div>
                   </div>
                 ))}
@@ -1273,7 +1275,7 @@ export default function GestionClinique() {
                   { label: "Transactions",    val: payments.length,                                         color: "#7c3aed", bg: "#f5f3ff" },
                 ].map((c, i) => (
                   <div key={i} style={{ background: "white", borderRadius: 10, border: "1px solid #e2e8f0", padding: "14px 16px", borderLeft: `3px solid ${c.color}` }}>
-                    <div style={{ fontSize: 11, fontWeight: 600, color: "#64748b", textTransform: "uppercase", letterSpacing: "0.05em", marginBottom: 6 }}>{c.label}</div>
+                    <div style={{ fontSize: 11, fontWeight: 600, color: "#64748b", textTransform: "uppercase", letterSpacing: "0.05em", marginBottom: 6 }}>{tr(c.label)}</div>
                     <div style={{ fontSize: 18, fontWeight: 700, color: c.color }}>{c.val}</div>
                   </div>
                 ))}
@@ -1289,7 +1291,7 @@ export default function GestionClinique() {
                   </thead>
                   <tbody>
                     {payments.length === 0 ? (
-                      <tr><td colSpan={7} style={{ padding: "40px", textAlign: "center", color: "#94a3b8", fontSize: 13 }}>Aucun paiement enregistré</td></tr>
+                      <tr><td colSpan={7} style={{ padding: "40px", textAlign: "center", color: "#94a3b8", fontSize: 13 }}>{tr("Aucun paiement enregistré")}</td></tr>
                     ) : payments.map(p => (
                       <tr key={p.id} style={{ borderBottom: "1px solid #f8fafc" }}
                         onMouseEnter={e => (e.currentTarget as HTMLElement).style.background = "#fafafa"}
@@ -1299,7 +1301,7 @@ export default function GestionClinique() {
                         <td style={{ padding: "11px 16px", fontWeight: 700, color: TEAL_DARK, fontSize: 14 }}>{fmtMoney(p.montant)}</td>
                         <td style={{ padding: "11px 16px", color: "#475569" }}>{p.motif || "—"}</td>
                         <td style={{ padding: "11px 16px" }}>
-                          <span style={{ padding: "2px 8px", background: "#f1f5f9", color: "#475569", borderRadius: 20, fontSize: 11, fontWeight: 500 }}>{PAYMENT_LABELS[p.mode_paiement] || p.mode_paiement}</span>
+                          <span style={{ padding: "2px 8px", background: "#f1f5f9", color: "#475569", borderRadius: 20, fontSize: 11, fontWeight: 500 }}>{tr(PAYMENT_LABELS[p.mode_paiement] || p.mode_paiement)}</span>
                         </td>
                         <td style={{ padding: "11px 16px", color: "#64748b" }}>{fmtDate(p.date_paiement)}</td>
                         <td style={{ padding: "11px 16px" }}>
@@ -1311,7 +1313,7 @@ export default function GestionClinique() {
                             lignes: [{ libelle: p.motif || "Paiement", montant: +p.montant || 0 }],
                             total: +p.montant || 0, paye: +p.montant || 0,
                             modePaiement: p.mode_paiement ? (PAYMENT_LABELS[p.mode_paiement] || p.mode_paiement) : null,
-                          })} style={{ padding: "5px 10px", background: "#f0fdfa", color: TEAL_DARK, border: "1px solid #99f6e4", borderRadius: 8, cursor: "pointer", fontSize: 12, fontWeight: 700, whiteSpace: "nowrap" }}>🧾 Reçu</button>
+                          })} style={{ padding: "5px 10px", background: "#f0fdfa", color: TEAL_DARK, border: "1px solid #99f6e4", borderRadius: 8, cursor: "pointer", fontSize: 12, fontWeight: 700, whiteSpace: "nowrap" }}>{tr("🧾 Reçu")}</button>
                         </td>
                       </tr>
                     ))}
@@ -1331,7 +1333,7 @@ export default function GestionClinique() {
                   { label: "En attente",       val: invoices.filter(f => f.statut !== "paye").length,                             color: "#d97706", bg: "#fffbeb" },
                 ].map((c, i) => (
                   <div key={i} style={{ background: "white", borderRadius: 10, border: "1px solid #e2e8f0", padding: "14px 16px", borderLeft: `3px solid ${c.color}` }}>
-                    <div style={{ fontSize: 11, fontWeight: 600, color: "#64748b", textTransform: "uppercase", letterSpacing: "0.05em", marginBottom: 6 }}>{c.label}</div>
+                    <div style={{ fontSize: 11, fontWeight: 600, color: "#64748b", textTransform: "uppercase", letterSpacing: "0.05em", marginBottom: 6 }}>{tr(c.label)}</div>
                     <div style={{ fontSize: 18, fontWeight: 700, color: c.color }}>{c.val}</div>
                   </div>
                 ))}
@@ -1347,7 +1349,7 @@ export default function GestionClinique() {
                   </thead>
                   <tbody>
                     {invoices.length === 0 ? (
-                      <tr><td colSpan={7} style={{ padding: "40px", textAlign: "center", color: "#94a3b8", fontSize: 13 }}>Aucune facture créée</td></tr>
+                      <tr><td colSpan={7} style={{ padding: "40px", textAlign: "center", color: "#94a3b8", fontSize: 13 }}>{tr("Aucune facture créée")}</td></tr>
                     ) : invoices.map(f => {
                       const isPaid = f.statut === "paye";
                       const isPartial = f.statut === "partiel";
@@ -1358,36 +1360,36 @@ export default function GestionClinique() {
                           onMouseEnter={e => (e.currentTarget as HTMLElement).style.background = "#fafafa"}
                           onMouseLeave={e => (e.currentTarget as HTMLElement).style.background = "transparent"}>
                           <td style={{ padding: "11px 16px", fontFamily: "monospace", fontSize: 11, color: "#94a3b8" }}>{f.numero_facture}</td>
-                          <td style={{ padding: "11px 16px", fontWeight: 600, color: "#0f172a" }}>{f.p_prenom || ""} {f.p_nom || <span style={{ color: "#94a3b8", fontWeight: 400 }}>Anonyme</span>}</td>
+                          <td style={{ padding: "11px 16px", fontWeight: 600, color: "#0f172a" }}>{f.p_prenom || ""} {f.p_nom || <span style={{ color: "#94a3b8", fontWeight: 400 }}>{tr("Anonyme")}</span>}</td>
                           <td style={{ padding: "11px 16px", color: "#475569" }}>{f.s_nom ? `Dr. ${f.s_prenom || ""} ${f.s_nom}` : "—"}</td>
-                          <td style={{ padding: "11px 16px", fontWeight: 700, color: TEAL_DARK, fontSize: 14 }}>{fmtMoney(f.total)}{isPartial && <div style={{ fontSize: 10, color: "#d97706", fontWeight: 600 }}>Reste {fmtMoney(reste)}</div>}</td>
+                          <td style={{ padding: "11px 16px", fontWeight: 700, color: TEAL_DARK, fontSize: 14 }}>{fmtMoney(f.total)}{isPartial && <div style={{ fontSize: 10, color: "#d97706", fontWeight: 600 }}>{tr("Reste")}{" "}{fmtMoney(reste)}</div>}</td>
                           <td style={{ padding: "11px 16px" }}>
-                            <span style={{ padding: "3px 10px", borderRadius: 20, fontSize: 11, fontWeight: 600, background: isPaid ? "#f0fdf0" : isPartial ? "#fff7ed" : "#fffbeb", color: isPaid ? "#1a8f1a" : isPartial ? "#c2410c" : "#d97706" }}>{isPaid ? "✓ Payée" : isPartial ? "◐ Partiel" : "⏳ En attente"}</span>
+                            <span style={{ padding: "3px 10px", borderRadius: 20, fontSize: 11, fontWeight: 600, background: isPaid ? "#f0fdf0" : isPartial ? "#fff7ed" : "#fffbeb", color: isPaid ? "#1a8f1a" : isPartial ? "#c2410c" : "#d97706" }}>{isPaid ? tr("✓ Payée") : isPartial ? tr("◐ Partiel") : tr("⏳ En attente")}</span>
                           </td>
                           <td style={{ padding: "11px 16px", color: "#64748b" }}>{fmtDate(f.date_facture || f.created_at)}</td>
                           <td style={{ padding: "11px 16px" }}>
                             <div style={{ display: "flex", gap: 6 }}>
                               <button onClick={() => printInvoice(f, tenant.name, tenant.logo_url)} style={{ display: "flex", alignItems: "center", gap: 4, padding: "4px 10px", background: "#f0fdfa", color: TEAL_DARK, border: "1px solid #99f6e4", borderRadius: 6, cursor: "pointer", fontSize: 11, fontWeight: 600 }}>
                                 <svg width="11" height="11" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" /></svg>
-                                PDF
+                                {tr("PDF")}
                               </button>
                               {!isPaid && (
                                 <button onClick={async () => {
                                   const d = await put(`/invoices/${f.id}`, { statut: "paye", mode_paiement: f.mode_paiement || "especes" });
                                   if (d.success) { setInvoices(inv => inv.map(x => x.id === f.id ? { ...x, statut: "paye", montant_paye: x.total } : x)); showToast("Facture marquée payée"); } else showToast(d.message || "Erreur : rien n'a été enregistré", false);
                                 }} style={{ padding: "4px 10px", background: "#f0fdf0", color: "#1a8f1a", border: "1px solid #bbf7bb", borderRadius: 6, cursor: "pointer", fontSize: 11, fontWeight: 600 }}>
-                                  Payée
+                                  {tr("Payée")}
                                 </button>
                               )}
                               {!isPaid && (
                                 <button onClick={() => { setPayingInvoiceId(payingInvoiceId === f.id ? null : f.id); setPartialAmount(String(f.montant_paye || "")); }} style={{ padding: "4px 10px", background: "#fff7ed", color: "#c2410c", border: "1px solid #fed7aa", borderRadius: 6, cursor: "pointer", fontSize: 11, fontWeight: 600 }}>
-                                  Acompte
+                                  {tr("Acompte")}
                                 </button>
                               )}
                               {!isPaid && f.p_tel && (
                                 <button onClick={() => envoyerRappel(tenantCode, f.p_tel, `Bonjour ${f.p_prenom || ""}, un rappel de ${tenant?.name || "notre clinique"} : la facture N° ${f.numero_facture} de ${fmtMoney(reste)} reste à régler. Merci de votre compréhension.`)}
                                   style={{ display: "flex", alignItems: "center", padding: "4px 10px", background: "#dcfce7", color: "#15803d", border: "1px solid #86efac", borderRadius: 6, cursor: "pointer", fontSize: 11, fontWeight: 600 }}>
-                                  💬 Relancer
+                                  {tr("💬 Relancer")}
                                 </button>
                               )}
                             </div>
@@ -1397,7 +1399,7 @@ export default function GestionClinique() {
                           <tr style={{ borderBottom: "1px solid #f8fafc" }}>
                             <td colSpan={7} style={{ padding: "0 16px 14px", background: "#fffbeb" }}>
                               <div style={{ display: "flex", alignItems: "center", gap: 8, paddingTop: 4 }}>
-                                <span style={{ fontSize: 12, color: "#78350f" }}>Montant déjà payé sur {fmtMoney(f.total)} :</span>
+                                <span style={{ fontSize: 12, color: "#78350f" }}>{tr("Montant déjà payé sur")}{" "}{fmtMoney(f.total)} :</span>
                                 <input type="number" min={0} max={+f.total} value={partialAmount} onChange={e => setPartialAmount(e.target.value)}
                                   style={{ width: 120, border: "1px solid #fde68a", borderRadius: 6, padding: "5px 8px", fontSize: 12 }} />
                                 <button onClick={async () => {
@@ -1409,8 +1411,8 @@ export default function GestionClinique() {
                                     setPayingInvoiceId(null);
                                     showToast("Paiement enregistré");
                                   } else showToast(d.message || "Erreur", false);
-                                }} style={{ padding: "5px 12px", background: TEAL, color: "white", border: "none", borderRadius: 6, cursor: "pointer", fontSize: 12, fontWeight: 700 }}>Enregistrer</button>
-                                <button onClick={() => setPayingInvoiceId(null)} style={{ padding: "5px 12px", background: "white", color: "#64748b", border: "1px solid #e2e8f0", borderRadius: 6, cursor: "pointer", fontSize: 12 }}>Annuler</button>
+                                }} style={{ padding: "5px 12px", background: TEAL, color: "white", border: "none", borderRadius: 6, cursor: "pointer", fontSize: 12, fontWeight: 700 }}>{tr("Enregistrer")}</button>
+                                <button onClick={() => setPayingInvoiceId(null)} style={{ padding: "5px 12px", background: "white", color: "#64748b", border: "1px solid #e2e8f0", borderRadius: 6, cursor: "pointer", fontSize: 12 }}>{tr("Annuler")}</button>
                               </div>
                             </td>
                           </tr>
@@ -1438,7 +1440,7 @@ export default function GestionClinique() {
                   { label: "Expirent bientôt (30j)",  val: pharmacyStats?.expiringSoon ?? "—",   color: "#d97706", bg: "#fffbeb", urgent: (pharmacyStats?.expiringSoon||0) > 0 },
                 ].map((s, i) => (
                   <div key={i} style={{ background: "white", borderRadius: 12, border: `1px solid ${s.urgent ? s.color+"55" : "#e2e8f0"}`, padding: "14px 16px", borderLeft: `3px solid ${s.color}`, boxShadow: s.urgent ? `0 0 0 2px ${s.color}22` : "0 1px 3px rgba(0,0,0,0.06)" }}>
-                    <div style={{ fontSize: 10, fontWeight: 600, color: "#64748b", textTransform: "uppercase", letterSpacing: "0.05em", marginBottom: 6 }}>{s.label}</div>
+                    <div style={{ fontSize: 10, fontWeight: 600, color: "#64748b", textTransform: "uppercase", letterSpacing: "0.05em", marginBottom: 6 }}>{tr(s.label)}</div>
                     <div style={{ fontSize: 22, fontWeight: 700, color: s.color }}>{s.val}</div>
                   </div>
                 ))}
@@ -1448,12 +1450,12 @@ export default function GestionClinique() {
               <div style={{ display: "flex", flexWrap: "wrap", gap: 4, background: "white", borderRadius: 10, padding: 5, border: "1px solid #e2e8f0" }}>
                 {([
                   { id: "pending", label: "Ordonnances en attente", badge: pharmacyStats?.pending },
-                  { id: "stock",   label: "Stock médicaments",      badge: pharmacyStats?.rupture ? `${pharmacyStats.rupture} rupture${pharmacyStats.rupture>1?"s":""}` : null },
+                  { id: "stock",   label: "Stock médicaments",      badge: pharmacyStats?.rupture ? tr("{n} en rupture", { n: pharmacyStats.rupture }) : null },
                   { id: "history", label: "Historique dispensation" },
                 ] as { id: "pending"|"stock"|"history"; label: string; badge?: number }[]).map(t => (
                   <button key={t.id} onClick={() => setPharmacyTab(t.id)}
                     style={{ flex: "1 1 auto", display: "flex", alignItems: "center", justifyContent: "center", gap: 7, padding: "9px 10px", borderRadius: 7, border: "none", cursor: "pointer", fontSize: 13, fontWeight: pharmacyTab === t.id ? 700 : 500, background: pharmacyTab === t.id ? TEAL : "transparent", color: pharmacyTab === t.id ? "white" : "#64748b", transition: "all 0.15s" }}>
-                    {t.label}
+                    {tr(t.label)}
                     {t.badge != null && t.badge !== 0 && (
                       <span style={{ background: pharmacyTab === t.id ? "rgba(255,255,255,0.25)" : "#ef4444", color: pharmacyTab === t.id ? "white" : "white", fontSize: 10, fontWeight: 700, padding: "1px 7px", borderRadius: 10 }}>{t.badge}</span>
                     )}
@@ -1474,7 +1476,7 @@ export default function GestionClinique() {
                     </thead>
                     <tbody>
                       {pharmacyStock.length === 0 ? (
-                        <tr><td colSpan={8} style={{ padding: "48px", textAlign: "center", color: "#94a3b8" }}>Aucun médicament en stock. Ajoutez des médicaments pour commencer.</td></tr>
+                        <tr><td colSpan={8} style={{ padding: "48px", textAlign: "center", color: "#94a3b8" }}>{tr("Aucun médicament en stock. Ajoutez des médicaments pour commencer.")}</td></tr>
                       ) : pharmacyStock.map(m => {
                         const rupture = m.quantite <= m.quantite_min;
                         const expBientot = m.date_expiration && !rupture && new Date(m.date_expiration) > new Date() && new Date(m.date_expiration) <= new Date(Date.now() + 30*24*60*60*1000);
@@ -1487,8 +1489,8 @@ export default function GestionClinique() {
                               <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
                                 <span style={{ fontSize: 18 }}>💊</span>
                                 {m.nom}
-                                {rupture && <span style={{ padding: "1px 7px", background: "#fef2f2", color: "#ef4444", borderRadius: 10, fontSize: 10, fontWeight: 700 }}>RUPTURE</span>}
-                                {expBientot && <span style={{ padding: "1px 7px", background: "#fffbeb", color: "#d97706", borderRadius: 10, fontSize: 10, fontWeight: 700 }}>EXPIRE BIENTÔT</span>}
+                                {rupture && <span style={{ padding: "1px 7px", background: "#fef2f2", color: "#ef4444", borderRadius: 10, fontSize: 10, fontWeight: 700 }}>{tr("RUPTURE")}</span>}
+                                {expBientot && <span style={{ padding: "1px 7px", background: "#fffbeb", color: "#d97706", borderRadius: 10, fontSize: 10, fontWeight: 700 }}>{tr("EXPIRE BIENTÔT")}</span>}
                               </div>
                             </td>
                             <td style={{ padding: "11px 14px", color: "#64748b" }}>{m.forme || "—"}</td>
@@ -1499,8 +1501,8 @@ export default function GestionClinique() {
                             <td style={{ padding: "11px 14px", color: m.date_expiration && new Date(m.date_expiration) < new Date() ? "#ef4444" : "#64748b" }}>{fmtDate(m.date_expiration)}</td>
                             <td style={{ padding: "11px 14px" }}>
                               <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
-                                <button onClick={() => { setForm({ ...m }); setModal("edit-stock"); }} style={{ padding: "4px 10px", background: "#eff6ff", color: "#0369a1", border: "1px solid #bfdbfe", borderRadius: 6, cursor: "pointer", fontSize: 11, fontWeight: 600 }}>Modifier</button>
-                                <button onClick={async () => { if (confirm(`Supprimer ${m.nom} du stock ?`)) { const d = await del(`/pharmacy/stock/${m.id}`); if (d.success) { reloadPharmacy(); showToast("Médicament supprimé"); } else showToast(d.message || "Erreur", false); }}} style={{ padding: "4px 10px", background: "#fef2f2", color: "#ef4444", border: "1px solid #fecaca", borderRadius: 6, cursor: "pointer", fontSize: 11, fontWeight: 600 }}>Supprimer</button>
+                                <button onClick={() => { setForm({ ...m }); setModal("edit-stock"); }} style={{ padding: "4px 10px", background: "#eff6ff", color: "#0369a1", border: "1px solid #bfdbfe", borderRadius: 6, cursor: "pointer", fontSize: 11, fontWeight: 600 }}>{tr("Modifier")}</button>
+                                <button onClick={async () => { if (confirm(`Supprimer ${m.nom} du stock ?`)) { const d = await del(`/pharmacy/stock/${m.id}`); if (d.success) { reloadPharmacy(); showToast("Médicament supprimé"); } else showToast(d.message || "Erreur", false); }}} style={{ padding: "4px 10px", background: "#fef2f2", color: "#ef4444", border: "1px solid #fecaca", borderRadius: 6, cursor: "pointer", fontSize: 11, fontWeight: 600 }}>{tr("Supprimer")}</button>
                               </div>
                             </td>
                           </tr>
@@ -1517,8 +1519,8 @@ export default function GestionClinique() {
                   {pharmacyPending.length === 0 ? (
                     <div style={{ background: "white", borderRadius: 12, border: "1px solid #e2e8f0", padding: "60px 20px", textAlign: "center" }}>
                       <div style={{ fontSize: 36, marginBottom: 12 }}>✅</div>
-                      <div style={{ fontSize: 15, fontWeight: 600, color: "#0f172a", marginBottom: 4 }}>Aucune ordonnance en attente</div>
-                      <div style={{ fontSize: 13, color: "#94a3b8" }}>Toutes les ordonnances ont été dispensées.</div>
+                      <div style={{ fontSize: 15, fontWeight: 600, color: "#0f172a", marginBottom: 4 }}>{tr("Aucune ordonnance en attente")}</div>
+                      <div style={{ fontSize: 13, color: "#94a3b8" }}>{tr("Toutes les ordonnances ont été dispensées.")}</div>
                     </div>
                   ) : pharmacyPending.map(p => {
                     const meds: Ordonnance["medicaments"] = Array.isArray(p.medicaments) ? p.medicaments : [];
@@ -1531,11 +1533,11 @@ export default function GestionClinique() {
                               <span style={{ fontFamily: "monospace", fontSize: 11, color: "#94a3b8", background: "#f8fafc", padding: "1px 7px", borderRadius: 6 }}>{p.p_matricule}</span>
                             </div>
                             <div style={{ fontSize: 12, color: "#64748b" }}>
-                              Ordonnance <strong style={{ fontFamily: "monospace" }}>N° {p.numero_ordo}</strong> · Dr. {p.s_prenom || ""} {p.s_nom || "?"} · {fmtDate(p.created_at)}
+                              {tr("Ordonnance")}{" "}<strong style={{ fontFamily: "monospace" }}>N° {p.numero_ordo}</strong> · Dr. {p.s_prenom || ""} {p.s_nom || "?"} · {fmtDate(p.created_at)}
                             </div>
                           </div>
                           <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
-                            <span style={{ padding: "3px 12px", background: "#fffbeb", color: "#d97706", borderRadius: 20, fontSize: 11, fontWeight: 700 }}>En attente</span>
+                            <span style={{ padding: "3px 12px", background: "#fffbeb", color: "#d97706", borderRadius: 20, fontSize: 11, fontWeight: 700 }}>{tr("En attente")}</span>
                             <button
                               onClick={async () => {
                                 if (dispensingId === p.id) return;
@@ -1549,14 +1551,14 @@ export default function GestionClinique() {
                                 }));
                               }}
                               style={{ padding: "7px 16px", background: TEAL, color: "white", border: "none", borderRadius: 8, cursor: "pointer", fontSize: 12, fontWeight: 700 }}>
-                              Dispenser →
+                              {tr("Dispenser →")}
                             </button>
                           </div>
                         </div>
-                        {p.diagnostic && <div style={{ background: "#fffbeb", borderRadius: 8, padding: "8px 12px", marginBottom: 10, fontSize: 12, color: "#78350f", borderLeft: "3px solid #fbbf24" }}><strong>Diagnostic :</strong> {p.diagnostic}</div>}
+                        {p.diagnostic && <div style={{ background: "#fffbeb", borderRadius: 8, padding: "8px 12px", marginBottom: 10, fontSize: 12, color: "#78350f", borderLeft: "3px solid #fbbf24" }}><strong>{tr("Diagnostic :")}</strong> {p.diagnostic}</div>}
                         <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
                           {meds.length === 0
-                            ? <span style={{ color: "#94a3b8", fontSize: 12 }}>Aucun médicament listé</span>
+                            ? <span style={{ color: "#94a3b8", fontSize: 12 }}>{tr("Aucun médicament listé")}</span>
                             : meds.map((m, i) => (
                               <span key={i} style={{ padding: "4px 12px", background: "#f0fdfa", color: TEAL_DARK, borderRadius: 20, fontSize: 12, fontWeight: 600, border: `1px solid #99f6e4` }}>💊 {nomMedicament(m)}</span>
                             ))
@@ -1572,12 +1574,12 @@ export default function GestionClinique() {
                       <div style={{ background: "white", borderRadius: 16, width: "100%", maxWidth: 520, overflow: "hidden", boxShadow: "0 20px 60px rgba(0,0,0,0.25)" }}>
                         <div style={{ height: 3, background: `linear-gradient(90deg,${TEAL},${TEAL_LIGHT})` }} />
                         <div style={{ padding: "20px 24px", borderBottom: "1px solid #f1f5f9" }}>
-                          <h3 style={{ margin: 0, fontSize: 16, fontWeight: 700, color: "#0f172a" }}>Dispenser l'ordonnance {dispensingMed.numero_ordo}</h3>
-                          <p style={{ margin: "4px 0 0", fontSize: 13, color: "#64748b" }}>Patient : {dispensingMed.p_prenom} {dispensingMed.p_nom}</p>
+                          <h3 style={{ margin: 0, fontSize: 16, fontWeight: 700, color: "#0f172a" }}>{tr("Dispenser l'ordonnance")}{" "}{dispensingMed.numero_ordo}</h3>
+                          <p style={{ margin: "4px 0 0", fontSize: 13, color: "#64748b" }}>{tr("Patient :")}{" "}{dispensingMed.p_prenom} {dispensingMed.p_nom}</p>
                         </div>
                         <div style={{ padding: "20px 24px", display: "flex", flexDirection: "column", gap: 14 }}>
                           <div style={{ background: "#f0fdfa", borderRadius: 10, padding: "12px 14px" }}>
-                            <div style={{ fontSize: 11, fontWeight: 700, color: "#156315", marginBottom: 8, textTransform: "uppercase", letterSpacing: "0.05em" }}>Médicaments à dispenser</div>
+                            <div style={{ fontSize: 11, fontWeight: 700, color: "#156315", marginBottom: 8, textTransform: "uppercase", letterSpacing: "0.05em" }}>{tr("Médicaments à dispenser")}</div>
                             {(Array.isArray(dispensingMed.medicaments) ? dispensingMed.medicaments : []).map((m, i) => (
                               <div key={i} style={{ padding: "8px 0", borderBottom: i < dispensingMed.medicaments.length-1 ? "1px solid #ccfbf1" : "none" }}>
                                 <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 6 }}>
@@ -1588,30 +1590,30 @@ export default function GestionClinique() {
                                   <select className={inp} style={{ ...inpStyle, flex: "1 1 180px", minWidth: 0 }}
                                     value={dispenseLignes[i]?.stock_id || ""}
                                     onChange={e => { const v = e.target.value; setDispenseLignes(ls => { const n = [...ls]; n[i] = { stock_id: v, quantite: v ? (n[i]?.quantite || "1") : "" }; return n; }); }}>
-                                    <option value="">— Pas de sortie de stock —</option>
+                                    <option value="">{tr("— Pas de sortie de stock —")}</option>
                                     {pharmacyStock.map(st => (
-                                      <option key={st.id} value={String(st.id)}>{st.nom}{st.dosage ? ` ${st.dosage}` : ""}{st.forme ? ` (${st.forme})` : ""} — stock : {st.quantite ?? 0}</option>
+                                      <option key={st.id} value={String(st.id)}>{st.nom}{st.dosage ? ` ${st.dosage}` : ""}{st.forme ? ` (${st.forme})` : ""}{" "}{tr("— stock :")}{" "}{st.quantite ?? 0}</option>
                                     ))}
                                   </select>
-                                  <input type="number" min={1} step={1} className={inp} style={{ ...inpStyle, width: 90 }} placeholder="Qté"
+                                  <input type="number" min={1} step={1} className={inp} style={{ ...inpStyle, width: 90 }} placeholder={tr("Qté")}
                                     disabled={!dispenseLignes[i]?.stock_id}
                                     value={dispenseLignes[i]?.quantite || ""}
                                     onChange={e => { const v = e.target.value; setDispenseLignes(ls => { const n = [...ls]; n[i] = { stock_id: n[i]?.stock_id || "", quantite: v }; return n; }); }} />
                                 </div>
                               </div>
                             ))}
-                            {(!dispensingMed.medicaments || dispensingMed.medicaments.length === 0) && <p style={{ color: "#94a3b8", fontSize: 13, margin: 0 }}>Aucun médicament listé dans l'ordonnance</p>}
+                            {(!dispensingMed.medicaments || dispensingMed.medicaments.length === 0) && <p style={{ color: "#94a3b8", fontSize: 13, margin: 0 }}>{tr("Aucun médicament listé dans l'ordonnance")}</p>}
                           </div>
                           <div>
-                            <label style={{ ...labelStyle, marginBottom: 6, display: "block" }}>Notes (optionnel)</label>
-                            <textarea className={inp} style={{ ...inpStyle, height: 70, resize: "none" as const, marginTop: 4 }} placeholder="Notes de dispensation..." id="dispense-notes" />
+                            <label style={{ ...labelStyle, marginBottom: 6, display: "block" }}>{tr("Notes (optionnel)")}</label>
+                            <textarea className={inp} style={{ ...inpStyle, height: 70, resize: "none" as const, marginTop: 4 }} placeholder={tr("Notes de dispensation...")} id="dispense-notes" />
                           </div>
                           <div style={{ background: "#fffbeb", borderRadius: 8, padding: "10px 14px", fontSize: 12, color: "#92400e", borderLeft: "3px solid #f59e0b" }}>
-                            ⚠️ Pour chaque médicament, choisissez l'article du stock et la quantité remise : le stock est diminué d'autant. Laissez « Pas de sortie de stock » si le médicament n'est pas pris dans la pharmacie.
+                            {tr("⚠️ Pour chaque médicament, choisissez l'article du stock et la quantité remise : le stock est diminué d'autant. Laissez « Pas de sortie de stock » si le médicament n'est pas pris dans la pharmacie.")}
                           </div>
                         </div>
                         <div style={{ padding: "14px 24px", borderTop: "1px solid #f1f5f9", display: "flex", gap: 10 }}>
-                          <button onClick={() => { setDispensingId(null); setDispensingMed(null); setDispenseLignes([]); }} style={{ flex: 1, padding: "9px 16px", border: "1.5px solid #e2e8f0", borderRadius: 8, background: "white", color: "#475569", fontSize: 13, fontWeight: 600, cursor: "pointer" }}>Annuler</button>
+                          <button onClick={() => { setDispensingId(null); setDispensingMed(null); setDispenseLignes([]); }} style={{ flex: 1, padding: "9px 16px", border: "1.5px solid #e2e8f0", borderRadius: 8, background: "white", color: "#475569", fontSize: 13, fontWeight: 600, cursor: "pointer" }}>{tr("Annuler")}</button>
                           <button onClick={async () => {
                             const notes = (document.getElementById("dispense-notes") as HTMLTextAreaElement)?.value || "";
                             // Sorties de stock au format attendu par le serveur : [{ stock_id, quantite_deduite }]
@@ -1624,7 +1626,7 @@ export default function GestionClinique() {
                             }
                             for (const [id, q] of parArticle) {
                               const article = pharmacyStock.find(st => st.id === id);
-                              if (article && q > (+article.quantite || 0)) { showToast(`Stock insuffisant pour ${article.nom} : ${article.quantite ?? 0} disponible(s), ${q} demandé(s).`, false); return; }
+                              if (article && q > (+article.quantite || 0)) { showToast(tr("Stock insuffisant pour {nom} : {n} disponible(s), {q} demandé(s).", { nom: article.nom, n: article.quantite ?? 0, q }), false); return; }
                             }
                             const stock_movements = [...parArticle].map(([stock_id, quantite_deduite]) => ({ stock_id, quantite_deduite }));
                             setSaving(true);
@@ -1639,7 +1641,7 @@ export default function GestionClinique() {
                             } catch { showToast("Erreur de connexion", false); }
                             finally { setSaving(false); }
                           }} disabled={saving} style={{ flex: 2, padding: "9px 16px", background: saving ? "#94a3b8" : TEAL, color: "white", border: "none", borderRadius: 8, fontSize: 13, fontWeight: 700, cursor: saving ? "not-allowed" : "pointer" }}>
-                            {saving ? "Dispensation..." : "✓ Confirmer la dispensation"}
+                            {saving ? tr("Dispensation...") : tr("✓ Confirmer la dispensation")}
                           </button>
                         </div>
                       </div>
@@ -1661,7 +1663,7 @@ export default function GestionClinique() {
                     </thead>
                     <tbody>
                       {pharmacyHistory.length === 0 ? (
-                        <tr><td colSpan={5} style={{ padding: "48px", textAlign: "center", color: "#94a3b8" }}>Aucune dispensation enregistrée</td></tr>
+                        <tr><td colSpan={5} style={{ padding: "48px", textAlign: "center", color: "#94a3b8" }}>{tr("Aucune dispensation enregistrée")}</td></tr>
                       ) : pharmacyHistory.map(h => {
                         const meds: Dispensation["medicaments_dispensed"] = Array.isArray(h.medicaments_dispensed) ? h.medicaments_dispensed : [];
                         return (
@@ -1687,7 +1689,7 @@ export default function GestionClinique() {
                       })}
                     </tbody>
                   </table>
-                  {pharmacyHistory.length > 0 && <div style={{ padding: "10px 16px", borderTop: "1px solid #f1f5f9", fontSize: 12, color: "#94a3b8" }}>{pharmacyHistory.length} dispensation{pharmacyHistory.length > 1 ? "s" : ""}</div>}
+                  {pharmacyHistory.length > 0 && <div style={{ padding: "10px 16px", borderTop: "1px solid #f1f5f9", fontSize: 12, color: "#94a3b8" }}>{tr(pharmacyHistory.length > 1 ? "{n} dispensations" : "{n} dispensation", { n: pharmacyHistory.length })}</div>}
                 </div>
               )}
             </div>
@@ -1698,9 +1700,9 @@ export default function GestionClinique() {
           {section === "site" && tenantCode && (
             <div style={{ display: "flex", flexDirection: "column", gap: 16, maxWidth: 720 }}>
               <div style={{ background: "white", borderRadius: 12, border: "1px solid #e2e8f0", padding: 16 }}>
-                <p style={{ margin: "0 0 6px", fontWeight: 800, fontSize: 15, color: "#0f172a" }}>🌐 Votre site se remplit avec votre gestion</p>
-                <p style={{ margin: 0, fontSize: 13, color: "#475569" }}>Vos médecins (rubrique Personnel), vos services médicaux, votre pharmacie et les avis de vos patients y apparaissent tout seuls. Ici, écrivez votre présentation, vos valeurs, et ajoutez vos photos.</p>
-                <a href={`/clinique/${tenantCode}`} target="_blank" rel="noreferrer" style={{ display: "inline-block", marginTop: 10, fontSize: 13, fontWeight: 700, color: TEAL_DARK }}>👁️ Voir mon site →</a>
+                <p style={{ margin: "0 0 6px", fontWeight: 800, fontSize: 15, color: "#0f172a" }}>{tr("🌐 Votre site se remplit avec votre gestion")}</p>
+                <p style={{ margin: 0, fontSize: 13, color: "#475569" }}>{tr("Vos médecins (rubrique Personnel), vos services médicaux, votre pharmacie et les avis de vos patients y apparaissent tout seuls. Ici, écrivez votre présentation, vos valeurs, et ajoutez vos photos.")}</p>
+                <a href={`/clinique/${tenantCode}`} target="_blank" rel="noreferrer" style={{ display: "inline-block", marginTop: 10, fontSize: 13, fontWeight: 700, color: TEAL_DARK }}>{tr("👁️ Voir mon site →")}</a>
               </div>
               <CoordonneesSite tenantCode={tenantCode} couleur={TEAL} lienSite={`/clinique/${tenantCode}`} />
               <ValeursSite tenantCode={tenantCode} couleur={TEAL} />
@@ -1715,7 +1717,7 @@ export default function GestionClinique() {
 
               {/* Logo */}
               <div style={{ background: "white", borderRadius: 12, border: "1px solid #e2e8f0", padding: "24px 28px", boxShadow: "0 1px 3px rgba(0,0,0,0.06)" }}>
-                <h3 style={{ margin: "0 0 16px", fontSize: 14, fontWeight: 700, color: "#0f172a" }}>Logo de la clinique</h3>
+                <h3 style={{ margin: "0 0 16px", fontSize: 14, fontWeight: 700, color: "#0f172a" }}>{tr("Logo de la clinique")}</h3>
                 <div style={{ display: "flex", alignItems: "center", gap: 20 }}>
                   <div style={{ width: 80, height: 80, borderRadius: 14, border: `2px solid ${TEAL}44`, background: "#f0fdfa", display: "flex", alignItems: "center", justifyContent: "center", overflow: "hidden", flexShrink: 0 }}>
                     <TenantLogo tenantCode={tenantCode} logoUrl={settingsForm.logo_url || tenant?.logo_url} fallback="🏥" size={80} radius={14} />
@@ -1723,12 +1725,12 @@ export default function GestionClinique() {
                   <div>
                     <label htmlFor="logo-upload-clin" style={{ display: "inline-flex", alignItems: "center", gap: 8, padding: "8px 16px", background: TEAL, color: "white", borderRadius: 8, cursor: "pointer", fontSize: 13, fontWeight: 600 }}>
                       <svg width="14" height="14" fill="none" stroke="currentColor" strokeWidth={2.5} viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" /></svg>
-                      Choisir un logo
+                      {tr("Choisir un logo")}
                     </label>
                     <input id="logo-upload-clin" type="file" accept="image/*" style={{ display: "none" }} onChange={handleLogoUpload} />
-                    <p style={{ margin: "6px 0 0", fontSize: 11, color: "#94a3b8" }}>PNG, JPG ou SVG · appliqué partout dans votre gestion</p>
+                    <p style={{ margin: "6px 0 0", fontSize: 11, color: "#94a3b8" }}>{tr("PNG, JPG ou SVG · appliqué partout dans votre gestion")}</p>
                     {settingsForm.logo_url && settingsForm.logo_url !== tenant?.logo_url && (
-                      <p style={{ margin: "4px 0 0", fontSize: 11, color: TEAL, fontWeight: 600 }}>✓ Nouveau logo sélectionné — enregistrez pour l'appliquer</p>
+                      <p style={{ margin: "4px 0 0", fontSize: 11, color: TEAL, fontWeight: 600 }}>{tr("✓ Nouveau logo sélectionné — enregistrez pour l'appliquer")}</p>
                     )}
                   </div>
                 </div>
@@ -1736,46 +1738,46 @@ export default function GestionClinique() {
 
               {/* Infos générales */}
               <div style={{ background: "white", borderRadius: 12, border: "1px solid #e2e8f0", padding: "24px 28px", boxShadow: "0 1px 3px rgba(0,0,0,0.06)" }}>
-                <h3 style={{ margin: "0 0 16px", fontSize: 14, fontWeight: 700, color: "#0f172a" }}>Informations de la clinique</h3>
+                <h3 style={{ margin: "0 0 16px", fontSize: 14, fontWeight: 700, color: "#0f172a" }}>{tr("Informations de la clinique")}</h3>
                 <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
                   <div>
-                    <label style={labelStyle}>Nom de la clinique</label>
-                    <input className={inp} style={{ ...inpStyle, marginTop: 4 }} value={settingsForm.name || ""} onChange={e => setSettingsForm((f) => ({ ...f, name: e.target.value }))} placeholder="Ex : Clinique Saint-Gabriel" />
+                    <label style={labelStyle}>{tr("Nom de la clinique")}</label>
+                    <input className={inp} style={{ ...inpStyle, marginTop: 4 }} value={settingsForm.name || ""} onChange={e => setSettingsForm((f) => ({ ...f, name: e.target.value }))} placeholder={tr("Ex : Clinique Saint-Gabriel")} />
                   </div>
                   <div>
-                    <label style={labelStyle}>Description / Spécialités</label>
-                    <textarea className={inp} style={{ ...inpStyle, marginTop: 4, height: 80, resize: "none" as const }} value={settingsForm.description || ""} onChange={e => setSettingsForm((f) => ({ ...f, description: e.target.value }))} placeholder="Décrivez votre clinique, vos services proposés..." />
+                    <label style={labelStyle}>{tr("Description / Spécialités")}</label>
+                    <textarea className={inp} style={{ ...inpStyle, marginTop: 4, height: 80, resize: "none" as const }} value={settingsForm.description || ""} onChange={e => setSettingsForm((f) => ({ ...f, description: e.target.value }))} placeholder={tr("Décrivez votre clinique, vos services proposés...")} />
                   </div>
                   <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
                     <div>
-                      <label style={labelStyle}>Téléphone</label>
-                      <input className={inp} style={{ ...inpStyle, marginTop: 4 }} value={settingsForm.phone || ""} onChange={e => setSettingsForm((f) => ({ ...f, phone: e.target.value }))} placeholder="+224 6xx xxx xxx" />
+                      <label style={labelStyle}>{tr("Téléphone")}</label>
+                      <input className={inp} style={{ ...inpStyle, marginTop: 4 }} value={settingsForm.phone || ""} onChange={e => setSettingsForm((f) => ({ ...f, phone: e.target.value }))} placeholder={tr("+224 6xx xxx xxx")} />
                     </div>
                     <div>
-                      <label style={labelStyle}>Email</label>
-                      <input type="email" className={inp} style={{ ...inpStyle, marginTop: 4 }} value={settingsForm.email || ""} onChange={e => setSettingsForm((f) => ({ ...f, email: e.target.value }))} placeholder="contact@clinique.com" />
+                      <label style={labelStyle}>{tr("Email")}</label>
+                      <input type="email" className={inp} style={{ ...inpStyle, marginTop: 4 }} value={settingsForm.email || ""} onChange={e => setSettingsForm((f) => ({ ...f, email: e.target.value }))} placeholder={tr("contact@clinique.com")} />
                     </div>
                   </div>
                   <div>
-                    <label style={labelStyle}>Adresse</label>
-                    <input className={inp} style={{ ...inpStyle, marginTop: 4 }} value={settingsForm.address || ""} onChange={e => setSettingsForm((f) => ({ ...f, address: e.target.value }))} placeholder="Ex : Quartier Ratoma, Conakry" />
+                    <label style={labelStyle}>{tr("Adresse")}</label>
+                    <input className={inp} style={{ ...inpStyle, marginTop: 4 }} value={settingsForm.address || ""} onChange={e => setSettingsForm((f) => ({ ...f, address: e.target.value }))} placeholder={tr("Ex : Quartier Ratoma, Conakry")} />
                   </div>
                   <div>
-                    <label style={labelStyle}>Horaires d'ouverture</label>
-                    <input className={inp} style={{ ...inpStyle, marginTop: 4 }} value={settingsForm.horaires || ""} onChange={e => setSettingsForm((f) => ({ ...f, horaires: e.target.value }))} placeholder="Ex : Lun-Sam 8h-18h, Dim fermé" />
-                    <p style={{ margin: "4px 0 0", fontSize: 11, color: "#94a3b8" }}>Affiché sur votre page vitrine publique.</p>
+                    <label style={labelStyle}>{tr("Horaires d'ouverture")}</label>
+                    <input className={inp} style={{ ...inpStyle, marginTop: 4 }} value={settingsForm.horaires || ""} onChange={e => setSettingsForm((f) => ({ ...f, horaires: e.target.value }))} placeholder={tr("Ex : Lun-Sam 8h-18h, Dim fermé")} />
+                    <p style={{ margin: "4px 0 0", fontSize: 11, color: "#94a3b8" }}>{tr("Affiché sur votre page vitrine publique.")}</p>
                   </div>
                   <div>
-                    <label style={labelStyle}>Téléphone urgence 24/7 (optionnel)</label>
-                    <input className={inp} style={{ ...inpStyle, marginTop: 4 }} value={settingsForm.phone_urgence || ""} onChange={e => setSettingsForm((f) => ({ ...f, phone_urgence: e.target.value }))} placeholder="+224 6xx xxx xxx" />
-                    <p style={{ margin: "4px 0 0", fontSize: 11, color: "#94a3b8" }}>Affiche un bouton d'appel direct visible sur votre vitrine.</p>
+                    <label style={labelStyle}>{tr("Téléphone urgence 24/7 (optionnel)")}</label>
+                    <input className={inp} style={{ ...inpStyle, marginTop: 4 }} value={settingsForm.phone_urgence || ""} onChange={e => setSettingsForm((f) => ({ ...f, phone_urgence: e.target.value }))} placeholder={tr("+224 6xx xxx xxx")} />
+                    <p style={{ margin: "4px 0 0", fontSize: 11, color: "#94a3b8" }}>{tr("Affiche un bouton d'appel direct visible sur votre vitrine.")}</p>
                   </div>
                 </div>
               </div>
 
               {/* Infos système (lecture seule) */}
               <div style={{ background: "white", borderRadius: 12, border: "1px solid #e2e8f0", padding: "24px 28px", boxShadow: "0 1px 3px rgba(0,0,0,0.06)" }}>
-                <h3 style={{ margin: "0 0 16px", fontSize: 14, fontWeight: 700, color: "#0f172a" }}>Informations système</h3>
+                <h3 style={{ margin: "0 0 16px", fontSize: 14, fontWeight: 700, color: "#0f172a" }}>{tr("Informations système")}</h3>
                 <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
                   {[
                     { label: "Code tenant", val: tenantCode, mono: true },
@@ -1784,7 +1786,7 @@ export default function GestionClinique() {
                     { label: "Statut", val: tenant?.is_active ? "Actif" : "Inactif" },
                   ].map(({ label, val, mono }) => (
                     <div key={label} style={{ background: "#f8fafc", borderRadius: 8, padding: "10px 14px" }}>
-                      <div style={{ ...labelStyle, marginBottom: 4 }}>{label}</div>
+                      <div style={{ ...labelStyle, marginBottom: 4 }}>{tr(label)}</div>
                       <div style={{ fontSize: 13, color: "#0f172a", fontFamily: mono ? "monospace" : "inherit", fontWeight: 600 }}>{val || "—"}</div>
                     </div>
                   ))}
@@ -1792,7 +1794,7 @@ export default function GestionClinique() {
               </div>
 
               <button onClick={handleSettingsSave} disabled={settingsSaving} style={{ alignSelf: "flex-start", padding: "10px 28px", background: settingsSaving ? `${TEAL}88` : TEAL, color: "white", border: "none", borderRadius: 9, fontSize: 14, fontWeight: 700, cursor: settingsSaving ? "not-allowed" : "pointer", transition: "background 0.15s" }}>
-                {settingsSaving ? "Enregistrement..." : "Enregistrer les paramètres"}
+                {settingsSaving ? tr("Enregistrement...") : tr("Enregistrer les paramètres")}
               </button>
               {!isAdminViewing && <ParametresEspacePro />}
             </div>
@@ -1832,9 +1834,9 @@ export default function GestionClinique() {
                     {form.photo_url ? <img src={getPhotoUrl(form.photo_url) || ""} alt="" style={{ width: "100%", height: "100%", objectFit: "cover" }} /> : "📷"}
                   </div>
                   <div>
-                    <label style={labelStyle}>Photo (facultative)</label>
+                    <label style={labelStyle}>{tr("Photo (facultative)")}</label>
                     <label style={{ display: "inline-flex", marginTop: 6, padding: "7px 14px", border: `1px solid ${TEAL}`, color: TEAL_DARK, borderRadius: 8, cursor: "pointer", fontSize: 12, fontWeight: 600 }}>
-                      {form.photo_url ? "Changer la photo" : "Ajouter une photo"}
+                      {form.photo_url ? tr("Changer la photo") : tr("Ajouter une photo")}
                       <input type="file" accept="image/*" style={{ display: "none" }} onChange={async e => {
                         const file = e.target.files?.[0];
                         e.target.value = "";
@@ -1851,194 +1853,194 @@ export default function GestionClinique() {
                 </div>
                 {/* Lien Moftal */}
                 <div style={{ background: "#f0fdfa", border: "1px solid #99f6e4", borderRadius: 10, padding: "12px 14px" }}>
-                  <label style={{ ...labelStyle, color: TEAL_DARK }}>Numéro Moftal (optionnel)</label>
-                  <input className={inp} style={{ ...inpStyle, marginTop: 6, fontFamily: "monospace" }} placeholder="Ex: H-12345 — permet l'accès à l'espace patient en ligne" value={form.numero_h || ""} onChange={e => setForm((f) => ({ ...f, numero_h: e.target.value }))} />
-                  <p style={{ margin: "6px 0 0", fontSize: 11, color: "#156315" }}>Si le patient a un compte Moftal, entrez son numéro H pour lui donner accès à son espace patient numérique.</p>
+                  <label style={{ ...labelStyle, color: TEAL_DARK }}>{tr("Numéro Moftal (optionnel)")}</label>
+                  <input className={inp} style={{ ...inpStyle, marginTop: 6, fontFamily: "monospace" }} placeholder={tr("Ex: H-12345 — permet l'accès à l'espace patient en ligne")} value={form.numero_h || ""} onChange={e => setForm((f) => ({ ...f, numero_h: e.target.value }))} />
+                  <p style={{ margin: "6px 0 0", fontSize: 11, color: "#156315" }}>{tr("Si le patient a un compte Moftal, entrez son numéro H pour lui donner accès à son espace patient numérique.")}</p>
                 </div>
                 <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
-                  <div><label style={labelStyle}>Nom *</label><input className={inp} style={{ ...inpStyle, marginTop: 4 }} value={form.nom || ""} onChange={e => setForm((f) => ({ ...f, nom: e.target.value }))} /></div>
-                  <div><label style={labelStyle}>Prénom *</label><input className={inp} style={{ ...inpStyle, marginTop: 4 }} value={form.prenom || ""} onChange={e => setForm((f) => ({ ...f, prenom: e.target.value }))} /></div>
+                  <div><label style={labelStyle}>{tr("Nom *")}</label><input className={inp} style={{ ...inpStyle, marginTop: 4 }} value={form.nom || ""} onChange={e => setForm((f) => ({ ...f, nom: e.target.value }))} /></div>
+                  <div><label style={labelStyle}>{tr("Prénom *")}</label><input className={inp} style={{ ...inpStyle, marginTop: 4 }} value={form.prenom || ""} onChange={e => setForm((f) => ({ ...f, prenom: e.target.value }))} /></div>
                 </div>
                 <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
-                  <div><label style={labelStyle}>Date de naissance</label><input type="date" className={inp} style={{ ...inpStyle, marginTop: 4 }} value={form.date_naissance || ""} onChange={e => setForm((f) => ({ ...f, date_naissance: e.target.value }))} /></div>
-                  <div><label style={labelStyle}>Sexe</label><select className={inp} style={{ ...inpStyle, marginTop: 4 }} value={form.sexe || ""} onChange={e => setForm((f) => ({ ...f, sexe: e.target.value }))}><option value="">—</option><option value="M">Masculin</option><option value="F">Féminin</option></select></div>
+                  <div><label style={labelStyle}>{tr("Date de naissance")}</label><input type="date" className={inp} style={{ ...inpStyle, marginTop: 4 }} value={form.date_naissance || ""} onChange={e => setForm((f) => ({ ...f, date_naissance: e.target.value }))} /></div>
+                  <div><label style={labelStyle}>{tr("Sexe")}</label><select className={inp} style={{ ...inpStyle, marginTop: 4 }} value={form.sexe || ""} onChange={e => setForm((f) => ({ ...f, sexe: e.target.value }))}><option value="">—</option><option value="M">{tr("Masculin")}</option><option value="F">{tr("Féminin")}</option></select></div>
                 </div>
-                <div><label style={labelStyle}>Téléphone</label><input className={inp} style={{ ...inpStyle, marginTop: 4 }} value={form.telephone || ""} onChange={e => setForm((f) => ({ ...f, telephone: e.target.value }))} /></div>
-                <div><label style={labelStyle}>Adresse</label><input className={inp} style={{ ...inpStyle, marginTop: 4 }} value={form.adresse || ""} onChange={e => setForm((f) => ({ ...f, adresse: e.target.value }))} /></div>
+                <div><label style={labelStyle}>{tr("Téléphone")}</label><input className={inp} style={{ ...inpStyle, marginTop: 4 }} value={form.telephone || ""} onChange={e => setForm((f) => ({ ...f, telephone: e.target.value }))} /></div>
+                <div><label style={labelStyle}>{tr("Adresse")}</label><input className={inp} style={{ ...inpStyle, marginTop: 4 }} value={form.adresse || ""} onChange={e => setForm((f) => ({ ...f, adresse: e.target.value }))} /></div>
                 <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
-                  <div><label style={labelStyle}>Groupe sanguin</label><select className={inp} style={{ ...inpStyle, marginTop: 4 }} value={form.groupe_sanguin || ""} onChange={e => setForm((f) => ({ ...f, groupe_sanguin: e.target.value }))}><option value="">—</option>{BLOOD_GROUPS.map(g => <option key={g}>{g}</option>)}</select></div>
-                  <div><label style={labelStyle}>Allergies</label><input className={inp} style={{ ...inpStyle, marginTop: 4 }} placeholder="Pénicilline..." value={form.allergies || ""} onChange={e => setForm((f) => ({ ...f, allergies: e.target.value }))} /></div>
+                  <div><label style={labelStyle}>{tr("Groupe sanguin")}</label><select className={inp} style={{ ...inpStyle, marginTop: 4 }} value={form.groupe_sanguin || ""} onChange={e => setForm((f) => ({ ...f, groupe_sanguin: e.target.value }))}><option value="">—</option>{BLOOD_GROUPS.map(g => <option key={g}>{g}</option>)}</select></div>
+                  <div><label style={labelStyle}>{tr("Allergies")}</label><input className={inp} style={{ ...inpStyle, marginTop: 4 }} placeholder={tr("Pénicilline...")} value={form.allergies || ""} onChange={e => setForm((f) => ({ ...f, allergies: e.target.value }))} /></div>
                 </div>
               </>}
 
               {modal === "add-staff" && <>
                 <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
-                  <div><label style={labelStyle}>Nom *</label><input className={inp} style={{ ...inpStyle, marginTop: 4 }} value={form.nom || ""} onChange={e => setForm((f) => ({ ...f, nom: e.target.value }))} /></div>
-                  <div><label style={labelStyle}>Prénom *</label><input className={inp} style={{ ...inpStyle, marginTop: 4 }} value={form.prenom || ""} onChange={e => setForm((f) => ({ ...f, prenom: e.target.value }))} /></div>
+                  <div><label style={labelStyle}>{tr("Nom *")}</label><input className={inp} style={{ ...inpStyle, marginTop: 4 }} value={form.nom || ""} onChange={e => setForm((f) => ({ ...f, nom: e.target.value }))} /></div>
+                  <div><label style={labelStyle}>{tr("Prénom *")}</label><input className={inp} style={{ ...inpStyle, marginTop: 4 }} value={form.prenom || ""} onChange={e => setForm((f) => ({ ...f, prenom: e.target.value }))} /></div>
                 </div>
-                <div><label style={labelStyle}>Rôle *</label><select className={inp} style={{ ...inpStyle, marginTop: 4 }} value={form.role || ""} onChange={e => setForm((f) => ({ ...f, role: e.target.value }))}><option value="">Choisir un rôle...</option>{ROLES_CLINIC.map(r => <option key={r}>{r}</option>)}</select></div>
+                <div><label style={labelStyle}>{tr("Rôle *")}</label><select className={inp} style={{ ...inpStyle, marginTop: 4 }} value={form.role || ""} onChange={e => setForm((f) => ({ ...f, role: e.target.value }))}><option value="">{tr("Choisir un rôle...")}</option>{ROLES_CLINIC.map(r => <option key={r}>{r}</option>)}</select></div>
                 <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
-                  <div><label style={labelStyle}>Service</label><select className={inp} style={{ ...inpStyle, marginTop: 4 }} value={form.service || ""} onChange={e => setForm((f) => ({ ...f, service: e.target.value }))}><option value="">—</option>{SERVICES.map(s => <option key={s}>{s}</option>)}</select></div>
-                  <div><label style={labelStyle}>Spécialité</label><input className={inp} style={{ ...inpStyle, marginTop: 4 }} placeholder="Cardiologie..." value={form.specialite || ""} onChange={e => setForm((f) => ({ ...f, specialite: e.target.value }))} /></div>
+                  <div><label style={labelStyle}>{tr("Service")}</label><select className={inp} style={{ ...inpStyle, marginTop: 4 }} value={form.service || ""} onChange={e => setForm((f) => ({ ...f, service: e.target.value }))}><option value="">—</option>{SERVICES.map(s => <option key={s}>{s}</option>)}</select></div>
+                  <div><label style={labelStyle}>{tr("Spécialité")}</label><input className={inp} style={{ ...inpStyle, marginTop: 4 }} placeholder={tr("Cardiologie...")} value={form.specialite || ""} onChange={e => setForm((f) => ({ ...f, specialite: e.target.value }))} /></div>
                 </div>
                 <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
-                  <div><label style={labelStyle}>Téléphone</label><input className={inp} style={{ ...inpStyle, marginTop: 4 }} value={form.telephone || ""} onChange={e => setForm((f) => ({ ...f, telephone: e.target.value }))} /></div>
-                  <div><label style={labelStyle}>Email</label><input type="email" className={inp} style={{ ...inpStyle, marginTop: 4 }} value={form.email || ""} onChange={e => setForm((f) => ({ ...f, email: e.target.value }))} /></div>
+                  <div><label style={labelStyle}>{tr("Téléphone")}</label><input className={inp} style={{ ...inpStyle, marginTop: 4 }} value={form.telephone || ""} onChange={e => setForm((f) => ({ ...f, telephone: e.target.value }))} /></div>
+                  <div><label style={labelStyle}>{tr("Email")}</label><input type="email" className={inp} style={{ ...inpStyle, marginTop: 4 }} value={form.email || ""} onChange={e => setForm((f) => ({ ...f, email: e.target.value }))} /></div>
                 </div>
                 <div style={{ background: "#f0fdfa", border: "1px solid #99f6e4", borderRadius: 10, padding: "12px 14px" }}>
-                  <p style={{ margin: "0 0 8px", fontSize: 12, color: "#156315", fontWeight: 600 }}>📲 Le téléphone suffit : après l'enregistrement, vous lui envoyez le lien de l'application. Même sans compte Moftal, la personne se connecte avec son numéro, choisit son mot de passe, et ne voit que les rubriques de son rôle.</p>
-                  <label style={{ ...labelStyle, color: TEAL_DARK }}>Numéro Moftal (facultatif)</label>
+                  <p style={{ margin: "0 0 8px", fontSize: 12, color: "#156315", fontWeight: 600 }}>{tr("📲 Le téléphone suffit : après l'enregistrement, vous lui envoyez le lien de l'application. Même sans compte Moftal, la personne se connecte avec son numéro, choisit son mot de passe, et ne voit que les rubriques de son rôle.")}</p>
+                  <label style={{ ...labelStyle, color: TEAL_DARK }}>{tr("Numéro Moftal (facultatif)")}</label>
                   <input className={inp} style={{ ...inpStyle, marginTop: 6, fontFamily: "monospace" }} placeholder="Ex: H-12345" value={form.numero_h || ""} onChange={e => setForm((f) => ({ ...f, numero_h: e.target.value }))} />
-                  <p style={{ margin: "6px 0 0", fontSize: 11, color: "#156315" }}>Si renseigné, cette personne pourra se connecter avec son propre compte Moftal et n'aura accès qu'aux sections liées à son rôle ({form.role || "à choisir"}).</p>
+                  <p style={{ margin: "6px 0 0", fontSize: 11, color: "#156315" }}>{tr("Si renseigné, cette personne pourra se connecter avec son propre compte Moftal et n'aura accès qu'aux sections liées à son rôle (")}{form.role || "à choisir"}).</p>
                 </div>
               </>}
 
               {modal === "add-appointment" && <>
-                <div><label style={labelStyle}>Patient *</label><select className={inp} style={{ ...inpStyle, marginTop: 4 }} value={form.patient_id || ""} onChange={e => setForm((f) => ({ ...f, patient_id: e.target.value }))}><option value="">Choisir un patient...</option>{patients.map(p => <option key={p.id} value={p.id}>{p.prenom} {p.nom}</option>)}</select></div>
-                <div><label style={labelStyle}>Médecin</label><select className={inp} style={{ ...inpStyle, marginTop: 4 }} value={form.staff_id || ""} onChange={e => setForm((f) => ({ ...f, staff_id: e.target.value }))}><option value="">—</option>{staff.map(s => <option key={s.id} value={s.id}>{s.prenom} {s.nom} · {s.role}</option>)}</select></div>
-                <div><label style={labelStyle}>Service</label><select className={inp} style={{ ...inpStyle, marginTop: 4 }} value={form.service || ""} onChange={e => setForm((f) => ({ ...f, service: e.target.value }))}><option value="">—</option>{SERVICES.map(s => <option key={s}>{s}</option>)}</select></div>
+                <div><label style={labelStyle}>{tr("Patient *")}</label><select className={inp} style={{ ...inpStyle, marginTop: 4 }} value={form.patient_id || ""} onChange={e => setForm((f) => ({ ...f, patient_id: e.target.value }))}><option value="">{tr("Choisir un patient...")}</option>{patients.map(p => <option key={p.id} value={p.id}>{p.prenom} {p.nom}</option>)}</select></div>
+                <div><label style={labelStyle}>{tr("Médecin")}</label><select className={inp} style={{ ...inpStyle, marginTop: 4 }} value={form.staff_id || ""} onChange={e => setForm((f) => ({ ...f, staff_id: e.target.value }))}><option value="">—</option>{staff.map(s => <option key={s.id} value={s.id}>{s.prenom} {s.nom} · {s.role}</option>)}</select></div>
+                <div><label style={labelStyle}>{tr("Service")}</label><select className={inp} style={{ ...inpStyle, marginTop: 4 }} value={form.service || ""} onChange={e => setForm((f) => ({ ...f, service: e.target.value }))}><option value="">—</option>{SERVICES.map(s => <option key={s}>{s}</option>)}</select></div>
                 <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
-                  <div><label style={labelStyle}>Date *</label><input type="date" className={inp} style={{ ...inpStyle, marginTop: 4 }} value={form.date_rdv || ""} onChange={e => setForm((f) => ({ ...f, date_rdv: e.target.value }))} /></div>
-                  <div><label style={labelStyle}>Heure</label><input type="time" className={inp} style={{ ...inpStyle, marginTop: 4 }} value={form.heure || ""} onChange={e => setForm((f) => ({ ...f, heure: e.target.value }))} /></div>
+                  <div><label style={labelStyle}>{tr("Date *")}</label><input type="date" className={inp} style={{ ...inpStyle, marginTop: 4 }} value={form.date_rdv || ""} onChange={e => setForm((f) => ({ ...f, date_rdv: e.target.value }))} /></div>
+                  <div><label style={labelStyle}>{tr("Heure")}</label><input type="time" className={inp} style={{ ...inpStyle, marginTop: 4 }} value={form.heure || ""} onChange={e => setForm((f) => ({ ...f, heure: e.target.value }))} /></div>
                 </div>
-                <div><label style={labelStyle}>Motif</label><textarea className={inp} style={{ ...inpStyle, marginTop: 4, height: 80, resize: "none" as const }} value={form.motif || ""} onChange={e => setForm((f) => ({ ...f, motif: e.target.value }))} /></div>
+                <div><label style={labelStyle}>{tr("Motif")}</label><textarea className={inp} style={{ ...inpStyle, marginTop: 4, height: 80, resize: "none" as const }} value={form.motif || ""} onChange={e => setForm((f) => ({ ...f, motif: e.target.value }))} /></div>
               </>}
 
               {modal === "add-prescription" && <>
-                <div><label style={labelStyle}>Patient *</label><select className={inp} style={{ ...inpStyle, marginTop: 4 }} value={form.patient_id || ""} onChange={e => setForm((f) => ({ ...f, patient_id: e.target.value }))}><option value="">Choisir...</option>{patients.map(p => <option key={p.id} value={p.id}>{p.prenom} {p.nom}</option>)}</select></div>
-                <div><label style={labelStyle}>Médecin prescripteur</label><select className={inp} style={{ ...inpStyle, marginTop: 4 }} value={form.staff_id || ""} onChange={e => setForm((f) => ({ ...f, staff_id: e.target.value }))}><option value="">—</option>{staff.map(s => <option key={s.id} value={s.id}>{s.prenom} {s.nom}</option>)}</select></div>
-                <div><label style={labelStyle}>Diagnostic</label><input className={inp} style={{ ...inpStyle, marginTop: 4 }} value={form.diagnostic || ""} onChange={e => setForm((f) => ({ ...f, diagnostic: e.target.value }))} /></div>
-                <div><label style={labelStyle}>Médicaments (1 par ligne)</label><textarea className={inp} style={{ ...inpStyle, marginTop: 4, height: 100, resize: "none" as const }} placeholder={"Paracétamol 500mg — 3x/jour\nAmoxicilline 1g — 2x/jour"} value={form.medicaments_text || ""} onChange={e => setForm((f) => ({ ...f, medicaments_text: e.target.value }))} /></div>
-                <div><label style={labelStyle}>Notes</label><input className={inp} style={{ ...inpStyle, marginTop: 4 }} value={form.notes || ""} onChange={e => setForm((f) => ({ ...f, notes: e.target.value }))} /></div>
+                <div><label style={labelStyle}>{tr("Patient *")}</label><select className={inp} style={{ ...inpStyle, marginTop: 4 }} value={form.patient_id || ""} onChange={e => setForm((f) => ({ ...f, patient_id: e.target.value }))}><option value="">{tr("Choisir...")}</option>{patients.map(p => <option key={p.id} value={p.id}>{p.prenom} {p.nom}</option>)}</select></div>
+                <div><label style={labelStyle}>{tr("Médecin prescripteur")}</label><select className={inp} style={{ ...inpStyle, marginTop: 4 }} value={form.staff_id || ""} onChange={e => setForm((f) => ({ ...f, staff_id: e.target.value }))}><option value="">—</option>{staff.map(s => <option key={s.id} value={s.id}>{s.prenom} {s.nom}</option>)}</select></div>
+                <div><label style={labelStyle}>{tr("Diagnostic")}</label><input className={inp} style={{ ...inpStyle, marginTop: 4 }} value={form.diagnostic || ""} onChange={e => setForm((f) => ({ ...f, diagnostic: e.target.value }))} /></div>
+                <div><label style={labelStyle}>{tr("Médicaments (1 par ligne)")}</label><textarea className={inp} style={{ ...inpStyle, marginTop: 4, height: 100, resize: "none" as const }} placeholder={tr("Paracétamol 500mg — 3x/jour\nAmoxicilline 1g — 2x/jour")} value={form.medicaments_text || ""} onChange={e => setForm((f) => ({ ...f, medicaments_text: e.target.value }))} /></div>
+                <div><label style={labelStyle}>{tr("Notes")}</label><input className={inp} style={{ ...inpStyle, marginTop: 4 }} value={form.notes || ""} onChange={e => setForm((f) => ({ ...f, notes: e.target.value }))} /></div>
               </>}
 
               {modal === "add-record" && <>
-                <div><label style={labelStyle}>Patient *</label><select className={inp} style={{ ...inpStyle, marginTop: 4 }} value={form.patient_id || ""} onChange={e => setForm((f) => ({ ...f, patient_id: e.target.value }))}><option value="">Choisir...</option>{patients.map(p => <option key={p.id} value={p.id}>{p.prenom} {p.nom}</option>)}</select></div>
-                <div><label style={labelStyle}>Médecin</label><select className={inp} style={{ ...inpStyle, marginTop: 4 }} value={form.staff_id || ""} onChange={e => setForm((f) => ({ ...f, staff_id: e.target.value }))}><option value="">—</option>{staff.map(s => <option key={s.id} value={s.id}>{s.prenom} {s.nom}</option>)}</select></div>
-                <div><label style={labelStyle}>Type de consultation</label><select className={inp} style={{ ...inpStyle, marginTop: 4 }} value={form.type_consultation || ""} onChange={e => setForm((f) => ({ ...f, type_consultation: e.target.value }))}><option value="">—</option>{SERVICES.map(s => <option key={s}>{s}</option>)}</select></div>
+                <div><label style={labelStyle}>{tr("Patient *")}</label><select className={inp} style={{ ...inpStyle, marginTop: 4 }} value={form.patient_id || ""} onChange={e => setForm((f) => ({ ...f, patient_id: e.target.value }))}><option value="">{tr("Choisir...")}</option>{patients.map(p => <option key={p.id} value={p.id}>{p.prenom} {p.nom}</option>)}</select></div>
+                <div><label style={labelStyle}>{tr("Médecin")}</label><select className={inp} style={{ ...inpStyle, marginTop: 4 }} value={form.staff_id || ""} onChange={e => setForm((f) => ({ ...f, staff_id: e.target.value }))}><option value="">—</option>{staff.map(s => <option key={s.id} value={s.id}>{s.prenom} {s.nom}</option>)}</select></div>
+                <div><label style={labelStyle}>{tr("Type de consultation")}</label><select className={inp} style={{ ...inpStyle, marginTop: 4 }} value={form.type_consultation || ""} onChange={e => setForm((f) => ({ ...f, type_consultation: e.target.value }))}><option value="">—</option>{SERVICES.map(s => <option key={s}>{s}</option>)}</select></div>
                 <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 10 }}>
-                  <div><label style={labelStyle}>Poids (kg)</label><input type="number" className={inp} style={{ ...inpStyle, marginTop: 4 }} value={form.poids || ""} onChange={e => setForm((f) => ({ ...f, poids: e.target.value }))} /></div>
-                  <div><label style={labelStyle}>Tension</label><input className={inp} style={{ ...inpStyle, marginTop: 4 }} placeholder="120/80" value={form.tension || ""} onChange={e => setForm((f) => ({ ...f, tension: e.target.value }))} /></div>
-                  <div><label style={labelStyle}>Temp. (°C)</label><input type="number" step="0.1" className={inp} style={{ ...inpStyle, marginTop: 4 }} value={form.temperature || ""} onChange={e => setForm((f) => ({ ...f, temperature: e.target.value }))} /></div>
+                  <div><label style={labelStyle}>{tr("Poids (kg)")}</label><input type="number" className={inp} style={{ ...inpStyle, marginTop: 4 }} value={form.poids || ""} onChange={e => setForm((f) => ({ ...f, poids: e.target.value }))} /></div>
+                  <div><label style={labelStyle}>{tr("Tension")}</label><input className={inp} style={{ ...inpStyle, marginTop: 4 }} placeholder="120/80" value={form.tension || ""} onChange={e => setForm((f) => ({ ...f, tension: e.target.value }))} /></div>
+                  <div><label style={labelStyle}>{tr("Temp. (°C)")}</label><input type="number" step="0.1" className={inp} style={{ ...inpStyle, marginTop: 4 }} value={form.temperature || ""} onChange={e => setForm((f) => ({ ...f, temperature: e.target.value }))} /></div>
                 </div>
-                <div><label style={labelStyle}>Diagnostic</label><textarea className={inp} style={{ ...inpStyle, marginTop: 4, height: 80, resize: "none" as const }} value={form.diagnostic || ""} onChange={e => setForm((f) => ({ ...f, diagnostic: e.target.value }))} /></div>
-                <div><label style={labelStyle}>Traitement</label><textarea className={inp} style={{ ...inpStyle, marginTop: 4, height: 80, resize: "none" as const }} value={form.traitement || ""} onChange={e => setForm((f) => ({ ...f, traitement: e.target.value }))} /></div>
+                <div><label style={labelStyle}>{tr("Diagnostic")}</label><textarea className={inp} style={{ ...inpStyle, marginTop: 4, height: 80, resize: "none" as const }} value={form.diagnostic || ""} onChange={e => setForm((f) => ({ ...f, diagnostic: e.target.value }))} /></div>
+                <div><label style={labelStyle}>{tr("Traitement")}</label><textarea className={inp} style={{ ...inpStyle, marginTop: 4, height: 80, resize: "none" as const }} value={form.traitement || ""} onChange={e => setForm((f) => ({ ...f, traitement: e.target.value }))} /></div>
               </>}
 
               {modal === "add-exam" && <>
-                <div><label style={labelStyle}>Patient *</label><select className={inp} style={{ ...inpStyle, marginTop: 4 }} value={form.patient_id || ""} onChange={e => setForm((f) => ({ ...f, patient_id: e.target.value }))}><option value="">Choisir...</option>{patients.map(p => <option key={p.id} value={p.id}>{p.prenom} {p.nom}</option>)}</select></div>
-                <div><label style={labelStyle}>Médecin prescripteur</label><select className={inp} style={{ ...inpStyle, marginTop: 4 }} value={form.staff_id || ""} onChange={e => setForm((f) => ({ ...f, staff_id: e.target.value }))}><option value="">—</option>{staff.map(s => <option key={s.id} value={s.id}>{s.prenom} {s.nom}</option>)}</select></div>
-                <div><label style={labelStyle}>Catégorie *</label>
+                <div><label style={labelStyle}>{tr("Patient *")}</label><select className={inp} style={{ ...inpStyle, marginTop: 4 }} value={form.patient_id || ""} onChange={e => setForm((f) => ({ ...f, patient_id: e.target.value }))}><option value="">{tr("Choisir...")}</option>{patients.map(p => <option key={p.id} value={p.id}>{p.prenom} {p.nom}</option>)}</select></div>
+                <div><label style={labelStyle}>{tr("Médecin prescripteur")}</label><select className={inp} style={{ ...inpStyle, marginTop: 4 }} value={form.staff_id || ""} onChange={e => setForm((f) => ({ ...f, staff_id: e.target.value }))}><option value="">—</option>{staff.map(s => <option key={s.id} value={s.id}>{s.prenom} {s.nom}</option>)}</select></div>
+                <div><label style={labelStyle}>{tr("Catégorie *")}</label>
                   <div style={{ display: "flex", gap: 8, marginTop: 4 }}>
                     {(["laboratoire","imagerie"] as const).map(c => (
                       <button key={c} type="button" onClick={() => setForm((f) => ({ ...f, categorie: c }))}
                         style={{ flex: 1, padding: "8px", borderRadius: 8, border: `1.5px solid ${(form.categorie || "laboratoire") === c ? TEAL : "#e2e8f0"}`, background: (form.categorie || "laboratoire") === c ? "#f0fdfa" : "white", color: (form.categorie || "laboratoire") === c ? TEAL_DARK : "#64748b", cursor: "pointer", fontSize: 13, fontWeight: 600 }}>
-                        {c === "laboratoire" ? "🧪 Laboratoire" : "📷 Imagerie"}
+                        {c === "laboratoire" ? tr("🧪 Laboratoire") : tr("📷 Imagerie")}
                       </button>
                     ))}
                   </div>
                 </div>
-                <div><label style={labelStyle}>Type d'examen *</label><input className={inp} style={{ ...inpStyle, marginTop: 4 }} placeholder={form.categorie === "imagerie" ? "Ex: Radio thorax, Échographie abdominale..." : "Ex: NFS, Glycémie, Groupage sanguin..."} value={form.type_examen || ""} onChange={e => setForm((f) => ({ ...f, type_examen: e.target.value }))} /></div>
-                <div><label style={labelStyle}>Date de prescription</label><input type="date" className={inp} style={{ ...inpStyle, marginTop: 4 }} value={form.date_prescription || new Date().toISOString().slice(0,10)} onChange={e => setForm((f) => ({ ...f, date_prescription: e.target.value }))} /></div>
+                <div><label style={labelStyle}>{tr("Type d'examen *")}</label><input className={inp} style={{ ...inpStyle, marginTop: 4 }} placeholder={form.categorie === "imagerie" ? tr("Ex: Radio thorax, Échographie abdominale...") : tr("Ex: NFS, Glycémie, Groupage sanguin...")} value={form.type_examen || ""} onChange={e => setForm((f) => ({ ...f, type_examen: e.target.value }))} /></div>
+                <div><label style={labelStyle}>{tr("Date de prescription")}</label><input type="date" className={inp} style={{ ...inpStyle, marginTop: 4 }} value={form.date_prescription || new Date().toISOString().slice(0,10)} onChange={e => setForm((f) => ({ ...f, date_prescription: e.target.value }))} /></div>
               </>}
 
               {modal === "add-vaccination" && <>
-                <div><label style={labelStyle}>Patient *</label><select className={inp} style={{ ...inpStyle, marginTop: 4 }} value={form.patient_id || ""} onChange={e => setForm((f) => ({ ...f, patient_id: e.target.value }))}><option value="">Choisir...</option>{patients.map(p => <option key={p.id} value={p.id}>{p.prenom} {p.nom}</option>)}</select></div>
-                <div><label style={labelStyle}>Administré par</label><select className={inp} style={{ ...inpStyle, marginTop: 4 }} value={form.staff_id || ""} onChange={e => setForm((f) => ({ ...f, staff_id: e.target.value }))}><option value="">—</option>{staff.map(s => <option key={s.id} value={s.id}>{s.prenom} {s.nom}</option>)}</select></div>
+                <div><label style={labelStyle}>{tr("Patient *")}</label><select className={inp} style={{ ...inpStyle, marginTop: 4 }} value={form.patient_id || ""} onChange={e => setForm((f) => ({ ...f, patient_id: e.target.value }))}><option value="">{tr("Choisir...")}</option>{patients.map(p => <option key={p.id} value={p.id}>{p.prenom} {p.nom}</option>)}</select></div>
+                <div><label style={labelStyle}>{tr("Administré par")}</label><select className={inp} style={{ ...inpStyle, marginTop: 4 }} value={form.staff_id || ""} onChange={e => setForm((f) => ({ ...f, staff_id: e.target.value }))}><option value="">—</option>{staff.map(s => <option key={s.id} value={s.id}>{s.prenom} {s.nom}</option>)}</select></div>
                 <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
-                  <div><label style={labelStyle}>Vaccin *</label><input className={inp} style={{ ...inpStyle, marginTop: 4 }} placeholder="Ex: BCG, Rougeole, Fièvre jaune..." value={form.vaccin || ""} onChange={e => setForm((f) => ({ ...f, vaccin: e.target.value }))} /></div>
-                  <div><label style={labelStyle}>Dose</label><input className={inp} style={{ ...inpStyle, marginTop: 4 }} placeholder="Ex: 1ère dose, Rappel..." value={form.dose || ""} onChange={e => setForm((f) => ({ ...f, dose: e.target.value }))} /></div>
+                  <div><label style={labelStyle}>{tr("Vaccin *")}</label><input className={inp} style={{ ...inpStyle, marginTop: 4 }} placeholder={tr("Ex: BCG, Rougeole, Fièvre jaune...")} value={form.vaccin || ""} onChange={e => setForm((f) => ({ ...f, vaccin: e.target.value }))} /></div>
+                  <div><label style={labelStyle}>{tr("Dose")}</label><input className={inp} style={{ ...inpStyle, marginTop: 4 }} placeholder={tr("Ex: 1ère dose, Rappel...")} value={form.dose || ""} onChange={e => setForm((f) => ({ ...f, dose: e.target.value }))} /></div>
                 </div>
                 <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
-                  <div><label style={labelStyle}>Date d'administration</label><input type="date" className={inp} style={{ ...inpStyle, marginTop: 4 }} value={form.date_administration || new Date().toISOString().slice(0,10)} onChange={e => setForm((f) => ({ ...f, date_administration: e.target.value }))} /></div>
-                  <div><label style={labelStyle}>Prochain rappel</label><input type="date" className={inp} style={{ ...inpStyle, marginTop: 4 }} value={form.prochain_rappel || ""} onChange={e => setForm((f) => ({ ...f, prochain_rappel: e.target.value }))} /></div>
+                  <div><label style={labelStyle}>{tr("Date d'administration")}</label><input type="date" className={inp} style={{ ...inpStyle, marginTop: 4 }} value={form.date_administration || new Date().toISOString().slice(0,10)} onChange={e => setForm((f) => ({ ...f, date_administration: e.target.value }))} /></div>
+                  <div><label style={labelStyle}>{tr("Prochain rappel")}</label><input type="date" className={inp} style={{ ...inpStyle, marginTop: 4 }} value={form.prochain_rappel || ""} onChange={e => setForm((f) => ({ ...f, prochain_rappel: e.target.value }))} /></div>
                 </div>
-                <div><label style={labelStyle}>Notes</label><input className={inp} style={{ ...inpStyle, marginTop: 4 }} value={form.notes || ""} onChange={e => setForm((f) => ({ ...f, notes: e.target.value }))} /></div>
+                <div><label style={labelStyle}>{tr("Notes")}</label><input className={inp} style={{ ...inpStyle, marginTop: 4 }} value={form.notes || ""} onChange={e => setForm((f) => ({ ...f, notes: e.target.value }))} /></div>
               </>}
 
               {modal === "add-bed" && <>
-                <div><label style={labelStyle}>Numéro de chambre/lit *</label><input className={inp} style={{ ...inpStyle, marginTop: 4 }} placeholder="Ex: Chambre 12, Lit A3..." value={form.numero || ""} onChange={e => setForm((f) => ({ ...f, numero: e.target.value }))} /></div>
-                <div><label style={labelStyle}>Type</label><select className={inp} style={{ ...inpStyle, marginTop: 4 }} value={form.type_chambre || "commune"} onChange={e => setForm((f) => ({ ...f, type_chambre: e.target.value }))}>{["commune","privée","VIP","soins intensifs","maternité","pédiatrie"].map(t => <option key={t}>{t}</option>)}</select></div>
+                <div><label style={labelStyle}>{tr("Numéro de chambre/lit *")}</label><input className={inp} style={{ ...inpStyle, marginTop: 4 }} placeholder={tr("Ex: Chambre 12, Lit A3...")} value={form.numero || ""} onChange={e => setForm((f) => ({ ...f, numero: e.target.value }))} /></div>
+                <div><label style={labelStyle}>{tr("Type")}</label><select className={inp} style={{ ...inpStyle, marginTop: 4 }} value={form.type_chambre || "commune"} onChange={e => setForm((f) => ({ ...f, type_chambre: e.target.value }))}>{["commune","privée","VIP","soins intensifs","maternité","pédiatrie"].map(t => <option key={t}>{t}</option>)}</select></div>
               </>}
 
               {modal === "add-admission" && <>
-                <div><label style={labelStyle}>Patient *</label><select className={inp} style={{ ...inpStyle, marginTop: 4 }} value={form.patient_id || ""} onChange={e => setForm((f) => ({ ...f, patient_id: e.target.value }))}><option value="">Choisir...</option>{patients.map(p => <option key={p.id} value={p.id}>{p.prenom} {p.nom}</option>)}</select></div>
-                <div><label style={labelStyle}>Médecin responsable</label><select className={inp} style={{ ...inpStyle, marginTop: 4 }} value={form.staff_id || ""} onChange={e => setForm((f) => ({ ...f, staff_id: e.target.value }))}><option value="">—</option>{staff.map(s => <option key={s.id} value={s.id}>{s.prenom} {s.nom}</option>)}</select></div>
-                <div><label style={labelStyle}>Chambre/Lit</label><select className={inp} style={{ ...inpStyle, marginTop: 4 }} value={form.bed_id || ""} onChange={e => setForm((f) => ({ ...f, bed_id: e.target.value }))}><option value="">—</option>{beds.filter(b => b.statut === "libre").map(b => <option key={b.id} value={b.id}>{b.numero} ({b.type_chambre})</option>)}</select></div>
-                <div><label style={labelStyle}>Motif d'admission</label><textarea className={inp} style={{ ...inpStyle, marginTop: 4, height: 80, resize: "none" as const }} value={form.motif_admission || ""} onChange={e => setForm((f) => ({ ...f, motif_admission: e.target.value }))} /></div>
+                <div><label style={labelStyle}>{tr("Patient *")}</label><select className={inp} style={{ ...inpStyle, marginTop: 4 }} value={form.patient_id || ""} onChange={e => setForm((f) => ({ ...f, patient_id: e.target.value }))}><option value="">{tr("Choisir...")}</option>{patients.map(p => <option key={p.id} value={p.id}>{p.prenom} {p.nom}</option>)}</select></div>
+                <div><label style={labelStyle}>{tr("Médecin responsable")}</label><select className={inp} style={{ ...inpStyle, marginTop: 4 }} value={form.staff_id || ""} onChange={e => setForm((f) => ({ ...f, staff_id: e.target.value }))}><option value="">—</option>{staff.map(s => <option key={s.id} value={s.id}>{s.prenom} {s.nom}</option>)}</select></div>
+                <div><label style={labelStyle}>{tr("Chambre/Lit")}</label><select className={inp} style={{ ...inpStyle, marginTop: 4 }} value={form.bed_id || ""} onChange={e => setForm((f) => ({ ...f, bed_id: e.target.value }))}><option value="">—</option>{beds.filter(b => b.statut === "libre").map(b => <option key={b.id} value={b.id}>{b.numero} ({b.type_chambre})</option>)}</select></div>
+                <div><label style={labelStyle}>{tr("Motif d'admission")}</label><textarea className={inp} style={{ ...inpStyle, marginTop: 4, height: 80, resize: "none" as const }} value={form.motif_admission || ""} onChange={e => setForm((f) => ({ ...f, motif_admission: e.target.value }))} /></div>
               </>}
 
               {modal === "add-payment" && <>
-                <div><label style={labelStyle}>Patient</label><select className={inp} style={{ ...inpStyle, marginTop: 4 }} value={form.patient_id || ""} onChange={e => setForm((f) => ({ ...f, patient_id: e.target.value }))}><option value="">—</option>{patients.map(p => <option key={p.id} value={p.id}>{p.prenom} {p.nom}</option>)}</select></div>
-                <div><label style={labelStyle}>Montant (GNF) *</label><input type="number" className={inp} style={{ ...inpStyle, marginTop: 4 }} value={form.montant || ""} onChange={e => setForm((f) => ({ ...f, montant: e.target.value }))} /></div>
-                <div><label style={labelStyle}>Motif</label><input className={inp} style={{ ...inpStyle, marginTop: 4 }} placeholder="Consultation, Médicaments..." value={form.motif || ""} onChange={e => setForm((f) => ({ ...f, motif: e.target.value }))} /></div>
-                <div><label style={labelStyle}>Mode de paiement</label><select className={inp} style={{ ...inpStyle, marginTop: 4 }} value={form.mode_paiement || "especes"} onChange={e => setForm((f) => ({ ...f, mode_paiement: e.target.value }))}>{PAYMENT_MODES.map(m => <option key={m} value={m}>{PAYMENT_LABELS[m]}</option>)}</select></div>
+                <div><label style={labelStyle}>{tr("Patient")}</label><select className={inp} style={{ ...inpStyle, marginTop: 4 }} value={form.patient_id || ""} onChange={e => setForm((f) => ({ ...f, patient_id: e.target.value }))}><option value="">—</option>{patients.map(p => <option key={p.id} value={p.id}>{p.prenom} {p.nom}</option>)}</select></div>
+                <div><label style={labelStyle}>{tr("Montant (GNF) *")}</label><input type="number" className={inp} style={{ ...inpStyle, marginTop: 4 }} value={form.montant || ""} onChange={e => setForm((f) => ({ ...f, montant: e.target.value }))} /></div>
+                <div><label style={labelStyle}>{tr("Motif")}</label><input className={inp} style={{ ...inpStyle, marginTop: 4 }} placeholder={tr("Consultation, Médicaments...")} value={form.motif || ""} onChange={e => setForm((f) => ({ ...f, motif: e.target.value }))} /></div>
+                <div><label style={labelStyle}>{tr("Mode de paiement")}</label><select className={inp} style={{ ...inpStyle, marginTop: 4 }} value={form.mode_paiement || "especes"} onChange={e => setForm((f) => ({ ...f, mode_paiement: e.target.value }))}>{PAYMENT_MODES.map(m => <option key={m} value={m}>{PAYMENT_LABELS[m]}</option>)}</select></div>
               </>}
 
               {(modal === "add-stock" || modal === "edit-stock") && <>
                 <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
-                  <div style={{ gridColumn: "1/-1" }}><label style={labelStyle}>Nom du médicament *</label><input className={inp} style={{ ...inpStyle, marginTop: 4 }} value={form.nom || ""} onChange={e => setForm((f)=>({...f,nom:e.target.value}))} placeholder="Ex: Paracétamol, Amoxicilline..." /></div>
-                  <div><label style={labelStyle}>Forme</label><select className={inp} style={{ ...inpStyle, marginTop: 4 }} value={form.forme || "comprimé"} onChange={e => setForm((f)=>({...f,forme:e.target.value}))}>
+                  <div style={{ gridColumn: "1/-1" }}><label style={labelStyle}>{tr("Nom du médicament *")}</label><input className={inp} style={{ ...inpStyle, marginTop: 4 }} value={form.nom || ""} onChange={e => setForm((f)=>({...f,nom:e.target.value}))} placeholder={tr("Ex: Paracétamol, Amoxicilline...")} /></div>
+                  <div><label style={labelStyle}>{tr("Forme")}</label><select className={inp} style={{ ...inpStyle, marginTop: 4 }} value={form.forme || "comprimé"} onChange={e => setForm((f)=>({...f,forme:e.target.value}))}>
                     {["comprimé","sirop","injection","crème","pommade","gélule","suppositoire","gouttes","spray","patch","autre"].map(f => <option key={f}>{f}</option>)}
                   </select></div>
-                  <div><label style={labelStyle}>Dosage</label><input className={inp} style={{ ...inpStyle, marginTop: 4 }} value={form.dosage || ""} onChange={e => setForm((f)=>({...f,dosage:e.target.value}))} placeholder="Ex: 500mg, 1g..." /></div>
-                  <div><label style={labelStyle}>Quantité en stock</label><input type="number" min={0} className={inp} style={{ ...inpStyle, marginTop: 4 }} value={form.quantite ?? 0} onChange={e => setForm((f)=>({...f,quantite:+e.target.value}))} /></div>
-                  <div><label style={labelStyle}>Seuil d'alerte (rupture)</label><input type="number" min={0} className={inp} style={{ ...inpStyle, marginTop: 4 }} value={form.quantite_min ?? 5} onChange={e => setForm((f)=>({...f,quantite_min:+e.target.value}))} /></div>
-                  <div><label style={labelStyle}>Prix unitaire (GNF)</label><input type="number" min={0} className={inp} style={{ ...inpStyle, marginTop: 4 }} value={form.prix_unitaire ?? 0} onChange={e => setForm((f)=>({...f,prix_unitaire:+e.target.value}))} /></div>
-                  <div><label style={labelStyle}>Date d'expiration</label><input type="date" className={inp} style={{ ...inpStyle, marginTop: 4 }} value={form.date_expiration?.slice(0,10) || ""} onChange={e => setForm((f)=>({...f,date_expiration:e.target.value}))} /></div>
+                  <div><label style={labelStyle}>{tr("Dosage")}</label><input className={inp} style={{ ...inpStyle, marginTop: 4 }} value={form.dosage || ""} onChange={e => setForm((f)=>({...f,dosage:e.target.value}))} placeholder="Ex: 500mg, 1g..." /></div>
+                  <div><label style={labelStyle}>{tr("Quantité en stock")}</label><input type="number" min={0} className={inp} style={{ ...inpStyle, marginTop: 4 }} value={form.quantite ?? 0} onChange={e => setForm((f)=>({...f,quantite:+e.target.value}))} /></div>
+                  <div><label style={labelStyle}>{tr("Seuil d'alerte (rupture)")}</label><input type="number" min={0} className={inp} style={{ ...inpStyle, marginTop: 4 }} value={form.quantite_min ?? 5} onChange={e => setForm((f)=>({...f,quantite_min:+e.target.value}))} /></div>
+                  <div><label style={labelStyle}>{tr("Prix unitaire (GNF)")}</label><input type="number" min={0} className={inp} style={{ ...inpStyle, marginTop: 4 }} value={form.prix_unitaire ?? 0} onChange={e => setForm((f)=>({...f,prix_unitaire:+e.target.value}))} /></div>
+                  <div><label style={labelStyle}>{tr("Date d'expiration")}</label><input type="date" className={inp} style={{ ...inpStyle, marginTop: 4 }} value={form.date_expiration?.slice(0,10) || ""} onChange={e => setForm((f)=>({...f,date_expiration:e.target.value}))} /></div>
                 </div>
               </>}
 
               {modal === "add-invoice" && <>
                 <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
-                  <div><label style={labelStyle}>Patient</label><select className={inp} style={{ ...inpStyle, marginTop: 4 }} value={form.patient_id || ""} onChange={e => setForm((f) => ({ ...f, patient_id: e.target.value }))}><option value="">—</option>{patients.map(p => <option key={p.id} value={p.id}>{p.prenom} {p.nom}</option>)}</select></div>
-                  <div><label style={labelStyle}>Médecin</label><select className={inp} style={{ ...inpStyle, marginTop: 4 }} value={form.staff_id || ""} onChange={e => setForm((f) => ({ ...f, staff_id: e.target.value }))}><option value="">—</option>{staff.map(s => <option key={s.id} value={s.id}>{s.prenom} {s.nom} · {s.role}</option>)}</select></div>
+                  <div><label style={labelStyle}>{tr("Patient")}</label><select className={inp} style={{ ...inpStyle, marginTop: 4 }} value={form.patient_id || ""} onChange={e => setForm((f) => ({ ...f, patient_id: e.target.value }))}><option value="">—</option>{patients.map(p => <option key={p.id} value={p.id}>{p.prenom} {p.nom}</option>)}</select></div>
+                  <div><label style={labelStyle}>{tr("Médecin")}</label><select className={inp} style={{ ...inpStyle, marginTop: 4 }} value={form.staff_id || ""} onChange={e => setForm((f) => ({ ...f, staff_id: e.target.value }))}><option value="">—</option>{staff.map(s => <option key={s.id} value={s.id}>{s.prenom} {s.nom} · {s.role}</option>)}</select></div>
                 </div>
                 <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
-                  <div><label style={labelStyle}>Date facture</label><input type="date" className={inp} style={{ ...inpStyle, marginTop: 4 }} value={form.date_facture || new Date().toISOString().split("T")[0]} onChange={e => setForm((f) => ({ ...f, date_facture: e.target.value }))} /></div>
-                  <div><label style={labelStyle}>Statut</label><select className={inp} style={{ ...inpStyle, marginTop: 4 }} value={form.statut || "impaye"} onChange={e => setForm((f) => ({ ...f, statut: e.target.value }))}><option value="impaye">En attente</option><option value="paye">Payée</option></select></div>
+                  <div><label style={labelStyle}>{tr("Date facture")}</label><input type="date" className={inp} style={{ ...inpStyle, marginTop: 4 }} value={form.date_facture || new Date().toISOString().split("T")[0]} onChange={e => setForm((f) => ({ ...f, date_facture: e.target.value }))} /></div>
+                  <div><label style={labelStyle}>{tr("Statut")}</label><select className={inp} style={{ ...inpStyle, marginTop: 4 }} value={form.statut || "impaye"} onChange={e => setForm((f) => ({ ...f, statut: e.target.value }))}><option value="impaye">{tr("En attente")}</option><option value="paye">{tr("Payée")}</option></select></div>
                 </div>
 
                 <div>
-                  <label style={labelStyle}>Lignes de facturation</label>
+                  <label style={labelStyle}>{tr("Lignes de facturation")}</label>
                   <div style={{ marginTop: 8 }}>
                     <div style={{ display: "grid", gridTemplateColumns: "minmax(0,3fr) minmax(52px,1fr) minmax(0,2fr) 28px", gap: 6, marginBottom: 4 }}>
-                      <span style={{ ...labelStyle, fontSize: 10 }}>Description</span>
-                      <span style={{ ...labelStyle, fontSize: 10 }}>Qté</span>
-                      <span style={{ ...labelStyle, fontSize: 10 }}>Prix (GNF)</span>
+                      <span style={{ ...labelStyle, fontSize: 10 }}>{tr("Description")}</span>
+                      <span style={{ ...labelStyle, fontSize: 10 }}>{tr("Qté")}</span>
+                      <span style={{ ...labelStyle, fontSize: 10 }}>{tr("Prix (GNF)")}</span>
                       <span />
                     </div>
                     {(form.lignes || []).map((l, i) => (
                       <div key={i} style={{ display: "grid", gridTemplateColumns: "minmax(0,3fr) minmax(52px,1fr) minmax(0,2fr) 28px", gap: 6, marginBottom: 7 }}>
-                        <input value={l.description} onChange={e => updateLine(i, "description", e.target.value)} placeholder="Ex: Consultation générale" style={{ border: "1px solid #e2e8f0", borderRadius: 6, padding: "6px 10px", fontSize: 12, color: "#0f172a", outline: "none" }} />
+                        <input value={l.description} onChange={e => updateLine(i, "description", e.target.value)} placeholder={tr("Ex: Consultation générale")} style={{ border: "1px solid #e2e8f0", borderRadius: 6, padding: "6px 10px", fontSize: 12, color: "#0f172a", outline: "none" }} />
                         <input type="number" min={1} value={l.quantite} onChange={e => updateLine(i, "quantite", +e.target.value || 1)} style={{ border: "1px solid #e2e8f0", borderRadius: 6, padding: "6px 8px", fontSize: 12, color: "#0f172a", outline: "none", textAlign: "center" }} />
                         <input type="number" min={0} value={l.prix_unitaire} onChange={e => updateLine(i, "prix_unitaire", +e.target.value || 0)} style={{ border: "1px solid #e2e8f0", borderRadius: 6, padding: "6px 10px", fontSize: 12, color: "#0f172a", outline: "none" }} />
                         <button onClick={() => removeLine(i)} style={{ width: 28, height: 32, display: "flex", alignItems: "center", justifyContent: "center", border: "none", background: "#fef2f2", color: "#ef4444", borderRadius: 6, cursor: "pointer", fontSize: 14, fontWeight: 700, flexShrink: 0 }}>×</button>
                       </div>
                     ))}
-                    <button onClick={addLine} style={{ padding: "6px 14px", border: "1.5px dashed #cbd5e1", borderRadius: 6, background: "transparent", color: TEAL, cursor: "pointer", fontSize: 12, fontWeight: 600, marginTop: 4 }}>+ Ajouter une ligne</button>
+                    <button onClick={addLine} style={{ padding: "6px 14px", border: "1.5px dashed #cbd5e1", borderRadius: 6, background: "transparent", color: TEAL, cursor: "pointer", fontSize: 12, fontWeight: 600, marginTop: 4 }}>{tr("+ Ajouter une ligne")}</button>
                   </div>
                 </div>
 
                 <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12 }}>
                   <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12, flex: 1 }}>
-                    <div><label style={labelStyle}>Remise (GNF)</label><input type="number" min={0} className={inp} style={{ ...inpStyle, marginTop: 4 }} value={form.remise || 0} onChange={e => setForm((f) => ({ ...f, remise: +e.target.value || 0 }))} /></div>
-                    <div><label style={labelStyle}>Mode paiement</label><select className={inp} style={{ ...inpStyle, marginTop: 4 }} value={form.mode_paiement || "especes"} onChange={e => setForm((f) => ({ ...f, mode_paiement: e.target.value }))}>{PAYMENT_MODES.map(m => <option key={m} value={m}>{PAYMENT_LABELS[m]}</option>)}</select></div>
+                    <div><label style={labelStyle}>{tr("Remise (GNF)")}</label><input type="number" min={0} className={inp} style={{ ...inpStyle, marginTop: 4 }} value={form.remise || 0} onChange={e => setForm((f) => ({ ...f, remise: +e.target.value || 0 }))} /></div>
+                    <div><label style={labelStyle}>{tr("Mode paiement")}</label><select className={inp} style={{ ...inpStyle, marginTop: 4 }} value={form.mode_paiement || "especes"} onChange={e => setForm((f) => ({ ...f, mode_paiement: e.target.value }))}>{PAYMENT_MODES.map(m => <option key={m} value={m}>{PAYMENT_LABELS[m]}</option>)}</select></div>
                   </div>
                   <div style={{ background: "#f0fdfa", border: "1px solid #99f6e4", borderRadius: 10, padding: "10px 16px", textAlign: "center", flexShrink: 0 }}>
-                    <div style={{ fontSize: 10, color: "#64748b", fontWeight: 600, textTransform: "uppercase" }}>TOTAL</div>
+                    <div style={{ fontSize: 10, color: "#64748b", fontWeight: 600, textTransform: "uppercase" }}>{tr("TOTAL")}</div>
                     <div style={{ fontSize: 20, fontWeight: 700, color: TEAL_DARK, marginTop: 2 }}>{fmtMoney(calcTotal(form.lignes || [], +form.remise || 0))}</div>
                   </div>
                 </div>
-                <div><label style={labelStyle}>Notes</label><input className={inp} style={{ ...inpStyle, marginTop: 4 }} placeholder="Informations complémentaires..." value={form.notes || ""} onChange={e => setForm((f) => ({ ...f, notes: e.target.value }))} /></div>
+                <div><label style={labelStyle}>{tr("Notes")}</label><input className={inp} style={{ ...inpStyle, marginTop: 4 }} placeholder={tr("Informations complémentaires...")} value={form.notes || ""} onChange={e => setForm((f) => ({ ...f, notes: e.target.value }))} /></div>
               </>}
 
             </div>
 
             <div style={{ padding: "16px 24px", borderTop: "1px solid #f1f5f9", display: "flex", gap: 10, flexShrink: 0 }}>
-              <button onClick={() => setModal(null)} style={{ flex: 1, padding: "9px 16px", border: "1.5px solid #e2e8f0", borderRadius: 8, background: "white", color: "#475569", fontSize: 13, fontWeight: 600, cursor: "pointer" }}>Annuler</button>
+              <button onClick={() => setModal(null)} style={{ flex: 1, padding: "9px 16px", border: "1.5px solid #e2e8f0", borderRadius: 8, background: "white", color: "#475569", fontSize: 13, fontWeight: 600, cursor: "pointer" }}>{tr("Annuler")}</button>
               <button onClick={submit} disabled={saving} style={{ flex: 2, padding: "9px 16px", background: saving ? `${TEAL}88` : TEAL, color: "white", border: "none", borderRadius: 8, fontSize: 13, fontWeight: 600, cursor: saving ? "not-allowed" : "pointer", transition: "background 0.15s" }}>
-                {saving ? "Enregistrement..." : "Enregistrer"}
+                {saving ? tr("Enregistrement...") : tr("Enregistrer")}
               </button>
             </div>
           </div>
@@ -2054,10 +2056,10 @@ export default function GestionClinique() {
           <div style={{ position: "fixed", inset: 0, background: "rgba(15,23,42,0.55)", zIndex: 65, display: "flex", alignItems: "center", justifyContent: "center", padding: 16 }}
             onClick={e => { if (e.target === e.currentTarget) setLienPour(null); }}>
             <div style={{ background: "white", borderRadius: 16, padding: 22, width: "100%", maxWidth: 440, boxShadow: "0 20px 60px rgba(0,0,0,0.25)" }}>
-              <h3 style={{ margin: "0 0 6px", fontSize: 16, fontWeight: 800 }}>📲 Envoyer le lien de l'application</h3>
-              <p style={{ margin: 0, fontSize: 13, color: "#475569" }}>{lienPour.prenom || "La personne"} ouvre ce lien, se connecte avec son numéro et choisit son mot de passe : elle arrive dans l'application de la clinique, avec seulement les rubriques de son rôle. Même sans compte Moftal.</p>
+              <h3 style={{ margin: "0 0 6px", fontSize: 16, fontWeight: 800 }}>{tr("📲 Envoyer le lien de l'application")}</h3>
+              <p style={{ margin: 0, fontSize: 13, color: "#475569" }}>{lienPour.prenom || "La personne"}{" "}{tr("ouvre ce lien, se connecte avec son numéro et choisit son mot de passe : elle arrive dans l'application de la clinique, avec seulement les rubriques de son rôle. Même sans compte Moftal.")}</p>
               <EnvoiLien lien={lien} tenantCode={tenantCode} message={message} telephone={lienPour.telephone} email={lienPour.email} sujet={`Application de ${tenant.name}`} />
-              <button onClick={() => setLienPour(null)} style={{ marginTop: 12, width: "100%", padding: "10px", borderRadius: 10, border: "1px solid #e2e8f0", background: "white", fontWeight: 700, cursor: "pointer" }}>Fermer</button>
+              <button onClick={() => setLienPour(null)} style={{ marginTop: 12, width: "100%", padding: "10px", borderRadius: 10, border: "1px solid #e2e8f0", background: "white", fontWeight: 700, cursor: "pointer" }}>{tr("Fermer")}</button>
             </div>
           </div>
         );
@@ -2069,20 +2071,20 @@ export default function GestionClinique() {
           onClick={e => { if (e.target === e.currentTarget) setCartePatient(null); }}>
           <div style={{ background: "white", borderRadius: 16, padding: 22, width: "100%", maxWidth: 420, boxShadow: "0 20px 60px rgba(0,0,0,0.25)" }}>
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 14 }}>
-              <h3 style={{ margin: 0, fontSize: 16, fontWeight: 800, color: "#0f172a" }}>🪪 Carte patient</h3>
+              <h3 style={{ margin: 0, fontSize: 16, fontWeight: 800, color: "#0f172a" }}>{tr("🪪 Carte patient")}</h3>
               <button onClick={() => setCartePatient(null)} style={{ background: "none", border: "none", fontSize: 20, cursor: "pointer", color: "#94a3b8" }}>✕</button>
             </div>
             <div ref={impressionCarte.ref} style={{ display: "flex", justifyContent: "center" }}>
               <CartePatient patient={cartePatient} clinique={{ name: tenant.name, logo_url: tenant.logo_url, phone: tenant.phone, address: tenant.address }} couleur={TEAL} />
             </div>
             <p style={{ fontSize: 12, color: "#64748b", margin: "12px 0" }}>
-              Faite automatiquement depuis la fiche du patient. Pour la changer, modifiez sa fiche (photo, groupe sanguin, allergies…).
+              {tr("Faite automatiquement depuis la fiche du patient. Pour la changer, modifiez sa fiche (photo, groupe sanguin, allergies…).")}
             </p>
             <div style={{ display: "flex", gap: 8 }}>
-              <button onClick={impressionCarte.imprimer} style={{ flex: 1, padding: "10px 12px", background: "white", color: TEAL_DARK, border: `1px solid ${TEAL}`, borderRadius: 10, cursor: "pointer", fontSize: 13, fontWeight: 700 }}>🖨️ Imprimer</button>
+              <button onClick={impressionCarte.imprimer} style={{ flex: 1, padding: "10px 12px", background: "white", color: TEAL_DARK, border: `1px solid ${TEAL}`, borderRadius: 10, cursor: "pointer", fontSize: 13, fontWeight: 700 }}>{tr("🖨️ Imprimer")}</button>
               <button onClick={() => envoyerAuPatient(cartePatient.id, "carte")} disabled={envoiEnCours === `carte-${cartePatient.id}`}
                 style={{ flex: 1, padding: "10px 12px", background: TEAL, color: "white", border: "none", borderRadius: 10, cursor: "pointer", fontSize: 13, fontWeight: 700 }}>
-                {envoiEnCours === `carte-${cartePatient.id}` ? "…" : "📤 Envoyer au patient"}
+                {envoiEnCours === `carte-${cartePatient.id}` ? "…" : tr("📤 Envoyer au patient")}
               </button>
             </div>
           </div>
@@ -2105,12 +2107,12 @@ export default function GestionClinique() {
             <div style={{ background: "white", borderRadius: 16, width: "100%", maxWidth: 600, maxHeight: "85vh", overflowY: "auto", boxShadow: "0 20px 60px rgba(0,0,0,0.25)" }}>
               <div style={{ height: 3, background: `linear-gradient(90deg,${TEAL},${TEAL_LIGHT})` }} />
               <div style={{ padding: "20px 24px", borderBottom: "1px solid #f1f5f9" }}>
-                <h3 style={{ margin: 0, fontSize: 16, fontWeight: 700, color: "#0f172a" }}>Historique — {historyPatient.prenom} {historyPatient.nom}</h3>
-                <p style={{ margin: "4px 0 0", fontSize: 13, color: "#64748b" }}>Évolution du poids sur les consultations enregistrées</p>
+                <h3 style={{ margin: 0, fontSize: 16, fontWeight: 700, color: "#0f172a" }}>{tr("Historique —")}{" "}{historyPatient.prenom} {historyPatient.nom}</h3>
+                <p style={{ margin: "4px 0 0", fontSize: 13, color: "#64748b" }}>{tr("Évolution du poids sur les consultations enregistrées")}</p>
               </div>
               <div style={{ padding: "20px 24px" }}>
                 {chrono.length < 2 ? (
-                  <p style={{ fontSize: 13, color: "#94a3b8", textAlign: "center", padding: "20px 0" }}>Pas assez de mesures de poids pour tracer une courbe (minimum 2 consultations avec poids renseigné).</p>
+                  <p style={{ fontSize: 13, color: "#94a3b8", textAlign: "center", padding: "20px 0" }}>{tr("Pas assez de mesures de poids pour tracer une courbe (minimum 2 consultations avec poids renseigné).")}</p>
                 ) : (
                   <svg width="100%" viewBox={`0 0 ${W} ${H}`} style={{ background: "#f8fafc", borderRadius: 10 }}>
                     <polyline points={points.join(" ")} fill="none" stroke={TEAL} strokeWidth={2.5} />
@@ -2124,7 +2126,7 @@ export default function GestionClinique() {
                 )}
                 <div style={{ marginTop: 16, display: "flex", flexDirection: "column", gap: 8 }}>
                   {historyRecords.length === 0 ? (
-                    <p style={{ fontSize: 13, color: "#94a3b8", textAlign: "center" }}>Aucune consultation enregistrée pour ce patient</p>
+                    <p style={{ fontSize: 13, color: "#94a3b8", textAlign: "center" }}>{tr("Aucune consultation enregistrée pour ce patient")}</p>
                   ) : historyRecords.map(r => (
                     <div key={r.id} style={{ display: "flex", justifyContent: "space-between", gap: 12, padding: "8px 12px", background: "#f8fafc", borderRadius: 8, fontSize: 12 }}>
                       <span style={{ color: "#64748b" }}>{fmtDate(r.date_visite || r.created_at)}</span>
@@ -2138,7 +2140,7 @@ export default function GestionClinique() {
                 </div>
               </div>
               <div style={{ padding: "16px 24px", borderTop: "1px solid #f1f5f9" }}>
-                <button onClick={() => { setHistoryPatient(null); setHistoryRecords([]); }} style={{ width: "100%", padding: "9px 16px", border: "1.5px solid #e2e8f0", borderRadius: 8, background: "white", color: "#475569", fontSize: 13, fontWeight: 600, cursor: "pointer" }}>Fermer</button>
+                <button onClick={() => { setHistoryPatient(null); setHistoryRecords([]); }} style={{ width: "100%", padding: "9px 16px", border: "1.5px solid #e2e8f0", borderRadius: 8, background: "white", color: "#475569", fontSize: 13, fontWeight: 600, cursor: "pointer" }}>{tr("Fermer")}</button>
               </div>
             </div>
           </div>
@@ -2151,13 +2153,13 @@ export default function GestionClinique() {
           <div style={{ background: "white", borderRadius: 16, width: "100%", maxWidth: 520, overflow: "hidden", boxShadow: "0 20px 60px rgba(0,0,0,0.25)" }}>
             <div style={{ height: 3, background: `linear-gradient(90deg,${TEAL},${TEAL_LIGHT})` }} />
             <div style={{ padding: "20px 24px", borderBottom: "1px solid #f1f5f9" }}>
-              <h3 style={{ margin: 0, fontSize: 16, fontWeight: 700, color: "#0f172a" }}>Résultat — {resultModalExam.type_examen}</h3>
-              <p style={{ margin: "4px 0 0", fontSize: 13, color: "#64748b" }}>Patient : {resultModalExam.p_prenom} {resultModalExam.p_nom}</p>
+              <h3 style={{ margin: 0, fontSize: 16, fontWeight: 700, color: "#0f172a" }}>{tr("Résultat —")}{" "}{resultModalExam.type_examen}</h3>
+              <p style={{ margin: "4px 0 0", fontSize: 13, color: "#64748b" }}>{tr("Patient :")}{" "}{resultModalExam.p_prenom} {resultModalExam.p_nom}</p>
             </div>
             <div style={{ padding: "20px 24px", display: "flex", flexDirection: "column", gap: 14 }}>
-              <div><label style={labelStyle}>Résultat / Interprétation</label><textarea className={inp} style={{ ...inpStyle, marginTop: 4, height: 90, resize: "none" as const }} placeholder="Résumé du résultat..." value={form.resultat || ""} onChange={e => setForm((f) => ({ ...f, resultat: e.target.value }))} /></div>
+              <div><label style={labelStyle}>{tr("Résultat / Interprétation")}</label><textarea className={inp} style={{ ...inpStyle, marginTop: 4, height: 90, resize: "none" as const }} placeholder={tr("Résumé du résultat...")} value={form.resultat || ""} onChange={e => setForm((f) => ({ ...f, resultat: e.target.value }))} /></div>
               <div>
-                <label style={labelStyle}>Joindre un fichier (image, PDF)</label>
+                <label style={labelStyle}>{tr("Joindre un fichier (image, PDF)")}</label>
                 <input type="file" accept="image/*,.pdf" style={{ marginTop: 4 }} onChange={e => {
                   const file = e.target.files?.[0];
                   if (!file) return;
@@ -2167,10 +2169,10 @@ export default function GestionClinique() {
                   reader.readAsDataURL(file);
                 }} />
               </div>
-              <div><label style={labelStyle}>Date du résultat</label><input type="date" className={inp} style={{ ...inpStyle, marginTop: 4 }} value={form.date_resultat || ""} onChange={e => setForm((f) => ({ ...f, date_resultat: e.target.value }))} /></div>
+              <div><label style={labelStyle}>{tr("Date du résultat")}</label><input type="date" className={inp} style={{ ...inpStyle, marginTop: 4 }} value={form.date_resultat || ""} onChange={e => setForm((f) => ({ ...f, date_resultat: e.target.value }))} /></div>
             </div>
             <div style={{ padding: "16px 24px", borderTop: "1px solid #f1f5f9", display: "flex", gap: 10 }}>
-              <button onClick={() => setResultModalExam(null)} style={{ flex: 1, padding: "9px 16px", border: "1.5px solid #e2e8f0", borderRadius: 8, background: "white", color: "#475569", fontSize: 13, fontWeight: 600, cursor: "pointer" }}>Annuler</button>
+              <button onClick={() => setResultModalExam(null)} style={{ flex: 1, padding: "9px 16px", border: "1.5px solid #e2e8f0", borderRadius: 8, background: "white", color: "#475569", fontSize: 13, fontWeight: 600, cursor: "pointer" }}>{tr("Annuler")}</button>
               <button onClick={async () => {
                 setSaving(true);
                 try {
@@ -2182,7 +2184,7 @@ export default function GestionClinique() {
                   } else showToast(d.message || "Erreur", false);
                 } finally { setSaving(false); }
               }} disabled={saving} style={{ flex: 2, padding: "9px 16px", background: saving ? `${TEAL}88` : TEAL, color: "white", border: "none", borderRadius: 8, fontSize: 13, fontWeight: 700, cursor: saving ? "not-allowed" : "pointer" }}>
-                {saving ? "Enregistrement..." : "✓ Enregistrer le résultat"}
+                {saving ? tr("Enregistrement...") : tr("✓ Enregistrer le résultat")}
               </button>
             </div>
           </div>

@@ -452,7 +452,7 @@ export default function Identite() {
                     return;
                   }
                   if (deleteConfirmText.trim() !== CONFIRM_DELETE_TEXT) {
-                    setDeleteError(`Veuillez taper exactement "${CONFIRM_DELETE_TEXT}" pour confirmer.`);
+                    setDeleteError(tr("Veuillez taper exactement « {texte} » pour confirmer.", { texte: CONFIRM_DELETE_TEXT }));
                     return;
                   }
                   setDeleteLoading(true);
