@@ -645,6 +645,7 @@ export function FloatingMessenger() {
         /* Accueil : juste au-dessus du Guide IA, sur la même ligne verticale, même taille ; il
            flotte doucement, sans monter jusqu'à la case « VOUS » de l'arbre */
         .messagerie-au-dessus .bouton-messagerie { --taille-messagerie: 48px; width: 48px; height: 48px; min-width: 48px; min-height: 48px; --flottement-messagerie: -10px; animation-duration: 3s; }
+        @media (max-height: 680px) { .messagerie-au-dessus .bouton-messagerie { --flottement-messagerie: -6px; } }
         .messagerie-au-dessus .bouton-messagerie svg { width: 27px; height: 27px; }
         @media (prefers-reduced-motion: reduce) { .bouton-messagerie { animation: none !important; } }
       `}</style>

@@ -948,7 +948,7 @@ html[data-langue="ar"] :is(p, h1, h2, h3, h4, h5, h6, li, dt, dd, label, td, th,
 .zone-annonce::before { content: ""; flex: 1 1 0; min-height: 96px; }
 .zone-annonce::after { content: ""; flex: 1 1 0; }
 /* Petit écran : l'annonce descend un peu plus, pour que le bouton message ne touche pas « VOUS » */
-@media (max-height: 680px) { .zone-annonce:has(.annonce-accueil) { padding-block: 34px 8px; } }
+@media (max-height: 680px) { .zone-annonce:has(.annonce-accueil) { padding-block: 38px 4px; } .zone-annonce::before { min-height: 58px; } }
 @media (max-height: 500px) and (orientation: landscape) {
   .accueil-ecran { height: auto; }
   .accueil-entete { position: relative !important; }
