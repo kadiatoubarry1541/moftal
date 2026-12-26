@@ -1,6 +1,7 @@
 ﻿import { useState, useEffect, useCallback, useRef } from "react";
 import AccesRefuseGestion from "../components/AccesRefuseGestion";
 import { useParams, useNavigate } from "react-router-dom";
+import { useEcranTelephone } from "../hooks/useEcranTelephone";
 import { config } from "../config/api";
 import { getSessionUser, isAdmin, getPhotoUrl } from "../utils/auth";
 import { compressImage } from "../utils/compressImage";
@@ -185,6 +186,7 @@ export default function GestionEnseignement({ mode }: Props) {
 
   const [section, setSection]     = useState<Section>("dashboard");
   const [collapsed, setCollapsed] = useState(() => window.innerWidth < 768);
+  const isMobile = useEcranTelephone(setCollapsed);
   const [tenant, setTenant]       = useState<EtablissementEnseignement | null>(null);
   const [stats, setStats]         = useState<StatsEnseignement | null>(null);
   const [students, setStudents]   = useState<Apprenant[]>([]);
@@ -520,7 +522,6 @@ export default function GestionEnseignement({ mode }: Props) {
   // Espaces de référence (propriétaire « ADMIN-G7 ») : ce sont ceux de l'administrateur,
   // il les utilise comme un pro (Paramètres, bouton « Installer l'application »…)
   const isAdminViewing = isAdmin(currentUser) && tenant.owner_numero_h !== "ADMIN-G7" && currentUser?.numeroH !== tenant.owner_numero_h;
-  const isMobile = window.innerWidth < 768;
   const currentNav = NAV.find(n => n.id === section)!;
 
   const filteredStudents = students.filter(s => {
@@ -1097,7 +1098,7 @@ export default function GestionEnseignement({ mode }: Props) {
             const active = section === n.id;
             return (
               <button key={n.id} onClick={()=>loadSection(n.id)} title={collapsed?n.label:undefined}
-                style={{ display: "flex", alignItems: "center", gap: 9, width: "100%", padding: "9px 11px", borderRadius: 8, marginBottom: 2, border: "none", cursor: "pointer", fontSize: 13, fontWeight: active?600:500, justifyContent: collapsed?"center":"flex-start", background: active?`${V.color}14`:"transparent", color: active?V.colorDark:"#334155", boxShadow: active?`inset ${isAr?-2:2}px 0 0 ${V.color}`:"none" }}>
+                style={{ display: "flex", alignItems: "center", gap: 9, width: "100%", padding: collapsed ? "9px 0" : "9px 11px", borderRadius: 8, marginBottom: 2, border: "none", cursor: "pointer", fontSize: 13, fontWeight: active?600:500, justifyContent: collapsed?"center":"flex-start", background: active?`${V.color}14`:"transparent", color: active?V.colorDark:"#334155", boxShadow: active?`inset ${isAr?-2:2}px 0 0 ${V.color}`:"none" }}>
                 <svg width="16" height="16" fill="none" stroke={active?V.color:"#64748b"} strokeWidth={active?2.2:1.8} viewBox="0 0 24 24" style={{ flexShrink: 0 }}>
                   <path strokeLinecap="round" strokeLinejoin="round" d={n.icon} />
                 </svg>
@@ -1109,18 +1110,18 @@ export default function GestionEnseignement({ mode }: Props) {
         <div style={{ borderTop: "1px solid #e2e8f0", padding: 8, flexShrink: 0 }}>
           {([["enseignant", "🧑‍🏫", tr("Mes cours"), droitsMembre?.enseignant], ["parent", "👪", tr("Mes enfants"), droitsMembre?.parent]] as const).filter(x => x[3]).map(([page, emoji, label]) => (
             <button key={page} onClick={() => navigate(cheminAppEcole(mode, tenantCode!, page))} title={collapsed ? label : undefined}
-              style={{ display: "flex", alignItems: "center", gap: 9, width: "100%", padding: "8px 11px", borderRadius: 8, border: "none", cursor: "pointer", background: `${V.color}14`, color: V.colorDark, fontSize: 12, fontWeight: 600, justifyContent: collapsed ? "center" : "flex-start", marginBottom: 4 }}>
+              style={{ display: "flex", alignItems: "center", gap: 9, width: "100%", padding: collapsed ? "8px 0" : "8px 11px", borderRadius: 8, border: "none", cursor: "pointer", background: `${V.color}14`, color: V.colorDark, fontSize: 12, fontWeight: 600, justifyContent: collapsed ? "center" : "flex-start", marginBottom: 4 }}>
               {emoji} {!collapsed && label}
             </button>
           ))}
           <button onClick={() => navigate(`/${isMadrasa ? "madrasa" : "ecole"}/${tenantCode}`)}
             title={collapsed ? tr("Voir la vitrine") : undefined}
-            style={{ display: "flex", alignItems: "center", gap: 9, width: "100%", padding: "8px 11px", borderRadius: 8, border: "none", cursor: "pointer", background: "#f1f5f9", color: "#0f172a", fontSize: 12, fontWeight: 600, justifyContent: collapsed ? "center" : "flex-start", marginBottom: 4 }}
+            style={{ display: "flex", alignItems: "center", gap: 9, width: "100%", padding: collapsed ? "8px 0" : "8px 11px", borderRadius: 8, border: "none", cursor: "pointer", background: "#f1f5f9", color: "#0f172a", fontSize: 12, fontWeight: 600, justifyContent: collapsed ? "center" : "flex-start", marginBottom: 4 }}
             onMouseEnter={e=>{(e.currentTarget as HTMLElement).style.background="#e2e8f0";}} onMouseLeave={e=>{(e.currentTarget as HTMLElement).style.background="#f1f5f9";}}>
             🌐 {!collapsed && tr("Voir la vitrine")}
           </button>
           <button onClick={()=>goToMoftal(navigate)} title={collapsed?tr("Retour sur Moftal"):undefined}
-            style={{ display: "flex", alignItems: "center", gap: 9, width: "100%", padding: "8px 11px", borderRadius: 8, border: "none", cursor: "pointer", background: "transparent", color: "#475569", fontSize: 12, justifyContent: collapsed?"center":"flex-start" }}
+            style={{ display: "flex", alignItems: "center", gap: 9, width: "100%", padding: collapsed ? "8px 0" : "8px 11px", borderRadius: 8, border: "none", cursor: "pointer", background: "transparent", color: "#475569", fontSize: 12, justifyContent: collapsed?"center":"flex-start" }}
             onMouseEnter={e=>{(e.currentTarget as HTMLElement).style.color="#0f172a";}} onMouseLeave={e=>{(e.currentTarget as HTMLElement).style.color="#475569";}}>
             <MoftalMark />
             {!collapsed && tr("Retour sur Moftal")}
@@ -1140,10 +1141,10 @@ export default function GestionEnseignement({ mode }: Props) {
           </div>
         )}
         <div style={{ background: "white", borderBottom: "1px solid #e2e8f0", padding: isMobile ? "12px 14px" : "16px 28px", display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: 8, flexShrink: 0 }}>
-          <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+          <div style={{ display: "flex", alignItems: "center", gap: 10, minWidth: 0 }}>
             {collapsed && (
               <button onClick={() => setCollapsed(false)} aria-label={tr("Ouvrir le menu")}
-                style={{ border: "none", background: "transparent", cursor: "pointer", padding: 4, color: "#64748b", display: "flex", alignItems: "center" }}>
+                style={{ border: "none", background: "transparent", cursor: "pointer", padding: 4, flexShrink: 0, color: "#64748b", display: "flex", alignItems: "center" }}>
                 <svg width="22" height="22" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" d="M4 6h16M4 12h16M4 18h16" />
                 </svg>
@@ -1173,7 +1174,7 @@ export default function GestionEnseignement({ mode }: Props) {
             <div style={{ display:"flex",flexDirection:"column",gap:20,animation:"fadeIn 0.2s ease" }}>
               <BoutonRapport base={`${config.API_BASE_URL}/${apiName}/${tenantCode}`} etablissement={tenant || undefined} couleur={V.color} onEmployes={() => loadSection("staff")} />
               {/* KPI Cards */}
-              <div style={{ display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(170px,1fr))",gap:14 }}>
+              <div className="cartes-chiffres" style={{ display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(170px,1fr))",gap:14 }}>
                 {[
                   { label: tr(V.apprenants), val: stats?.totalStudents??0, color: V.color, bg: isMadrasa?"#ecfeff":"#f0fdf0",
                     icon: <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg> },

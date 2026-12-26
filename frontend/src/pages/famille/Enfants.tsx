@@ -452,12 +452,12 @@ export default function Enfants({ inline, focusNumeroH }: { inline?: boolean; fo
         loadRatingsForChild(selectedChild)
       } else {
         const msg = res.status === 404 && data.message === 'Route non trouvée'
-          ? 'Service des notes indisponible. Redémarrez le serveur backend (npm run dev dans le dossier backend) puis réessayez.'
+          ? 'Service des notes indisponible pour le moment. Réessayez plus tard.'
           : (data.message || 'Erreur')
         alert(msg)
       }
     } catch {
-      alert('Erreur réseau. Vérifiez que le backend tourne sur le port configuré (ex. 5002).')
+      alert('Connexion impossible. Vérifiez votre connexion internet, puis réessayez.')
     } finally {
       setSubmitting(false)
     }
@@ -807,7 +807,7 @@ export default function Enfants({ inline, focusNumeroH }: { inline?: boolean; fo
                                           </span>
                                         )}
                                       </div>
-                                      <p className={`text-[9px] sm:text-[10px] font-extrabold leading-tight text-center truncate w-full transition-colors ${isActive ? tile.activeText : 'text-slate-700'}`}>{tile.label}</p>
+                                      <p className={`text-[10px] sm:text-[11px] font-extrabold leading-tight text-center line-clamp-2 break-words w-full transition-colors ${isActive ? tile.activeText : 'text-slate-700'}`}>{tile.label}</p>
                                     </button>
                                   )
                                 })}

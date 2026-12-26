@@ -215,7 +215,7 @@ export default function SecuriteVitrine() {
             <h2 style={{ fontSize: 30, fontWeight: 800, marginBottom: 8 }}>{tr("Demander un devis")}</h2>
             <p style={{ color: "#334155", fontSize: 15 }}>{tr("Contactez-nous pour une évaluation gratuite de vos besoins en sécurité.")}</p>
           </div>
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 24, maxWidth: 780, margin: "0 auto" }}>
+          <div className="grille-contacts" style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 24, maxWidth: 780, margin: "0 auto" }}>
             {[
               { icon: "🚨", label: "Urgences 24h/24", val: agency.phone || tr("Après rendez-vous accepté") },
               { icon: "✉️", label: "Email", val: agency.email || tr("Après rendez-vous accepté") },

@@ -211,10 +211,10 @@ export default function Publicite() {
         {onglet === 'publier' && (
           <>
             <div className="bg-emerald-50 border border-emerald-200 rounded-2xl p-4">
-              <div className="flex items-center justify-between mb-2">
+              <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 mb-2">
                 <p className="font-bold text-emerald-900">{admin ? 'Publication administrateur' : 'Prix de publication'}</p>
                 {!admin && prix !== null && (
-                  <span className="text-2xl font-black text-emerald-700">{fmt(prix)}<span className="text-sm font-semibold">/mois</span></span>
+                  <span className="text-2xl font-black text-emerald-700 whitespace-nowrap">{fmt(prix)}<span className="text-sm font-semibold">/mois</span></span>
                 )}
               </div>
               {admin ? (
