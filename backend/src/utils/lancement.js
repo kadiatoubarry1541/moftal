@@ -6,7 +6,6 @@
 //    peut suspendre (voir middleware/gestionAccessGuard.js pour un abonnement non payé).
 //  - Les vendeurs Échange (moftal_vendor) suivent les mêmes règles.
 import { Op } from 'sequelize';
-import { sequelize } from '../config/database.js';
 
 export const DATE_LANCEMENT = new Date('2027-01-01T00:00:00Z'); // minuit à Conakry
 export const MOIS_ESSAI = 3;
@@ -18,34 +17,55 @@ export function finEssaiGratuit(depuis = new Date()) {
   return fin;
 }
 
+/** Résultat du dernier passage, visible dans /api/health : si la base refuse, on sait pourquoi. */
+export const etatCompteur = { termine: false, comptes: 0, refus: null };
+
 /**
- * Compteur remis à zéro pour les testeurs, UNE seule fois (registre en base) :
- * comptes actifs, essai jusqu'à 3 mois après le lancement. Une période payée plus
- * longue est gardée, et un compte suspendu par l'admin (il en a reçu la
- * notification) reste suspendu.
+ * Compteur remis à zéro pour les testeurs : essai gratuit jusqu'à 3 mois après le
+ * lancement. Une période payée plus longue est gardée, et un compte suspendu par
+ * l'admin (il en a reçu la notification) reste suspendu.
  *
- * Compte par compte, le registre en dernier : si la base refuse une étape, rien
- * n'est noté comme fait et tout reprend au prochain essai sans rien abîmer.
+ * Aucun registre : seuls les comptes dont la date est encore trop courte sont
+ * touchés, donc repasser ne change rien. Chaque compte est traité seul, et le
+ * statut puis la date : un refus de la base n'empêche jamais le reste.
  */
-const TACHE = 'compteur_lancement_2027';
 export async function relancerCompteurTesteurs() {
   const { default: ProfessionalAccount } = await import('../models/ProfessionalAccount.js');
   const { default: Notification } = await import('../models/Notification.js');
-  await sequelize.query('CREATE TABLE IF NOT EXISTS taches_quotidiennes (nom VARCHAR(50) NOT NULL, jour DATE NOT NULL, PRIMARY KEY (nom, jour))');
-  const [faite] = await sequelize.query('SELECT 1 FROM taches_quotidiennes WHERE nom = :nom', { replacements: { nom: TACHE } });
-  if (faite.length) return 0;
-
   const fin = finEssaiGratuit(DATE_LANCEMENT);
-  const comptes = await ProfessionalAccount.findAll({ where: { status: 'approved', created_at: { [Op.lt]: DATE_LANCEMENT } } });
-  const suspendus = new Set((await Notification.findAll({ where: { type: 'subscription_blocked' }, attributes: ['relatedId'] })).map((n) => String(n.relatedId)));
-  for (const compte of comptes) {
-    const maj = {};
-    if (compte.subscriptionStatus !== 'blocked' || !suspendus.has(String(compte.id))) maj.subscriptionStatus = 'active';
-    if (!compte.subscriptionValidUntil || new Date(compte.subscriptionValidUntil) <= fin) Object.assign(maj, { subscriptionValidUntil: fin, isTrial: true });
-    // Seulement ces champs : une ancienne fiche incomplète ne bloque pas les autres
-    await ProfessionalAccount.update(maj, { where: { id: compte.id }, validate: false });
+  let refus = null;
+  // Code de l'erreur seulement : jamais de donnée d'un compte
+  const noter = (etape) => (e) => {
+    refus ||= `${etape} ${e?.parent?.code || e?.name || 'inconnu'}`;
+    console.error(`❌ Compteur des testeurs (${etape}) :`, e.message);
+    return null;
+  };
+  const comptes = await ProfessionalAccount.findAll({
+    attributes: ['id', 'subscriptionStatus'],
+    where: {
+      status: 'approved', created_at: { [Op.lt]: DATE_LANCEMENT },
+      subscriptionValidUntil: { [Op.or]: [null, { [Op.lt]: fin }] },
+    },
+  }).catch(noter('lecture'));
+  let faits = 0;
+  if (comptes?.length) {
+    const suspensions = await Notification.findAll({ where: { type: 'subscription_blocked' }, attributes: ['relatedId'] }).catch(noter('suspensions'));
+    const suspendus = suspensions && new Set(suspensions.map((n) => String(n.relatedId)));
+    for (const { id, subscriptionStatus } of comptes) {
+      const ecrire = (maj, etape) => ProfessionalAccount.update(maj, { where: { id }, validate: false }).catch(noter(etape));
+      // Dans le doute (liste des suspensions illisible), un compte bloqué le reste
+      const suspendu = subscriptionStatus === 'blocked' && (!suspendus || suspendus.has(String(id)));
+      if (!suspendu && subscriptionStatus !== 'active') await ecrire({ subscriptionStatus: 'active' }, 'statut');
+      if (await ecrire({ subscriptionValidUntil: fin, isTrial: true }, 'date')) faits++;
+    }
+    console.log(`✅ Lancement : compteur remis à zéro pour ${faits} compte(s) testeur(s) sur ${comptes.length}`);
   }
-  await sequelize.query("INSERT INTO taches_quotidiennes (nom, jour) VALUES (:nom, '2027-01-01') ON CONFLICT DO NOTHING", { replacements: { nom: TACHE } });
-  console.log(`✅ Lancement : compteur remis à zéro pour ${comptes.length} compte(s) testeur(s)`);
-  return comptes.length;
+  Object.assign(etatCompteur, { termine: !refus, comptes: etatCompteur.comptes + faits, refus });
+  return faits;
+}
+
+/** Au démarrage, puis chaque heure tant que la base refuse (jamais bloquant). */
+export async function suivreCompteurTesteurs() {
+  await relancerCompteurTesteurs().catch((e) => { etatCompteur.refus = e?.name || 'inconnu'; console.error('❌ Compteur des testeurs :', e.message); });
+  if (!etatCompteur.termine) setTimeout(suivreCompteurTesteurs, 60 * 60 * 1000).unref();
 }
