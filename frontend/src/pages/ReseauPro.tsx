@@ -2,7 +2,7 @@
 import BoutonRetour from "../components/BoutonRetour";
 import { useNavigate, useParams } from "react-router-dom";
 import { config } from "../config/api";
-import { trHors as tr } from "../i18n/traduction";
+import { useTraduction } from "../i18n/traduction";
 import { getSessionUser } from "../utils/auth";
 
 const API = (config.API_BASE_URL || "").replace(/\/api\/?$/, "") || "http://localhost:5002";
@@ -204,6 +204,7 @@ interface AnnonceEnvoyee {
   titre?: string | null;
 }
 export default function ReseauPro() {
+  const { tr } = useTraduction()
   const navigate = useNavigate();
   const { type = "imam" } = useParams<{ type: string }>();
   const user = getSessionUser();
@@ -274,7 +275,7 @@ export default function ReseauPro() {
       if (r.ok && d.success) { setProfile(d.profile); setEditMode(false); }
       else alert(d.message || "Le profil n'a pas été enregistré. Réessayez.");
     } catch {
-      alert("Le profil n'a pas été enregistré : vérifiez votre connexion.");
+      alert(tr("Le profil n'a pas été enregistré : vérifiez votre connexion."));
     } finally {
       setSaving(false);
     }
@@ -286,7 +287,7 @@ export default function ReseauPro() {
       const d = await r.json().catch(() => ({}));
       if (!r.ok || d.success === false) alert(d.message || "La connexion n'a pas été acceptée. Réessayez.");
     } catch {
-      alert("La connexion n'a pas été acceptée : vérifiez votre connexion.");
+      alert(tr("La connexion n'a pas été acceptée : vérifiez votre connexion."));
     }
     loadConnections();
   }
@@ -304,7 +305,7 @@ export default function ReseauPro() {
       setAForm({ titre: "", contenu: "", date_annonce: new Date().toISOString().slice(0, 10) });
       alert(`Envoyé à ${s.nb_notifies || 0} membre(s).`);
     } catch {
-      alert("Connexion coupée : l'annonce n'a peut-être pas été envoyée. Vérifiez l'historique avant de réessayer.");
+      alert(tr("Connexion coupée : l'annonce n'a peut-être pas été envoyée. Vérifiez l'historique avant de réessayer."));
     } finally {
       setSaving(false);
       loadHistory();
@@ -336,11 +337,11 @@ export default function ReseauPro() {
         <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
           <div style={{ width: 48, height: 48, borderRadius: 12, background: "rgba(255,255,255,.2)", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 26 }}>{cfg.emoji}</div>
           <div>
-            <div style={{ fontWeight: 800, fontSize: 18, color: "white" }}>{cfg.label}</div>
-            <div style={{ fontSize: 12, color: "rgba(255,255,255,.8)" }}>Réseau de {cfg.peerLabel} · Communauté & Annonces</div>
+            <div style={{ fontWeight: 800, fontSize: 18, color: "white" }}>{tr(cfg.label)}</div>
+            <div style={{ fontSize: 12, color: "rgba(255,255,255,.8)" }}>{tr("Réseau de")}{" "}{cfg.peerLabel}{" "}{tr("· Communauté & Annonces")}</div>
           </div>
         </div>
-        <button onClick={() => navigate("/gestion-interne")} style={{ whiteSpace: "nowrap", flexShrink: 0, padding: "8px 16px", background: "rgba(255,255,255,.2)", color: "white", border: "1px solid rgba(255,255,255,.3)", borderRadius: 8, cursor: "pointer", fontSize: 13 }}>← Retour</button>
+        <button onClick={() => navigate("/gestion-interne")} style={{ whiteSpace: "nowrap", flexShrink: 0, padding: "8px 16px", background: "rgba(255,255,255,.2)", color: "white", border: "1px solid rgba(255,255,255,.3)", borderRadius: 8, cursor: "pointer", fontSize: 13 }}>{tr("← Retour")}</button>
       </div>
 
       {/* Tabs */}
@@ -348,7 +349,7 @@ export default function ReseauPro() {
         {TABS.map(t => (
           <button key={t.id} onClick={() => setTab(t.id)}
             style={{ flex: 1, padding: "8px 4px", border: "none", borderRadius: 8, cursor: "pointer", fontSize: 12, fontWeight: tab === t.id ? 700 : 500, background: tab === t.id ? "white" : "transparent", color: tab === t.id ? cfg.color : "#64748b", boxShadow: tab === t.id ? "0 1px 4px rgba(0,0,0,.1)" : "none" }}>
-            {t.icon} {t.label}
+            {t.icon} {tr(t.label)}
           </button>
         ))}
       </div>
@@ -366,10 +367,10 @@ export default function ReseauPro() {
           {!profile && !editMode && (
             <div style={{ textAlign: "center", padding: "60px 20px" }}>
               <div style={{ fontSize: 64, marginBottom: 16 }}>{cfg.emoji}</div>
-              <h2 style={{ fontSize: 20, fontWeight: 700, color: "#0f172a", marginBottom: 8 }}>Rejoignez le {cfg.label}</h2>
-              <p style={{ color: "#64748b", marginBottom: 24 }}>Connectez-vous avec d'autres {cfg.peerLabel.toLowerCase()}, gérez votre communauté et diffusez vos annonces.</p>
+              <h2 style={{ fontSize: 20, fontWeight: 700, color: "#0f172a", marginBottom: 8 }}>{tr("Rejoignez le")}{" "}{tr(cfg.label)}</h2>
+              <p style={{ color: "#64748b", marginBottom: 24 }}>{tr("Connectez-vous avec d'autres")}{" "}{cfg.peerLabel.toLowerCase()}{tr(", gérez votre communauté et diffusez vos annonces.")}</p>
               <button onClick={() => setEditMode(true)} style={{ padding: "12px 28px", background: cfg.color, color: "white", border: "none", borderRadius: 10, cursor: "pointer", fontWeight: 700, fontSize: 15 }}>
-                Créer mon profil
+                {tr("Créer mon profil")}
               </button>
             </div>
           )}
@@ -386,12 +387,12 @@ export default function ReseauPro() {
                 </div>
               </div>
               {profile.bio && <div style={{ fontSize: 13, color: "#334155", lineHeight: 1.6, borderTop: `1px solid ${cfg.color}22`, paddingTop: 12 }}>{profile.bio}</div>}
-              <button onClick={() => setEditMode(true)} style={{ marginTop: 14, padding: "7px 16px", background: "white", color: cfg.color, border: `1px solid ${cfg.color}`, borderRadius: 7, cursor: "pointer", fontSize: 13, fontWeight: 600 }}>Modifier</button>
+              <button onClick={() => setEditMode(true)} style={{ marginTop: 14, padding: "7px 16px", background: "white", color: cfg.color, border: `1px solid ${cfg.color}`, borderRadius: 7, cursor: "pointer", fontSize: 13, fontWeight: 600 }}>{tr("Modifier")}</button>
             </div>
           )}
           {editMode && (
             <div style={{ background: cfg.bg, border: `1px solid ${cfg.color}33`, borderRadius: 12, padding: 20 }}>
-              <div style={{ fontWeight: 700, marginBottom: 14 }}>{profile ? "Modifier mon profil" : "Créer mon profil"}</div>
+              <div style={{ fontWeight: 700, marginBottom: 14 }}>{profile ? tr("Modifier mon profil") : tr("Créer mon profil")}</div>
               <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>
                 {([
                   [`${cfg.structureLabel} *`, "nom_structure"],
@@ -406,13 +407,13 @@ export default function ReseauPro() {
                   </div>
                 ))}
                 <div style={{ gridColumn: "1/-1" }}>
-                  <div style={{ fontSize: 11, fontWeight: 600, color: cfg.color, marginBottom: 4 }}>Présentation</div>
-                  <textarea value={pForm.bio} onChange={e => setPForm(f => ({ ...f, bio: e.target.value }))} rows={3} placeholder="Décrivez votre activité..." style={{ ...inp, resize: "vertical" }} />
+                  <div style={{ fontSize: 11, fontWeight: 600, color: cfg.color, marginBottom: 4 }}>{tr("Présentation")}</div>
+                  <textarea value={pForm.bio} onChange={e => setPForm(f => ({ ...f, bio: e.target.value }))} rows={3} placeholder={tr("Décrivez votre activité...")} style={{ ...inp, resize: "vertical" }} />
                 </div>
               </div>
               <div style={{ display: "flex", gap: 8, marginTop: 14 }}>
-                <button onClick={saveProfile} disabled={saving} style={{ padding: "8px 20px", background: cfg.color, color: "white", border: "none", borderRadius: 8, cursor: "pointer", fontWeight: 600 }}>{saving ? "..." : "Enregistrer"}</button>
-                <button onClick={() => setEditMode(false)} style={{ padding: "8px 16px", background: "#f1f5f9", border: "none", borderRadius: 8, cursor: "pointer" }}>Annuler</button>
+                <button onClick={saveProfile} disabled={saving} style={{ padding: "8px 20px", background: cfg.color, color: "white", border: "none", borderRadius: 8, cursor: "pointer", fontWeight: 600 }}>{saving ? "..." : tr("Enregistrer")}</button>
+                <button onClick={() => setEditMode(false)} style={{ padding: "8px 16px", background: "#f1f5f9", border: "none", borderRadius: 8, cursor: "pointer" }}>{tr("Annuler")}</button>
               </div>
             </div>
           )}
@@ -424,19 +425,19 @@ export default function ReseauPro() {
         <div style={{ animation: "fi .2s ease" }}>
           {pending.length > 0 && (
             <div style={{ background: "#fffbeb", border: "1px solid #fde68a", borderRadius: 12, padding: 16, marginBottom: 20 }}>
-              <div style={{ fontWeight: 700, marginBottom: 10, color: "#92400e" }}>⏳ Demandes en attente ({pending.length})</div>
+              <div style={{ fontWeight: 700, marginBottom: 10, color: "#92400e" }}>{tr("⏳ Demandes en attente (")}{pending.length})</div>
               {pending.map((c) => (
                 <div key={c.from_numero_h} style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "8px 0", borderBottom: "1px solid #fef3c7" }}>
                   <div>
                     <div style={{ fontWeight: 600, fontSize: 14 }}>{c.prenom} {c.nom_famille}</div>
                     <div style={{ fontSize: 12, color: "#64748b" }}>{c.nom_structure} · {c.ville}</div>
                   </div>
-                  <button onClick={() => acceptConn(c.from_numero_h)} style={{ padding: "6px 14px", background: "#dcfcdc", color: "#1a8f1a", border: "none", borderRadius: 6, cursor: "pointer", fontWeight: 600 }}>Accepter</button>
+                  <button onClick={() => acceptConn(c.from_numero_h)} style={{ padding: "6px 14px", background: "#dcfcdc", color: "#1a8f1a", border: "none", borderRadius: 6, cursor: "pointer", fontWeight: 600 }}>{tr("Accepter")}</button>
                 </div>
               ))}
             </div>
           )}
-          <div style={{ fontWeight: 700, fontSize: 16, marginBottom: 12 }}>Mes connexions ({connections.length})</div>
+          <div style={{ fontWeight: 700, fontSize: 16, marginBottom: 12 }}>{tr("Mes connexions (")}{connections.length})</div>
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill,minmax(200px,1fr))", gap: 10 }}>
             {connections.map((c) => (
               <div key={c.to_numero_h} style={{ background: "white", borderRadius: 10, padding: 14, border: `1px solid ${cfg.color}22` }}>
@@ -449,7 +450,7 @@ export default function ReseauPro() {
               </div>
             ))}
             {connections.length === 0 && (
-              <div style={{ gridColumn: "1/-1", textAlign: "center", color: "#94a3b8", padding: 40 }}>Aucune connexion pour l'instant.</div>
+              <div style={{ gridColumn: "1/-1", textAlign: "center", color: "#94a3b8", padding: 40 }}>{tr("Aucune connexion pour l'instant.")}</div>
             )}
           </div>
         </div>
@@ -458,13 +459,13 @@ export default function ReseauPro() {
       {/* ── Communauté ── */}
       {tab === "community" && (
         <div style={{ animation: "fi .2s ease" }}>
-          <div style={{ fontWeight: 700, fontSize: 16, marginBottom: 4 }}>Ma communauté de {cfg.communityLabel.toLowerCase()}</div>
+          <div style={{ fontWeight: 700, fontSize: 16, marginBottom: 4 }}>{tr("Ma communauté de")}{" "}{cfg.communityLabel.toLowerCase()}</div>
           <div style={{ fontSize: 12, color: "#94a3b8", marginBottom: 16 }}>{community.length} {cfg.communityLabel.toLowerCase()}</div>
           {community.length === 0 ? (
             <div style={{ background: cfg.bg, borderRadius: 12, padding: 32, textAlign: "center" }}>
               <div style={{ fontSize: 40, marginBottom: 12 }}>{cfg.communityIcon}</div>
-              <div style={{ fontWeight: 600, color: cfg.color }}>Votre communauté est vide</div>
-              <div style={{ fontSize: 13, color: "#64748b", marginTop: 6 }}>Les {cfg.communityLabel.toLowerCase()} qui vous suivent apparaissent ici</div>
+              <div style={{ fontWeight: 600, color: cfg.color }}>{tr("Votre communauté est vide")}</div>
+              <div style={{ fontSize: 13, color: "#64748b", marginTop: 6 }}>{tr("Les")}{" "}{cfg.communityLabel.toLowerCase()}{" "}{tr("qui vous suivent apparaissent ici")}</div>
             </div>
           ) : (
             <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
@@ -475,7 +476,7 @@ export default function ReseauPro() {
                   </div>
                   <div>
                     <div style={{ fontWeight: 600, fontSize: 13 }}>{m.prenom} {m.nom_famille}</div>
-                    <div style={{ fontSize: 11, color: "#94a3b8" }}>Rejoint le {fmtDate(m.joined_at)}{m.quartier ? ` · ${m.quartier}` : ""}</div>
+                    <div style={{ fontSize: 11, color: "#94a3b8" }}>{tr("Rejoint le")}{" "}{fmtDate(m.joined_at)}{m.quartier ? ` · ${m.quartier}` : ""}</div>
                   </div>
                 </div>
               ))}
@@ -490,35 +491,35 @@ export default function ReseauPro() {
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 16 }}>
             <div>
               <div style={{ fontWeight: 700, fontSize: 16 }}>{cfg.announcementLabel}s</div>
-              <div style={{ fontSize: 12, color: "#94a3b8" }}>Envoyé à tous vos {cfg.communityLabel.toLowerCase()}</div>
+              <div style={{ fontSize: 12, color: "#94a3b8" }}>{tr("Envoyé à tous vos")}{" "}{cfg.communityLabel.toLowerCase()}</div>
             </div>
             <button onClick={() => setShowForm(true)} style={{ padding: "8px 16px", background: cfg.color, color: "white", border: "none", borderRadius: 8, cursor: "pointer", fontWeight: 600, fontSize: 13 }}>
-              {cfg.announcementIcon} Nouvelle annonce
+              {cfg.announcementIcon}{" "}{tr("Nouvelle annonce")}
             </button>
           </div>
 
           {showForm && (
             <div style={{ background: cfg.bg, border: `1px solid ${cfg.color}33`, borderRadius: 12, padding: 20, marginBottom: 20 }}>
-              <div style={{ fontWeight: 700, marginBottom: 10, color: cfg.color }}>Nouvelle {cfg.announcementLabel.toLowerCase()}</div>
+              <div style={{ fontWeight: 700, marginBottom: 10, color: cfg.color }}>{tr("Nouvelle")}{" "}{cfg.announcementLabel.toLowerCase()}</div>
               <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>
                 <div>
-                  <div style={{ fontSize: 11, fontWeight: 600, color: cfg.color, marginBottom: 4 }}>Date *</div>
+                  <div style={{ fontSize: 11, fontWeight: 600, color: cfg.color, marginBottom: 4 }}>{tr("Date *")}</div>
                   <input type="date" value={aForm.date_annonce} onChange={e => setAForm(f => ({ ...f, date_annonce: e.target.value }))} style={inp} />
                 </div>
                 <div>
-                  <div style={{ fontSize: 11, fontWeight: 600, color: cfg.color, marginBottom: 4 }}>Titre (optionnel)</div>
-                  <input value={aForm.titre} onChange={e => setAForm(f => ({ ...f, titre: e.target.value }))} placeholder="Ex: Réunion importante" style={inp} />
+                  <div style={{ fontSize: 11, fontWeight: 600, color: cfg.color, marginBottom: 4 }}>{tr("Titre (optionnel)")}</div>
+                  <input value={aForm.titre} onChange={e => setAForm(f => ({ ...f, titre: e.target.value }))} placeholder={tr("Ex: Réunion importante")} style={inp} />
                 </div>
                 <div style={{ gridColumn: "1/-1" }}>
-                  <div style={{ fontSize: 11, fontWeight: 600, color: cfg.color, marginBottom: 4 }}>Contenu *</div>
+                  <div style={{ fontSize: 11, fontWeight: 600, color: cfg.color, marginBottom: 4 }}>{tr("Contenu *")}</div>
                   <textarea value={aForm.contenu} onChange={e => setAForm(f => ({ ...f, contenu: e.target.value }))} rows={4} placeholder={cfg.announcementPlaceholder} style={{ ...inp, resize: "vertical" }} />
                 </div>
               </div>
               <div style={{ display: "flex", gap: 8, marginTop: 14 }}>
                 <button onClick={sendAnnouncement} disabled={saving} style={{ padding: "8px 20px", background: cfg.color, color: "white", border: "none", borderRadius: 8, cursor: "pointer", fontWeight: 600 }}>
-                  {saving ? "Envoi..." : `📢 Envoyer à la communauté`}
+                  {saving ? tr("Envoi...") : `📢 Envoyer à la communauté`}
                 </button>
-                <button onClick={() => setShowForm(false)} style={{ padding: "8px 16px", background: "#f1f5f9", border: "none", borderRadius: 8, cursor: "pointer" }}>Annuler</button>
+                <button onClick={() => setShowForm(false)} style={{ padding: "8px 16px", background: "#f1f5f9", border: "none", borderRadius: 8, cursor: "pointer" }}>{tr("Annuler")}</button>
               </div>
             </div>
           )}
@@ -529,15 +530,15 @@ export default function ReseauPro() {
                 <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 8 }}>
                   <div style={{ fontWeight: 700 }}>{a.titre || cfg.announcementLabel} — {fmtDate(a.date_annonce)}</div>
                   {a.is_sent
-                    ? <span style={{ padding: "2px 10px", background: cfg.bg, color: cfg.color, borderRadius: 20, fontSize: 11, fontWeight: 600 }}>Envoyé · {a.nb_notifies || 0} {cfg.communityLabel.toLowerCase()}</span>
-                    : <span style={{ padding: "2px 10px", background: "#f1f5f9", color: "#64748b", borderRadius: 20, fontSize: 11 }}>Brouillon</span>
+                    ? <span style={{ padding: "2px 10px", background: cfg.bg, color: cfg.color, borderRadius: 20, fontSize: 11, fontWeight: 600 }}>{tr("Envoyé ·")}{" "}{a.nb_notifies || 0} {cfg.communityLabel.toLowerCase()}</span>
+                    : <span style={{ padding: "2px 10px", background: "#f1f5f9", color: "#64748b", borderRadius: 20, fontSize: 11 }}>{tr("Brouillon")}</span>
                   }
                 </div>
                 <div style={{ fontSize: 13, color: "#334155", lineHeight: 1.6 }}>{a.contenu}</div>
               </div>
             ))}
             {history.length === 0 && (
-              <div style={{ textAlign: "center", color: "#94a3b8", padding: 40 }}>Aucune annonce enregistrée.</div>
+              <div style={{ textAlign: "center", color: "#94a3b8", padding: 40 }}>{tr("Aucune annonce enregistrée.")}</div>
             )}
           </div>
         </div>

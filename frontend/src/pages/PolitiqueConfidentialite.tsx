@@ -22,7 +22,7 @@ export default function PolitiqueConfidentialite() {
         {/* Intro */}
         <div className="bg-blue-50 border border-blue-200 rounded-2xl p-5">
           <p className="text-gray-700 text-sm leading-relaxed">
-            {tr("La plateforme")} <strong>Moftal (Moftal)</strong> {tr("respecte votre vie privée. Ce document explique quelles données nous collectons, pourquoi, et comment nous les protégeons. En vous inscrivant, vous acceptez librement cette politique.")}
+            {tr("La plateforme")} <strong>Moftal</strong> {tr("respecte votre vie privée. Ce document explique quelles données nous collectons, pourquoi, et comment nous les protégeons. En vous inscrivant, vous acceptez librement cette politique.")}
           </p>
         </div>
 
@@ -32,7 +32,7 @@ export default function PolitiqueConfidentialite() {
             {tr("Moftal est une plateforme numérique guinéenne proposant des services de généalogie familiale, santé, éducation, solidarité et échanges. Elle est hébergée sur des serveurs internationaux sécurisés.")}
           </p>
           <p className="mt-2">
-            {tr("Contact :")} <strong>support@moftal.com</strong>
+            {tr("Contact :")} <strong>{tr("support@moftal.com")}</strong>
           </p>
         </Section>
 
@@ -88,7 +88,7 @@ export default function PolitiqueConfidentialite() {
             <li><strong>{tr("Droit de retrait")}</strong>{tr(" : vous pouvez retirer votre consentement à tout moment")}</li>
           </ul>
           <p className="mt-2 text-sm text-gray-600">
-            {tr("Pour exercer ces droits, contactez-nous à")} <strong>support@moftal.com</strong>
+            {tr("Pour exercer ces droits, contactez-nous à")} <strong>{tr("support@moftal.com")}</strong>
           </p>
         </Section>
 
@@ -133,7 +133,7 @@ export default function PolitiqueConfidentialite() {
           <p className="text-sm text-gray-700">
             {tr("Pour toute question sur vos données personnelles :")}
           </p>
-          <p className="font-bold text-green-700 mt-1">support@moftal.com</p>
+          <p className="font-bold text-green-700 mt-1">{tr("support@moftal.com")}</p>
         </div>
 
         <button

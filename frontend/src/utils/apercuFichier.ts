@@ -7,3 +7,14 @@ export function apercuFichier(url: string | null | undefined): string | undefine
   if (!url) return undefined;
   return url.startsWith("blob:") || url.startsWith("data:image/") ? encodeURI(url) : undefined;
 }
+
+/**
+ * Même protection pour un aperçu qui peut aussi montrer une photo déjà
+ * enregistrée sur le serveur (« https://… » ou « /uploads/… »).
+ */
+export function apercuPhoto(url: string | null | undefined): string | undefined {
+  if (!url) return undefined;
+  if (!/^(blob:|data:image\/|https?:\/\/|\/(?!\/))/i.test(url)) return undefined;
+  // Les « % » d'une adresse déjà encodée restent tels quels.
+  return encodeURI(url).replace(/%25/g, "%");
+}

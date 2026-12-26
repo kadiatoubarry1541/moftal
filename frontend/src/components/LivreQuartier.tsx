@@ -1,3 +1,4 @@
+import { useTraduction } from "../i18n/traduction";
 import { useState, useCallback, forwardRef, useImperativeHandle } from 'react';
 
 const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:5002';
@@ -35,6 +36,7 @@ const LivreQuartier = forwardRef<LivreQuartierHandle, Props>(function LivreQuart
   { scope, location, locationName, canPublish = false },
   ref
 ) {
+  const { tr } = useTraduction()
   const [open, setOpen] = useState(false);
   const [documents, setDocuments] = useState<DocumentItem[]>([]);
   const [loading, setLoading] = useState(false);
@@ -60,18 +62,18 @@ const LivreQuartier = forwardRef<LivreQuartierHandle, Props>(function LivreQuart
       if (d.success) setDocuments(d.documents || []);
       else setErreur(d.message || 'Erreur.');
     } catch {
-      setErreur('Impossible de contacter le serveur.');
+      setErreur(tr("Impossible de contacter le serveur."));
     } finally {
       setLoading(false);
     }
-  }, [scope, location]);
+  }, [scope, location, tr]);
 
   useImperativeHandle(ref, () => ({
     open: () => { setOpen(true); charger(); }
   }), [charger]);
 
   async function ajouterDocument() {
-    if (!titre.trim() || !fichier) return alert('Titre et fichier requis.');
+    if (!titre.trim() || !fichier) return alert(tr("Titre et fichier requis."));
     setEnvoiEnCours(true);
     try {
       const formData = new FormData();
@@ -94,14 +96,14 @@ const LivreQuartier = forwardRef<LivreQuartierHandle, Props>(function LivreQuart
         alert(d.message || 'Erreur lors de l\'envoi.');
       }
     } catch {
-      alert('Impossible de contacter le serveur.');
+      alert(tr("Impossible de contacter le serveur."));
     } finally {
       setEnvoiEnCours(false);
     }
   }
 
   async function supprimerDocument(id: string) {
-    if (!confirm('Retirer ce document ?')) return;
+    if (!confirm(tr("Retirer ce document ?"))) return;
     try {
       const r = await fetch(`${API_BASE}/api/quartier-documents/${id}`, {
         method: 'DELETE',
@@ -111,7 +113,7 @@ const LivreQuartier = forwardRef<LivreQuartierHandle, Props>(function LivreQuart
       if (d.success) charger();
       else alert(d.message || 'Erreur.');
     } catch {
-      alert('Impossible de contacter le serveur.');
+      alert(tr("Impossible de contacter le serveur."));
     }
   }
 
@@ -124,7 +126,7 @@ const LivreQuartier = forwardRef<LivreQuartierHandle, Props>(function LivreQuart
         onClick={e => e.stopPropagation()}
       >
         <div className="sticky top-0 bg-white border-b px-4 py-3 flex items-center justify-between">
-          <h2 className="font-black text-base">📚 Livre — {locationName}</h2>
+          <h2 className="font-black text-base">{tr("📚 Livre —")}{" "}{locationName}</h2>
           <button onClick={() => setOpen(false)} className="text-gray-400 text-xl leading-none">✕</button>
         </div>
 
@@ -134,12 +136,12 @@ const LivreQuartier = forwardRef<LivreQuartierHandle, Props>(function LivreQuart
           {canPublish && (
             !showAjouter ? (
               <button onClick={() => setShowAjouter(true)} className="w-full py-2.5 bg-amber-700 hover:bg-amber-800 text-white text-sm font-bold rounded-xl transition-colors">
-                + Ajouter un document
+                {tr("+ Ajouter un document")}
               </button>
             ) : (
               <div className="bg-gray-50 rounded-xl p-3 space-y-2">
-                <input value={titre} onChange={e => setTitre(e.target.value)} placeholder="Titre du document" className="w-full border rounded-lg px-3 py-2 text-sm" />
-                <textarea value={description} onChange={e => setDescription(e.target.value)} placeholder="Description (optionnel)" rows={2} className="w-full border rounded-lg px-3 py-2 text-sm resize-none" />
+                <input value={titre} onChange={e => setTitre(e.target.value)} placeholder={tr("Titre du document")} className="w-full border rounded-lg px-3 py-2 text-sm" />
+                <textarea value={description} onChange={e => setDescription(e.target.value)} placeholder={tr("Description (optionnel)")} rows={2} className="w-full border rounded-lg px-3 py-2 text-sm resize-none" />
                 <input
                   type="file"
                   accept="application/pdf,image/*"
@@ -148,21 +150,21 @@ const LivreQuartier = forwardRef<LivreQuartierHandle, Props>(function LivreQuart
                 />
                 <div className="flex flex-wrap gap-2">
                   <button onClick={() => setShowAjouter(false)} className="flex-1 py-2 bg-gray-100 hover:bg-gray-200 text-gray-700 text-sm font-semibold rounded-lg transition-colors">
-                    Annuler
+                    {tr("Annuler")}
                   </button>
                   <button onClick={ajouterDocument} disabled={envoiEnCours} className="flex-1 py-2 bg-amber-700 hover:bg-amber-800 disabled:opacity-50 text-white text-sm font-bold rounded-lg transition-colors">
-                    {envoiEnCours ? 'Envoi...' : 'Publier'}
+                    {envoiEnCours ? tr("Envoi...") : tr("Publier")}
                   </button>
                 </div>
               </div>
             )
           )}
 
-          {loading && documents.length === 0 && <div className="text-center text-sm text-gray-400 py-6">Chargement...</div>}
+          {loading && documents.length === 0 && <div className="text-center text-sm text-gray-400 py-6">{tr("Chargement...")}</div>}
 
           {!loading && documents.length === 0 && (
             <div className="bg-gray-50 rounded-xl border border-gray-200 p-6 text-center">
-              <p className="text-gray-500 text-sm font-medium">Aucun document pour l'instant</p>
+              <p className="text-gray-500 text-sm font-medium">{tr("Aucun document pour l'instant")}</p>
             </div>
           )}
 
