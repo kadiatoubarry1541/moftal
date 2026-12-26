@@ -61,7 +61,7 @@ export default function RenseignementsEtablissement({ base, tenantCode, tenant, 
 
   return (
     <div style={{ background: "white", border: "1px solid #e2e8f0", borderRadius: 14, padding: 16, display: "grid", gap: 12 }}>
-      <div style={{ fontWeight: 700, fontSize: 15 }}>{emoji} {titre}</div>
+      <div style={{ fontWeight: 700, fontSize: 15 }}>{emoji} {tr(titre)}</div>
       <div style={{ display: "flex", alignItems: "center", gap: 16 }}>
         <TenantLogo tenantCode={tenantCode} logoUrl={form.logo_url || tenant?.logo_url} fallback={emoji} size={72} radius={14} />
         <div>

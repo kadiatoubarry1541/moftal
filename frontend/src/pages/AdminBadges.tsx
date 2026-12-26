@@ -1,4 +1,5 @@
 ﻿import { useState, useEffect } from 'react';
+import { useTraduction } from "../i18n/traduction";
 import BoutonRetour from '../components/BoutonRetour';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { config } from '../config/api';
@@ -266,6 +267,7 @@ interface UtilisateurListe {
   prenom?: string | null;
 }
 export default function AdminBadges() {
+  const { tr } = useTraduction()
   const [searchParams] = useSearchParams();
   const [, setUserData] = useState<UserData | null>(null);
   const tabParam = searchParams.get('tab');
@@ -342,9 +344,9 @@ export default function AdminBadges() {
     { value: 'hotellerie', label: 'Hôtellerie' },
     { value: 'sport', label: 'Sport' },
     { value: 'ingenierie', label: 'Ingénierie' },
-    { value: 'service-public', label: 'Service Public' },
-    { value: 'famille', label: 'Famille & Titres' },
-    { value: 'nature', label: 'Nature & Célestes' },
+    { value: 'service-public', label: "Service public" },
+    { value: 'famille', label: "Famille et titres" },
+    { value: 'nature', label: "Nature et ciel" },
     { value: 'autre', label: 'Autres' },
     { value: 'profession', label: 'Profession' },
   ];
@@ -383,7 +385,7 @@ export default function AdminBadges() {
 
     // Vérifier si c'est un admin
     if (!isAdmin(user)) {
-      alert("Accès refusé - Privilèges administrateur requis");
+      alert(tr("Accès refusé - Privilèges administrateur requis"));
       navigate("/moi");
       setLoading(false);
         return;
@@ -397,7 +399,7 @@ export default function AdminBadges() {
       loadPageAdmins(),
       loadUsers()
     ]).finally(() => setLoading(false));
-  }, [navigate]);
+  }, [navigate, tr]);
 
   useEffect(() => {
     filterLogos();
@@ -510,7 +512,7 @@ export default function AdminBadges() {
       const data = await response.json();
       
       if (response.ok) {
-        alert(`${data.created} logo(s) professionnel(s) importé(s) avec succès !${data.failed > 0 ? `\n${data.failed} échec(s).` : ''}`);
+        alert(`${tr("{n} logo(s) importé(s) !", { n: data.created })}${data.failed > 0 ? `\n${tr("{n} échec(s).", { n: data.failed })}` : ''}`);
         setShowBulkImport(false);
         loadLogos();
       } else {
@@ -518,7 +520,7 @@ export default function AdminBadges() {
       }
     } catch (error) {
       console.error('Erreur:', error);
-      alert('Erreur lors de l\'import en masse');
+      alert(tr("Erreur lors de l'import en masse"));
     } finally {
       setImporting(false);
     }
@@ -537,14 +539,14 @@ export default function AdminBadges() {
       });
 
       if (response.ok) {
-        alert('Badge créé avec succès !');
+        alert(tr("Badge créé avec succès !"));
         setShowCreateForm(false);
         setNewBadge({ name: '', description: '', category: 'achievement', icon: '🏆', color: '#3B82F6', requirements: [''] });
         loadBadges();
       }
     } catch (error) {
       console.error('Erreur:', error);
-      alert('Erreur lors de la création du badge');
+      alert(tr("Erreur lors de la création du badge"));
     }
   };
 
@@ -561,14 +563,14 @@ export default function AdminBadges() {
       });
 
       if (response.ok) {
-        alert('Logo créé avec succès !');
+        alert(tr("Logo créé avec succès !"));
         setShowCreateForm(false);
         setNewLogo({ name: '', description: '', category: 'profession', icon: '💼', color: '#3B82F6' });
         loadLogos();
       }
     } catch (error) {
       console.error('Erreur:', error);
-      alert('Erreur lors de la création du logo');
+      alert(tr("Erreur lors de la création du logo"));
     }
   };
 
@@ -582,7 +584,7 @@ export default function AdminBadges() {
 
   const handleAssignBadge = async () => {
     if (!selectedUserForBadge || !selectedBadgeToAssign) {
-      alert('Veuillez sélectionner un utilisateur et un badge');
+      alert(tr("Veuillez sélectionner un utilisateur et un badge"));
       return;
     }
 
@@ -614,13 +616,13 @@ export default function AdminBadges() {
       }
     } catch (error) {
       console.error('Erreur:', error);
-      alert('Erreur lors de l\'attribution du badge');
+      alert(tr("Erreur lors de l'attribution du badge"));
     }
   };
 
   const handleAssignLogo = async () => {
     if (!selectedLogoForAssign || !assignLogoNumeroH.trim()) {
-      alert('Veuillez entrer le NuméroH de l\'utilisateur');
+      alert(tr("Veuillez entrer le NuméroH de l'utilisateur"));
       return;
     }
 
@@ -652,13 +654,13 @@ export default function AdminBadges() {
       }
     } catch (error) {
       console.error('Erreur:', error);
-      alert('Erreur lors de l\'attribution du logo');
+      alert(tr("Erreur lors de l'attribution du logo"));
     }
   };
 
   const handleAssignPageAdmin = async () => {
     if (!newPageAdmin.pagePath || !newPageAdmin.pageName || !newPageAdmin.adminNumeroH) {
-      alert('Veuillez remplir tous les champs');
+      alert(tr("Veuillez remplir tous les champs"));
       return;
     }
 
@@ -676,7 +678,7 @@ export default function AdminBadges() {
       const data = await response.json();
       
       if (response.ok) {
-        alert('Chef de page assigné avec succès !');
+        alert(tr("Chef de page assigné avec succès !"));
         setShowPageAdminForm(false);
         setNewPageAdmin({ pagePath: '', pageName: '', adminNumeroH: '' });
         loadPageAdmins();
@@ -685,12 +687,12 @@ export default function AdminBadges() {
       }
     } catch (error) {
       console.error('Erreur:', error);
-      alert('Erreur lors de l\'assignation du chef de page');
+      alert(tr("Erreur lors de l'assignation du chef de page"));
     }
   };
 
   const handleRemovePageAdmin = async (id: number) => {
-    if (!confirm('Êtes-vous sûr de vouloir retirer ce chef de page ?')) {
+    if (!confirm(tr("Êtes-vous sûr de vouloir retirer ce chef de page ?"))) {
       return;
     }
 
@@ -707,14 +709,14 @@ export default function AdminBadges() {
       const data = await response.json();
       
       if (response.ok) {
-        alert('Chef de page retiré avec succès !');
+        alert(tr("Chef de page retiré avec succès !"));
         loadPageAdmins();
       } else {
         alert('Erreur : ' + data.message);
       }
     } catch (error) {
       console.error('Erreur:', error);
-      alert('Erreur lors du retrait du chef de page');
+      alert(tr("Erreur lors du retrait du chef de page"));
     }
   };
 
@@ -724,7 +726,7 @@ export default function AdminBadges() {
         <BoutonRetour forme="sombre" className="absolute top-3 left-2" />
         <div className="text-center">
           <div className="animate-spin rounded-full h-32 w-32 border-b-2 border-blue-600 mx-auto"></div>
-          <p className="mt-4 text-gray-600">Chargement...</p>
+          <p className="mt-4 text-gray-600">{tr("Chargement...")}</p>
         </div>
       </div>
     );
@@ -736,15 +738,15 @@ export default function AdminBadges() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex flex-wrap justify-between items-center py-6 gap-3">
             <div>
-              <h1 className="text-3xl font-bold text-gray-900">🏆 Badges & Logos Professionnels</h1>
-              <p className="mt-2 text-gray-600">Gestion des badges et logos professionnels pour distinguer vos utilisateurs</p>
+              <h1 className="text-3xl font-bold text-gray-900">{tr("🏆 Badges et logos professionnels")}</h1>
+              <p className="mt-2 text-gray-600">{tr("Gestion des badges et logos professionnels pour distinguer vos utilisateurs")}</p>
             </div>
             <div className="flex space-x-4">
               <button
                 onClick={() => navigate('/moi')}
                 className="bg-gray-100 hover:bg-gray-200 text-gray-700 px-4 py-2 rounded-lg transition-colors whitespace-nowrap shrink-0"
               >
-                ← Retour
+                {tr("← Retour")}
               </button>
             </div>
           </div>
@@ -757,8 +759,8 @@ export default function AdminBadges() {
           <nav className="grid grid-cols-2 min-[400px]:grid-cols-3 sm:flex sm:flex-wrap gap-1 py-2">
             {[
               { id: 'badges', label: 'Badges', icon: '🏆' },
-              { id: 'logos', label: 'Logos Professionnels', icon: '💼' },
-              { id: 'page-admins', label: 'Chefs de Page', icon: '👑' }
+              { id: 'logos', label: "Logos professionnels", icon: '💼' },
+              { id: 'page-admins', label: "Chefs de page", icon: '👑' }
             ].map((tab) => (
               <button
                 key={tab.id}
@@ -780,7 +782,7 @@ export default function AdminBadges() {
                 }`}
               >
                 <span className="text-base sm:text-lg">{tab.icon}</span>
-                <span className="text-center leading-tight">{tab.label}</span>
+                <span className="text-center leading-tight">{tr(tab.label)}</span>
               </button>
             ))}
           </nav>
@@ -793,24 +795,24 @@ export default function AdminBadges() {
           <div className="mb-6 bg-white rounded-lg shadow-sm p-6">
             <div className="flex flex-col md:flex-row gap-4 mb-4">
               <div className="flex-1">
-                <label className="block text-sm font-medium text-gray-700 mb-2">Rechercher un logo</label>
+                <label className="block text-sm font-medium text-gray-700 mb-2">{tr("Rechercher un logo")}</label>
                 <input
                   type="text"
-                  placeholder="Rechercher par nom ou description..."
+                  placeholder={tr("Rechercher par nom ou description...")}
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
                   className="w-full border border-gray-300 rounded-lg px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
                 />
               </div>
               <div className="md:w-64">
-                <label className="block text-sm font-medium text-gray-700 mb-2">Catégorie</label>
+                <label className="block text-sm font-medium text-gray-700 mb-2">{tr("Catégorie")}</label>
                 <select
                   value={selectedCategory}
                   onChange={(e) => setSelectedCategory(e.target.value)}
                   className="w-full border border-gray-300 rounded-lg px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
                 >
                   {categories.map(cat => (
-                    <option key={cat.value} value={cat.value}>{cat.label}</option>
+                    <option key={cat.value} value={cat.value}>{tr(cat.label)}</option>
                   ))}
                 </select>
               </div>
@@ -820,13 +822,13 @@ export default function AdminBadges() {
                 onClick={() => setShowBulkImport(true)}
                 className="bg-green-600 hover:bg-green-700 text-white px-6 py-2 rounded-lg transition-colors font-medium"
               >
-                📥 Importer Tous les Métiers ({PROFESSIONAL_LOGOS.length})
+                {tr("📥 Importer tous les métiers (")}{PROFESSIONAL_LOGOS.length})
               </button>
               <button
                 onClick={() => setShowCreateForm(true)}
                 className="bg-blue-600 hover:bg-blue-700 text-white px-6 py-2 rounded-lg transition-colors font-medium"
               >
-                ➕ Créer un Logo
+                {tr("➕ Créer un logo")}
               </button>
             </div>
           </div>
@@ -835,16 +837,16 @@ export default function AdminBadges() {
         <div className="bg-white rounded-lg shadow-sm p-6">
           <div className="flex flex-wrap justify-between items-center mb-6 gap-3">
             <h2 className="text-2xl font-bold text-gray-900">
-              {activeTab === 'badges' ? '🏆 Badges' : 
-               activeTab === 'logos' ? `💼 Logos Professionnels (${filteredLogos.length})` :
-               `👑 Chefs de Page (${pageAdmins.filter(pa => pa.isActive).length})`}
+              {activeTab === 'badges' ? tr("🏆 Badges") : 
+               activeTab === 'logos' ? `💼 ${tr("Logos professionnels")} (${filteredLogos.length})` :
+               `👑 ${tr("Chefs de page")} (${pageAdmins.filter(pa => pa.isActive).length})`}
             </h2>
             {activeTab === 'badges' && (
             <button
               onClick={() => setShowCreateForm(true)}
               className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg transition-colors"
             >
-              ➕ Créer
+              {tr("➕ Créer")}
             </button>
             )}
             {activeTab === 'page-admins' && (
@@ -852,7 +854,7 @@ export default function AdminBadges() {
                 onClick={() => setShowPageAdminForm(true)}
                 className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg transition-colors"
               >
-                ➕ Assigner un Chef
+                {tr("➕ Ajouter un chef")}
               </button>
             )}
           </div>
@@ -862,9 +864,9 @@ export default function AdminBadges() {
             <div className="space-y-4">
               {pageAdmins.filter(pa => pa.isActive).length === 0 ? (
                 <div className="text-center py-12">
-                  <p className="text-gray-500 text-lg">Aucun chef de page assigné</p>
-                  <p className="text-gray-400 mt-2">Cliquez sur "Assigner un Chef" pour commencer</p>
-                  <p className="text-gray-400 mt-1 text-sm">Vous pouvez assigner jusqu'à 2 chefs par page</p>
+                  <p className="text-gray-500 text-lg">{tr("Aucun chef de page")}</p>
+                  <p className="text-gray-400 mt-2">{tr("Appuyez sur « Ajouter un chef » pour commencer")}</p>
+                  <p className="text-gray-400 mt-1 text-sm">{tr("Vous pouvez assigner jusqu'à 2 chefs par page")}</p>
                 </div>
               ) : (
                 <div>
@@ -878,10 +880,10 @@ export default function AdminBadges() {
                         <div className="flex items-center justify-between mb-4">
                           <div>
                             <h3 className="text-lg font-bold text-gray-900">👑 {pageName}</h3>
-                            <p className="text-sm text-gray-600">Page: {pagePath}</p>
+                            <p className="text-sm text-gray-600">{tr("Page :")}{" "}{pagePath}</p>
                           </div>
                           <span className="px-3 py-1 bg-blue-100 text-blue-800 rounded-full text-xs font-semibold">
-                            {pageAdminsForPage.length} / 2 chef{pageAdminsForPage.length > 1 ? 's' : ''}
+                            {tr(pageAdminsForPage.length > 1 ? "{n} / 2 chefs" : "{n} / 2 chef", { n: pageAdminsForPage.length })}
                           </span>
                         </div>
                         
@@ -905,23 +907,23 @@ export default function AdminBadges() {
                                   <div className="flex items-center gap-2 mt-1">
                                     {index === 0 ? (
                                       <span className="px-2 py-0.5 bg-blue-600 text-white text-xs font-semibold rounded-full">
-                                        Chef principal
+                                        {tr("Chef principal")}
                                       </span>
                                     ) : (
                                       <span className="px-2 py-0.5 bg-purple-600 text-white text-xs font-semibold rounded-full">
-                                        2ème chef
+                                        {tr("2e chef")}
                                       </span>
                                     )}
                                   </div>
                                 </div>
                               </div>
                               <div className="flex items-center justify-between mt-3 pt-3 border-t">
-                                <span className="text-xs text-gray-500">NuméroH: {pageAdmin.adminNumeroH}</span>
+                                <span className="text-xs text-gray-500">{tr("NuméroH:")}{" "}{pageAdmin.adminNumeroH}</span>
                                 <button
                                   onClick={() => handleRemovePageAdmin(pageAdmin.id)}
                                   className="text-xs text-red-600 hover:text-red-800 font-medium px-2 py-1 hover:bg-red-50 rounded"
                                 >
-                                  Retirer
+                                  {tr("Retirer")}
                                 </button>
                               </div>
                             </div>
@@ -940,7 +942,7 @@ export default function AdminBadges() {
                   onClick={() => setShowAssignBadge(true)}
                   className="bg-yellow-600 hover:bg-yellow-700 text-white px-6 py-2 rounded-lg transition-colors font-medium"
                 >
-                  🎯 Attribuer un Badge
+                  {tr("🎯 Attribuer un badge")}
                 </button>
               </div>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -958,8 +960,8 @@ export default function AdminBadges() {
             <>
               {filteredLogos.length === 0 ? (
                 <div className="text-center py-12">
-                  <p className="text-gray-500 text-lg">Aucun logo trouvé</p>
-                  <p className="text-gray-400 mt-2">Cliquez sur "Importer Tous les Métiers" pour ajouter les logos professionnels</p>
+                  <p className="text-gray-500 text-lg">{tr("Aucun logo trouvé")}</p>
+                  <p className="text-gray-400 mt-2">{tr("Appuyez sur « Importer tous les métiers » pour ajouter les logos professionnels")}</p>
                 </div>
               ) : (
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
@@ -968,14 +970,14 @@ export default function AdminBadges() {
                       <div className="flex items-start justify-between mb-2">
                         <div className="text-4xl">{logo.icon}</div>
                         <div className="flex items-center gap-2">
-                          <span className="text-xs bg-blue-100 text-blue-800 px-2 py-1 rounded">{logo.usageCount} utilisateur(s)</span>
+                          <span className="text-xs bg-blue-100 text-blue-800 px-2 py-1 rounded">{logo.usageCount}{" "}{tr("utilisateur(s)")}</span>
                         </div>
                       </div>
                       <h3 className="text-lg font-semibold text-gray-900 mb-1">{logo.name}</h3>
                       <p className="text-sm text-gray-600 mb-2">{logo.description}</p>
                       <div className="flex items-center justify-between gap-2">
                         <span className="text-xs px-2 py-1 rounded" style={{ backgroundColor: `${logo.color}20`, color: logo.color }}>
-                          {categories.find(c => c.value === logo.category)?.label || logo.category}
+                          {tr(categories.find(c => c.value === logo.category)?.label || logo.category || "")}
                         </span>
                         <button
                           onClick={() => {
@@ -987,7 +989,7 @@ export default function AdminBadges() {
                           className="text-xs px-3 py-1 rounded-lg text-white font-medium transition-colors hover:opacity-80"
                           style={{ backgroundColor: logo.color || '#3B82F6' }}
                         >
-                          Attribuer
+                          {tr("Attribuer")}
                         </button>
                       </div>
                 </div>
@@ -1003,22 +1005,22 @@ export default function AdminBadges() {
       {showBulkImport && (
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
           <div className="bg-white rounded-lg p-6 w-full max-w-2xl max-h-[80vh] overflow-y-auto">
-            <h3 className="text-2xl font-bold text-gray-900 mb-4">📥 Importer tous les logos professionnels</h3>
+            <h3 className="text-2xl font-bold text-gray-900 mb-4">{tr("📥 Importer tous les logos professionnels")}</h3>
             <div className="mb-4 p-4 bg-blue-50 rounded-lg">
               <p className="text-sm text-gray-700 mb-2">
-                <strong>{PROFESSIONAL_LOGOS.length} logos professionnels</strong> seront importés avec leurs catégories :
+                <strong>{PROFESSIONAL_LOGOS.length}{" "}{tr("logos professionnels")}</strong>{" "}{tr("seront importés avec leurs catégories :")}
               </p>
               <div className="grid grid-cols-2 md:grid-cols-3 gap-2 text-xs">
                 {Array.from(new Set(PROFESSIONAL_LOGOS.map(l => l.category))).map(cat => (
                   <div key={cat} className="bg-white px-2 py-1 rounded">
-                    {categories.find(c => c.value === cat)?.label || cat}: {PROFESSIONAL_LOGOS.filter(l => l.category === cat).length}
+                    {tr(categories.find(c => c.value === cat)?.label || cat)}: {PROFESSIONAL_LOGOS.filter(l => l.category === cat).length}
                   </div>
                 ))}
               </div>
             </div>
             <div className="mb-6">
               <p className="text-sm text-gray-600">
-                Les logos déjà existants seront ignorés. Cette action est irréversible.
+                {tr("Les logos déjà existants seront ignorés. Cette action est irréversible.")}
               </p>
             </div>
             <div className="flex flex-wrap gap-3">
@@ -1027,7 +1029,7 @@ export default function AdminBadges() {
                 disabled={importing}
                 className="flex-1 bg-gray-300 hover:bg-gray-400 text-gray-700 py-2 px-4 rounded-lg transition-colors disabled:opacity-50"
               >
-                Annuler
+                {tr("Annuler")}
               </button>
               <button
                 onClick={handleBulkImport}
@@ -1037,10 +1039,10 @@ export default function AdminBadges() {
                 {importing ? (
                   <>
                     <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white"></div>
-                    Import en cours...
+                    {tr("Import en cours...")}
                   </>
                 ) : (
-                  'Importer'
+                  tr("Importer")
                 )}
               </button>
             </div>
@@ -1053,11 +1055,11 @@ export default function AdminBadges() {
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
           <div className="bg-white rounded-lg p-6 w-full max-w-md">
             <h3 className="text-xl font-bold text-gray-900 mb-4">
-              Créer {activeTab === 'badges' ? 'un Badge' : 'un Logo Professionnel'}
+              {tr("Créer")}{" "}{activeTab === 'badges' ? tr("un badge") : tr("un logo professionnel")}
             </h3>
             <div className="space-y-4">
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">Nom</label>
+                <label className="block text-sm font-medium text-gray-700 mb-2">{tr("Nom")}</label>
                 <input
                   type="text"
                   value={activeTab === 'badges' ? newBadge.name : newLogo.name}
@@ -1066,11 +1068,11 @@ export default function AdminBadges() {
                     : setNewLogo({...newLogo, name: e.target.value})
                   }
                   className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
-                  placeholder={activeTab === 'logos' ? 'Ex: Médecin' : ''}
+                  placeholder={activeTab === 'logos' ? tr("Ex. : Médecin") : ''}
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">Description</label>
+                <label className="block text-sm font-medium text-gray-700 mb-2">{tr("Description")}</label>
                 <textarea
                   value={activeTab === 'badges' ? newBadge.description : newLogo.description}
                   onChange={(e) => activeTab === 'badges'
@@ -1079,25 +1081,25 @@ export default function AdminBadges() {
                   }
                   className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
                   rows={3}
-                  placeholder={activeTab === 'logos' ? 'Ex: Professionnel de la médecine' : ''}
+                  placeholder={activeTab === 'logos' ? tr("Ex. : Professionnel de la médecine") : ''}
                 />
               </div>
               {activeTab === 'logos' && (
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">Catégorie</label>
+                  <label className="block text-sm font-medium text-gray-700 mb-2">{tr("Catégorie")}</label>
                   <select
                     value={newLogo.category}
                     onChange={(e) => setNewLogo({...newLogo, category: e.target.value})}
                     className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
                   >
                     {categories.filter(c => c.value !== 'all').map(cat => (
-                      <option key={cat.value} value={cat.value}>{cat.label}</option>
+                      <option key={cat.value} value={cat.value}>{tr(cat.label)}</option>
                     ))}
                   </select>
                 </div>
               )}
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">Icône (emoji)</label>
+                <label className="block text-sm font-medium text-gray-700 mb-2">{tr("Icône (emoji)")}</label>
                 <input
                   type="text"
                   value={activeTab === 'badges' ? newBadge.icon : newLogo.icon}
@@ -1110,7 +1112,7 @@ export default function AdminBadges() {
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">Couleur</label>
+                <label className="block text-sm font-medium text-gray-700 mb-2">{tr("Couleur")}</label>
                 <div className="flex gap-2">
                 <input
                   type="color"
@@ -1138,13 +1140,13 @@ export default function AdminBadges() {
                 onClick={() => setShowCreateForm(false)}
                 className="flex-1 bg-gray-300 hover:bg-gray-400 text-gray-700 py-2 px-4 rounded-lg transition-colors"
               >
-                Annuler
+                {tr("Annuler")}
               </button>
               <button
                 onClick={handleSubmit}
                 className="flex-1 bg-blue-600 hover:bg-blue-700 text-white py-2 px-4 rounded-lg transition-colors"
               >
-                Créer
+                {tr("Créer")}
               </button>
             </div>
           </div>
@@ -1156,14 +1158,14 @@ export default function AdminBadges() {
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
           <div className="bg-white rounded-lg p-6 w-full max-w-md">
             <h3 className="text-xl font-bold text-gray-900 mb-2">
-              👑 Assigner un Chef de Page
+              {tr("👑 Ajouter un chef de page")}
             </h3>
             <p className="text-sm text-gray-600 mb-4">
-              Vous pouvez assigner jusqu'à 2 chefs par page (chef principal et chef suppléant)
+              {tr("Vous pouvez assigner jusqu'à 2 chefs par page (chef principal et chef suppléant)")}
             </p>
             <div className="space-y-4">
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">Page</label>
+                <label className="block text-sm font-medium text-gray-700 mb-2">{tr("Page")}</label>
                 <select
                   value={newPageAdmin.pagePath}
                   onChange={(e) => {
@@ -1176,14 +1178,14 @@ export default function AdminBadges() {
                   }}
                   className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
                 >
-                  <option value="">Sélectionner une page</option>
+                  <option value="">{tr("Sélectionner une page")}</option>
                   {availablePages.map(page => (
                     <option key={page.path} value={page.path}>{page.name}</option>
                   ))}
                 </select>
               </div>
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">Nom de la page</label>
+                <label className="block text-sm font-medium text-gray-700 mb-2">{tr("Nom de la page")}</label>
                 <input
                   type="text"
                   value={newPageAdmin.pageName}
@@ -1192,7 +1194,7 @@ export default function AdminBadges() {
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">NuméroH de l'utilisateur</label>
+                <label className="block text-sm font-medium text-gray-700 mb-2">{tr("NuméroH de l'utilisateur")}</label>
                 <input
                   type="text"
                   value={newPageAdmin.adminNumeroH}
@@ -1203,13 +1205,13 @@ export default function AdminBadges() {
               </div>
               {users.length > 0 && (
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">Ou sélectionner un utilisateur</label>
+                  <label className="block text-sm font-medium text-gray-700 mb-2">{tr("Ou sélectionner un utilisateur")}</label>
                   <select
                     value={newPageAdmin.adminNumeroH}
                     onChange={(e) => setNewPageAdmin({...newPageAdmin, adminNumeroH: e.target.value})}
                     className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
                   >
-                    <option value="">Sélectionner un utilisateur</option>
+                    <option value="">{tr("Sélectionner un utilisateur")}</option>
                     {users.map(user => (
                       <option key={user.numeroH} value={user.numeroH}>
                         {user.prenom} {user.nomFamille} ({user.numeroH})
@@ -1224,13 +1226,13 @@ export default function AdminBadges() {
                 onClick={() => setShowPageAdminForm(false)}
                 className="flex-1 bg-gray-300 hover:bg-gray-400 text-gray-700 py-2 px-4 rounded-lg transition-colors"
               >
-                Annuler
+                {tr("Annuler")}
               </button>
               <button
                 onClick={handleAssignPageAdmin}
                 className="flex-1 bg-blue-600 hover:bg-blue-700 text-white py-2 px-4 rounded-lg transition-colors"
               >
-                Assigner
+                {tr("Assigner")}
               </button>
             </div>
           </div>
@@ -1241,16 +1243,16 @@ export default function AdminBadges() {
       {showAssignBadge && (
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
           <div className="bg-white rounded-lg p-6 w-full max-w-md">
-            <h3 className="text-xl font-bold text-gray-900 mb-4">🎯 Attribuer un Badge</h3>
+            <h3 className="text-xl font-bold text-gray-900 mb-4">{tr("🎯 Attribuer un badge")}</h3>
             <div className="space-y-4">
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">Utilisateur</label>
+                <label className="block text-sm font-medium text-gray-700 mb-2">{tr("Utilisateur")}</label>
                 <select
                   value={selectedUserForBadge}
                   onChange={(e) => setSelectedUserForBadge(e.target.value)}
                   className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
                 >
-                  <option value="">Sélectionner un utilisateur</option>
+                  <option value="">{tr("Sélectionner un utilisateur")}</option>
                   {users.map((user) => (
                     <option key={user.numeroH} value={user.numeroH}>
                       {user.prenom} {user.nomFamille} ({user.numeroH})
@@ -1259,13 +1261,13 @@ export default function AdminBadges() {
                 </select>
               </div>
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">Badge</label>
+                <label className="block text-sm font-medium text-gray-700 mb-2">{tr("Badge")}</label>
                 <select
                   value={selectedBadgeToAssign}
                   onChange={(e) => setSelectedBadgeToAssign(e.target.value)}
                   className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
                 >
-                  <option value="">Sélectionner un badge</option>
+                  <option value="">{tr("Sélectionner un badge")}</option>
                   {badges.map((badge) => (
                     <option key={badge.id} value={badge.id}>
                       {badge.icon} {badge.name}
@@ -1274,13 +1276,13 @@ export default function AdminBadges() {
                 </select>
               </div>
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">Raison (optionnel)</label>
+                <label className="block text-sm font-medium text-gray-700 mb-2">{tr("Raison (facultatif)")}</label>
                 <textarea
                   value={badgeReason}
                   onChange={(e) => setBadgeReason(e.target.value)}
                   className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
                   rows={3}
-                  placeholder="Pourquoi ce badge est attribué..."
+                  placeholder={tr("Pourquoi ce badge est attribué...")}
                 />
               </div>
             </div>
@@ -1294,13 +1296,13 @@ export default function AdminBadges() {
                 }}
                 className="flex-1 bg-gray-300 hover:bg-gray-400 text-gray-700 py-2 px-4 rounded-lg transition-colors"
               >
-                Annuler
+                {tr("Annuler")}
               </button>
               <button
                 onClick={handleAssignBadge}
                 className="flex-1 bg-yellow-600 hover:bg-yellow-700 text-white py-2 px-4 rounded-lg transition-colors"
               >
-                🎯 Attribuer
+                {tr("🎯 Attribuer")}
               </button>
             </div>
           </div>
@@ -1318,33 +1320,33 @@ export default function AdminBadges() {
               >
                 {selectedLogoForAssign.icon}
               </div>
-              <h3 className="text-xl font-bold text-gray-900">Donner le logo professionnel</h3>
+              <h3 className="text-xl font-bold text-gray-900">{tr("Donner le logo professionnel")}</h3>
               <p className="text-sm font-semibold mt-1" style={{ color: selectedLogoForAssign.color }}>{selectedLogoForAssign.name}</p>
               <p className="text-xs text-gray-500">{selectedLogoForAssign.description}</p>
             </div>
             <div className="space-y-4">
               {/* Recherche par nom */}
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">Rechercher l'utilisateur par nom</label>
+                <label className="block text-sm font-medium text-gray-700 mb-2">{tr("Rechercher l'utilisateur par nom")}</label>
                 <input
                   type="text"
                   value={assignUserSearch}
                   onChange={(e) => setAssignUserSearch(e.target.value)}
                   className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
-                  placeholder="Tapez le prénom ou nom..."
+                  placeholder={tr("Tapez le prénom ou nom...")}
                   autoFocus
                 />
               </div>
               {/* Sélecteur avec liste filtrée */}
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">Sélectionner l'utilisateur *</label>
+                <label className="block text-sm font-medium text-gray-700 mb-2">{tr("Sélectionner l'utilisateur *")}</label>
                 <select
                   value={assignLogoNumeroH}
                   onChange={(e) => setAssignLogoNumeroH(e.target.value)}
                   className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
                   size={5}
                 >
-                  <option value="">— Sélectionner —</option>
+                  <option value="">{tr("— Sélectionner —")}</option>
                   {users
                     .filter(u => {
                       if (!assignUserSearch.trim()) return true;
@@ -1366,14 +1368,14 @@ export default function AdminBadges() {
                 </select>
                 {assignLogoNumeroH && (
                   <p className="text-xs text-green-600 mt-1">
-                    ✅ Sélectionné : <strong>{users.find(u => u.numeroH === assignLogoNumeroH)?.prenom} {users.find(u => u.numeroH === assignLogoNumeroH)?.nomFamille}</strong>
+                    {tr("✅ Sélectionné :")}{" "}<strong>{users.find(u => u.numeroH === assignLogoNumeroH)?.prenom} {users.find(u => u.numeroH === assignLogoNumeroH)?.nomFamille}</strong>
                   </p>
                 )}
               </div>
               {/* Saisie manuelle en secours */}
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">
-                  Ou entrez le NuméroH directement
+                  {tr("Ou entrez le NuméroH directement")}
                 </label>
                 <input
                   type="text"
@@ -1385,7 +1387,7 @@ export default function AdminBadges() {
               </div>
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">
-                  Précision sur ce logo (optionnel)
+                  {tr("Précision sur ce logo (facultatif)")}
                 </label>
                 <textarea
                   value={assignLogoNote}
@@ -1394,7 +1396,7 @@ export default function AdminBadges() {
                   rows={2}
                   placeholder={`Ex: Médecin validé par le Ministère de la Santé\nEx: Ingénieur diplômé de l'USTG`}
                 />
-                <p className="text-xs text-gray-400 mt-1">Ce texte s'affichera sur le profil de l'utilisateur</p>
+                <p className="text-xs text-gray-400 mt-1">{tr("Ce texte s'affichera sur le profil de l'utilisateur")}</p>
               </div>
             </div>
             <div className="flex flex-wrap gap-3 mt-6">
@@ -1408,7 +1410,7 @@ export default function AdminBadges() {
                 }}
                 className="flex-1 bg-gray-200 hover:bg-gray-300 text-gray-700 py-2 px-4 rounded-lg transition-colors"
               >
-                Annuler
+                {tr("Annuler")}
               </button>
               <button
                 onClick={handleAssignLogo}
@@ -1416,7 +1418,7 @@ export default function AdminBadges() {
                 className="flex-1 text-white py-2 px-4 rounded-lg transition-colors font-medium disabled:opacity-50"
                 style={{ backgroundColor: selectedLogoForAssign.color || '#3B82F6' }}
               >
-                {selectedLogoForAssign.icon} Donner ce logo
+                {selectedLogoForAssign.icon}{" "}{tr("Donner ce logo")}
               </button>
             </div>
           </div>

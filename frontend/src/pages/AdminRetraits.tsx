@@ -1,3 +1,4 @@
+import { useTraduction } from "../i18n/traduction";
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { getSessionUser, isAdmin, isMasterAdmin } from "../utils/auth";
@@ -24,6 +25,7 @@ interface Demande {
 }
 
 export default function AdminRetraits() {
+  const { tr } = useTraduction()
   const navigate  = useNavigate();
   const user      = getSessionUser();
   const token     = localStorage.getItem("token");
@@ -58,7 +60,7 @@ export default function AdminRetraits() {
   }
 
   async function approuver(demande: Demande) {
-    if (!confirm(`Approuver le retrait de ${demande.montant.toLocaleString()} GNF pour ${demande.proAccountName} ?`)) return;
+    if (!confirm(tr("Approuver le retrait de {montant} GNF pour {nom} ?", { montant: demande.montant.toLocaleString(), nom: demande.proAccountName }))) return;
     setActionLoading(demande.id);
     try {
       const res  = await fetch(`${API}/api/withdrawal-requests/admin/${demande.id}/valider`, {
@@ -110,10 +112,10 @@ export default function AdminRetraits() {
       {/* HEADER */}
       <div className="bg-gradient-to-r from-emerald-700 to-emerald-500 text-white px-4 py-5">
         <button onClick={() => navigate(-1)} className="text-white/80 text-sm mb-3 flex items-center gap-1 whitespace-nowrap shrink-0">
-          ← Retour
+          {tr("← Retour")}
         </button>
-        <h1 className="text-2xl font-bold">Demandes de retrait</h1>
-        <p className="text-emerald-100 text-sm mt-1">Cliniques uniquement — tu dois approuver avant que l'argent parte</p>
+        <h1 className="text-2xl font-bold">{tr("Demandes de retrait")}</h1>
+        <p className="text-emerald-100 text-sm mt-1">{tr("Cliniques uniquement — vous devez approuver avant que l'argent parte")}</p>
       </div>
 
       <div className="max-w-3xl mx-auto px-4 py-6">
@@ -130,15 +132,15 @@ export default function AdminRetraits() {
         <div className="grid grid-cols-3 gap-3 mb-6">
           <div className="bg-white rounded-xl px-1.5 py-4 sm:p-4 text-center shadow-sm border">
             <div className="text-2xl font-bold text-orange-500">{nbAttente}</div>
-            <div className="text-xs text-gray-500 mt-1">En attente</div>
+            <div className="text-xs text-gray-500 mt-1">{tr("En attente")}</div>
           </div>
           <div className="bg-white rounded-xl px-1.5 py-4 sm:p-4 text-center shadow-sm border">
             <div className="text-2xl font-bold text-emerald-600">{demandes.filter(d => d.statut === "valide").length}</div>
-            <div className="text-xs text-gray-500 mt-1">Approuvés</div>
+            <div className="text-xs text-gray-500 mt-1">{tr("Approuvés")}</div>
           </div>
           <div className="bg-white rounded-xl px-1.5 py-4 sm:p-4 text-center shadow-sm border">
             <div className="text-2xl font-bold text-red-500">{demandes.filter(d => d.statut === "rejete").length}</div>
-            <div className="text-xs text-gray-500 mt-1">Refusés</div>
+            <div className="text-xs text-gray-500 mt-1">{tr("Refusés")}</div>
           </div>
         </div>
 
@@ -150,17 +152,17 @@ export default function AdminRetraits() {
               onClick={() => setFiltre(f)}
               className={`px-4 py-2 rounded-full text-sm font-medium transition-all ${filtre === f ? "bg-emerald-600 text-white" : "bg-white text-gray-600 border"}`}
             >
-              {f === "en_attente" ? `En attente${nbAttente > 0 ? ` (${nbAttente})` : ""}` : f === "tous" ? "Tous" : f === "valide" ? "Approuvés" : "Refusés"}
+              {f === "en_attente" ? `${tr("En attente")}${nbAttente > 0 ? ` (${nbAttente})` : ""}` : f === "tous" ? tr("Tous") : f === "valide" ? tr("Approuvés") : tr("Refusés")}
             </button>
           ))}
         </div>
 
         {/* LISTE */}
         {loading ? (
-          <div className="text-center py-12 text-gray-400">Chargement...</div>
+          <div className="text-center py-12 text-gray-400">{tr("Chargement...")}</div>
         ) : filtrees.length === 0 ? (
           <div className="text-center py-12 text-gray-400">
-            {filtre === "en_attente" ? "Aucune demande en attente" : "Aucune demande"}
+            {filtre === "en_attente" ? tr("Aucune demande en attente") : tr("Aucune demande")}
           </div>
         ) : (
           <div className="space-y-4">
@@ -168,7 +170,7 @@ export default function AdminRetraits() {
               <div key={d.id} className="bg-white rounded-2xl shadow-sm border overflow-hidden">
                 {/* Badge statut */}
                 <div className={`px-4 py-2 text-xs font-bold ${d.statut === "en_attente" ? "bg-orange-50 text-orange-600" : d.statut === "valide" ? "bg-emerald-50 text-emerald-600" : "bg-red-50 text-red-600"}`}>
-                  {d.statut === "en_attente" ? "EN ATTENTE DE TON AUTORISATION" : d.statut === "valide" ? "APPROUVÉ ET PAYÉ" : "REFUSÉ"}
+                  {d.statut === "en_attente" ? tr("EN ATTENTE DE VOTRE ACCORD") : d.statut === "valide" ? tr("APPROUVÉ ET PAYÉ") : tr("REFUSÉ")}
                 </div>
 
                 <div className="p-4">
@@ -191,26 +193,26 @@ export default function AdminRetraits() {
                       <span className="font-medium">{d.coordonneesPaiement || "Non renseigné"}</span>
                     </div>
                     <div className="flex justify-between">
-                      <span className="text-gray-500">Motif</span>
+                      <span className="text-gray-500">{tr("Motif")}</span>
                       <span className="font-medium">{d.motif || "—"}</span>
                     </div>
                     <div className="flex justify-between">
-                      <span className="text-gray-500">Réf.</span>
+                      <span className="text-gray-500">{tr("Réf.")}</span>
                       <span className="font-mono text-xs">{d.receiptRef}</span>
                     </div>
                     <div className="flex justify-between">
-                      <span className="text-gray-500">Demandé le</span>
+                      <span className="text-gray-500">{tr("Demandé le")}</span>
                       <span>{new Date(d.creeLe).toLocaleDateString("fr-FR")}</span>
                     </div>
                     {d.statut === "valide" && (
                       <div className="flex justify-between text-emerald-600">
-                        <span>Approuvé par</span>
+                        <span>{tr("Approuvé par")}</span>
                         <span>{d.valideParNom} · {d.valideAt ? new Date(d.valideAt).toLocaleDateString("fr-FR") : ""}</span>
                       </div>
                     )}
                     {d.statut === "rejete" && d.raisonRejet && (
                       <div className="flex justify-between text-red-600">
-                        <span>Raison du refus</span>
+                        <span>{tr("Raison du refus")}</span>
                         <span>{d.raisonRejet}</span>
                       </div>
                     )}
@@ -224,14 +226,14 @@ export default function AdminRetraits() {
                         disabled={actionLoading === d.id}
                         className="flex-1 bg-emerald-600 text-white py-3 rounded-xl font-bold text-sm disabled:opacity-50 active:scale-95 transition-transform"
                       >
-                        {actionLoading === d.id ? "..." : "Approuver et payer"}
+                        {actionLoading === d.id ? "..." : tr("Approuver et payer")}
                       </button>
                       <button
                         onClick={() => { setModalRejet(d); setRaisonRejet(""); }}
                         disabled={actionLoading === d.id}
                         className="flex-1 bg-red-50 text-red-600 border border-red-200 py-3 rounded-xl font-bold text-sm disabled:opacity-50 active:scale-95 transition-transform"
                       >
-                        Refuser
+                        {tr("Refuser")}
                       </button>
                     </div>
                   )}
@@ -246,23 +248,23 @@ export default function AdminRetraits() {
       {modalRejet && (
         <div className="fixed inset-0 bg-black/50 flex items-end z-50" onClick={() => setModalRejet(null)}>
           <div className="bg-white w-full rounded-t-3xl p-6" onClick={e => e.stopPropagation()}>
-            <h3 className="font-bold text-lg mb-1">Refuser la demande</h3>
+            <h3 className="font-bold text-lg mb-1">{tr("Refuser la demande")}</h3>
             <p className="text-sm text-gray-500 mb-4">{modalRejet.proAccountName} — {modalRejet.montant.toLocaleString()} GNF</p>
             <textarea
               value={raisonRejet}
               onChange={e => setRaisonRejet(e.target.value)}
-              placeholder="Raison du refus (facultatif)..."
+              placeholder={tr("Raison du refus (facultatif)...")}
               rows={3}
               className="w-full border rounded-xl p-3 text-sm resize-none mb-4 focus:outline-none focus:ring-2 focus:ring-red-300"
             />
             <div className="flex flex-wrap gap-3">
-              <button onClick={() => setModalRejet(null)} className="flex-1 py-3 border rounded-xl text-gray-600 font-medium">Annuler</button>
+              <button onClick={() => setModalRejet(null)} className="flex-1 py-3 border rounded-xl text-gray-600 font-medium">{tr("Annuler")}</button>
               <button
                 onClick={rejeter}
                 disabled={actionLoading === modalRejet.id}
                 className="flex-1 py-3 bg-red-600 text-white rounded-xl font-bold disabled:opacity-50"
               >
-                {actionLoading === modalRejet.id ? "..." : "Confirmer le refus"}
+                {actionLoading === modalRejet.id ? "..." : tr("Confirmer le refus")}
               </button>
             </div>
           </div>

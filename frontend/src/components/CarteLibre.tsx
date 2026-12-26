@@ -1,3 +1,4 @@
+import { useTraduction } from "../i18n/traduction";
 import { useEffect, useRef, useState } from "react";
 import "maplibre-gl/dist/maplibre-gl.css";
 // Le programme qui dessine la carte est livré avec le site (sinon il est introuvable et la carte reste vide)
@@ -80,6 +81,7 @@ const STYLE_SECOURS: StyleSpecification = {
 };
 
 export default function CarteLibre({ points, centre, zoom = 16, hauteur = 280, onDeplacer, idPointAuToucher, trace, suivre }: Props) {
+  const { tr } = useTraduction();
   const conteneur = useRef<HTMLDivElement>(null);
   const carte = useRef<CarteMapLibre | null>(null);
   const marqueurs = useRef<Map<string, MarqueurMapLibre>>(new Map());
@@ -190,7 +192,7 @@ export default function CarteLibre({ points, centre, zoom = 16, hauteur = 280, o
   if (erreur) {
     return (
       <div className="w-full rounded-xl bg-gray-100 text-gray-500 text-sm flex items-center justify-center text-center p-4" style={{ height: hauteur }}>
-        La carte n'a pas pu s'afficher sur cet appareil. Le repère et la photo restent disponibles.
+        {tr("La carte n'a pas pu s'afficher sur cet appareil. Le repère et la photo restent disponibles.")}
       </div>
     );
   }
