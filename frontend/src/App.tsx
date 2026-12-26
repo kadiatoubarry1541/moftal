@@ -76,6 +76,7 @@ const AdminBadges = lazy(() => import("./pages/AdminBadges"));
 const AdminModeration = lazy(() => import("./pages/AdminModeration"));
 const AdminPoints = lazy(() => import("./pages/AdminPoints"));
 const AdminRetraits = lazy(() => import("./pages/AdminRetraits"));
+const AdminReseaux = lazy(() => import("./pages/AdminReseaux"));
 const AdminProfesseurs = lazy(() => import("./pages/AdminProfesseurs"));
 const AdminZakat = lazy(() => import("./pages/AdminZakat"));
 const AdminVerification = lazy(() => import("./pages/AdminVerification"));
@@ -757,6 +758,7 @@ function App() {
           <Route path="/admin/governments" element={<AdminGovernments />} />
           <Route path="/admin/points" element={<AdminPoints />} />
           <Route path="/admin/retraits" element={<AdminRetraits />} />
+          <Route path="/admin/reseaux" element={<AdminSeulement><AdminReseaux /></AdminSeulement>} />
           <Route path="/admin/professeurs" element={<AdminSeulement><AdminProfesseurs /></AdminSeulement>} />
           <Route path="/admin/zakat" element={<AdminSeulement><AdminZakat /></AdminSeulement>} />
           <Route path="/admin/verification" element={<AdminVerification />} />
@@ -895,6 +897,7 @@ function App() {
           <Route path="/vendeurs" element={<Vendeurs />} />
           <Route path="/producteurs" element={<Producteurs />} />
           <Route path="/reseau-imam" element={<ReseauImam />} />
+          <Route path="/reseau/imam" element={<Navigate to="/reseau-imam" replace />} />
           <Route path="/reseau/:type" element={<ReseauPro />} />
           <Route path="/quartier" element={<Quartier />} />
           <Route path="/info" element={<Info />} />

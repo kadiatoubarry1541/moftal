@@ -2,6 +2,7 @@
 import BoutonRetour from "../components/BoutonRetour";
 import { useNavigate } from "react-router-dom";
 import { config } from "../config/api";
+import { trHors as tr } from "../i18n/traduction";
 import { getSessionUser } from "../utils/auth";
 
 
@@ -14,6 +15,8 @@ interface ProfilReseauImam {
   photo?: string | null;
   prenom?: string | null;
   quartier?: string | null;
+  statut?: string | null;
+  motif?: string | null;
   ville?: string | null;
 }
 
@@ -101,7 +104,7 @@ export default function ReseauImam() {
   async function loadHistory() { const r = await fetch(`${BASE}/friday/history`, { headers: auth() }); const d = await r.json(); setHistory(d.history || []); }
 
   async function saveProfile() {
-    if (!pForm.nom_mosquee || !pForm.ville) return;
+    if (!pForm.nom_mosquee || !pForm.quartier || !pForm.ville || !pForm.pays) { alert(tr("Indiquez la mosquée, le quartier, la ville et le pays.")); return; }
     setSaving(true);
     try {
       const r = await fetch(`${BASE}/register`, { method: "POST", headers: auth(), body: JSON.stringify(pForm) });
@@ -129,14 +132,21 @@ export default function ReseauImam() {
   async function sendFriday() {
     if (!fForm.message_imam || !fForm.date_vendredi) return;
     setSaving(true);
-    const r = await fetch(`${BASE}/friday`, { method: "POST", headers: auth(), body: JSON.stringify(fForm) });
-    const d = await r.json();
-    if (d.success) {
+    try {
+      const r = await fetch(`${BASE}/friday`, { method: "POST", headers: auth(), body: JSON.stringify(fForm) });
+      const d = await r.json().catch(() => ({}));
+      if (!d.success) { alert(d.message || tr("Le message n'a pas été enregistré. Réessayez.")); return; }
       const s = await (await fetch(`${BASE}/friday/${d.announcement.id}/send`, { method: "POST", headers: auth() })).json();
-      setSaving(false); setShowFriday(false);
+      if (!s.success) { alert(s.message || tr("Le message est enregistré, mais il n'a pas pu être envoyé.")); return; }
+      setShowFriday(false);
       setFForm({ sourate_nom: "", texte_arabe: "", traduction: "", message_imam: "", date_vendredi: new Date().toISOString().slice(0, 10) });
-      alert(`Envoyé à ${s.nb_notifies || 0} fidèle(s).`); loadHistory();
-    } else { setSaving(false); }
+      alert(`Envoyé à ${s.nb_notifies || 0} fidèle(s).`);
+    } catch {
+      alert(tr("Connexion coupée : le message n'a peut-être pas été envoyé. Vérifiez la liste avant de réessayer."));
+    } finally {
+      setSaving(false);
+      loadHistory();
+    }
   }
 
   if (loading) return <div style={{ position: "relative", display: "flex", justifyContent: "center", alignItems: "center", height: 300 }}><BoutonRetour forme="sombre" className="absolute top-3 left-2" /><div style={{ width: 32, height: 32, border: `3px solid #c7d2fe`, borderTopColor: C, borderRadius: "50%", animation: "spin .8s linear infinite" }} /><style>{`@keyframes spin{to{transform:rotate(360deg)}}`}</style></div>;
@@ -161,6 +171,13 @@ export default function ReseauImam() {
 
       {tab === "profile" && (
         <div style={{ animation: "fi .2s ease" }}>
+          {profile?.statut && profile.statut !== "approved" && !editMode && (
+            <div role="status" style={{ background: profile.statut === "rejected" ? "#fef2f2" : "#fffbeb", border: `1px solid ${profile.statut === "rejected" ? "#fecaca" : "#fde68a"}`, color: profile.statut === "rejected" ? "#b91c1c" : "#92400e", borderRadius: 10, padding: 12, marginBottom: 12, fontSize: 13 }}>
+              {profile.statut === "rejected"
+                ? <>{tr("Votre inscription n'a pas été validée. Corrigez-la puis enregistrez pour refaire la demande.")}{profile.motif ? <div>{tr("Motif :")} {profile.motif}</div> : null}</>
+                : tr("⏳ Votre inscription attend la validation de l'administrateur de Moftal. Vous serez prévenu ici, et personne ne vous voit avant.")}
+            </div>
+          )}
           {!profile && !editMode && (
             <div style={{ textAlign: "center", padding: "60px 20px" }}>
               <div style={{ fontSize: 64, marginBottom: 16 }}>🕌</div>
@@ -173,7 +190,7 @@ export default function ReseauImam() {
             <div style={{ background: CBG, borderRadius: 12, padding: 20, border: `1px solid #c7d2fe` }}>
               <div style={{ display: "flex", alignItems: "center", gap: 14, marginBottom: 12 }}>
                 <div style={{ width: 56, height: 56, borderRadius: "50%", background: C, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 24, color: "white", flexShrink: 0, overflow: "hidden" }}>
-                  {profile.photo ? <img src={profile.photo} style={{ width: "100%", height: "100%", objectFit: "cover" }} alt="" /> : "👨‍✈️"}
+                  {profile.photo ? <img src={profile.photo} style={{ width: "100%", height: "100%", objectFit: "cover" }} alt="" /> : "👳"}
                 </div>
                 <div>
                   <div style={{ fontWeight: 700, fontSize: 16 }}>{profile.prenom} {profile.nom_famille}</div>
@@ -189,7 +206,7 @@ export default function ReseauImam() {
             <div style={{ background: CBG, border: `1px solid #c7d2fe`, borderRadius: 12, padding: 20 }}>
               <div style={{ fontWeight: 700, marginBottom: 14 }}>{profile ? "Modifier mon profil" : "Créer mon profil imam"}</div>
               <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>
-                {([["Nom de la mosquée *", "nom_mosquee"], ["Adresse", "adresse"], ["Quartier", "quartier"], ["Ville *", "ville"], ["Pays *", "pays"]] as [string, keyof typeof pForm][]).map(([lbl, k]) => (
+                {([["Nom de la mosquée *", "nom_mosquee"], ["Adresse", "adresse"], ["Quartier *", "quartier"], ["Ville *", "ville"], ["Pays *", "pays"]] as [string, keyof typeof pForm][]).map(([lbl, k]) => (
                   <div key={k}><div style={{ fontSize: 11, fontWeight: 600, color: "#312e81", marginBottom: 4 }}>{lbl}</div><input value={pForm[k]} onChange={e => setPForm(f => ({ ...f, [k]: e.target.value }))} style={inp} /></div>
                 ))}
                 <div style={{ gridColumn: "1/-1" }}><div style={{ fontSize: 11, fontWeight: 600, color: "#312e81", marginBottom: 4 }}>Bio</div><textarea value={pForm.bio} onChange={e => setPForm(f => ({ ...f, bio: e.target.value }))} rows={3} style={{ ...inp, resize: "vertical" }} /></div>
@@ -221,7 +238,7 @@ export default function ReseauImam() {
             {connections.map((c) => (
               <div key={c.connected_numero_h} style={{ background: "white", borderRadius: 10, padding: 14, border: "1px solid #f1f5f9" }}>
                 <div style={{ width: 40, height: 40, borderRadius: "50%", background: CBG, display: "flex", alignItems: "center", justifyContent: "center", marginBottom: 8, overflow: "hidden" }}>
-                  {c.photo ? <img src={c.photo} style={{ width: "100%", height: "100%", objectFit: "cover" }} alt="" /> : <span style={{ fontSize: 18 }}>👨‍✈️</span>}
+                  {c.photo ? <img src={c.photo} style={{ width: "100%", height: "100%", objectFit: "cover" }} alt="" /> : <span style={{ fontSize: 18 }}>👳</span>}
                 </div>
                 <div style={{ fontWeight: 700, fontSize: 14 }}>{c.prenom} {c.nom_famille}</div>
                 <div style={{ fontSize: 12, color: C, marginTop: 2 }}>{c.nom_mosquee}</div>

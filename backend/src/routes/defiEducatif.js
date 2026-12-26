@@ -473,34 +473,38 @@ router.post('/games/:id/answers', async (req, res) => {
       });
     }
 
-    // Vérifier que le joueur n'a pas déjà répondu
-    const existingAnswer = await GameAnswer.findOne({
-      where: {
-        questionId,
-        playerId: player.id
-      }
-    });
+    // Une seule réponse par question, même en cas de double appui (fiche du joueur verrouillée)
+    const answer = await sequelize.transaction(async (transaction) => {
+      await GamePlayer.findByPk(player.id, { transaction, lock: transaction.LOCK.UPDATE });
+      const existingAnswer = await GameAnswer.findOne({
+        where: {
+          questionId,
+          playerId: player.id
+        },
+        transaction
+      });
+      if (existingAnswer) return null;
 
-    if (existingAnswer) {
+      // Créer la réponse
+      return GameAnswer.create({
+        gameId: id,
+        questionId,
+        playerId: player.id,
+        numeroH,
+        answerContent: isVoluntaryRefusal ? null : answerContent,
+        answerType: isVoluntaryRefusal ? null : (answerType || 'text'),
+        answerMediaUrl: isVoluntaryRefusal ? null : answerMediaUrl,
+        isVoluntaryRefusal: isVoluntaryRefusal || false,
+        status: 'pending',
+        pointsEarned: 0.00
+      }, { transaction });
+    });
+    if (!answer) {
       return res.status(400).json({
         success: false,
         message: 'Vous avez déjà répondu à cette question'
       });
     }
-
-    // Créer la réponse
-    const answer = await GameAnswer.create({
-      gameId: id,
-      questionId,
-      playerId: player.id,
-      numeroH,
-      answerContent: isVoluntaryRefusal ? null : answerContent,
-      answerType: isVoluntaryRefusal ? null : (answerType || 'text'),
-      answerMediaUrl: isVoluntaryRefusal ? null : answerMediaUrl,
-      isVoluntaryRefusal: isVoluntaryRefusal || false,
-      status: 'pending',
-      pointsEarned: 0.00
-    });
 
     // Si refus volontaire, appliquer immédiatement la pénalité
     if (isVoluntaryRefusal) {
@@ -532,6 +536,10 @@ router.post('/games/:id/validate-answer', async (req, res) => {
     const { id } = req.params;
     const juryNumeroH = req.user.numeroH;
     const { answerId, validation } = req.body; // 'correct', 'wrong', 'refuse'
+    if (!['correct', 'wrong', 'refuse'].includes(validation)) {
+      await transaction.rollback();
+      return res.status(400).json({ success: false, message: 'Validation invalide.' });
+    }
 
     const game = await Game.findByPk(id);
     if (!game) {
@@ -557,7 +565,9 @@ router.post('/games/:id/validate-answer', async (req, res) => {
         { model: GamePlayer, as: 'player' },
         { model: GameQuestion, as: 'question' }
       ],
-      transaction
+      transaction,
+      // Double appui : le deuxième attend le premier, puis voit la réponse déjà validée
+      lock: { level: transaction.LOCK.UPDATE, of: GameAnswer }
     });
 
     if (!answer || answer.gameId !== parseInt(id)) {
