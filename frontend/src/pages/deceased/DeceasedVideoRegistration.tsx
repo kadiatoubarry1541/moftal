@@ -1,3 +1,4 @@
+import { useTraduction } from "../../i18n/traduction";
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { VideoRecorder } from '../../components/VideoRecorder'
@@ -28,6 +29,7 @@ interface DeceasedVideoData {
 }
 
 export function DeceasedVideoRegistration() {
+  const { tr } = useTraduction()
   const [deceasedData, setDeceasedData] = useState<DeceasedVideoData>({
     prenom: '',
     genre: 'HOMME',
@@ -96,15 +98,15 @@ export function DeceasedVideoRegistration() {
 
   const handleSubmit = async () => {
     if (!deceasedData.video) {
-      alert('Veuillez sélectionner ou enregistrer une vidéo.')
+      alert(tr("Veuillez sélectionner ou enregistrer une vidéo."))
       return
     }
     if (!deceasedData.relationDeclarant) {
-      alert('Merci de choisir votre lien de parenté avec ce défunt.')
+      alert(tr("Merci de choisir votre lien de parenté avec ce défunt."))
       return
     }
     if (!deceasedData.prenom) {
-      alert('Merci de saisir le prénom du défunt.')
+      alert(tr("Merci de saisir le prénom du défunt."))
       return
     }
 
@@ -170,7 +172,7 @@ export function DeceasedVideoRegistration() {
       }
     } catch (error) {
       console.error('Erreur enregistrement défunt:', error)
-      alert('Erreur lors de l\'enregistrement. Veuillez réessayer.')
+      alert(tr("Erreur lors de l'enregistrement. Veuillez réessayer."))
     } finally {
       setLoading(false)
     }
@@ -193,31 +195,31 @@ export function DeceasedVideoRegistration() {
     return (
       <div className="stack">
         <BoutonRetour secours="/defunt" className="self-start m-3 mb-0" />
-        <h2>Informations du défunt</h2>
+        <h2>{tr("Informations du défunt")}</h2>
         <div className="card">
 
           {/* Prénom + Genre */}
           <div className="row">
             <div className="col-6">
               <div className="field">
-                <label>Prénom du défunt *</label>
+                <label>{tr("Prénom du défunt *")}</label>
                 <input
                   value={deceasedData.prenom}
                   onChange={(e) => setDeceasedData(prev => ({ ...prev, prenom: e.target.value }))}
-                  placeholder="Ex: Mamadou, Fatoumata..."
+                  placeholder={tr("Ex: Mamadou, Fatoumata...")}
                   className={deceasedData.prenom ? 'border-green-500' : ''}
                 />
               </div>
             </div>
             <div className="col-6">
               <div className="field">
-                <label>Genre *</label>
+                <label>{tr("Genre *")}</label>
                 <select
                   value={deceasedData.genre}
                   onChange={(e) => setDeceasedData(prev => ({ ...prev, genre: e.target.value }))}
                 >
-                  <option value="HOMME">HOMME</option>
-                  <option value="FEMME">FEMME</option>
+                  <option value="HOMME">{tr("HOMME")}</option>
+                  <option value="FEMME">{tr("FEMME")}</option>
                 </select>
               </div>
             </div>
@@ -227,38 +229,38 @@ export function DeceasedVideoRegistration() {
           <div className="row">
             <div className="col-6">
               <div className="field">
-                <label>Votre lien avec ce défunt *</label>
+                <label>{tr("Votre lien avec ce défunt *")}</label>
                 <select
                   value={deceasedData.relationDeclarant}
                   onChange={(e) => setDeceasedData(prev => ({ ...prev, relationDeclarant: e.target.value }))}
                   className={deceasedData.relationDeclarant ? 'border-green-500' : ''}
                 >
-                  <option value="">Choisir un lien de parenté</option>
-                  <option value="pere">Père</option>
-                  <option value="mere">Mère</option>
-                  <option value="fils">Fils</option>
-                  <option value="fille">Fille</option>
-                  <option value="frere">Frère</option>
-                  <option value="soeur">Sœur</option>
-                  <option value="grand-pere-paternel">Grand-père (côté père)</option>
-                  <option value="grand-mere-paternelle">Grand-mère (côté père)</option>
-                  <option value="grand-pere-maternel">Grand-père (côté mère)</option>
-                  <option value="grand-mere-maternelle">Grand-mère (côté mère)</option>
-                  <option value="oncle-paternel">Oncle (côté père)</option>
-                  <option value="oncle-maternel">Oncle (côté mère)</option>
-                  <option value="tante-paternelle">Tante (côté père)</option>
-                  <option value="tante-maternelle">Tante (côté mère)</option>
-                  <option value="cousin-paternel">Cousin (côté père)</option>
-                  <option value="cousin-maternel">Cousin (côté mère)</option>
-                  <option value="cousine-paternelle">Cousine (côté père)</option>
-                  <option value="cousine-maternelle">Cousine (côté mère)</option>
-                  <option value="neveu">Neveu</option>
-                  <option value="niece">Nièce</option>
-                  <option value="arriere-grand-pere">Arrière grand-père</option>
-                  <option value="arriere-grand-mere">Arrière grand-mère</option>
-                  <option value="autre">Autre membre de la famille</option>
+                  <option value="">{tr("Choisir un lien de parenté")}</option>
+                  <option value="pere">{tr("Père")}</option>
+                  <option value="mere">{tr("Mère")}</option>
+                  <option value="fils">{tr("Fils")}</option>
+                  <option value="fille">{tr("Fille")}</option>
+                  <option value="frere">{tr("Frère")}</option>
+                  <option value="soeur">{tr("Sœur")}</option>
+                  <option value="grand-pere-paternel">{tr("Grand-père (côté père)")}</option>
+                  <option value="grand-mere-paternelle">{tr("Grand-mère (côté père)")}</option>
+                  <option value="grand-pere-maternel">{tr("Grand-père (côté mère)")}</option>
+                  <option value="grand-mere-maternelle">{tr("Grand-mère (côté mère)")}</option>
+                  <option value="oncle-paternel">{tr("Oncle (côté père)")}</option>
+                  <option value="oncle-maternel">{tr("Oncle (côté mère)")}</option>
+                  <option value="tante-paternelle">{tr("Tante (côté père)")}</option>
+                  <option value="tante-maternelle">{tr("Tante (côté mère)")}</option>
+                  <option value="cousin-paternel">{tr("Cousin (côté père)")}</option>
+                  <option value="cousin-maternel">{tr("Cousin (côté mère)")}</option>
+                  <option value="cousine-paternelle">{tr("Cousine (côté père)")}</option>
+                  <option value="cousine-maternelle">{tr("Cousine (côté mère)")}</option>
+                  <option value="neveu">{tr("Neveu")}</option>
+                  <option value="niece">{tr("Nièce")}</option>
+                  <option value="arriere-grand-pere">{tr("Arrière grand-père")}</option>
+                  <option value="arriere-grand-mere">{tr("Arrière grand-mère")}</option>
+                  <option value="autre">{tr("Autre membre de la famille")}</option>
                 </select>
-                <small className="text-sm text-gray-600">Ce lien permet de placer correctement ce défunt dans l'arbre.</small>
+                <small className="text-sm text-gray-600">{tr("Ce lien permet de placer correctement ce défunt dans l'arbre.")}</small>
               </div>
             </div>
           </div>
@@ -267,7 +269,7 @@ export function DeceasedVideoRegistration() {
           <div className="row">
             <div className="col-6">
               <div className="field">
-                <label>NuméroH/HD (Père)</label>
+                <label>{tr("NuméroH/HD (Père)")}</label>
                 <input
                   value={deceasedData.numeroHPere}
                   onChange={(e) => setDeceasedData(prev => ({ ...prev, numeroHPere: e.target.value }))}
@@ -277,7 +279,7 @@ export function DeceasedVideoRegistration() {
             </div>
             <div className="col-6">
               <div className="field">
-                <label>NuméroH/HD (Mère)</label>
+                <label>{tr("NuméroH/HD (Mère)")}</label>
                 <input
                   value={deceasedData.numeroHMere}
                   onChange={(e) => setDeceasedData(prev => ({ ...prev, numeroHMere: e.target.value }))}
@@ -291,15 +293,15 @@ export function DeceasedVideoRegistration() {
           <div className="row">
             <div className="col-6">
               <div className="field">
-                <label>Continent</label>
+                <label>{tr("Continent")}</label>
                 <select value={deceasedData.continent} onChange={(e) => setDeceasedData(prev => ({ ...prev, continent: e.target.value }))}>
-                  <option value="Afrique">Afrique</option>
+                  <option value="Afrique">{tr("Afrique")}</option>
                 </select>
               </div>
             </div>
             <div className="col-6">
               <div className="field">
-                <label>Date de naissance *</label>
+                <label>{tr("Date de naissance *")}</label>
                 <input
                   type="date"
                   value={deceasedData.dateNaissance}
@@ -317,31 +319,31 @@ export function DeceasedVideoRegistration() {
           <div className="row">
             <div className="col-6">
               <div className="field">
-                <label>Pays *</label>
+                <label>{tr("Pays *")}</label>
                 <select
                   value={deceasedData.pays}
                   onChange={(e) => setDeceasedData(prev => ({ ...prev, pays: e.target.value }))}
                   className={deceasedData.pays ? 'border-green-500' : ''}
                 >
-                  <option value="">Sélectionner</option>
-                  <option value="Égypte">Égypte</option>
-                  <option value="Guinée">Guinée</option>
+                  <option value="">{tr("Sélectionner")}</option>
+                  <option value="Égypte">{tr("Égypte")}</option>
+                  <option value="Guinée">{tr("Guinée")}</option>
                 </select>
               </div>
             </div>
             <div className="col-6">
               <div className="field">
-                <label>Région *</label>
+                <label>{tr("Région *")}</label>
                 <select
                   value={deceasedData.region}
                   onChange={(e) => setDeceasedData(prev => ({ ...prev, region: e.target.value }))}
                   className={deceasedData.region ? 'border-green-500' : ''}
                 >
-                  <option value="">Sélectionner</option>
-                  <option value="Basse-Guinée">Basse-Guinée</option>
-                  <option value="Fouta-Djallon">Fouta-Djallon</option>
-                  <option value="Haute-Guinée">Haute-Guinée</option>
-                  <option value="Guinée forestière">Guinée forestière</option>
+                  <option value="">{tr("Sélectionner")}</option>
+                  <option value="Basse-Guinée">{tr("Basse-Guinée")}</option>
+                  <option value="Fouta-Djallon">{tr("Fouta-Djallon")}</option>
+                  <option value="Haute-Guinée">{tr("Haute-Guinée")}</option>
+                  <option value="Guinée forestière">{tr("Guinée forestière")}</option>
                 </select>
               </div>
             </div>
@@ -351,13 +353,13 @@ export function DeceasedVideoRegistration() {
           <div className="row">
             <div className="col-6">
               <div className="field">
-                <label>Ethnie *</label>
+                <label>{tr("Ethnie *")}</label>
                 <select
                   value={deceasedData.ethnie}
                   onChange={(e) => setDeceasedData(prev => ({ ...prev, ethnie: e.target.value }))}
                   className={deceasedData.ethnie ? 'border-green-500' : ''}
                 >
-                  <option value="">Sélectionner une ethnie</option>
+                  <option value="">{tr("Sélectionner une ethnie")}</option>
                   {ETHNIES.map(ethnie => (
                     <option key={ethnie} value={ethnie}>{ethnie}</option>
                   ))}
@@ -366,13 +368,13 @@ export function DeceasedVideoRegistration() {
             </div>
             <div className="col-6">
               <div className="field">
-                <label>Famille (Nom) *</label>
+                <label>{tr("Famille (Nom) *")}</label>
                 <select
                   value={deceasedData.famille}
                   onChange={(e) => setDeceasedData(prev => ({ ...prev, famille: e.target.value }))}
                   className={deceasedData.famille ? 'border-green-500' : ''}
                 >
-                  <option value="">Sélectionner un nom de famille</option>
+                  <option value="">{tr("Sélectionner un nom de famille")}</option>
                   {FAMILLES.map(famille => (
                     <option key={famille} value={famille}>{famille}</option>
                   ))}
@@ -385,7 +387,7 @@ export function DeceasedVideoRegistration() {
           <div className="row">
             <div className="col-6">
               <div className="field">
-                <label>Date de décès *</label>
+                <label>{tr("Date de décès *")}</label>
                 <input
                   type="date"
                   value={deceasedData.dateDeces}
@@ -399,11 +401,11 @@ export function DeceasedVideoRegistration() {
             </div>
             <div className="col-6">
               <div className="field">
-                <label>Lieu de décès</label>
+                <label>{tr("Lieu de décès")}</label>
                 <input
                   value={deceasedData.lieuDeces}
                   onChange={(e) => setDeceasedData(prev => ({ ...prev, lieuDeces: e.target.value }))}
-                  placeholder="Ville / village / hôpital..."
+                  placeholder={tr("Ville / village / hôpital...")}
                 />
               </div>
             </div>
@@ -413,17 +415,17 @@ export function DeceasedVideoRegistration() {
           <div className="row">
             <div className="col-6">
               <div className="field">
-                <label>Religion</label>
+                <label>{tr("Religion")}</label>
                 <input
                   value={deceasedData.religion}
                   onChange={(e) => setDeceasedData(prev => ({ ...prev, religion: e.target.value }))}
-                  placeholder="Ex: Islam, Christianisme..."
+                  placeholder={tr("Ex: Islam, Christianisme...")}
                 />
               </div>
             </div>
             <div className="col-6">
               <div className="field">
-                <label>Photo du défunt (optionnel)</label>
+                <label>{tr("Photo du défunt (optionnel)")}</label>
                 <input
                   type="file"
                   accept="image/*"
@@ -444,7 +446,7 @@ export function DeceasedVideoRegistration() {
               disabled={!formValid}
               style={{ opacity: formValid ? 1 : 0.6, cursor: formValid ? 'pointer' : 'not-allowed' }}
             >
-              {formValid ? '🎥 Enregistrer la vidéo →' : 'Remplir tous les champs obligatoires (*)'}
+              {formValid ? tr("🎥 Enregistrer la vidéo →") : tr("Remplir tous les champs obligatoires (*)")}
             </button>
           </div>
         </div>
@@ -458,7 +460,7 @@ export function DeceasedVideoRegistration() {
   if (currentStep === 'video') {
     return (
       <div className="stack">
-        <h2>Vidéo de témoignage</h2>
+        <h2>{tr("Vidéo de témoignage")}</h2>
         <div className="card">
           <VideoRecorder
             onVideoRecorded={handleVideoRecorded}
@@ -468,7 +470,7 @@ export function DeceasedVideoRegistration() {
           {deceasedData.video && !loading && (
             <div className="actions" style={{ marginTop: '20px' }}>
               <button className="btn" onClick={handleSubmit}>
-                ✅ Terminer l'enregistrement
+                {tr("✅ Terminer l'enregistrement")}
               </button>
             </div>
           )}
@@ -476,20 +478,20 @@ export function DeceasedVideoRegistration() {
           {loading && (
             <div style={{ marginTop: '20px', textAlign: 'center', padding: '16px', background: '#eff6ff', borderRadius: '10px' }}>
               <div style={{ fontSize: '1.5rem', marginBottom: '8px' }}>⏳</div>
-              <p style={{ color: '#1e40af', fontWeight: 600 }}>Envoi en cours…</p>
-              <p style={{ color: '#3b82f6', fontSize: '0.85rem' }}>Upload de la vidéo et sauvegarde en base de données.</p>
+              <p style={{ color: '#1e40af', fontWeight: 600 }}>{tr("Envoi en cours…")}</p>
+              <p style={{ color: '#3b82f6', fontSize: '0.85rem' }}>{tr("Upload de la vidéo et sauvegarde en base de données.")}</p>
             </div>
           )}
 
           {!deceasedData.video && (
             <div style={{ marginTop: '16px', padding: '14px', background: '#fffbeb', border: '1px solid #fcd34d', borderRadius: '8px', fontSize: '0.9rem', color: '#92400e' }}>
-              Sélectionnez ou filmez votre vidéo ci-dessus, puis cliquez sur "Terminer l'enregistrement".
+              {tr("Sélectionnez ou filmez votre vidéo ci-dessus, puis cliquez sur \"Terminer l'enregistrement\".")}
             </div>
           )}
 
           <div style={{ marginTop: '12px' }}>
             <button className="btn secondary whitespace-nowrap shrink-0" onClick={() => setCurrentStep('form')}>
-              ← Retour au formulaire
+              {tr("← Retour au formulaire")}
             </button>
           </div>
         </div>
@@ -505,36 +507,36 @@ export function DeceasedVideoRegistration() {
 
     return (
       <div className="stack">
-        <h2>Enregistrement Terminé</h2>
+        <h2>{tr("Enregistrement Terminé")}</h2>
         <div className="card success-card">
           <div className="success-content">
             <div className="success-icon" style={{ fontSize: '4rem', color: '#22c55e' }}>✓</div>
-            <h3>Merci pour votre inscription</h3>
-            <p>Le défunt a été enregistré avec succès dans la base de données.</p>
+            <h3>{tr("Merci pour votre inscription")}</h3>
+            <p>{tr("Le défunt a été enregistré avec succès dans la base de données.")}</p>
 
             {savedNumeroHD && (
               <div style={{ margin: '1.5rem 0', padding: '1.5rem', background: '#f0fdf4', border: '2px solid #86efac', borderRadius: '12px' }}>
-                <h4 style={{ color: '#15803d', marginBottom: '0.5rem' }}>NumeroHD :</h4>
+                <h4 style={{ color: '#15803d', marginBottom: '0.5rem' }}>{tr("NumeroHD :")}</h4>
                 <div style={{ fontSize: '1.5rem', fontWeight: 'bold', color: '#166534', fontFamily: 'monospace', textAlign: 'center', padding: '0.75rem', background: '#dcfce7', borderRadius: '8px' }}>
                   {savedNumeroHD}
                 </div>
                 <p style={{ fontSize: '0.85rem', color: '#4b5563', marginTop: '0.75rem' }}>
-                  Ce numéro permet de retrouver le défunt dans l'arbre généalogique.
+                  {tr("Ce numéro permet de retrouver le défunt dans l'arbre généalogique.")}
                 </p>
               </div>
             )}
 
             <div className="deceased-info" style={{ textAlign: 'left', padding: '1rem', background: '#f9fafb', borderRadius: '8px' }}>
-              <p><strong>Prénom :</strong> {deceasedData.prenom}</p>
-              <p><strong>Famille :</strong> {deceasedData.famille}</p>
-              {age > 0 && <p><strong>Âge au décès :</strong> {age} ans</p>}
-              <p><strong>Décet :</strong> {deceasedData.decet}</p>
-              <p><strong>Génération :</strong> {deceasedData.generation}</p>
+              <p><strong>{tr("Prénom :")}</strong> {deceasedData.prenom}</p>
+              <p><strong>{tr("Famille :")}</strong> {deceasedData.famille}</p>
+              {age > 0 && <p><strong>{tr("Âge au décès :")}</strong> {age}{" "}{tr("ans")}</p>}
+              <p><strong>{tr("Décet :")}</strong> {deceasedData.decet}</p>
+              <p><strong>{tr("Génération :")}</strong> {deceasedData.generation}</p>
             </div>
           </div>
           <div className="actions" style={{ marginTop: '1.5rem' }}>
             <button className="btn" onClick={() => navigate('/')}>
-              Retour à l'accueil
+              {tr("Retour à l'accueil")}
             </button>
           </div>
         </div>

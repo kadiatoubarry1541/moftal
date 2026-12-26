@@ -1,4 +1,5 @@
 ﻿import { useState, useEffect } from "react";
+import { useTraduction } from "../i18n/traduction";
 import { useNavigate } from "react-router-dom";
 import { getSessionUser, isAdmin } from "../utils/auth";
 import PaymentModal from "../components/PaymentModal";
@@ -62,6 +63,7 @@ const PHASES = [
 ];
 
 export default function Developpement() {
+  const { tr } = useTraduction()
   const navigate = useNavigate();
   const user = getSessionUser();
   const userIsAdmin = isAdmin(user);
@@ -175,7 +177,7 @@ export default function Developpement() {
       loadAExaminer();
       loadPropositions();
     } catch {
-      alert("Connexion impossible : la décision n'a pas été enregistrée.");
+      alert(tr("Connexion impossible : la décision n'a pas été enregistrée."));
     }
   };
 
@@ -226,7 +228,7 @@ export default function Developpement() {
         alert(data?.message || "Erreur lors du don. Veuillez réessayer.");
       }
     } catch {
-      alert("Erreur lors du don. Veuillez réessayer.");
+      alert(tr("Erreur lors du don. Veuillez réessayer."));
     } finally {
       setDonLoading(false);
     }
@@ -241,10 +243,10 @@ export default function Developpement() {
         <BoutonRetour secours="/" className="absolute top-3 left-3" />
         <div className="text-center p-8">
           <div className="text-5xl mb-4">📈</div>
-          <h2 className="text-xl font-bold text-slate-800 mb-2">Développement</h2>
-          <p className="text-slate-500 mb-6">Connectez-vous pour accéder aux projets de développement</p>
+          <h2 className="text-xl font-bold text-slate-800 mb-2">{tr("Développement")}</h2>
+          <p className="text-slate-500 mb-6">{tr("Connectez-vous pour accéder aux projets de développement")}</p>
           <button onClick={() => navigate("/login")} className="px-6 py-3 bg-green-600 text-white font-semibold rounded-xl hover:bg-green-700 transition-colors">
-            Se connecter
+            {tr("Se connecter")}
           </button>
         </div>
       </div>
@@ -258,13 +260,13 @@ export default function Developpement() {
       <div className="bg-gradient-to-r from-green-700 to-emerald-600 text-white px-4 py-10 text-center relative">
         <BoutonRetour forme="fleche" className="absolute top-3 left-2" />
         <div className="text-5xl mb-3">📈</div>
-        <h1 className="text-3xl font-extrabold mb-2">Développement</h1>
+        <h1 className="text-3xl font-extrabold mb-2">{tr("Développement")}</h1>
         <p className="text-green-100 text-base max-w-lg mx-auto">
-          Projets de développement communautaire — agriculture, habitat, énergie, éducation, emploi et bien plus
+          {tr("Projets de développement communautaire — agriculture, habitat, énergie, éducation, emploi et bien plus")}
         </p>
         {userIsAdmin && (
           <div className="mt-3 inline-flex items-center gap-2 bg-white/20 rounded-full px-4 py-1.5 text-sm font-semibold">
-            <span>👑</span> Mode Admin — Gestion complète des projets
+            <span>👑</span>{" "}{tr("Mode Admin — Gestion complète des projets")}
           </div>
         )}
         {/* Bouton cotisation */}
@@ -273,13 +275,13 @@ export default function Developpement() {
             onClick={() => setShowDon(true)}
             className="flex items-center gap-2 px-5 py-2.5 bg-white text-green-700 font-bold rounded-xl hover:bg-green-50 transition-colors shadow"
           >
-            🤝 Cotiser pour le quartier
+            {tr("🤝 Cotiser pour le quartier")}
           </button>
           <button
             onClick={() => { setShowMesDons(true); loadMesDons(); }}
             className="flex items-center gap-2 px-5 py-2.5 bg-white/20 text-white font-semibold rounded-xl hover:bg-white/30 transition-colors"
           >
-            📋 Mes cotisations
+            {tr("📋 Mes cotisations")}
           </button>
         </div>
       </div>
@@ -290,25 +292,25 @@ export default function Developpement() {
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-full bg-green-100 flex items-center justify-center text-xl">🤝</div>
             <div>
-              <div className="text-xs text-slate-500 font-medium">Caisse de développement du quartier</div>
+              <div className="text-xs text-slate-500 font-medium">{tr("Caisse de développement du quartier")}</div>
               <div className="text-xl font-extrabold text-green-700">{formatMontant(totalCollecte)}</div>
             </div>
           </div>
           <div className="flex items-center gap-6 text-center">
             <div>
               <div className="text-lg font-bold text-slate-800">{nbDonneurs}</div>
-              <div className="text-xs text-slate-500">Cotisants</div>
+              <div className="text-xs text-slate-500">{tr("Cotisants")}</div>
             </div>
             <div>
               <div className="text-lg font-bold text-slate-800">{Object.keys(parDomaine).length}</div>
-              <div className="text-xs text-slate-500">Domaines soutenus</div>
+              <div className="text-xs text-slate-500">{tr("Domaines soutenus")}</div>
             </div>
           </div>
           <button
             onClick={() => setShowDon(true)}
             className="px-4 py-2 bg-green-600 text-white font-semibold rounded-lg hover:bg-green-700 transition-colors text-sm"
           >
-            + Cotiser
+            {tr("+ Cotiser")}
           </button>
         </div>
       </div>
@@ -317,14 +319,14 @@ export default function Developpement() {
 
         {/* Phases du développement */}
         <div className="mb-8">
-          <h2 className="text-xl font-bold text-slate-800 mb-4">Cycle des projets</h2>
+          <h2 className="text-xl font-bold text-slate-800 mb-4">{tr("Cycle des projets")}</h2>
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
             {PHASES.map((phase) => (
               <div key={phase.num} className="bg-white rounded-xl border p-4 text-center">
                 <div className="text-2xl mb-1">{phase.emoji}</div>
-                <div className="font-bold text-slate-800 text-sm">Phase {phase.num}</div>
-                <div className="font-semibold text-green-700 text-xs mt-0.5">{phase.label}</div>
-                <div className="text-slate-400 text-xs mt-1">{phase.desc}</div>
+                <div className="font-bold text-slate-800 text-sm">{tr("Phase")}{" "}{phase.num}</div>
+                <div className="font-semibold text-green-700 text-xs mt-0.5">{tr(phase.label)}</div>
+                <div className="text-slate-400 text-xs mt-1">{tr(phase.desc)}</div>
               </div>
             ))}
           </div>
@@ -334,14 +336,14 @@ export default function Developpement() {
         <div className="mb-6">
           <div className="flex flex-wrap items-center justify-between mb-4 gap-3">
             <div>
-              <h2 className="text-xl font-bold text-slate-800">Domaines de développement</h2>
-              <p className="text-slate-500 text-sm mt-1">Sélectionnez un domaine pour voir les projets en cours</p>
+              <h2 className="text-xl font-bold text-slate-800">{tr("Domaines de développement")}</h2>
+              <p className="text-slate-500 text-sm mt-1">{tr("Sélectionnez un domaine pour voir les projets en cours")}</p>
             </div>
             <button
               onClick={() => ouvrirProposition(activeDomaine || "")}
               className="flex items-center gap-2 px-4 py-2 bg-green-600 text-white font-semibold rounded-xl hover:bg-green-700 transition-colors text-sm"
             >
-              ✚ Proposer
+              {tr("✚ Proposer")}
             </button>
           </div>
 
@@ -354,7 +356,7 @@ export default function Developpement() {
                 style={{ borderColor: activeDomaine === dom.id ? dom.color : "#e2e8f0", background: activeDomaine === dom.id ? dom.bg : "white" }}
               >
                 <div className="text-2xl">{dom.emoji}</div>
-                <div className="font-bold text-slate-800 text-xs leading-tight">{dom.label}</div>
+                <div className="font-bold text-slate-800 text-xs leading-tight">{tr(dom.label)}</div>
                 {parDomaine[dom.id] > 0 && (
                   <div className="text-xs font-semibold px-2 py-0.5 rounded-full" style={{ background: dom.bg, color: dom.color }}>
                     {formatMontant(parDomaine[dom.id])}
@@ -373,8 +375,8 @@ export default function Developpement() {
                   <div className="flex items-center gap-3">
                     <div className="text-3xl">{dom.emoji}</div>
                     <div>
-                      <h3 className="font-bold text-slate-800 text-lg">{dom.label}</h3>
-                      <p className="text-slate-500 text-sm">{dom.desc}</p>
+                      <h3 className="font-bold text-slate-800 text-lg">{tr(dom.label)}</h3>
+                      <p className="text-slate-500 text-sm">{tr(dom.desc)}</p>
                     </div>
                   </div>
                   <button
@@ -385,13 +387,13 @@ export default function Developpement() {
                     className="flex-shrink-0 flex items-center gap-1.5 px-3 py-2 text-sm font-semibold rounded-lg text-white transition-colors"
                     style={{ background: dom.color }}
                   >
-                    💰 Financer
+                    {tr("💰 Financer")}
                   </button>
                 </div>
                 {montantDom > 0 && (
                   <div className="mb-3 flex items-center gap-2 text-sm font-semibold" style={{ color: dom.color }}>
                     <span>💚</span>
-                    <span>{formatMontant(montantDom)} collectés pour ce domaine</span>
+                    <span>{formatMontant(montantDom)}{" "}{tr("collectés pour ce domaine")}</span>
                   </div>
                 )}
                 {(() => {
@@ -402,9 +404,9 @@ export default function Developpement() {
                       {duDomaine.length === 0 ? (
                         <div className="bg-slate-50 rounded-xl p-5 text-center">
                           <div className="text-4xl mb-3">🚀</div>
-                          <p className="text-slate-600 font-medium">Aucun projet approuvé pour l'instant</p>
+                          <p className="text-slate-600 font-medium">{tr("Aucun projet approuvé pour l'instant")}</p>
                           <p className="text-slate-400 text-sm mt-1">
-                            Les projets soumis et approuvés par l'administrateur apparaîtront ici
+                            {tr("Les projets soumis et approuvés par l'administrateur apparaîtront ici")}
                           </p>
                         </div>
                       ) : duDomaine.map(p => (
@@ -416,18 +418,18 @@ export default function Developpement() {
                           <p className="text-xs text-slate-400 mt-0.5">{[p.lieu, p.auteurNom && `proposé par ${p.auteurNom}`].filter(Boolean).join(" · ")}</p>
                           <p className="text-sm text-slate-600 mt-2 whitespace-pre-line">{p.description}</p>
                           {userIsAdmin && p.statut === "approuve" && (
-                            <button onClick={() => decider(p, "termine")} className="mt-2 text-xs font-semibold text-blue-700 hover:underline">✅ Marquer terminé</button>
+                            <button onClick={() => decider(p, "termine")} className="mt-2 text-xs font-semibold text-blue-700 hover:underline">{tr("✅ Marquer terminé")}</button>
                           )}
                         </div>
                       ))}
                       {miennes.length > 0 && (
                         <div className="rounded-xl bg-amber-50 border border-amber-200 p-3">
-                          <p className="text-xs font-bold text-amber-800 mb-2">Mes propositions dans ce domaine</p>
+                          <p className="text-xs font-bold text-amber-800 mb-2">{tr("Mes propositions dans ce domaine")}</p>
                           {miennes.map(p => (
                             <div key={p.id} className="text-sm text-slate-700 py-1">
                               <span className="font-semibold">{p.titre}</span>{" "}
                               <span className={`text-[11px] font-bold rounded-full px-2 py-0.5 ${STATUT_PROPOSITION[p.statut].classe}`}>{STATUT_PROPOSITION[p.statut].label}</span>
-                              {p.statut === "refuse" && p.motifRefus && <p className="text-xs text-red-700 mt-0.5">Motif : {p.motifRefus}</p>}
+                              {p.statut === "refuse" && p.motifRefus && <p className="text-xs text-red-700 mt-0.5">{tr("Motif :")}{" "}{p.motifRefus}</p>}
                             </div>
                           ))}
                         </div>
@@ -438,7 +440,7 @@ export default function Developpement() {
                           className="px-4 py-2 text-sm font-semibold rounded-lg transition-colors text-white"
                           style={{ background: dom.color }}
                         >
-                          ✚ Proposer un projet dans ce domaine
+                          {tr("✚ Proposer un projet dans ce domaine")}
                         </button>
                       </div>
                     </div>
@@ -452,7 +454,7 @@ export default function Developpement() {
         {/* Administrateur : propositions à examiner */}
         {userIsAdmin && aExaminer.length > 0 && (
           <div className="mb-8 bg-white rounded-2xl border border-amber-300 p-5 shadow-sm">
-            <h2 className="text-lg font-bold text-slate-800 mb-3">📝 Propositions à examiner ({aExaminer.length})</h2>
+            <h2 className="text-lg font-bold text-slate-800 mb-3">{tr("📝 Propositions à examiner (")}{aExaminer.length})</h2>
             <div className="space-y-3">
               {aExaminer.map(p => {
                 const dom = DOMAINES.find(d => d.id === p.domaine);
@@ -462,8 +464,8 @@ export default function Developpement() {
                     <p className="text-xs text-slate-400">{[dom?.label, p.lieu, p.auteurNom].filter(Boolean).join(" · ")}</p>
                     <p className="text-sm text-slate-600 mt-2 whitespace-pre-line">{p.description}</p>
                     <div className="flex flex-wrap gap-2 mt-3">
-                      <button onClick={() => decider(p, "approuve")} className="px-3 py-1.5 rounded-lg bg-green-600 hover:bg-green-700 text-white text-xs font-bold">✓ Approuver</button>
-                      <button onClick={() => decider(p, "refuse")} className="px-3 py-1.5 rounded-lg bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 text-xs font-bold">✖ Refuser</button>
+                      <button onClick={() => decider(p, "approuve")} className="px-3 py-1.5 rounded-lg bg-green-600 hover:bg-green-700 text-white text-xs font-bold">{tr("✓ Approuver")}</button>
+                      <button onClick={() => decider(p, "refuse")} className="px-3 py-1.5 rounded-lg bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 text-xs font-bold">{tr("✖ Refuser")}</button>
                     </div>
                   </div>
                 );
@@ -477,17 +479,17 @@ export default function Developpement() {
           <div className="bg-white rounded-xl p-4 border text-center">
             <div className="text-2xl mb-1">📋</div>
             <div className="font-bold text-slate-800 text-xl">{statsProjets.enCours}</div>
-            <div className="text-slate-500 text-xs">Projets en cours</div>
+            <div className="text-slate-500 text-xs">{tr("Projets en cours")}</div>
           </div>
           <div className="bg-white rounded-xl p-4 border text-center">
             <div className="text-2xl mb-1">✅</div>
             <div className="font-bold text-slate-800 text-xl">{statsProjets.termines}</div>
-            <div className="text-slate-500 text-xs">Projets terminés</div>
+            <div className="text-slate-500 text-xs">{tr("Projets terminés")}</div>
           </div>
           <div className="bg-white rounded-xl p-4 border text-center">
             <div className="text-2xl mb-1">💡</div>
             <div className="font-bold text-slate-800 text-xl">{statsProjets.idees}</div>
-            <div className="text-slate-500 text-xs">Idées soumises</div>
+            <div className="text-slate-500 text-xs">{tr("Idées soumises")}</div>
           </div>
           <div
             className="bg-green-50 rounded-xl p-4 border border-green-200 text-center cursor-pointer hover:bg-green-100 transition-colors"
@@ -495,25 +497,25 @@ export default function Developpement() {
           >
             <div className="text-2xl mb-1">🤝</div>
             <div className="font-bold text-green-700 text-lg">{formatMontant(totalCollecte)}</div>
-            <div className="text-green-600 text-xs font-semibold">Caisse quartier</div>
+            <div className="text-green-600 text-xs font-semibold">{tr("Caisse quartier")}</div>
           </div>
         </div>
 
         {/* Liens connexes */}
         <div className="bg-gradient-to-r from-green-50 to-emerald-50 border border-green-200 rounded-2xl p-5">
-          <h3 className="font-bold text-slate-800 mb-3">En lien avec le développement</h3>
+          <h3 className="font-bold text-slate-800 mb-3">{tr("En lien avec le développement")}</h3>
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
             <button onClick={() => navigate("/solidarite")} className="flex flex-col items-center gap-1.5 p-3 bg-white border rounded-xl hover:shadow-sm text-center">
-              <span className="text-xl">🤝</span><span className="text-xs font-semibold text-slate-700">Solidarité</span>
+              <span className="text-xl">🤝</span><span className="text-xs font-semibold text-slate-700">{tr("Solidarité")}</span>
             </button>
             <button onClick={() => navigate("/echange")} className="flex flex-col items-center gap-1.5 p-3 bg-white border rounded-xl hover:shadow-sm text-center">
-              <span className="text-xl">🔄</span><span className="text-xs font-semibold text-slate-700">Échanges</span>
+              <span className="text-xl">🔄</span><span className="text-xs font-semibold text-slate-700">{tr("Échanges")}</span>
             </button>
             <button onClick={() => navigate("/education")} className="flex flex-col items-center gap-1.5 p-3 bg-white border rounded-xl hover:shadow-sm text-center">
-              <span className="text-xl">📚</span><span className="text-xs font-semibold text-slate-700">Éducation</span>
+              <span className="text-xl">📚</span><span className="text-xs font-semibold text-slate-700">{tr("Éducation")}</span>
             </button>
             <button onClick={() => navigate("/activite")} className="flex flex-col items-center gap-1.5 p-3 bg-white border rounded-xl hover:shadow-sm text-center">
-              <span className="text-xl">💼</span><span className="text-xs font-semibold text-slate-700">Activité</span>
+              <span className="text-xl">💼</span><span className="text-xs font-semibold text-slate-700">{tr("Activité")}</span>
             </button>
           </div>
         </div>
@@ -524,14 +526,14 @@ export default function Developpement() {
         <div className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-end sm:items-center justify-center p-4">
           <div className="bg-white rounded-2xl shadow-2xl w-full max-w-md overflow-hidden">
             <div className="bg-gradient-to-r from-green-700 to-emerald-600 p-5">
-              <h2 className="text-xl font-bold text-white">🤝 Cotisation pour le développement</h2>
-              <p className="text-green-100 text-sm mt-1">Chaque habitant contribue librement selon ses moyens</p>
+              <h2 className="text-xl font-bold text-white">{tr("🤝 Cotisation pour le développement")}</h2>
+              <p className="text-green-100 text-sm mt-1">{tr("Chaque habitant contribue librement selon ses moyens")}</p>
             </div>
             <div className="p-6 space-y-4">
 
               {/* Domaine cible */}
               <div>
-                <label className="block text-sm font-semibold text-slate-700 mb-1.5">Domaine à soutenir</label>
+                <label className="block text-sm font-semibold text-slate-700 mb-1.5">{tr("Domaine à soutenir")}</label>
                 <select
                   value={donForm.domaine}
                   onChange={(e) => {
@@ -540,16 +542,16 @@ export default function Developpement() {
                   }}
                   className="w-full border border-slate-300 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-green-500"
                 >
-                  <option value="general">🌍 Caisse Générale du Quartier</option>
+                  <option value="general">{tr("🌍 Caisse Générale du Quartier")}</option>
                   {DOMAINES.map(dom => (
-                    <option key={dom.id} value={dom.id}>{dom.emoji} {dom.label}</option>
+                    <option key={dom.id} value={dom.id}>{dom.emoji} {tr(dom.label)}</option>
                   ))}
                 </select>
               </div>
 
               {/* Montant */}
               <div>
-                <label className="block text-sm font-semibold text-slate-700 mb-1.5">Montant</label>
+                <label className="block text-sm font-semibold text-slate-700 mb-1.5">{tr("Montant")}</label>
                 <div className="flex gap-2">
                   <input
                     type="number"
@@ -565,8 +567,8 @@ export default function Developpement() {
                     className="w-24 border border-slate-300 rounded-xl px-2 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-green-500"
                   >
                     <option value="FG">FG</option>
-                    <option value="USD">USD</option>
-                    <option value="EUR">EUR</option>
+                    <option value="USD">{tr("USD")}</option>
+                    <option value="EUR">{tr("EUR")}</option>
                   </select>
                 </div>
                 {/* Montants suggérés */}
@@ -585,18 +587,18 @@ export default function Developpement() {
 
               {/* Message optionnel */}
               <div>
-                <label className="block text-sm font-semibold text-slate-700 mb-1.5">Message pour le quartier (optionnel)</label>
+                <label className="block text-sm font-semibold text-slate-700 mb-1.5">{tr("Message pour le quartier (optionnel)")}</label>
                 <textarea
                   value={donForm.message}
                   onChange={(e) => setDonForm({ ...donForm, message: e.target.value })}
                   rows={2}
                   className="w-full border border-slate-300 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-green-500 resize-none"
-                  placeholder="Un mot d'encouragement pour vos voisins..."
+                  placeholder={tr("Un mot d'encouragement pour vos voisins...")}
                 />
               </div>
 
               <div className="bg-green-50 border border-green-200 rounded-xl p-3 text-xs text-green-800">
-                Votre cotisation est gérée par le <strong>gestionnaire économique du quartier</strong>, désigné par le chef de quartier. Elle finance les projets validés par la communauté.
+                {tr("Votre cotisation est gérée par le")}{" "}<strong>{tr("gestionnaire économique du quartier")}</strong>{tr(", désigné par le chef de quartier. Elle finance les projets validés par la communauté.")}
               </div>
             </div>
             <div className="px-6 pb-6 flex flex-wrap gap-3">
@@ -604,14 +606,14 @@ export default function Developpement() {
                 onClick={() => setShowDon(false)}
                 className="flex-1 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold rounded-xl text-sm transition-colors"
               >
-                Annuler
+                {tr("Annuler")}
               </button>
               <button
                 onClick={submitDon}
                 disabled={donLoading || !donForm.amount}
                 className="flex-1 py-2.5 bg-green-600 hover:bg-green-700 disabled:opacity-50 text-white font-bold rounded-xl text-sm transition-colors"
               >
-                {donLoading ? "En cours..." : "🤝 Confirmer ma cotisation"}
+                {donLoading ? tr("En cours...") : tr("🤝 Confirmer ma cotisation")}
               </button>
             </div>
           </div>
@@ -623,20 +625,20 @@ export default function Developpement() {
         <div className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-end sm:items-center justify-center p-4">
           <div className="bg-white rounded-2xl shadow-2xl w-full max-w-md overflow-hidden max-h-[80vh] flex flex-col">
             <div className="bg-gradient-to-r from-green-700 to-emerald-600 p-5">
-              <h2 className="text-xl font-bold text-white">📋 Mes cotisations</h2>
-              <p className="text-green-100 text-sm mt-1">Votre participation au développement du quartier</p>
+              <h2 className="text-xl font-bold text-white">{tr("📋 Mes cotisations")}</h2>
+              <p className="text-green-100 text-sm mt-1">{tr("Votre participation au développement du quartier")}</p>
             </div>
             <div className="flex-1 overflow-y-auto p-6">
               {mesDons.length === 0 ? (
                 <div className="text-center py-10">
                   <div className="text-5xl mb-3">💚</div>
-                  <p className="text-slate-600 font-medium">Aucune cotisation encore</p>
-                  <p className="text-slate-400 text-sm mt-1">Soyez le premier à soutenir le développement du quartier !</p>
+                  <p className="text-slate-600 font-medium">{tr("Aucune cotisation encore")}</p>
+                  <p className="text-slate-400 text-sm mt-1">{tr("Soyez le premier à soutenir le développement du quartier !")}</p>
                   <button
                     onClick={() => { setShowMesDons(false); setShowDon(true); }}
                     className="mt-4 px-5 py-2 bg-green-600 text-white font-semibold rounded-xl text-sm hover:bg-green-700 transition-colors"
                   >
-                    🤝 Cotiser maintenant
+                    {tr("🤝 Cotiser maintenant")}
                   </button>
                 </div>
               ) : (
@@ -656,8 +658,8 @@ export default function Developpement() {
                           <div className="text-right">
                           <div className="font-bold text-green-700">{parseFloat(String(don.amount)).toLocaleString()} {don.currency}</div>
                           {(don.statut === "paye" || don.status === "completed")
-                            ? <div className="text-xs px-2 py-0.5 rounded-full bg-green-100 text-green-700 font-semibold">Payé</div>
-                            : <div className="text-xs px-2 py-0.5 rounded-full bg-amber-100 text-amber-700 font-semibold">Non payé</div>}
+                            ? <div className="text-xs px-2 py-0.5 rounded-full bg-green-100 text-green-700 font-semibold">{tr("Payé")}</div>
+                            : <div className="text-xs px-2 py-0.5 rounded-full bg-amber-100 text-amber-700 font-semibold">{tr("Non payé")}</div>}
                           </div>
                         </div>
                         {(don.message || don.description) && (
@@ -674,7 +676,7 @@ export default function Developpement() {
                 onClick={() => setShowMesDons(false)}
                 className="w-full py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold rounded-xl text-sm transition-colors"
               >
-                Fermer
+                {tr("Fermer")}
               </button>
             </div>
           </div>
@@ -690,7 +692,7 @@ export default function Developpement() {
             setDonForm({ amount: "", currency: "FG", domaine: "general", domaineLabel: "Fonds Général de Développement", message: "" });
             loadStats();
             loadMesDons();
-            alert("Paiement confirmé ! Merci pour votre soutien au développement du quartier.");
+            alert(tr("Paiement confirmé ! Merci pour votre soutien au développement du quartier."));
           }}
           amount={donAPayer.montant}
           currency="GNF"
@@ -705,42 +707,42 @@ export default function Developpement() {
         <div className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
           <div className="bg-white rounded-2xl shadow-2xl w-full max-w-md overflow-hidden">
             <div className="bg-green-600 p-5">
-              <h2 className="text-xl font-bold text-white">✚ Proposer un projet</h2>
-              <p className="text-green-100 text-sm mt-1">Votre idée sera examinée par l'administrateur</p>
+              <h2 className="text-xl font-bold text-white">{tr("✚ Proposer un projet")}</h2>
+              <p className="text-green-100 text-sm mt-1">{tr("Votre idée sera examinée par l'administrateur")}</p>
             </div>
             {propMerci ? (
               <div className="p-6 text-center space-y-4">
                 <div className="text-4xl">🙏</div>
                 <p className="text-green-800 font-semibold">{propMerci}</p>
-                <p className="text-slate-500 text-sm">Vous recevrez une notification quand il sera examiné.</p>
-                <button onClick={() => setShowSoumettre(false)} className="px-5 py-2.5 bg-green-600 hover:bg-green-700 text-white font-semibold rounded-lg text-sm">Fermer</button>
+                <p className="text-slate-500 text-sm">{tr("Vous recevrez une notification quand il sera examiné.")}</p>
+                <button onClick={() => setShowSoumettre(false)} className="px-5 py-2.5 bg-green-600 hover:bg-green-700 text-white font-semibold rounded-lg text-sm">{tr("Fermer")}</button>
               </div>
             ) : (
               <div className="p-6 space-y-3">
                 <div>
-                  <label className="block text-sm font-medium text-slate-700 mb-1">Domaine</label>
+                  <label className="block text-sm font-medium text-slate-700 mb-1">{tr("Domaine")}</label>
                   <select value={propForm.domaine} onChange={e => setPropForm({ ...propForm, domaine: e.target.value })} className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm">
-                    <option value="">— Choisir —</option>
-                    {DOMAINES.map(d => <option key={d.id} value={d.id}>{d.emoji} {d.label}</option>)}
+                    <option value="">{tr("— Choisir —")}</option>
+                    {DOMAINES.map(d => <option key={d.id} value={d.id}>{d.emoji} {tr(d.label)}</option>)}
                   </select>
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-slate-700 mb-1">Titre du projet</label>
-                  <input value={propForm.titre} maxLength={150} onChange={e => setPropForm({ ...propForm, titre: e.target.value })} placeholder="Ex. : Un forage pour le quartier" className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm" />
+                  <label className="block text-sm font-medium text-slate-700 mb-1">{tr("Titre du projet")}</label>
+                  <input value={propForm.titre} maxLength={150} onChange={e => setPropForm({ ...propForm, titre: e.target.value })} placeholder={tr("Ex. : Un forage pour le quartier")} className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm" />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-slate-700 mb-1">Lieu (facultatif)</label>
-                  <input value={propForm.lieu} maxLength={150} onChange={e => setPropForm({ ...propForm, lieu: e.target.value })} placeholder="Quartier, ville…" className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm" />
+                  <label className="block text-sm font-medium text-slate-700 mb-1">{tr("Lieu (facultatif)")}</label>
+                  <input value={propForm.lieu} maxLength={150} onChange={e => setPropForm({ ...propForm, lieu: e.target.value })} placeholder={tr("Quartier, ville…")} className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm" />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-slate-700 mb-1">Description</label>
-                  <textarea value={propForm.description} maxLength={5000} rows={5} onChange={e => setPropForm({ ...propForm, description: e.target.value })} placeholder="Le besoin, ce que vous proposez, qui en profitera…" className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm" />
+                  <label className="block text-sm font-medium text-slate-700 mb-1">{tr("Description")}</label>
+                  <textarea value={propForm.description} maxLength={5000} rows={5} onChange={e => setPropForm({ ...propForm, description: e.target.value })} placeholder={tr("Le besoin, ce que vous proposez, qui en profitera…")} className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm" />
                 </div>
                 {propErreur && <p className="text-sm text-red-600">{propErreur}</p>}
                 <div className="flex flex-wrap justify-end gap-2 pt-1">
-                  <button onClick={() => setShowSoumettre(false)} disabled={propEnvoi} className="px-5 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold rounded-lg text-sm">Annuler</button>
+                  <button onClick={() => setShowSoumettre(false)} disabled={propEnvoi} className="px-5 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold rounded-lg text-sm">{tr("Annuler")}</button>
                   <button onClick={envoyerProposition} disabled={propEnvoi} className="px-5 py-2.5 bg-green-600 hover:bg-green-700 text-white font-semibold rounded-lg text-sm disabled:opacity-50">
-                    {propEnvoi ? "Envoi…" : "Envoyer le projet"}
+                    {propEnvoi ? tr("Envoi…") : tr("Envoyer le projet")}
                   </button>
                 </div>
               </div>
