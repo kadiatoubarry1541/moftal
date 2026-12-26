@@ -631,27 +631,29 @@ export function FloatingMessenger() {
       <style>{`
         @keyframes flotterMessagerie {
           0%, 100% { transform: translateY(0); }
-          50% { transform: translateY(-3rem); }
+          50% { transform: translateY(var(--flottement-messagerie, -3rem)); }
         }
         .bouton-messagerie { animation: flotterMessagerie 5s ease-in-out infinite; }
         .bouton-messagerie:hover, .bouton-messagerie:active, .bouton-messagerie:focus-visible { animation-play-state: paused; }
         .bouton-messagerie { width: 56px; height: 56px; min-width: 56px; min-height: 56px; }
-        /* Petit téléphone ou téléphone couché : bouton plus petit et immobile, pour ne
-           pas passer devant le contenu */
+        /* Petit téléphone ou téléphone couché : bouton plus petit, qui flotte
+           doucement, pour ne pas passer devant le contenu */
         @media (max-width: 359px), (max-height: 500px) {
-          .bouton-messagerie { width: 46px; height: 46px; min-width: 46px; min-height: 46px; animation: none; }
+          .bouton-messagerie { --taille-messagerie: 46px; width: 46px; height: 46px; min-width: 46px; min-height: 46px; --flottement-messagerie: -12px; }
           .bouton-messagerie svg { width: 26px; height: 26px; }
         }
-        /* Accueil sans place libre sous l'arbre : à gauche du Guide IA, même taille, immobile */
-        .messagerie-a-cote .bouton-messagerie { width: 48px; height: 48px; min-width: 48px; min-height: 48px; animation: none; }
-        .messagerie-a-cote .bouton-messagerie svg { width: 27px; height: 27px; }
-        @media (prefers-reduced-motion: reduce) { .bouton-messagerie { animation: none; } }
+        /* Accueil : juste au-dessus du Guide IA, sur la même ligne verticale, même taille ; il
+           flotte doucement, sans monter jusqu'à la case « VOUS » de l'arbre */
+        .messagerie-au-dessus .bouton-messagerie { --taille-messagerie: 48px; width: 48px; height: 48px; min-width: 48px; min-height: 48px; --flottement-messagerie: -10px; animation-duration: 3s; }
+        @media (max-height: 680px) { .messagerie-au-dessus .bouton-messagerie { --flottement-messagerie: -6px; } }
+        .messagerie-au-dessus .bouton-messagerie svg { width: 27px; height: 27px; }
+        @media (prefers-reduced-motion: reduce) { .bouton-messagerie { animation: none !important; } }
       `}</style>
       <button
         aria-label={tr("Ouvrir la messagerie")}
         onClick={openPicker}
         className="bouton-messagerie fixed z-50 rounded-full bg-gradient-to-r from-emerald-500 to-sky-500 text-white shadow-lg hover:shadow-xl active:scale-95 transition-shadow flex items-center justify-center text-2xl"
-        style={{ right: 'var(--droite-messagerie, max(1rem, env(safe-area-inset-right, 0px)))', bottom: 'var(--bas-messagerie, clamp(4.5rem, 14dvh, 7rem))' }}
+        style={{ right: 'calc(var(--centre-messagerie, calc(max(1rem, env(safe-area-inset-right, 0px)) + var(--taille-messagerie, 56px) / 2)) - var(--taille-messagerie, 56px) / 2)', bottom: 'var(--bas-messagerie, clamp(4.5rem, 14dvh, 7rem))' }}
       >
         <IconeMessage taille={32} />
         {nonLus.total > 0 && (

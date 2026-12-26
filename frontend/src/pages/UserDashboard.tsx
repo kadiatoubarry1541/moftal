@@ -71,18 +71,14 @@ export function UserDashboard() {
     const racine = document.documentElement;
     const placer = () => {
       const guide = el.getBoundingClientRect();
-      const haut = guide.top;
-      // Le bouton message est à gauche du Guide IA, sans bouger : au-dessus, il cachait
-      // la case « VOUS » de l'arbre. Téléphone couché (la page défile) : place habituelle.
-      const aCote = window.innerHeight > 500 && guide.height > 0;
-      racine.classList.toggle("messagerie-a-cote", aCote);
-      if (aCote) {
-        racine.style.setProperty("--bas-messagerie", `${Math.round(window.innerHeight - guide.bottom)}px`);
-        racine.style.setProperty("--droite-messagerie", `${Math.round(racine.clientWidth - guide.left + 8)}px`);
-        return;
-      }
-      racine.style.removeProperty("--droite-messagerie");
-      racine.style.setProperty("--bas-messagerie", `${Math.max(112, Math.round(window.innerHeight - haut + 12))}px`);
+      if (!guide.height) return; // le Guide IA se charge à part
+      // Même ligne verticale que le Guide IA : les deux boutons ont le même centre.
+      const centre = Math.round(racine.clientWidth - (guide.left + guide.width / 2));
+      racine.style.setProperty("--centre-messagerie", `${centre}px`);
+      // Juste au-dessus du Guide IA. Téléphone couché (la page défile) : place habituelle.
+      const auDessus = window.innerHeight > 500;
+      racine.classList.toggle("messagerie-au-dessus", auDessus);
+      racine.style.setProperty("--bas-messagerie", `${auDessus ? Math.round(window.innerHeight - guide.top + 6) : 112}px`);
     };
     placer();
     // L'annonce arrive après coup : on suit sa taille pour replacer le bouton message
@@ -94,7 +90,7 @@ export function UserDashboard() {
     if (arbre) ro.observe(arbre);
     ro.observe(el); // le Guide IA se charge à part : sa hauteur arrive après
     window.addEventListener("resize", placer);
-    return () => { ro.disconnect(); window.removeEventListener("resize", placer); racine.style.removeProperty("--bas-messagerie"); racine.style.removeProperty("--droite-messagerie"); racine.classList.remove("messagerie-a-cote"); };
+    return () => { ro.disconnect(); window.removeEventListener("resize", placer); racine.style.removeProperty("--bas-messagerie"); racine.style.removeProperty("--centre-messagerie"); racine.classList.remove("messagerie-au-dessus"); };
   }, [userData]);
 
   if (!userData) {
