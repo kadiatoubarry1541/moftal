@@ -1,3 +1,4 @@
+import PresenterPersonne from "../components/PresenterPersonne";
 import { useTraduction } from "../i18n/traduction";
 import BoutonRetour from '../components/BoutonRetour';
 import { useState, useEffect, useMemo } from 'react';
@@ -33,7 +34,7 @@ interface PoorPerson {
     email?: string;
     address: string;
   };
-  verifiedBy: string;
+  presentePar: string | null;
   verifiedAt: string;
   isActive: boolean;
   donations: unknown[];
@@ -319,6 +320,7 @@ export default function Solidarite({ embedded = false }: { embedded?: boolean } 
 
             {donsSubTab === 'pauvres' && (
               <div className="space-y-6">
+                <PresenterPersonne />
                 {/* Search and Filters */}
                 <div className="bg-white rounded-lg shadow-sm p-6">
                   <div className="flex flex-col md:flex-row gap-4">
@@ -361,7 +363,7 @@ export default function Solidarite({ embedded = false }: { embedded?: boolean } 
                       <strong>{tr("Note importante :")}</strong>{" "}{tr("Cette page est destinée aux")}{" "}<strong>{tr("dons généraux (Sadaqah)")}</strong>{" "}{tr("qui peuvent être donnés à tous les pauvres, quelle que soit leur religion. Pour les dons spécifiques aux musulmans (Zakat), veuillez utiliser la page")}{" "}<strong>{tr("Zaka (Musulman)")}</strong>.
                     </p>
                     <p className="text-sm text-gray-600 mt-2">
-                      <strong>{tr("Comment cette liste est alimentée :")}</strong>{" "}{tr("Lorsqu'une famille rencontre un problème qu'elle ne peut pas gérer seule, elle le signale à l'administration de Moftal, qui vérifie puis l'ajoute ici. Deux types de problèmes sont reconnus :")}<br/>
+                      <strong>{tr("Comment cette liste est alimentée :")}</strong>{" "}{tr("Les chefs de famille, les imams et les chefs de quartier présentent les personnes qu'ils connaissent et qui ont vraiment besoin d'aide. Deux types de problèmes sont reconnus :")}<br/>
                       <span className="inline-block mt-1">🏥 <strong>{tr("Problème de santé")}</strong>{" "}{tr("— maladie, blessure, handicap, frais médicaux")}</span><br/>
                       <span className="inline-block mt-1">🍽️ <strong>{tr("Problème de nourriture")}</strong>{" "}{tr("— manque de repas, famille sans ressources alimentaires")}</span>
                     </p>
@@ -403,6 +405,7 @@ export default function Solidarite({ embedded = false }: { embedded?: boolean } 
                             <span className="mr-2">📍</span>
                             <span>{person.location}</span>
                           </div>
+                          {person.presentePar && <p className="text-sm text-gray-600">🤝 {tr("Présentée par : {nom}", { nom: person.presentePar })}</p>}
                           {person.familySize && (
                             <div className="flex items-center text-sm text-gray-600">
                               <span className="mr-2">👥</span>

@@ -1,4 +1,5 @@
-﻿import { useState, useEffect } from 'react';
+import PresenterPersonne from "../components/PresenterPersonne";
+import { useState, useEffect } from 'react';
 import { useTraduction } from "../i18n/traduction";
 import { useNavigate } from 'react-router-dom';
 import { getDeviseUtilisateur, formaterMontant, type DeviseInfo } from '../utils/currency';
@@ -489,6 +490,7 @@ export default function CompteFamille() {
                   {tr("✅ Vous êtes administrateur de ce compte")}
                 </p>
               )}
+              {compte.estAdmin && <div className="mt-3"><PresenterPersonne /></div>}
             </div>
 
             {/* ─── Formulaire dépôt (tous les membres) ─── */}
