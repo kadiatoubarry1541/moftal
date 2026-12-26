@@ -1,3 +1,4 @@
+import { voirDernierMessage } from "../utils/dernierMessage";
 import { useState, useEffect, useRef } from 'react'
 import { AudioRecorder } from './AudioRecorder'
 import { hideIncrement } from '../utils/formatNumeroH'
@@ -76,7 +77,7 @@ export function ActivityGroupChat({ group, myNumeroH, userData }: { group: Activ
       if (response.ok) {
         const data = await response.json()
         setMessages((data.messages || []).reverse())
-        setTimeout(() => messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' }), 100)
+        setTimeout(() => voirDernierMessage(messagesEndRef.current, (data.messages || []).length), 100)
       }
     } catch {
       // non bloquant
