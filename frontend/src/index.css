@@ -942,7 +942,7 @@ html[data-langue="ar"] :is(p, h1, h2, h3, h4, h5, h6, li, dt, dd, label, td, th,
 /* Annonce au milieu, entre l'arbre et les 6 boutons ; jamais collée à l'un ni à l'autre,
    même si l'arbre est grand (c'est alors lui qui défile). */
 .user-dashboard:has(.annonce-accueil) .arbre-accueil { flex: 0 1 auto; }
-.zone-annonce:has(.annonce-accueil) { flex: 1 0 auto; justify-content: center; padding-block: 16px 28px; }
+.zone-annonce:has(.annonce-accueil) { flex: 1 0 auto; justify-content: center; padding-block: 20px 24px; }
 @media (max-height: 500px) and (orientation: landscape) {
   .accueil-ecran { height: auto; }
   .accueil-entete { position: relative !important; }

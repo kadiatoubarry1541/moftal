@@ -72,7 +72,7 @@ export function UserDashboard() {
     const placer = () => {
       const guide = el.getBoundingClientRect();
       const haut = guide.top;
-      // Le bouton message est à gauche du Guide IA, sans bouger : au-dessus, il cachait
+      // Le bouton message flotte doucement à gauche du Guide IA : au-dessus, il cachait
       // la case « VOUS » de l'arbre. Téléphone couché (la page défile) : place habituelle.
       const aCote = window.innerHeight > 500 && guide.height > 0;
       racine.classList.toggle("messagerie-a-cote", aCote);
