@@ -233,7 +233,10 @@ connectDB()
   .then(() => initAllTables())
   .then(() => ensureAdmin())
   // Avant la vérification des abonnements ; en cas d'échec, réessayé au prochain démarrage
-  .then(() => relancerCompteurTesteurs().catch((e) => console.error('❌ Compteur des testeurs :', e.message)))
+  .then(() => relancerCompteurTesteurs().catch((e) => {
+    console.error('❌ Compteur des testeurs :', e.message);
+    enregistrerErreur({ origine: 'serveur', message: `Compteur des testeurs : ${e.message}`, pile: e.stack || null });
+  }))
   // En arrière-plan : le site répond déjà pendant ce temps
   .then(() => { creerIndexManquants().catch((e) => console.warn('⚠️ Index manquants :', e.message)); })
   // Produits déjà présents dans les gestions des commerçants → visibles dans Échange
@@ -341,6 +344,8 @@ const limiter = rateLimit({
   // Par membre (ou par visiteur réel), jamais une seule limite pour tout le site
   keyGenerator: cleLimite,
   validate: validationLimite,
+  // Les logos des listes ont leur propre limite (routes/professionals.js)
+  skip: (req) => /^\/api\/professionals\/logo(-gestion)?\//.test(req.originalUrl),
   max: isDev ? 10000 : 500, // en dev: illimité pour tests, en prod: 500 par 15min
   standardHeaders: true,
   legacyHeaders: false,

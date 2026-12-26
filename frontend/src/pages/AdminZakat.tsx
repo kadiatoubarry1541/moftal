@@ -2,9 +2,9 @@ import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { useNavigate } from "react-router-dom";
 import { config } from "../config/api";
 
-const VIDE = { prenom: "", nomFamille: "", age: "", familySize: "", location: "", situation: "", needs: "", urgency: "medium", religion: "Islam", occupation: "", healthCondition: "", phone: "", address: "", numeroH: "" };
+const VIDE = { prenom: "", nomFamille: "", age: "", familySize: "", location: "", situation: "", needs: "", urgency: "medium", religion: "Islam", occupation: "", healthCondition: "", phone: "", address: "", numeroH: "", contactPartage: "oui" };
 type Form = typeof VIDE;
-interface Personne extends Omit<Form, "needs" | "age" | "familySize"> { id: string; age: number; familySize: number; needs: string[]; isActive: boolean; totalRecu: number }
+interface Personne extends Omit<Form, "needs" | "age" | "familySize" | "contactPartage"> { id: string; age: number; familySize: number; needs: string[]; isActive: boolean; contactPartage: boolean; totalRecu: number }
 const URGENCES: Record<string, string> = { low: "Faible", medium: "Moyenne", high: "Élevée", critical: "Critique" };
 const champ = "w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-green-500";
 
@@ -37,10 +37,10 @@ export default function AdminZakat() {
     } catch (e) { setMessage({ ok: false, texte: (e as Error).message }); }
     setEnvoi(false);
   };
-  const envoyer = (e: FormEvent) => { e.preventDefault(); void agir(id ? `pauvre/${id}` : "ajouter-pauvre", id ? "PUT" : "POST", form); };
+  const envoyer = (e: FormEvent) => { e.preventDefault(); void agir(id ? `pauvre/${id}` : "ajouter-pauvre", id ? "PUT" : "POST", form && { ...form, contactPartage: form.contactPartage === "oui" }); };
   const modifier = (p: Personne) => {
     const f = { ...VIDE };
-    for (const k of Object.keys(VIDE) as (keyof Form)[]) f[k] = k === "needs" ? p.needs.join(", ") : String(p[k] ?? "");
+    for (const k of Object.keys(VIDE) as (keyof Form)[]) f[k] = k === "needs" ? p.needs.join(", ") : k === "contactPartage" ? (p.contactPartage ? "oui" : "") : String(p[k] ?? "");
     setForm(f); setId(p.id); setMessage(null); window.scrollTo({ top: 0 });
   };
   const texte = (cle: keyof Form) => ({ value: form?.[cle] ?? "", onChange: (e: { target: { value: string } }) => setForm((f) => f && { ...f, [cle]: e.target.value }), className: champ });
@@ -72,9 +72,13 @@ export default function AdminZakat() {
             <label className={etiquette}>Métier<input {...texte("occupation")} maxLength={200} /></label>
             <label className={etiquette}>Santé<input {...texte("healthCondition")} maxLength={300} /></label>
             <label className={etiquette}>Religion<select {...texte("religion")}><option>Islam</option><option>Christianisme</option><option>Autre</option></select></label>
-            <p className="text-xs text-gray-600 sm:col-span-2 bg-amber-50 border border-amber-200 rounded-lg p-3">Tout ce qui est au-dessus est visible par les donateurs : ajoutez seulement une personne d'accord. Tout le monde apparaît dans Solidarité ; seules les personnes musulmanes apparaissent aussi dans Zakat. Ce qui est en dessous reste réservé à l'administration.</p>
-            <label className={etiquette}>Téléphone<input {...texte("phone")} type="tel" maxLength={50} /></label>
+            <p className="text-xs text-gray-600 sm:col-span-2 bg-amber-50 border border-amber-200 rounded-lg p-3">Tout ce qui est au-dessus est visible par les donateurs : ajoutez seulement une personne d'accord. Tout le monde apparaît dans Solidarité ; seules les personnes musulmanes apparaissent aussi dans Zakat. Le donateur choisit lui-même une personne et lui donne directement : il a besoin de son téléphone.</p>
+            <label className={etiquette}>Téléphone (appel, Orange Money, MTN MoMo)<input {...texte("phone")} type="tel" maxLength={50} required={form.contactPartage === "oui"} /></label>
             <label className={etiquette}>Adresse exacte<input {...texte("address")} maxLength={300} /></label>
+            <label className="text-sm text-gray-800 flex items-start gap-2 sm:col-span-2">
+              <input type="checkbox" checked={form.contactPartage === "oui"} onChange={(e) => setForm({ ...form, contactPartage: e.target.checked ? "oui" : "" })} className="mt-1 h-4 w-4" />
+              La personne est d'accord : le donateur qui la choisit reçoit son téléphone et son adresse. Sans cet accord, on ne peut pas lui donner.
+            </label>
             <label className={`${etiquette} sm:col-span-2`}>NuméroH (si la personne a un compte)<input {...texte("numeroH")} maxLength={50} /></label>
             <div className="flex flex-wrap gap-3 sm:col-span-2">
               <button type="button" onClick={() => { setForm(null); setId(""); }} className="bg-gray-200 hover:bg-gray-300 text-gray-800 px-4 py-2 rounded-lg">Annuler</button>
@@ -89,7 +93,8 @@ export default function AdminZakat() {
               <h2 className="font-bold text-gray-900 break-words">{p.prenom} {p.nomFamille}{!p.isActive && <span className="text-xs font-medium text-red-700"> — retirée de la liste</span>}</h2>
               <p className="text-sm text-gray-600">{p.location} · Urgence : {URGENCES[p.urgency] || p.urgency} · {p.religion}</p>
               <p className="text-sm text-gray-700 whitespace-pre-wrap break-words">{p.situation}</p>
-              <p className="text-sm font-semibold text-green-700">Reçu : {p.totalRecu.toLocaleString("fr-FR")} GNF</p>
+              <p className="text-sm font-semibold text-green-700">Dons notés par les donateurs : {p.totalRecu.toLocaleString("fr-FR")} GNF</p>
+              {!p.contactPartage && p.isActive && <p className="text-sm text-amber-800">⚠️ Contact non partagé : les donateurs ne peuvent pas la joindre. Appuyez sur « Modifier ».</p>}
               <div className="flex flex-wrap gap-2 pt-1">
                 <button onClick={() => modifier(p)} className="bg-gray-100 hover:bg-gray-200 text-gray-800 px-4 py-2 rounded-lg">{p.isActive ? "Modifier" : "Remettre dans la liste"}</button>
                 {p.isActive && <button disabled={envoi} onClick={() => { if (confirm(`Retirer ${p.prenom} ${p.nomFamille} de la liste ?`)) void agir(`pauvre/${p.id}`, "DELETE"); }} className="bg-red-50 hover:bg-red-100 text-red-700 px-4 py-2 rounded-lg disabled:opacity-50">Retirer</button>}
