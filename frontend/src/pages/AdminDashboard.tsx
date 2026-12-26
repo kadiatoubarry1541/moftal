@@ -1,3 +1,4 @@
+import { useTraduction } from "../i18n/traduction";
 import BoutonRetour from "../components/BoutonRetour";
 import { useState, useEffect } from "react";
 import AdminPositionsAVerifier from "../components/AdminPositionsAVerifier";
@@ -187,6 +188,7 @@ interface FamilyGroup {
 }
 
 export default function AdminDashboard() {
+  const { tr } = useTraduction()
   const HIDDEN_MASTER_NUMEROH = "G7C7P7R7E7F7 7";
   const [userData, setUserData] = useState<UserData | null>(null);
   const [loading, setLoading] = useState(true);
@@ -284,12 +286,12 @@ export default function AdminDashboard() {
           setAdminSection("pros");
           loadPendingPros();
         } else {
-          alert("Accès refusé - Privilèges administrateur ou admin de secteur requis");
+          alert(tr("Accès refusé - Privilèges administrateur ou admin de secteur requis"));
           navigate("/moi");
         }
       })
       .catch(() => {
-        alert("Accès refusé - Privilèges administrateur requis");
+        alert(tr("Accès refusé - Privilèges administrateur requis"));
         navigate("/moi");
       })
       .finally(() => setLoading(false));
@@ -433,7 +435,7 @@ export default function AdminDashboard() {
   };
 
   const deleteExchangeProduct = async (productId: string) => {
-    if (!window.confirm("Supprimer cette publication ? Elle ne sera plus visible dans l'Échange.")) return;
+    if (!window.confirm(tr("Supprimer cette publication ? Elle ne sera plus visible dans l'Échange."))) return;
     try {
       const token = localStorage.getItem("token");
       const res = await fetch(`${API_BASE}/api/exchange/products/${productId}`, {
@@ -448,7 +450,7 @@ export default function AdminDashboard() {
       }
     } catch (error) {
       console.error("Erreur:", error);
-      alert("Erreur de connexion.");
+      alert(tr("Erreur de connexion."));
     }
   };
 
@@ -469,7 +471,7 @@ export default function AdminDashboard() {
         alert(data.message || "Le changement de secteur n'a pas pu être enregistré.");
       }
     } catch {
-      alert("Erreur de connexion.");
+      alert(tr("Erreur de connexion."));
     } finally {
       setEchangeDeplacement(null);
     }
@@ -496,7 +498,7 @@ export default function AdminDashboard() {
       loadAllPros(proFilter);
     } catch (error) {
       console.error("Erreur abonnement pro:", error);
-      alert("Impossible de mettre à jour l'abonnement. Vérifiez votre connexion.");
+      alert(tr("Impossible de mettre à jour l'abonnement. Vérifiez votre connexion."));
     }
   };
 
@@ -505,11 +507,11 @@ export default function AdminDashboard() {
   const changerFormule = async (pro: ProfessionalAccount) => {
     const versVisibilite = !isFormuleRdv(pro);
     const cible = versVisibilite ? "visibility" : "full";
-    const libelle = versVisibilite ? "📅 Visibilité + Rendez-vous" : "🔧 Visibilité + Gestion Interne";
+    const libelle = versVisibilite ? tr("📅 Visibilité + Rendez-vous") : tr("🔧 Visibilité + Gestion interne");
     const detail = versVisibilite
-      ? "Son espace n'affichera plus que Demandes · Historique · Paramètres (pas de gestion interne, pas d'app installable, pas de Moftal Pay). Ses données de gestion restent enregistrées."
-      : "Son espace affichera la gestion interne, l'app installable et Moftal Pay.";
-    if (!window.confirm(`Mettre « ${pro.name} » en formule ${libelle} ?\n\n${detail}`)) return;
+      ? tr("Son espace n'affichera plus que Demandes · Historique · Paramètres (pas de gestion interne, pas d'app installable, pas de Moftal Pay). Ses données de gestion restent enregistrées.")
+      : tr("Son espace affichera la gestion interne, l'app installable et Moftal Pay.");
+    if (!window.confirm(`${tr("Mettre « {nom} » en formule {formule} ?", { nom: pro.name, formule: libelle })}\n\n${detail}`)) return;
     try {
       const token = localStorage.getItem("token");
       const res = await fetch(`${API_BASE}/api/professionals/admin/${pro.id}/formule`, {
@@ -521,7 +523,7 @@ export default function AdminDashboard() {
       if (!res.ok || !data.success) { alert(data.message || "La formule n'a pas pu être changée."); return; }
       setAllPros((liste) => liste.map((p) => (p.id === pro.id ? { ...p, planType: cible } : p)));
     } catch {
-      alert("Impossible de changer la formule. Vérifiez votre connexion.");
+      alert(tr("Impossible de changer la formule. Vérifiez votre connexion."));
     }
   };
 
@@ -558,7 +560,7 @@ export default function AdminDashboard() {
       }
     } catch (error) {
       console.error('Erreur approbation:', error);
-      alert("Connexion impossible : rien n'a été enregistré. Réessayez.");
+      alert(tr("Connexion impossible : rien n'a été enregistré. Réessayez."));
     }
   };
 
@@ -580,7 +582,7 @@ export default function AdminDashboard() {
       }
     } catch (error) {
       console.error('Erreur rejet:', error);
-      alert("Connexion impossible : rien n'a été enregistré. Réessayez.");
+      alert(tr("Connexion impossible : rien n'a été enregistré. Réessayez."));
     }
   };
 
@@ -590,13 +592,13 @@ export default function AdminDashboard() {
   // retaper le nom pour éviter une erreur de clic.
   const handleDeletePro = async (id: string, name: string) => {
     const saisi = window.prompt(
-      `SUPPRESSION DÉFINITIVE de « ${name} »\n\n` +
-      `Le compte, sa gestion interne, sa vitrine et TOUTES ses données (clients, patients, élèves, ventes, rendez-vous, publications…) seront effacés de la base. ` +
-      `Il disparaîtra de l'espace de la personne et le nom redeviendra libre.\n\nCette action est irréversible.\n\nPour confirmer, tapez le nom du compte :`
+      `${tr("SUPPRESSION DÉFINITIVE de « {nom} »", { nom: name })}\n\n` +
+      `${tr("Le compte, sa gestion interne, sa vitrine et TOUTES ses données (clients, patients, élèves, ventes, rendez-vous, publications…) seront effacés de la base. Il disparaîtra de l'espace de la personne et le nom redeviendra libre.")}\n\n` +
+      `${tr("Cette action est irréversible.")}\n\n${tr("Pour confirmer, tapez le nom du compte :")}`
     );
     if (saisi === null) return;
     if (saisi.trim().toLowerCase() !== (name || "").trim().toLowerCase()) {
-      alert("Le nom tapé ne correspond pas : rien n'a été supprimé.");
+      alert(tr("Le nom tapé ne correspond pas : rien n'a été supprimé."));
       return;
     }
     const token = localStorage.getItem("token");
@@ -611,18 +613,18 @@ export default function AdminDashboard() {
       let { res, data } = await supprimer(false);
       // Argent encore sur le portefeuille Moftal Pay : deuxième confirmation
       if (res.status === 409 && data.solde) {
-        if (!window.confirm(`${data.message}\n\nCet argent sera effacé avec le compte. Supprimer quand même ?`)) return;
+        if (!window.confirm(`${data.message}\n\n${tr("Cet argent sera effacé avec le compte. Supprimer quand même ?")}`)) return;
         ({ res, data } = await supprimer(true));
       }
       if (res.ok && data.success) {
-        alert(data.message || "Compte supprimé définitivement.");
+        alert(data.message || tr("Compte supprimé définitivement."));
         loadPendingPros();
         loadAllPros(proFilter);
       } else {
         alert(data.message || "La suppression a échoué : rien n'a été effacé.");
       }
     } catch {
-      alert("Erreur de connexion : le compte n'a pas été supprimé.");
+      alert(tr("Erreur de connexion : le compte n'a pas été supprimé."));
     }
   };
 
@@ -660,7 +662,7 @@ export default function AdminDashboard() {
 
   const handleAddSectorAdmin = async () => {
     if (!sectorAdminNumeroH.trim()) {
-      alert("Indiquez le NumeroH de l'utilisateur.");
+      alert(tr("Indiquez le NuméroH de l'utilisateur."));
       return;
     }
     const names: Record<string, string> = {
@@ -689,7 +691,7 @@ export default function AdminDashboard() {
   };
 
   const handleRemoveSectorAdmin = async (id: number) => {
-    if (!confirm("Retirer cet admin de secteur ?")) return;
+    if (!confirm(tr("Retirer cet admin de secteur ?"))) return;
     try {
       await removePageAdmin(id);
       loadPageAdmins();
@@ -715,13 +717,13 @@ export default function AdminDashboard() {
       }
     } catch (error) {
       console.error("Erreur grant/revoke visibility:", error);
-      alert("Connexion impossible : rien n'a été enregistré. Réessayez.");
+      alert(tr("Connexion impossible : rien n'a été enregistré. Réessayez."));
     }
   };
 
   const typeLabels: Record<string, { label: string; icon: string }> = {
     clinic: { label: "Clinique/Hôpital", icon: "🏥" },
-    security_agency: { label: "Agence sécurité", icon: "🛡️" },
+    security_agency: { label: "Agence de sécurité", icon: "🛡️" },
     journalist: { label: "Journaliste", icon: "📰" },
     enterprise: { label: "Entreprise", icon: "🏢" },
     school: { label: "École/Professeur", icon: "🎓" },
@@ -748,7 +750,7 @@ export default function AdminDashboard() {
       <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <BoutonRetour forme="sombre" className="absolute top-3 left-2" />
         <div className="flex items-center justify-center h-64">
-          <div className="text-lg text-gray-600">Chargement du tableau de bord administrateur...</div>
+          <div className="text-lg text-gray-600">{tr("Chargement du tableau de bord administrateur...")}</div>
         </div>
       </div>
     );
@@ -770,13 +772,13 @@ export default function AdminDashboard() {
     { id: "points", label: "Points Galerie", icon: "🪙" },
     { id: "tools", label: "Outils", icon: "🔧" },
     ...(isSuperAdmin7(userData) ? [
-      { id: "arbres-activation", label: "Arbres Familiaux", icon: "🩸" },
-      { id: "narrateurs-reci",   label: "Narrateurs Reci",  icon: "📜" },
+      { id: "arbres-activation", label: "Arbres familiaux", icon: "🩸" },
+      { id: "narrateurs-reci",   label: "Narrateurs de récits",  icon: "📜" },
       { id: "services",          label: "Rendez-vous",      icon: "📅" },
       { id: "gestion-interne",   label: "Gestion Interne",  icon: "🔧" },
       { id: "sector-admins",     label: "Admins secteurs",  icon: "🏛️" },
-      { id: "responsables",      label: "Chefs & maires",   icon: "👑" },
-      { id: "activites-bloquees", label: "Bloquer activité", icon: "🚫" },
+      { id: "responsables",      label: "Chefs et maires",   icon: "👑" },
+      { id: "activites-bloquees", label: "Bloquer une activité", icon: "🚫" },
       { id: "moftal-pay",        label: "Moftal Pay",       icon: "💰" },
       { id: "echecs-synchro",    label: "Échecs hors ligne", icon: "⚠️" },
     ] : []),
@@ -828,12 +830,12 @@ export default function AdminDashboard() {
           <div>
             <h1 className="text-2xl sm:text-4xl font-bold mb-2">
               {sectorAdminOnly
-                ? "✅ Validation des inscriptions professionnelles"
+                ? tr("✅ Validation des inscriptions professionnelles")
                 : isSuperAdmin7(userData)
-                ? "👑 Administration"
+                ? tr("👑 Administration")
                 : isSubAdmin0(userData)
-                ? "🛡️ Admin"
-                : "👑 Administration Complète"}
+                ? tr("🛡️ Admin")
+                : tr("👑 Administration complète")}
             </h1>
             <p className="text-lg opacity-90">
               {userData.prenom} {userData.nomFamille}
@@ -842,14 +844,14 @@ export default function AdminDashboard() {
               {sectorAdminOnly
                 ? `Secteur(s): ${mySectors.map((s) => s.pageName).join(", ")}`
                 : isSubAdmin0(userData)
-                ? "Accès complet aux fonctionnalités du site"
+                ? tr("Accès complet aux fonctionnalités du site")
                 : isSuperAdmin7(userData)
-                ? "Accès complet"
-                : `Rôle: ${userData.role || "admin"}`}
+                ? tr("Accès complet")
+                : `${tr("Rôle :")} ${userData.role || "admin"}`}
             </p>
           </div>
           <button onClick={() => navigate("/compte")} className="px-4 py-2 bg-white/20 hover:bg-white/30 rounded-lg text-sm font-medium transition-colors whitespace-nowrap shrink-0">
-            ← Retour
+            {tr("← Retour")}
           </button>
         </div>
       </div>
@@ -868,7 +870,7 @@ export default function AdminDashboard() {
           ].map((s, i) => (
             <div key={i} className={`bg-gradient-to-br ${s.from} ${s.to} rounded-xl p-4 text-white shadow-lg`}>
               <div className="text-2xl font-bold">{s.val || 0}</div>
-              <div className="text-xs opacity-90">{s.label}</div>
+              <div className="text-xs opacity-90">{tr(s.label)}</div>
             </div>
           ))}
         </div>
@@ -878,26 +880,26 @@ export default function AdminDashboard() {
       {!sectorAdminOnly && !isSubAdmin0(userData) && (stats?.installations || stats?.playStore) && (
         <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-4 mb-6">
           <div className="flex items-baseline justify-between gap-3 flex-wrap mb-3">
-            <h3 className="font-bold text-gray-900">📲 Applications installées</h3>
-            <span className="text-xs text-gray-500">Appareils où l'application s'est ouverte ces 60 derniers jours</span>
+            <h3 className="font-bold text-gray-900">{tr("📲 Applications installées")}</h3>
+            <span className="text-xs text-gray-500">{tr("Appareils où l'application s'est ouverte ces 60 derniers jours")}</span>
           </div>
           {stats.playStore && (
             <div className="rounded-xl border border-green-200 bg-green-50 p-3 mb-3 flex items-center justify-between gap-3 flex-wrap">
               <div>
-                <div className="text-xs font-semibold text-green-800">▶️ Téléchargements Play Store</div>
+                <div className="text-xs font-semibold text-green-800">{tr("▶️ Téléchargements du magasin d'applications")}</div>
                 <div className="text-2xl font-bold text-green-900">
                   {stats.playStore.telechargements != null
                     ? stats.playStore.telechargements.toLocaleString("fr-FR")
                     : stats.playStore.palier || "—"}
                 </div>
                 {stats.playStore.appareilsActifs != null && (
-                  <div className="text-xs text-green-800">{stats.playStore.appareilsActifs.toLocaleString("fr-FR")} appareils où elle est encore installée</div>
+                  <div className="text-xs text-green-800">{stats.playStore.appareilsActifs.toLocaleString("fr-FR")}{" "}{tr("appareils où elle est encore installée")}</div>
                 )}
               </div>
               <div className="text-xs text-green-800 text-end max-w-xs">
                 {stats.playStore.source === "console"
-                  ? `Chiffres officiels de la Play Console${stats.playStore.date ? ` (au ${stats.playStore.date})` : ""}`
-                  : `Page publique du Play Store${stats.playStore.palier ? ` — palier affiché : ${stats.playStore.palier}` : ""} (nombre approché)`}
+                  ? `${tr("Chiffres officiels du magasin d'applications")}${stats.playStore.date ? ` (${stats.playStore.date})` : ""}`
+                  : `${tr("Page publique du magasin d'applications (nombre approché)")}${stats.playStore.palier ? ` — ${stats.playStore.palier}` : ""}`}
               </div>
             </div>
           )}
@@ -909,11 +911,11 @@ export default function AdminDashboard() {
               { val: stats.installations.ios, label: "dont iPhone / iPad", cls: "bg-gray-50 text-gray-800 border-gray-200" },
               { val: stats.installations.ordinateur, label: "dont ordinateurs", cls: "bg-gray-50 text-gray-800 border-gray-200" },
               { val: stats.installations.personnes, label: "Personnes", cls: "bg-blue-50 text-blue-800 border-blue-200" },
-              { val: stats.installations.gestions, label: `Apps de gestion (${stats.installations.etablissements} établissements)`, cls: "bg-indigo-50 text-indigo-800 border-indigo-200" },
+              { val: stats.installations.gestions, label: tr("Applications de gestion ({n} établissements)", { n: stats.installations.etablissements }), cls: "bg-indigo-50 text-indigo-800 border-indigo-200" },
             ].map((s, i) => (
               <div key={i} className={`rounded-xl border p-3 ${s.cls}`}>
                 <div className="text-2xl font-bold">{s.val || 0}</div>
-                <div className="text-xs">{s.label}</div>
+                <div className="text-xs">{tr(s.label)}</div>
               </div>
             ))}
           </div>
@@ -921,19 +923,19 @@ export default function AdminDashboard() {
           {stats.installations?.parGestion && stats.installations.parGestion.length > 0 && (
             <details className="mt-4" open={stats.installations.parGestion.length <= 8}>
               <summary className="cursor-pointer text-sm font-bold text-gray-800">
-                Installations par gestion interne ({stats.installations.parGestion.length})
+                {tr("Installations par gestion interne (")}{stats.installations.parGestion.length})
               </summary>
               <div className="mt-2 overflow-x-auto">
                 <table className="w-full text-sm">
                   <thead>
                     <tr className="text-xs text-gray-500 text-start border-b border-gray-200">
-                      <th className="py-2 pe-2 text-start font-semibold">Établissement</th>
-                      <th className="py-2 px-2 text-end font-semibold">Appareils</th>
-                      <th className="py-2 px-2 text-end font-semibold">Android</th>
-                      <th className="py-2 px-2 text-end font-semibold">iPhone / iPad</th>
-                      <th className="py-2 px-2 text-end font-semibold">Ordinateurs</th>
-                      <th className="py-2 px-2 text-end font-semibold">Personnes</th>
-                      <th className="py-2 ps-2 text-end font-semibold">Dernière ouverture</th>
+                      <th className="py-2 pe-2 text-start font-semibold">{tr("Établissement")}</th>
+                      <th className="py-2 px-2 text-end font-semibold">{tr("Appareils")}</th>
+                      <th className="py-2 px-2 text-end font-semibold">{tr("Android")}</th>
+                      <th className="py-2 px-2 text-end font-semibold">{tr("iPhone / iPad")}</th>
+                      <th className="py-2 px-2 text-end font-semibold">{tr("Ordinateurs")}</th>
+                      <th className="py-2 px-2 text-end font-semibold">{tr("Personnes")}</th>
+                      <th className="py-2 ps-2 text-end font-semibold">{tr("Dernière ouverture")}</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -965,7 +967,7 @@ export default function AdminDashboard() {
               </div>
             </details>
           )}
-          <p className="text-xs text-gray-500 mt-3">Compté depuis la mise en place du suivi : une installation est enregistrée quand la personne ouvre l'application en étant connectée.</p>
+          <p className="text-xs text-gray-500 mt-3">{tr("Compté depuis la mise en place du suivi : une installation est enregistrée quand la personne ouvre l'application en étant connectée.")}</p>
         </div>
       )}
 
@@ -993,7 +995,7 @@ export default function AdminDashboard() {
               }`}
             >
               <span>{tab.icon}</span>
-              <span>{tab.label}</span>
+              <span>{tr(tab.label)}</span>
               {tab.id === "pros" && pendingPros.length > 0 && (
                 <span className="ml-1 w-5 h-5 flex items-center justify-center text-xs font-bold text-white bg-red-500 rounded-full">{pendingPros.length}</span>
               )}
@@ -1010,36 +1012,36 @@ export default function AdminDashboard() {
                       <div className="flex items-center gap-3 mb-3">
                         <span className="text-3xl">🎖️</span>
                         <div>
-                          <h3 className="font-semibold text-blue-900">Gestion des Badges</h3>
-                          <p className="text-xs text-blue-700">Créer et assigner des badges</p>
+                          <h3 className="font-semibold text-blue-900">{tr("Gestion des badges")}</h3>
+                          <p className="text-xs text-blue-700">{tr("Créer et assigner des badges")}</p>
                         </div>
                       </div>
                       <button onClick={() => navigate("/admin/badges")} className="w-full px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors text-sm">
-                        Ouvrir
+                        {tr("Ouvrir")}
                       </button>
                     </div>
                     <div className="bg-gradient-to-br from-purple-50 to-purple-100 rounded-xl p-5 border border-purple-200">
                       <div className="flex items-center gap-3 mb-3">
                         <span className="text-3xl">🎨</span>
                         <div>
-                          <h3 className="font-semibold text-purple-900">Gestion des Logos</h3>
-                          <p className="text-xs text-purple-700">Créer et assigner des logos</p>
+                          <h3 className="font-semibold text-purple-900">{tr("Gestion des logos")}</h3>
+                          <p className="text-xs text-purple-700">{tr("Créer et assigner des logos")}</p>
                         </div>
                       </div>
                       <button onClick={() => navigate("/admin/logos")} className="w-full px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors text-sm">
-                        Ouvrir
+                        {tr("Ouvrir")}
                       </button>
                     </div>
                     <div className="bg-gradient-to-br from-red-50 to-red-100 rounded-xl p-5 border border-red-200">
                       <div className="flex items-center gap-3 mb-3">
                         <span className="text-3xl">🔍</span>
                         <div>
-                          <h3 className="font-semibold text-red-900">Contrôle IA</h3>
-                          <p className="text-xs text-red-700">Détecter les images inappropriées</p>
+                          <h3 className="font-semibold text-red-900">{tr("Contrôle IA")}</h3>
+                          <p className="text-xs text-red-700">{tr("Détecter les images inappropriées")}</p>
                         </div>
                       </div>
                       <button onClick={() => navigate("/admin/moderation")} className="w-full px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition-colors text-sm">
-                        Lancer le contrôle
+                        {tr("Lancer le contrôle")}
                       </button>
                     </div>
                     {!isSubAdmin0(userData) && (
@@ -1048,24 +1050,24 @@ export default function AdminDashboard() {
                       <div className="flex items-center gap-3 mb-3">
                         <span className="text-3xl">💕</span>
                         <div>
-                          <h3 className="font-semibold text-pink-900">Messagerie Amitié</h3>
-                          <p className="text-xs text-pink-700">Voir tous les couples liés et leurs conversations</p>
+                          <h3 className="font-semibold text-pink-900">{tr("Messagerie d'amitié")}</h3>
+                          <p className="text-xs text-pink-700">{tr("Voir tous les couples liés et leurs conversations")}</p>
                         </div>
                       </div>
                       <button onClick={() => navigate("/admin/amitie-messages")} className="w-full px-4 py-2 bg-pink-600 text-white rounded-lg hover:bg-pink-700 transition-colors text-sm">
-                        Ouvrir
+                        {tr("Ouvrir")}
                       </button>
                     </div>
                     <div className="bg-gradient-to-br from-green-50 to-green-100 rounded-xl p-5 border border-green-200">
                       <div className="flex items-center gap-3 mb-3">
                         <span className="text-3xl">👥</span>
                         <div>
-                          <h3 className="font-semibold text-green-900">Gestion Utilisateurs</h3>
-                          <p className="text-xs text-green-700">Voir et gérer tous les comptes</p>
+                          <h3 className="font-semibold text-green-900">{tr("Gestion des utilisateurs")}</h3>
+                          <p className="text-xs text-green-700">{tr("Voir et gérer tous les comptes")}</p>
                         </div>
                       </div>
                       <button onClick={() => setAdminSection("users")} className="w-full px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors text-sm">
-                        Ouvrir
+                        {tr("Ouvrir")}
                       </button>
                     </div>
                     </>
@@ -1076,19 +1078,19 @@ export default function AdminDashboard() {
               {!isSubAdmin0(userData) && (
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div className="bg-gray-50 rounded-xl p-5 border border-gray-200">
-                  <h3 className="font-semibold text-gray-800 mb-3">📊 Statistiques</h3>
-                  {statsLoading ? <p className="text-sm text-gray-500">Chargement...</p> : stats ? (
+                  <h3 className="font-semibold text-gray-800 mb-3">{tr("📊 Statistiques")}</h3>
+                  {statsLoading ? <p className="text-sm text-gray-500">{tr("Chargement...")}</p> : stats ? (
                     <div className="space-y-1.5 text-sm">
-                      <div className="flex justify-between"><span className="text-gray-600">Total utilisateurs</span><strong>{stats.totalUsers}</strong></div>
-                      <div className="flex justify-between"><span className="text-gray-600">Actifs</span><strong className="text-green-600">{stats.activeUsers}</strong></div>
-                      <div className="flex justify-between"><span className="text-gray-600">Familles</span><strong className="text-indigo-600">{stats.totalFamilies}</strong></div>
-                      <div className="flex justify-between"><span className="text-gray-600">Vivants / Défunts</span><strong>{stats.totalVivants} / {stats.totalDefunts}</strong></div>
+                      <div className="flex justify-between"><span className="text-gray-600">{tr("Total utilisateurs")}</span><strong>{stats.totalUsers}</strong></div>
+                      <div className="flex justify-between"><span className="text-gray-600">{tr("Actifs")}</span><strong className="text-green-600">{stats.activeUsers}</strong></div>
+                      <div className="flex justify-between"><span className="text-gray-600">{tr("Familles")}</span><strong className="text-indigo-600">{stats.totalFamilies}</strong></div>
+                      <div className="flex justify-between"><span className="text-gray-600">{tr("Vivants / Défunts")}</span><strong>{stats.totalVivants} / {stats.totalDefunts}</strong></div>
                     </div>
-                  ) : <p className="text-sm text-gray-500">Aucune donnée</p>}
-                  <button onClick={loadStats} className="mt-3 w-full px-3 py-1.5 bg-gray-200 hover:bg-gray-300 text-gray-700 rounded-lg text-xs transition-colors">Actualiser</button>
+                  ) : <p className="text-sm text-gray-500">{tr("Aucune donnée")}</p>}
+                  <button onClick={loadStats} className="mt-3 w-full px-3 py-1.5 bg-gray-200 hover:bg-gray-300 text-gray-700 rounded-lg text-xs transition-colors">{tr("Actualiser")}</button>
                 </div>
                 <div className="bg-gray-50 rounded-xl p-5 border border-gray-200">
-                  <h3 className="font-semibold text-gray-800 mb-3">👥 Utilisateurs récents</h3>
+                  <h3 className="font-semibold text-gray-800 mb-3">{tr("👥 Utilisateurs récents")}</h3>
                   {recentUsers.length > 0 ? (
                     <div className="space-y-2">
                       {recentUsers.slice(0, 5).map((u) => (
@@ -1103,7 +1105,7 @@ export default function AdminDashboard() {
                         </div>
                       ))}
                     </div>
-                  ) : <p className="text-sm text-gray-500">Aucun utilisateur récent</p>}
+                  ) : <p className="text-sm text-gray-500">{tr("Aucun utilisateur récent")}</p>}
                 </div>
               </div>
               )}
@@ -1114,37 +1116,37 @@ export default function AdminDashboard() {
           {adminSection === "families" && (
             <div className="space-y-4">
               <div className="flex items-center justify-between flex-wrap gap-3">
-                <h2 className="text-xl font-bold text-gray-800">👨‍👩‍👧‍👦 Toutes les Familles ({families.length})</h2>
+                <h2 className="text-xl font-bold text-gray-800">{tr("👨‍👩‍👧‍👦 Toutes les familles (")}{families.length})</h2>
                 <div className="flex gap-2 w-full sm:w-auto">
                   <input
                     type="text" value={searchFamily} onChange={e => setSearchFamily(e.target.value)}
-                    placeholder="Rechercher une famille..."
+                    placeholder={tr("Rechercher une famille...")}
                     className="px-3 py-2 border border-gray-300 rounded-lg text-sm flex-1 min-w-0 sm:min-w-[200px]"
                   />
-                  <button onClick={loadFamilies} className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 text-sm">Actualiser</button>
+                  <button onClick={loadFamilies} className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 text-sm">{tr("Actualiser")}</button>
                 </div>
               </div>
 
               {familiesLoading ? (
-                <div className="text-center py-12 text-gray-500">Chargement des familles...</div>
+                <div className="text-center py-12 text-gray-500">{tr("Chargement des familles...")}</div>
               ) : filteredFamilies.length === 0 ? (
-                <div className="text-center py-12 text-gray-500">Aucune famille trouvée</div>
+                <div className="text-center py-12 text-gray-500">{tr("Aucune famille trouvée")}</div>
               ) : (
                 <div className="space-y-3">
                   {filteredFamilies.map((fam, i) => (
                     <div key={i} className="bg-white border border-gray-200 rounded-xl p-4 hover:shadow-md transition-shadow">
-                      <div className="flex items-center justify-between mb-3">
-                        <div className="flex items-center gap-3">
-                          <div className="w-12 h-12 rounded-full bg-indigo-100 flex items-center justify-center text-indigo-600 font-bold text-lg">
+                      <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
+                        <div className="flex min-w-0 max-w-full items-center gap-3">
+                          <div className="w-12 h-12 flex-shrink-0 rounded-full bg-indigo-100 flex items-center justify-center text-indigo-600 font-bold text-lg">
                             {fam.nomFamille?.charAt(0) || "?"}
                           </div>
                           <div>
-                            <h3 className="font-bold text-gray-900 text-lg">Famille {fam.nomFamille}</h3>
-                            <p className="text-sm text-gray-500">{fam.memberCount} membre{fam.memberCount > 1 ? "s" : ""}</p>
+                            <h3 className="font-bold text-gray-900 text-lg">{tr("Famille")}{" "}{fam.nomFamille}</h3>
+                            <p className="text-sm text-gray-500">{tr(fam.memberCount > 1 ? "{n} membres" : "{n} membre", { n: fam.memberCount })}</p>
                           </div>
                         </div>
                         <span className="px-3 py-1 bg-indigo-100 text-indigo-700 text-xs font-medium rounded-full">
-                          {fam.memberCount} membres
+                          {fam.memberCount}{" "}{tr("membres")}
                         </span>
                       </div>
                       <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2">
@@ -1156,7 +1158,7 @@ export default function AdminDashboard() {
                           </div>
                         ))}
                         {fam.memberCount > 6 && (
-                          <div className="text-xs text-gray-500 p-2">+{fam.memberCount - 6} autres...</div>
+                          <div className="text-xs text-gray-500 p-2">+{fam.memberCount - 6}{" "}{tr("autres...")}</div>
                         )}
                       </div>
                     </div>
@@ -1170,14 +1172,14 @@ export default function AdminDashboard() {
           {adminSection === "couples" && (
             <div className="space-y-4">
               <div className="flex items-center justify-between flex-wrap gap-3">
-                <h2 className="text-xl font-bold text-gray-800">💑 Tous les Couples ({couples.length})</h2>
+                <h2 className="text-xl font-bold text-gray-800">{tr("💑 Tous les couples (")}{couples.length})</h2>
                 <div className="flex gap-2 w-full sm:w-auto">
                   <input
                     type="text" value={searchCouple} onChange={e => setSearchCouple(e.target.value)}
-                    placeholder="Rechercher un couple..."
+                    placeholder={tr("Rechercher un couple...")}
                     className="px-3 py-2 border border-gray-300 rounded-lg text-sm flex-1 min-w-0 sm:min-w-[200px]"
                   />
-                  <button onClick={loadCouples} className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 text-sm">Actualiser</button>
+                  <button onClick={loadCouples} className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 text-sm">{tr("Actualiser")}</button>
                 </div>
               </div>
 
@@ -1185,22 +1187,22 @@ export default function AdminDashboard() {
               <div className="grid grid-cols-3 gap-3">
                 <div className="bg-green-50 border border-green-200 rounded-lg p-3 text-center">
                   <div className="text-2xl font-bold text-green-700">{couples.filter(c => c.status === 'active').length}</div>
-                  <div className="text-xs text-green-600">Actifs</div>
+                  <div className="text-xs text-green-600">{tr("Actifs")}</div>
                 </div>
                 <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-3 text-center">
                   <div className="text-2xl font-bold text-yellow-700">{couples.filter(c => c.status === 'pending').length}</div>
-                  <div className="text-xs text-yellow-600">En attente</div>
+                  <div className="text-xs text-yellow-600">{tr("En attente")}</div>
                 </div>
                 <div className="bg-gray-50 border border-gray-200 rounded-lg p-3 text-center">
                   <div className="text-2xl font-bold text-gray-700">{couples.length}</div>
-                  <div className="text-xs text-gray-600">Total</div>
+                  <div className="text-xs text-gray-600">{tr("Total")}</div>
                 </div>
               </div>
 
               {couplesLoading ? (
-                <div className="text-center py-12 text-gray-500">Chargement des couples...</div>
+                <div className="text-center py-12 text-gray-500">{tr("Chargement des couples...")}</div>
               ) : filteredCouples.length === 0 ? (
-                <div className="text-center py-12 text-gray-500">Aucun couple trouvé</div>
+                <div className="text-center py-12 text-gray-500">{tr("Aucun couple trouvé")}</div>
               ) : (
                 <div className="space-y-3">
                   {filteredCouples.map((c) => (
@@ -1233,10 +1235,10 @@ export default function AdminDashboard() {
                           <span className={`px-3 py-1 text-xs font-medium rounded-full ${
                             c.status === 'active' ? 'bg-green-100 text-green-700' : 'bg-yellow-100 text-yellow-700'
                           }`}>
-                            {c.status === 'active' ? 'Confirmé' : 'En attente'}
+                            {c.status === 'active' ? tr("Confirmé") : tr("En attente")}
                           </span>
                           {c.numeroMariageMairie && (
-                            <span className="text-xs text-gray-500">N° Mariage: {c.numeroMariageMairie}</span>
+                            <span className="text-xs text-gray-500">{tr("N° de mariage :")}{" "}{c.numeroMariageMairie}</span>
                           )}
                           <span className="text-xs text-gray-400">{new Date(c.created_at).toLocaleDateString("fr-FR")}</span>
                         </div>
@@ -1252,14 +1254,14 @@ export default function AdminDashboard() {
           {adminSection === "parent-child" && (
             <div className="space-y-4">
               <div className="flex items-center justify-between flex-wrap gap-3">
-                <h2 className="text-xl font-bold text-gray-800">👶 Liens Parent-Enfant ({parentChildLinks.length})</h2>
+                <h2 className="text-xl font-bold text-gray-800">{tr("👶 Liens parent-enfant (")}{parentChildLinks.length})</h2>
                 <div className="flex gap-2 w-full sm:w-auto">
                   <input
                     type="text" value={searchPC} onChange={e => setSearchPC(e.target.value)}
-                    placeholder="Rechercher..."
+                    placeholder={tr("Rechercher...")}
                     className="px-3 py-2 border border-gray-300 rounded-lg text-sm flex-1 min-w-0 sm:min-w-[200px]"
                   />
-                  <button onClick={loadParentChildLinks} className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 text-sm">Actualiser</button>
+                  <button onClick={loadParentChildLinks} className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 text-sm">{tr("Actualiser")}</button>
                 </div>
               </div>
 
@@ -1267,22 +1269,22 @@ export default function AdminDashboard() {
               <div className="grid grid-cols-3 gap-3">
                 <div className="bg-green-50 border border-green-200 rounded-lg p-3 text-center">
                   <div className="text-2xl font-bold text-green-700">{parentChildLinks.filter(l => l.status === 'active').length}</div>
-                  <div className="text-xs text-green-600">Actifs</div>
+                  <div className="text-xs text-green-600">{tr("Actifs")}</div>
                 </div>
                 <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-3 text-center">
                   <div className="text-2xl font-bold text-yellow-700">{parentChildLinks.filter(l => l.status === 'pending').length}</div>
-                  <div className="text-xs text-yellow-600">En attente</div>
+                  <div className="text-xs text-yellow-600">{tr("En attente")}</div>
                 </div>
                 <div className="bg-gray-50 border border-gray-200 rounded-lg p-3 text-center">
                   <div className="text-2xl font-bold text-gray-700">{parentChildLinks.length}</div>
-                  <div className="text-xs text-gray-600">Total</div>
+                  <div className="text-xs text-gray-600">{tr("Total")}</div>
                 </div>
               </div>
 
               {pcLoading ? (
-                <div className="text-center py-12 text-gray-500">Chargement des liens...</div>
+                <div className="text-center py-12 text-gray-500">{tr("Chargement des liens...")}</div>
               ) : filteredPC.length === 0 ? (
-                <div className="text-center py-12 text-gray-500">Aucun lien trouvé</div>
+                <div className="text-center py-12 text-gray-500">{tr("Aucun lien trouvé")}</div>
               ) : (
                 <div className="space-y-3">
                   {filteredPC.map((link) => (
@@ -1294,7 +1296,7 @@ export default function AdminDashboard() {
                             {link.parent?.prenom?.charAt(0) || "P"}
                           </div>
                           <div>
-                            <div className="text-xs text-gray-500 uppercase font-medium">{link.parentType === 'mere' ? 'Mère' : 'Père'}</div>
+                            <div className="text-xs text-gray-500 uppercase font-medium">{link.parentType === 'mere' ? tr("Mère") : tr("Père")}</div>
                             <div className="font-medium text-gray-900 text-sm">{link.parent?.prenom || link.parentNumeroH} {link.parent?.nomFamille || ""}</div>
                             <div className="text-xs text-gray-500">{link.parentNumeroH}</div>
                           </div>
@@ -1307,7 +1309,7 @@ export default function AdminDashboard() {
                             {link.child?.prenom?.charAt(0) || "E"}
                           </div>
                           <div>
-                            <div className="text-xs text-gray-500 uppercase font-medium">Enfant</div>
+                            <div className="text-xs text-gray-500 uppercase font-medium">{tr("Enfant")}</div>
                             <div className="font-medium text-gray-900 text-sm">{link.child?.prenom || link.childNumeroH} {link.child?.nomFamille || ""}</div>
                             <div className="text-xs text-gray-500">{link.childNumeroH}</div>
                           </div>
@@ -1317,10 +1319,10 @@ export default function AdminDashboard() {
                           <span className={`px-3 py-1 text-xs font-medium rounded-full ${
                             link.status === 'active' ? 'bg-green-100 text-green-700' : 'bg-yellow-100 text-yellow-700'
                           }`}>
-                            {link.status === 'active' ? 'Confirmé' : 'En attente'}
+                            {link.status === 'active' ? tr("Confirmé") : tr("En attente")}
                           </span>
-                          {link.codeLiaison && <span className="text-xs text-gray-500">Code: {link.codeLiaison}</span>}
-                          {link.numeroMaternite && <span className="text-xs text-gray-500">N° Mat: {link.numeroMaternite}</span>}
+                          {link.codeLiaison && <span className="text-xs text-gray-500">{tr("Code :")}{" "}{link.codeLiaison}</span>}
+                          {link.numeroMaternite && <span className="text-xs text-gray-500">{tr("N° de maternité :")}{" "}{link.numeroMaternite}</span>}
                           <span className="text-xs text-gray-400">{new Date(link.created_at).toLocaleDateString("fr-FR")}</span>
                         </div>
                       </div>
@@ -1340,21 +1342,21 @@ export default function AdminDashboard() {
                   reçoit le lien de son application, se connecte et installe */}
               <div className="bg-white rounded-2xl border border-teal-200 shadow-sm p-4 flex flex-col sm:flex-row sm:items-center gap-3">
                 <div className="flex-1">
-                  <div className="font-bold text-gray-900">➕ Créer un compte pro pour un établissement</div>
-                  <div className="text-xs text-gray-500">Nom, secteur et téléphone ou e-mail suffisent. Vous lui envoyez le lien de son application : il se connecte avec ce téléphone / cet e-mail et installe.</div>
+                  <div className="font-bold text-gray-900">{tr("➕ Créer un compte pro pour un établissement")}</div>
+                  <div className="text-xs text-gray-500">{tr("Nom, secteur et téléphone ou e-mail suffisent. Vous lui envoyez le lien de son application : il se connecte avec ce téléphone / cet e-mail et installe.")}</div>
                 </div>
-                <button onClick={() => setCreerPro(true)} className="px-4 py-2.5 rounded-xl bg-teal-600 text-white font-bold text-sm">Créer un compte pro</button>
+                <button onClick={() => setCreerPro(true)} className="px-4 py-2.5 rounded-xl bg-teal-600 text-white font-bold text-sm">{tr("Créer un compte pro")}</button>
               </div>
 
               {/* ── PANORAMA DES TYPES DE COMPTES ── */}
               <div className="bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden">
                 <div className="px-5 py-4 border-b border-gray-100 flex items-center justify-between">
                   <div>
-                    <h3 className="text-base font-bold text-gray-900">🗂️ Panorama des types de comptes professionnels</h3>
-                    <p className="text-xs text-gray-500 mt-0.5">15 types disponibles — tous ont un espace pro (rendez-vous / historique / profil)</p>
+                    <h3 className="text-base font-bold text-gray-900">{tr("🗂️ Panorama des types de comptes professionnels")}</h3>
+                    <p className="text-xs text-gray-500 mt-0.5">{tr("15 types disponibles — tous ont un espace pro (rendez-vous / historique / profil)")}</p>
                   </div>
                   <span className="px-3 py-1 bg-indigo-50 text-indigo-700 rounded-full text-xs font-bold border border-indigo-200">
-                    {allPros.length} comptes au total
+                    {allPros.length}{" "}{tr("comptes au total")}
                   </span>
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-0 divide-y divide-gray-100 sm:divide-x sm:divide-y-0" style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(min(100%,260px),1fr))" }}>
@@ -1386,25 +1388,25 @@ export default function AdminDashboard() {
                         <span className="text-2xl flex-shrink-0 mt-0.5">{t.icon}</span>
                         <div className="flex-1 min-w-0">
                           <div className="flex items-start justify-between gap-1">
-                            <span className="font-semibold text-gray-900 text-sm leading-tight">{t.label}</span>
+                            <span className="font-semibold text-gray-900 text-sm leading-tight">{tr(t.label)}</span>
                             <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-gray-100 text-gray-600 flex-shrink-0">{total}</span>
                           </div>
                           <div className="text-xs text-gray-400 mt-0.5">{t.service}</div>
                           <div className="flex flex-wrap gap-1 mt-2">
                             {pending > 0 && (
-                              <span className="text-xs px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200 font-medium">{pending} en attente</span>
+                              <span className="text-xs px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200 font-medium">{pending}{" "}{tr("en attente")}</span>
                             )}
                             {approved > 0 && (
-                              <span className="text-xs px-2 py-0.5 rounded-full bg-green-50 text-green-700 border border-green-200 font-medium">{approved} approuvés</span>
+                              <span className="text-xs px-2 py-0.5 rounded-full bg-green-50 text-green-700 border border-green-200 font-medium">{approved}{" "}{tr("approuvés")}</span>
                             )}
                             {active > 0 && (
-                              <span className="text-xs px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 border border-blue-200 font-medium">{active} actifs</span>
+                              <span className="text-xs px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 border border-blue-200 font-medium">{active}{" "}{tr("actifs")}</span>
                             )}
                           </div>
                           <div className="flex flex-wrap gap-1 mt-2">
-                            <span className="text-xs px-2 py-0.5 rounded bg-indigo-50 text-indigo-600 font-medium">✓ Espace Pro</span>
+                            <span className="text-xs px-2 py-0.5 rounded bg-indigo-50 text-indigo-600 font-medium">{tr("✓ Espace pro")}</span>
                             {t.gestionInterne && (
-                              <span className="text-xs px-2 py-0.5 rounded bg-teal-50 text-teal-700 font-medium">✓ Gestion Interne</span>
+                              <span className="text-xs px-2 py-0.5 rounded bg-teal-50 text-teal-700 font-medium">{tr("✓ Gestion interne")}</span>
                             )}
                           </div>
                         </div>
@@ -1413,15 +1415,15 @@ export default function AdminDashboard() {
                   })}
                 </div>
                 <div className="px-5 py-3 bg-blue-50 border-t border-blue-100 flex flex-wrap gap-4 text-xs text-blue-700">
-                  <span>✓ <strong>Espace Pro</strong> : dashboard rendez-vous, historique, profil (tous les 15 types)</span>
-                  <span>✓ <strong>Gestion Interne</strong> : patients/élèves, personnel, facturation, ordonnances </span>
-                  <span>💰 <strong>Abonnement par mois</strong>, après 3 mois gratuits : Gestion Interne 20 000 GNF (écoles 15 000) · Visibilité 10 000 à 20 000 GNF · ONG 1 000</span>
+                  <span>✓ <strong>{tr("Espace Pro")}</strong>{" "}{tr(": rendez-vous, historique, profil (les 15 types)")}</span>
+                  <span>✓ <strong>{tr("Gestion Interne")}</strong>{" "}{tr(": patients/élèves, personnel, facturation, ordonnances")}{" "}</span>
+                  <span>💰 <strong>{tr("Abonnement par mois")}</strong>{tr(", après 3 mois gratuits : Gestion interne 20 000 GNF (écoles 15 000) · Visibilité 10 000 à 20 000 GNF · ONG 1 000")}</span>
                 </div>
               </div>
 
               <div className="flex items-center justify-between flex-wrap gap-3">
                 <h2 className="text-xl font-bold text-gray-800">
-                  📋 Comptes Professionnels
+                  {tr("📋 Comptes professionnels")}
                   {pendingPros.length > 0 && (
                     <span className="ml-2 inline-flex items-center justify-center w-7 h-7 text-sm font-bold text-white bg-red-500 rounded-full">{pendingPros.length}</span>
                   )}
@@ -1430,9 +1432,9 @@ export default function AdminDashboard() {
                   <button
                     onClick={checkExpiredSubscriptions}
                     className="px-3 py-1.5 bg-orange-500 hover:bg-orange-600 text-white text-xs font-semibold rounded-lg"
-                    title="Marquer comme 'en retard' les abonnements dont la date est dépassée"
+                    title={tr("Marquer comme 'en retard' les abonnements dont la date est dépassée")}
                   >
-                    🔍 Vérifier expirations
+                    {tr("🔍 Vérifier les expirations")}
                   </button>
                   {["pending", "approved", "rejected", "all", "desactives"].map((f) => (
                     <button
@@ -1446,14 +1448,14 @@ export default function AdminDashboard() {
                       }`}
                     >
                       {f === "pending"
-                        ? "En attente"
+                        ? tr("En attente")
                         : f === "approved"
-                        ? "Approuvés"
+                        ? tr("Approuvés")
                         : f === "rejected"
-                        ? "Rejetés"
+                        ? tr("Refusés")
                         : f === "desactives"
-                        ? "Désactivés"
-                        : "Tous"}
+                        ? tr("Désactivés")
+                        : tr("Tous")}
                     </button>
                   ))}
                 </div>
@@ -1468,10 +1470,10 @@ export default function AdminDashboard() {
                     <div className="flex items-center gap-2 mb-3">
                       <span className="text-xl">💰</span>
                       <h3 className="font-bold text-red-800 text-base">
-                        Essais expirés — À facturer
+                        {tr("Essais expirés — À facturer")}
                         <span className="ml-2 inline-flex items-center justify-center w-6 h-6 text-xs font-bold text-white bg-red-600 rounded-full">{expiredTrials.length}</span>
                       </h3>
-                      <span className="ml-auto text-xs text-red-600 font-medium">Visibles, mais accès limité jusqu'au paiement. Vous seul décidez de bloquer.</span>
+                      <span className="ml-auto text-xs text-red-600 font-medium">{tr("Visibles, mais accès limité jusqu'au paiement. Vous seul décidez de bloquer.")}</span>
                     </div>
                     <div className="space-y-2">
                       {expiredTrials.map(pro => {
@@ -1487,8 +1489,8 @@ export default function AdminDashboard() {
                                 {" • "}{pro.city || "?"}
                               </div>
                               <div className="text-xs text-red-600 font-medium mt-0.5">
-                                Propriétaire : {pro.ownerNumeroH}
-                                {expiry && <span className="ml-2">· Expiré le {expiry.toLocaleDateString("fr-FR")}</span>}
+                                {tr("Propriétaire :")}{" "}{pro.ownerNumeroH}
+                                {expiry && <span className="ml-2">{tr("· Expiré le")}{" "}{expiry.toLocaleDateString("fr-FR")}</span>}
                               </div>
                             </div>
                             <div className="flex flex-wrap gap-2 flex-shrink-0">
@@ -1496,17 +1498,17 @@ export default function AdminDashboard() {
                                 onClick={() => updateSubscriptionStatus(pro.id, "active", false)}
                                 className="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-lg"
                               >
-                                ✅ Confirmer paiement
+                                {tr("✅ Confirmer le paiement")}
                               </button>
                               <button
                                 onClick={() => {
-                                  if (window.confirm(`Suspendre définitivement "${pro.name}" pour impayé ?`)) {
+                                  if (window.confirm(tr("Suspendre « {nom} » pour impayé ?", { nom: pro.name }))) {
                                     updateSubscriptionStatus(pro.id, "blocked");
                                   }
                                 }}
                                 className="px-3 py-1.5 bg-red-600 hover:bg-red-700 text-white text-xs font-semibold rounded-lg"
                               >
-                                ⛔ Suspendre
+                                {tr("⛔ Suspendre")}
                               </button>
                             </div>
                           </div>
@@ -1519,7 +1521,7 @@ export default function AdminDashboard() {
 
               {(proFilter === "pending" ? pendingPros : allPros).length === 0 ? (
                 <div className="text-center py-8 text-gray-500">
-                  {proFilter === "pending" ? "Aucune demande en attente" : "Aucun compte trouvé"}
+                  {proFilter === "pending" ? tr("Aucune demande en attente") : tr("Aucun compte trouvé")}
                 </div>
               ) : (
                 <div className="space-y-3">
@@ -1531,18 +1533,18 @@ export default function AdminDashboard() {
                         </div>
                         <button type="button" onClick={() => setIdentiteAModifier(pro)}
                           className="text-[11px] font-semibold text-blue-700 hover:underline whitespace-nowrap">
-                          ✏️ Nom / logo
+                          {tr("✏️ Nom / logo")}
                         </button>
                       </div>
                       <div className="flex-1 min-w-0">
                         <div className="font-bold text-gray-900 flex items-center gap-2 flex-wrap">
                           {pro.name}
                           {isFormuleRdv(pro)
-                            ? <span className="text-[11px] px-2 py-0.5 rounded-full bg-blue-100 text-blue-700 font-semibold">📅 Rendez-vous</span>
-                            : <span className="text-[11px] px-2 py-0.5 rounded-full bg-teal-100 text-teal-700 font-semibold">🔧 Gestion Interne{!pro.planType ? " (ancien compte)" : ""}</span>}
+                            ? <span className="text-[11px] px-2 py-0.5 rounded-full bg-blue-100 text-blue-700 font-semibold">{tr("📅 Rendez-vous")}</span>
+                            : <span className="text-[11px] px-2 py-0.5 rounded-full bg-teal-100 text-teal-700 font-semibold">{tr("🔧 Gestion interne")}{!pro.planType ? tr(" (ancien compte)") : ""}</span>}
                           <button type="button" onClick={() => changerFormule(pro)}
                             className="text-[11px] font-semibold text-blue-700 hover:underline whitespace-nowrap">
-                            ⇄ Changer la formule
+                            {tr("⇄ Changer la formule")}
                           </button>
                         </div>
                         <div className="text-sm text-gray-600">
@@ -1551,22 +1553,22 @@ export default function AdminDashboard() {
                           {" • "}{pro.city || "?"}, {pro.country || ""}
                         </div>
                         <div className="text-xs text-gray-400 mt-1">
-                          Propriétaire: {pro.ownerNumeroH} • {new Date(pro.created_at).toLocaleDateString("fr-FR")}
+                          {tr("Propriétaire :")}{" "}{pro.ownerNumeroH} • {new Date(pro.created_at).toLocaleDateString("fr-FR")}
                         </div>
                         {pro.status === "approved" && pro.type !== "moftal_vendor" && (() => {
                           const droits = droitsEchange[pro.ownerNumeroH] || [];
                           return (
                             <div className="mt-1 text-xs text-gray-600 flex items-center gap-x-2 gap-y-1 flex-wrap">
-                              <span>🛒 Publier dans Échange :</span>
+                              <span>{tr("🛒 Publier dans Échange :")}</span>
                               {droits.length
                                 ? SECTEURS_ECHANGE.filter((s) => droits.some((d) => d.secteur === s.id)).map((s) => {
                                     const d = droits.find((x) => x.secteur === s.id)!;
-                                    return <strong key={s.id} className={d.paye ? "text-emerald-700" : "text-amber-700"}>{s.label} {d.paye ? (d.essai ? "✓ 3 mois gratuits" : "✓ payé") : "(à payer)"}</strong>;
+                                    return <strong key={s.id} className={d.paye ? "text-emerald-700" : "text-amber-700"}>{tr(s.label)} {d.paye ? (d.essai ? tr("✓ 3 mois gratuits") : tr("✓ payé")) : tr("(à payer)")}</strong>;
                                   })
-                                : <strong className="text-gray-500">non autorisé</strong>}
+                                : <strong className="text-gray-500">{tr("non autorisé")}</strong>}
                               <button type="button" onClick={() => setDroitsAModifier(pro)}
                                 className="text-[11px] font-semibold text-emerald-700 hover:underline whitespace-nowrap">
-                                {droits.length ? "✏️ Modifier" : "✅ Donner le droit"}
+                                {droits.length ? tr("✏️ Modifier") : tr("✅ Donner le droit")}
                               </button>
                             </div>
                           );
@@ -1579,7 +1581,7 @@ export default function AdminDashboard() {
                           const isExpired = expiry ? expiry < now : false;
                           return (
                             <div className="mt-1 text-xs text-gray-600">
-                              Abonnement:{" "}
+                              {tr("Abonnement :")}{" "}
                               <strong className={
                                 pro.subscriptionStatus === "active" ? (expiringSoon ? "text-orange-600" : "text-green-700")
                                 : pro.subscriptionStatus === "blocked" ? "text-red-700"
@@ -1587,14 +1589,14 @@ export default function AdminDashboard() {
                                 : "text-gray-600"
                               }>
                                 {pro.subscriptionStatus === "active"
-                                  ? expiringSoon ? `⚠️ ${pro.isTrial ? "Essai" : "Actif"} – expire dans ${daysLeft}j` : pro.isTrial ? "🎁 Essai gratuit" : "✅ Actif"
-                                  : pro.subscriptionStatus === "blocked" ? "⛔ Suspendu (impayé)"
-                                  : pro.subscriptionStatus === "overdue" ? (expiry && now.getTime() - expiry.getTime() > 90 * 86400000 ? "⏰ Plus de 3 mois d'impayé — à vous de décider" : pro.isTrial ? "💰 Essai expiré — À facturer" : "⚠️ En retard de paiement")
-                                  : "🧾 Jamais payé"}
+                                  ? expiringSoon ? pro.isTrial ? tr("⚠️ Essai — fin dans {n} j", { n: daysLeft }) : tr("⚠️ Actif — fin dans {n} j", { n: daysLeft }) : pro.isTrial ? tr("🎁 Essai gratuit") : tr("✅ Actif")
+                                  : pro.subscriptionStatus === "blocked" ? tr("⛔ Suspendu (impayé)")
+                                  : pro.subscriptionStatus === "overdue" ? (expiry && now.getTime() - expiry.getTime() > 90 * 86400000 ? tr("⏰ Plus de 3 mois d'impayé — à vous de décider") : pro.isTrial ? tr("💰 Essai expiré — À facturer") : tr("⚠️ En retard de paiement"))
+                                  : tr("🧾 Jamais payé")}
                               </strong>
                               {expiry && (
                                 <span className={`ml-1 ${isExpired ? "text-red-500 font-semibold" : "text-gray-500"}`}>
-                                  ({isExpired ? "expiré le" : "jusqu'au"} {expiry.toLocaleDateString("fr-FR")})
+                                  ({isExpired ? tr("expiré le") : tr("jusqu'au")} {expiry.toLocaleDateString("fr-FR")})
                                 </span>
                               )}
                             </div>
@@ -1616,23 +1618,23 @@ export default function AdminDashboard() {
                             <button
                               onClick={() => handleGrantVisibility(pro.id, false)}
                               className="min-h-[36px] px-3 py-1.5 bg-amber-500 hover:bg-amber-600 text-white text-xs font-semibold rounded-lg transition-colors"
-                              title="Retirer la visibilité au petit admin"
+                              title={tr("Retirer la visibilité à l'admin délégué")}
                             >
-                              🔒 Retirer visibilité admin délégué
+                              {tr("🔒 Retirer à l'admin délégué")}
                             </button>
                           ) : (
                             <button
                               onClick={() => handleGrantVisibility(pro.id, true)}
                               className="min-h-[36px] px-3 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold rounded-lg transition-colors"
-                              title="Accorder la visibilité au petit admin"
+                              title={tr("Accorder la visibilité à l'admin délégué")}
                             >
-                              🔓 Accorder visibilité admin délégué
+                              {tr("🔓 Montrer à l'admin délégué")}
                             </button>
                           )
                         )}
                         {/* Badge si visible par l'admin délégué */}
                         {isSuperAdmin7(userData) && pro.grantedToSubAdmin && (
-                          <span className="self-center text-xs text-indigo-700 font-medium">✓ Vu par admin délégué</span>
+                          <span className="self-center text-xs text-indigo-700 font-medium">{tr("✓ Vu par l'admin délégué")}</span>
                         )}
                         {pro.justificatifDocument && (
                           <button
@@ -1640,13 +1642,13 @@ export default function AdminDashboard() {
                             onClick={() => window.open(pro.justificatifDocument!, "_blank")}
                             className="min-h-[40px] px-4 py-2 bg-slate-600 hover:bg-slate-700 text-white text-sm font-medium rounded-lg transition-colors"
                           >
-                            Voir le justificatif
+                            {tr("Voir le justificatif")}
                           </button>
                         )}
                         {pro.status === "pending" && (
                           <>
-                            <button onClick={() => handleApprove(pro.id)} className="min-h-[40px] px-4 py-2 bg-green-600 hover:bg-green-700 text-white text-sm font-semibold rounded-lg transition-colors">Approuver</button>
-                            <button onClick={() => handleReject(pro.id)} className="min-h-[40px] px-4 py-2 bg-red-600 hover:bg-red-700 text-white text-sm font-semibold rounded-lg transition-colors">Rejeter</button>
+                            <button onClick={() => handleApprove(pro.id)} className="min-h-[40px] px-4 py-2 bg-green-600 hover:bg-green-700 text-white text-sm font-semibold rounded-lg transition-colors">{tr("Approuver")}</button>
+                            <button onClick={() => handleReject(pro.id)} className="min-h-[40px] px-4 py-2 bg-red-600 hover:bg-red-700 text-white text-sm font-semibold rounded-lg transition-colors">{tr("Rejeter")}</button>
                           </>
                         )}
                         {pro.status === "approved" && (() => {
@@ -1656,7 +1658,7 @@ export default function AdminDashboard() {
                           return (
                             <>
                               <span className="px-3 py-1.5 bg-green-100 text-green-700 text-sm font-medium rounded-full">
-                                ✓ Approuvé
+                                {tr("✓ Approuvé")}
                               </span>
                               <div className="flex flex-wrap gap-1.5">
                                 {isCurrentlyActive ? (
@@ -1664,25 +1666,25 @@ export default function AdminDashboard() {
                                     onClick={() => updateSubscriptionStatus(pro.id, "active", true)}
                                     className="px-3 py-1.5 bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold rounded-lg"
                                   >
-                                    🔄 Renouveler (+1 mois)
+                                    {tr("🔄 Renouveler (+1 mois)")}
                                   </button>
                                 ) : (
                                   <button
                                     onClick={() => updateSubscriptionStatus(pro.id, "active", false)}
                                     className="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold rounded-lg"
                                   >
-                                    ✅ Activer 1 mois (payé)
+                                    {tr("✅ Activer 1 mois (payé)")}
                                   </button>
                                 )}
                                 <button
                                   onClick={() => {
-                                    if (window.confirm(`Suspendre le compte "${pro.name}" pour impayé ?`)) {
+                                    if (window.confirm(tr("Suspendre « {nom} » pour impayé ?", { nom: pro.name }))) {
                                       updateSubscriptionStatus(pro.id, "blocked");
                                     }
                                   }}
                                   className="px-3 py-1.5 bg-red-600 hover:bg-red-700 text-white text-xs font-semibold rounded-lg"
                                 >
-                                  ⛔ Suspendre
+                                  {tr("⛔ Suspendre")}
                                 </button>
                               </div>
                             </>
@@ -1690,23 +1692,23 @@ export default function AdminDashboard() {
                         })()}
                         {pro.status === "rejected" && (
                           <>
-                            <span className="px-3 py-1.5 bg-red-100 text-red-700 text-sm font-medium rounded-full">Rejeté</span>
+                            <span className="px-3 py-1.5 bg-red-100 text-red-700 text-sm font-medium rounded-full">{tr("Rejeté")}</span>
                             <button
                               onClick={() => {
-                                if (window.confirm(`Approuver le compte "${pro.name}" (rejeté par erreur) ?`)) handleApprove(pro.id);
+                                if (window.confirm(tr("Approuver « {nom} » (refusé par erreur) ?", { nom: pro.name }))) handleApprove(pro.id);
                               }}
                               className="min-h-[40px] px-4 py-2 bg-green-600 hover:bg-green-700 text-white text-sm font-semibold rounded-lg transition-colors"
                             >
-                              ✓ Approuver
+                              {tr("✓ Approuver")}
                             </button>
                           </>
                         )}
                         <button
                           onClick={() => handleDeletePro(pro.id, pro.name)}
                           className="min-h-[36px] px-3 py-1.5 bg-white hover:bg-red-50 text-red-700 border border-red-300 text-xs font-semibold rounded-lg transition-colors"
-                          title="Supprimer définitivement ce compte professionnel et toutes ses données"
+                          title={tr("Supprimer définitivement ce compte professionnel et toutes ses données")}
                         >
-                          🗑️ Supprimer définitivement
+                          {tr("🗑️ Supprimer définitivement")}
                         </button>
                       </div>
                     </div>
@@ -1720,14 +1722,14 @@ export default function AdminDashboard() {
           {adminSection === "annonces" && (
             <div className="space-y-4">
               <div className="flex items-center justify-between flex-wrap gap-3">
-                <h2 className="text-xl font-bold text-gray-800">📢 Toutes les Annonces ({publications.length})</h2>
-                <button onClick={loadPublications} className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 text-sm">Actualiser</button>
+                <h2 className="text-xl font-bold text-gray-800">{tr("📢 Toutes les annonces (")}{publications.length})</h2>
+                <button onClick={loadPublications} className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 text-sm">{tr("Actualiser")}</button>
               </div>
 
               {publicationsLoading ? (
-                <div className="text-center py-12 text-gray-500">Chargement des annonces...</div>
+                <div className="text-center py-12 text-gray-500">{tr("Chargement des annonces...")}</div>
               ) : publications.length === 0 ? (
-                <div className="text-center py-12 text-gray-500">Aucune annonce trouvée</div>
+                <div className="text-center py-12 text-gray-500">{tr("Aucune annonce trouvée")}</div>
               ) : (
                 <div className="space-y-3">
                   {publications.map((pub) => (
@@ -1738,7 +1740,7 @@ export default function AdminDashboard() {
                             <span className="font-semibold text-gray-900">{pub.titre}</span>
                             <span className="px-2 py-0.5 text-xs font-medium rounded-full bg-indigo-100 text-indigo-700">{pub.type}</span>
                             {!pub.is_active && (
-                              <span className="px-2 py-0.5 text-xs font-medium rounded-full bg-gray-100 text-gray-500">Inactive</span>
+                              <span className="px-2 py-0.5 text-xs font-medium rounded-full bg-gray-100 text-gray-500">{tr("Inactive")}</span>
                             )}
                           </div>
                           <div className="text-sm text-gray-600 mt-1">{pub.contenu}</div>
@@ -1761,8 +1763,8 @@ export default function AdminDashboard() {
           {adminSection === "echange-produits" && (
             <div className="space-y-4">
               <div className="flex items-center justify-between flex-wrap gap-3">
-                <h2 className="text-xl font-bold text-gray-800">🔄 Publications Échange ({exchangeProducts.length})</h2>
-                <button onClick={loadExchangeProducts} className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 text-sm">Actualiser</button>
+                <h2 className="text-xl font-bold text-gray-800">{tr("🔄 Publications Échange (")}{exchangeProducts.length})</h2>
+                <button onClick={loadExchangeProducts} className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 text-sm">{tr("Actualiser")}</button>
               </div>
 
               {/* Trier par secteur + rechercher par nom */}
@@ -1777,7 +1779,7 @@ export default function AdminDashboard() {
                       onClick={() => setEchangeFiltreSecteur(sec.id)}
                       className={`px-3 py-1.5 rounded-full text-sm font-semibold border transition-colors ${actif ? "bg-cyan-600 text-white border-cyan-600" : "bg-white text-gray-700 border-gray-200 hover:border-gray-400"}`}
                     >
-                      {sec.icone} {sec.label} ({n})
+                      {sec.icone} {tr(sec.label)} ({n})
                     </button>
                   );
                 })}
@@ -1786,7 +1788,7 @@ export default function AdminDashboard() {
                 type="search"
                 value={echangeRecherche}
                 onChange={e => setEchangeRecherche(e.target.value)}
-                placeholder="Rechercher un produit (riz, fonio, valise…)"
+                placeholder={tr("Rechercher un produit (riz, fonio, valise…)")}
                 className="w-full px-4 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-cyan-200"
               />
 
@@ -1796,8 +1798,8 @@ export default function AdminDashboard() {
                   (echangeFiltreSecteur === "tous" || p.category === echangeFiltreSecteur) &&
                   (!q || [p.title, p.subcategory, p.description].join(" ").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").includes(q))
                 );
-                if (exchangeProductsLoading) return <div className="text-center py-12 text-gray-500">Chargement des publications...</div>;
-                if (liste.length === 0) return <div className="text-center py-12 text-gray-500">Aucune publication trouvée</div>;
+                if (exchangeProductsLoading) return <div className="text-center py-12 text-gray-500">{tr("Chargement des publications...")}</div>;
+                if (liste.length === 0) return <div className="text-center py-12 text-gray-500">{tr("Aucune publication trouvée")}</div>;
                 return (
                   <div className="space-y-3">
                     {liste.map((p) => {
@@ -1824,7 +1826,7 @@ export default function AdminDashboard() {
                             </div>
                           </div>
                           <div className="flex items-center gap-2 flex-wrap mt-3">
-                            <label className="text-xs font-semibold text-gray-600" htmlFor={`secteur-${p.id}`}>Secteur :</label>
+                            <label className="text-xs font-semibold text-gray-600" htmlFor={`secteur-${p.id}`}>{tr("Secteur :")}</label>
                             <select
                               id={`secteur-${p.id}`}
                               value={p.category || ""}
@@ -1839,15 +1841,15 @@ export default function AdminDashboard() {
                                 <option value={p.category || ""}>{p.category || "—"}</option>
                               )}
                               {SECTEURS_ECHANGE_ADMIN.map(sec => (
-                                <option key={sec.id} value={sec.id}>{sec.icone} {sec.label}</option>
+                                <option key={sec.id} value={sec.id}>{sec.icone} {tr(sec.label)}</option>
                               ))}
                             </select>
-                            {echangeDeplacement === p.id && <span className="text-xs text-gray-500">Enregistrement…</span>}
+                            {echangeDeplacement === p.id && <span className="text-xs text-gray-500">{tr("Enregistrement…")}</span>}
                             <button
                               onClick={() => deleteExchangeProduct(p.id)}
                               className="ml-auto px-3 py-1.5 bg-red-600 text-white rounded-lg hover:bg-red-700 text-sm font-semibold"
                             >
-                              🗑️ Supprimer
+                              {tr("🗑️ Supprimer")}
                             </button>
                           </div>
                         </div>
@@ -1862,7 +1864,7 @@ export default function AdminDashboard() {
           {/* ========== COMMANDES : tout, sans limite ========== */}
           {adminSection === "commandes" && (
             <div className="space-y-6">
-              <h2 className="text-xl font-bold text-gray-800">🛒 Commandes et demandes</h2>
+              <h2 className="text-xl font-bold text-gray-800">{tr("🛒 Commandes et demandes")}</h2>
               <CommandesRecues tout toujoursVisible />
               <MessagesTousLesSites />
             </div>
@@ -1872,24 +1874,24 @@ export default function AdminDashboard() {
           {adminSection === "services" && isSuperAdmin7(userData) && (
             <div className="space-y-6">
               <div>
-                <h2 className="text-xl font-bold text-gray-800">🌐 Interfaces des dashboards professionnels</h2>
-                <p className="text-sm text-gray-500 mt-1">Ce que chaque professionnel voit dans son espace — onglets, statistiques, actions disponibles.</p>
+                <h2 className="text-xl font-bold text-gray-800">{tr("🌐 Espaces des professionnels")}</h2>
+                <p className="text-sm text-gray-500 mt-1">{tr("Ce que chaque professionnel voit dans son espace — onglets, statistiques, actions disponibles.")}</p>
               </div>
 
               <div className="bg-white rounded-2xl border border-gray-200 p-4">
-                <h3 className="font-bold text-gray-900">📅 Comptes Rendez-vous + Visibilité ({allPros.filter(p => isFormuleRdv(p)).length})</h3>
+                <h3 className="font-bold text-gray-900">{tr("📅 Comptes Rendez-vous + Visibilité (")}{allPros.filter(p => isFormuleRdv(p)).length})</h3>
                 <div className="mt-3 space-y-2">
-                  {allPros.filter(p => isFormuleRdv(p)).length === 0 && <p className="text-sm text-gray-500">Aucun compte en formule Rendez-vous.</p>}
+                  {allPros.filter(p => isFormuleRdv(p)).length === 0 && <p className="text-sm text-gray-500">{tr("Aucun compte en formule Rendez-vous.")}</p>}
                   {allPros.filter(p => isFormuleRdv(p)).map(pro => (
                     <button key={pro.id} type="button" onClick={() => navigate(`/espace-pro/${pro.id}`)}
-                      className="w-full flex items-center gap-3 p-3 rounded-xl border border-gray-100 bg-gray-50 hover:bg-gray-100 text-left">
+                      className="w-full flex flex-wrap items-center gap-3 p-3 rounded-xl border border-gray-100 bg-gray-50 hover:bg-gray-100 text-left">
                       <span className="text-2xl">{typeLabels[pro.type]?.icon || "📄"}</span>
-                      <span className="flex-1 min-w-0">
-                        <span className="block font-semibold text-gray-900 truncate">{pro.name}</span>
+                      <span className="flex-1 min-w-[9rem]">
+                        <span className="block font-semibold text-gray-900 break-words">{pro.name}</span>
                         <span className="block text-xs text-gray-500 break-words">{typeLabels[pro.type]?.label || pro.type} • {pro.city || "?"} • <span className="whitespace-nowrap">{pro.phone || ""}</span></span>
                       </span>
                       <span className={`flex-shrink-0 text-[11px] px-2 py-0.5 rounded-full font-semibold ${pro.status === "approved" ? "bg-green-100 text-green-700" : pro.status === "pending" ? "bg-orange-100 text-orange-700" : "bg-gray-200 text-gray-600"}`}>
-                        {pro.status === "approved" ? "Validé" : pro.status === "pending" ? "En attente" : pro.status}
+                        {pro.status === "approved" ? tr("Validé") : pro.status === "pending" ? tr("En attente") : pro.status}
                       </span>
                     </button>
                   ))}
@@ -1922,61 +1924,61 @@ export default function AdminDashboard() {
                   stats: [{ l: "Total", v: "5", c: "text-gray-700" }, { l: "En attente", v: "1", c: "text-orange-500" }, { l: "Acceptés", v: "4", c: "text-green-600" }, { l: "Refusés", v: "0", c: "text-red-500" }],
                 },
                 {
-                  icon: "🤝", label: "Solidarité & ONG", subtitle: "ONG · Associations · Aide humanitaire · Zakat",
+                  icon: "🤝", label: "Solidarité et ONG", subtitle: "ONG · Associations · Aide humanitaire · Zakat",
                   from: "from-rose-500", to: "to-pink-600", bg: "bg-rose-50", border: "border-rose-200",
                   sampleService: "Demande d'aide alimentaire", sampleType: "Demande de soutien",
                   stats: [{ l: "Total", v: "9", c: "text-gray-700" }, { l: "En attente", v: "2", c: "text-orange-500" }, { l: "Acceptés", v: "6", c: "text-green-600" }, { l: "Refusés", v: "1", c: "text-red-500" }],
                 },
                 {
-                  icon: "📦", label: "Fournisseurs & Grossistes", subtitle: "Type : supplier / producer — Grossistes · Importateurs · Distributeurs",
+                  icon: "📦", label: "Fournisseurs et grossistes", subtitle: "Grossistes · Importateurs · Distributeurs",
                   from: "from-cyan-600", to: "to-blue-600", bg: "bg-cyan-50", border: "border-cyan-200",
                   sampleService: "Commande en gros de riz", sampleType: "Demande d'approvisionnement",
                   stats: [{ l: "Total", v: "15", c: "text-gray-700" }, { l: "En attente", v: "4", c: "text-orange-500" }, { l: "Acceptés", v: "10", c: "text-green-600" }, { l: "Refusés", v: "1", c: "text-red-500" }],
                 },
                 {
-                  icon: "🍽️", label: "Restauration", subtitle: "Type : restaurant — Restaurants · Cafés · Fast-food · Traiteurs",
+                  icon: "🍽️", label: "Restauration", subtitle: "Restaurants · Cafés · Fast-food · Traiteurs",
                   from: "from-orange-500", to: "to-red-500", bg: "bg-orange-50", border: "border-orange-200",
                   sampleService: "Réservation de table pour 4 personnes", sampleType: "Demande de réservation",
                   stats: [{ l: "Total", v: "11", c: "text-gray-700" }, { l: "En attente", v: "3", c: "text-orange-500" }, { l: "Acceptés", v: "7", c: "text-green-600" }, { l: "Refusés", v: "1", c: "text-red-500" }],
                 },
                 {
-                  icon: "🛒", label: "Vendeurs & Commerce", subtitle: "Type : vendor — Boutiques · Marchands · Marchés · Épiceries",
+                  icon: "🛒", label: "Vendeurs et commerce", subtitle: "Boutiques · Marchands · Marchés · Épiceries",
                   from: "from-yellow-500", to: "to-amber-600", bg: "bg-yellow-50", border: "border-yellow-200",
                   sampleService: "Achat de vêtements au marché", sampleType: "Demande commerciale",
                   stats: [{ l: "Total", v: "18", c: "text-gray-700" }, { l: "En attente", v: "5", c: "text-orange-500" }, { l: "Acceptés", v: "12", c: "text-green-600" }, { l: "Refusés", v: "1", c: "text-red-500" }],
                 },
                 {
-                  icon: "🚗", label: "Transport & Livraison", subtitle: "Type : transport — Taxis · Motos · Camions · Livraison à domicile",
+                  icon: "🚗", label: "Transport & Livraison", subtitle: "Taxis · Motos · Camions · Livraison à domicile",
                   from: "from-blue-500", to: "to-indigo-500", bg: "bg-blue-50", border: "border-blue-200",
                   sampleService: "Course taxi Kaloum → Ratoma", sampleType: "Demande de course",
                   stats: [{ l: "Total", v: "22", c: "text-gray-700" }, { l: "En attente", v: "6", c: "text-orange-500" }, { l: "Acceptés", v: "15", c: "text-green-600" }, { l: "Refusés", v: "1", c: "text-red-500" }],
                 },
                 {
-                  icon: "💈", label: "Beauté & Bien-être", subtitle: "Type : beauty — Salons · Coiffeurs · Spas · Instituts",
+                  icon: "💈", label: "Beauté & Bien-être", subtitle: "Salons · Coiffeurs · Spas · Instituts",
                   from: "from-fuchsia-500", to: "to-purple-500", bg: "bg-fuchsia-50", border: "border-fuchsia-200",
                   sampleService: "Coiffure et soin visage", sampleType: "Prise de rendez-vous",
                   stats: [{ l: "Total", v: "8", c: "text-gray-700" }, { l: "En attente", v: "2", c: "text-orange-500" }, { l: "Acceptés", v: "5", c: "text-green-600" }, { l: "Refusés", v: "1", c: "text-red-500" }],
                 },
                 {
-                  icon: "⚖️", label: "Juridique", subtitle: "Types : lawyer · legal_advisor — Avocats · Cabinets de conseil juridique",
+                  icon: "⚖️", label: "Juridique", subtitle: "Avocats · Cabinets de conseil juridique",
                   from: "from-red-900", to: "to-amber-700", bg: "bg-red-50", border: "border-red-200",
                   sampleService: "Consultation pour un litige foncier", sampleType: "Rendez-vous de consultation",
                   stats: [{ l: "Total", v: "6", c: "text-gray-700" }, { l: "En attente", v: "2", c: "text-orange-500" }, { l: "Acceptés", v: "4", c: "text-green-600" }, { l: "Refusés", v: "0", c: "text-red-500" }],
                 },
                 {
-                  icon: "🔧", label: "Artisanat & Services", subtitle: "Type : artisan — Plombiers · Électriciens · Menuisiers · Soudeurs",
+                  icon: "🔧", label: "Artisanat & Services", subtitle: "Plombiers · Électriciens · Menuisiers · Soudeurs",
                   from: "from-stone-500", to: "to-zinc-600", bg: "bg-stone-50", border: "border-stone-200",
                   sampleService: "Réparation fuite d'eau urgente", sampleType: "Demande d'intervention",
                   stats: [{ l: "Total", v: "13", c: "text-gray-700" }, { l: "En attente", v: "4", c: "text-orange-500" }, { l: "Acceptés", v: "8", c: "text-green-600" }, { l: "Refusés", v: "1", c: "text-red-500" }],
                 },
                 {
-                  icon: "🏘️", label: "Immobilier & Location", subtitle: "Type : broker — Agents immobiliers · Démarcheurs · Locations · Ventes",
+                  icon: "🏘️", label: "Immobilier & Location", subtitle: "Agents immobiliers · Démarcheurs · Locations · Ventes",
                   from: "from-lime-600", to: "to-green-600", bg: "bg-lime-50", border: "border-lime-200",
                   sampleService: "Location appartement F4 Conakry", sampleType: "Demande de visite",
                   stats: [{ l: "Total", v: "6", c: "text-gray-700" }, { l: "En attente", v: "1", c: "text-orange-500" }, { l: "Acceptés", v: "4", c: "text-green-600" }, { l: "Refusés", v: "1", c: "text-red-500" }],
                 },
                 {
-                  icon: "📰", label: "Journalisme & Médias", subtitle: "Type : journalist — Journalistes · Médias · Correspondants",
+                  icon: "📰", label: "Journalisme et médias", subtitle: "Journalistes · Médias · Correspondants",
                   from: "from-gray-600", to: "to-slate-700", bg: "bg-gray-50", border: "border-gray-200",
                   sampleService: "Interview ou reportage communautaire", sampleType: "Demande de contact",
                   stats: [{ l: "Total", v: "4", c: "text-gray-700" }, { l: "En attente", v: "1", c: "text-orange-500" }, { l: "Acceptés", v: "3", c: "text-green-600" }, { l: "Refusés", v: "0", c: "text-red-500" }],
@@ -1988,11 +1990,11 @@ export default function AdminDashboard() {
                     <div className="flex items-center gap-3 text-white">
                       <span className="text-4xl">{svc.icon}</span>
                       <div>
-                        <h3 className="text-lg font-bold">{svc.label}</h3>
-                        <p className="text-xs opacity-75">{svc.subtitle}</p>
+                        <h3 className="text-lg font-bold">{tr(svc.label)}</h3>
+                        <p className="text-xs opacity-75">{tr(svc.subtitle)}</p>
                       </div>
                     </div>
-                    <span className="text-xs text-white/60 italic hidden sm:block">Espace professionnel</span>
+                    <span className="text-xs text-white/60 italic hidden sm:block">{tr("Espace professionnel")}</span>
                   </div>
 
                   {/* Statistiques */}
@@ -2019,23 +2021,23 @@ export default function AdminDashboard() {
                     <div className="border border-gray-200 rounded-xl p-4 bg-gray-50/70">
                       <div className="flex items-start justify-between flex-wrap gap-2 mb-3">
                         <div>
-                          <p className="font-semibold text-gray-800 text-sm">Patient : Exemple Patient</p>
-                          <p className="text-xs text-gray-500">NumeroH : H0C1P2R3E4F5 6</p>
-                          <p className="text-xs text-gray-500 mt-1">📅 Aujourd'hui à 10h00</p>
-                          <p className="text-xs text-gray-600 mt-0.5">🩺 Service demandé : <strong>{svc.sampleService}</strong></p>
+                          <p className="font-semibold text-gray-800 text-sm">{tr("Patient : Exemple Patient")}</p>
+                          <p className="text-xs text-gray-500">{tr("NumeroH : H0C1P2R3E4F5 6")}</p>
+                          <p className="text-xs text-gray-500 mt-1">{tr("📅 Aujourd'hui à 10 h 00")}</p>
+                          <p className="text-xs text-gray-600 mt-0.5">{tr("🩺 Service demandé :")}{" "}<strong>{svc.sampleService}</strong></p>
                           <span className="inline-block mt-1.5 text-xs px-2 py-0.5 bg-blue-100 text-blue-600 rounded-full font-medium">{svc.sampleType}</span>
                         </div>
-                        <span className="text-xs px-2.5 py-1 bg-orange-100 text-orange-600 rounded-full font-semibold">⏳ En attente</span>
+                        <span className="text-xs px-2.5 py-1 bg-orange-100 text-orange-600 rounded-full font-semibold">{tr("⏳ En attente")}</span>
                       </div>
                       {/* Boutons d'action */}
                       <div className="flex gap-2 flex-wrap">
-                        <button type="button" className="px-4 py-2 bg-green-600 text-white rounded-lg text-xs font-semibold cursor-default">✅ Accepter</button>
-                        <button type="button" className="px-4 py-2 bg-blue-600 text-white rounded-lg text-xs font-semibold cursor-default">🎥 Accepter + Vidéo 30s</button>
-                        <button type="button" className="px-4 py-2 bg-red-100 text-red-600 border border-red-200 rounded-lg text-xs font-semibold cursor-default">❌ Refuser</button>
+                        <button type="button" className="px-4 py-2 bg-green-600 text-white rounded-lg text-xs font-semibold cursor-default">{tr("✅ Accepter")}</button>
+                        <button type="button" className="px-4 py-2 bg-blue-600 text-white rounded-lg text-xs font-semibold cursor-default">{tr("🎥 Accepter + Vidéo 30s")}</button>
+                        <button type="button" className="px-4 py-2 bg-red-100 text-red-600 border border-red-200 rounded-lg text-xs font-semibold cursor-default">{tr("❌ Refuser")}</button>
                       </div>
                     </div>
                     <p className="text-xs text-gray-400 text-center mt-3 italic">
-                      Aperçu de l'interface — les vraies demandes apparaissent ici quand des clients contactent ce service
+                      {tr("Aperçu — les vraies demandes apparaissent ici quand des clients contactent ce service")}
                     </p>
                   </div>
                 </div>
@@ -2047,24 +2049,24 @@ export default function AdminDashboard() {
           {adminSection === "gestion-interne" && isSuperAdmin7(userData) && (
             <div className="space-y-6">
               <div>
-                <h2 className="text-xl font-bold text-gray-800">🔧 Exemples de Gestion Interne</h2>
-                <p className="text-sm text-gray-500 mt-1">Un espace fonctionnel complet par type d'établissement — identique à ce que voit un professionnel client, pour vérifier que chaque gestion marche.</p>
+                <h2 className="text-xl font-bold text-gray-800">{tr("🔧 Exemples de gestion interne")}</h2>
+                <p className="text-sm text-gray-500 mt-1">{tr("Un espace fonctionnel complet par type d'établissement — identique à ce que voit un professionnel client, pour vérifier que chaque gestion marche.")}</p>
               </div>
 
               <div className="bg-white rounded-2xl border border-gray-200 p-4">
-                <h3 className="font-bold text-gray-900">🔧 Comptes Gestion Interne ({allPros.filter(p => !isFormuleRdv(p)).length})</h3>
+                <h3 className="font-bold text-gray-900">{tr("🔧 Comptes gestion interne (")}{allPros.filter(p => !isFormuleRdv(p)).length})</h3>
                 <div className="mt-3 space-y-2">
-                  {allPros.filter(p => !isFormuleRdv(p)).length === 0 && <p className="text-sm text-gray-500">Aucun compte en Gestion Interne.</p>}
+                  {allPros.filter(p => !isFormuleRdv(p)).length === 0 && <p className="text-sm text-gray-500">{tr("Aucun compte en gestion interne.")}</p>}
                   {allPros.filter(p => !isFormuleRdv(p)).map(pro => (
                     <button key={pro.id} type="button" onClick={() => navigate(`/espace-pro/${pro.id}`)}
-                      className="w-full flex items-center gap-3 p-3 rounded-xl border border-gray-100 bg-gray-50 hover:bg-gray-100 text-left">
+                      className="w-full flex flex-wrap items-center gap-3 p-3 rounded-xl border border-gray-100 bg-gray-50 hover:bg-gray-100 text-left">
                       <span className="text-2xl">{typeLabels[pro.type]?.icon || "📄"}</span>
-                      <span className="flex-1 min-w-0">
-                        <span className="block font-semibold text-gray-900 truncate">{pro.name}</span>
+                      <span className="flex-1 min-w-[9rem]">
+                        <span className="block font-semibold text-gray-900 break-words">{pro.name}</span>
                         <span className="block text-xs text-gray-500 break-words">{typeLabels[pro.type]?.label || pro.type} • {pro.city || "?"} • <span className="whitespace-nowrap">{pro.phone || ""}</span></span>
                       </span>
                       <span className={`flex-shrink-0 text-[11px] px-2 py-0.5 rounded-full font-semibold ${pro.status === "approved" ? "bg-green-100 text-green-700" : pro.status === "pending" ? "bg-orange-100 text-orange-700" : "bg-gray-200 text-gray-600"}`}>
-                        {pro.status === "approved" ? "Validé" : pro.status === "pending" ? "En attente" : pro.status}
+                        {pro.status === "approved" ? tr("Validé") : pro.status === "pending" ? tr("En attente") : pro.status}
                       </span>
                     </button>
                   ))}
@@ -2077,27 +2079,27 @@ export default function AdminDashboard() {
                     <div className="bg-gradient-to-r from-emerald-600 to-teal-600 px-5 py-4 flex items-center gap-3">
                       <span className="text-4xl">🏥</span>
                       <div className="text-white">
-                        <h3 className="font-bold text-base">Clinique Référence Admin</h3>
-                        <p className="text-xs opacity-75">Code : DEMO-REF-CLIN</p>
+                        <h3 className="font-bold text-base">{tr("Clinique Référence Admin")}</h3>
+                        <p className="text-xs opacity-75">{tr("Code : DEMO-REF-CLIN")}</p>
                       </div>
                     </div>
                     <div className="bg-emerald-50 px-5 py-3 text-sm text-emerald-800 border-b border-emerald-100">
-                      Patients · Personnel · RDV · Ordonnances · Dossiers · Paiements
+                      {tr("Patients · Personnel · RDV · Ordonnances · Dossiers · Paiements")}
                     </div>
                     <div className="bg-white p-4">
-                      <p className="text-xs text-gray-500 mb-3">Espace fonctionnel complet — identique à ce qu'achète une clinique cliente (3 000 000 GNF — paiement unique, à vie).</p>
+                      <p className="text-xs text-gray-500 mb-3">{tr("Espace complet, identique à ce que voit un professionnel client.")}</p>
                       <div className="flex flex-wrap gap-2">
                         <button
                           onClick={() => navigate("/gestion-clinique/DEMO-REF-CLIN")}
                           className="flex-1 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl font-semibold text-sm transition-colors"
                         >
-                          Gestion interne →
+                          {tr("Gestion interne →")}
                         </button>
                         <button
                           onClick={() => navigate("/clinique/DEMO-REF-CLIN")}
                           className="flex-1 py-2.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 rounded-xl font-semibold text-sm transition-colors"
                         >
-                          Vitrine publique →
+                          {tr("Vitrine publique →")}
                         </button>
                       </div>
                     </div>
@@ -2108,27 +2110,27 @@ export default function AdminDashboard() {
                     <div className="bg-gradient-to-r from-amber-500 to-orange-500 px-5 py-4 flex items-center gap-3">
                       <span className="text-4xl">🎓</span>
                       <div className="text-white">
-                        <h3 className="font-bold text-base">École Référence Admin</h3>
-                        <p className="text-xs opacity-75">Code : DEMO-REF-ECO</p>
+                        <h3 className="font-bold text-base">{tr("École Référence Admin")}</h3>
+                        <p className="text-xs opacity-75">{tr("Code : DEMO-REF-ECO")}</p>
                       </div>
                     </div>
                     <div className="bg-amber-50 px-5 py-3 text-sm text-amber-800 border-b border-amber-100">
-                      Élèves · Personnel · Classes · Présences · Notes · Frais scolaires
+                      {tr("Élèves · Personnel · Classes · Présences · Notes · Frais scolaires")}
                     </div>
                     <div className="bg-white p-4">
-                      <p className="text-xs text-gray-500 mb-3">Espace fonctionnel complet — identique à ce qu'achète une école cliente (3 000 000 GNF — paiement unique, à vie).</p>
+                      <p className="text-xs text-gray-500 mb-3">{tr("Espace complet, identique à ce que voit un professionnel client.")}</p>
                       <div className="flex flex-wrap gap-2">
                         <button
                           onClick={() => navigate("/gestion-ecole/DEMO-REF-ECO")}
                           className="flex-1 py-2.5 bg-amber-500 hover:bg-amber-600 text-white rounded-xl font-semibold text-sm transition-colors"
                         >
-                          Gestion interne →
+                          {tr("Gestion interne →")}
                         </button>
                         <button
                           onClick={() => navigate("/ecole/DEMO-REF-ECO")}
                           className="flex-1 py-2.5 bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-200 rounded-xl font-semibold text-sm transition-colors"
                         >
-                          Vitrine publique →
+                          {tr("Vitrine publique →")}
                         </button>
                       </div>
                     </div>
@@ -2139,27 +2141,27 @@ export default function AdminDashboard() {
                     <div className="bg-gradient-to-r from-green-700 to-emerald-600 px-5 py-4 flex items-center gap-3">
                       <span className="text-4xl">🕌</span>
                       <div className="text-white">
-                        <h3 className="font-bold text-base">Mosquée Référence Admin</h3>
-                        <p className="text-xs opacity-75">Code : DEMO-REF-MSQ</p>
+                        <h3 className="font-bold text-base">{tr("Mosquée Référence Admin")}</h3>
+                        <p className="text-xs opacity-75">{tr("Code : DEMO-REF-MSQ")}</p>
                       </div>
                     </div>
                     <div className="bg-green-50 px-5 py-3 text-sm text-green-800 border-b border-green-100">
-                      Fidèles · Prières · Annonces · Dons · Imams · Événements
+                      {tr("Fidèles · Prières · Annonces · Dons · Imams · Événements")}
                     </div>
                     <div className="bg-white p-4">
-                      <p className="text-xs text-gray-500 mb-3">Espace fonctionnel complet — identique à ce qu'achète une mosquée cliente (3 000 000 GNF — paiement unique, à vie).</p>
+                      <p className="text-xs text-gray-500 mb-3">{tr("Espace complet, identique à ce que voit un professionnel client.")}</p>
                       <div className="flex flex-wrap gap-2">
                         <button
                           onClick={() => navigate("/gestion-mosquee/DEMO-REF-MSQ")}
                           className="flex-1 py-2.5 bg-green-700 hover:bg-green-800 text-white rounded-xl font-semibold text-sm transition-colors"
                         >
-                          Gestion interne →
+                          {tr("Gestion interne →")}
                         </button>
                         <button
                           onClick={() => navigate("/mosquee/DEMO-REF-MSQ")}
                           className="flex-1 py-2.5 bg-green-50 hover:bg-green-100 text-green-700 border border-green-200 rounded-xl font-semibold text-sm transition-colors"
                         >
-                          Vitrine publique →
+                          {tr("Vitrine publique →")}
                         </button>
                       </div>
                     </div>
@@ -2170,27 +2172,27 @@ export default function AdminDashboard() {
                     <div className="bg-gradient-to-r from-orange-500 to-yellow-500 px-5 py-4 flex items-center gap-3">
                       <span className="text-4xl">🏪</span>
                       <div className="text-white">
-                        <h3 className="font-bold text-base">Commerce Référence Admin</h3>
-                        <p className="text-xs opacity-75">Code : DEMO-REF-COM</p>
+                        <h3 className="font-bold text-base">{tr("Commerce Référence Admin")}</h3>
+                        <p className="text-xs opacity-75">{tr("Code : DEMO-REF-COM")}</p>
                       </div>
                     </div>
                     <div className="bg-orange-50 px-5 py-3 text-sm text-orange-800 border-b border-orange-100">
-                      Stock · Ventes · Clients · Caisse · Crédits · Fournisseurs
+                      {tr("Stock · Ventes · Clients · Caisse · Crédits · Fournisseurs")}
                     </div>
                     <div className="bg-white p-4">
-                      <p className="text-xs text-gray-500 mb-3">Espace fonctionnel complet — identique à ce qu'achète une boutique ou entreprise cliente (3 000 000 GNF — paiement unique, à vie).</p>
+                      <p className="text-xs text-gray-500 mb-3">{tr("Espace complet, identique à ce que voit un professionnel client.")}</p>
                       <div className="flex flex-wrap gap-2">
                         <button
                           onClick={() => navigate("/gestion-commerce/DEMO-REF-COM")}
                           className="flex-1 py-2.5 bg-orange-500 hover:bg-orange-600 text-white rounded-xl font-semibold text-sm transition-colors"
                         >
-                          Gestion interne →
+                          {tr("Gestion interne →")}
                         </button>
                         <button
                           onClick={() => navigate("/commerce/DEMO-REF-COM")}
                           className="flex-1 py-2.5 bg-orange-50 hover:bg-orange-100 text-orange-700 border border-orange-200 rounded-xl font-semibold text-sm transition-colors"
                         >
-                          Vitrine publique →
+                          {tr("Vitrine publique →")}
                         </button>
                       </div>
                     </div>
@@ -2201,27 +2203,27 @@ export default function AdminDashboard() {
                     <div className="bg-gradient-to-r from-indigo-600 to-violet-600 px-5 py-4 flex items-center gap-3">
                       <span className="text-4xl">🏢</span>
                       <div className="text-white">
-                        <h3 className="font-bold text-base">Entreprise Référence Admin</h3>
-                        <p className="text-xs opacity-75">Code : DEMO-REF-ENT</p>
+                        <h3 className="font-bold text-base">{tr("Entreprise Référence Admin")}</h3>
+                        <p className="text-xs opacity-75">{tr("Code : DEMO-REF-ENT")}</p>
                       </div>
                     </div>
                     <div className="bg-indigo-50 px-5 py-3 text-sm text-indigo-800 border-b border-indigo-100">
-                      Activité · Produits · Équipe · Clients · Facturation · Rapports
+                      {tr("Activité · Produits · Équipe · Clients · Facturation · Rapports")}
                     </div>
                     <div className="bg-white p-4">
-                      <p className="text-xs text-gray-500 mb-3">Espace fonctionnel complet — identique à ce que voit une entreprise cliente (3 000 000 GNF — paiement unique, à vie).</p>
+                      <p className="text-xs text-gray-500 mb-3">{tr("Espace complet, identique à ce que voit un professionnel client.")}</p>
                       <div className="flex flex-wrap gap-2">
                         <button
                           onClick={() => navigate("/gestion-entreprise/DEMO-REF-ENT")}
                           className="flex-1 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl font-semibold text-sm transition-colors"
                         >
-                          Gestion interne →
+                          {tr("Gestion interne →")}
                         </button>
                         <button
                           onClick={() => navigate("/entreprise/DEMO-REF-ENT")}
                           className="flex-1 py-2.5 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 rounded-xl font-semibold text-sm transition-colors"
                         >
-                          Vitrine publique →
+                          {tr("Vitrine publique →")}
                         </button>
                       </div>
                     </div>
@@ -2232,27 +2234,27 @@ export default function AdminDashboard() {
                     <div className="bg-gradient-to-r from-violet-700 to-purple-700 px-5 py-4 flex items-center gap-3">
                       <span className="text-4xl">🕋</span>
                       <div className="text-white">
-                        <h3 className="font-bold text-base">Réseau Imam Référence Admin</h3>
-                        <p className="text-xs opacity-75">Code : DEMO-REF-IMAM</p>
+                        <h3 className="font-bold text-base">{tr("Réseau Imam Référence Admin")}</h3>
+                        <p className="text-xs opacity-75">{tr("Code : DEMO-REF-IMAM")}</p>
                       </div>
                     </div>
                     <div className="bg-violet-50 px-5 py-3 text-sm text-violet-800 border-b border-violet-100">
-                      Imams · Prédications · Mosquées partenaires · Annonces
+                      {tr("Imams · Prédications · Mosquées partenaires · Annonces")}
                     </div>
                     <div className="bg-white p-4">
-                      <p className="text-xs text-gray-500 mb-3">Espace fonctionnel complet — identique à ce que voit un réseau imam client (3 000 000 GNF — paiement unique, à vie).</p>
+                      <p className="text-xs text-gray-500 mb-3">{tr("Espace complet, identique à ce que voit un professionnel client.")}</p>
                       <div className="flex flex-wrap gap-2">
                         <button
                           onClick={() => navigate("/gestion-imam/DEMO-REF-IMAM")}
                           className="flex-1 py-2.5 bg-violet-700 hover:bg-violet-800 text-white rounded-xl font-semibold text-sm transition-colors"
                         >
-                          Gestion interne →
+                          {tr("Gestion interne →")}
                         </button>
                         <button
                           onClick={() => navigate("/imam/DEMO-REF-IMAM")}
                           className="flex-1 py-2.5 bg-violet-50 hover:bg-violet-100 text-violet-700 border border-violet-200 rounded-xl font-semibold text-sm transition-colors"
                         >
-                          Vitrine publique →
+                          {tr("Vitrine publique →")}
                         </button>
                       </div>
                     </div>
@@ -2263,27 +2265,27 @@ export default function AdminDashboard() {
                     <div className="bg-gradient-to-r from-rose-700 to-pink-600 px-5 py-4 flex items-center gap-3">
                       <span className="text-4xl">🤝</span>
                       <div className="text-white">
-                        <h3 className="font-bold text-base">ONG Référence Admin</h3>
-                        <p className="text-xs opacity-75">Code : DEMO-REF-NGO</p>
+                        <h3 className="font-bold text-base">{tr("ONG Référence Admin")}</h3>
+                        <p className="text-xs opacity-75">{tr("Code : DEMO-REF-NGO")}</p>
                       </div>
                     </div>
                     <div className="bg-rose-50 px-5 py-3 text-sm text-rose-800 border-b border-rose-100">
-                      Bénévoles · Projets solidaires · Collectes · Annonces
+                      {tr("Bénévoles · Projets solidaires · Collectes · Annonces")}
                     </div>
                     <div className="bg-white p-4">
-                      <p className="text-xs text-gray-500 mb-3">Espace fonctionnel complet — identique à ce que voit une ONG cliente (3 000 000 GNF — paiement unique, à vie).</p>
+                      <p className="text-xs text-gray-500 mb-3">{tr("Espace complet, identique à ce que voit un professionnel client.")}</p>
                       <div className="flex flex-wrap gap-2">
                         <button
                           onClick={() => navigate("/gestion-ngo/DEMO-REF-NGO")}
                           className="flex-1 py-2.5 bg-rose-600 hover:bg-rose-700 text-white rounded-xl font-semibold text-sm transition-colors"
                         >
-                          Gestion interne →
+                          {tr("Gestion interne →")}
                         </button>
                         <button
                           onClick={() => navigate("/ngo/DEMO-REF-NGO")}
                           className="flex-1 py-2.5 bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 rounded-xl font-semibold text-sm transition-colors"
                         >
-                          Vitrine publique →
+                          {tr("Vitrine publique →")}
                         </button>
                       </div>
                     </div>
@@ -2294,27 +2296,27 @@ export default function AdminDashboard() {
                     <div className="bg-gradient-to-r from-red-700 to-red-600 px-5 py-4 flex items-center gap-3">
                       <span className="text-4xl">📰</span>
                       <div className="text-white">
-                        <h3 className="font-bold text-base">Journalistes Référence Admin</h3>
-                        <p className="text-xs opacity-75">Code : DEMO-REF-JOUR</p>
+                        <h3 className="font-bold text-base">{tr("Journalistes Référence Admin")}</h3>
+                        <p className="text-xs opacity-75">{tr("Code : DEMO-REF-JOUR")}</p>
                       </div>
                     </div>
                     <div className="bg-red-50 px-5 py-3 text-sm text-red-800 border-b border-red-100">
-                      Journalistes · Articles · Abonnés · Annonces
+                      {tr("Journalistes · Articles · Abonnés · Annonces")}
                     </div>
                     <div className="bg-white p-4">
-                      <p className="text-xs text-gray-500 mb-3">Espace fonctionnel complet — identique à ce que voit un média client (3 000 000 GNF — paiement unique, à vie).</p>
+                      <p className="text-xs text-gray-500 mb-3">{tr("Espace complet, identique à ce que voit un professionnel client.")}</p>
                       <div className="flex flex-wrap gap-2">
                         <button
                           onClick={() => navigate("/gestion-journaliste/DEMO-REF-JOUR")}
                           className="flex-1 py-2.5 bg-red-600 hover:bg-red-700 text-white rounded-xl font-semibold text-sm transition-colors"
                         >
-                          Gestion interne →
+                          {tr("Gestion interne →")}
                         </button>
                         <button
                           onClick={() => navigate("/journaliste/DEMO-REF-JOUR")}
                           className="flex-1 py-2.5 bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 rounded-xl font-semibold text-sm transition-colors"
                         >
-                          Vitrine publique →
+                          {tr("Vitrine publique →")}
                         </button>
                       </div>
                     </div>
@@ -2325,27 +2327,27 @@ export default function AdminDashboard() {
                     <div className="bg-gradient-to-r from-indigo-800 to-indigo-600 px-5 py-4 flex items-center gap-3">
                       <span className="text-4xl">🔬</span>
                       <div className="text-white">
-                        <h3 className="font-bold text-base">Scientifiques Référence Admin</h3>
-                        <p className="text-xs opacity-75">Code : DEMO-REF-SCIEN</p>
+                        <h3 className="font-bold text-base">{tr("Scientifiques Référence Admin")}</h3>
+                        <p className="text-xs opacity-75">{tr("Code : DEMO-REF-SCIEN")}</p>
                       </div>
                     </div>
                     <div className="bg-indigo-50 px-5 py-3 text-sm text-indigo-800 border-b border-indigo-100">
-                      Chercheurs · Publications · Projets scientifiques · Annonces
+                      {tr("Chercheurs · Publications · Projets scientifiques · Annonces")}
                     </div>
                     <div className="bg-white p-4">
-                      <p className="text-xs text-gray-500 mb-3">Espace fonctionnel complet — identique à ce que voit un laboratoire ou centre de recherche client (3 000 000 GNF — paiement unique, à vie).</p>
+                      <p className="text-xs text-gray-500 mb-3">{tr("Espace complet, identique à ce que voit un professionnel client.")}</p>
                       <div className="flex flex-wrap gap-2">
                         <button
                           onClick={() => navigate("/gestion-scientifique/DEMO-REF-SCIEN")}
                           className="flex-1 py-2.5 bg-indigo-700 hover:bg-indigo-800 text-white rounded-xl font-semibold text-sm transition-colors"
                         >
-                          Gestion interne →
+                          {tr("Gestion interne →")}
                         </button>
                         <button
                           onClick={() => navigate("/scientifique/DEMO-REF-SCIEN")}
                           className="flex-1 py-2.5 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 rounded-xl font-semibold text-sm transition-colors"
                         >
-                          Vitrine publique →
+                          {tr("Vitrine publique →")}
                         </button>
                       </div>
                     </div>
@@ -2356,27 +2358,27 @@ export default function AdminDashboard() {
                     <div className="bg-gradient-to-r from-cyan-700 to-cyan-500 px-5 py-4 flex items-center gap-3">
                       <span className="text-4xl">🚚</span>
                       <div className="text-white">
-                        <h3 className="font-bold text-base">Fournisseurs Référence Admin</h3>
-                        <p className="text-xs opacity-75">Code : DEMO-REF-FOUR</p>
+                        <h3 className="font-bold text-base">{tr("Fournisseurs Référence Admin")}</h3>
+                        <p className="text-xs opacity-75">{tr("Code : DEMO-REF-FOUR")}</p>
                       </div>
                     </div>
                     <div className="bg-cyan-50 px-5 py-3 text-sm text-cyan-800 border-b border-cyan-100">
-                      Produits · Clients / Revendeurs · Commandes · Annonces
+                      {tr("Produits · Clients / Revendeurs · Commandes · Annonces")}
                     </div>
                     <div className="bg-white p-4">
-                      <p className="text-xs text-gray-500 mb-3">Espace fonctionnel complet — identique à ce que voit un grossiste ou fournisseur client (3 000 000 GNF — paiement unique, à vie).</p>
+                      <p className="text-xs text-gray-500 mb-3">{tr("Espace complet, identique à ce que voit un professionnel client.")}</p>
                       <div className="flex flex-wrap gap-2">
                         <button
                           onClick={() => navigate("/gestion-fournisseur/DEMO-REF-FOUR")}
                           className="flex-1 py-2.5 bg-cyan-700 hover:bg-cyan-800 text-white rounded-xl font-semibold text-sm transition-colors"
                         >
-                          Gestion interne →
+                          {tr("Gestion interne →")}
                         </button>
                         <button
                           onClick={() => navigate("/fournisseur/DEMO-REF-FOUR")}
                           className="flex-1 py-2.5 bg-cyan-50 hover:bg-cyan-100 text-cyan-700 border border-cyan-200 rounded-xl font-semibold text-sm transition-colors"
                         >
-                          Vitrine publique →
+                          {tr("Vitrine publique →")}
                         </button>
                       </div>
                     </div>
@@ -2387,27 +2389,27 @@ export default function AdminDashboard() {
                     <div className="bg-gradient-to-r from-slate-700 to-slate-500 px-5 py-4 flex items-center gap-3">
                       <span className="text-4xl">🛡️</span>
                       <div className="text-white">
-                        <h3 className="font-bold text-base">Sécurité Référence Admin</h3>
-                        <p className="text-xs opacity-75">Code : DEMO-REF-SECU</p>
+                        <h3 className="font-bold text-base">{tr("Sécurité Référence Admin")}</h3>
+                        <p className="text-xs opacity-75">{tr("Code : DEMO-REF-SECU")}</p>
                       </div>
                     </div>
                     <div className="bg-slate-50 px-5 py-3 text-sm text-slate-700 border-b border-slate-200">
-                      Agents · Missions · Clients · Annonces sécurité
+                      {tr("Agents · Missions · Clients · Annonces sécurité")}
                     </div>
                     <div className="bg-white p-4">
-                      <p className="text-xs text-gray-500 mb-3">Espace fonctionnel complet — identique à ce que voit une agence de sécurité cliente (3 000 000 GNF — paiement unique, à vie).</p>
+                      <p className="text-xs text-gray-500 mb-3">{tr("Espace complet, identique à ce que voit un professionnel client.")}</p>
                       <div className="flex flex-wrap gap-2">
                         <button
                           onClick={() => navigate("/gestion-securite/DEMO-REF-SECU")}
                           className="flex-1 py-2.5 bg-slate-600 hover:bg-slate-700 text-white rounded-xl font-semibold text-sm transition-colors"
                         >
-                          Gestion interne →
+                          {tr("Gestion interne →")}
                         </button>
                         <button
                           onClick={() => navigate("/securite/DEMO-REF-SECU")}
                           className="flex-1 py-2.5 bg-slate-50 hover:bg-slate-100 text-slate-700 border border-slate-200 rounded-xl font-semibold text-sm transition-colors"
                         >
-                          Vitrine publique →
+                          {tr("Vitrine publique →")}
                         </button>
                       </div>
                     </div>
@@ -2418,27 +2420,27 @@ export default function AdminDashboard() {
                     <div className="bg-gradient-to-r from-blue-800 to-blue-600 px-5 py-4 flex items-center gap-3">
                       <span className="text-4xl">🚌</span>
                       <div className="text-white">
-                        <h3 className="font-bold text-base">Transport Référence Admin</h3>
-                        <p className="text-xs opacity-75">Code : DEMO-REF-TRANS</p>
+                        <h3 className="font-bold text-base">{tr("Transport Référence Admin")}</h3>
+                        <p className="text-xs opacity-75">{tr("Code : DEMO-REF-TRANS")}</p>
                       </div>
                     </div>
                     <div className="bg-blue-50 px-5 py-3 text-sm text-blue-900 border-b border-blue-100">
-                      Véhicules · Chauffeurs · Trajets · Réservations · Annonces
+                      {tr("Véhicules · Chauffeurs · Trajets · Réservations · Annonces")}
                     </div>
                     <div className="bg-white p-4">
-                      <p className="text-xs text-gray-500 mb-3">Espace fonctionnel complet — identique à ce que voit une entreprise de transport ou de livraison cliente.</p>
+                      <p className="text-xs text-gray-500 mb-3">{tr("Espace complet, identique à ce que voit un professionnel client.")}</p>
                       <div className="flex flex-wrap gap-2">
                         <button
                           onClick={() => navigate("/gestion-transport/DEMO-REF-TRANS")}
                           className="flex-1 py-2.5 bg-blue-700 hover:bg-blue-800 text-white rounded-xl font-semibold text-sm transition-colors"
                         >
-                          Gestion interne →
+                          {tr("Gestion interne →")}
                         </button>
                         <button
                           onClick={() => navigate("/transport/DEMO-REF-TRANS")}
                           className="flex-1 py-2.5 bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 rounded-xl font-semibold text-sm transition-colors"
                         >
-                          Vitrine publique →
+                          {tr("Vitrine publique →")}
                         </button>
                       </div>
                     </div>
@@ -2449,27 +2451,27 @@ export default function AdminDashboard() {
                     <div className="bg-gradient-to-r from-red-900 to-amber-700 px-5 py-4 flex items-center gap-3">
                       <span className="text-4xl">⚖️</span>
                       <div className="text-white">
-                        <h3 className="font-bold text-base">Cabinet Juridique Référence Admin</h3>
-                        <p className="text-xs opacity-75">Code : DEMO-REF-JURI</p>
+                        <h3 className="font-bold text-base">{tr("Cabinet juridique Référence Admin")}</h3>
+                        <p className="text-xs opacity-75">{tr("Code : DEMO-REF-JURI")}</p>
                       </div>
                     </div>
                     <div className="bg-red-50 px-5 py-3 text-sm text-red-900 border-b border-red-100">
-                      Dossiers · Rendez-vous · Clients · Prestations · Équipe · Annonces
+                      {tr("Dossiers · Rendez-vous · Clients · Prestations · Équipe · Annonces")}
                     </div>
                     <div className="bg-white p-4">
-                      <p className="text-xs text-gray-500 mb-3">Rempli d'exemples (dossiers, rendez-vous, clients, équipe) pour voir la gestion et le site d'un cabinet avec des données.</p>
+                      <p className="text-xs text-gray-500 mb-3">{tr("Rempli d'exemples (dossiers, rendez-vous, clients, équipe) pour voir la gestion et le site d'un cabinet avec des données.")}</p>
                       <div className="flex flex-wrap gap-2">
                         <button
                           onClick={() => navigate("/gestion-juridique/DEMO-REF-JURI")}
                           className="flex-1 py-2.5 bg-red-900 hover:bg-red-950 text-white rounded-xl font-semibold text-sm transition-colors"
                         >
-                          Gestion interne →
+                          {tr("Gestion interne →")}
                         </button>
                         <button
                           onClick={() => navigate("/juridique-vitrine/DEMO-REF-JURI")}
                           className="flex-1 py-2.5 bg-red-50 hover:bg-red-100 text-red-900 border border-red-200 rounded-xl font-semibold text-sm transition-colors"
                         >
-                          Vitrine publique →
+                          {tr("Vitrine publique →")}
                         </button>
                       </div>
                     </div>
@@ -2486,15 +2488,15 @@ export default function AdminDashboard() {
           {/* ========== ADMINS DE SECTEURS (super-admin uniquement) ========== */}
           {adminSection === "sector-admins" && (
             <div className="space-y-6">
-              <h2 className="text-xl font-bold text-gray-800">🏛️ Admins de secteurs</h2>
+              <h2 className="text-xl font-bold text-gray-800">{tr("🏛️ Admins de secteurs")}</h2>
               <p className="text-sm text-gray-600">
-                Santé, Éducation, Échanges, Sécurité, Journalisme : ces utilisateurs peuvent uniquement valider ou refuser les inscriptions professionnelles de leur secteur. Seul l'administrateur général peut les ajouter ou les retirer.
+                {tr("Santé, Éducation, Échanges, Sécurité, Journalisme : ces utilisateurs peuvent uniquement valider ou refuser les inscriptions professionnelles de leur secteur. Seul l'administrateur général peut les ajouter ou les retirer.")}
               </p>
               <div className="bg-amber-50 border border-amber-200 rounded-xl p-4">
-                <h3 className="font-semibold text-amber-900 mb-2">Ajouter un admin de secteur</h3>
+                <h3 className="font-semibold text-amber-900 mb-2">{tr("Ajouter un admin de secteur")}</h3>
                 <div className="flex flex-wrap gap-3 items-end">
                   <div>
-                    <label className="block text-xs font-medium text-gray-600 mb-1">NumeroH de l'utilisateur</label>
+                    <label className="block text-xs font-medium text-gray-600 mb-1">{tr("NumeroH de l'utilisateur")}</label>
                     <input
                       type="text"
                       value={sectorAdminNumeroH}
@@ -2504,7 +2506,7 @@ export default function AdminDashboard() {
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-medium text-gray-600 mb-1">Secteur</label>
+                    <label className="block text-xs font-medium text-gray-600 mb-1">{tr("Secteur")}</label>
                     <select
                       value={sectorAdminSector}
                       onChange={(e) =>
@@ -2525,29 +2527,29 @@ export default function AdminDashboard() {
                       }
                       className="px-3 py-2 border border-gray-300 rounded-lg text-sm"
                     >
-                      <option value="/sante">Santé</option>
-                      <option value="/education">Éducation</option>
-                      <option value="/echange">Échanges (général)</option>
-                      <option value="/echange/primaire">Échanges – Primaire</option>
-                      <option value="/echange/secondaire">Échanges – Secondaire</option>
-                      <option value="/echange/tertiaire">Échanges – Tertiaire</option>
-                      <option value="/echange/tertiaire/demarcheurs">Échanges – Tertiaire (Démarcheurs)</option>
-                      <option value="/securite">Sécurité</option>
-                      <option value="/juridique">Juridique</option>
-                      <option value="/journalisme">Journalisme</option>
+                      <option value="/sante">{tr("Santé")}</option>
+                      <option value="/education">{tr("Éducation")}</option>
+                      <option value="/echange">{tr("Échanges (général)")}</option>
+                      <option value="/echange/primaire">{tr("Échanges – Primaire")}</option>
+                      <option value="/echange/secondaire">{tr("Échanges – Secondaire")}</option>
+                      <option value="/echange/tertiaire">{tr("Échanges – Tertiaire")}</option>
+                      <option value="/echange/tertiaire/demarcheurs">{tr("Échanges – Tertiaire (démarcheurs)")}</option>
+                      <option value="/securite">{tr("Sécurité")}</option>
+                      <option value="/juridique">{tr("Juridique")}</option>
+                      <option value="/journalisme">{tr("Journalisme")}</option>
                     </select>
                   </div>
                   <button onClick={handleAddSectorAdmin} className="px-4 py-2 bg-amber-600 text-white rounded-lg hover:bg-amber-700 text-sm font-medium">
-                    Ajouter
+                    {tr("Ajouter")}
                   </button>
                 </div>
               </div>
               <div>
-                <h3 className="font-semibold text-gray-800 mb-2">Liste des admins de secteurs</h3>
+                <h3 className="font-semibold text-gray-800 mb-2">{tr("Liste des admins de secteurs")}</h3>
                 {pageAdminsLoading ? (
-                  <p className="text-sm text-gray-500">Chargement...</p>
+                  <p className="text-sm text-gray-500">{tr("Chargement...")}</p>
                 ) : pageAdmins.length === 0 ? (
-                  <p className="text-sm text-gray-500">Aucun admin de secteur configuré.</p>
+                  <p className="text-sm text-gray-500">{tr("Aucun admin de secteur pour l'instant.")}</p>
                 ) : (
                   <ul className="space-y-2">
                     {pageAdmins.map((pa) => {
@@ -2562,7 +2564,7 @@ export default function AdminDashboard() {
                             <span className="ml-2 px-2 py-0.5 bg-blue-100 text-blue-800 text-xs rounded">{name}</span>
                           </div>
                           <button onClick={() => handleRemoveSectorAdmin(pa.id)} className="px-3 py-1.5 text-sm bg-red-100 text-red-700 rounded-lg hover:bg-red-200">
-                            Retirer
+                            {tr("Retirer")}
                           </button>
                         </li>
                       );
@@ -2577,9 +2579,9 @@ export default function AdminDashboard() {
           {adminSection === "users" && (
             <div>
               <div className="flex items-center justify-between mb-4">
-                <h2 className="text-xl font-bold text-gray-800">👥 Gestion des Utilisateurs</h2>
+                <h2 className="text-xl font-bold text-gray-800">{tr("👥 Gestion des utilisateurs")}</h2>
                 {isMasterAdmin(userData) && (
-                  <span className="inline-flex items-center rounded-full bg-red-100 px-3 py-1 text-sm font-medium text-red-800">👑 Admin Principal</span>
+                  <span className="inline-flex items-center rounded-full bg-red-100 px-3 py-1 text-sm font-medium text-red-800">{tr("👑 Admin principal")}</span>
                 )}
               </div>
               <AdminPanel userData={userData} />
@@ -2590,46 +2592,46 @@ export default function AdminDashboard() {
           {adminSection === "points" && (
             <div className="space-y-4">
               <div className="flex items-center justify-between flex-wrap gap-3">
-                <h2 className="text-xl font-bold text-gray-800">🪙 Gestion des Points Galerie</h2>
+                <h2 className="text-xl font-bold text-gray-800">{tr("🪙 Gestion des points galerie")}</h2>
               </div>
               <p className="text-sm text-gray-600">
-                Attribuez des points aux familles après réception de leur paiement.
-                <br />Tarifs : <strong>10 000 GNF = 20 pts</strong> · <strong>20 000 GNF = 40 pts</strong> · 1 point = 1 photo · 2 points = 1 vidéo
+                {tr("Attribuez des points aux familles après réception de leur paiement.")}
+                <br />{tr("Tarifs :")}{" "}<strong>{tr("10 000 GNF = 20 pts")}</strong> · <strong>{tr("20 000 GNF = 40 pts")}</strong>{" "}{tr("· 1 point = 1 photo · 2 points = 1 vidéo")}
               </p>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="bg-gradient-to-br from-indigo-50 to-purple-50 border border-indigo-200 rounded-xl p-5">
                   <div className="flex items-center gap-3 mb-3">
                     <span className="text-3xl">➕</span>
                     <div>
-                      <h3 className="font-semibold text-indigo-900">Attribuer des points</h3>
-                      <p className="text-xs text-indigo-700">Après réception d'un paiement</p>
+                      <h3 className="font-semibold text-indigo-900">{tr("Attribuer des points")}</h3>
+                      <p className="text-xs text-indigo-700">{tr("Après réception d'un paiement")}</p>
                     </div>
                   </div>
                   <button
                     onClick={() => navigate("/admin/points")}
                     className="w-full px-4 py-2.5 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition-colors text-sm font-semibold"
                   >
-                    Ouvrir la gestion des points
+                    {tr("Ouvrir la gestion des points")}
                   </button>
                 </div>
                 <div className="bg-gradient-to-br from-amber-50 to-yellow-50 border border-amber-200 rounded-xl p-5">
                   <div className="flex items-center gap-3 mb-3">
                     <span className="text-3xl">📋</span>
                     <div>
-                      <h3 className="font-semibold text-amber-900">Historique des transactions</h3>
-                      <p className="text-xs text-amber-700">Voir toutes les attributions de points</p>
+                      <h3 className="font-semibold text-amber-900">{tr("Historique des transactions")}</h3>
+                      <p className="text-xs text-amber-700">{tr("Voir toutes les attributions de points")}</p>
                     </div>
                   </div>
                   <button
                     onClick={() => navigate("/admin/points?tab=history")}
                     className="w-full px-4 py-2.5 bg-amber-600 text-white rounded-lg hover:bg-amber-700 transition-colors text-sm font-semibold"
                   >
-                    Voir l'historique
+                    {tr("Voir l'historique")}
                   </button>
                 </div>
               </div>
               <div className="bg-blue-50 border border-blue-200 rounded-xl p-4 text-sm text-blue-800">
-                <strong>Comment ça marche :</strong> Quand un membre vous contacte pour acheter des points (via Orange Money, carte, espèces), notez son NuméroH familial et attribuez-lui les points correspondants. Les points sont débités automatiquement quand il publie au-delà de son quota gratuit.
+                <strong>{tr("Comment ça marche :")}</strong>{" "}{tr("Quand un membre vous contacte pour acheter des points (Orange Money, carte, espèces), notez son NuméroH familial et attribuez-lui les points correspondants. Les points sont débités automatiquement quand il publie au-delà de sa part gratuite.")}
               </div>
             </div>
           )}
@@ -2640,84 +2642,84 @@ export default function AdminDashboard() {
           {/* ========== OUTILS ========== */}
           {adminSection === "tools" && (
             <div className="space-y-4">
-              <h2 className="text-xl font-bold text-gray-800">🔧 Outils d'Administration</h2>
+              <h2 className="text-xl font-bold text-gray-800">{tr("🔧 Outils d'administration")}</h2>
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                 <button onClick={() => navigate("/admin/badges")} className="bg-blue-50 hover:bg-blue-100 border border-blue-200 rounded-xl p-5 text-left transition-colors">
                   <div className="text-2xl mb-2">🎖️</div>
-                  <div className="font-semibold text-blue-900">Badges</div>
-                  <div className="text-xs text-blue-700">Créer et assigner des badges aux utilisateurs</div>
+                  <div className="font-semibold text-blue-900">{tr("Badges")}</div>
+                  <div className="text-xs text-blue-700">{tr("Créer et assigner des badges aux utilisateurs")}</div>
                 </button>
                 <button onClick={() => navigate("/admin/logos")} className="bg-purple-50 hover:bg-purple-100 border border-purple-200 rounded-xl p-5 text-left transition-colors">
                   <div className="text-2xl mb-2">🎨</div>
-                  <div className="font-semibold text-purple-900">Logos</div>
-                  <div className="text-xs text-purple-700">Créer et assigner des logos professionnels</div>
+                  <div className="font-semibold text-purple-900">{tr("Logos")}</div>
+                  <div className="text-xs text-purple-700">{tr("Créer et assigner des logos professionnels")}</div>
                 </button>
                 <button onClick={() => navigate("/admin/moderation")} className="bg-red-50 hover:bg-red-100 border border-red-200 rounded-xl p-5 text-left transition-colors">
                   <div className="text-2xl mb-2">🔍</div>
-                  <div className="font-semibold text-red-900">Contrôle IA</div>
-                  <div className="text-xs text-red-700">Détecter et supprimer les images inappropriées (nudité)</div>
+                  <div className="font-semibold text-red-900">{tr("Contrôle IA")}</div>
+                  <div className="text-xs text-red-700">{tr("Détecter et supprimer les images inappropriées (nudité)")}</div>
                 </button>
                 {!isSubAdmin0(userData) && (
                 <>
                 <button onClick={() => navigate("/admin/publicites")} className="bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 rounded-xl p-5 text-left transition-colors">
                   <div className="text-2xl mb-2">📣</div>
-                  <div className="font-semibold text-emerald-900">Publicités</div>
-                  <div className="text-xs text-emerald-700">Approuver ou refuser les publicités proposées</div>
+                  <div className="font-semibold text-emerald-900">{tr("Publicités")}</div>
+                  <div className="text-xs text-emerald-700">{tr("Approuver ou refuser les publicités proposées")}</div>
                 </button>
                 <button onClick={() => navigate("/admin/professeurs")} className="bg-purple-50 hover:bg-purple-100 border border-purple-200 rounded-xl p-5 text-left transition-colors">
                   <div className="text-2xl mb-2">🎓</div>
-                  <div className="font-semibold text-purple-900">Professeurs</div>
-                  <div className="text-xs text-purple-700">Approuver ou refuser les professeurs indépendants</div>
+                  <div className="font-semibold text-purple-900">{tr("Professeurs")}</div>
+                  <div className="text-xs text-purple-700">{tr("Approuver ou refuser les professeurs indépendants")}</div>
                 </button>
                 <button onClick={() => navigate("/admin/reseaux")} className="bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 rounded-xl p-5 text-left transition-colors">
                   <div className="text-2xl mb-2">🕌</div>
-                  <div className="font-semibold text-indigo-900">Réseaux : imams et pros</div>
-                  <div className="text-xs text-indigo-700">Valider, refuser ou retirer (3 imams maximum par mosquée)</div>
+                  <div className="font-semibold text-indigo-900">{tr("Réseaux : imams et pros")}</div>
+                  <div className="text-xs text-indigo-700">{tr("Valider, refuser ou retirer (3 imams maximum par mosquée)")}</div>
                 </button>
                 <button onClick={() => navigate("/admin/zakat")} className="bg-green-50 hover:bg-green-100 border border-green-200 rounded-xl p-5 text-left transition-colors">
                   <div className="text-2xl mb-2">🤲</div>
-                  <div className="font-semibold text-green-900">Zakat</div>
-                  <div className="text-xs text-green-700">Ajouter les personnes en difficulté à aider</div>
+                  <div className="font-semibold text-green-900">{tr("Zakat")}</div>
+                  <div className="text-xs text-green-700">{tr("Ajouter les personnes en difficulté à aider")}</div>
                 </button>
                 <button onClick={() => navigate("/admin/verification")} className="bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 rounded-xl p-5 text-left transition-colors">
                   <div className="text-2xl mb-2">✅</div>
-                  <div className="font-semibold text-emerald-900">Comptes vérifiés</div>
-                  <div className="text-xs text-emerald-700">Accorder le badge aux comptes complets et dignes de confiance</div>
+                  <div className="font-semibold text-emerald-900">{tr("Comptes vérifiés")}</div>
+                  <div className="text-xs text-emerald-700">{tr("Accorder le badge aux comptes complets et dignes de confiance")}</div>
                 </button>
                 <button onClick={() => navigate("/gestion-fournisseur/RIZ-MOFTAL-ADMIN")} className="bg-amber-50 hover:bg-amber-100 border border-amber-200 rounded-xl p-5 text-left transition-colors">
                   <div className="text-2xl mb-2">🌾</div>
-                  <div className="font-semibold text-amber-900">Marché Riz</div>
-                  <div className="text-xs text-amber-700">Prix, stock et commandes de riz des familles</div>
+                  <div className="font-semibold text-amber-900">{tr("Marché du riz")}</div>
+                  <div className="text-xs text-amber-700">{tr("Prix, stock et commandes de riz des familles")}</div>
                 </button>
                 <button onClick={() => navigate("/admin/diagnostic")} className="bg-teal-50 hover:bg-teal-100 border border-teal-200 rounded-xl p-5 text-left transition-colors">
                   <div className="text-2xl mb-2">🗄️</div>
-                  <div className="font-semibold text-teal-900">Vérifier la base de données</div>
-                  <div className="text-xs text-teal-700">Preuve en chiffres réels que les données sont bien enregistrées</div>
+                  <div className="font-semibold text-teal-900">{tr("Vérifier la base de données")}</div>
+                  <div className="text-xs text-teal-700">{tr("Preuve en chiffres réels que les données sont bien enregistrées")}</div>
                 </button>
                 <button onClick={() => navigate("/admin/governments")} className="bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 rounded-xl p-5 text-left transition-colors">
                   <div className="text-2xl mb-2">🏛️</div>
-                  <div className="font-semibold text-indigo-900">Gouvernements</div>
-                  <div className="text-xs text-indigo-700">Créer et gérer les gouvernements et leurs membres</div>
+                  <div className="font-semibold text-indigo-900">{tr("Gouvernements")}</div>
+                  <div className="text-xs text-indigo-700">{tr("Créer et gérer les gouvernements et leurs membres")}</div>
                 </button>
                 <button onClick={() => navigate("/famille")} className="bg-green-50 hover:bg-green-100 border border-green-200 rounded-xl p-5 text-left transition-colors">
                   <div className="mb-2"><LogoArbreFamille size={36} /></div>
-                  <div className="font-semibold text-green-900">Arbre Généalogique</div>
-                  <div className="text-xs text-green-700">Voir et gérer les arbres familiaux</div>
+                  <div className="font-semibold text-green-900">{tr("Arbre généalogique")}</div>
+                  <div className="text-xs text-green-700">{tr("Voir et gérer les arbres familiaux")}</div>
                 </button>
                 <button onClick={() => navigate("/sante")} className="bg-red-50 hover:bg-red-100 border border-red-200 rounded-xl p-5 text-left transition-colors">
                   <div className="text-2xl mb-2">🏥</div>
-                  <div className="font-semibold text-red-900">Santé</div>
-                  <div className="text-xs text-red-700">Cliniques, hôpitaux, rendez-vous</div>
+                  <div className="font-semibold text-red-900">{tr("Santé")}</div>
+                  <div className="text-xs text-red-700">{tr("Cliniques, hôpitaux, rendez-vous")}</div>
                 </button>
                 <button onClick={() => navigate("/securite")} className="bg-yellow-50 hover:bg-yellow-100 border border-yellow-200 rounded-xl p-5 text-left transition-colors">
                   <div className="text-2xl mb-2">🛡️</div>
-                  <div className="font-semibold text-yellow-900">Sécurité</div>
-                  <div className="text-xs text-yellow-700">Agences de sécurité, agents</div>
+                  <div className="font-semibold text-yellow-900">{tr("Sécurité")}</div>
+                  <div className="text-xs text-yellow-700">{tr("Agences de sécurité, agents")}</div>
                 </button>
                 <button onClick={() => { setAdminSection("pros"); loadAllPros("pending"); }} className="bg-orange-50 hover:bg-orange-100 border border-orange-200 rounded-xl p-5 text-left transition-colors">
                   <div className="text-2xl mb-2">📋</div>
-                  <div className="font-semibold text-orange-900">Comptes Pro</div>
-                  <div className="text-xs text-orange-700">Approuver et gérer les professionnels</div>
+                  <div className="font-semibold text-orange-900">{tr("Comptes pro")}</div>
+                  <div className="text-xs text-orange-700">{tr("Approuver et gérer les professionnels")}</div>
                 </button>
                 </>
                 )}
@@ -2772,19 +2774,20 @@ export default function AdminDashboard() {
 
 // ─── Sous-section Moftal Pay : deux onglets (Comptes Famille / Moftal Pay Pro) ───
 function MoftalPayAdminSection({ token, apiBase }: { token: string; apiBase: string }) {
+  const { tr } = useTraduction()
   const [sousOnglet, setSousOnglet] = useState<'famille' | 'pro'>('famille');
   return (
     <div className="space-y-5">
       {/* Titre */}
       <div>
-        <h2 className="text-2xl font-black text-gray-900">💰 Moftal Pay</h2>
-        <p className="text-blue-600 text-xs font-bold">Système de paiement interne Moftal — Vue administration</p>
+        <h2 className="text-2xl font-black text-gray-900">{tr("💰 Moftal Pay")}</h2>
+        <p className="text-blue-600 text-xs font-bold">{tr("Système de paiement interne Moftal — Vue administration")}</p>
       </div>
 
       {/* Sous-onglets */}
       <div className="flex rounded-2xl overflow-hidden border border-gray-200 bg-white shadow-sm">
         {([
-          { key: 'famille' as const, label: 'Comptes Famille', icon: '🏠' },
+          { key: 'famille' as const, label: "Comptes famille", icon: '🏠' },
           { key: 'pro'     as const, label: 'Moftal Pay Pro',  icon: '💼' },
         ]).map(t => (
           <button
@@ -2797,7 +2800,7 @@ function MoftalPayAdminSection({ token, apiBase }: { token: string; apiBase: str
             }`}
             style={sousOnglet === t.key ? { background: 'linear-gradient(135deg,#1e3a5f,#2563eb)' } : {}}
           >
-            <span>{t.icon}</span> {t.label}
+            <span>{t.icon}</span> {tr(t.label)}
           </button>
         ))}
       </div>
@@ -2815,6 +2818,7 @@ function MoftalPayAdminSection({ token, apiBase }: { token: string; apiBase: str
 
 // ─── Section Narrateurs Reci ─────────────────────────────────────────────────
 function NarateursReciSection({ token, apiBase }: { token: string; apiBase: string }) {
+  const { tr } = useTraduction()
   const [narrateurs, setNarrateurs] = useState<Narrateur[]>([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
@@ -2840,9 +2844,9 @@ function NarateursReciSection({ token, apiBase }: { token: string; apiBase: stri
   return (
     <div className="space-y-5">
       <div>
-        <h2 className="text-xl font-bold text-gray-800">📜 Narrateurs Reci — Paiements annuels</h2>
+        <h2 className="text-xl font-bold text-gray-800">{tr("📜 Narrateurs de récits — Paiements annuels")}</h2>
         <p className="text-sm text-gray-500 mt-1">
-          Personnes ayant publié un récit. Vous pouvez les payer annuellement via leur numéro Orange Money.
+          {tr("Personnes ayant publié un récit. Vous pouvez les payer annuellement via leur numéro Orange Money.")}
         </p>
       </div>
 
@@ -2855,19 +2859,19 @@ function NarateursReciSection({ token, apiBase }: { token: string; apiBase: stri
         ].map(s => (
           <div key={s.label} className={`rounded-xl border p-3 text-center ${s.cls}`}>
             <p className="font-black text-2xl">{s.val}</p>
-            <p className="text-xs font-semibold">{s.label}</p>
+            <p className="text-xs font-semibold">{tr(s.label)}</p>
           </div>
         ))}
       </div>
 
       <input value={search} onChange={e => setSearch(e.target.value)}
-        placeholder="Chercher un narrateur ou numéro..."
+        placeholder={tr("Chercher un narrateur ou numéro...")}
         className="w-full px-4 py-2.5 rounded-xl border border-gray-200 text-sm outline-none focus:border-indigo-400" />
 
       {loading ? (
-        <div className="text-center py-10 text-gray-400">Chargement...</div>
+        <div className="text-center py-10 text-gray-400">{tr("Chargement...")}</div>
       ) : filtrés.length === 0 ? (
-        <div className="text-center py-10 text-gray-400">Aucun narrateur trouvé</div>
+        <div className="text-center py-10 text-gray-400">{tr("Aucun narrateur trouvé")}</div>
       ) : (
         <div className="space-y-2">
           {filtrés.map(n => (
@@ -2877,7 +2881,7 @@ function NarateursReciSection({ token, apiBase }: { token: string; apiBase: stri
               </div>
               <div className="flex-1 min-w-0">
                 <p className="font-bold text-gray-900">{n.nom || '—'}</p>
-                <p className="text-xs text-gray-400">{n.nbRecits} récit{n.nbRecits > 1 ? 's' : ''} · {n.pays || 'Pays non renseigné'}</p>
+                <p className="text-xs text-gray-400">{tr(n.nbRecits > 1 ? "{n} récits" : "{n} récit", { n: n.nbRecits })} · {n.pays || 'Pays non renseigné'}</p>
               </div>
               <div className="text-right flex-shrink-0">
                 {n.contact ? (
@@ -2886,7 +2890,7 @@ function NarateursReciSection({ token, apiBase }: { token: string; apiBase: stri
                     <p className="text-xs text-green-600">Orange Money</p>
                   </div>
                 ) : (
-                  <span className="text-xs text-amber-600 italic">Numéro non renseigné</span>
+                  <span className="text-xs text-amber-600 italic">{tr("Numéro non renseigné")}</span>
                 )}
               </div>
             </div>
@@ -2899,6 +2903,7 @@ function NarateursReciSection({ token, apiBase }: { token: string; apiBase: stri
 
 // ─── Section Arbres Familiaux — Activation ───────────────────────────────────
 function ArbresActivationSection({ token, apiBase }: { token: string; apiBase: string }) {
+  const { tr } = useTraduction()
   const [arbres, setArbres] = useState<ArbreActivation[]>([]);
   const [stats, setStats] = useState<StatsArbres | null>(null);
   const [loading, setLoading] = useState(true);
@@ -2942,8 +2947,8 @@ function ArbresActivationSection({ token, apiBase }: { token: string; apiBase: s
   return (
     <div className="space-y-5">
       <div>
-        <h2 className="text-xl font-bold text-gray-800">🩸 Arbres Familiaux — Activations</h2>
-        <p className="text-sm text-gray-500 mt-1">Familles qui ont payé pour activer leur arbre généalogique</p>
+        <h2 className="text-xl font-bold text-gray-800">{tr("🩸 Arbres familiaux — Activations")}</h2>
+        <p className="text-sm text-gray-500 mt-1">{tr("Familles qui ont payé pour activer leur arbre généalogique")}</p>
       </div>
 
       {/* Stats */}
@@ -2956,7 +2961,7 @@ function ArbresActivationSection({ token, apiBase }: { token: string; apiBase: s
           ].map(s => (
             <div key={s.label} className={`rounded-xl border p-3 text-center ${s.color}`}>
               <p className="font-black text-2xl">{s.val}</p>
-              <p className="text-xs font-semibold">{s.label}</p>
+              <p className="text-xs font-semibold">{tr(s.label)}</p>
             </div>
           ))}
         </div>
@@ -2969,19 +2974,19 @@ function ArbresActivationSection({ token, apiBase }: { token: string; apiBase: s
         {(['tous', 'actives', 'inactifs'] as const).map(f => (
           <button key={f} onClick={() => setFiltre(f)}
             className={`px-3 py-1.5 rounded-lg text-sm font-semibold transition-colors ${filtre === f ? 'bg-indigo-600 text-white' : 'bg-gray-100 text-gray-600 hover:bg-gray-200'}`}>
-            {f === 'tous' ? 'Tous' : f === 'actives' ? '✅ Activés' : '⏳ En attente (≥5 membres)'}
+            {f === 'tous' ? tr("Tous") : f === 'actives' ? tr("✅ Activés") : tr("⏳ En attente (≥5 membres)")}
           </button>
         ))}
         <input value={search} onChange={e => setSearch(e.target.value)}
-          placeholder="Chercher une famille..."
+          placeholder={tr("Chercher une famille...")}
           className="px-3 py-1.5 rounded-lg border border-gray-200 text-sm outline-none focus:border-indigo-400 flex-1 min-w-[160px]" />
       </div>
 
       {/* Liste */}
       {loading ? (
-        <div className="text-center py-10 text-gray-400">Chargement...</div>
+        <div className="text-center py-10 text-gray-400">{tr("Chargement...")}</div>
       ) : filtrés.length === 0 ? (
-        <div className="text-center py-10 text-gray-400">Aucune famille trouvée</div>
+        <div className="text-center py-10 text-gray-400">{tr("Aucune famille trouvée")}</div>
       ) : (
         <div className="space-y-3">
           {filtrés.map(a => (
@@ -2991,29 +2996,29 @@ function ArbresActivationSection({ token, apiBase }: { token: string; apiBase: s
               </div>
               <div className="flex-[1_1_11rem] min-w-0">
                 <div className="flex items-center gap-2 flex-wrap">
-                  <p className="font-black text-gray-900 min-w-0 break-words">Famille {a.familyName}</p>
+                  <p className="font-black text-gray-900 min-w-0 break-words">{tr("Famille")}{" "}{a.familyName}</p>
                   {a.familyCode && (
                     <span className="font-mono text-sm font-bold text-indigo-700 bg-indigo-100 px-2 py-0.5 rounded-full">🩸 {a.familyCode}</span>
                   )}
                 </div>
                 <p className="text-xs text-gray-500 mt-0.5">
-                  {a.memberCount} membre{a.memberCount > 1 ? 's' : ''} · Créé le {fmt(a.createdAt)}
-                  {a.activationRef && <span className="ml-2 text-green-600">· Ref: {a.activationRef}</span>}
+                  {tr(a.memberCount > 1 ? "{n} membres" : "{n} membre", { n: a.memberCount })}{" "}{tr("· Créé le")}{" "}{fmt(a.createdAt)}
+                  {a.activationRef && <span className="ml-2 text-green-600">{tr("· Réf. :")}{" "}{a.activationRef}</span>}
                 </p>
                 {a.memberCount < 5 && !a.arbreActive && (
-                  <p className="text-xs text-orange-500 mt-0.5">⚠️ Pas encore éligible (moins de 5 membres)</p>
+                  <p className="text-xs text-orange-500 mt-0.5">{tr("⚠️ Pas encore éligible (moins de 5 membres)")}</p>
                 )}
               </div>
               <div className="flex-shrink-0 ml-auto">
                 {a.arbreActive ? (
                   <button onClick={() => activer(a.id, false)} disabled={actionId === a.id}
                     className="px-3 py-1.5 rounded-lg text-xs font-bold bg-red-100 text-red-600 hover:bg-red-200 disabled:opacity-50">
-                    {actionId === a.id ? '...' : 'Désactiver'}
+                    {actionId === a.id ? '...' : tr("Désactiver")}
                   </button>
                 ) : (
                   <button onClick={() => activer(a.id, true)} disabled={actionId === a.id}
                     className="px-3 py-2 rounded-xl text-sm font-black bg-green-600 text-white hover:bg-green-700 disabled:opacity-50">
-                    {actionId === a.id ? '...' : '✅ Activer'}
+                    {actionId === a.id ? '...' : tr("✅ Activer")}
                   </button>
                 )}
               </div>
