@@ -14,6 +14,7 @@ import ParentChildLink from '../models/ParentChildLink.js';
 import School from '../models/School.js';
 import { notifier } from '../utils/notifier.js';
 import { authenticate, requireAdmin, estAdminUtilisateur, MASTER_ADMIN_NUMEROS } from '../middleware/auth.js';
+import { lireJson } from '../utils/lireJson.js';
 import { refusContact } from '../utils/filtreContacts.js';
 
 // Liens entre formations / inscriptions et professeurs / demandes (lecture seule :
@@ -171,8 +172,8 @@ router.post('/formations', requireAdmin, async (req, res) => {
       category,
       duration: duration ? parseInt(duration) : null,
       level,
-      requirements: requirements ? JSON.parse(requirements) : {},
-      curriculum: curriculum ? JSON.parse(curriculum) : [],
+      requirements: lireJson(requirements, {}),
+      curriculum: lireJson(curriculum, []),
       maxStudents: maxStudents ? parseInt(maxStudents) : null,
       price: price ? parseFloat(price) : 0,
       createdBy: req.user.numeroH
@@ -594,11 +595,11 @@ router.post('/professors', requireAdmin, async (req, res) => {
       name,
       specialty,
       experience: experience ? parseInt(experience) : null,
-      qualifications: qualifications ? JSON.parse(qualifications) : [],
+      qualifications: lireJson(qualifications, []),
       bio,
-      contactInfo: contactInfo ? JSON.parse(contactInfo) : {},
+      contactInfo: lireJson(contactInfo, {}),
       hourlyRate: hourlyRate ? parseFloat(hourlyRate) : null,
-      availability: availability ? JSON.parse(availability) : {},
+      availability: lireJson(availability, {}),
       createdBy: req.user.numeroH
     });
     
@@ -809,7 +810,7 @@ router.post('/courses', upload.single('media'), canCreateCourse, async (req, res
       duration: duration ? parseInt(duration) : null,
       level,
       category,
-      prerequisites: (prerequisites !== undefined && prerequisites !== '') ? (typeof prerequisites === 'string' ? JSON.parse(prerequisites) : prerequisites) : [],
+      prerequisites: lireJson(prerequisites, []),
       createdBy: req.user.numeroH
     };
     

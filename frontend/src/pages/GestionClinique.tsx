@@ -984,7 +984,7 @@ export default function GestionClinique() {
                               <button onClick={async () => { const d = await put(`/appointments/${a.id}`, { statut: "done" }); if (d.success) { setAppointments(as => as.map(x => x.id === a.id ? { ...x, statut: "done" } : x)); showToast("RDV terminé"); } else showToast(d.message || "Erreur", false); }} style={{ padding: "4px 8px", background: "#eff6ff", color: "#0369a1", border: "1px solid #bfdbfe", borderRadius: 6, cursor: "pointer", fontSize: 11, fontWeight: 600 }}>Terminé</button>
                             )}
                             {a.statut !== "cancelled" && a.statut !== "done" && (
-                              <button onClick={() => envoyerRappel(a.p_tel, `Bonjour ${a.p_prenom || ""}, ${tenant?.name || "la clinique"} vous rappelle votre rendez-vous le ${dateTexte(a.date_rdv)}${a.heure ? ` à ${a.heure}` : ""}${a.s_nom ? ` avec ${a.s_prenom || ""} ${a.s_nom}` : ""}. Merci de prévenir en cas d'empêchement.`)} style={{ padding:"5px 10px",background:"#f0fdf4",color:"#15803d",border:"1px solid #bbf7d0",borderRadius:6,cursor:"pointer",fontSize:11,fontWeight:600 }}>📲 Rappel</button>
+                              <button onClick={() => envoyerRappel(tenantCode, a.p_tel, `Bonjour ${a.p_prenom || ""}, ${tenant?.name || "la clinique"} vous rappelle votre rendez-vous le ${dateTexte(a.date_rdv)}${a.heure ? ` à ${a.heure}` : ""}${a.s_nom ? ` avec ${a.s_prenom || ""} ${a.s_nom}` : ""}. Merci de prévenir en cas d'empêchement.`)} style={{ padding:"5px 10px",background:"#f0fdf4",color:"#15803d",border:"1px solid #bbf7d0",borderRadius:6,cursor:"pointer",fontSize:11,fontWeight:600 }}>📲 Rappel</button>
                             )}
                             {a.statut !== "cancelled" && a.statut !== "done" && (
                               <button onClick={async () => { const d = await put(`/appointments/${a.id}`, { statut: "cancelled" }); if (d.success) { setAppointments(as => as.map(x => x.id === a.id ? { ...x, statut: "cancelled" } : x)); showToast("RDV annulé"); } else showToast(d.message || "Erreur", false); }} style={{ padding: "4px 8px", background: "#fef2f2", color: "#ef4444", border: "1px solid #fecaca", borderRadius: 6, cursor: "pointer", fontSize: 11, fontWeight: 600 }}>Annuler</button>
@@ -1384,7 +1384,7 @@ export default function GestionClinique() {
                                 </button>
                               )}
                               {!isPaid && f.p_tel && (
-                                <button onClick={() => envoyerRappel(f.p_tel, `Bonjour ${f.p_prenom || ""}, un rappel de ${tenant?.name || "notre clinique"} : la facture N° ${f.numero_facture} de ${fmtMoney(reste)} reste à régler. Merci de votre compréhension.`)}
+                                <button onClick={() => envoyerRappel(tenantCode, f.p_tel, `Bonjour ${f.p_prenom || ""}, un rappel de ${tenant?.name || "notre clinique"} : la facture N° ${f.numero_facture} de ${fmtMoney(reste)} reste à régler. Merci de votre compréhension.`)}
                                   style={{ display: "flex", alignItems: "center", padding: "4px 10px", background: "#dcfce7", color: "#15803d", border: "1px solid #86efac", borderRadius: 6, cursor: "pointer", fontSize: 11, fontWeight: 600 }}>
                                   💬 Relancer
                                 </button>
@@ -2055,7 +2055,7 @@ export default function GestionClinique() {
             <div style={{ background: "white", borderRadius: 16, padding: 22, width: "100%", maxWidth: 440, boxShadow: "0 20px 60px rgba(0,0,0,0.25)" }}>
               <h3 style={{ margin: "0 0 6px", fontSize: 16, fontWeight: 800 }}>📲 Envoyer le lien de l'application</h3>
               <p style={{ margin: 0, fontSize: 13, color: "#475569" }}>{lienPour.prenom || "La personne"} ouvre ce lien, se connecte avec son numéro et choisit son mot de passe : elle arrive dans l'application de la clinique, avec seulement les rubriques de son rôle. Même sans compte Moftal.</p>
-              <EnvoiLien lien={lien} message={message} telephone={lienPour.telephone} email={lienPour.email} sujet={`Application de ${tenant.name}`} />
+              <EnvoiLien lien={lien} tenantCode={tenantCode} message={message} telephone={lienPour.telephone} email={lienPour.email} sujet={`Application de ${tenant.name}`} />
               <button onClick={() => setLienPour(null)} style={{ marginTop: 12, width: "100%", padding: "10px", borderRadius: 10, border: "1px solid #e2e8f0", background: "white", fontWeight: 700, cursor: "pointer" }}>Fermer</button>
             </div>
           </div>

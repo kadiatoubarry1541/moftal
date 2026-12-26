@@ -163,7 +163,8 @@ router.delete('/:tenantCode/announcements/:id', authenticate, verifyTenant, asyn
 ajouterRoutesModifier(router, [authenticate, verifyTenant], {
   'members': { table: 'reseau_members', colonnes: ['nom', 'prenom', 'telephone', 'numero_h', 'role', 'email'] },
   'projets': { table: 'reseau_projets', colonnes: ['titre', 'description', 'statut', 'date_debut', 'date_fin', 'responsable'] },
-  'cotisations': { table: 'reseau_cotisations', colonnes: ['membre_nom', 'montant', 'type_cot', 'periode', 'est_paye', 'date_paiement'] },
+  'cotisations': { table: 'reseau_cotisations', colonnes: ['membre_nom', 'montant', 'type_cot', 'periode', 'est_paye', 'date_paiement'],
+    verifier: (v) => ('montant' in v && !(Number(v.montant) > 0) ? 'Indiquez le montant de la cotisation.' : null) },
   'announcements': { table: 'reseau_announcements', colonnes: ['titre', 'contenu', 'type'] },
 });
 
