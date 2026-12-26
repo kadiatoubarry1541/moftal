@@ -300,7 +300,7 @@ export default function ARetenir() {
       }
     } catch (error) {
       if ((error as Error).message?.includes('fetch') || (error as Error).name === 'TypeError') {
-        toast.error('Impossible de contacter le serveur. Vérifiez que le backend est démarré.');
+        toast.error('Connexion impossible. Vérifiez votre connexion internet, puis réessayez.');
       } else {
         toast.error((error as Error).message || 'Erreur lors de la publication');
       }
