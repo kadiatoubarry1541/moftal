@@ -478,20 +478,13 @@ export default function CliniqueVitrine() {
             {[
               { icon: "📞", label: "Téléphone", val: clinic.phone || tr("Après rendez-vous accepté") },
               { icon: "✉️", label: "Email", val: clinic.email || tr("Après rendez-vous accepté") },
-              { icon: "📍", label: "Adresse", val: clinic.address || tr("Non renseignée"),
-                extra: clinic.address ? (
-                  <a href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(clinic.address)}`} target="_blank" rel="noopener noreferrer"
-                    style={{ display: "inline-block", marginTop: 8, fontSize: 12, color: TEAL, fontWeight: 700, textDecoration: "none" }}>
-                    {tr("🗺️ Voir sur la carte")}
-                  </a>
-                ) : null },
+              { icon: "📍", label: "Adresse", val: clinic.address || tr("Non renseignée") },
               { icon: "🕐", label: "Horaires", val: clinic.horaires || tr("Non renseignés") },
             ].map((item, i) => (
               <div key={i} style={{ textAlign: "center", padding: "28px 20px", border: "1px solid #e2e8f0", borderRadius: 16, background: "#f8fafc" }}>
                 <div style={{ fontSize: 36, marginBottom: 12 }}>{item.icon}</div>
                 <div style={{ fontSize: 11, fontWeight: 700, color: "#94a3b8", textTransform: "uppercase", letterSpacing: "0.08em", marginBottom: 6 }}>{tr(item.label)}</div>
                 <div style={{ fontSize: 14, fontWeight: 600, color: "#0f172a" }}>{item.val}</div>
-                {"extra" in item && item.extra}
               </div>
             ))}
           </div>
