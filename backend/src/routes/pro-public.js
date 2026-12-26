@@ -9,6 +9,7 @@ import { authenticate } from '../middleware/auth.js';
 import { ensureTenantExtraColumns } from './clinic-management.js';
 import { ensureEnrollRequestsTable, ensureSchoolReviewsTable } from './school-management.js';
 import { preparerDemandesImmo, preparerMediaBien } from './immo-management.js';
+import { empreinteSql, adresseSql } from '../utils/logoPublic.js';
 import { masquerContacts } from '../utils/filtreContacts.js';
 import { estUrgence } from '../utils/contactsPro.js';
 
@@ -77,7 +78,8 @@ router.get('/list/:type', async (req, res) => {
   try {
     const { type } = req.params;
     const tenants = await sequelize.query(
-      `SELECT mt.tenant_code, mt.type, mt.name, mt.logo_url, mt.address, mt.phone, mt.email, mt.description, mt.city
+      `SELECT mt.tenant_code, mt.type, mt.name, ${empreinteSql('mt.logo_url')} AS logo_empreinte, ${adresseSql('mt.logo_url')} AS logo_adresse,
+              mt.address, mt.phone, mt.email, mt.description, mt.city
        FROM management_tenants mt
        WHERE mt.type IN (:types) AND mt.is_active = true AND mt.tenant_code NOT LIKE 'DEMO-REF-%'
          AND ${FILTRE_GESTION_INTERNE}
@@ -85,7 +87,11 @@ router.get('/list/:type', async (req, res) => {
       { replacements: { types: typesEnBase(type) }, type: sequelize.QueryTypes.SELECT }
     );
     // Ni téléphone ni e-mail pour le public (sauf urgences) : on prend rendez-vous dans Moftal
-    res.json({ success: true, tenants: tenants.map(t => sansContacts(t)) });
+    res.json({ success: true, tenants: tenants.map(({ logo_empreinte, logo_adresse, ...t }) => sansContacts({
+      ...t,
+      // Le logo est une adresse, pas l'image entière : la liste reste légère
+      logo_url: logo_empreinte ? `/api/professionals/logo-gestion/${encodeURIComponent(t.tenant_code)}?v=${logo_empreinte}` : logo_adresse,
+    })) });
   } catch (e) {
     res.status(500).json({ success: false, message: e.message });
   }
