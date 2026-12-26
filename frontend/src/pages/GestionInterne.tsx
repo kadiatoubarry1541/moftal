@@ -171,7 +171,7 @@ export default function GestionInterne() {
     }
     if (accesCompte?.mode === "visibilite") { navigate(`/espace-pro/${account.id}`); return true; }
     if (accesCompte && !accesCompte.aAcces) {
-      alert("Votre essai gratuit est terminé. Achetez l'accès ci-dessous pour continuer.");
+      alert(tr("Votre essai gratuit est terminé. Achetez l'accès ci-dessous pour continuer."));
       return false;
     }
     const info = getTypeInfo(account.type);
@@ -184,7 +184,7 @@ export default function GestionInterne() {
       const d = await r.json();
       if (d.success && d.tenantCode) { ouvrirGestionUrl(info.path, d.tenantCode, remplacer); return true; }
       alert(d.message || "Impossible d'activer la gestion interne.");
-    } catch { alert("Erreur de connexion."); }
+    } catch { alert(tr("Erreur de connexion.")); }
     return false;
   }
 
@@ -216,7 +216,7 @@ export default function GestionInterne() {
           setPublishModal(null); return;
         }
         accountId = d.account.id;
-      } catch { alert("Erreur de connexion."); setPublishModal(null); return; }
+      } catch { alert(tr("Erreur de connexion.")); setPublishModal(null); return; }
     }
 
     const pubs = await fetchPubs(accountId);
@@ -240,7 +240,7 @@ export default function GestionInterne() {
         alert(d.message || "Erreur lors de la publication.");
         setPublishModal(prev => prev ? { ...prev, step: "ready" } : null);
       }
-    } catch { alert("Erreur de connexion."); setPublishModal(prev => prev ? { ...prev, step: "ready" } : null); }
+    } catch { alert(tr("Erreur de connexion.")); setPublishModal(prev => prev ? { ...prev, step: "ready" } : null); }
   }
 
   async function deletePublication(pubId: string) {
@@ -253,7 +253,7 @@ export default function GestionInterne() {
       const d = await r.json();
       if (d.success) setPublishModal(prev => prev ? { ...prev, pubs: prev.pubs.filter(p => p.id !== pubId) } : null);
       else alert(d.message || "Erreur lors de la suppression.");
-    } catch { alert("Erreur de connexion."); }
+    } catch { alert(tr("Erreur de connexion.")); }
   }
 
   // ─── FONCTIONS PROFIL ────────────────────────────────────────────────────────
@@ -295,7 +295,7 @@ export default function GestionInterne() {
         alert(d.message || "Erreur lors de la mise à jour du profil.");
         setProfilModal(prev => prev ? { ...prev, step: "ready" } : null);
       }
-    } catch { alert("Erreur de connexion."); setProfilModal(prev => prev ? { ...prev, step: "ready" } : null); }
+    } catch { alert(tr("Erreur de connexion.")); setProfilModal(prev => prev ? { ...prev, step: "ready" } : null); }
   }
 
   // ─── RENDU CHARGEMENT ────────────────────────────────────────────────────────
@@ -318,20 +318,20 @@ export default function GestionInterne() {
             <span style={{ fontSize:20 }}>⛔</span>
             <div>
               <p style={{ margin:0, fontSize:13, color:"#991b1b", fontWeight:700 }}>
-                {regul && !regul.moisDus ? "Compte suspendu par l'administrateur" : "Compte bloqué — abonnement non payé"}
+                {regul && !regul.moisDus ? tr("Compte suspendu par l'administrateur") : tr("Compte bloqué — abonnement non payé")}
               </p>
               <p style={{ margin:"2px 0 0", fontSize:11, color:"#b91c1c" }}>
                 {regul && !regul.moisDus
-                  ? "Rien à payer : contactez l'administrateur de Moftal."
+                  ? tr("Rien à payer : contactez l'administrateur de Moftal.")
                   : regul
                   ? `${regul.moisDus} mois consommé${regul.moisDus > 1 ? "s" : ""} impayé${regul.moisDus > 1 ? "s" : ""} à régler : ${regul.montant.toLocaleString("fr-GN")} GNF`
-                  : "Calcul du montant à régler..."}
+                  : tr("Calcul du montant à régler...")}
               </p>
             </div>
           </div>
           <button onClick={() => setShowRegulPayment(true)} disabled={!regul?.moisDus}
             style={{ padding:"7px 14px", background:"#dc2626", color:"white", border:"none", borderRadius:8, cursor:"pointer", fontSize:12, fontWeight:700, whiteSpace:"nowrap", opacity: regul?.moisDus ? 1 : 0.6 }}>
-            Payer et débloquer
+            {tr("Payer et débloquer")}
           </button>
         </div>
       </div>
@@ -345,13 +345,13 @@ export default function GestionInterne() {
         <div style={{ background:"#f0fdf0", border:"1px solid #86efac", borderRadius:10, padding:"10px 16px", marginBottom:16, display:"flex", alignItems:"center", gap:10 }}>
           <span style={{ fontSize:20 }}>♾️</span>
           <p style={{ margin:0, fontSize:13, color:"#0f4b0f", fontWeight:700 }}>
-            Gestion Interne à vie — Visibilité + Rendez-vous + Gestion complète, débloqués définitivement.
+            {tr("Gestion Interne à vie — Visibilité + Rendez-vous + Gestion complète, débloqués définitivement.")}
           </p>
         </div>
         <div style={{ background:"#fffbeb", border:"1px solid #fde68a", borderRadius:10, padding:"10px 16px", marginBottom:16, display:"flex", alignItems:"flex-start", gap:10 }}>
           <span style={{ fontSize:20 }}>ℹ️</span>
           <p style={{ margin:0, fontSize:12.5, color:"#92400e", lineHeight:1.5 }}>
-            <strong>À venir :</strong> l'utilisation de l'outil de paiement Moftal deviendra obligatoire pour recevoir l'argent de vos clients via votre Gestion Interne. Ce n'est pas encore activé — vous serez informé avant tout changement.
+            <strong>{tr("À venir :")}</strong>{" "}{tr("l'utilisation de l'outil de paiement Moftal deviendra obligatoire pour recevoir l'argent de vos clients via votre Gestion Interne. Ce n'est pas encore activé — vous serez informé avant tout changement.")}
           </p>
         </div>
       </>
@@ -362,15 +362,15 @@ export default function GestionInterne() {
           <div style={{ display:"flex", alignItems:"center", gap:10 }}>
             <span style={{ fontSize:20 }}>🌐</span>
             <div>
-              <p style={{ margin:0, fontSize:13, color:"#1e40af", fontWeight:700 }}>Formule Visibilité + Rendez-vous</p>
+              <p style={{ margin:0, fontSize:13, color:"#1e40af", fontWeight:700 }}>{tr("Formule Visibilité + Rendez-vous")}</p>
               <p style={{ margin:"2px 0 0", fontSize:11, color:"#3b82f6" }}>
-                Page vitrine, publications et rendez-vous inclus. La gestion complète n'est pas incluse.
+                {tr("Page vitrine, publications et rendez-vous inclus. La gestion complète n'est pas incluse.")}
               </p>
             </div>
           </div>
           <button onClick={() => setShowPaywall(v => !v)} disabled={payGILoading}
             style={{ padding:"7px 14px", background:"#2563eb", color:"white", border:"none", borderRadius:8, cursor:"pointer", fontSize:12, fontWeight:700, whiteSpace:"nowrap" }}>
-            {payGILoading ? "..." : "Passer à la Gestion Interne"}
+            {payGILoading ? "..." : tr("Passer à la Gestion Interne")}
           </button>
         </div>
       </div>
@@ -382,16 +382,16 @@ export default function GestionInterne() {
             <span style={{ fontSize:20 }}>⏳</span>
             <div>
               <p style={{ margin:0, fontSize:13, color:"#1e40af", fontWeight:700 }}>
-                Essai gratuit Gestion Interne — <strong>{accesGI.joursRestants} jour{accesGI.joursRestants > 1 ? "s" : ""}</strong> restant{accesGI.joursRestants > 1 ? "s" : ""}
+                {tr("Essai gratuit Gestion Interne —")}{" "}<strong>{tr(accesGI.joursRestants > 1 ? "{n} jours" : "{n} jour", { n: accesGI.joursRestants })}</strong>{" "}{tr("restant")}{accesGI.joursRestants > 1 ? "s" : ""}
               </p>
               <p style={{ margin:"2px 0 0", fontSize:11, color:"#3b82f6" }}>
-                Inclut : Visibilité + Rendez-vous + Gestion complète
+                {tr("Inclut : Visibilité + Rendez-vous + Gestion complète")}
               </p>
             </div>
           </div>
           <button onClick={() => setShowPaywall(v => !v)} disabled={payGILoading}
             style={{ padding:"7px 14px", background:"#2563eb", color:"white", border:"none", borderRadius:8, cursor:"pointer", fontSize:12, fontWeight:700, whiteSpace:"nowrap" }}>
-            {payGILoading ? "..." : "Voir les formules"}
+            {payGILoading ? "..." : tr("Voir les formules")}
           </button>
         </div>
       </div>
@@ -401,9 +401,9 @@ export default function GestionInterne() {
         <span style={{ fontSize:20 }}>✅</span>
         <div>
           <p style={{ margin:0, fontSize:13, color:"#0f4b0f", fontWeight:700 }}>
-            Gestion Interne active — {accesGI.joursRestants} jour{accesGI.joursRestants > 1 ? "s" : ""} restant{accesGI.joursRestants > 1 ? "s" : ""}
+            {tr("Gestion Interne active —")}{" "}{tr(accesGI.joursRestants > 1 ? "{n} jours" : "{n} jour", { n: accesGI.joursRestants })}{" "}{tr("restant")}{accesGI.joursRestants > 1 ? "s" : ""}
           </p>
-          <p style={{ margin:"2px 0 0", fontSize:11, color:"#16a34a" }}>Visibilité + Rendez-vous + Gestion complète inclus</p>
+          <p style={{ margin:"2px 0 0", fontSize:11, color:"#16a34a" }}>{tr("Visibilité + Rendez-vous + Gestion complète inclus")}</p>
         </div>
       </div>
     );
@@ -478,16 +478,16 @@ export default function GestionInterne() {
             <div style={{ background:"linear-gradient(135deg,#1d4ed8,#4f46e5)", borderRadius:16, padding:"22px 28px", marginBottom:36, display:"flex", flexWrap:"wrap", alignItems:"center", gap:16 }}>
               <div style={{ fontSize:40 }}>👑</div>
               <div style={{ flex:"1 1 180px" }}>
-                <div style={{ fontWeight:800, color:"white", fontSize:18 }}>Espace Administrateur</div>
+                <div style={{ fontWeight:800, color:"white", fontSize:18 }}>{tr("Espace Administrateur")}</div>
                 <div style={{ fontSize:13, color:"rgba(255,255,255,0.8)", marginTop:4 }}>
-                  {GESTION_SERVICES.length} services · {totalReal} établissement{totalReal !== 1 ? "s" : ""} enregistré{totalReal !== 1 ? "s" : ""}
+                  {GESTION_SERVICES.length}{" "}{tr("services ·")}{" "}{tr(totalReal !== 1 ? "{n} établissements" : "{n} établissement", { n: totalReal })}{" "}{tr("enregistré")}{totalReal !== 1 ? "s" : ""}
                 </div>
               </div>
               <div style={{ background:"rgba(255,255,255,0.15)", borderRadius:12, padding:"10px 18px", textAlign:"center" }}>
                 <div style={{ fontSize:24, fontWeight:800, color:"white" }}>{totalReal}</div>
-                <div style={{ fontSize:11, color:"rgba(255,255,255,0.8)" }}>actifs</div>
+                <div style={{ fontSize:11, color:"rgba(255,255,255,0.8)" }}>{tr("actifs")}</div>
               </div>
-              <button onClick={() => navigate(-1)} style={{ background:"rgba(255,255,255,0.2)", color:"white", border:"1px solid rgba(255,255,255,0.3)", borderRadius:10, padding:"9px 16px", cursor:"pointer", fontSize:13, fontWeight:600, whiteSpace:"nowrap" }}>← Retour</button>
+              <button onClick={() => navigate(-1)} style={{ background:"rgba(255,255,255,0.2)", color:"white", border:"1px solid rgba(255,255,255,0.3)", borderRadius:10, padding:"9px 16px", cursor:"pointer", fontSize:13, fontWeight:600, whiteSpace:"nowrap" }}>{tr("← Retour")}</button>
             </div>
 
             {/* Actions rapides admin */}
@@ -498,8 +498,8 @@ export default function GestionInterne() {
                 onMouseLeave={e => { (e.currentTarget as HTMLElement).style.background = "white"; }}>
                 <span style={{ fontSize:22 }}>💳</span>
                 <div style={{ textAlign:"left" }}>
-                  <div>Retraits cliniques</div>
-                  <div style={{ fontSize:11, color:"#64748b", fontWeight:500 }}>Approuver / refuser les demandes</div>
+                  <div>{tr("Retraits cliniques")}</div>
+                  <div style={{ fontSize:11, color:"#64748b", fontWeight:500 }}>{tr("Approuver / refuser les demandes")}</div>
                 </div>
               </button>
               <button onClick={() => navigate("/admin")}
@@ -508,8 +508,8 @@ export default function GestionInterne() {
                 onMouseLeave={e => { (e.currentTarget as HTMLElement).style.background = "white"; }}>
                 <span style={{ fontSize:22 }}>🛡️</span>
                 <div style={{ textAlign:"left" }}>
-                  <div>Tableau de bord</div>
-                  <div style={{ fontSize:11, color:"#64748b", fontWeight:500 }}>Modération et paramètres</div>
+                  <div>{tr("Tableau de bord")}</div>
+                  <div style={{ fontSize:11, color:"#64748b", fontWeight:500 }}>{tr("Modération et paramètres")}</div>
                 </div>
               </button>
             </div>
@@ -518,10 +518,10 @@ export default function GestionInterne() {
             <div style={{ marginBottom:40 }}>
               <div style={{ display:"flex", alignItems:"center", gap:10, marginBottom:6 }}>
                 <div style={{ width:4, height:24, background:"#1a8f1a", borderRadius:2 }} />
-                <h2 style={{ margin:0, fontSize:18, fontWeight:800, color:"#0f172a" }}>Professionnel — {GESTION_SERVICES.length} espaces de référence</h2>
+                <h2 style={{ margin:0, fontSize:18, fontWeight:800, color:"#0f172a" }}>{tr("Professionnel —")}{" "}{GESTION_SERVICES.length}{" "}{tr("espaces de référence")}</h2>
               </div>
               <p style={{ margin:"0 0 20px 14px", fontSize:13, color:"#64748b" }}>
-                Chaque espace vous appartient exclusivement. Identique à ce que voit un établissement client après abonnement.
+                {tr("Chaque espace vous appartient exclusivement. Identique à ce que voit un établissement client après abonnement.")}
               </p>
 
               <div style={{ display:"grid", gridTemplateColumns:"repeat(auto-fill,minmax(290px,1fr))", gap:18 }}>
@@ -538,8 +538,8 @@ export default function GestionInterne() {
                       <div style={{ background:svc.gradient, padding:"18px 20px", display:"flex", alignItems:"center", gap:14 }}>
                         <span style={{ fontSize:38 }}>{svc.emoji}</span>
                         <div style={{ color:"white" }}>
-                          <div style={{ fontWeight:800, fontSize:15 }}>{svc.label} Référence Admin</div>
-                          <div style={{ fontSize:11, opacity:0.8, marginTop:3 }}>Code : {svc.demoCode} · Espace de référence</div>
+                          <div style={{ fontWeight:800, fontSize:15 }}>{tr(svc.label)}{" "}{tr("Référence Admin")}</div>
+                          <div style={{ fontSize:11, opacity:0.8, marginTop:3 }}>{tr("Code :")}{" "}{svc.demoCode}{" "}{tr("· Espace de référence")}</div>
                         </div>
                       </div>
                       {/* Features */}
@@ -550,7 +550,7 @@ export default function GestionInterne() {
                       <div style={{ background:"white", padding:"16px 20px" }}>
                         {realList.length > 0 && (
                           <div style={{ fontSize:12, color:"#64748b", marginBottom:12 }}>
-                            <strong style={{ color:svc.btn }}>{realList.length}</strong> établissement{realList.length > 1 ? "s" : ""} inscrit{realList.length > 1 ? "s" : ""}
+                            <strong style={{ color:svc.btn }}>{realList.length}</strong>{" "}{tr("établissement")}{tr(realList.length > 1 ? "{n} inscrits" : "{n} inscrit", { n: realList.length > 1 ? "s" : "" })}
                           </div>
                         )}
                         <div style={{ display:"flex", gap:8 }}>
@@ -558,12 +558,12 @@ export default function GestionInterne() {
                             style={{ flex:1, padding:"11px 0", background:svc.btn, color:"white", border:"none", borderRadius:10, cursor:"pointer", fontWeight:700, fontSize:13 }}
                             onMouseEnter={e => { (e.currentTarget as HTMLElement).style.background = svc.btnH; }}
                             onMouseLeave={e => { (e.currentTarget as HTMLElement).style.background = svc.btn; }}>
-                            Ouvrir →
+                            {tr("Ouvrir →")}
                           </button>
                           {vitrinePath && (
                             <button onClick={() => navigate(`/${vitrinePath}/${svc.demoCode}`)}
                               style={{ padding:"11px 14px", background:"white", color:svc.btn, border:`1.5px solid ${svc.btn}`, borderRadius:10, cursor:"pointer", fontWeight:700, fontSize:13 }}
-                              title="Voir le site public vitrine">
+                              title={tr("Voir le site public vitrine")}>
                               🌐
                             </button>
                           )}
@@ -571,29 +571,29 @@ export default function GestionInterne() {
                         {/* Établissements réels avec actions rapides */}
                         {realList.length > 0 && (
                           <div style={{ marginTop:12, display:"flex", flexDirection:"column", gap:5 }}>
-                            <div style={{ fontSize:11, fontWeight:700, color:"#94a3b8", textTransform:"uppercase", letterSpacing:"0.05em", marginBottom:2 }}>Établissements réels</div>
+                            <div style={{ fontSize:11, fontWeight:700, color:"#94a3b8", textTransform:"uppercase", letterSpacing:"0.05em", marginBottom:2 }}>{tr("Établissements réels")}</div>
                             {realList.slice(0, 3).map((t) => (
                               <div key={t.tenant_code} style={{ background:svc.bgLight, border:`1px solid ${svc.border}`, borderRadius:8, overflow:"hidden" }}>
                                 <button onClick={() => navigate(`/${svc.path}/${t.tenant_code}`)}
                                   style={{ display:"flex", justifyContent:"space-between", alignItems:"center", padding:"8px 12px", background:"transparent", border:"none", cursor:"pointer", fontSize:12, width:"100%", textAlign:"left" }}>
                                   <span style={{ fontWeight:600, color:"#0f172a", overflow:"hidden", textOverflow:"ellipsis", whiteSpace:"nowrap" }}>{t.name}</span>
-                                  <span style={{ color:svc.btn, fontWeight:700, flexShrink:0, marginLeft:8 }}>Ouvrir ›</span>
+                                  <span style={{ color:svc.btn, fontWeight:700, flexShrink:0, marginLeft:8 }}>{tr("Ouvrir ›")}</span>
                                 </button>
                                 {t.professional_account_id && (
                                   <div style={{ borderTop:`1px solid ${svc.border}`, padding:"6px 12px", display:"flex", gap:6 }}>
                                     <button onClick={() => openPublishModal({ accountId: t.professional_account_id, tenantCode: t.tenant_code, name: t.name })}
                                       style={{ flex:1, padding:"5px 0", background:svc.btn, color:"white", border:"none", borderRadius:7, cursor:"pointer", fontSize:11, fontWeight:700 }}>
-                                      Publier
+                                      {tr("Publier")}
                                     </button>
                                     <button onClick={() => openProfilModal({ accountId: t.professional_account_id, tenantCode: t.tenant_code, name: t.name, currentData: t })}
                                       style={{ flex:1, padding:"5px 0", background:"white", color:svc.btn, border:`1px solid ${svc.btn}`, borderRadius:7, cursor:"pointer", fontSize:11, fontWeight:700 }}>
-                                      Profil
+                                      {tr("Profil")}
                                     </button>
                                   </div>
                                 )}
                               </div>
                             ))}
-                            {realList.length > 3 && <div style={{ fontSize:11, color:"#94a3b8", textAlign:"center" }}>+{realList.length - 3} autre{realList.length - 3 > 1 ? "s" : ""}</div>}
+                            {realList.length > 3 && <div style={{ fontSize:11, color:"#94a3b8", textAlign:"center" }}>+{tr(realList.length - 3 > 1 ? "{n} autres" : "{n} autre", { n: realList.length - 3 })}</div>}
                           </div>
                         )}
                       </div>
@@ -607,8 +607,8 @@ export default function GestionInterne() {
             {totalReal > 0 && (
               <>
                 <div style={{ borderTop:"2px solid #f1f5f9", paddingTop:28, marginBottom:16 }}>
-                  <h2 style={{ margin:0, fontSize:17, fontWeight:800, color:"#0f172a" }}>Tous les établissements ({totalReal})</h2>
-                  <p style={{ margin:"4px 0 0", fontSize:13, color:"#64748b" }}>Publier, modifier le profil ou accéder à la gestion de chaque établissement</p>
+                  <h2 style={{ margin:0, fontSize:17, fontWeight:800, color:"#0f172a" }}>{tr("Tous les établissements (")}{totalReal})</h2>
+                  <p style={{ margin:"4px 0 0", fontSize:13, color:"#64748b" }}>{tr("Publier, modifier le profil ou accéder à la gestion de chaque établissement")}</p>
                 </div>
                 <div style={{ display:"flex", flexDirection:"column", gap:8 }}>
                   {realTenants.map((t, i) => {
@@ -617,26 +617,26 @@ export default function GestionInterne() {
                       <div key={t.tenant_code} style={{ background:"white", border:"1px solid #e2e8f0", borderRadius:12, overflow:"hidden", animation:`fadeIn 0.15s ease ${i * 0.03}s both`, boxShadow:"0 1px 3px rgba(0,0,0,0.04)" }}>
                         {/* Ligne principale */}
                         <button onClick={() => navigate(`/${info.path}/${t.tenant_code}`)}
-                          style={{ display:"flex", alignItems:"center", gap:14, width:"100%", textAlign:"left", padding:"13px 16px", cursor:"pointer", background:"transparent", border:"none" }}
+                          style={{ display:"flex", flexWrap:"wrap", alignItems:"center", gap:"10px 14px", width:"100%", textAlign:"left", padding:"13px 16px", cursor:"pointer", background:"transparent", border:"none" }}
                           onMouseEnter={e => { (e.currentTarget as HTMLElement).style.background = "#f8fafc"; }}
                           onMouseLeave={e => { (e.currentTarget as HTMLElement).style.background = "transparent"; }}>
                           <LogoCompte tenantCode={t.tenant_code} logoUrl={t.logo_url || t.photo} name={t.name} type={t.type} size={38} radius={8} />
-                          <div style={{ flex:1, minWidth:0 }}>
-                            <div style={{ fontWeight:700, color:"#0f172a", fontSize:14, overflow:"hidden", textOverflow:"ellipsis", whiteSpace:"nowrap" }}>{t.name}</div>
+                          <div style={{ flex:"1 1 170px", minWidth:0 }}>
+                            <div style={{ fontWeight:700, color:"#0f172a", fontSize:14, overflowWrap:"anywhere" }}>{t.name}</div>
                             <div style={{ display:"flex", gap:6, marginTop:2, flexWrap:"wrap" }}>
-                              <span style={{ padding:"1px 8px", background:info.bg, color:info.color, borderRadius:20, fontSize:11, fontWeight:600 }}>{info.label}</span>
-                              {t.tenant_code && <span style={{ fontFamily:"monospace", fontSize:11, color:"#94a3b8" }}>{t.tenant_code}</span>}
+                              <span style={{ padding:"1px 8px", background:info.bg, color:info.color, borderRadius:20, fontSize:11, fontWeight:600 }}>{tr(info.label)}</span>
+                              {t.tenant_code && <span style={{ fontFamily:"monospace", fontSize:11, color:"#94a3b8", overflowWrap:"anywhere" }}>{t.tenant_code}</span>}
                               {t.owner_numero_h && <span style={{ fontFamily:"monospace", fontSize:10, background:"#f1f5f9", color:"#64748b", padding:"1px 6px", borderRadius:4 }}>{t.owner_numero_h}</span>}
                             </div>
                           </div>
-                          <div style={{ display:"flex", gap:8, alignItems:"center", flexShrink:0 }}>
+                          <div style={{ display:"flex", gap:8, alignItems:"center", flexShrink:0, marginLeft:"auto" }}>
                             {info.vitrinePath && (
                               <span onClick={e => { e.stopPropagation(); navigate(`/${info.vitrinePath}/${t.tenant_code}`); }}
                                 style={{ padding:"4px 10px", background:"#f0fdf0", color:"#1a8f1a", borderRadius:6, fontSize:11, fontWeight:700, cursor:"pointer", border:"1px solid #bbf7bb" }}>
-                                Vitrine
+                                {tr("Vitrine")}
                               </span>
                             )}
-                            <div style={{ color:info.color, fontSize:13, fontWeight:700 }}>Ouvrir ›</div>
+                            <div style={{ color:info.color, fontSize:13, fontWeight:700 }}>{tr("Ouvrir ›")}</div>
                           </div>
                         </button>
 
@@ -646,15 +646,15 @@ export default function GestionInterne() {
                             <>
                               <button onClick={() => openPublishModal({ accountId: t.professional_account_id, tenantCode: t.tenant_code, name: t.name })}
                                 style={{ padding:"6px 14px", background:"#2563eb", color:"white", border:"none", borderRadius:8, cursor:"pointer", fontSize:12, fontWeight:700, display:"flex", alignItems:"center", gap:6 }}>
-                                Nouvelle publication
+                                {tr("Nouvelle publication")}
                               </button>
                               <button onClick={() => openProfilModal({ accountId: t.professional_account_id, tenantCode: t.tenant_code, name: t.name, currentData: t })}
                                 style={{ padding:"6px 14px", background:"#f0fdf4", color:"#059669", border:"1.5px solid #a7f3d0", borderRadius:8, cursor:"pointer", fontSize:12, fontWeight:700, display:"flex", alignItems:"center", gap:6 }}>
-                                Modifier le profil
+                                {tr("Modifier le profil")}
                               </button>
                             </>
                           ) : (
-                            <span style={{ fontSize:12, color:"#94a3b8" }}>Aucun compte professionnel lié</span>
+                            <span style={{ fontSize:12, color:"#94a3b8" }}>{tr("Aucun compte professionnel lié")}</span>
                           )}
                         </div>
                       </div>
@@ -771,12 +771,12 @@ export default function GestionInterne() {
               <div style={{ fontSize:32 }}>{espacePro.emoji}</div>
               <div>
                 <div style={{ color:"white", fontWeight:800, fontSize:16 }}>{espacePro.titre}</div>
-                <div style={{ color:"rgba(255,255,255,0.85)", fontSize:13, marginTop:2 }}>{espacePro.desc}</div>
+                <div style={{ color:"rgba(255,255,255,0.85)", fontSize:13, marginTop:2 }}>{tr(espacePro.desc)}</div>
               </div>
             </div>
             <button onClick={espacePro.onClick}
               style={{ padding:"10px 18px", background:"white", color:"#156315", border:"none", borderRadius:10, cursor:"pointer", fontSize:13, fontWeight:800, whiteSpace:"nowrap" }}>
-              {espacePro.label}
+              {tr(espacePro.label)}
             </button>
           </div>
 
@@ -788,7 +788,7 @@ export default function GestionInterne() {
           {accounts.length > 0 && (
             <div id="mes-espaces-pro-liste" style={{ marginBottom:16 }}>
               {accounts.length > 1 && (
-                <h2 style={{ margin:"0 0 10px", fontSize:15, fontWeight:800, color:"#0f172a" }}>Mes espaces de gestion</h2>
+                <h2 style={{ margin:"0 0 10px", fontSize:15, fontWeight:800, color:"#0f172a" }}>{tr("Mes espaces de gestion")}</h2>
               )}
 
               {accounts.length > 4 && (
@@ -796,7 +796,7 @@ export default function GestionInterne() {
                   <svg style={{ position:"absolute", left:12, top:"50%", transform:"translateY(-50%)" }} width="14" height="14" fill="none" stroke="#94a3b8" strokeWidth={2} viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
                   </svg>
-                  <input value={search} onChange={e => setSearch(e.target.value)} placeholder="Rechercher..."
+                  <input value={search} onChange={e => setSearch(e.target.value)} placeholder={tr("Rechercher...")}
                     style={{ width:"100%", border:"1px solid #e2e8f0", borderRadius:8, padding:"9px 12px 9px 34px", fontSize:13, outline:"none", boxSizing:"border-box" }} />
                 </div>
               )}
@@ -818,19 +818,19 @@ export default function GestionInterne() {
                         <div style={{ flex:1, minWidth:0 }}>
                           <div style={{ fontWeight:700, color:"#0f172a", fontSize:15, overflow:"hidden", textOverflow:"ellipsis", whiteSpace:"nowrap" }}>{a.name}</div>
                           <div style={{ display:"flex", alignItems:"center", gap:8, marginTop:3, flexWrap:"wrap" }}>
-                            <span style={{ padding:"1px 8px", background:info.bg, color:info.color, borderRadius:20, fontSize:11, fontWeight:600 }}>{info.label}</span>
+                            <span style={{ padding:"1px 8px", background:info.bg, color:info.color, borderRadius:20, fontSize:11, fontWeight:600 }}>{tr(info.label)}</span>
                             {a.subscriptionStatus === 'blocked' && (
-                              <span style={{ padding:"1px 8px", background:"#fef2f2", color:"#dc2626", borderRadius:20, fontSize:11, fontWeight:700 }}>Compte bloqué</span>
+                              <span style={{ padding:"1px 8px", background:"#fef2f2", color:"#dc2626", borderRadius:20, fontSize:11, fontWeight:700 }}>{tr("Compte bloqué")}</span>
                             )}
                             {a.subscriptionStatus === 'overdue' && (
-                              <span style={{ padding:"1px 8px", background:"#fffbeb", color:"#b45309", borderRadius:20, fontSize:11, fontWeight:600 }}>Abonnement expiré</span>
+                              <span style={{ padding:"1px 8px", background:"#fffbeb", color:"#b45309", borderRadius:20, fontSize:11, fontWeight:600 }}>{tr("Abonnement expiré")}</span>
                             )}
                             {a.subscriptionStatus === 'never_paid' && !accesGI?.aAcces && (
-                              <span style={{ padding:"1px 8px", background:"#fffbeb", color:"#b45309", borderRadius:20, fontSize:11, fontWeight:600 }}>Essai terminé</span>
+                              <span style={{ padding:"1px 8px", background:"#fffbeb", color:"#b45309", borderRadius:20, fontSize:11, fontWeight:600 }}>{tr("Essai terminé")}</span>
                             )}
                           </div>
                         </div>
-                        <div style={{ color:info.color, fontSize:13, fontWeight:600, flexShrink:0 }}>Gérer ›</div>
+                        <div style={{ color:info.color, fontSize:13, fontWeight:600, flexShrink:0 }}>{tr("Gérer ›")}</div>
                       </button>
 
                       {/* Pied de carte : toutes les actions */}
@@ -840,24 +840,24 @@ export default function GestionInterne() {
                           {info.vitrinePath && a.tenant_code && compteAvecGestion(a) && (
                             <button onClick={() => navigate(`/${info.vitrinePath}/${a.tenant_code}`)}
                               style={{ padding:"6px 14px", background:info.color, color:"white", border:"none", borderRadius:8, cursor:"pointer", fontSize:12, fontWeight:700 }}>
-                              Voir le site client
+                              {tr("Voir le site client")}
                             </button>
                           )}
                           {peutGerer && a.id && (
                             <>
                               <button onClick={() => openPublishModal({ accountId: a.id, tenantCode: a.tenant_code, name: a.name })}
                                 style={{ padding:"6px 14px", background:"#2563eb", color:"white", border:"none", borderRadius:8, cursor:"pointer", fontSize:12, fontWeight:700 }}>
-                                Nouvelle publication
+                                {tr("Nouvelle publication")}
                               </button>
                               <button onClick={() => openProfilModal({ accountId: a.id, tenantCode: a.tenant_code, name: a.name, currentData: a })}
                                 style={{ padding:"6px 14px", background:"#f0fdf4", color:"#059669", border:"1.5px solid #a7f3d0", borderRadius:8, cursor:"pointer", fontSize:12, fontWeight:700 }}>
-                                Modifier le profil
+                                {tr("Modifier le profil")}
                               </button>
                             </>
                           )}
                           {compteAvecGestion(a) && <button onClick={() => setConnectModal({ accountId: a.id, name: a.name })}
                             style={{ padding:"6px 14px", background:"#f8fafc", color:"#475569", border:"1.5px solid #e2e8f0", borderRadius:8, cursor:"pointer", fontSize:12, fontWeight:700, marginLeft:"auto" }}>
-                            Connecter un client
+                            {tr("Connecter un client")}
                           </button>}
                         </div>
                       </div>
@@ -885,7 +885,7 @@ export default function GestionInterne() {
               });
               const d = await r.json();
               alert(d.message || (d.success ? "Client connecté avec succès !" : "Erreur lors de la connexion."));
-            } catch { alert("Erreur de connexion au serveur."); }
+            } catch { alert(tr("Erreur de connexion au serveur.")); }
             setConnectModal(null);
           }}
           onClose={() => setConnectModal(null)}

@@ -1,4 +1,5 @@
 ﻿import { useState, useEffect } from "react";
+import { useTraduction } from "../i18n/traduction";
 import AccesRefuseGestion from "../components/AccesRefuseGestion";
 import { useParams, useNavigate } from "react-router-dom";
 import { getSessionUser } from "../utils/auth";
@@ -38,6 +39,7 @@ const STATUT_COLORS: Record<string, { bg: string; color: string; label: string }
 };
 
 export default function GestionFournisseur() {
+  const { tr } = useTraduction()
   const [recherche, setRecherche] = useState("");
   const [edition, setEdition] = useState<EditionFiche | null>(null);
   const { tenantCode } = useParams<{ tenantCode: string }>();
@@ -78,7 +80,7 @@ export default function GestionFournisseur() {
       if (!info.success) { setError(info.message || "Accès refusé."); return; }
       setTenant(info.tenant);
       setDash(d);
-    }).catch(() => setError("Erreur de connexion.")).finally(() => setLoading(false));
+    }).catch(() => setError(tr("Erreur de connexion."))).finally(() => setLoading(false));
   // eslint-disable-next-line react-hooks/exhaustive-deps -- relancé seulement quand ces valeurs changent (voulu)
   }, [tenantCode]);
 
@@ -171,11 +173,11 @@ export default function GestionFournisseur() {
         <TenantLogo tenantCode={tenantCode} logoUrl={tenant?.logo_url} fallback="🚚" size={52} radius={12} style={{ background: "rgba(255,255,255,0.15)" }} />
         <div style={{ flex: 1, minWidth: 0, overflow: "hidden" }}>
           <div style={{ fontWeight: 800, color: "white", fontSize: 20, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{tenant?.name || "Fournisseur / Grossiste"}</div>
-          <div style={{ fontSize: 12, color: "rgba(255,255,255,0.8)", marginTop: 4 }}>Gestion Interne</div>
+          <div style={{ fontSize: 12, color: "rgba(255,255,255,0.8)", marginTop: 4 }}>{tr("Gestion Interne")}</div>
         </div>
         <div className="gestion-entete-actions" style={{ display: "flex", gap: 8, flexShrink: 0 }}>
           <InstallAppButton name={tenant?.name} logoUrl={tenant?.logo_url} themeColor={CYAN} />
-          <button onClick={() => goToMoftal(navigate)} title="Retour sur Moftal" style={{ display: "inline-flex", alignItems: "center", gap: 6, whiteSpace: "nowrap", background: "rgba(255,255,255,0.2)", color: "white", border: "none", borderRadius: 8, padding: "8px 14px", cursor: "pointer", fontSize: 12, fontWeight: 600 }}><MoftalMark /> Moftal</button>
+          <button onClick={() => goToMoftal(navigate)} title={tr("Retour sur Moftal")} style={{ display: "inline-flex", alignItems: "center", gap: 6, whiteSpace: "nowrap", background: "rgba(255,255,255,0.2)", color: "white", border: "none", borderRadius: 8, padding: "8px 14px", cursor: "pointer", fontSize: 12, fontWeight: 600 }}><MoftalMark /> Moftal</button>
         </div>
       </div>
 
@@ -184,7 +186,7 @@ export default function GestionFournisseur() {
         {TABS.map(t => (
           <button key={t.id} onClick={() => setTab(t.id)}
             style={{ padding: "9px 16px", borderRadius: 10, border: "none", cursor: "pointer", fontWeight: 600, fontSize: 13, whiteSpace: "nowrap", background: tab === t.id ? CYAN : "#f1f5f9", color: tab === t.id ? "white" : "#64748b", transition: "all 0.15s" }}>
-            {t.emoji} {t.label}
+            {t.emoji} {tr(t.label)}
           </button>
         ))}
       </div>
@@ -207,7 +209,7 @@ export default function GestionFournisseur() {
                 <div style={{ width: 44, height: 44, borderRadius: 10, background: s.bg, color: s.color, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>{s.icon}</div>
                 <div>
                   <div style={{ fontSize: 26, fontWeight: 800, color: s.color, lineHeight: 1 }}>{s.value}</div>
-                  <div style={{ fontSize: 12, color: "#64748b", marginTop: 4 }}>{s.label}</div>
+                  <div style={{ fontSize: 12, color: "#64748b", marginTop: 4 }}>{tr(s.label)}</div>
                 </div>
               </div>
             ))}
@@ -218,13 +220,13 @@ export default function GestionFournisseur() {
               <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
             </div>
             <div style={{ flex: 1 }}>
-              <div style={{ fontSize: 13, opacity: 0.8, marginBottom: 4 }}>Chiffre d'affaires ce mois</div>
+              <div style={{ fontSize: 13, opacity: 0.8, marginBottom: 4 }}>{tr("Chiffre d'affaires ce mois")}</div>
               <div style={{ fontSize: 28, fontWeight: 800 }}>{(Number(dash.caMois) || 0).toLocaleString("fr-FR")} GNF</div>
             </div>
             <div style={{ textAlign: "right", opacity: 0.9 }}>
-              <div style={{ fontSize: 12, marginBottom: 2 }}>Produits</div>
+              <div style={{ fontSize: 12, marginBottom: 2 }}>{tr("Produits")}</div>
               <div style={{ fontWeight: 700 }}>{dash.totalProducts ?? 0}</div>
-              <div style={{ fontSize: 12, marginTop: 6, marginBottom: 2 }}>Clients</div>
+              <div style={{ fontSize: 12, marginTop: 6, marginBottom: 2 }}>{tr("Clients")}</div>
               <div style={{ fontWeight: 700 }}>{dash.totalClients ?? 0}</div>
             </div>
           </div>
@@ -241,18 +243,18 @@ export default function GestionFournisseur() {
                 onMouseOver={e => (e.currentTarget.style.borderColor = CYAN)}
                 onMouseOut={e => (e.currentTarget.style.borderColor = CYAN_BORDER)}>
                 <div style={{ fontSize: 22, marginBottom: 4 }}>{a.icon}</div>
-                <div style={{ fontSize: 11, fontWeight: 600, color: "#475569" }}>{a.label}</div>
+                <div style={{ fontSize: 11, fontWeight: 600, color: "#475569" }}>{tr(a.label)}</div>
               </button>
             ))}
           </div>
           {/* Recent Orders */}
           <div style={{ background: "white", borderRadius: 14, padding: "18px 20px", boxShadow: "0 2px 8px rgba(0,0,0,0.06)" }}>
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 14 }}>
-              <h3 style={{ margin: 0, fontSize: 15, fontWeight: 700, color: "#0f172a" }}>Dernières commandes</h3>
-              <button onClick={() => setTab("orders")} style={{ fontSize: 12, color: CYAN, background: "none", border: "none", cursor: "pointer", fontWeight: 600 }}>Voir toutes →</button>
+              <h3 style={{ margin: 0, fontSize: 15, fontWeight: 700, color: "#0f172a" }}>{tr("Dernières commandes")}</h3>
+              <button onClick={() => setTab("orders")} style={{ fontSize: 12, color: CYAN, background: "none", border: "none", cursor: "pointer", fontWeight: 600 }}>{tr("Voir toutes →")}</button>
             </div>
             {(dash.recentOrders?.length ?? 0) === 0 ? (
-              <div style={{ textAlign: "center", padding: "24px 0", color: "#94a3b8", fontSize: 14 }}>Aucune commande récente</div>
+              <div style={{ textAlign: "center", padding: "24px 0", color: "#94a3b8", fontSize: 14 }}>{tr("Aucune commande récente")}</div>
             ) : dash.recentOrders.map((o) => {
               const sc = STATUT_COLORS[o.statut] || { bg: "#f1f5f9", color: "#64748b", label: o.statut };
               return (
@@ -266,7 +268,7 @@ export default function GestionFournisseur() {
                   </div>
                   <div style={{ textAlign: "right" }}>
                     <div style={{ fontWeight: 700, color: CYAN, fontSize: 13 }}>{(Number(o.montant_total) || 0).toLocaleString("fr-FR")} GNF</div>
-                    <span style={{ fontSize: 10, fontWeight: 600, background: sc.bg, color: sc.color, padding: "2px 8px", borderRadius: 6 }}>{sc.label}</span>
+                    <span style={{ fontSize: 10, fontWeight: 600, background: sc.bg, color: sc.color, padding: "2px 8px", borderRadius: 6 }}>{tr(sc.label)}</span>
                   </div>
                 </div>
               );
@@ -280,24 +282,24 @@ export default function GestionFournisseur() {
         <div style={{ animation: "fadeIn 0.2s ease" }}>
           <BarreRecherche valeur={recherche} onChange={setRecherche} />
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 16 }}>
-            <h2 style={{ margin: 0, fontSize: 17, fontWeight: 700, color: "#0f172a" }}>📦 Produits ({products.length})</h2>
-            <button onClick={() => setShowAddProduct(!showAddProduct)} style={btn(CYAN)}>{showAddProduct ? "✕ Annuler" : "+ Ajouter"}</button>
+            <h2 style={{ margin: 0, fontSize: 17, fontWeight: 700, color: "#0f172a" }}>{tr("📦 Produits (")}{products.length})</h2>
+            <button onClick={() => setShowAddProduct(!showAddProduct)} style={btn(CYAN)}>{showAddProduct ? tr("✕ Annuler") : tr("+ Ajouter")}</button>
           </div>
           {showAddProduct && (
             <div style={{ background: CYAN_BG, border: `1px solid ${CYAN_BORDER}`, borderRadius: 12, padding: 18, marginBottom: 18 }}>
               <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10, marginBottom: 10 }}>
-                <input style={inp} placeholder="Nom du produit *" value={prForm.nom} onChange={e => setPrForm(p => ({ ...p, nom: e.target.value }))} />
-                <input style={inp} placeholder="Catégorie" value={prForm.categorie} onChange={e => setPrForm(p => ({ ...p, categorie: e.target.value }))} />
-                <input style={inp} placeholder="Prix gros (GNF)" type="number" value={prForm.prix_gros} onChange={e => setPrForm(p => ({ ...p, prix_gros: e.target.value }))} />
-                <input style={inp} placeholder="Prix détail (GNF)" type="number" value={prForm.prix_detail} onChange={e => setPrForm(p => ({ ...p, prix_detail: e.target.value }))} />
-                <input style={inp} placeholder="Stock" type="number" value={prForm.stock} onChange={e => setPrForm(p => ({ ...p, stock: e.target.value }))} />
-                <input style={inp} placeholder="Unité (kg, L, unité…)" value={prForm.unite} onChange={e => setPrForm(p => ({ ...p, unite: e.target.value }))} />
+                <input style={inp} placeholder={tr("Nom du produit *")} value={prForm.nom} onChange={e => setPrForm(p => ({ ...p, nom: e.target.value }))} />
+                <input style={inp} placeholder={tr("Catégorie")} value={prForm.categorie} onChange={e => setPrForm(p => ({ ...p, categorie: e.target.value }))} />
+                <input style={inp} placeholder={tr("Prix gros (GNF)")} type="number" value={prForm.prix_gros} onChange={e => setPrForm(p => ({ ...p, prix_gros: e.target.value }))} />
+                <input style={inp} placeholder={tr("Prix détail (GNF)")} type="number" value={prForm.prix_detail} onChange={e => setPrForm(p => ({ ...p, prix_detail: e.target.value }))} />
+                <input style={inp} placeholder={tr("Stock")} type="number" value={prForm.stock} onChange={e => setPrForm(p => ({ ...p, stock: e.target.value }))} />
+                <input style={inp} placeholder={tr("Unité (kg, L, unité…)")} value={prForm.unite} onChange={e => setPrForm(p => ({ ...p, unite: e.target.value }))} />
               </div>
-              <button onClick={handleAddProduct} disabled={saving} style={btn(CYAN)}>{saving ? "Enregistrement…" : "Enregistrer"}</button>
+              <button onClick={handleAddProduct} disabled={saving} style={btn(CYAN)}>{saving ? tr("Enregistrement…") : tr("Enregistrer")}</button>
             </div>
           )}
           {products.length === 0 ? (
-            <div style={{ textAlign: "center", padding: "40px 0", color: "#94a3b8" }}>Aucun produit enregistré</div>
+            <div style={{ textAlign: "center", padding: "40px 0", color: "#94a3b8" }}>{tr("Aucun produit enregistré")}</div>
           ) : (
             <div style={{ overflowX: "auto" }}>
               <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 13 }}>
@@ -326,10 +328,10 @@ export default function GestionFournisseur() {
                       <td style={{ padding: "10px 12px", fontWeight: 700, color: p.stock > 0 ? "#156315" : "#be123c" }}>{p.stock}</td>
                       <td style={{ padding: "10px 12px", color: "#64748b" }}>{p.unite || "—"}</td>
                       <td style={{ padding: "10px 12px" }}>
-                        <button onClick={() => setEdition({ titre: "Modifier", url: `${BASE(tenantCode!)}/products/${p.id}`, item: p, colonnes: ["nom", "categorie", "prix_gros", "prix_detail", "stock", "unite"], onSaved: (it) => setProducts((xs) => xs.map(x => x.id === it.id ? { ...x, ...it } : x)) })} style={{ background: "none", border: "1px solid #e2e8f0", borderRadius: 6, padding: "3px 8px", cursor: "pointer", fontSize: 12, color: "#475569", marginRight: 6 }}>✏️ Modifier</button>
+                        <button onClick={() => setEdition({ titre: "Modifier", url: `${BASE(tenantCode!)}/products/${p.id}`, item: p, colonnes: ["nom", "categorie", "prix_gros", "prix_detail", "stock", "unite"], onSaved: (it) => setProducts((xs) => xs.map(x => x.id === it.id ? { ...x, ...it } : x)) })} style={{ background: "none", border: "1px solid #e2e8f0", borderRadius: 6, padding: "3px 8px", cursor: "pointer", fontSize: 12, color: "#475569", marginRight: 6 }}>{tr("✏️ Modifier")}</button>
                         <button onClick={async () => { if (!(await del(`${BASE(tenantCode!)}/products/${p.id}`))) return; setProducts(ps => ps.filter(x => x.id !== p.id)); }}
                           style={{ padding: "5px 12px", background: "#fff1f2", color: "#be123c", border: "1px solid #fecdd3", borderRadius: 6, cursor: "pointer", fontSize: 12, fontWeight: 600 }}>
-                          Retirer
+                          {tr("Retirer")}
                         </button>
                       </td>
                     </tr>
@@ -346,27 +348,27 @@ export default function GestionFournisseur() {
         <div style={{ animation: "fadeIn 0.2s ease" }}>
           <BarreRecherche valeur={recherche} onChange={setRecherche} />
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 16 }}>
-            <h2 style={{ margin: 0, fontSize: 17, fontWeight: 700, color: "#0f172a" }}>🤝 Clients / Revendeurs ({clients.length})</h2>
-            <button onClick={() => setShowAddClient(!showAddClient)} style={btn(CYAN)}>{showAddClient ? "✕ Annuler" : "+ Ajouter"}</button>
+            <h2 style={{ margin: 0, fontSize: 17, fontWeight: 700, color: "#0f172a" }}>{tr("🤝 Clients / Revendeurs (")}{clients.length})</h2>
+            <button onClick={() => setShowAddClient(!showAddClient)} style={btn(CYAN)}>{showAddClient ? tr("✕ Annuler") : tr("+ Ajouter")}</button>
           </div>
           {showAddClient && (
             <div style={{ background: CYAN_BG, border: `1px solid ${CYAN_BORDER}`, borderRadius: 12, padding: 18, marginBottom: 18 }}>
               <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10, marginBottom: 10 }}>
-                <input style={inp} placeholder="Nom *" value={clForm.nom} onChange={e => setClForm(p => ({ ...p, nom: e.target.value }))} />
-                <input style={inp} placeholder="Téléphone" value={clForm.telephone} onChange={e => setClForm(p => ({ ...p, telephone: e.target.value }))} />
-                <input style={inp} placeholder="Adresse" value={clForm.adresse} onChange={e => setClForm(p => ({ ...p, adresse: e.target.value }))} />
+                <input style={inp} placeholder={tr("Nom *")} value={clForm.nom} onChange={e => setClForm(p => ({ ...p, nom: e.target.value }))} />
+                <input style={inp} placeholder={tr("Téléphone")} value={clForm.telephone} onChange={e => setClForm(p => ({ ...p, telephone: e.target.value }))} />
+                <input style={inp} placeholder={tr("Adresse")} value={clForm.adresse} onChange={e => setClForm(p => ({ ...p, adresse: e.target.value }))} />
                 <select style={inp} value={clForm.type_client} onChange={e => setClForm(p => ({ ...p, type_client: e.target.value }))}>
-                  <option value="revendeur">Revendeur</option>
-                  <option value="grossiste">Grossiste</option>
-                  <option value="detaillant">Détaillant</option>
-                  <option value="entreprise">Entreprise</option>
+                  <option value="revendeur">{tr("Revendeur")}</option>
+                  <option value="grossiste">{tr("Grossiste")}</option>
+                  <option value="detaillant">{tr("Détaillant")}</option>
+                  <option value="entreprise">{tr("Entreprise")}</option>
                 </select>
               </div>
-              <button onClick={handleAddClient} disabled={saving} style={btn(CYAN)}>{saving ? "Enregistrement…" : "Enregistrer"}</button>
+              <button onClick={handleAddClient} disabled={saving} style={btn(CYAN)}>{saving ? tr("Enregistrement…") : tr("Enregistrer")}</button>
             </div>
           )}
           {clients.length === 0 ? (
-            <div style={{ textAlign: "center", padding: "40px 0", color: "#94a3b8" }}>Aucun client enregistré</div>
+            <div style={{ textAlign: "center", padding: "40px 0", color: "#94a3b8" }}>{tr("Aucun client enregistré")}</div>
           ) : filtrer(clients, recherche).map(c => (
             <div key={c.id} style={card}>
               <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "flex-start" }}>
@@ -377,10 +379,10 @@ export default function GestionFournisseur() {
                 </div>
                 <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 8 }}>
                   <span style={{ fontSize: 11, fontWeight: 700, background: CYAN_BG, color: CYAN, padding: "3px 10px", borderRadius: 6, border: `1px solid ${CYAN_BORDER}` }}>{c.type_client}</span>
-                  <button onClick={() => setEdition({ titre: "Modifier", url: `${BASE(tenantCode!)}/clients/${c.id}`, item: c, colonnes: ["nom", "telephone", "adresse", "type_client"], onSaved: (it) => setClients((xs) => xs.map(x => x.id === it.id ? { ...x, ...it } : x)) })} style={{ background: "none", border: "1px solid #e2e8f0", borderRadius: 6, padding: "3px 8px", cursor: "pointer", fontSize: 12, color: "#475569", marginRight: 6 }}>✏️ Modifier</button>
+                  <button onClick={() => setEdition({ titre: "Modifier", url: `${BASE(tenantCode!)}/clients/${c.id}`, item: c, colonnes: ["nom", "telephone", "adresse", "type_client"], onSaved: (it) => setClients((xs) => xs.map(x => x.id === it.id ? { ...x, ...it } : x)) })} style={{ background: "none", border: "1px solid #e2e8f0", borderRadius: 6, padding: "3px 8px", cursor: "pointer", fontSize: 12, color: "#475569", marginRight: 6 }}>{tr("✏️ Modifier")}</button>
                   <button onClick={async () => { if (!(await del(`${BASE(tenantCode!)}/clients/${c.id}`))) return; setClients(cs => cs.filter(x => x.id !== c.id)); }}
                     style={{ padding: "5px 12px", background: "#fff1f2", color: "#be123c", border: "1px solid #fecdd3", borderRadius: 6, cursor: "pointer", fontSize: 12, fontWeight: 600 }}>
-                    Retirer
+                    {tr("Retirer")}
                   </button>
                 </div>
               </div>
@@ -394,30 +396,30 @@ export default function GestionFournisseur() {
         <div style={{ animation: "fadeIn 0.2s ease" }}>
           <BarreRecherche valeur={recherche} onChange={setRecherche} />
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 16 }}>
-            <h2 style={{ margin: 0, fontSize: 17, fontWeight: 700, color: "#0f172a" }}>📋 Commandes ({orders.length})</h2>
-            <button onClick={() => setShowAddOrder(!showAddOrder)} style={btn(CYAN)}>{showAddOrder ? "✕ Annuler" : "+ Nouvelle commande"}</button>
+            <h2 style={{ margin: 0, fontSize: 17, fontWeight: 700, color: "#0f172a" }}>{tr("📋 Commandes (")}{orders.length})</h2>
+            <button onClick={() => setShowAddOrder(!showAddOrder)} style={btn(CYAN)}>{showAddOrder ? tr("✕ Annuler") : tr("+ Nouvelle commande")}</button>
           </div>
           {showAddOrder && (
             <div style={{ background: CYAN_BG, border: `1px solid ${CYAN_BORDER}`, borderRadius: 12, padding: 18, marginBottom: 18 }}>
               <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10, marginBottom: 10 }}>
-                <input style={inp} placeholder="Nom client *" value={orForm.client_nom} onChange={e => setOrForm(p => ({ ...p, client_nom: e.target.value }))} />
-                <input style={inp} placeholder="Montant total (GNF) *" type="number" value={orForm.montant_total} onChange={e => setOrForm(p => ({ ...p, montant_total: e.target.value }))} />
+                <input style={inp} placeholder={tr("Nom client *")} value={orForm.client_nom} onChange={e => setOrForm(p => ({ ...p, client_nom: e.target.value }))} />
+                <input style={inp} placeholder={tr("Montant total (GNF) *")} type="number" value={orForm.montant_total} onChange={e => setOrForm(p => ({ ...p, montant_total: e.target.value }))} />
                 <select style={inp} value={orForm.statut} onChange={e => setOrForm(p => ({ ...p, statut: e.target.value }))}>
-                  <option value="en_attente">En attente</option>
-                  <option value="en_cours">En cours</option>
-                  <option value="livree">Livrée</option>
-                  <option value="annulee">Annulée</option>
+                  <option value="en_attente">{tr("En attente")}</option>
+                  <option value="en_cours">{tr("En cours")}</option>
+                  <option value="livree">{tr("Livrée")}</option>
+                  <option value="annulee">{tr("Annulée")}</option>
                 </select>
                 <input style={inp} type="date" value={orForm.date_commande} onChange={e => setOrForm(p => ({ ...p, date_commande: e.target.value }))} />
               </div>
-              <textarea style={{ ...inp, resize: "vertical", minHeight: 64 }} placeholder="Notes…" value={orForm.notes} onChange={e => setOrForm(p => ({ ...p, notes: e.target.value }))} />
+              <textarea style={{ ...inp, resize: "vertical", minHeight: 64 }} placeholder={tr("Notes…")} value={orForm.notes} onChange={e => setOrForm(p => ({ ...p, notes: e.target.value }))} />
               <div style={{ marginTop: 10 }}>
-                <button onClick={handleAddOrder} disabled={saving} style={btn(CYAN)}>{saving ? "Enregistrement…" : "Enregistrer"}</button>
+                <button onClick={handleAddOrder} disabled={saving} style={btn(CYAN)}>{saving ? tr("Enregistrement…") : tr("Enregistrer")}</button>
               </div>
             </div>
           )}
           {orders.length === 0 ? (
-            <div style={{ textAlign: "center", padding: "40px 0", color: "#94a3b8" }}>Aucune commande enregistrée</div>
+            <div style={{ textAlign: "center", padding: "40px 0", color: "#94a3b8" }}>{tr("Aucune commande enregistrée")}</div>
           ) : filtrer(orders, recherche).map(o => {
             const sc = STATUT_COLORS[o.statut] || { bg: "#f1f5f9", color: "#64748b", label: o.statut };
             return (
@@ -426,9 +428,9 @@ export default function GestionFournisseur() {
                   <div style={{ flex: "1 1 150px" }}>
                     <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 4 }}>
                       <span style={{ fontWeight: 700, fontSize: 15, color: "#0f172a" }}>{o.client_nom || "Client inconnu"}</span>
-                      <span style={{ fontSize: 11, fontWeight: 700, background: sc.bg, color: sc.color, padding: "2px 8px", borderRadius: 6 }}>{sc.label}</span>
+                      <span style={{ fontSize: 11, fontWeight: 700, background: sc.bg, color: sc.color, padding: "2px 8px", borderRadius: 6 }}>{tr(sc.label)}</span>
                     </div>
-                    <div style={{ fontSize: 12, color: "#64748b" }}>Date : {fmtDate(o.date_commande)}</div>
+                    <div style={{ fontSize: 12, color: "#64748b" }}>{tr("Date :")}{" "}{fmtDate(o.date_commande)}</div>
                     {o.notes && <div style={{ fontSize: 12, color: "#64748b", marginTop: 4, fontStyle: "italic" }}>{o.notes}</div>}
                   </div>
                   <div style={{ textAlign: "right", marginLeft: 12 }}>
@@ -437,16 +439,16 @@ export default function GestionFournisseur() {
                       value={o.statut}
                       onChange={async e => { if (!(await patchStatut(`${BASE(tenantCode!)}/orders/${o.id}/statut`, e.target.value))) return; setOrders(os => os.map(x => x.id === o.id ? { ...x, statut: e.target.value } : x)); }}
                       style={{ marginTop: 6, padding: "4px 8px", borderRadius: 6, border: "1px solid #e2e8f0", fontSize: 12, cursor: "pointer" }}>
-                      <option value="en_attente">En attente</option>
-                      <option value="en_cours">En cours</option>
-                      <option value="livree">Livrée</option>
-                      <option value="annulee">Annulée</option>
+                      <option value="en_attente">{tr("En attente")}</option>
+                      <option value="en_cours">{tr("En cours")}</option>
+                      <option value="livree">{tr("Livrée")}</option>
+                      <option value="annulee">{tr("Annulée")}</option>
                     </select>
                     <br />
-                    <button onClick={() => setEdition({ titre: "Modifier", url: `${BASE(tenantCode!)}/orders/${o.id}`, item: o, colonnes: ["client_nom", "client_id", "montant_total", "statut", "date_commande", "notes"], onSaved: (it) => setOrders((xs) => xs.map(x => x.id === it.id ? { ...x, ...it } : x)) })} style={{ background: "none", border: "1px solid #e2e8f0", borderRadius: 6, padding: "3px 8px", cursor: "pointer", fontSize: 12, color: "#475569", marginRight: 6 }}>✏️ Modifier</button>
+                    <button onClick={() => setEdition({ titre: "Modifier", url: `${BASE(tenantCode!)}/orders/${o.id}`, item: o, colonnes: ["client_nom", "client_id", "montant_total", "statut", "date_commande", "notes"], onSaved: (it) => setOrders((xs) => xs.map(x => x.id === it.id ? { ...x, ...it } : x)) })} style={{ background: "none", border: "1px solid #e2e8f0", borderRadius: 6, padding: "3px 8px", cursor: "pointer", fontSize: 12, color: "#475569", marginRight: 6 }}>{tr("✏️ Modifier")}</button>
                     <button onClick={async () => { if (!(await del(`${BASE(tenantCode!)}/orders/${o.id}`))) return; setOrders(os => os.filter(x => x.id !== o.id)); }}
                       style={{ marginTop: 6, padding: "4px 10px", background: "#fff1f2", color: "#be123c", border: "1px solid #fecdd3", borderRadius: 6, cursor: "pointer", fontSize: 11, fontWeight: 600 }}>
-                      Supprimer
+                      {tr("Supprimer")}
                     </button>
                   </div>
                 </div>
@@ -461,25 +463,25 @@ export default function GestionFournisseur() {
         <div style={{ animation: "fadeIn 0.2s ease" }}>
           <BarreRecherche valeur={recherche} onChange={setRecherche} />
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 16 }}>
-            <h2 style={{ margin: 0, fontSize: 17, fontWeight: 700, color: "#0f172a" }}>📢 Annonces ({announcements.length})</h2>
-            <button onClick={() => setShowAddAnn(!showAddAnn)} style={btn(CYAN)}>{showAddAnn ? "✕ Annuler" : "+ Publier"}</button>
+            <h2 style={{ margin: 0, fontSize: 17, fontWeight: 700, color: "#0f172a" }}>{tr("📢 Annonces (")}{announcements.length})</h2>
+            <button onClick={() => setShowAddAnn(!showAddAnn)} style={btn(CYAN)}>{showAddAnn ? tr("✕ Annuler") : tr("+ Publier")}</button>
           </div>
           {showAddAnn && (
             <div style={{ background: CYAN_BG, border: `1px solid ${CYAN_BORDER}`, borderRadius: 12, padding: 18, marginBottom: 18 }}>
-              <input style={{ ...inp, marginBottom: 10 }} placeholder="Titre *" value={anForm.titre} onChange={e => setAnForm(p => ({ ...p, titre: e.target.value }))} />
-              <textarea style={{ ...inp, resize: "vertical", minHeight: 80, marginBottom: 10 }} placeholder="Contenu *" value={anForm.contenu} onChange={e => setAnForm(p => ({ ...p, contenu: e.target.value }))} />
+              <input style={{ ...inp, marginBottom: 10 }} placeholder={tr("Titre *")} value={anForm.titre} onChange={e => setAnForm(p => ({ ...p, titre: e.target.value }))} />
+              <textarea style={{ ...inp, resize: "vertical", minHeight: 80, marginBottom: 10 }} placeholder={tr("Contenu *")} value={anForm.contenu} onChange={e => setAnForm(p => ({ ...p, contenu: e.target.value }))} />
               <select style={{ ...inp, marginBottom: 10 }} value={anForm.type} onChange={e => setAnForm(p => ({ ...p, type: e.target.value }))}>
-                <option value="general">Général</option>
-                <option value="offre">Offre commerciale</option>
-                <option value="rupture">Rupture de stock</option>
-                <option value="nouveau">Nouveau produit</option>
-                <option value="urgent">Urgent</option>
+                <option value="general">{tr("Général")}</option>
+                <option value="offre">{tr("Offre commerciale")}</option>
+                <option value="rupture">{tr("Rupture de stock")}</option>
+                <option value="nouveau">{tr("Nouveau produit")}</option>
+                <option value="urgent">{tr("Urgent")}</option>
               </select>
-              <button onClick={handleAddAnn} disabled={saving} style={btn(CYAN)}>{saving ? "Publication…" : "Publier"}</button>
+              <button onClick={handleAddAnn} disabled={saving} style={btn(CYAN)}>{saving ? tr("Publication…") : tr("Publier")}</button>
             </div>
           )}
           {announcements.length === 0 ? (
-            <div style={{ textAlign: "center", padding: "40px 0", color: "#94a3b8" }}>Aucune annonce publiée</div>
+            <div style={{ textAlign: "center", padding: "40px 0", color: "#94a3b8" }}>{tr("Aucune annonce publiée")}</div>
           ) : filtrer(announcements, recherche).map(a => (
             <div key={a.id} style={{ ...card, borderLeft: `4px solid ${CYAN}` }}>
               <div style={{ display: "flex", flexWrap: "wrap", gap: 8, justifyContent: "space-between", alignItems: "flex-start" }}>
@@ -491,10 +493,10 @@ export default function GestionFournisseur() {
                     <span>{fmtDate(a.created_at)}</span>
                   </div>
                 </div>
-                <button onClick={() => setEdition({ titre: "Modifier", url: `${BASE(tenantCode!)}/announcements/${a.id}`, item: a, colonnes: ["titre", "contenu", "type"], onSaved: (it) => setAnnouncements((xs) => xs.map(x => x.id === it.id ? { ...x, ...it } : x)) })} style={{ background: "none", border: "1px solid #e2e8f0", borderRadius: 6, padding: "3px 8px", cursor: "pointer", fontSize: 12, color: "#475569", marginRight: 6 }}>✏️ Modifier</button>
+                <button onClick={() => setEdition({ titre: "Modifier", url: `${BASE(tenantCode!)}/announcements/${a.id}`, item: a, colonnes: ["titre", "contenu", "type"], onSaved: (it) => setAnnouncements((xs) => xs.map(x => x.id === it.id ? { ...x, ...it } : x)) })} style={{ background: "none", border: "1px solid #e2e8f0", borderRadius: 6, padding: "3px 8px", cursor: "pointer", fontSize: 12, color: "#475569", marginRight: 6 }}>{tr("✏️ Modifier")}</button>
                 <button onClick={async () => { if (!(await del(`${BASE(tenantCode!)}/announcements/${a.id}`))) return; setAnnouncements(as => as.filter(x => x.id !== a.id)); }}
                   style={{ marginLeft: 12, padding: "5px 12px", background: "#fff1f2", color: "#be123c", border: "1px solid #fecdd3", borderRadius: 6, cursor: "pointer", fontSize: 12, fontWeight: 600 }}>
-                  Archiver
+                  {tr("Archiver")}
                 </button>
               </div>
             </div>
