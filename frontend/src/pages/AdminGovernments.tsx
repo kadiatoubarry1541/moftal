@@ -1,3 +1,4 @@
+import { useTraduction } from "../i18n/traduction";
 import BoutonRetour from '../components/BoutonRetour';
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
@@ -50,8 +51,8 @@ interface GovernmentMember {
 }
 
 const ROLES = [
-  { value: 'Premier Ministre', label: 'Premier Ministre', rank: 1 },
-  { value: 'Vice-Premier Ministre', label: 'Vice-Premier Ministre', rank: 2 },
+  { value: 'Premier Ministre', label: "Premier ministre", rank: 1 },
+  { value: 'Vice-Premier Ministre', label: "Vice-premier ministre", rank: 2 },
   { value: 'Ministre', label: 'Ministre', rank: 3 },
   { value: 'Ministre d\'État', label: 'Ministre d\'État', rank: 4 },
   { value: 'Secrétaire d\'État', label: 'Secrétaire d\'État', rank: 5 },
@@ -66,6 +67,7 @@ interface UtilisateurListe {
   prenom?: string | null;
 }
 export default function AdminGovernments() {
+  const { tr } = useTraduction()
   const [, setUserData] = useState<UserData | null>(null);
   const [governments, setGovernments] = useState<Government[]>([]);
   const [selectedGovernment, setSelectedGovernment] = useState<Government | null>(null);
@@ -115,7 +117,7 @@ export default function AdminGovernments() {
     
     // Vérifier si c'est un admin
     if (!isAdmin(user)) {
-      alert("Accès refusé - Privilèges administrateur requis");
+      alert(tr("Accès refusé - Privilèges administrateur requis"));
       navigate("/moi");
       setLoading(false);
       return;
@@ -124,7 +126,7 @@ export default function AdminGovernments() {
     setUserData(user as unknown as UserData);
     loadGovernments();
     loadUsers();
-  }, [navigate]);
+  }, [navigate, tr]);
 
   const loadGovernments = async () => {
     try {
@@ -184,7 +186,7 @@ export default function AdminGovernments() {
 
   const handleCreateGovernment = async () => {
     if (!newGovernment.name || !newGovernment.country || !newGovernment.presidentNumeroH) {
-      alert('Veuillez remplir tous les champs requis');
+      alert(tr("Veuillez remplir tous les champs requis"));
       return;
     }
 
@@ -202,7 +204,7 @@ export default function AdminGovernments() {
       const data = await response.json();
       
       if (response.ok) {
-        alert('Gouvernement créé avec succès !');
+        alert(tr("Gouvernement créé avec succès !"));
         setShowCreateForm(false);
         setNewGovernment({ name: '', country: '', region: '', presidentNumeroH: '', startDate: '', description: '' });
         loadGovernments();
@@ -211,13 +213,13 @@ export default function AdminGovernments() {
       }
     } catch (error) {
       console.error('Erreur:', error);
-      alert('Erreur lors de la création du gouvernement');
+      alert(tr("Erreur lors de la création du gouvernement"));
     }
   };
 
   const handleAddMember = async () => {
     if (!selectedGovernment || !newMember.memberNumeroH || !newMember.role) {
-      alert('Veuillez remplir tous les champs');
+      alert(tr("Veuillez remplir tous les champs"));
       return;
     }
 
@@ -239,7 +241,7 @@ export default function AdminGovernments() {
       const data = await response.json();
       
       if (response.ok) {
-        alert('Membre ajouté au gouvernement avec succès !');
+        alert(tr("Membre ajouté au gouvernement avec succès !"));
         setShowAddMemberForm(false);
         setNewMember({ memberNumeroH: '', role: 'Ministre', ministry: '', rank: 3 });
         loadGovernmentDetails(selectedGovernment.id);
@@ -248,13 +250,13 @@ export default function AdminGovernments() {
       }
     } catch (error) {
       console.error('Erreur:', error);
-      alert('Erreur lors de l\'ajout du membre');
+      alert(tr("Erreur lors de l'ajout du membre"));
     }
   };
 
   const handleRemoveMember = async (memberId: number) => {
     if (!selectedGovernment) return;
-    if (!confirm('Êtes-vous sûr de vouloir retirer ce membre du gouvernement ?')) {
+    if (!confirm(tr("Êtes-vous sûr de vouloir retirer ce membre du gouvernement ?"))) {
       return;
     }
 
@@ -270,14 +272,14 @@ export default function AdminGovernments() {
       const data = await response.json();
       
       if (response.ok) {
-        alert('Membre retiré du gouvernement avec succès !');
+        alert(tr("Membre retiré du gouvernement avec succès !"));
         loadGovernmentDetails(selectedGovernment.id);
       } else {
         alert('Erreur : ' + data.message);
       }
     } catch (error) {
       console.error('Erreur:', error);
-      alert('Erreur lors du retrait du membre');
+      alert(tr("Erreur lors du retrait du membre"));
     }
   };
 
@@ -287,7 +289,7 @@ export default function AdminGovernments() {
         <BoutonRetour forme="sombre" className="absolute top-3 left-2" />
         <div className="text-center">
           <div className="animate-spin rounded-full h-32 w-32 border-b-2 border-blue-600 mx-auto"></div>
-          <p className="mt-4 text-gray-600">Chargement...</p>
+          <p className="mt-4 text-gray-600">{tr("Chargement...")}</p>
         </div>
       </div>
     );
@@ -299,15 +301,15 @@ export default function AdminGovernments() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex flex-wrap justify-between items-center py-6 gap-3">
             <div>
-              <h1 className="text-3xl font-bold text-gray-900">🏛️ Gestion des Gouvernements</h1>
-              <p className="mt-2 text-gray-600">Créez et gérez les gouvernements avec leurs membres</p>
+              <h1 className="text-3xl font-bold text-gray-900">{tr("🏛️ Gestion des gouvernements")}</h1>
+              <p className="mt-2 text-gray-600">{tr("Créez et gérez les gouvernements avec leurs membres")}</p>
             </div>
             <div className="flex space-x-4">
               <button
                 onClick={() => navigate('/moi')}
                 className="bg-gray-100 hover:bg-gray-200 text-gray-700 px-4 py-2 rounded-lg transition-colors whitespace-nowrap shrink-0"
               >
-                ← Retour
+                {tr("← Retour")}
               </button>
             </div>
           </div>
@@ -317,13 +319,13 @@ export default function AdminGovernments() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <div className="mb-6 flex flex-wrap gap-3 justify-between items-center">
           <h2 className="text-2xl font-bold text-gray-900">
-            Gouvernements ({governments.length})
+            {tr("Gouvernements (")}{governments.length})
           </h2>
           <button
             onClick={() => setShowCreateForm(true)}
             className="bg-blue-600 hover:bg-blue-700 text-white px-6 py-2 rounded-lg transition-colors font-medium"
           >
-            ➕ Créer un Gouvernement
+            {tr("➕ Créer un gouvernement")}
           </button>
         </div>
 
@@ -355,15 +357,15 @@ export default function AdminGovernments() {
                 </div>
               </div>
               <div className="space-y-2 text-sm">
-                <p className="text-gray-600"><span className="font-semibold">Pays:</span> {government.country}</p>
+                <p className="text-gray-600"><span className="font-semibold">{tr("Pays :")}</span> {government.country}</p>
                 {government.region && (
-                  <p className="text-gray-600"><span className="font-semibold">Région:</span> {government.region}</p>
+                  <p className="text-gray-600"><span className="font-semibold">{tr("Région :")}</span> {government.region}</p>
                 )}
                 {government.startDate && (
-                  <p className="text-gray-600"><span className="font-semibold">Début:</span> {new Date(government.startDate).toLocaleDateString()}</p>
+                  <p className="text-gray-600"><span className="font-semibold">{tr("Début:")}</span> {new Date(government.startDate).toLocaleDateString()}</p>
                 )}
                 {government.members && (
-                  <p className="text-blue-600 font-semibold">{government.members.length} membre(s)</p>
+                  <p className="text-blue-600 font-semibold">{government.members.length}{" "}{tr("membre(s)")}</p>
                 )}
               </div>
             </div>
@@ -376,14 +378,14 @@ export default function AdminGovernments() {
               <div>
                 <h3 className="text-2xl font-bold text-gray-900">🏛️ {selectedGovernment.name}</h3>
                 <p className="text-gray-600 mt-1">
-                  👑 Président: {selectedGovernment.president?.prenom} {selectedGovernment.president?.nomFamille}
+                  {tr("👑 Président :")}{" "}{selectedGovernment.president?.prenom} {selectedGovernment.president?.nomFamille}
                 </p>
               </div>
               <button
                 onClick={() => setShowAddMemberForm(true)}
                 className="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-lg transition-colors"
               >
-                ➕ Ajouter un Membre
+                {tr("➕ Ajouter un membre")}
               </button>
             </div>
 
@@ -420,15 +422,15 @@ export default function AdminGovernments() {
                         }}
                         className="w-full text-xs text-red-600 hover:text-red-800 font-medium px-2 py-1 hover:bg-red-50 rounded mt-2"
                       >
-                        Retirer du gouvernement
+                        {tr("Retirer du gouvernement")}
                       </button>
                     </div>
                   ))}
               </div>
             ) : (
               <div className="text-center py-12">
-                <p className="text-gray-500 text-lg">Aucun membre dans ce gouvernement</p>
-                <p className="text-gray-400 mt-2 text-sm">Cliquez sur "Ajouter un Membre" pour commencer</p>
+                <p className="text-gray-500 text-lg">{tr("Aucun membre dans ce gouvernement")}</p>
+                <p className="text-gray-400 mt-2 text-sm">{tr("Appuyez sur « Ajouter un membre » pour commencer")}</p>
               </div>
             )}
           </div>
@@ -440,49 +442,49 @@ export default function AdminGovernments() {
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
           <div className="bg-white rounded-lg p-6 w-full max-w-md">
             <h3 className="text-xl font-bold text-gray-900 mb-4">
-              🏛️ Créer un Gouvernement
+              {tr("🏛️ Créer un gouvernement")}
             </h3>
             <div className="space-y-4">
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">Nom du gouvernement</label>
+                <label className="block text-sm font-medium text-gray-700 mb-2">{tr("Nom du gouvernement")}</label>
                 <input
                   type="text"
                   value={newGovernment.name}
                   onChange={(e) => setNewGovernment({...newGovernment, name: e.target.value})}
                   className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
-                  placeholder="Ex: Gouvernement de la République de Guinée"
+                  placeholder={tr("Ex. : Gouvernement de la République de Guinée")}
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">Pays *</label>
+                <label className="block text-sm font-medium text-gray-700 mb-2">{tr("Pays *")}</label>
                 <input
                   type="text"
                   value={newGovernment.country}
                   onChange={(e) => setNewGovernment({...newGovernment, country: e.target.value})}
                   className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
-                  placeholder="Ex: Guinée"
+                  placeholder={tr("Ex. : Guinée")}
                   required
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">Région (optionnel)</label>
+                <label className="block text-sm font-medium text-gray-700 mb-2">{tr("Région (facultatif)")}</label>
                 <input
                   type="text"
                   value={newGovernment.region}
                   onChange={(e) => setNewGovernment({...newGovernment, region: e.target.value})}
                   className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
-                  placeholder="Ex: Fouta Djallon"
+                  placeholder={tr("Ex. : Fouta-Djalon")}
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">Président *</label>
+                <label className="block text-sm font-medium text-gray-700 mb-2">{tr("Président *")}</label>
                 <select
                   value={newGovernment.presidentNumeroH}
                   onChange={(e) => setNewGovernment({...newGovernment, presidentNumeroH: e.target.value})}
                   className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
                   required
                 >
-                  <option value="">Sélectionner un président</option>
+                  <option value="">{tr("Sélectionner un président")}</option>
                   {users.map(user => (
                     <option key={user.numeroH} value={user.numeroH}>
                       {user.prenom} {user.nomFamille} ({user.numeroH})
@@ -491,7 +493,7 @@ export default function AdminGovernments() {
                 </select>
               </div>
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">Date de début</label>
+                <label className="block text-sm font-medium text-gray-700 mb-2">{tr("Date de début")}</label>
                 <input
                   type="date"
                   value={newGovernment.startDate}
@@ -500,13 +502,13 @@ export default function AdminGovernments() {
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">Description</label>
+                <label className="block text-sm font-medium text-gray-700 mb-2">{tr("Description")}</label>
                 <textarea
                   value={newGovernment.description}
                   onChange={(e) => setNewGovernment({...newGovernment, description: e.target.value})}
                   className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
                   rows={3}
-                  placeholder="Description du gouvernement..."
+                  placeholder={tr("Description du gouvernement...")}
                 />
               </div>
             </div>
@@ -515,13 +517,13 @@ export default function AdminGovernments() {
                 onClick={() => setShowCreateForm(false)}
                 className="flex-1 bg-gray-300 hover:bg-gray-400 text-gray-700 py-2 px-4 rounded-lg transition-colors"
               >
-                Annuler
+                {tr("Annuler")}
               </button>
               <button
                 onClick={handleCreateGovernment}
                 className="flex-1 bg-blue-600 hover:bg-blue-700 text-white py-2 px-4 rounded-lg transition-colors"
               >
-                Créer
+                {tr("Créer")}
               </button>
             </div>
           </div>
@@ -533,18 +535,18 @@ export default function AdminGovernments() {
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
           <div className="bg-white rounded-lg p-6 w-full max-w-md">
             <h3 className="text-xl font-bold text-gray-900 mb-4">
-              ➕ Ajouter un Membre au Gouvernement
+              {tr("➕ Ajouter un membre au gouvernement")}
             </h3>
             <div className="space-y-4">
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">Membre *</label>
+                <label className="block text-sm font-medium text-gray-700 mb-2">{tr("Membre *")}</label>
                 <select
                   value={newMember.memberNumeroH}
                   onChange={(e) => setNewMember({...newMember, memberNumeroH: e.target.value})}
                   className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
                   required
                 >
-                  <option value="">Sélectionner un membre</option>
+                  <option value="">{tr("Sélectionner un membre")}</option>
                   {users.map(user => (
                     <option key={user.numeroH} value={user.numeroH}>
                       {user.prenom} {user.nomFamille} ({user.numeroH})
@@ -553,7 +555,7 @@ export default function AdminGovernments() {
                 </select>
               </div>
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">Rôle *</label>
+                <label className="block text-sm font-medium text-gray-700 mb-2">{tr("Rôle *")}</label>
                 <select
                   value={newMember.role}
                   onChange={(e) => {
@@ -568,18 +570,18 @@ export default function AdminGovernments() {
                   required
                 >
                   {ROLES.map(role => (
-                    <option key={role.value} value={role.value}>{role.label}</option>
+                    <option key={role.value} value={role.value}>{tr(role.label)}</option>
                   ))}
                 </select>
               </div>
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">Ministère (si applicable)</label>
+                <label className="block text-sm font-medium text-gray-700 mb-2">{tr("Ministère (si besoin)")}</label>
                 <input
                   type="text"
                   value={newMember.ministry}
                   onChange={(e) => setNewMember({...newMember, ministry: e.target.value})}
                   className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
-                  placeholder="Ex: Ministère de la Santé"
+                  placeholder={tr("Ex. : Ministère de la Santé")}
                 />
               </div>
             </div>
@@ -588,13 +590,13 @@ export default function AdminGovernments() {
                 onClick={() => setShowAddMemberForm(false)}
                 className="flex-1 bg-gray-300 hover:bg-gray-400 text-gray-700 py-2 px-4 rounded-lg transition-colors"
               >
-                Annuler
+                {tr("Annuler")}
               </button>
               <button
                 onClick={handleAddMember}
                 className="flex-1 bg-green-600 hover:bg-green-700 text-white py-2 px-4 rounded-lg transition-colors"
               >
-                Ajouter
+                {tr("Ajouter")}
               </button>
             </div>
           </div>

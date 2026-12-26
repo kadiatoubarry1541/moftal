@@ -917,7 +917,7 @@ export function ArbreGenealogique({ userData, cercleCounts, treeHidden = [], onT
     const autres = (conjointsDe[numeroH!]?.length || 1) - 1
     return (
       <g>
-        <title>{`${c.statut === 'separe' ? 'Séparé(e)' : 'Conjoint(e)'} : ${c.prenom || ''} ${c.nomFamille || ''}`.trim()}</title>
+        <title>{`${c.statut === 'separe' ? tr('Séparé(e)') : tr('Conjoint(e)')} : ${c.prenom || ''} ${c.nomFamille || ''}`.trim()}</title>
         <rect x={x + 4} y={y} width={72} height={22} rx={11} fill={c.statut === 'separe' ? '#f3f4f6' : '#fff7ed'} stroke={c.statut === 'separe' ? '#9ca3af' : '#fb923c'} strokeWidth={1} />
         <circle cx={x + 15} cy={y + 11} r={8} fill="#fed7aa" />
         {c.photo && <image href={photoSure(c.photo)} x={x + 7} y={y + 3} width={16} height={16} preserveAspectRatio="xMidYMid slice" clipPath={`url(#${id})`} />}
@@ -1302,7 +1302,7 @@ export function ArbreGenealogique({ userData, cercleCounts, treeHidden = [], onT
                     <option value="conjoint">{tr("Conjoint(e)")}</option>
                     <option value="frere">{tr("Frère")}</option>
                     <option value="soeur">{tr("Sœur")}</option>
-                    <optgroup label="Famille élargie">
+                    <optgroup label={tr("Famille élargie")}>
                       <option value="grand-pere">{tr("Grand-père")}</option>
                       <option value="grand-mere">{tr("Grand-mère")}</option>
                       <option value="oncle">{tr("Oncle")}</option>
@@ -1866,7 +1866,7 @@ export function ArbreGenealogique({ userData, cercleCounts, treeHidden = [], onT
                 <defs><clipPath id="c-conj"><circle cx={conjX+26} cy={385} r={20}/></clipPath></defs>
                 <text x={conjX+54} y={377} fontSize={11} fontWeight="bold" fill="#2c5530">
                   {conjointAffiche?.genre?.toUpperCase()==='HOMME' ? tr("Époux") : tr("Épouse")}{autresConjoints.length > 0 ? ' 1' : ''}
-                  {!realConjoint && (exConjoint ? ' (séparés)' : ' (non confirmé)')}
+                  {!realConjoint && (exConjoint ? tr(" (séparés)") : tr(" (non confirmé)"))}
                 </text>
                 <text x={conjX+54} y={391} fontSize={11} fill="#555">{conjointAffiche?.prenom}</text>
                 <text x={conjX+54} y={405} fontSize={10} fill="#667eea" fontWeight="bold">{numeroAffiche(conjointAffiche)}</text>
@@ -2034,7 +2034,7 @@ export function ArbreGenealogique({ userData, cercleCounts, treeHidden = [], onT
         }
         const libelle = (r: string, b?: string) => {
           const base = r === 'oncle' ? 'Oncle' : r === 'tante' ? 'Tante' : r === 'cousin' ? 'Cousin' : r === 'neveu' ? 'Neveu' : r === 'niece' ? 'Nièce' : 'Cousine'
-          return b === 'paternel' || b === 'pere' ? `${base} (côté père)` : b === 'maternel' || b === 'mere' ? `${base} (côté mère)` : base
+          return b === 'paternel' || b === 'pere' ? `${tr(base)} (${tr("côté père")})` : b === 'maternel' || b === 'mere' ? `${tr(base)} (${tr("côté mère")})` : tr(base)
         }
         // Chaque personne s'ouvre comme dans l'arbre (fiche, masquer de mon arbre…)
         const puce = (cle: string, titre: string, nom: string, decede?: boolean, membre?: FamilyMember) => (
@@ -2062,9 +2062,9 @@ export function ArbreGenealogique({ userData, cercleCounts, treeHidden = [], onT
             <h4 className="text-sm font-semibold text-emerald-900 dark:text-emerald-200 mb-2">{tr("🌳 Famille élargie")}</h4>
             <ul className="flex flex-wrap gap-2">
               {elargie.map(m => puce(m.id, libelle(m.relation, m.branche), `${m.prenom || ''} ${m.nomFamille || ''}`.trim(), m.isDeceased, m))}
-              {decl.map(l => puce(`decl-${l.id}`, (LIBELLE_DECL[l.relation] || l.relation) + (l.cote ? ` (côté ${l.cote === 'pere' ? 'père' : 'mère'})` : ''),
+              {decl.map(l => puce(`decl-${l.id}`, tr(LIBELLE_DECL[l.relation] || l.relation) + (l.cote ? ` (${l.cote === 'pere' ? tr("côté père") : tr("côté mère")})` : ''),
                 `${l.personne.prenom || ''} ${l.personne.nomFamille || ''}`.trim(), !!l.personne.decede, fiche(`decl-${l.id}`, l.personne, l.relation)))}
-              {nev.map(n => puce(`nev-${n.numeroH}`, n.genre === 'FEMME' ? 'Nièce' : 'Neveu', `${n.prenom || ''} ${n.nomFamille || ''}`.trim() + (n.parentPrenom ? ` (enfant de ${n.parentPrenom})` : ''), !!(n.decede || n.dateDeces),
+              {nev.map(n => puce(`nev-${n.numeroH}`, n.genre === 'FEMME' ? tr('Nièce') : tr('Neveu'), `${n.prenom || ''} ${n.nomFamille || ''}`.trim() + (n.parentPrenom ? ` (${tr("enfant de {nom}", { nom: n.parentPrenom })})` : ''), !!(n.decede || n.dateDeces),
                 fiche(`nev-${n.numeroH}`, n, n.genre === 'FEMME' ? 'niece' : 'neveu')))}
             </ul>
           </div>
@@ -2562,7 +2562,7 @@ export function ArbreGenealogique({ userData, cercleCounts, treeHidden = [], onT
         <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.55)', zIndex: 9999, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
           <div style={{ background: '#fff', borderRadius: 16, padding: 28, maxWidth: 520, width: '95%', maxHeight: '80vh', overflowY: 'auto', boxShadow: '0 8px 32px rgba(0,0,0,0.25)' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
-              <h3 style={{ margin: 0, color: '#2c5530', fontSize: 18 }}>{spouseTreeModal.titre || `Arbre familial de ${realConjoint?.prenom || userData.conjointPrenom || ''}`}</h3>
+              <h3 style={{ margin: 0, color: '#2c5530', fontSize: 18 }}>{spouseTreeModal.titre || tr("Arbre familial de {nom}", { nom: realConjoint?.prenom || userData.conjointPrenom || '' })}</h3>
               <button onClick={() => setSpouseTreeModal({ open: false, data: null, loading: false })}
                 style={{ background: 'none', border: 'none', fontSize: 22, cursor: 'pointer', color: '#666' }}>✕</button>
             </div>
@@ -2640,7 +2640,7 @@ export function ArbreGenealogique({ userData, cercleCounts, treeHidden = [], onT
             {!spouseTreeModal.loading && !spouseTreeModal.data && (
               <p style={{ color: spouseTreeModal.refus === 'conjoint' ? '#92400e' : '#e53e3e', textAlign: 'center' }}>
                 {spouseTreeModal.refus === 'conjoint'
-                  ? `🔒 ${spouseTreeModal.message || 'Seul(e) son mari ou son épouse peut ouvrir sa famille.'}`
+                  ? `🔒 ${spouseTreeModal.message || tr("Seul son mari ou son épouse peut ouvrir sa famille.")}`
                   : tr("Impossible de charger l'arbre. Réessayez.")}
               </p>
             )}
