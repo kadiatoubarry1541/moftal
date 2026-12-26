@@ -1,4 +1,5 @@
 import { useTraduction } from "../i18n/traduction";
+import { apercuFichier } from "../utils/apercuFichier";
 import { DUREE_MAX_AUDIO } from '../utils/dureesMedias'
 import { useState, useRef } from 'react'
 
@@ -394,13 +395,13 @@ export function MediaUploader({ onClose, onUpload }: MediaUploaderProps) {
             <div className="mt-6">
               <h4 className="text-lg font-semibold text-slate-700 mb-3">{tr("Aperçu")}</h4>
               {mediaType === 'photo' && (
-                <img src={mediaUrl} alt={tr("Aperçu")} className="w-full max-h-64 object-contain rounded-lg" />
+                <img src={apercuFichier(mediaUrl)} alt={tr("Aperçu")} className="w-full max-h-64 object-contain rounded-lg" />
               )}
               {mediaType === 'video' && (
-                <video src={mediaUrl} controls className="w-full max-h-64 rounded-lg" />
+                <video src={apercuFichier(mediaUrl)} controls className="w-full max-h-64 rounded-lg" />
               )}
               {mediaType === 'audio' && (
-                <audio src={mediaUrl} controls className="w-full" />
+                <audio src={apercuFichier(mediaUrl)} controls className="w-full" />
               )}
             </div>
           )}

@@ -1,4 +1,5 @@
 import { useTraduction } from "../i18n/traduction";
+import { apercuFichier } from "../utils/apercuFichier";
 import { useState, useRef, useEffect } from 'react';
 
 interface QuickMediaCaptureProps {
@@ -372,15 +373,15 @@ export function QuickMediaCapture({
         {previewUrl && !autoPublish && (
           <div className="text-center text-white">
             {mediaType === 'photo' && (
-              <img src={previewUrl} alt={tr("Preview")} className="max-w-full max-h-96 mx-auto rounded-lg" />
+              <img src={apercuFichier(previewUrl)} alt={tr("Preview")} className="max-w-full max-h-96 mx-auto rounded-lg" />
             )}
             {mediaType === 'video' && (
-              <video src={previewUrl} controls className="max-w-full max-h-96 mx-auto rounded-lg" />
+              <video src={apercuFichier(previewUrl)} controls className="max-w-full max-h-96 mx-auto rounded-lg" />
             )}
             {mediaType === 'audio' && (
               <div>
                 <div className="text-6xl mb-4">🎵</div>
-                <audio src={previewUrl} controls className="w-full max-w-md mx-auto" />
+                <audio src={apercuFichier(previewUrl)} controls className="w-full max-w-md mx-auto" />
               </div>
             )}
             <div className="flex flex-wrap gap-4 justify-center mt-4">
