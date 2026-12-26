@@ -34,4 +34,12 @@ if [ -n "$trouveMdp" ]; then
   echo "$trouveMdp" | sed -E 's/(:[0-9]+:).*/\1 …/'
   exit 1
 fi
+# Clé écrite en « valeur de secours » : process.env.X_SECRET || '…' (n'importe quel fournisseur)
+secours="process\.env\.[A-Z0-9_]*(SECRET|KEY|TOKEN|PASS)[A-Z0-9_]*\s*(\|\||\?\?)\s*['\"][^'\"]{8,}['\"]"
+trouveSecours=$(git grep -nIE "$secours" -- . ':!scripts/verifier-secrets.sh' ':!**/tests/**' || true)
+if [ -n "$trouveSecours" ]; then
+  echo "🚨 Clé écrite en valeur de secours dans le code (valeurs masquées) :"
+  echo "$trouveSecours" | sed -E 's/(:[0-9]+:).*/\1 …/'
+  exit 1
+fi
 echo "✅ Aucune clé ni aucun mot de passe dans le projet."
