@@ -1,3 +1,4 @@
+import { COLONNES_LISTE } from '../utils/logoPublic.js';
 import { DataTypes, Model, Op } from 'sequelize';
 import { sequelize } from '../../config/database.js';
 
@@ -16,7 +17,8 @@ class ProfessionalAccount extends Model {
   static async getApprovedByType(type) {
     return await this.findAll({
       where: { type, status: 'approved', isActive: true, subscriptionStatus: { [Op.in]: STATUTS_VISIBLES } },
-      order: [['name', 'ASC']]
+      order: [['name', 'ASC']],
+      attributes: COLONNES_LISTE
     });
   }
 
@@ -39,7 +41,7 @@ class ProfessionalAccount extends Model {
       ]
     };
     if (type) where.type = type;
-    return await this.findAll({ where, order: [['name', 'ASC']] });
+    return await this.findAll({ where, order: [['name', 'ASC']], attributes: COLONNES_LISTE });
   }
 }
 
