@@ -1,3 +1,4 @@
+import { voirDernierMessage } from "../utils/dernierMessage";
 import { useState, useEffect, useRef, useCallback } from 'react'
 import { getSocket } from '../services/socket'
 import { useI18n } from '../i18n/useI18n'
@@ -87,9 +88,7 @@ export function FamilyGroupChat({ myNumeroH, prenom, nomFamille }: Props) {
   const suffixeGroupe = (c: string | null) => (c ? `?conjoint=${encodeURIComponent(c)}` : '')
 
   const scrollToBottom = () => {
-    if (messagesEndRef.current) {
-      messagesEndRef.current.scrollIntoView({ behavior: 'smooth' })
-    }
+    voirDernierMessage(messagesEndRef.current)
   }
 
   const loadFamilyMessages = async (conjoint: string | null = groupeRef.current) => {

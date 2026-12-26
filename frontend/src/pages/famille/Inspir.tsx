@@ -424,7 +424,7 @@ export default function Inspir() {
         const err = await res.json().catch(() => ({}));
         alert(err.message || `Erreur ${res.status}`);
       }
-    } catch { alert("Erreur réseau. Vérifiez que le backend est démarré."); }
+    } catch { alert("Connexion impossible. Vérifiez votre connexion internet, puis réessayez."); }
     finally { setSending(false); }
   };
 

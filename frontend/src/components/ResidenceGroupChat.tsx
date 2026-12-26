@@ -1,3 +1,4 @@
+import { voirDernierMessage } from "../utils/dernierMessage";
 import { useState, useEffect, useRef } from 'react'
 import { findLocationByCode } from '../utils/worldGeography'
 import { AudioRecorder } from './AudioRecorder'
@@ -153,7 +154,7 @@ export function ResidenceGroupChat({ group, myNumeroH, userData }: Props) {
   const getColors = (color?: string) => CATEGORY_COLORS[color || 'blue']
 
   const scrollToBottom = () => {
-    setTimeout(() => messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' }), 100)
+    setTimeout(() => voirDernierMessage(messagesEndRef.current), 100)
   }
 
   const loadMessages = async () => {

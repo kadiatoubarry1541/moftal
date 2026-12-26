@@ -452,12 +452,12 @@ export default function Enfants({ inline, focusNumeroH }: { inline?: boolean; fo
         loadRatingsForChild(selectedChild)
       } else {
         const msg = res.status === 404 && data.message === 'Route non trouvée'
-          ? 'Service des notes indisponible. Redémarrez le serveur backend (npm run dev dans le dossier backend) puis réessayez.'
+          ? 'Service des notes indisponible pour le moment. Réessayez plus tard.'
           : (data.message || 'Erreur')
         alert(msg)
       }
     } catch {
-      alert('Erreur réseau. Vérifiez que le backend tourne sur le port configuré (ex. 5002).')
+      alert('Connexion impossible. Vérifiez votre connexion internet, puis réessayez.')
     } finally {
       setSubmitting(false)
     }
