@@ -474,8 +474,8 @@ export default function GestionSecurite() {
             <div style={{ textAlign: "center", padding: "40px 0", color: "#94a3b8" }}>Aucune annonce publiée</div>
           ) : filtrer(announcements, recherche).map(a => (
             <div key={a.id} style={{ ...card, borderLeft: `4px solid ${SLATE}` }}>
-              <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "flex-start" }}>
-                <div style={{ flex: "1 1 150px" }}>
+              <div style={{ display: "flex", flexWrap: "wrap", gap: 8, justifyContent: "space-between", alignItems: "flex-start" }}>
+                <div style={{ flex: "1 1 200px", minWidth: 0 }}>
                   <div style={{ fontWeight: 700, fontSize: 15, color: "#0f172a", marginBottom: 4 }}>{a.titre}</div>
                   <div style={{ fontSize: 13, color: "#334155", lineHeight: 1.6, marginBottom: 8 }}>{a.contenu}</div>
                   <div style={{ display: "flex", gap: 8, fontSize: 11, color: "#94a3b8" }}>

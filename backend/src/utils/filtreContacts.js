@@ -8,6 +8,8 @@
  *  - un numéro guinéen (9 chiffres commençant par 6, ou fixe 30…), avec ou sans
  *    +224 / 00224, espaces, points ou tirets ;
  *  - un numéro international (+… ou 00… suivi de 8 à 15 chiffres).
+ *  - un lien qui ouvre une discussion dans une autre messagerie (les autres liens,
+ *    comme le site du professionnel, sont permis).
  * Un montant (« 600 000 000 FG ») n'est pas un numéro.
  */
 
@@ -15,6 +17,11 @@ const EMAIL = /[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/i;
 // Suite de chiffres pouvant être séparés par un espace, un point, un tiret ou une barre
 const SUITE = /(\+|00)?\d(?:[\s.\-/]?\d){7,16}/g;
 const DEVISE_APRES = /^\s*(fg|gnf|f\b|francs?|fcfa|cfa|\$|€|usd|eur|xof|dollars?|euros?)/i;
+
+// Adresses qui ouvrent une messagerie extérieure (mêmes que frontend/src/utils/lienMessagerie.ts)
+const MESSAGERIE = /(^|[^a-z0-9-])((wa\.me|m\.me|t\.me|line\.me|signal\.(me|group)|imo\.im|ig\.me|discord\.gg|msng\.link|whatsapp\.com|messenger\.com|telegram\.(me|org|dog)|viber\.(com|me)|wechat\.com|facebook\.com\/messages|instagram\.com\/direct)(?![a-z0-9.-]*[a-z0-9])|(whatsapp|fb-messenger|tg|viber|sgnl):\/\/)/i;
+export const estLienMessagerie = (texte) => MESSAGERIE.test(String(texte ?? ''));
+export const REFUS_LIEN_MESSAGERIE = "Ce lien ouvre une autre messagerie. Sur Moftal, on se parle dans la messagerie Moftal. Retirez-le, puis réessayez.";
 
 /** Les morceaux du texte qui sont un e-mail ou un numéro (jamais un prix). */
 function morceauxContact(t) {
@@ -66,6 +73,7 @@ export function refusContact(...valeurs) {
   };
   valeurs.forEach(collecter);
   for (const t of textes) {
+    if (estLienMessagerie(t)) return REFUS_LIEN_MESSAGERIE;
     const trouve = trouverContact(t);
     if (trouve) {
       return `Votre texte contient ${trouve}. Sur Moftal, vos clients vous contactent par rendez-vous ou commande : ils reçoivent vos coordonnées dès que vous acceptez. Retirez-le, puis réessayez.`;

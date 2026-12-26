@@ -103,7 +103,6 @@ const lot: Lot = {
   "Note moyenne : {moyenne}/5 sur {n} avis": ["Average rating: {moyenne}/5 from {n} reviews", "متوسط التقييم: {moyenne}/5 من {n} تقييم", "Hakilina cɛmancɛ: {moyenne}/5 hakilina {n} kɔnɔ", "Hiisa hakkunde: {moyenne}/5 e miijooji {n}"],
   "Patient": ["Patient", "مريض", "Banabagatɔ", "Ñawɗo"],
   "Nos équipes sont disponibles pour répondre à vos questions.": ["Our teams are available to answer your questions.", "فرقنا متاحة للإجابة عن أسئلتك.", "An ka jɛkuluw bɛ yen ka i ka ɲiningaliw jaabi.", "Fedde amen ina ɗoo ngam jaabaade lamndeeji maa."],
-  "🗺️ Voir sur la carte": ["🗺️ View on the map", "🗺️ عرض على الخريطة", "🗺️ A lajɛ karti kan", "🗺️ Yiy e kartal"],
   "Non renseignés": ["Not provided", "غير محددة", "A ma sɛbɛn", "Winndaaka"],
   "📅 Demander un rendez-vous rapide": ["📅 Request a quick appointment", "📅 طلب موعد سريع", "📅 Ɲɔgɔnye teliman ɲini", "📅 Ɗaɓɓu njuɓɓudi yaawndi"],
   "Pas encore patient ici ? Laissez vos coordonnées, la clinique vous recontacte pour confirmer.": ["Not a patient here yet? Leave your details and the clinic will contact you to confirm.", "لست مريضًا هنا بعد؟ اترك بياناتك وستتصل بك العيادة للتأكيد.", "I ma kɛ banabagatɔ ye yan fɔlɔ? I ka kunnafoniw to, furakɛyɔrɔ bɛ i wele ka a sɛmɛntiya.", "A wonaa ñawɗo ɗoo tawo? Acc kabaruuji maa, suudu safrorde noddoto ma ngam teeŋtinde."],

@@ -1044,7 +1044,22 @@ body {
   flex-shrink: 0;
 }
 
-
-
-
-
+/* Téléphone : les boutons du formulaire passent l'un sous l'autre au lieu de sortir de
+   l'écran, et l'arbre prend toute la largeur (sauf l'accueil, déjà réglé) */
+@media (max-width: 640px) {
+  .form-actions {
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .form-actions > button {
+    flex: 1 1 auto;
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+  .arbre-genealogique:not(.arbre-genealogique-accueil) {
+    padding: 0 6px 16px;
+  }
+  .add-member-form {
+    padding: 16px 12px;
+  }
+}

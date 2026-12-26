@@ -216,7 +216,7 @@ export default function ReseauVitrine() {
                 style={{ background: VIOLET, color: "white", border: "none", borderRadius: 12, padding: "14px 36px", fontWeight: 700, fontSize: 15, cursor: "pointer" }}>
                 {tr("✉️ Nous écrire")}
               </EcrireAuSite>
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 16, marginTop: 36 }}>
+          <div className="grille-contacts" style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 16, marginTop: 36 }}>
             {[
               { icon: "📞", label: "Téléphone", val: reseau.phone || "—" },
               { icon: "✉️", label: "Email", val: reseau.email || "—" },
