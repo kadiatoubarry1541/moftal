@@ -1004,7 +1004,10 @@ function App() {
                   }
                   <span className={`max-w-full whitespace-nowrap text-center leading-tight ${
                     item.id === "terre-adam" ? "text-[8px] min-[350px]:text-[9.5px] tracking-tight lg:text-[13px] lg:tracking-normal" : "text-[8.5px] min-[350px]:text-[10.5px] min-[380px]:text-[11px] lg:text-[13px]"
-                  } ${actif ? "font-extrabold text-emerald-800 dark:text-emerald-300" : "font-semibold text-gray-700 dark:text-gray-300"}`}>
+                  } ${actif ? "font-extrabold text-emerald-800 dark:text-emerald-300" : "font-semibold text-gray-700 dark:text-gray-300"}`}
+                    // Autres langues : un nom plus long rétrécit (ou passe sur deux lignes) pour tenir sous son dessin, sans toucher le voisin
+                    style={lang === "fr" ? undefined : item.label.includes(" ") ? { whiteSpace: "normal" }
+                      : item.label.length > 8 ? { fontSize: `min(13px, ${Math.max(24.5 / item.label.length, 2.28).toFixed(2)}vw)` } : undefined}>
                     {item.label}
                   </span>
                 </button>

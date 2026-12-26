@@ -1,3 +1,4 @@
+import { voirDernierMessage } from "../utils/dernierMessage";
 import { useState, useEffect, useRef, useCallback } from 'react'
 import { getSocket } from '../services/socket'
 import { useConversationLue } from '../utils/messagesNonLus'
@@ -47,7 +48,7 @@ export function ParentChildChat({ linkId, myNumeroH, partnerLabel }: Props) {
   const messagesEndRef = useRef<HTMLDivElement | null>(null)
 
   const token = () => localStorage.getItem('token')
-  const scrollToBottom = () => messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' })
+  const scrollToBottom = () => voirDernierMessage(messagesEndRef.current)
 
   const loadMessages = useCallback(async () => {
     if (!linkId) return
