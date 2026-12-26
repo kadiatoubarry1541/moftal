@@ -1,4 +1,5 @@
-﻿import { useState, useEffect, useLayoutEffect, useRef } from 'react'
+import { ecrireA } from '../utils/ecrire'
+import { useState, useEffect, useLayoutEffect, useRef } from 'react'
 import { useTraduction } from "../i18n/traduction";
 import { useNavigate } from 'react-router-dom'
 import { getNumeroHForDisplay } from '../utils/auth'
@@ -2124,6 +2125,15 @@ export function ArbreGenealogique({ userData, cercleCounts, treeHidden = [], onT
                 </div>
                 
                 <div className="detail-info">
+                  {!isCurrentUser && !selectedMember.isDeceased && selectedMember.numeroH && selectedMember.numeroH !== 'N/A' && !selectedMember.numeroH.startsWith('ENF-') && (
+                    <button
+                      type="button"
+                      onClick={() => { ecrireA({ numeroH: selectedMember.numeroH, nom: `${selectedMember.prenom} ${selectedMember.nomFamille}`.trim() }); setSelectedMember(null); }}
+                      className="mb-3 w-full text-sm px-3 py-2.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-semibold"
+                    >
+                      {tr("💬 Écrire")}
+                    </button>
+                  )}
                   {onSignalerDeces && !isCurrentUser && !selectedMember.isDeceased && selectedMember.numeroH && selectedMember.numeroH !== 'N/A' && (
                     <button
                       type="button"

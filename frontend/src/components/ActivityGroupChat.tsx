@@ -1,3 +1,5 @@
+import AvatarPersonne, { NomPersonne } from './AvatarPersonne'
+import { legendeMedia } from '../utils/ecrire'
 import { useTraduction } from "../i18n/traduction";
 import { voirDernierMessage } from "../utils/dernierMessage";
 import { useState, useEffect, useRef } from 'react'
@@ -58,6 +60,7 @@ function renderTextWithLinks(text: string) {
 export function ActivityGroupChat({ group, myNumeroH, userData }: { group: ActivityGroupInfo; myNumeroH: string; userData: ActivityUserData }) {
   const { tr } = useTraduction()
   const [messages, setMessages] = useState<ActivityMessage[]>([])
+  const [photos, setPhotos] = useState<Record<string, string | null>>({})
   useConversationLue(`activity:${group.id}`, messages.length)
   const [loading, setLoading] = useState(true)
   const [feedFilter, setFeedFilter] = useState<'all' | 'opportunite'>('all')
@@ -78,6 +81,7 @@ export function ActivityGroupChat({ group, myNumeroH, userData }: { group: Activ
       })
       if (response.ok) {
         const data = await response.json()
+        setPhotos(data.photos || {})
         setMessages((data.messages || []).reverse())
         setTimeout(() => voirDernierMessage(messagesEndRef.current, (data.messages || []).length), 100)
       }
@@ -143,17 +147,15 @@ export function ActivityGroupChat({ group, myNumeroH, userData }: { group: Activ
     return (
       <div key={msg.id} className={`mb-4 flex ${isMine ? 'justify-end' : 'justify-start'} items-end`}>
         {!isMine && (
-          <div className={`w-9 h-9 rounded-full ${avatarBg} text-white flex items-center justify-center text-xs font-bold mr-2 flex-shrink-0`}>
-            {initials}
-          </div>
+          <span className="mr-2 flex-shrink-0"><AvatarPersonne nom={displayName} photo={photos[msg.numeroH || '']} numeroH={msg.numeroH} /></span>
         )}
         <div className={`max-w-xs lg:max-w-md px-4 py-2 rounded-lg ${isMine ? bgColor + ' text-white' : 'bg-white text-gray-900'} shadow-sm`}>
           <div className={`mb-1 ${isMine ? 'text-right' : 'text-left'}`}>
-            <p className="text-xs font-semibold opacity-90">{displayName}</p>
+            <p className="text-xs font-semibold opacity-90">{isMine ? displayName : <NomPersonne nom={displayName} numeroH={msg.numeroH} />}</p>
             <p className="text-xs opacity-60">{hideIncrement(displayNumero)}</p>
           </div>
           {msg.messageType === 'text' && msg.content && (
-            <p className="text-sm">
+            <p className="text-sm whitespace-pre-line break-words">
               {msg.category && msg.category !== 'information' && (
                 <span className="mr-1">{ACTIVITE_CATEGORIES.find(c => c.id === msg.category)?.icon}</span>
               )}
@@ -161,10 +163,11 @@ export function ActivityGroupChat({ group, myNumeroH, userData }: { group: Activ
             </p>
           )}
           {msg.messageType === 'image' && msg.mediaUrl && (
-            <img src={`${API_BASE_URL.replace('/api', '')}${msg.mediaUrl}`} alt={tr("Image")} className="max-w-full h-auto rounded-lg mb-1" />
+            <img src={`${/^https?:/.test(msg.mediaUrl) ? '' : API_BASE_URL.replace('/api', '')}${msg.mediaUrl}`} alt={tr("Image")} className="max-w-full h-auto rounded-lg mb-1" />
           )}
+          {legendeMedia(msg) && <p className="text-sm whitespace-pre-line break-words">{legendeMedia(msg)}</p>}
           {msg.messageType === 'video' && msg.mediaUrl && (
-            <video src={`${API_BASE_URL.replace('/api', '')}${msg.mediaUrl}`} controls className="max-w-full h-auto rounded-lg mb-1" />
+            <video src={`${/^https?:/.test(msg.mediaUrl) ? '' : API_BASE_URL.replace('/api', '')}${msg.mediaUrl}`} controls className="max-w-full h-auto rounded-lg mb-1" />
           )}
           {msg.messageType === 'audio' && msg.mediaUrl && (
             <div className="mb-1"><LecteurVocal src={/^(https?:|data:|blob:)/.test(msg.mediaUrl) ? msg.mediaUrl : `${API_BASE_URL.replace('/api', '')}${msg.mediaUrl}`} couleur="#2563eb" moi={isMine} /></div>

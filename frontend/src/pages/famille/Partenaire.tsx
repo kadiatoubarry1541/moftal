@@ -1,3 +1,4 @@
+import { BoutonEcrire } from '../../components/AvatarPersonne'
 import { useTraduction } from "../../i18n/traduction";
 import { useEffect, useState } from 'react'
 import { useNavigate, useLocation } from 'react-router-dom'
@@ -995,6 +996,7 @@ export default function Partenaire({ inline, focusNumeroH }: { inline?: boolean;
                       {tr("Numéro mariage (mairie) :")}{" "}<span className="font-mono">{linkInfo.numeroMariageMairie}</span>
                     </p>
                   )}
+                  <BoutonEcrire className="mt-2" numeroH={partner.numeroH} nom={`${partner.prenom} ${partner.nomFamille}`} />
                 </div>
               </div>
             </div>
