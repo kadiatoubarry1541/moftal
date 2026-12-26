@@ -791,6 +791,7 @@ async function initAllTables() {
     `ALTER TABLE "professors" ADD COLUMN IF NOT EXISTS "decision_reason" TEXT;`,
     `ALTER TABLE "professors" ADD COLUMN IF NOT EXISTS "subscription_valid_until" TIMESTAMPTZ;`
   ];
+  await notificationsTypeLibre();
   for (const sql of userAlters) {
     await sequelize.query(sql).catch(() => {});
   }
@@ -2664,3 +2665,22 @@ async function creerTablesManquantesSecondaires() {
 }
 
 export { ensureAdmin, initAllTables, creerTablesManquantesSecondaires };
+
+/**
+ * Ancienne base : « notifications.type » était une liste fermée. Tout type ajouté
+ * depuis (abonnement, demande de cours…) était refusé et la notification perdue.
+ * Le type devient un texte libre, comme dans le modèle ; aucune ligne n'est perdue.
+ */
+export async function notificationsTypeLibre() {
+  try {
+    const [[col]] = await sequelize.query("SELECT data_type FROM information_schema.columns WHERE table_schema = current_schema() AND table_name = 'notifications' AND column_name = 'type'");
+    if (col?.data_type !== 'USER-DEFINED') return false;
+    await sequelize.query(`ALTER TABLE notifications ALTER COLUMN type DROP DEFAULT,
+      ALTER COLUMN type TYPE VARCHAR(255) USING type::text, ALTER COLUMN type SET DEFAULT 'general'`);
+    console.log('✅ Notifications : tous les types sont acceptés');
+    return true;
+  } catch (e) {
+    console.error('❌ Notifications, type libre :', e.message);
+    return false;
+  }
+}
