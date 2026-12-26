@@ -94,7 +94,7 @@ class Badge extends Model {
   static async updateBadge(id, badgeData) {
     const badge = await this.findByPk(id);
     if (!badge) {
-      throw new Error('Badge non trouvé');
+      throw Object.assign(new Error('Badge non trouvé'), { statut: 404 });
     }
     return await badge.update(badgeData);
   }
@@ -102,7 +102,7 @@ class Badge extends Model {
   static async deleteBadge(id) {
     const badge = await this.findByPk(id);
     if (!badge) {
-      throw new Error('Badge non trouvé');
+      throw Object.assign(new Error('Badge non trouvé'), { statut: 404 });
     }
     return await badge.update({ isActive: false });
   }

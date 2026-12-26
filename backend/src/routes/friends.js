@@ -31,7 +31,7 @@ const router = express.Router();
 router.use(authenticate);
 
 // Crée la table friend_messages si elle n'existe pas (dev ET production)
-async function ensureFriendMessagesTable() {
+export async function ensureFriendMessagesTable() {
   return uneSeuleFois('friends:ensureFriendMessagesTable', async () => {
   try {
     await sequelize.query(`

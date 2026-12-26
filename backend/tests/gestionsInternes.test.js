@@ -41,7 +41,7 @@ test('gestions internes sur une vraie base', { skip: !process.env.TEST_DB && 'TE
   app.use(/^\/api\/[a-z]+-mgmt(?=\/|$)/, nombresGestion);
   for (const [chemin, fichier] of [['transport-mgmt', 'transport-management'], ['restaurant-mgmt', 'restaurant-management'], ['commerce-mgmt', 'commerce-management'],
     ['retailer-mgmt', 'retailer-management'], ['producer-mgmt', 'producer-management'], ['immo-mgmt', 'immo-management'], ['juridique-mgmt', 'juridique-management'],
-    ['clinic-mgmt', 'clinic-management'], ['school-mgmt', 'school-management'], ['madrasa-mgmt', 'madrasa-management'], ['commerce-public', 'commerce-public'], ['mairie-public', 'mairie-public']]) {
+    ['clinic-mgmt', 'clinic-management'], ['school-mgmt', 'school-management'], ['madrasa-mgmt', 'madrasa-management'], ['mosque-mgmt', 'mosque-management'], ['reseau-mgmt', 'reseau-management'], ['commerce-public', 'commerce-public'], ['mairie-public', 'mairie-public']]) {
     app.use(`/api/${chemin}`, (await import(`../src/routes/${fichier}.js`)).default);
   }
   const serveur = app.listen(0);
@@ -195,6 +195,22 @@ test('gestions internes sur une vraie base', { skip: !process.env.TEST_DB && 'TE
     await ok('POST', 'madrasa-mgmt/bulletins/generate', { periode: 'Trim 1', annee: '2024-2025' });
     const b = (await ok('GET', 'madrasa-mgmt/bulletins')).bulletins.map((x) => [x.annee_scolaire, +x.moyenne_generale, x.is_published]).sort();
     assert.deepEqual(b, [['2024-2025', 10, true], ['2025-2026', 18, false]]);
+  });
+
+  await t.test('madrasa : un enseignant n\'est jamais enregistré deux fois', async () => {
+    const a = (await ok('POST', 'madrasa-mgmt/staff', { prenom: 'Awa', nom: 'Sow', telephone: '620 11 22 33' })).staff;
+    assert.equal((await appel('POST', 'madrasa-mgmt/staff', { prenom: 'Awa', nom: 'Sow', telephone: '+224620112233' })).code, 409);
+    await ok('PUT', `madrasa-mgmt/staff/${a.id}`, { prenom: 'Awa', nom: 'Sow', telephone: '620112233' });
+  });
+
+  await t.test('mosquée et réseau : enseignant et montant vérifiés aussi à la modification', async () => {
+    const e = (await ok('POST', 'mosque-mgmt/quran-students', { nom: 'Barry' })).student;
+    const id = e?.id ?? (await ok('GET', 'mosque-mgmt/quran-students')).students[0].id;
+    assert.equal((await appel('PUT', `mosque-mgmt/quran-students/${id}`, { enseignant_id: 999999 })).code, 400);
+    await ok('PUT', `mosque-mgmt/quran-students/${id}`, { niveau_coran: 'Avancé', enseignant_id: '' });
+    await ok('POST', 'reseau-mgmt/cotisations', { membre_nom: 'Ali', montant: 5000 });
+    const c = (await ok('GET', 'reseau-mgmt/cotisations')).cotisations[0];
+    assert.equal((await appel('PUT', `reseau-mgmt/cotisations/${c.id}`, { montant: 0 })).code, 400);
   });
 
   await t.test('pages publiques : ni téléphone ni e-mail', async () => {

@@ -1,3 +1,4 @@
+import { personnelEnDouble, messageDoublonPersonnel } from '../utils/personnelEnDouble.js';
 import { uneSeuleFois } from '../utils/uneSeuleFois.js';
 import express from 'express';
 import { notifierMembreEtablissement, ajouterRouteNotificationsApp } from '../utils/notificationsEtablissement.js';
@@ -89,28 +90,6 @@ router.use(async (req, res, next) => {
 });
 
 // ─── UNICITÉ ET LIENS (téléphone du personnel, matricule, enseignants d'une classe) ──
-// Un numéro de téléphone = une seule personne : on compare les 9 derniers chiffres
-// (« 620 00 00 00 », « +224620000000 » et « 00224 620000000 » sont le même numéro).
-const chiffresTel = (v) => String(v || '').replace(/[^0-9]/g, '').slice(-9);
-
-/** Fiche du personnel actif qui a déjà ce téléphone (ou ce NuméroH), sauf `saufId`. */
-async function personnelEnDouble(code, { telephone, numeroH }, saufId = null) {
-  const tel = chiffresTel(telephone);
-  const nh = String(numeroH || '').trim();
-  if (tel.length < 8 && !nh) return null;
-  const [doublon] = await sequelize.query(
-    `SELECT id, prenom, nom FROM school_staff
-      WHERE tenant_code = :code AND is_active = true AND (:sauf::int IS NULL OR id <> :sauf::int)
-        AND ((:tel <> '' AND RIGHT(REGEXP_REPLACE(COALESCE(telephone, ''), '[^0-9]', '', 'g'), 9) = :tel)
-          OR (:nh <> '' AND LOWER(COALESCE(numero_h, '')) = LOWER(:nh)))
-      LIMIT 1`,
-    { replacements: { code, sauf: saufId ? Number(saufId) : null, tel: tel.length >= 8 ? tel : '', nh }, type: sequelize.QueryTypes.SELECT }
-  );
-  return doublon || null;
-}
-const messageDoublonPersonnel = (d) =>
-  `Ce numéro est déjà celui de ${[d.prenom, d.nom].filter(Boolean).join(' ') || 'une personne'} dans votre personnel : une personne n'est jamais enregistrée deux fois. Modifiez sa fiche plutôt que d'en créer une nouvelle.`;
-
 /** Matricule déjà porté par un autre élève de l'établissement ? */
 async function matriculePris(code, matricule, saufId = null) {
   const [r] = await sequelize.query(
