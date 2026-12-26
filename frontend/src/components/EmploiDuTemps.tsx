@@ -1,3 +1,4 @@
+import { useTraduction } from "../i18n/traduction";
 import { useCallback, useEffect, useState } from "react";
 
 const API_BASE = import.meta.env.VITE_API_URL || "http://localhost:5002";
@@ -25,6 +26,7 @@ const FORMULAIRE_VIDE = { heureDebut: "", heureFin: "", texte: "" };
  * Visible uniquement par son auteur, enregistré en base (/api/emploi-du-temps).
  */
 export default function EmploiDuTemps() {
+  const { tr } = useTraduction()
   const [activites, setActivites] = useState<Activite[]>([]);
   const [chargement, setChargement] = useState(true);
   const [erreur, setErreur] = useState("");
@@ -44,11 +46,11 @@ export default function EmploiDuTemps() {
       if (res.ok && data.success) setActivites(data.activites || []);
       else setErreur(data.message || "Impossible de charger votre emploi du temps.");
     } catch {
-      setErreur("Impossible de charger votre emploi du temps : vérifiez votre connexion.");
+      setErreur(tr("Impossible de charger votre emploi du temps : vérifiez votre connexion."));
     } finally {
       setChargement(false);
     }
-  }, []);
+  }, [tr]);
 
   useEffect(() => { charger(); }, [charger]);
   // L'activité « en cours » suit l'heure
@@ -65,7 +67,7 @@ export default function EmploiDuTemps() {
       if (res.ok && data.success) { setActivites(data.activites || []); return true; }
       alert(data.message || "L'enregistrement a échoué. Réessayez.");
     } catch {
-      alert("L'enregistrement a échoué : vérifiez votre connexion.");
+      alert(tr("L'enregistrement a échoué : vérifiez votre connexion."));
     } finally {
       setEnvoi(false);
     }
@@ -91,12 +93,12 @@ export default function EmploiDuTemps() {
   };
   const basculerJour = (j: number) => setJours((l) => (l.includes(j) ? l.filter((x) => x !== j) : [...l, j].sort()));
 
-  if (chargement) return <p className="p-8 text-center text-emerald-600">Chargement de votre emploi du temps…</p>;
+  if (chargement) return <p className="p-8 text-center text-emerald-600">{tr("Chargement de votre emploi du temps…")}</p>;
   if (erreur) {
     return (
       <div className="p-8 text-center">
         <p className="text-red-600 text-sm mb-3">{erreur}</p>
-        <button type="button" onClick={charger} className="px-4 py-2 rounded-lg bg-emerald-600 text-white text-sm font-semibold">Réessayer</button>
+        <button type="button" onClick={charger} className="px-4 py-2 rounded-lg bg-emerald-600 text-white text-sm font-semibold">{tr("Réessayer")}</button>
       </div>
     );
   }
@@ -110,17 +112,17 @@ export default function EmploiDuTemps() {
         <div className="flex-1 space-y-2">
           <div className="flex gap-2">
             <input type="time" value={edition.heureDebut} onChange={(e) => setEdition({ ...edition, heureDebut: e.target.value })}
-              aria-label="Heure de début" className="flex-1 min-w-0 rounded-lg border border-gray-300 dark:border-gray-600 dark:bg-gray-900 dark:text-white px-2 py-1.5 text-sm" />
+              aria-label={tr("Heure de début")} className="flex-1 min-w-0 rounded-lg border border-gray-300 dark:border-gray-600 dark:bg-gray-900 dark:text-white px-2 py-1.5 text-sm" />
             <input type="time" value={edition.heureFin} onChange={(e) => setEdition({ ...edition, heureFin: e.target.value })}
-              aria-label="Heure de fin" className="flex-1 min-w-0 rounded-lg border border-gray-300 dark:border-gray-600 dark:bg-gray-900 dark:text-white px-2 py-1.5 text-sm" />
+              aria-label={tr("Heure de fin")} className="flex-1 min-w-0 rounded-lg border border-gray-300 dark:border-gray-600 dark:bg-gray-900 dark:text-white px-2 py-1.5 text-sm" />
           </div>
           <input type="text" value={edition.texte} maxLength={300} autoFocus onChange={(e) => setEdition({ ...edition, texte: e.target.value })}
             className="w-full rounded-lg border border-gray-300 dark:border-gray-600 dark:bg-gray-900 dark:text-white px-2 py-1.5 text-sm" />
           <div className="flex flex-wrap gap-2">
             <button type="button" onClick={enregistrerEdition} disabled={envoi || !edition.heureDebut || !edition.texte.trim()}
-              className="px-3 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-semibold disabled:opacity-50">Enregistrer</button>
+              className="px-3 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-semibold disabled:opacity-50">{tr("Enregistrer")}</button>
             <button type="button" onClick={() => setEdition(null)}
-              className="px-3 py-1.5 rounded-lg border border-gray-200 text-gray-600 dark:text-gray-300 text-xs font-semibold">Annuler</button>
+              className="px-3 py-1.5 rounded-lg border border-gray-200 text-gray-600 dark:text-gray-300 text-xs font-semibold">{tr("Annuler")}</button>
           </div>
         </div>
       ) : (
@@ -128,14 +130,14 @@ export default function EmploiDuTemps() {
           <span className={`shrink-0 w-[104px] whitespace-nowrap text-[13px] font-bold ${enCours(a) ? "text-emerald-700 dark:text-emerald-300" : "text-gray-500 dark:text-gray-400"}`}>{horaire(a)}</span>
           <div className="min-w-0 flex-1">
             <p className="text-sm text-gray-800 dark:text-gray-100 break-words">{a.texte}</p>
-            {enCours(a) && <p className="text-[11px] font-semibold text-emerald-600">● En ce moment</p>}
+            {enCours(a) && <p className="text-[11px] font-semibold text-emerald-600">{tr("● En ce moment")}</p>}
           </div>
           {!compacte && (
             <div className="flex flex-wrap gap-1 shrink-0">
               <button type="button" onClick={() => setEdition({ id: a.id, heureDebut: a.heureDebut, heureFin: a.heureFin || "", texte: a.texte })}
-                disabled={envoi} className="w-8 h-8 rounded-full text-gray-500 hover:bg-gray-100 dark:hover:bg-gray-700" aria-label="Modifier">✏️</button>
+                disabled={envoi} className="w-8 h-8 rounded-full text-gray-500 hover:bg-gray-100 dark:hover:bg-gray-700" aria-label={tr("Modifier")}>✏️</button>
               <button type="button" onClick={() => supprimer(a)} disabled={envoi}
-                className="w-8 h-8 rounded-full text-gray-500 hover:bg-red-50 dark:hover:bg-red-900/30" aria-label="Supprimer">🗑️</button>
+                className="w-8 h-8 rounded-full text-gray-500 hover:bg-red-50 dark:hover:bg-red-900/30" aria-label={tr("Supprimer")}>🗑️</button>
             </div>
           )}
         </>
@@ -155,14 +157,14 @@ export default function EmploiDuTemps() {
               className={`shrink-0 w-12 py-1.5 rounded-xl border text-center transition-all ${
                 actif ? "bg-emerald-600 text-white border-emerald-600 shadow-sm" : "bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-200 border-gray-200 dark:border-gray-700"}`}>
               <span className="block text-xs font-bold">{c}</span>
-              <span className={`block text-[10px] ${actif ? "text-emerald-100" : "text-gray-400"}`}>{j === aujourdhui() ? "auj." : n || "·"}</span>
+              <span className={`block text-[10px] ${actif ? "text-emerald-100" : "text-gray-400"}`}>{j === aujourdhui() ? tr("auj.") : n || "·"}</span>
             </button>
           );
         })}
         <button type="button" onClick={() => setJour(SEMAINE)}
           className={`shrink-0 px-3 py-1.5 rounded-xl border text-xs font-bold ${
             jour === SEMAINE ? "bg-emerald-600 text-white border-emerald-600" : "bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-200 border-gray-200 dark:border-gray-700"}`}>
-          🗓️ Semaine
+          {tr("🗓️ Semaine")}
         </button>
       </div>
 
@@ -172,11 +174,11 @@ export default function EmploiDuTemps() {
             <section key={nom} className="rounded-2xl border border-gray-100 dark:border-gray-700 bg-white dark:bg-gray-800 shadow-sm overflow-hidden">
               <button type="button" onClick={() => setJour(j)}
                 className={`w-full flex items-center gap-2 px-4 py-2.5 font-bold text-left ${j === aujourdhui() ? "bg-emerald-50 text-emerald-800 dark:bg-emerald-900/30 dark:text-emerald-200" : "bg-gray-50 text-gray-700 dark:bg-gray-900/40 dark:text-gray-200"}`}>
-                <span className="flex-1">{nom}{j === aujourdhui() ? " · aujourd'hui" : ""}</span>
+                <span className="flex-1">{nom}{j === aujourdhui() ? tr(" · aujourd'hui") : ""}</span>
                 <span className="text-xs font-semibold opacity-70">{du(j).length} ›</span>
               </button>
               {du(j).length === 0
-                ? <p className="px-4 py-3 text-sm text-gray-400">Rien de prévu.</p>
+                ? <p className="px-4 py-3 text-sm text-gray-400">{tr("Rien de prévu.")}</p>
                 : <ul className="divide-y divide-gray-100 dark:divide-gray-700">{du(j).map((a) => ligne(a, true))}</ul>}
             </section>
           ))}
@@ -187,34 +189,34 @@ export default function EmploiDuTemps() {
             <div className="flex items-center gap-2 px-4 py-3 border-b border-gray-100 dark:border-gray-700">
               <span className="text-2xl">📅</span>
               <p className="flex-1 font-bold text-lg text-gray-900 dark:text-white">{JOURS[jour]}</p>
-              {jour === aujourdhui() && <span className="text-xs font-semibold text-emerald-700 bg-emerald-100 dark:bg-emerald-900/40 dark:text-emerald-200 rounded-full px-2 py-0.5">Aujourd'hui</span>}
+              {jour === aujourdhui() && <span className="text-xs font-semibold text-emerald-700 bg-emerald-100 dark:bg-emerald-900/40 dark:text-emerald-200 rounded-full px-2 py-0.5">{tr("Aujourd'hui")}</span>}
             </div>
             {du(jour).length === 0
-              ? <p className="px-4 py-4 text-sm text-gray-400">Rien de prévu ce jour. Ajoutez votre première activité ci-dessous.</p>
+              ? <p className="px-4 py-4 text-sm text-gray-400">{tr("Rien de prévu ce jour. Ajoutez votre première activité ci-dessous.")}</p>
               : <ul className="divide-y divide-gray-100 dark:divide-gray-700">{du(jour).map((a) => ligne(a))}</ul>}
           </section>
 
           {/* Ajouter */}
           <form className="rounded-2xl border border-emerald-200 dark:border-emerald-900/50 bg-white dark:bg-gray-800 shadow-sm p-4 space-y-3"
             onSubmit={(e) => { e.preventDefault(); ajouter(); }}>
-            <p className="font-bold text-gray-900 dark:text-white">＋ Ajouter une activité</p>
+            <p className="font-bold text-gray-900 dark:text-white">{tr("＋ Ajouter une activité")}</p>
             <div className="flex gap-2">
               <label className="flex-1 min-w-0">
-                <span className="block text-xs font-semibold text-gray-600 dark:text-gray-300 mb-1">Début</span>
+                <span className="block text-xs font-semibold text-gray-600 dark:text-gray-300 mb-1">{tr("Début")}</span>
                 <input type="time" value={form.heureDebut} onChange={(e) => setForm({ ...form, heureDebut: e.target.value })}
                   className="w-full rounded-xl border border-gray-200 dark:border-gray-600 dark:bg-gray-900 dark:text-white px-3 py-2 text-sm" />
               </label>
               <label className="flex-1 min-w-0">
-                <span className="block text-xs font-semibold text-gray-600 dark:text-gray-300 mb-1">Fin (facultatif)</span>
+                <span className="block text-xs font-semibold text-gray-600 dark:text-gray-300 mb-1">{tr("Fin (facultatif)")}</span>
                 <input type="time" value={form.heureFin} onChange={(e) => setForm({ ...form, heureFin: e.target.value })}
                   className="w-full rounded-xl border border-gray-200 dark:border-gray-600 dark:bg-gray-900 dark:text-white px-3 py-2 text-sm" />
               </label>
             </div>
             <input type="text" value={form.texte} maxLength={300} onChange={(e) => setForm({ ...form, texte: e.target.value })}
-              placeholder="Ex. Travail, cours, sport, visite à ma mère…"
+              placeholder={tr("Ex. Travail, cours, sport, visite à ma mère…")}
               className="w-full rounded-xl border border-gray-200 dark:border-gray-600 dark:bg-gray-900 dark:text-white px-3 py-2 text-sm" />
             <div>
-              <p className="text-xs font-semibold text-gray-600 dark:text-gray-300 mb-1.5">Quels jours ?</p>
+              <p className="text-xs font-semibold text-gray-600 dark:text-gray-300 mb-1.5">{tr("Quels jours ?")}</p>
               <div className="flex flex-wrap gap-1.5">
                 {COURTS.map((c, j) => (
                   <button key={c} type="button" onClick={() => basculerJour(j)}
@@ -224,14 +226,14 @@ export default function EmploiDuTemps() {
                 ))}
               </div>
               <div className="flex flex-wrap gap-3 mt-2 text-xs font-semibold text-emerald-700 dark:text-emerald-300">
-                <button type="button" onClick={() => setJours([0, 1, 2, 3, 4])}>Lun → Ven</button>
-                <button type="button" onClick={() => setJours([0, 1, 2, 3, 4, 5, 6])}>Tous les jours</button>
-                <button type="button" onClick={() => setJours([jour])}>Ce jour seulement</button>
+                <button type="button" onClick={() => setJours([0, 1, 2, 3, 4])}>{tr("Lun → Ven")}</button>
+                <button type="button" onClick={() => setJours([0, 1, 2, 3, 4, 5, 6])}>{tr("Tous les jours")}</button>
+                <button type="button" onClick={() => setJours([jour])}>{tr("Ce jour seulement")}</button>
               </div>
             </div>
             <button type="submit" disabled={envoi || !form.heureDebut || !form.texte.trim() || !jours.length}
               className="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold disabled:opacity-50">
-              {envoi ? "Enregistrement…" : jours.length > 1 ? `Ajouter sur ${jours.length} jours` : "Ajouter"}
+              {envoi ? tr("Enregistrement…") : jours.length > 1 ? `Ajouter sur ${jours.length} jours` : tr("Ajouter")}
             </button>
           </form>
         </>

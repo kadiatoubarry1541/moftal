@@ -342,8 +342,11 @@
   margin: 0 -20px;
   width: auto;
   max-width: none;
-  padding: 0 4px 10px;
+  padding: 0 4px;
 }
+
+/* Accueil : pas de vide sous l'arbre, l'annonce se place au milieu de la place libre */
+.arbre-genealogique-accueil { padding-bottom: 0; }
 
 /* Très petit téléphone : le titre et « Voir plus » ne se touchent pas */
 @media (max-width: 349px) {
@@ -357,7 +360,7 @@
 @media (min-width: 1024px) {
   .arbre-genealogique-accueil {
     max-width: none;
-    padding: 0 10px 10px;
+    padding: 0 10px;
   }
 
   .arbre-genealogique-accueil .tree-view-accueil {
@@ -1041,7 +1044,22 @@ body {
   flex-shrink: 0;
 }
 
-
-
-
-
+/* Téléphone : les boutons du formulaire passent l'un sous l'autre au lieu de sortir de
+   l'écran, et l'arbre prend toute la largeur (sauf l'accueil, déjà réglé) */
+@media (max-width: 640px) {
+  .form-actions {
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .form-actions > button {
+    flex: 1 1 auto;
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+  .arbre-genealogique:not(.arbre-genealogique-accueil) {
+    padding: 0 6px 16px;
+  }
+  .add-member-form {
+    padding: 16px 12px;
+  }
+}

@@ -1,3 +1,4 @@
+import { useTraduction } from "../i18n/traduction";
 import { lazy, Suspense, useCallback, useMemo, useRef, useState } from 'react';
 
 const CarteLibre = lazy(() => import('./CarteLibre'));
@@ -40,6 +41,7 @@ export default function WorldMap({
   showMyPositionButton = true,
   initialPosition = null,
 }: WorldMapProps) {
+  const { tr } = useTraduction()
   const [mapOpen, setMapOpen] = useState(false);
   const [lieu, setLieu] = useState<MapPosition | null>(initialPosition);
   const [adresse, setAdresse] = useState<string | null>(null);
@@ -63,7 +65,7 @@ export default function WorldMap({
 
   const askForMyPosition = useCallback(() => {
     if (!navigator.geolocation) {
-      setErreur('Ce téléphone ne permet pas de se localiser. Touchez la carte à l\'endroit voulu.');
+      setErreur(tr("Ce téléphone ne permet pas de se localiser. Touchez la carte à l'endroit voulu."));
       return;
     }
     setErreur(null);
@@ -81,12 +83,12 @@ export default function WorldMap({
       },
       { enableHighAccuracy: true, timeout: 15000, maximumAge: 60000 },
     );
-  }, [choisir]);
+  }, [choisir, tr]);
 
   const handleSearch = useCallback(async () => {
     const q = searchQuery.trim();
     if (!q) {
-      setErreur('Entrez un lieu à rechercher.');
+      setErreur(tr("Entrez un lieu à rechercher."));
       return;
     }
     setErreur(null);
@@ -102,7 +104,7 @@ export default function WorldMap({
     } finally {
       setSearchLoading(false);
     }
-  }, [searchQuery, choisir]);
+  }, [searchQuery, choisir, tr]);
 
   const points = useMemo(
     () => (lieu ? [{ id: 'lieu', latitude: lieu.lat, longitude: lieu.lng, couleur: '#dc2626', deplacable: true }] : []),
@@ -116,7 +118,7 @@ export default function WorldMap({
         onClick={() => setMapOpen((v) => !v)}
         className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg text-sm font-medium bg-blue-50 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-700 hover:bg-blue-100 dark:hover:bg-blue-900/50 transition-colors"
       >
-        🗺️ {mapOpen ? 'Fermer la carte' : 'Vérifier sur la carte'}
+        🗺️ {mapOpen ? tr("Fermer la carte") : tr("Vérifier sur la carte")}
         <span className="text-xs">{mapOpen ? '▲' : '▼'}</span>
       </button>
 
@@ -129,9 +131,9 @@ export default function WorldMap({
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 onKeyDown={(e) => e.key === 'Enter' && void handleSearch()}
-                placeholder="Ville, quartier, rue, adresse..."
+                placeholder={tr("Ville, quartier, rue, adresse...")}
                 className="flex-1 min-w-[140px] px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 placeholder-gray-500 focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                aria-label="Rechercher un lieu"
+                aria-label={tr("Rechercher un lieu")}
               />
               <button
                 type="button"
@@ -139,7 +141,7 @@ export default function WorldMap({
                 disabled={searchLoading}
                 className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg font-medium bg-emerald-600 text-white hover:bg-emerald-700 disabled:opacity-60 transition-colors"
               >
-                {searchLoading ? <>⏳ Recherche…</> : <>🔍 Rechercher</>}
+                {searchLoading ? <>{tr("⏳ Recherche…")}</> : <>{tr("🔍 Rechercher")}</>}
               </button>
             </div>
             {showMyPositionButton && (
@@ -149,19 +151,19 @@ export default function WorldMap({
                 disabled={geoLoading}
                 className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg font-medium bg-blue-600 text-white hover:bg-blue-700 disabled:opacity-60 disabled:cursor-not-allowed transition-colors"
               >
-                {geoLoading ? <>⏳ Localisation…</> : <>📍 Ma position</>}
+                {geoLoading ? <>{tr("⏳ Localisation…")}</> : <>{tr("📍 Ma position")}</>}
               </button>
             )}
           </div>
 
           {lieu && adresse && (
             <div className="text-sm text-gray-600 dark:text-gray-400 mb-1">
-              <span className="font-medium">Lieu choisi :</span> {adresse}
+              <span className="font-medium">{tr("Lieu choisi :")}</span> {adresse}
             </div>
           )}
           {erreur && <p className="text-sm text-red-600 dark:text-red-400 mb-2" role="alert">{erreur}</p>}
           <p className="text-xs text-gray-400 dark:text-gray-500 mb-2">
-            Touchez la carte pour choisir un lieu, ou faites glisser le point rouge.
+            {tr("Touchez la carte pour choisir un lieu, ou faites glisser le point rouge.")}
           </p>
 
           <Suspense fallback={<div className="h-[400px] rounded-xl bg-gray-100 dark:bg-gray-800 animate-pulse" />}>

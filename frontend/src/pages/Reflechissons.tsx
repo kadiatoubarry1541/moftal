@@ -1,3 +1,4 @@
+import { useTraduction } from "../i18n/traduction";
 import BoutonRetour from '../components/BoutonRetour';
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
@@ -35,11 +36,12 @@ interface ReflectionContent {
 
 /** Lit la vidéo ou l'audio dans Moftal ; un fichier illisible est dit clairement. */
 function LecteurMedia({ genre, adresse }: { genre: 'video' | 'audio'; adresse?: string }) {
+  const { tr } = useTraduction()
   const [illisible, setIllisible] = useState(false);
   if (illisible || !/^(https?:\/\/|\/)/i.test(adresse || '')) {
     return (
       <p className="mb-6 bg-gray-100 rounded-lg p-6 text-center text-gray-600">
-        {genre === 'video' ? 'Cette vidéo ne peut pas être lue.' : 'Cet audio ne peut pas être lu.'}
+        {genre === 'video' ? tr("Cette vidéo ne peut pas être lue.") : tr("Cet audio ne peut pas être lu.")}
       </p>
     );
   }
@@ -53,6 +55,7 @@ function LecteurMedia({ genre, adresse }: { genre: 'video' | 'audio'; adresse?: 
 }
 
 export default function Reflechissons() {
+  const { tr } = useTraduction()
   // Le serveur n'a pas répondu : on l'affiche (jamais de fausses données)
   const [erreurChargement, setErreurChargement] = useState(false);
   const [userData, setUserData] = useState<UserData | null>(null);
@@ -79,7 +82,7 @@ export default function Reflechissons() {
       if (!reponse.ok) throw new Error();
     } catch {
       appliquer(!actif);
-      alert("Votre choix n'a pas été enregistré. Vérifiez votre connexion et réessayez.");
+      alert(tr("Votre choix n'a pas été enregistré. Vérifiez votre connexion et réessayez."));
     }
   };
   const likedReflections = new Set(reflections.filter(r => r.aime).map(r => r.id));
@@ -92,7 +95,7 @@ export default function Reflechissons() {
     if (navigator.share) {
       try { await navigator.share({ title: reflection.title, text: reflection.description, url }); } catch { /* annulé */ }
     } else {
-      try { await navigator.clipboard.writeText(url); alert('Lien copié !'); } catch { alert(url); }
+      try { await navigator.clipboard.writeText(url); alert(tr("Lien copié !")); } catch { alert(url); }
     }
   };
   const [searchTerm, setSearchTerm] = useState('');
@@ -178,7 +181,7 @@ export default function Reflechissons() {
       });
       
       if (response.ok) {
-        alert('Réflexion créée avec succès !');
+        alert(tr("Réflexion créée avec succès !"));
         setShowCreateForm(false);
         setNewReflection({ title: '', description: '', type: 'message', content: '', category: 'reflexion', tags: [''] });
         loadReflections();
@@ -188,7 +191,7 @@ export default function Reflechissons() {
       }
     } catch (error) {
       console.error('Erreur:', error);
-      alert('Erreur lors de la création de la réflexion');
+      alert(tr("Erreur lors de la création de la réflexion"));
     }
   };
 
@@ -241,7 +244,7 @@ export default function Reflechissons() {
       <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <BoutonRetour forme="sombre" className="absolute top-3 left-2" />
         <div className="flex items-center justify-center h-64">
-          <div className="text-lg text-gray-600">Chargement des réflexions...</div>
+          <div className="text-lg text-gray-600">{tr("Chargement des réflexions...")}</div>
         </div>
       </div>
     );
@@ -256,15 +259,15 @@ export default function Reflechissons() {
         onClick={() => window.history.back()}
         className="mb-6 px-4 py-2 bg-gray-100 hover:bg-gray-200 text-gray-700 font-medium rounded-lg transition-colors duration-200 flex items-center gap-2 whitespace-nowrap shrink-0"
       >
-        ← Retour
+        {tr("← Retour")}
       </button>
 
       <div className="bg-white rounded-xl shadow-sm border-l-4 border-l-indigo-500 border border-slate-200 p-6 hover:shadow-md transition-shadow duration-200">
         <div className="flex items-center gap-4 mb-6">
           <div className="text-4xl">🤔</div>
           <div>
-            <h1 className="text-3xl font-bold text-gray-900">Réfléchissons</h1>
-            <p className="text-gray-600">Vidéos, audio et messages spirituels pour nourrir votre foi</p>
+            <h1 className="text-3xl font-bold text-gray-900">{tr("Réfléchissons")}</h1>
+            <p className="text-gray-600">{tr("Vidéos, audio et messages spirituels pour nourrir votre foi")}</p>
           </div>
         </div>
         
@@ -272,25 +275,25 @@ export default function Reflechissons() {
         <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
           <div className="bg-indigo-50 rounded-lg p-4 text-center">
             <div className="text-2xl font-bold text-indigo-600 mb-1">{reflections.length}</div>
-            <div className="text-sm text-indigo-800">Réflexions disponibles</div>
+            <div className="text-sm text-indigo-800">{tr("Réflexions disponibles")}</div>
           </div>
           <div className="bg-blue-50 rounded-lg p-4 text-center">
             <div className="text-2xl font-bold text-blue-600 mb-1">
               {reflections.filter(r => r.type === 'video').length}
             </div>
-            <div className="text-sm text-blue-800">Vidéos</div>
+            <div className="text-sm text-blue-800">{tr("Vidéos")}</div>
           </div>
           <div className="bg-green-50 rounded-lg p-4 text-center">
             <div className="text-2xl font-bold text-green-600 mb-1">
               {reflections.filter(r => r.type === 'audio').length}
             </div>
-            <div className="text-sm text-green-800">Audio</div>
+            <div className="text-sm text-green-800">{tr("Audio")}</div>
           </div>
           <div className="bg-purple-50 rounded-lg p-4 text-center">
             <div className="text-2xl font-bold text-purple-600 mb-1">
               {reflections.filter(r => r.type === 'message').length}
             </div>
-            <div className="text-sm text-purple-800">Messages</div>
+            <div className="text-sm text-purple-800">{tr("Messages")}</div>
           </div>
         </div>
 
@@ -300,58 +303,58 @@ export default function Reflechissons() {
             onClick={() => setShowCreateForm(true)}
             className="px-6 py-3 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition-colors duration-200 flex items-center gap-2"
           >
-            ➕ Créer une Réflexion
+            {tr("➕ Créer une Réflexion")}
           </button>
         </div>
 
         {/* Filtres et recherche */}
         <div className="bg-gray-50 rounded-lg p-6 mb-6">
-          <h3 className="text-lg font-semibold text-gray-900 mb-4">Rechercher des réflexions</h3>
+          <h3 className="text-lg font-semibold text-gray-900 mb-4">{tr("Rechercher des réflexions")}</h3>
           <div className="grid grid-cols-1 md:grid-cols-5 gap-4">
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">Recherche</label>
+              <label className="block text-sm font-medium text-gray-700 mb-2">{tr("Recherche")}</label>
               <input
                 type="text"
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
                 className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
-                placeholder="Titre, description, tags..."
+                placeholder={tr("Titre, description, tags...")}
               />
             </div>
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">Type</label>
+              <label className="block text-sm font-medium text-gray-700 mb-2">{tr("Type")}</label>
               <select
                 value={filterType}
                 onChange={(e) => setFilterType(e.target.value)}
                 className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
               >
-                <option value="all">Tous les types</option>
-                <option value="video">🎥 Vidéo</option>
-                <option value="audio">🎵 Audio</option>
-                <option value="message">📝 Message</option>
+                <option value="all">{tr("Tous les types")}</option>
+                <option value="video">{tr("🎥 Vidéo")}</option>
+                <option value="audio">{tr("🎵 Audio")}</option>
+                <option value="message">{tr("📝 Message")}</option>
               </select>
             </div>
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">Catégorie</label>
+              <label className="block text-sm font-medium text-gray-700 mb-2">{tr("Catégorie")}</label>
               <select
                 value={filterCategory}
                 onChange={(e) => setFilterCategory(e.target.value)}
                 className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
               >
-                <option value="all">Toutes les catégories</option>
+                <option value="all">{tr("Toutes les catégories")}</option>
                 {getAllCategories().map(category => (
                   <option key={category} value={category}>{category}</option>
                 ))}
               </select>
             </div>
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">Religion</label>
+              <label className="block text-sm font-medium text-gray-700 mb-2">{tr("Religion")}</label>
               <select
                 value={filterReligion}
                 onChange={(e) => setFilterReligion(e.target.value)}
                 className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
               >
-                <option value="all">Toutes les religions</option>
+                <option value="all">{tr("Toutes les religions")}</option>
                 {getAllReligions().map(religion => (
                   <option key={religion} value={religion}>{religion}</option>
                 ))}
@@ -367,7 +370,7 @@ export default function Reflechissons() {
                 }}
                 className="w-full px-4 py-2 bg-gray-500 text-white rounded-lg hover:bg-gray-600 transition-colors duration-200"
               >
-                🔄 Réinitialiser
+                {tr("🔄 Réinitialiser")}
               </button>
             </div>
           </div>
@@ -429,7 +432,7 @@ export default function Reflechissons() {
                 {reflection.duration && (
                   <div className="flex items-center gap-1">
                     <span>⏱️</span>
-                    <span>{reflection.duration}min</span>
+                    <span>{reflection.duration}{tr("min")}</span>
                   </div>
                 )}
               </div>
@@ -457,8 +460,8 @@ export default function Reflechissons() {
         {filteredReflections.length === 0 && (
           <div className="text-center text-gray-500 py-12">
             <div className="text-6xl mb-4">🔍</div>
-            <h3 className="text-xl font-semibold mb-2">Aucune réflexion trouvée</h3>
-            <p>Essayez de modifier vos critères de recherche</p>
+            <h3 className="text-xl font-semibold mb-2">{tr("Aucune réflexion trouvée")}</h3>
+            <p>{tr("Essayez de modifier vos critères de recherche")}</p>
           </div>
         )}
 
@@ -466,73 +469,73 @@ export default function Reflechissons() {
         {showCreateForm && (
           <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
             <div className="bg-white rounded-xl shadow-lg p-6 max-w-md w-full mx-4 max-h-[90vh] overflow-y-auto">
-              <h3 className="text-lg font-semibold text-gray-900 mb-4">Créer une réflexion spirituelle</h3>
+              <h3 className="text-lg font-semibold text-gray-900 mb-4">{tr("Créer une réflexion spirituelle")}</h3>
               <div className="space-y-4">
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">Titre *</label>
+                  <label className="block text-sm font-medium text-gray-700 mb-2">{tr("Titre *")}</label>
                   <input
                     type="text"
                     value={newReflection.title}
                     onChange={(e) => setNewReflection({...newReflection, title: e.target.value})}
                     className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
-                    placeholder="Titre de votre réflexion"
+                    placeholder={tr("Titre de votre réflexion")}
                   />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">Type *</label>
+                  <label className="block text-sm font-medium text-gray-700 mb-2">{tr("Type *")}</label>
                   <select
                     value={newReflection.type}
                     onChange={(e) => setNewReflection({...newReflection, type: e.target.value as typeof newReflection.type})}
                     className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
                   >
-                    <option value="message">📝 Message</option>
-                    <option value="video">🎥 Vidéo</option>
-                    <option value="audio">🎵 Audio</option>
+                    <option value="message">{tr("📝 Message")}</option>
+                    <option value="video">{tr("🎥 Vidéo")}</option>
+                    <option value="audio">{tr("🎵 Audio")}</option>
                   </select>
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">Catégorie</label>
+                  <label className="block text-sm font-medium text-gray-700 mb-2">{tr("Catégorie")}</label>
                   <select
                     value={newReflection.category}
                     onChange={(e) => setNewReflection({...newReflection, category: e.target.value})}
                     className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
                   >
-                    <option value="reflexion">Réflexion</option>
-                    <option value="priere">Prière</option>
-                    <option value="verset">Verset</option>
-                    <option value="meditation">Méditation</option>
-                    <option value="enseignement">Enseignement</option>
-                    <option value="psaume">Psaume</option>
+                    <option value="reflexion">{tr("Réflexion")}</option>
+                    <option value="priere">{tr("Prière")}</option>
+                    <option value="verset">{tr("Verset")}</option>
+                    <option value="meditation">{tr("Méditation")}</option>
+                    <option value="enseignement">{tr("Enseignement")}</option>
+                    <option value="psaume">{tr("Psaume")}</option>
                   </select>
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">Description *</label>
+                  <label className="block text-sm font-medium text-gray-700 mb-2">{tr("Description *")}</label>
                   <textarea
                     value={newReflection.description}
                     onChange={(e) => setNewReflection({...newReflection, description: e.target.value})}
                     className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
                     rows={3}
-                    placeholder="Description de votre réflexion..."
+                    placeholder={tr("Description de votre réflexion...")}
                   />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">Contenu *</label>
+                  <label className="block text-sm font-medium text-gray-700 mb-2">{tr("Contenu *")}</label>
                   <textarea
                     value={newReflection.content}
                     onChange={(e) => setNewReflection({...newReflection, content: e.target.value})}
                     className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
                     rows={4}
-                    placeholder="Votre message spirituel..."
+                    placeholder={tr("Votre message spirituel...")}
                   />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">Tags (séparés par des virgules)</label>
+                  <label className="block text-sm font-medium text-gray-700 mb-2">{tr("Tags (séparés par des virgules)")}</label>
                   <input
                     type="text"
                     value={newReflection.tags.join(', ')}
                     onChange={(e) => setNewReflection({...newReflection, tags: e.target.value.split(',').map(tag => tag.trim()).filter(tag => tag)})}
                     className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
-                    placeholder="spiritualité, paix, guidance"
+                    placeholder={tr("spiritualité, paix, guidance")}
                   />
                 </div>
               </div>
@@ -541,13 +544,13 @@ export default function Reflechissons() {
                   onClick={createReflection}
                   className="flex-1 px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition-colors duration-200"
                 >
-                  ✅ Créer
+                  {tr("✅ Créer")}
                 </button>
                 <button
                   onClick={() => setShowCreateForm(false)}
                   className="px-4 py-2 bg-gray-500 text-white rounded-lg hover:bg-gray-600 transition-colors duration-200"
                 >
-                  ❌ Annuler
+                  {tr("❌ Annuler")}
                 </button>
               </div>
             </div>
@@ -564,7 +567,7 @@ export default function Reflechissons() {
                   onClick={() => setSelectedReflection(null)}
                   className="px-3 py-1 bg-gray-500 text-white rounded-lg hover:bg-gray-600 text-sm"
                 >
-                  ✕ Fermer
+                  {tr("✕ Fermer")}
                 </button>
               </div>
               
@@ -591,7 +594,7 @@ export default function Reflechissons() {
               {selectedReflection.type === 'message' && (
                 <div className="mb-6">
                   <div className="bg-gray-50 rounded-lg p-6">
-                    <h4 className="font-medium text-gray-900 mb-3">Message spirituel</h4>
+                    <h4 className="font-medium text-gray-900 mb-3">{tr("Message spirituel")}</h4>
                     <p className="text-gray-700 leading-relaxed whitespace-pre-line">{selectedReflection.content.text}</p>
                   </div>
                 </div>
@@ -600,7 +603,7 @@ export default function Reflechissons() {
               {/* Tags */}
               {selectedReflection.tags && selectedReflection.tags.length > 0 && (
                 <div className="mb-6">
-                  <h4 className="font-medium text-gray-900 mb-2">Tags</h4>
+                  <h4 className="font-medium text-gray-900 mb-2">{tr("Tags")}</h4>
                   <div className="flex flex-wrap gap-2">
                     {selectedReflection.tags.map((tag, index) => (
                       <span key={index} className="px-3 py-1 bg-indigo-100 text-indigo-800 rounded-full text-sm">
@@ -617,19 +620,19 @@ export default function Reflechissons() {
                   onClick={() => toggleLikeReflection(selectedReflection.id)}
                   className={`px-6 py-2 text-white rounded-lg transition-colors duration-200 ${likedReflections.has(selectedReflection.id) ? 'bg-pink-600 hover:bg-pink-700' : 'bg-indigo-600 hover:bg-indigo-700'}`}
                 >
-                  {likedReflections.has(selectedReflection.id) ? '❤️ Aimé' : '🤍 J\'aime'}
+                  {likedReflections.has(selectedReflection.id) ? tr("❤️ Aimé") : tr("🤍 J'aime")}
                 </button>
                 <button
                   onClick={() => shareReflection(selectedReflection)}
                   className="px-6 py-2 bg-gray-500 text-white rounded-lg hover:bg-gray-600 transition-colors duration-200"
                 >
-                  📤 Partager
+                  {tr("📤 Partager")}
                 </button>
                 <button
                   onClick={() => toggleSaveReflection(selectedReflection.id)}
                   className={`px-6 py-2 text-white rounded-lg transition-colors duration-200 ${savedReflections.has(selectedReflection.id) ? 'bg-green-700' : 'bg-green-500 hover:bg-green-600'}`}
                 >
-                  {savedReflections.has(selectedReflection.id) ? '✅ Sauvegardé' : '💾 Sauvegarder'}
+                  {savedReflections.has(selectedReflection.id) ? tr("✅ Sauvegardé") : tr("💾 Sauvegarder")}
                 </button>
               </div>
             </div>

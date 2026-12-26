@@ -127,15 +127,19 @@ async function compterFamille(familyName, me) {
      ON CONFLICT (numero_h, conv_key) DO NOTHING`,
     { replacements: { me } }
   );
-  const [row] = await sequelize.query(
+  // Comme la messagerie : les messages de ma famille, quel que soit leur nom de
+  // famille (tante, cousin de l'autre lignée…), sans ceux écrits chez un conjoint
+  const membres = [...await membresDeMaFamille(me)];
+  const compter = (sansConjoints) => sequelize.query(
     `SELECT COUNT(*)::int AS n FROM family_tree_messages m
      JOIN message_reads r ON r.numero_h = :me AND r.conv_key = 'family:'
-     WHERE m.family_name = :familyName AND m.numero_h <> :me
-       AND m.numero_h IN (:membres)
+     WHERE m.numero_h <> :me AND m.numero_h IN (:membres)
+       ${sansConjoints ? 'AND m.id NOT IN (SELECT message_id FROM messages_famille_groupe)' : ''}
        AND COALESCE(m.is_active, true) = true AND COALESCE(m.is_deleted, false) = false
        AND m.created_at > r.last_read_at`,
-    { replacements: { me, familyName, membres: [...await membresDeMaFamille(me)] }, type: 'SELECT' }
+    { replacements: { me, membres }, type: 'SELECT' }
   );
+  const [row] = await compter(true).catch(() => compter(false)); // table pas encore créée
   return row?.n ? { 'family:': row.n } : {};
 }
 

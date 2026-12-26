@@ -1,3 +1,4 @@
+import { useTraduction } from "../i18n/traduction";
 import { useEffect, useRef, useState } from 'react'
 import { creerEnregistreurAudio, fichierAudio, messageErreurMicro } from '../utils/enregistrementAudio'
 import { DUREE_MAX_VOCAL_MESSAGE } from '../utils/dureesMedias'
@@ -25,6 +26,7 @@ interface Props {
 const DUREE_MIN_MS = 800
 
 export default function MicroVocal({ onEnvoyer, desactive, couleur = '#16a34a', className }: Props) {
+  const { tr } = useTraduction()
   const [etat, setEtat] = useState<'repos' | 'demarrage' | 'enregistre' | 'envoi'>('repos')
   const [ms, setMs] = useState(0)
   const [erreur, setErreur] = useState<string | null>(null)
@@ -114,8 +116,8 @@ export default function MicroVocal({ onEnvoyer, desactive, couleur = '#16a34a', 
         type="button"
         onClick={() => void demarrer()}
         disabled={desactive || etat !== 'repos'}
-        title="Enregistrer un message vocal"
-        aria-label="Enregistrer un message vocal"
+        title={tr("Enregistrer un message vocal")}
+        aria-label={tr("Enregistrer un message vocal")}
         className={className || 'w-10 h-10 rounded-full flex items-center justify-center text-xl bg-white border border-gray-200 text-gray-500 hover:bg-gray-100 disabled:opacity-50'}
       >
         {etat === 'demarrage' || etat === 'envoi' ? '…' : '🎤'}
@@ -127,7 +129,7 @@ export default function MicroVocal({ onEnvoyer, desactive, couleur = '#16a34a', 
           <button
             type="button"
             onClick={() => terminer('annuler')}
-            aria-label="Annuler le vocal"
+            aria-label={tr("Annuler le vocal")}
             className="no-touch-target w-9 h-9 shrink-0 rounded-full flex items-center justify-center text-lg text-gray-500 hover:bg-gray-100"
           >
             🗑
@@ -141,7 +143,7 @@ export default function MicroVocal({ onEnvoyer, desactive, couleur = '#16a34a', 
           <button
             type="button"
             onClick={() => terminer('envoyer')}
-            aria-label="Envoyer le vocal"
+            aria-label={tr("Envoyer le vocal")}
             className="no-touch-target w-10 h-10 shrink-0 rounded-full flex items-center justify-center text-white text-lg"
             style={{ background: couleur }}
           >
@@ -153,7 +155,7 @@ export default function MicroVocal({ onEnvoyer, desactive, couleur = '#16a34a', 
       {erreur && (
         <div className="absolute bottom-full left-0 right-0 mb-2 z-30 flex items-start gap-2 rounded-xl bg-red-50 border border-red-200 px-3 py-2 text-xs text-red-700 shadow">
           <span className="flex-1">{erreur}</span>
-          <button type="button" onClick={() => setErreur(null)} aria-label="Fermer" className="no-touch-target shrink-0 font-bold">✕</button>
+          <button type="button" onClick={() => setErreur(null)} aria-label={tr("Fermer")} className="no-touch-target shrink-0 font-bold">✕</button>
         </div>
       )}
     </>

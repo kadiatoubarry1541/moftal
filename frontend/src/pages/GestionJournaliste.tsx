@@ -1,4 +1,5 @@
 ﻿import { useState, useEffect } from "react";
+import { useTraduction } from "../i18n/traduction";
 import AccesRefuseGestion from "../components/AccesRefuseGestion";
 import { useParams, useNavigate } from "react-router-dom";
 import { getSessionUser } from "../utils/auth";
@@ -37,6 +38,7 @@ const STATUT_ARTICLE: Record<string, { bg: string; color: string; label: string 
 };
 
 export default function GestionJournaliste() {
+  const { tr } = useTraduction()
   const [recherche, setRecherche] = useState("");
   const [edition, setEdition] = useState<EditionFiche | null>(null);
   const { tenantCode } = useParams<{ tenantCode: string }>();
@@ -96,7 +98,7 @@ export default function GestionJournaliste() {
       setTenant(tData.tenant);
       const dData = await dRes.json();
       if (dData.success) setDash(dData);
-    } catch { setError("Erreur de connexion au serveur"); }
+    } catch { setError(tr("Erreur de connexion au serveur")); }
     setLoading(false);
   }
 
@@ -114,7 +116,7 @@ export default function GestionJournaliste() {
     loadReporters(); loadAll();
   }
   async function deleteReporter(id: number) {
-    if (!confirm("Retirer ce journaliste ?")) return;
+    if (!confirm(tr("Retirer ce journaliste ?"))) return;
     if (!(await envoyerGestion(`${BASE(tenantCode!)}/reporters/${id}`, { method: "DELETE", headers: auth() }))) { return; }
     loadReporters(); loadAll();
   }
@@ -134,7 +136,7 @@ export default function GestionJournaliste() {
     loadArticles(); loadAll();
   }
   async function deleteArticle(id: number) {
-    if (!confirm("Supprimer cet article ?")) return;
+    if (!confirm(tr("Supprimer cet article ?"))) return;
     if (!(await envoyerGestion(`${BASE(tenantCode!)}/articles/${id}`, { method: "DELETE", headers: auth() }))) { return; }
     loadArticles(); loadAll();
   }
@@ -148,7 +150,7 @@ export default function GestionJournaliste() {
     loadSubscribers(); loadAll();
   }
   async function deleteSubscriber(id: number) {
-    if (!confirm("Retirer cet abonné ?")) return;
+    if (!confirm(tr("Retirer cet abonné ?"))) return;
     if (!(await envoyerGestion(`${BASE(tenantCode!)}/subscribers/${id}`, { method: "DELETE", headers: auth() }))) { return; }
     loadSubscribers(); loadAll();
   }
@@ -162,7 +164,7 @@ export default function GestionJournaliste() {
     loadAnnouncements(); loadAll();
   }
   async function deleteAnn(id: number) {
-    if (!confirm("Supprimer cette annonce ?")) return;
+    if (!confirm(tr("Supprimer cette annonce ?"))) return;
     if (!(await envoyerGestion(`${BASE(tenantCode!)}/announcements/${id}`, { method: "DELETE", headers: auth() }))) { return; }
     loadAnnouncements(); loadAll();
   }
@@ -206,18 +208,18 @@ export default function GestionJournaliste() {
           <TenantLogo tenantCode={tenantCode} logoUrl={tenant?.logo_url} fallback="📰" size={56} radius={12} style={{ background: "rgba(255,255,255,0.15)" }} />
           <div style={{ flex: 1, minWidth: 0, overflow: "hidden" }}>
             <div style={{ fontWeight: 800, color: "white", fontSize: 20, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{tenant?.name || "Journalistes / Médias"}</div>
-            <div style={{ fontSize: 12, color: "rgba(255,255,255,0.75)", marginTop: 2 }}>Journalistes & Médias</div>
+            <div style={{ fontSize: 12, color: "rgba(255,255,255,0.75)", marginTop: 2 }}>{tr("Journalistes & Médias")}</div>
           </div>
           <div className="gestion-entete-actions" style={{ display: "flex", gap: 8, flexShrink: 0 }}>
             <InstallAppButton name={tenant?.name} logoUrl={tenant?.logo_url} themeColor={RED} />
-            <button className="gestion-btn-secondary" onClick={() => navigate(`/journaliste/${tenantCode}`)} style={{ background: "rgba(255,255,255,0.15)", color: "white", border: "1px solid rgba(255,255,255,0.3)", borderRadius: 8, padding: "8px 14px", cursor: "pointer", fontWeight: 600, fontSize: 13 }}>🌐 Vitrine</button>
-            <button onClick={() => goToMoftal(navigate)} title="Retour sur Moftal" style={{ display: "inline-flex", alignItems: "center", gap: 6, whiteSpace: "nowrap", background: "rgba(255,255,255,0.15)", color: "white", border: "none", borderRadius: 8, padding: "8px 16px", cursor: "pointer", fontWeight: 600, fontSize: 13 }}><MoftalMark /> Moftal</button>
+            <button className="gestion-btn-secondary" onClick={() => navigate(`/journaliste/${tenantCode}`)} style={{ background: "rgba(255,255,255,0.15)", color: "white", border: "1px solid rgba(255,255,255,0.3)", borderRadius: 8, padding: "8px 14px", cursor: "pointer", fontWeight: 600, fontSize: 13 }}>{tr("🌐 Vitrine")}</button>
+            <button onClick={() => goToMoftal(navigate)} title={tr("Retour sur Moftal")} style={{ display: "inline-flex", alignItems: "center", gap: 6, whiteSpace: "nowrap", background: "rgba(255,255,255,0.15)", color: "white", border: "none", borderRadius: 8, padding: "8px 16px", cursor: "pointer", fontWeight: 600, fontSize: 13 }}><MoftalMark /> Moftal</button>
           </div>
         </div>
         <div style={{ display: "flex", gap: 4, overflowX: "auto" }}>
           {TABS.map(t => (
             <button key={t.key} onClick={() => setTab(t.key)} style={{ padding: "10px 18px", background: tab === t.key ? "white" : "transparent", color: tab === t.key ? RED : "rgba(255,255,255,0.8)", border: "none", borderRadius: "8px 8px 0 0", cursor: "pointer", fontWeight: tab === t.key ? 700 : 500, fontSize: 13, whiteSpace: "nowrap", display: "flex", alignItems: "center", gap: 6 }}>
-              <span>{t.emoji}</span> {t.label}
+              <span>{t.emoji}</span> {tr(t.label)}
             </button>
           ))}
         </div>
@@ -240,7 +242,7 @@ export default function GestionJournaliste() {
               ].map((s, i) => (
                 <div key={i} style={{ background: "white", borderRadius: 12, border: "1px solid #e2e8f0", padding: "16px 18px", borderLeft: `3px solid ${s.color}`, boxShadow: "0 1px 3px rgba(0,0,0,0.05)" }}>
                   <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 10 }}>
-                    <span style={{ fontSize: 11, fontWeight: 600, color: "#64748b", textTransform: "uppercase", letterSpacing: "0.05em" }}>{s.label}</span>
+                    <span style={{ fontSize: 11, fontWeight: 600, color: "#64748b", textTransform: "uppercase", letterSpacing: "0.05em" }}>{tr(s.label)}</span>
                     <div style={{ width: 30, height: 30, borderRadius: 8, background: s.bg, display: "flex", alignItems: "center", justifyContent: "center" }}>
                       <svg width="14" height="14" fill="none" stroke={s.color} strokeWidth={1.8} viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d={s.icon} /></svg>
                     </div>
@@ -253,9 +255,9 @@ export default function GestionJournaliste() {
             {/* Banner abonnés */}
             <div style={{ background: "linear-gradient(135deg,#7f1d1d,#dc2626)", borderRadius: 14, padding: "18px 24px", color: "white", display: "flex", alignItems: "center", justifyContent: "space-between", boxShadow: "0 4px 20px rgba(220,38,38,0.3)" }}>
               <div>
-                <div style={{ fontSize: 11, fontWeight: 600, opacity: 0.75, textTransform: "uppercase", letterSpacing: "0.05em", marginBottom: 4 }}>Audience totale</div>
-                <div style={{ fontSize: 28, fontWeight: 800 }}>{dash.totalSubscribers ?? 0} abonnés</div>
-                <div style={{ fontSize: 12, opacity: 0.7, marginTop: 4 }}>{dash.totalArticles ?? 0} articles · {dash.totalReporters ?? 0} journalistes</div>
+                <div style={{ fontSize: 11, fontWeight: 600, opacity: 0.75, textTransform: "uppercase", letterSpacing: "0.05em", marginBottom: 4 }}>{tr("Audience totale")}</div>
+                <div style={{ fontSize: 28, fontWeight: 800 }}>{dash.totalSubscribers ?? 0}{" "}{tr("abonnés")}</div>
+                <div style={{ fontSize: 12, opacity: 0.7, marginTop: 4 }}>{dash.totalArticles ?? 0}{" "}{tr("articles ·")}{" "}{dash.totalReporters ?? 0}{" "}{tr("journalistes")}</div>
               </div>
               <div style={{ width: 52, height: 52, borderRadius: "50%", background: "rgba(255,255,255,0.15)", display: "flex", alignItems: "center", justifyContent: "center" }}>
                 <svg width="24" height="24" fill="none" stroke="white" strokeWidth={1.8} viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10a2 2 0 012 2v1m2 13a2 2 0 01-2-2V7m2 13a2 2 0 002-2V9a2 2 0 00-2-2h-2m-4-3H9M7 16h6M7 8h6v4H7V8z" /></svg>
@@ -264,7 +266,7 @@ export default function GestionJournaliste() {
 
             {/* Actions rapides */}
             <div style={{ background: "white", borderRadius: 12, border: "1px solid #e2e8f0", padding: "16px 20px" }}>
-              <div style={{ fontSize: 13, fontWeight: 700, color: "#0f172a", marginBottom: 12 }}>Actions rapides</div>
+              <div style={{ fontSize: 13, fontWeight: 700, color: "#0f172a", marginBottom: 12 }}>{tr("Actions rapides")}</div>
               <div style={{ display: "grid", gridTemplateColumns: "repeat(4,1fr)", gap: 8 }}>
                 {[
                   { label: "Ajouter journaliste", tab: "reporters",      emoji: "📰" },
@@ -277,7 +279,7 @@ export default function GestionJournaliste() {
                     onMouseEnter={e => { (e.currentTarget as HTMLElement).style.background = RED; }}
                     onMouseLeave={e => { (e.currentTarget as HTMLElement).style.background = RED_BG; }}>
                     <span style={{ fontSize: 22 }}>{a.emoji}</span>
-                    <span style={{ fontSize: 11, fontWeight: 600, color: RED }}>{a.label}</span>
+                    <span style={{ fontSize: 11, fontWeight: 600, color: RED }}>{tr(a.label)}</span>
                   </button>
                 ))}
               </div>
@@ -287,8 +289,8 @@ export default function GestionJournaliste() {
             {dash.recentArticles?.length > 0 ? (
               <div style={{ background: "white", borderRadius: 12, border: "1px solid #e2e8f0", overflow: "hidden" }}>
                 <div style={{ padding: "14px 20px", borderBottom: "1px solid #f1f5f9", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-                  <span style={{ fontWeight: 700, fontSize: 14, color: "#0f172a" }}>Articles récents</span>
-                  <button onClick={() => setTab("articles")} style={{ fontSize: 12, color: RED, background: "none", border: "none", cursor: "pointer", fontWeight: 600 }}>Voir tous →</button>
+                  <span style={{ fontWeight: 700, fontSize: 14, color: "#0f172a" }}>{tr("Articles récents")}</span>
+                  <button onClick={() => setTab("articles")} style={{ fontSize: 12, color: RED, background: "none", border: "none", cursor: "pointer", fontWeight: 600 }}>{tr("Voir tous →")}</button>
                 </div>
                 {dash.recentArticles.map((a) => {
                   const sc = STATUT_ARTICLE[a.statut] || STATUT_ARTICLE.brouillon;
@@ -299,9 +301,9 @@ export default function GestionJournaliste() {
                       </div>
                       <div style={{ flex: 1, minWidth: 0 }}>
                         <div style={{ fontWeight: 600, color: "#0f172a", fontSize: 13, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{a.titre}</div>
-                        <div style={{ fontSize: 11, color: "#64748b" }}>{a.reporter_nom || "Journaliste"} · {fmtDate(a.date_pub)} · {a.categorie}</div>
+                        <div style={{ fontSize: 11, color: "#64748b" }}>{a.reporter_nom || "Journaliste"} · {fmtDate(a.date_pub)} · {tr(a.categorie || "")}</div>
                       </div>
-                      <span style={{ padding: "3px 10px", background: sc.bg, color: sc.color, borderRadius: 20, fontSize: 11, fontWeight: 600, flexShrink: 0 }}>{sc.label}</span>
+                      <span style={{ padding: "3px 10px", background: sc.bg, color: sc.color, borderRadius: 20, fontSize: 11, fontWeight: 600, flexShrink: 0 }}>{tr(sc.label)}</span>
                     </div>
                   );
                 })}
@@ -309,7 +311,7 @@ export default function GestionJournaliste() {
             ) : (
               <div style={{ textAlign: "center", padding: "40px 0", color: "#94a3b8" }}>
                 <div style={{ fontSize: 48, marginBottom: 12 }}>📰</div>
-                <div style={{ fontSize: 13 }}>Aucune donnée. Commencez par ajouter des journalistes et des articles.</div>
+                <div style={{ fontSize: 13 }}>{tr("Aucune donnée. Commencez par ajouter des journalistes et des articles.")}</div>
               </div>
             )}
           </div>
@@ -320,38 +322,38 @@ export default function GestionJournaliste() {
           <div style={{ animation: "fadeIn 0.2s ease" }}>
             <BarreRecherche valeur={recherche} onChange={setRecherche} />
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 20 }}>
-              <h2 style={{ margin: 0, fontSize: 17, fontWeight: 800, color: "#0f172a" }}>Journalistes & rédacteurs ({reporters.length})</h2>
-              <button onClick={() => setShowAddReporter(true)} style={btnPrimary}>+ Ajouter</button>
+              <h2 style={{ margin: 0, fontSize: 17, fontWeight: 800, color: "#0f172a" }}>{tr("Journalistes & rédacteurs (")}{reporters.length})</h2>
+              <button onClick={() => setShowAddReporter(true)} style={btnPrimary}>{tr("+ Ajouter")}</button>
             </div>
             {showAddReporter && (
               <div style={{ background: RED_BG, border: `1px solid ${RED_BORDER}`, borderRadius: 12, padding: "20px 24px", marginBottom: 20 }}>
-                <h3 style={{ margin: "0 0 16px", fontSize: 15, fontWeight: 700, color: "#991b1b" }}>Nouveau journaliste</h3>
+                <h3 style={{ margin: "0 0 16px", fontSize: 15, fontWeight: 700, color: "#991b1b" }}>{tr("Nouveau journaliste")}</h3>
                 <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
-                  <div><label style={labelStyle}>Nom *</label><input value={rForm.nom} onChange={e => setRForm({...rForm, nom: e.target.value})} placeholder="Nom" style={inputStyle} /></div>
-                  <div><label style={labelStyle}>Prénom</label><input value={rForm.prenom} onChange={e => setRForm({...rForm, prenom: e.target.value})} placeholder="Prénom" style={inputStyle} /></div>
-                  <div><label style={labelStyle}>Téléphone</label><input value={rForm.telephone} onChange={e => setRForm({...rForm, telephone: e.target.value})} placeholder="+224..." style={inputStyle} /></div>
-                  <div><label style={labelStyle}>Numéro H</label><input value={rForm.numero_h} onChange={e => setRForm({...rForm, numero_h: e.target.value})} placeholder="Optionnel" style={inputStyle} /></div>
+                  <div><label style={labelStyle}>{tr("Nom *")}</label><input value={rForm.nom} onChange={e => setRForm({...rForm, nom: e.target.value})} placeholder={tr("Nom")} style={inputStyle} /></div>
+                  <div><label style={labelStyle}>{tr("Prénom")}</label><input value={rForm.prenom} onChange={e => setRForm({...rForm, prenom: e.target.value})} placeholder={tr("Prénom")} style={inputStyle} /></div>
+                  <div><label style={labelStyle}>{tr("Téléphone")}</label><input value={rForm.telephone} onChange={e => setRForm({...rForm, telephone: e.target.value})} placeholder="+224..." style={inputStyle} /></div>
+                  <div><label style={labelStyle}>{tr("Numéro H")}</label><input value={rForm.numero_h} onChange={e => setRForm({...rForm, numero_h: e.target.value})} placeholder={tr("Optionnel")} style={inputStyle} /></div>
                   <div>
-                    <label style={labelStyle}>Rôle</label>
+                    <label style={labelStyle}>{tr("Rôle")}</label>
                     <select value={rForm.role} onChange={e => setRForm({...rForm, role: e.target.value})} style={inputStyle}>
-                      <option value="journaliste">Journaliste</option><option value="redacteur">Rédacteur</option><option value="photographe">Photographe</option><option value="caméraman">Caméraman</option><option value="éditeur">Éditeur</option>
+                      <option value="journaliste">{tr("Journaliste")}</option><option value="redacteur">{tr("Rédacteur")}</option><option value="photographe">{tr("Photographe")}</option><option value="caméraman">{tr("Caméraman")}</option><option value="éditeur">{tr("Éditeur")}</option>
                     </select>
                   </div>
                   <div>
-                    <label style={labelStyle}>Spécialité</label>
+                    <label style={labelStyle}>{tr("Spécialité")}</label>
                     <select value={rForm.specialite} onChange={e => setRForm({...rForm, specialite: e.target.value})} style={inputStyle}>
-                      <option>Général</option><option>Politique</option><option>Sport</option><option>Culture</option><option>Économie</option><option>Santé</option><option>Technologie</option>
+                      <option value="Général">{tr("Général")}</option><option value="Politique">{tr("Politique")}</option><option value="Sport">{tr("Sport")}</option><option value="Culture">{tr("Culture")}</option><option value="Économie">{tr("Économie")}</option><option value="Santé">{tr("Santé")}</option><option value="Technologie">{tr("Technologie")}</option>
                     </select>
                   </div>
                 </div>
                 <div style={{ display: "flex", gap: 10, marginTop: 16 }}>
-                  <button onClick={addReporter} disabled={saving} style={btnPrimary}>{saving ? "Enregistrement..." : "Enregistrer"}</button>
-                  <button onClick={() => setShowAddReporter(false)} style={btnSecondary}>Annuler</button>
+                  <button onClick={addReporter} disabled={saving} style={btnPrimary}>{saving ? tr("Enregistrement...") : tr("Enregistrer")}</button>
+                  <button onClick={() => setShowAddReporter(false)} style={btnSecondary}>{tr("Annuler")}</button>
                 </div>
               </div>
             )}
             <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-              {reporters.length === 0 && <div style={{ textAlign: "center", padding: "40px", color: "#94a3b8" }}>Aucun journaliste enregistré</div>}
+              {reporters.length === 0 && <div style={{ textAlign: "center", padding: "40px", color: "#94a3b8" }}>{tr("Aucun journaliste enregistré")}</div>}
               {filtrer(reporters, recherche).map((r) => (
                 <div key={r.id} style={{ background: "white", border: `1px solid ${RED_BORDER}`, borderRadius: 10, padding: "14px 18px", display: "flex", flexWrap: "wrap", alignItems: "center", gap: 14 }}>
                   <div style={{ width: 42, height: 42, borderRadius: 10, background: RED_BG, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 22 }}>📰</div>
@@ -363,8 +365,8 @@ export default function GestionJournaliste() {
                     </div>
                   </div>
                   {r.numero_h && <span style={{ fontFamily: "monospace", fontSize: 11, background: "#f1f5f9", color: "#64748b", padding: "2px 8px", borderRadius: 6 }}>{r.numero_h}</span>}
-                  {peutGerer && <button onClick={() => setEdition({ titre: "Modifier", url: `${BASE(tenantCode!)}/reporters/${r.id}`, item: r, colonnes: ["nom", "prenom", "telephone", "numero_h", "specialite", "role"], onSaved: () => { loadReporters(); loadAll(); } })} style={{ background: "none", border: "1px solid #e2e8f0", borderRadius: 6, padding: "3px 8px", cursor: "pointer", fontSize: 12, color: "#475569", marginRight: 6 }}>✏️ Modifier</button>}
-                  {peutGerer && <button onClick={() => deleteReporter(r.id)} style={{ background: "#fee2e2", color: "#dc2626", border: "none", borderRadius: 6, padding: "5px 10px", cursor: "pointer", fontSize: 12, fontWeight: 600 }}>Retirer</button>}
+                  {peutGerer && <button onClick={() => setEdition({ titre: "Modifier", url: `${BASE(tenantCode!)}/reporters/${r.id}`, item: r, colonnes: ["nom", "prenom", "telephone", "numero_h", "specialite", "role"], onSaved: () => { loadReporters(); loadAll(); } })} style={{ background: "none", border: "1px solid #e2e8f0", borderRadius: 6, padding: "3px 8px", cursor: "pointer", fontSize: 12, color: "#475569", marginRight: 6 }}>{tr("✏️ Modifier")}</button>}
+                  {peutGerer && <button onClick={() => deleteReporter(r.id)} style={{ background: "#fee2e2", color: "#dc2626", border: "none", borderRadius: 6, padding: "5px 10px", cursor: "pointer", fontSize: 12, fontWeight: 600 }}>{tr("Retirer")}</button>}
                 </div>
               ))}
             </div>
@@ -376,44 +378,44 @@ export default function GestionJournaliste() {
           <div style={{ animation: "fadeIn 0.2s ease" }}>
             <BarreRecherche valeur={recherche} onChange={setRecherche} />
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 20 }}>
-              <h2 style={{ margin: 0, fontSize: 17, fontWeight: 800, color: "#0f172a" }}>Articles ({articles.length})</h2>
-              <button onClick={() => setShowAddArticle(true)} style={btnPrimary}>+ Nouvel article</button>
+              <h2 style={{ margin: 0, fontSize: 17, fontWeight: 800, color: "#0f172a" }}>{tr("Articles (")}{articles.length})</h2>
+              <button onClick={() => setShowAddArticle(true)} style={btnPrimary}>{tr("+ Nouvel article")}</button>
             </div>
             {showAddArticle && (
               <div style={{ background: RED_BG, border: `1px solid ${RED_BORDER}`, borderRadius: 12, padding: "20px 24px", marginBottom: 20 }}>
-                <h3 style={{ margin: "0 0 16px", fontSize: 15, fontWeight: 700, color: "#991b1b" }}>Nouvel article</h3>
+                <h3 style={{ margin: "0 0 16px", fontSize: 15, fontWeight: 700, color: "#991b1b" }}>{tr("Nouvel article")}</h3>
                 <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
-                  <div style={{ gridColumn: "1/-1" }}><label style={labelStyle}>Titre *</label><input value={aForm.titre} onChange={e => setAForm({...aForm, titre: e.target.value})} placeholder="Titre de l'article" style={inputStyle} /></div>
+                  <div style={{ gridColumn: "1/-1" }}><label style={labelStyle}>{tr("Titre *")}</label><input value={aForm.titre} onChange={e => setAForm({...aForm, titre: e.target.value})} placeholder={tr("Titre de l'article")} style={inputStyle} /></div>
                   <div>
-                    <label style={labelStyle}>Journaliste</label>
+                    <label style={labelStyle}>{tr("Journaliste")}</label>
                     <select value={aForm.reporter_id} onChange={e => setAForm({...aForm, reporter_id: e.target.value})} style={inputStyle}>
-                      <option value="">— Non précisé —</option>
+                      <option value="">{tr("— Non précisé —")}</option>
                       {reporters.map((r) => <option key={r.id} value={r.id}>{r.nom} {r.prenom}</option>)}
                     </select>
                   </div>
                   <div>
-                    <label style={labelStyle}>Catégorie</label>
+                    <label style={labelStyle}>{tr("Catégorie")}</label>
                     <select value={aForm.categorie} onChange={e => setAForm({...aForm, categorie: e.target.value})} style={inputStyle}>
-                      <option>Actualité</option><option>Politique</option><option>Sport</option><option>Culture</option><option>Économie</option><option>Santé</option><option>Technologie</option><option>Société</option>
+                      <option value="Actualité">{tr("Actualité")}</option><option value="Politique">{tr("Politique")}</option><option value="Sport">{tr("Sport")}</option><option value="Culture">{tr("Culture")}</option><option value="Économie">{tr("Économie")}</option><option value="Santé">{tr("Santé")}</option><option value="Technologie">{tr("Technologie")}</option><option value="Société">{tr("Société")}</option>
                     </select>
                   </div>
                   <div>
-                    <label style={labelStyle}>Statut</label>
+                    <label style={labelStyle}>{tr("Statut")}</label>
                     <select value={aForm.statut} onChange={e => setAForm({...aForm, statut: e.target.value})} style={inputStyle}>
-                      <option value="brouillon">Brouillon</option><option value="revision">En révision</option><option value="publie">Publié</option>
+                      <option value="brouillon">{tr("Brouillon")}</option><option value="revision">{tr("En révision")}</option><option value="publie">{tr("Publié")}</option>
                     </select>
                   </div>
-                  <div><label style={labelStyle}>Date publication</label><input type="date" value={aForm.date_pub} onChange={e => setAForm({...aForm, date_pub: e.target.value})} style={inputStyle} /></div>
-                  <div style={{ gridColumn: "1/-1" }}><label style={labelStyle}>Contenu</label><textarea value={aForm.contenu} onChange={e => setAForm({...aForm, contenu: e.target.value})} rows={4} placeholder="Contenu de l'article..." style={{...inputStyle, resize: "vertical"}} /></div>
+                  <div><label style={labelStyle}>{tr("Date publication")}</label><input type="date" value={aForm.date_pub} onChange={e => setAForm({...aForm, date_pub: e.target.value})} style={inputStyle} /></div>
+                  <div style={{ gridColumn: "1/-1" }}><label style={labelStyle}>{tr("Contenu")}</label><textarea value={aForm.contenu} onChange={e => setAForm({...aForm, contenu: e.target.value})} rows={4} placeholder={tr("Contenu de l'article...")} style={{...inputStyle, resize: "vertical"}} /></div>
                 </div>
                 <div style={{ display: "flex", gap: 10, marginTop: 16 }}>
-                  <button onClick={addArticle} disabled={saving} style={btnPrimary}>{saving ? "Enregistrement..." : "Enregistrer"}</button>
-                  <button onClick={() => setShowAddArticle(false)} style={btnSecondary}>Annuler</button>
+                  <button onClick={addArticle} disabled={saving} style={btnPrimary}>{saving ? tr("Enregistrement...") : tr("Enregistrer")}</button>
+                  <button onClick={() => setShowAddArticle(false)} style={btnSecondary}>{tr("Annuler")}</button>
                 </div>
               </div>
             )}
             <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
-              {articles.length === 0 && <div style={{ textAlign: "center", padding: "40px", color: "#94a3b8" }}>Aucun article enregistré</div>}
+              {articles.length === 0 && <div style={{ textAlign: "center", padding: "40px", color: "#94a3b8" }}>{tr("Aucun article enregistré")}</div>}
               {filtrer(articles, recherche).map((a) => {
                 const sc = STATUT_ARTICLE[a.statut] || STATUT_ARTICLE.brouillon;
                 return (
@@ -422,14 +424,14 @@ export default function GestionJournaliste() {
                       <div style={{ fontWeight: 700, color: "#0f172a", fontSize: 15 }}>{a.titre}</div>
                       <div style={{ display: "flex", flexWrap: "wrap", gap: 6, alignItems: "center" }}>
                         <select value={a.statut} onChange={e => updateStatutArticle(a.id, e.target.value)} style={{ padding: "3px 8px", border: `1px solid ${sc.color}33`, borderRadius: 8, fontSize: 12, color: sc.color, background: sc.bg, fontWeight: 600, cursor: "pointer" }}>
-                          <option value="brouillon">Brouillon</option><option value="revision">En révision</option><option value="publie">Publié</option><option value="archive">Archivé</option>
+                          <option value="brouillon">{tr("Brouillon")}</option><option value="revision">{tr("En révision")}</option><option value="publie">{tr("Publié")}</option><option value="archive">{tr("Archivé")}</option>
                         </select>
-                        {peutGerer && <button onClick={() => setEdition({ titre: "Modifier", url: `${BASE(tenantCode!)}/articles/${a.id}`, item: a, colonnes: ["reporter_id", "reporter_nom", "titre", "contenu", "categorie", "statut", "date_pub"], onSaved: () => { loadArticles(); loadAll(); } })} style={{ background: "none", border: "1px solid #e2e8f0", borderRadius: 6, padding: "3px 8px", cursor: "pointer", fontSize: 12, color: "#475569", marginRight: 6 }}>✏️ Modifier</button>}
-                        {peutGerer && <button onClick={() => deleteArticle(a.id)} style={{ background: "#fee2e2", color: "#dc2626", border: "none", borderRadius: 6, padding: "4px 10px", cursor: "pointer", fontSize: 12 }}>Suppr.</button>}
+                        {peutGerer && <button onClick={() => setEdition({ titre: "Modifier", url: `${BASE(tenantCode!)}/articles/${a.id}`, item: a, colonnes: ["reporter_id", "reporter_nom", "titre", "contenu", "categorie", "statut", "date_pub"], onSaved: () => { loadArticles(); loadAll(); } })} style={{ background: "none", border: "1px solid #e2e8f0", borderRadius: 6, padding: "3px 8px", cursor: "pointer", fontSize: 12, color: "#475569", marginRight: 6 }}>{tr("✏️ Modifier")}</button>}
+                        {peutGerer && <button onClick={() => deleteArticle(a.id)} style={{ background: "#fee2e2", color: "#dc2626", border: "none", borderRadius: 6, padding: "4px 10px", cursor: "pointer", fontSize: 12 }}>{tr("Suppr.")}</button>}
                       </div>
                     </div>
                     <div style={{ fontSize: 12, color: "#64748b", marginBottom: 6 }}>
-                      <span style={{ padding: "1px 8px", background: RED_BG, color: RED, borderRadius: 12, fontSize: 11, fontWeight: 600, marginRight: 6 }}>{a.categorie}</span>
+                      <span style={{ padding: "1px 8px", background: RED_BG, color: RED, borderRadius: 12, fontSize: 11, fontWeight: 600, marginRight: 6 }}>{tr(a.categorie || "")}</span>
                       {a.reporter_nom || "Journaliste non précisé"} · {fmtDate(a.date_pub)}
                     </div>
                     {a.contenu && <div style={{ fontSize: 13, color: "#374151", lineHeight: 1.5, maxHeight: 60, overflow: "hidden" }}>{a.contenu}</div>}
@@ -445,31 +447,31 @@ export default function GestionJournaliste() {
           <div style={{ animation: "fadeIn 0.2s ease" }}>
             <BarreRecherche valeur={recherche} onChange={setRecherche} />
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 20 }}>
-              <h2 style={{ margin: 0, fontSize: 17, fontWeight: 800, color: "#0f172a" }}>Abonnés ({subscribers.length})</h2>
-              <button onClick={() => setShowAddSub(true)} style={btnPrimary}>+ Ajouter un abonné</button>
+              <h2 style={{ margin: 0, fontSize: 17, fontWeight: 800, color: "#0f172a" }}>{tr("Abonnés (")}{subscribers.length})</h2>
+              <button onClick={() => setShowAddSub(true)} style={btnPrimary}>{tr("+ Ajouter un abonné")}</button>
             </div>
             {showAddSub && (
               <div style={{ background: RED_BG, border: `1px solid ${RED_BORDER}`, borderRadius: 12, padding: "20px 24px", marginBottom: 20 }}>
-                <h3 style={{ margin: "0 0 16px", fontSize: 15, fontWeight: 700, color: "#991b1b" }}>Nouvel abonné</h3>
+                <h3 style={{ margin: "0 0 16px", fontSize: 15, fontWeight: 700, color: "#991b1b" }}>{tr("Nouvel abonné")}</h3>
                 <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
-                  <div><label style={labelStyle}>Nom *</label><input value={sForm.nom} onChange={e => setSForm({...sForm, nom: e.target.value})} placeholder="Nom" style={inputStyle} /></div>
-                  <div><label style={labelStyle}>Téléphone</label><input value={sForm.telephone} onChange={e => setSForm({...sForm, telephone: e.target.value})} placeholder="+224..." style={inputStyle} /></div>
-                  <div><label style={labelStyle}>Email</label><input value={sForm.email} onChange={e => setSForm({...sForm, email: e.target.value})} placeholder="email@..." style={inputStyle} /></div>
+                  <div><label style={labelStyle}>{tr("Nom *")}</label><input value={sForm.nom} onChange={e => setSForm({...sForm, nom: e.target.value})} placeholder={tr("Nom")} style={inputStyle} /></div>
+                  <div><label style={labelStyle}>{tr("Téléphone")}</label><input value={sForm.telephone} onChange={e => setSForm({...sForm, telephone: e.target.value})} placeholder="+224..." style={inputStyle} /></div>
+                  <div><label style={labelStyle}>{tr("Email")}</label><input value={sForm.email} onChange={e => setSForm({...sForm, email: e.target.value})} placeholder={tr("email@...")} style={inputStyle} /></div>
                   <div>
-                    <label style={labelStyle}>Type d'abonnement</label>
+                    <label style={labelStyle}>{tr("Type d'abonnement")}</label>
                     <select value={sForm.type_abo} onChange={e => setSForm({...sForm, type_abo: e.target.value})} style={inputStyle}>
-                      <option value="gratuit">Gratuit</option><option value="premium">Premium</option><option value="annuel">Annuel</option>
+                      <option value="gratuit">{tr("Gratuit")}</option><option value="premium">{tr("Premium")}</option><option value="annuel">{tr("Annuel")}</option>
                     </select>
                   </div>
                 </div>
                 <div style={{ display: "flex", gap: 10, marginTop: 16 }}>
-                  <button onClick={addSubscriber} disabled={saving} style={btnPrimary}>{saving ? "Enregistrement..." : "Enregistrer"}</button>
-                  <button onClick={() => setShowAddSub(false)} style={btnSecondary}>Annuler</button>
+                  <button onClick={addSubscriber} disabled={saving} style={btnPrimary}>{saving ? tr("Enregistrement...") : tr("Enregistrer")}</button>
+                  <button onClick={() => setShowAddSub(false)} style={btnSecondary}>{tr("Annuler")}</button>
                 </div>
               </div>
             )}
             <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-              {subscribers.length === 0 && <div style={{ textAlign: "center", padding: "40px", color: "#94a3b8" }}>Aucun abonné enregistré</div>}
+              {subscribers.length === 0 && <div style={{ textAlign: "center", padding: "40px", color: "#94a3b8" }}>{tr("Aucun abonné enregistré")}</div>}
               {filtrer(subscribers, recherche).map((s) => (
                 <div key={s.id} style={{ background: "white", border: `1px solid ${RED_BORDER}`, borderRadius: 10, padding: "14px 18px", display: "flex", flexWrap: "wrap", alignItems: "center", gap: 14 }}>
                   <div style={{ width: 42, height: 42, borderRadius: 10, background: RED_BG, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 22 }}>👤</div>
@@ -480,8 +482,8 @@ export default function GestionJournaliste() {
                     </div>
                   </div>
                   <span style={{ padding: "2px 10px", background: RED_BG, color: RED, borderRadius: 20, fontSize: 11, fontWeight: 600 }}>{s.type_abo}</span>
-                  {peutGerer && <button onClick={() => setEdition({ titre: "Modifier", url: `${BASE(tenantCode!)}/subscribers/${s.id}`, item: s, colonnes: ["nom", "telephone", "email", "type_abo"], onSaved: () => { loadSubscribers(); loadAll(); } })} style={{ background: "none", border: "1px solid #e2e8f0", borderRadius: 6, padding: "3px 8px", cursor: "pointer", fontSize: 12, color: "#475569", marginRight: 6 }}>✏️ Modifier</button>}
-                  {peutGerer && <button onClick={() => deleteSubscriber(s.id)} style={{ background: "#fee2e2", color: "#dc2626", border: "none", borderRadius: 6, padding: "5px 10px", cursor: "pointer", fontSize: 12, fontWeight: 600 }}>Retirer</button>}
+                  {peutGerer && <button onClick={() => setEdition({ titre: "Modifier", url: `${BASE(tenantCode!)}/subscribers/${s.id}`, item: s, colonnes: ["nom", "telephone", "email", "type_abo"], onSaved: () => { loadSubscribers(); loadAll(); } })} style={{ background: "none", border: "1px solid #e2e8f0", borderRadius: 6, padding: "3px 8px", cursor: "pointer", fontSize: 12, color: "#475569", marginRight: 6 }}>{tr("✏️ Modifier")}</button>}
+                  {peutGerer && <button onClick={() => deleteSubscriber(s.id)} style={{ background: "#fee2e2", color: "#dc2626", border: "none", borderRadius: 6, padding: "5px 10px", cursor: "pointer", fontSize: 12, fontWeight: 600 }}>{tr("Retirer")}</button>}
                 </div>
               ))}
             </div>
@@ -493,30 +495,30 @@ export default function GestionJournaliste() {
           <div style={{ animation: "fadeIn 0.2s ease" }}>
             <BarreRecherche valeur={recherche} onChange={setRecherche} />
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 20 }}>
-              <h2 style={{ margin: 0, fontSize: 17, fontWeight: 800, color: "#0f172a" }}>Annonces ({announcements.length})</h2>
-              <button onClick={() => setShowAddAnn(true)} style={btnPrimary}>+ Publier</button>
+              <h2 style={{ margin: 0, fontSize: 17, fontWeight: 800, color: "#0f172a" }}>{tr("Annonces (")}{announcements.length})</h2>
+              <button onClick={() => setShowAddAnn(true)} style={btnPrimary}>{tr("+ Publier")}</button>
             </div>
             {showAddAnn && (
               <div style={{ background: RED_BG, border: `1px solid ${RED_BORDER}`, borderRadius: 12, padding: "20px 24px", marginBottom: 20 }}>
-                <h3 style={{ margin: "0 0 16px", fontSize: 15, fontWeight: 700, color: "#991b1b" }}>Nouvelle annonce</h3>
+                <h3 style={{ margin: "0 0 16px", fontSize: 15, fontWeight: 700, color: "#991b1b" }}>{tr("Nouvelle annonce")}</h3>
                 <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
-                  <div><label style={labelStyle}>Titre *</label><input value={annForm.titre} onChange={e => setAnnForm({...annForm, titre: e.target.value})} placeholder="Titre" style={inputStyle} /></div>
+                  <div><label style={labelStyle}>{tr("Titre *")}</label><input value={annForm.titre} onChange={e => setAnnForm({...annForm, titre: e.target.value})} placeholder={tr("Titre")} style={inputStyle} /></div>
                   <div>
-                    <label style={labelStyle}>Type</label>
+                    <label style={labelStyle}>{tr("Type")}</label>
                     <select value={annForm.type} onChange={e => setAnnForm({...annForm, type: e.target.value})} style={inputStyle}>
-                      <option value="general">Général</option><option value="recrutement">Recrutement</option><option value="partenariat">Partenariat</option><option value="evenement">Événement</option>
+                      <option value="general">{tr("Général")}</option><option value="recrutement">{tr("Recrutement")}</option><option value="partenariat">{tr("Partenariat")}</option><option value="evenement">{tr("Événement")}</option>
                     </select>
                   </div>
-                  <div><label style={labelStyle}>Contenu *</label><textarea value={annForm.contenu} onChange={e => setAnnForm({...annForm, contenu: e.target.value})} rows={4} style={{...inputStyle, resize: "vertical"}} /></div>
+                  <div><label style={labelStyle}>{tr("Contenu *")}</label><textarea value={annForm.contenu} onChange={e => setAnnForm({...annForm, contenu: e.target.value})} rows={4} style={{...inputStyle, resize: "vertical"}} /></div>
                 </div>
                 <div style={{ display: "flex", gap: 10, marginTop: 16 }}>
-                  <button onClick={addAnn} disabled={saving} style={btnPrimary}>{saving ? "Publication..." : "Publier"}</button>
-                  <button onClick={() => setShowAddAnn(false)} style={btnSecondary}>Annuler</button>
+                  <button onClick={addAnn} disabled={saving} style={btnPrimary}>{saving ? tr("Publication...") : tr("Publier")}</button>
+                  <button onClick={() => setShowAddAnn(false)} style={btnSecondary}>{tr("Annuler")}</button>
                 </div>
               </div>
             )}
             <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
-              {announcements.length === 0 && <div style={{ textAlign: "center", padding: "40px", color: "#94a3b8" }}>Aucune annonce publiée</div>}
+              {announcements.length === 0 && <div style={{ textAlign: "center", padding: "40px", color: "#94a3b8" }}>{tr("Aucune annonce publiée")}</div>}
               {filtrer(announcements, recherche).map((a) => (
                 <div key={a.id} style={{ background: "white", border: `1px solid ${RED_BORDER}`, borderRadius: 12, padding: "16px 20px" }}>
                   <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "flex-start", marginBottom: 8 }}>
@@ -526,8 +528,8 @@ export default function GestionJournaliste() {
                     </div>
                     <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
                       <span style={{ padding: "2px 10px", background: RED_BG, color: RED, borderRadius: 20, fontSize: 11, fontWeight: 600 }}>{a.type}</span>
-                      {peutGerer && <button onClick={() => setEdition({ titre: "Modifier", url: `${BASE(tenantCode!)}/announcements/${a.id}`, item: a, colonnes: ["titre", "contenu", "type"], onSaved: () => { loadAnnouncements(); loadAll(); } })} style={{ background: "none", border: "1px solid #e2e8f0", borderRadius: 6, padding: "3px 8px", cursor: "pointer", fontSize: 12, color: "#475569", marginRight: 6 }}>✏️ Modifier</button>}
-                      {peutGerer && <button onClick={() => deleteAnn(a.id)} style={{ background: "#fee2e2", color: "#dc2626", border: "none", borderRadius: 6, padding: "4px 10px", cursor: "pointer", fontSize: 12 }}>Suppr.</button>}
+                      {peutGerer && <button onClick={() => setEdition({ titre: "Modifier", url: `${BASE(tenantCode!)}/announcements/${a.id}`, item: a, colonnes: ["titre", "contenu", "type"], onSaved: () => { loadAnnouncements(); loadAll(); } })} style={{ background: "none", border: "1px solid #e2e8f0", borderRadius: 6, padding: "3px 8px", cursor: "pointer", fontSize: 12, color: "#475569", marginRight: 6 }}>{tr("✏️ Modifier")}</button>}
+                      {peutGerer && <button onClick={() => deleteAnn(a.id)} style={{ background: "#fee2e2", color: "#dc2626", border: "none", borderRadius: 6, padding: "4px 10px", cursor: "pointer", fontSize: 12 }}>{tr("Suppr.")}</button>}
                     </div>
                   </div>
                   <div style={{ fontSize: 13, color: "#374151", lineHeight: 1.6 }}>{a.contenu}</div>
@@ -540,7 +542,7 @@ export default function GestionJournaliste() {
       </div>
       {/* ── PARAMÈTRES : identifiant, renseignements, langue, abonnement ── */}
       {tab === "settings" && (
-        <div style={{ animation: "fadeIn 0.2s ease", maxWidth: 640, display: "grid", gap: 16 }}>
+        <div style={{ animation: "fadeIn 0.2s ease", maxWidth: 640, display: "grid", gap: 16, padding: "0 16px", boxSizing: "border-box" }}>
           <TenantCodeCard code={tenantCode} />
           <RenseignementsEtablissement base={BASE(tenantCode!)} tenantCode={tenantCode} tenant={tenant} couleur={RED} emoji="📰"
             titre="Renseignements du média" nomLabel="Nom du média *" descriptionAide="Vos sujets, votre ligne éditoriale…"

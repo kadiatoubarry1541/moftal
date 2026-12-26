@@ -1,8 +1,12 @@
+import { useTraduction } from "../i18n/traduction";
+import { voirDernierMessage } from "../utils/dernierMessage";
 import { useState, useEffect, useRef } from 'react'
 import { findLocationByCode } from '../utils/worldGeography'
 import { AudioRecorder } from './AudioRecorder'
 import { useI18n } from '../i18n/useI18n'
 import { useConversationLue } from '../utils/messagesNonLus'
+import AvatarPersonne, { NomPersonne } from './AvatarPersonne'
+import { legendeMedia } from '../utils/ecrire'
 import MicroVocal from './MicroVocal'
 import LecteurVocal from './LecteurVocal'
 import { DUREE_MAX_VIDEO, libelleDuree } from '../utils/dureesMedias'
@@ -89,10 +93,12 @@ const CATEGORY_COLORS: Record<string, { bg: string; border: string; text: string
 }
 
 export function ResidenceGroupChat({ group, myNumeroH, userData }: Props) {
+  const { tr } = useTraduction()
   const { t } = useI18n()
 
   const selectedGroup = group
   const [messages, setMessages] = useState<ResidenceMessage[]>([])
+  const [photos, setPhotos] = useState<Record<string, string | null>>({})
   const [participationEnCours, setParticipationEnCours] = useState<string | null>(null)
 
   // « Je participe » à un événement : enregistré sur le serveur ; en cas
@@ -113,7 +119,7 @@ export function ResidenceGroupChat({ group, myNumeroH, userData }: Props) {
       }
       setMessages(prev => prev.map(m => m.id === msg.id ? { ...m, participants: data.participants, jeParticipe: data.jeParticipe } : m))
     } catch {
-      alert("Connexion impossible : votre participation n'a pas été enregistrée. Réessayez.")
+      alert(tr("Connexion impossible : votre participation n'a pas été enregistrée. Réessayez."))
     } finally {
       setParticipationEnCours(null)
     }
@@ -153,7 +159,7 @@ export function ResidenceGroupChat({ group, myNumeroH, userData }: Props) {
   const getColors = (color?: string) => CATEGORY_COLORS[color || 'blue']
 
   const scrollToBottom = () => {
-    setTimeout(() => messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' }), 100)
+    setTimeout(() => voirDernierMessage(messagesEndRef.current), 100)
   }
 
   const loadMessages = async () => {
@@ -164,6 +170,7 @@ export function ResidenceGroupChat({ group, myNumeroH, userData }: Props) {
         headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
       })
       const data = await response.json()
+      setPhotos(data.photos || {})
       setMessages((data.messages || []).reverse())
       scrollToBottom()
     } catch (error) {
@@ -183,11 +190,11 @@ export function ResidenceGroupChat({ group, myNumeroH, userData }: Props) {
   const sendMessage = async (vocal?: File) => {
     const newMessage = vocal ? { ...messageSaisi, content: '', messageType: 'audio', mediaFile: vocal } : messageSaisi
     if (newMessage.messageType === 'text' && !newMessage.content.trim()) {
-      alert('Veuillez entrer un message')
+      alert(tr("Veuillez entrer un message"))
       return
     }
     if (newMessage.messageType !== 'text' && !newMessage.mediaFile) {
-      alert('Veuillez sélectionner un fichier média')
+      alert(tr("Veuillez sélectionner un fichier média"))
       return
     }
     try {
@@ -260,7 +267,7 @@ export function ResidenceGroupChat({ group, myNumeroH, userData }: Props) {
         alert(d.message || 'Erreur lors du partage.')
       }
     } catch {
-      alert('Impossible de contacter le serveur.')
+      alert(tr("Impossible de contacter le serveur."))
     } finally {
       setShareSending(false)
     }
@@ -285,7 +292,7 @@ export function ResidenceGroupChat({ group, myNumeroH, userData }: Props) {
           <div className="flex-1 min-w-0">
             <h3 className="font-bold text-sm truncate">{selectedGroup.title || selectedGroup.name}</h3>
             <p className="text-xs text-gray-400 mt-0.5">
-              {nb} membre{nb > 1 ? 's' : ''}
+              {tr(nb > 1 ? "{n} membres" : "{n} membre", { n: nb })}
             </p>
           </div>
         </div>
@@ -299,7 +306,7 @@ export function ResidenceGroupChat({ group, myNumeroH, userData }: Props) {
             onClick={() => setFeedFilter('all')}
             className={`flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-semibold transition-colors ${feedFilter === 'all' ? 'bg-gray-800 text-white' : 'bg-gray-100 text-gray-600 hover:bg-gray-200'}`}
           >
-            💬 Tout ({messages.length})
+            {tr("💬 Tout (")}{messages.length})
           </button>
           {QUARTIER_CATEGORIES.map(cat => {
             const count = messages.filter(m => (m.category || 'information') === cat.id).length
@@ -335,7 +342,7 @@ export function ResidenceGroupChat({ group, myNumeroH, userData }: Props) {
           <div className="flex flex-col items-center justify-center py-16 text-center">
             <span className="text-5xl mb-3">{feedFilter === 'all' ? '💬' : getCategory(feedFilter)?.icon || '💬'}</span>
             <p className="text-sm font-medium text-gray-500">
-              {feedFilter === 'all' ? 'Aucun message pour le moment.' : 'Aucun message dans cette catégorie.'}
+              {feedFilter === 'all' ? tr("Aucun message pour le moment.") : tr("Aucun message dans cette catégorie.")}
             </p>
             <p className="text-xs text-gray-400 mt-1 italic">{t('terre_adam.be_first_to_post')}</p>
           </div>
@@ -345,18 +352,19 @@ export function ResidenceGroupChat({ group, myNumeroH, userData }: Props) {
             const cat = getCategory(msg.category || 'information')
             const colors = getColors(cat?.color)
             return (
-              <div key={msg.id} className={`mb-4 flex ${isMyMessage ? 'justify-end' : 'justify-start'}`}>
-                <div className={`max-w-[82%] rounded-2xl shadow-sm overflow-hidden border-2 bg-white ${isMyMessage ? 'border-emerald-300' : 'border-gray-100'}`}>
+              <div key={msg.id} className={`mb-4 flex gap-2 ${isMyMessage ? 'justify-end' : 'justify-start'}`}>
+                {!isMyMessage && <AvatarPersonne nom={msg.authorName || ''} photo={photos[msg.numeroH]} numeroH={msg.numeroH} />}
+                <div className={`min-w-0 max-w-[82%] rounded-2xl shadow-sm overflow-hidden border-2 bg-white ${isMyMessage ? 'border-emerald-300' : 'border-gray-100'}`}>
                   <div className={`${colors.header} px-4 py-2.5 flex items-center gap-3`}>
                     <span className="text-3xl leading-none">{cat?.icon || 'ℹ️'}</span>
                     <span className="text-white font-bold text-sm tracking-wide uppercase">{cat ? t(cat.tKey) : t('terre_adam.qcat.information')}</span>
                   </div>
                   <div className="px-4 py-3">
                     <p className={`text-[11px] font-bold mb-1.5 ${isMyMessage ? 'text-right text-emerald-600' : 'text-emerald-600'}`}>
-                      {isMyMessage ? 'Moi' : msg.authorName}
+                      {isMyMessage ? tr("Moi") : <NomPersonne nom={msg.authorName || ''} numeroH={msg.numeroH} />}
                     </p>
                     {(msg.type === 'text' || msg.messageType === 'text') && msg.content && (
-                      <p className="text-sm leading-relaxed text-gray-800">{msg.content}</p>
+                      <p className="text-sm leading-relaxed text-gray-800 whitespace-pre-line break-words">{msg.content}</p>
                     )}
                     {(msg.type === 'image' || msg.messageType === 'image') && msg.mediaUrl && (
                       <img src={toMediaUrl(msg.mediaUrl)} alt="" className="max-w-full h-auto rounded-lg" />
@@ -367,6 +375,7 @@ export function ResidenceGroupChat({ group, myNumeroH, userData }: Props) {
                     {(msg.type === 'audio' || msg.messageType === 'audio') && msg.mediaUrl && (
                       <LecteurVocal src={toMediaUrl(msg.mediaUrl)} couleur="#059669" moi={isMyMessage} />
                     )}
+                    {legendeMedia(msg) && <p className="mt-2 text-sm leading-relaxed text-gray-800 whitespace-pre-line break-words">{legendeMedia(msg)}</p>}
                     {msg.evenement && (
                       <div className="mt-3 flex items-center gap-2 flex-wrap">
                         <button
@@ -378,19 +387,19 @@ export function ResidenceGroupChat({ group, myNumeroH, userData }: Props) {
                               ? 'bg-emerald-600 border-emerald-600 text-white hover:bg-emerald-700'
                               : 'bg-white border-emerald-500 text-emerald-700 hover:bg-emerald-50'
                           }`}
-                          title={msg.jeParticipe ? 'Appuyez pour annuler votre participation' : 'Indiquer que vous participez'}
+                          title={msg.jeParticipe ? tr("Appuyez pour annuler votre participation") : tr("Indiquer que vous participez")}
                         >
-                          {participationEnCours === msg.id ? '…' : msg.jeParticipe ? '✓ Je participe' : '🙋 Je participe'}
+                          {participationEnCours === msg.id ? '…' : msg.jeParticipe ? tr("✓ Je participe") : tr("🙋 Je participe")}
                         </button>
                         <span className="text-[11px] text-gray-500">
-                          {msg.participants || 0} participant{(msg.participants || 0) > 1 ? 's' : ''}
+                          {tr((msg.participants || 0) > 1 ? "{n} participants" : "{n} participant", { n: msg.participants || 0 })}
                         </span>
                       </div>
                     )}
                     <div className="flex flex-wrap items-center justify-end gap-2 mt-2">
                       {(msg.type === 'text' || msg.messageType === 'text') && msg.content && (
                         <button onClick={() => openShare(msg)} className="text-[10px] text-gray-400 hover:text-emerald-600 font-semibold" title={t('terre_adam.share_to_level')}>
-                          ↗️ Partager
+                          {tr("↗️ Partager")}
                         </button>
                       )}
                       <p className={`text-[10px] ${isMyMessage ? 'text-emerald-500' : 'text-gray-400'}`}>
@@ -440,7 +449,7 @@ export function ResidenceGroupChat({ group, myNumeroH, userData }: Props) {
           ) : newMessage.mediaFile ? (
             <div className="flex-1 min-w-0 flex items-center gap-2 px-3 py-2 bg-green-50 border border-green-200 rounded-full">
               <span className="text-sm text-green-700 flex-1 truncate">
-                {newMessage.messageType === 'audio' ? '🎙️ Audio prêt' : newMessage.messageType === 'video' ? '🎥 Vidéo prête' : '📷 Photo prête'}
+                {newMessage.messageType === 'audio' ? tr("🎙️ Audio prêt") : newMessage.messageType === 'video' ? tr("🎥 Vidéo prête") : tr("📷 Photo prête")}
               </span>
               <button type="button" onClick={() => setNewMessage({ ...newMessage, messageType: 'text', mediaFile: null })} className="text-red-500 text-xs font-medium flex-shrink-0">✕</button>
               <button
@@ -492,7 +501,7 @@ export function ResidenceGroupChat({ group, myNumeroH, userData }: Props) {
                         }
                         setNewMessage(prev => ({ ...prev, messageType: 'video', mediaFile: file }))
                       }
-                      videoEl.onerror = () => { URL.revokeObjectURL(url); alert('Impossible de lire cette vidéo.') }
+                      videoEl.onerror = () => { URL.revokeObjectURL(url); alert(tr("Impossible de lire cette vidéo.")) }
                       videoEl.src = url
                     } else {
                       setNewMessage(prev => ({ ...prev, messageType: 'image', mediaFile: file }))
@@ -529,7 +538,7 @@ export function ResidenceGroupChat({ group, myNumeroH, userData }: Props) {
             <div className="bg-emerald-700 px-4 py-3 flex items-center justify-between flex-shrink-0">
               <div>
                 <h2 className="text-white font-bold text-base">{t('terre_adam.group_members')}</h2>
-                <p className="text-emerald-200 text-xs mt-0.5">{nb} personne{nb > 1 ? 's' : ''}</p>
+                <p className="text-emerald-200 text-xs mt-0.5">{tr(nb > 1 ? "{n} personnes" : "{n} personne", { n: nb })}</p>
               </div>
               <button onClick={() => setShowMembersList(false)} className="text-white text-2xl font-bold leading-none">×</button>
             </div>
@@ -569,18 +578,18 @@ export function ResidenceGroupChat({ group, myNumeroH, userData }: Props) {
               </div>
             ) : sousPrefectureLevel && canShareToSousPrefecture ? (
               <>
-                <p className="text-sm text-gray-600 mb-4">Envoyer ce message au niveau {sousPrefectureLevel.label} ?</p>
+                <p className="text-sm text-gray-600 mb-4">{tr("Envoyer ce message au niveau")}{" "}{tr(sousPrefectureLevel.label)} ?</p>
                 <div className="flex flex-wrap gap-2">
-                  <button onClick={() => setShareMsg(null)} className="flex-1 py-2.5 rounded-xl border border-gray-200 text-gray-700 font-semibold text-sm">Annuler</button>
+                  <button onClick={() => setShareMsg(null)} className="flex-1 py-2.5 rounded-xl border border-gray-200 text-gray-700 font-semibold text-sm">{tr("Annuler")}</button>
                   <button onClick={confirmShare} disabled={shareSending} className="flex-1 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm disabled:opacity-50">
-                    {shareSending ? '...' : 'Partager'}
+                    {shareSending ? '...' : tr("Partager")}
                   </button>
                 </div>
               </>
             ) : (
               <>
-                <p className="text-sm text-gray-500 mb-4">Vous n'avez pas les droits pour partager à un niveau supérieur.</p>
-                <button onClick={() => setShareMsg(null)} className="w-full py-2.5 rounded-xl border border-gray-200 text-gray-700 font-semibold text-sm">Fermer</button>
+                <p className="text-sm text-gray-500 mb-4">{tr("Vous n'avez pas les droits pour partager à un niveau supérieur.")}</p>
+                <button onClick={() => setShareMsg(null)} className="w-full py-2.5 rounded-xl border border-gray-200 text-gray-700 font-semibold text-sm">{tr("Fermer")}</button>
               </>
             )}
           </div>

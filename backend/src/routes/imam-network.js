@@ -13,21 +13,41 @@ import { notifierUtilisateur } from '../utils/notificationsEtablissement.js';
 import { sequelize } from '../config/database.js';
 import { authenticate } from '../middleware/auth.js';
 import { attraperErreursAsync } from '../utils/routerAsync.js';
+import { refusContact } from '../utils/filtreContacts.js';
+import { demanderValidation, memeMosquee, EN_ATTENTE } from '../utils/reseauxValides.js';
 
 const router = attraperErreursAsync(express.Router());
+
+/** Réservé à un imam validé par l'admin. */
+async function imamValide(req, res, next) {
+  const [r] = await sequelize.query(
+    `SELECT 1 FROM imam_network_profiles WHERE numero_h = :nh AND statut = 'approved' AND is_active = true`,
+    { replacements: { nh: req.userId } });
+  if (!r.length) return res.status(403).json({ success: false, message: EN_ATTENTE });
+  next();
+}
 
 // ── Inscription / profil imam ─────────────────────────────────────────────────
 
 router.post('/register', authenticate, async (req, res) => {
-  const { nom_mosquee, adresse, quartier, ville, pays, bio } = req.body;
+  const texte = (v, max) => String(v ?? '').trim().slice(0, max);
+  const b = req.body || {};
+  const f = { nm: texte(b.nom_mosquee, 255), adr: texte(b.adresse, 255), qrt: texte(b.quartier, 100), vil: texte(b.ville, 100), pays: texte(b.pays, 100), bio: texte(b.bio, 2000) };
   const numeroH = req.userId;
-  if (!nom_mosquee || !ville || !pays)
-    return res.status(400).json({ message: 'Nom mosquée, ville et pays requis.' });
+  if (!f.nm || !f.qrt || !f.vil || !f.pays)
+    return res.status(400).json({ success: false, message: 'Indiquez la mosquée, le quartier, la ville et le pays.' });
+  const refus = refusContact(f.nm, f.adr, f.qrt, f.vil, f.bio);
+  if (refus) return res.status(400).json({ success: false, message: refus });
   try {
+    const [[avant]] = await sequelize.query(
+      'SELECT statut, nom_mosquee AS nom, quartier, ville, pays FROM imam_network_profiles WHERE numero_h = :nh', { replacements: { nh: numeroH } });
+    // Un imam validé qui change de mosquée doit être validé de nouveau
+    const garde = avant?.statut === 'approved' && memeMosquee(avant, { nom: f.nm, quartier: f.qrt, ville: f.vil, pays: f.pays });
+    const statut = garde ? 'approved' : 'pending';
     const [rows] = await sequelize.query(
       `INSERT INTO imam_network_profiles
-         (numero_h, nom_mosquee, adresse, quartier, ville, pays, bio)
-       VALUES (:nh, :nm, :adr, :qrt, :vil, :pays, :bio)
+         (numero_h, nom_mosquee, adresse, quartier, ville, pays, bio, statut)
+       VALUES (:nh, :nm, :adr, :qrt, :vil, :pays, :bio, :statut)
        ON CONFLICT (numero_h) DO UPDATE SET
          nom_mosquee = EXCLUDED.nom_mosquee,
          adresse     = EXCLUDED.adresse,
@@ -35,11 +55,17 @@ router.post('/register', authenticate, async (req, res) => {
          ville       = EXCLUDED.ville,
          pays        = EXCLUDED.pays,
          bio         = EXCLUDED.bio,
+         statut      = EXCLUDED.statut,
+         motif       = NULL,
          updated_at  = NOW()
        RETURNING *`,
-      { replacements: { nh: numeroH, nm: nom_mosquee, adr: adresse || '', qrt: quartier || '', vil: ville, pays, bio: bio || '' } }
+      { replacements: { nh: numeroH, ...f, statut } }
     );
-    res.json({ success: true, profile: rows[0] });
+    const { prenom, nomFamille, photo } = req.user;
+    if (statut === 'pending' && avant?.statut !== 'pending') {
+      await demanderValidation({ numeroH, personne: [prenom, nomFamille].filter(Boolean).join(' '), nom: f.nm, quartier: f.qrt, ville: f.vil, pays: f.pays, imam: true });
+    }
+    res.json({ success: true, profile: { ...rows[0], prenom, nom_famille: nomFamille, photo } });
   } catch (err) { res.status(500).json({ message: err.message }); }
 });
 
@@ -63,7 +89,7 @@ router.get('/profile/:numeroH', authenticate, async (req, res) => {
       `SELECT p.*, u.prenom, u.nom_famille, u.photo
        FROM imam_network_profiles p
        LEFT JOIN users u ON u.numero_h = p.numero_h
-       WHERE p.numero_h = :nh AND p.is_active = true`,
+       WHERE p.numero_h = :nh AND p.is_active = true AND p.statut = 'approved'`,
       { replacements: { nh: req.params.numeroH } }
     );
     if (!rows.length) return res.status(404).json({ message: 'Imam introuvable.' });
@@ -83,7 +109,7 @@ router.get('/imams/:pays', authenticate, async (req, res) => {
                WHERE icm.imam_numero_h = p.numero_h AND icm.is_active = true) AS nb_fideles
        FROM imam_network_profiles p
        LEFT JOIN users u ON u.numero_h = p.numero_h
-       WHERE p.pays ILIKE :pays AND p.is_active = true
+       WHERE p.pays ILIKE :pays AND p.is_active = true AND p.statut = 'approved'
        ${search ? "AND (p.nom_mosquee ILIKE :s OR p.quartier ILIKE :s OR p.ville ILIKE :s)" : ""}
        ORDER BY p.ville, p.nom_mosquee`,
       { replacements: { pays: `%${req.params.pays}%`, s: `%${search}%` } }
@@ -94,34 +120,34 @@ router.get('/imams/:pays', authenticate, async (req, res) => {
 
 // ── Connexions imam ↔ imam ────────────────────────────────────────────────────
 
-router.post('/connect/:targetNumeroH', authenticate, async (req, res) => {
+router.post('/connect/:targetNumeroH', authenticate, imamValide, async (req, res) => {
   const from = req.userId;
   const to   = req.params.targetNumeroH;
   if (from === to) return res.status(400).json({ message: 'Vous ne pouvez pas vous connecter à vous-même.' });
   try {
+    const [target] = await sequelize.query(
+      `SELECT 1 FROM imam_network_profiles WHERE numero_h = :nh AND statut = 'approved' AND is_active = true`,
+      { replacements: { nh: to } }
+    );
+    if (!target.length) return res.status(404).json({ message: 'Imam introuvable.' });
     await sequelize.query(
       `INSERT INTO imam_connections (imam_numero_h, connected_numero_h, statut)
        VALUES (:from, :to, 'pending')
        ON CONFLICT (imam_numero_h, connected_numero_h) DO NOTHING`,
       { replacements: { from, to } }
     );
-    const [target] = await sequelize.query(
-      `SELECT u.prenom, u.nom_famille FROM users u WHERE u.numero_h = :nh`,
-      { replacements: { nh: to } }
-    );
-    if (target.length) {
-      await notifierUtilisateur(to, 'imam_connection', `🕌 Un imam souhaite se connecter avec vous dans le réseau.`);
-    }
+    await notifierUtilisateur(to, 'imam_connection', `🕌 Un imam souhaite se connecter avec vous dans le réseau.`);
     res.json({ success: true, message: 'Demande de connexion envoyée.' });
   } catch (err) { res.status(500).json({ message: err.message }); }
 });
 
-router.put('/connect/:fromNumeroH/accept', authenticate, async (req, res) => {
-  await sequelize.query(
+router.put('/connect/:fromNumeroH/accept', authenticate, imamValide, async (req, res) => {
+  const [demande] = await sequelize.query(
     `UPDATE imam_connections SET statut = 'accepted'
-     WHERE imam_numero_h = :from AND connected_numero_h = :to`,
+     WHERE imam_numero_h = :from AND connected_numero_h = :to RETURNING id`,
     { replacements: { from: req.params.fromNumeroH, to: req.userId } }
   );
+  if (!demande.length) return res.status(404).json({ success: false, message: 'Demande introuvable.' });
   await sequelize.query(
     `INSERT INTO imam_connections (imam_numero_h, connected_numero_h, statut)
      VALUES (:to, :from, 'accepted')
@@ -131,7 +157,7 @@ router.put('/connect/:fromNumeroH/accept', authenticate, async (req, res) => {
   res.json({ success: true });
 });
 
-router.get('/connections', authenticate, async (req, res) => {
+router.get('/connections', authenticate, imamValide, async (req, res) => {
   try {
     const [connections] = await sequelize.query(
       `SELECT c.*, p.nom_mosquee, p.ville, p.quartier,
@@ -158,17 +184,18 @@ router.get('/connections', authenticate, async (req, res) => {
 
 // ── Communauté des fidèles ────────────────────────────────────────────────────
 
-router.get('/community', authenticate, async (req, res) => {
+router.get('/community', authenticate, imamValide, async (req, res) => {
   try {
     const [members] = await sequelize.query(
-      `SELECT m.*, u.prenom, u.nom_famille, u.photo, u.tel1
+      `SELECT m.*, u.prenom, u.nom_famille, u.photo
        FROM imam_community_members m
        LEFT JOIN users u ON u.numero_h = m.fidele_numero_h
        WHERE m.imam_numero_h = :nh AND m.is_active = true
        ORDER BY m.joined_at DESC`,
       { replacements: { nh: req.userId } }
     );
-    res.json({ members, total: members.length });
+    // Le numéro d'un fidèle n'est jamais donné : on lui écrit dans Moftal
+    res.json({ members: members.map(({ fidele_telephone: _t, ...m }) => m), total: members.length });
   } catch (err) { res.status(500).json({ message: err.message }); }
 });
 
@@ -176,7 +203,7 @@ router.post('/community/join/:imamNumeroH', authenticate, async (req, res) => {
   const imamNh    = req.params.imamNumeroH;
   const fideleNh  = req.userId;
   const [imam] = await sequelize.query(
-    `SELECT * FROM imam_network_profiles WHERE numero_h = :nh AND is_active = true`,
+    `SELECT * FROM imam_network_profiles WHERE numero_h = :nh AND is_active = true AND statut = 'approved'`,
     { replacements: { nh: imamNh } }
   );
   if (!imam.length) return res.status(404).json({ message: 'Imam introuvable.' });
@@ -211,7 +238,7 @@ router.delete('/community/leave/:imamNumeroH', authenticate, async (req, res) =>
 
 // ── Annonce du Vendredi ───────────────────────────────────────────────────────
 
-router.post('/friday', authenticate, async (req, res) => {
+router.post('/friday', authenticate, imamValide, async (req, res) => {
   const {
     sourate_numero, sourate_nom, versets_debut, versets_fin,
     texte_arabe, traduction, message_imam, date_vendredi
@@ -219,6 +246,8 @@ router.post('/friday', authenticate, async (req, res) => {
   const imamNh = req.userId;
   if (!message_imam || !date_vendredi)
     return res.status(400).json({ message: 'Message et date du vendredi requis.' });
+  const refus = refusContact(message_imam, traduction);
+  if (refus) return res.status(400).json({ success: false, message: refus });
   try {
     const [rows] = await sequelize.query(
       `INSERT INTO friday_announcements
@@ -238,7 +267,7 @@ router.post('/friday', authenticate, async (req, res) => {
   } catch (err) { res.status(500).json({ message: err.message }); }
 });
 
-router.post('/friday/:id/send', authenticate, async (req, res) => {
+router.post('/friday/:id/send', authenticate, imamValide, async (req, res) => {
   const imamNh = req.userId;
   const [anns] = await sequelize.query(
     `SELECT * FROM friday_announcements WHERE id = :id AND imam_numero_h = :nh`,
@@ -334,7 +363,7 @@ router.get('/coordinator/:pays/dashboard', authenticate, async (req, res) => {
     if (!coord.length) return res.status(403).json({ message: 'Accès coordinateur requis.' });
 
     const [[{ nb_imams }]] = await sequelize.query(
-      `SELECT COUNT(*) AS nb_imams FROM imam_network_profiles WHERE pays ILIKE :pays AND is_active = true`,
+      `SELECT COUNT(*) AS nb_imams FROM imam_network_profiles WHERE pays ILIKE :pays AND is_active = true AND statut = 'approved'`,
       { replacements: { pays: `%${pays}%` } }
     );
     const [[{ nb_fideles }]] = await sequelize.query(
@@ -363,9 +392,10 @@ router.post('/coordinator/broadcast', authenticate, async (req, res) => {
       { replacements: { nh: req.userId } }
     );
     if (!coord.length) return res.status(403).json({ message: 'Accès coordinateur requis.' });
+    if (!String(pays || '').trim() || !String(message || '').trim()) return res.status(400).json({ success: false, message: 'Pays et message requis.' });
 
     const [imams] = await sequelize.query(
-      `SELECT numero_h FROM imam_network_profiles WHERE pays ILIKE :pays AND is_active = true`,
+      `SELECT numero_h FROM imam_network_profiles WHERE pays ILIKE :pays AND is_active = true AND statut = 'approved'`,
       { replacements: { pays: `%${pays}%` } }
     );
     let sent = 0;

@@ -2,6 +2,7 @@
  * AddPersonModal — Modal universel pour trouver une personne
  * 6 méthodes : NumeroH | Téléphone | Email | QR Code | Écrit | Vidéo
  */
+import { useTraduction } from "../i18n/traduction";
 import { useState, useRef, useCallback, useEffect } from 'react';
 import { QRCodeSVG } from 'qrcode.react';
 import jsQR from 'jsqr';
@@ -30,6 +31,7 @@ interface Props {
 }
 
 export function AddPersonModal({ title, onSelect, onClose, myNumeroH, myPrenom, myNom }: Props) {
+  const { tr } = useTraduction()
   const [mode, setMode] = useState<Mode>('numeroh');
 
   const [inputNumeroH, setInputNumeroH] = useState('');
@@ -282,8 +284,8 @@ export function AddPersonModal({ title, onSelect, onClose, myNumeroH, myPrenom, 
           <div className="flex items-start gap-3">
             <span className="text-3xl">🔒</span>
             <div>
-              <p className="font-bold text-amber-800 text-sm">La caméra est bloquée dans Chrome</p>
-              <p className="text-xs text-amber-700 mt-0.5">Suivez ces 3 étapes pour l'activer :</p>
+              <p className="font-bold text-amber-800 text-sm">{tr("La caméra est bloquée dans Chrome")}</p>
+              <p className="text-xs text-amber-700 mt-0.5">{tr("Suivez ces 3 étapes pour l'activer :")}</p>
             </div>
           </div>
           <div className="space-y-2.5">
@@ -298,19 +300,19 @@ export function AddPersonModal({ title, onSelect, onClose, myNumeroH, myPrenom, 
               </div>
             ))}
           </div>
-          <p className="text-xs text-amber-600 text-center">Après avoir activé, revenez ici et appuyez sur "Réessayer"</p>
+          <p className="text-xs text-amber-600 text-center">{tr("Après avoir activé, revenez ici et appuyez sur \"Réessayer\"")}</p>
           <div className="flex flex-wrap gap-2">
             <button
               onClick={() => { setQrError(''); setPermState('unknown'); startScanner(); }}
               className="flex-1 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-sm font-bold"
             >
-              🔄 Réessayer
+              {tr("🔄 Réessayer")}
             </button>
             <button
               onClick={() => { setQrError(''); qrCameraRef.current?.click(); }}
               className="flex-1 py-2.5 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-xl text-xs font-semibold"
             >
-              📸 Photo
+              {tr("📸 Photo")}
             </button>
           </div>
         </div>
@@ -332,11 +334,11 @@ export function AddPersonModal({ title, onSelect, onClose, myNumeroH, myPrenom, 
         <div className="flex flex-wrap gap-2">
           <button onClick={() => { setQrError(''); startScanner(); }}
             className="flex-1 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-xs font-bold">
-            🔄 Réessayer
+            {tr("🔄 Réessayer")}
           </button>
           <button onClick={() => { setQrError(''); qrCameraRef.current?.click(); }}
             className="flex-1 py-2 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-lg text-xs font-semibold">
-            📸 Photo
+            {tr("📸 Photo")}
           </button>
         </div>
       </div>
@@ -349,7 +351,7 @@ export function AddPersonModal({ title, onSelect, onClose, myNumeroH, myPrenom, 
 
         <div className="flex items-center justify-between px-5 pt-5 pb-3">
           <h3 className="text-lg font-bold text-gray-900">➕ {title}</h3>
-          <button onClick={handleClose} className="w-8 h-8 flex items-center justify-center rounded-xl text-gray-400 hover:text-gray-700 hover:bg-gray-100 text-xl">&times;</button>
+          <button onClick={handleClose} className="w-8 h-8 flex items-center justify-center rounded-xl text-gray-400 hover:text-gray-700 hover:bg-gray-100 text-xl">×</button>
         </div>
 
         <div className="mb-1" />
@@ -361,17 +363,17 @@ export function AddPersonModal({ title, onSelect, onClose, myNumeroH, myPrenom, 
               {isContactPickerSupported() && (
                 <button onClick={importContactMatches} disabled={contactMatchesLoading}
                   className="flex-1 py-2.5 border-2 border-dashed border-emerald-300 rounded-xl text-emerald-600 text-sm font-semibold hover:bg-emerald-50 flex items-center justify-center gap-2 disabled:opacity-50">
-                  📱 {contactMatchesLoading ? '...' : 'Voir mes contacts'}
+                  📱 {contactMatchesLoading ? '...' : tr("Voir mes contacts")}
                 </button>
               )}
               <button onClick={() => switchMode('qr')}
                 className="flex-1 py-2.5 border-2 border-dashed border-gray-300 rounded-xl text-gray-600 text-sm font-semibold hover:bg-gray-50 flex items-center justify-center gap-2">
-                📷 QR code
+                {tr("📷 QR code")}
               </button>
             </div>
             {contactMatches && (
               contactMatches.length === 0 ? (
-                <p className="text-sm text-gray-500 text-center mt-2">{contactsErreur ? "Connexion impossible : la recherche n'a pas pu se faire. Réessayez." : `Parmi les ${contactsChoisis} numéro(s) choisi(s), aucun n'a encore de compte Moftal. Pour en vérifier d'autres, rouvrez la liste et cochez-les tous.`}</p>
+                <p className="text-sm text-gray-500 text-center mt-2">{contactsErreur ? tr("Connexion impossible : la recherche n'a pas pu se faire. Réessayez.") : tr("Parmi les {n} numéro(s) choisi(s), aucun n'a encore de compte Moftal. Pour en vérifier d'autres, rouvrez la liste et cochez-les tous.", { n: contactsChoisis })}</p>
               ) : (
                 <div className="mt-2 space-y-2 max-h-48 overflow-y-auto">
                   {contactMatches.map(c => (
@@ -380,7 +382,7 @@ export function AddPersonModal({ title, onSelect, onClose, myNumeroH, myPrenom, 
                       <p className="flex-1 min-w-0 text-sm font-medium text-gray-900 truncate">{c.prenom} {c.nomFamille}</p>
                       <button onClick={() => handleSelect(c.numeroH)}
                         className="px-3 py-1 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-xs font-semibold shrink-0">
-                        Choisir
+                        {tr("Choisir")}
                       </button>
                     </div>
                   ))}
@@ -400,10 +402,10 @@ export function AddPersonModal({ title, onSelect, onClose, myNumeroH, myPrenom, 
                   onChange={e => { setInputNumeroH(e.target.value); setPhoneResult(null); setPhoneError(''); setEmailResult(null); setEmailError(''); }}
                   onKeyDown={e => { if (e.key === 'Enter') chercherPersonne(); }}
                   className="flex-1 min-w-0 border border-gray-300 rounded-xl px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-emerald-500 text-sm"
-                  placeholder="Téléphone, e-mail ou NuméroH" autoFocus />
+                  placeholder={tr("Téléphone, e-mail ou NuméroH")} autoFocus />
                 <button onClick={chercherPersonne} disabled={phoneLoading || emailLoading || !inputNumeroH.trim()}
                   className="px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 disabled:opacity-40 text-white rounded-xl font-semibold text-sm">
-                  {phoneLoading || emailLoading ? '...' : 'Valider'}
+                  {phoneLoading || emailLoading ? '...' : tr("Valider")}
                 </button>
               </div>
               {(phoneError || emailError) && <p className="text-sm text-red-600 bg-red-50 rounded-xl px-3 py-2">{phoneError || emailError}</p>}
@@ -420,27 +422,27 @@ export function AddPersonModal({ title, onSelect, onClose, myNumeroH, myPrenom, 
                     </div>
                     <button onClick={() => handleSelect(trouve.numeroH)}
                       className="w-full py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl font-semibold text-sm">
-                      Sélectionner cette personne →
+                      {tr("Sélectionner cette personne →")}
                     </button>
                   </div>
                 );
               })()}
-              <button onClick={handleClose} className="w-full py-2.5 rounded-xl bg-gray-100 hover:bg-gray-200 text-gray-700 font-semibold text-sm">Annuler</button>
+              <button onClick={handleClose} className="w-full py-2.5 rounded-xl bg-gray-100 hover:bg-gray-200 text-gray-700 font-semibold text-sm">{tr("Annuler")}</button>
             </>
           )}
 
           {/* ── QR Code ── */}
           {mode === 'qr' && (
             <>
-              <button onClick={() => switchMode('numeroh')} className="text-sm font-semibold text-emerald-700 hover:underline whitespace-nowrap shrink-0">← Retour</button>
+              <button onClick={() => switchMode('numeroh')} className="text-sm font-semibold text-emerald-700 hover:underline whitespace-nowrap shrink-0">{tr("← Retour")}</button>
               <div className="flex rounded-xl overflow-hidden border border-gray-200">
                 <button onClick={() => { stopLiveScanner(); setQrSub('show'); setQrFound(null); setQrError(''); }}
                   className={`flex-1 py-2 text-sm font-semibold transition-colors ${qrSub === 'show' ? 'bg-emerald-600 text-white' : 'bg-gray-50 text-gray-600 hover:bg-gray-100'}`}>
-                  📱 Mon QR Code
+                  {tr("📱 Mon QR Code")}
                 </button>
                 <button onClick={() => setQrSub('scan')}
                   className={`flex-1 py-2 text-sm font-semibold transition-colors ${qrSub === 'scan' ? 'bg-emerald-600 text-white' : 'bg-gray-50 text-gray-600 hover:bg-gray-100'}`}>
-                  📷 Scanner
+                  {tr("📷 Scanner")}
                 </button>
               </div>
 
@@ -450,7 +452,7 @@ export function AddPersonModal({ title, onSelect, onClose, myNumeroH, myPrenom, 
                     <QRCodeSVG value={`ADAM://friend/${myNumeroH}`} size={180} level="M" marginSize={0} />
                   </div>
                   <p className="font-semibold text-gray-800">{myPrenom} {myNom}</p>
-                  <p className="text-xs text-gray-400 text-center">Faites scanner ce QR Code pour être trouvé</p>
+                  <p className="text-xs text-gray-400 text-center">{tr("Faites scanner ce QR Code pour être trouvé")}</p>
                 </div>
               )}
 
@@ -466,15 +468,15 @@ export function AddPersonModal({ title, onSelect, onClose, myNumeroH, myPrenom, 
                   {qrFound ? (
                     <div className="border-2 border-emerald-400 bg-emerald-50 rounded-2xl p-5 space-y-3 text-center">
                       <div className="text-5xl">✅</div>
-                      <p className="font-bold text-gray-800 text-base">QR Code détecté !</p>
+                      <p className="font-bold text-gray-800 text-base">{tr("QR Code détecté !")}</p>
                       <p className="text-sm text-gray-600 font-mono bg-white rounded-lg px-3 py-2 border border-gray-200">{qrFound.numeroH}</p>
                       <button onClick={() => handleSelect(qrFound.numeroH)}
                         className="w-full py-3 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl font-bold text-base">
-                        ✅ Sélectionner cette personne
+                        {tr("✅ Sélectionner cette personne")}
                       </button>
                       <button onClick={() => { setQrFound(null); setQrError(''); stopLiveScanner(); }}
                         className="w-full py-2 bg-gray-100 hover:bg-gray-200 text-gray-600 rounded-xl text-xs font-semibold">
-                        Scanner un autre
+                        {tr("Scanner un autre")}
                       </button>
                     </div>
 
@@ -482,7 +484,7 @@ export function AddPersonModal({ title, onSelect, onClose, myNumeroH, myPrenom, 
                     /* Analyse en cours */
                     <div className="flex flex-col items-center gap-3 py-8">
                       <div className="w-12 h-12 border-4 border-emerald-500 border-t-transparent rounded-full animate-spin" />
-                      <p className="text-sm text-gray-600 font-medium">Analyse du QR Code...</p>
+                      <p className="text-sm text-gray-600 font-medium">{tr("Analyse du QR Code...")}</p>
                     </div>
 
                   ) : qrActive ? (
@@ -493,11 +495,11 @@ export function AddPersonModal({ title, onSelect, onClose, myNumeroH, myPrenom, 
                         <canvas ref={canvasRef} className="hidden" />
                       </div>
                       <p className="text-center text-xs text-emerald-600 font-medium">
-                        🎯 Pointez vers le QR Code Moftal — détection automatique
+                        {tr("🎯 Pointez vers le QR Code Moftal — détection automatique")}
                       </p>
                       <button onClick={stopLiveScanner}
                         className="w-full py-2.5 bg-gray-200 hover:bg-gray-300 text-gray-700 rounded-xl text-sm font-semibold">
-                        ⏹ Arrêter le scan
+                        {tr("⏹ Arrêter le scan")}
                       </button>
                     </div>
 
@@ -513,7 +515,7 @@ export function AddPersonModal({ title, onSelect, onClose, myNumeroH, myPrenom, 
                           {permState === 'checking' && (
                             <div className="flex items-center gap-2 text-sm text-gray-500 py-2">
                               <div className="w-4 h-4 border-2 border-emerald-500 border-t-transparent rounded-full animate-spin" />
-                              Vérification de la caméra...
+                              {tr("Vérification de la caméra...")}
                             </div>
                           )}
 
@@ -524,8 +526,8 @@ export function AddPersonModal({ title, onSelect, onClose, myNumeroH, myPrenom, 
                           >
                             <span className="text-2xl">📷</span>
                             <div className="text-left">
-                              <div>Scanner en direct</div>
-                              <div className="text-xs font-normal opacity-80">Ouverture de la caméra</div>
+                              <div>{tr("Scanner en direct")}</div>
+                              <div className="text-xs font-normal opacity-80">{tr("Ouverture de la caméra")}</div>
                             </div>
                           </button>
 
@@ -538,13 +540,13 @@ export function AddPersonModal({ title, onSelect, onClose, myNumeroH, myPrenom, 
                           {/* Appareil photo natif */}
                           <button onClick={() => qrCameraRef.current?.click()}
                             className="w-full py-3 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-xl font-semibold text-sm flex items-center justify-center gap-2">
-                            📸 Prendre une photo du QR Code
+                            {tr("📸 Prendre une photo du QR Code")}
                           </button>
 
                           {/* Galerie */}
                           <button onClick={() => qrGalleryRef.current?.click()}
                             className="w-full py-2.5 border border-gray-200 hover:bg-gray-50 text-gray-500 rounded-xl text-xs font-medium flex items-center justify-center gap-2">
-                            🖼️ Choisir depuis la galerie
+                            {tr("🖼️ Choisir depuis la galerie")}
                           </button>
                         </>
                       )}
@@ -559,7 +561,7 @@ export function AddPersonModal({ title, onSelect, onClose, myNumeroH, myPrenom, 
         <div className="px-5 pb-4 pt-2 border-t border-gray-100">
           <button onClick={handleClose}
             className="w-full py-2.5 bg-gray-100 hover:bg-gray-200 text-gray-600 rounded-xl text-sm font-semibold">
-            Fermer
+            {tr("Fermer")}
           </button>
         </div>
       </div>

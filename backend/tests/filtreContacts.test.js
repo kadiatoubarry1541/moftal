@@ -20,3 +20,12 @@ test('un contact glissé dans une annonce du site est masqué, jamais un prix', 
   assert.equal(vu.annonces[0].contenu, 'Appelez … ou …');
   assert.equal(vu.annonces[0].prix, '650000000');
 });
+
+test('un lien vers une autre messagerie est refusé, un site normal est permis', () => {
+  for (const t of ['https://wa.me/224620', 'http://api.whatsapp.com/send?phone=1', 'https://m.me/salon', 'www.messenger.com/t/x', 'https://t.me/abc', 'whatsapp://send?x', 'https://www.facebook.com/messages/t/1']) {
+    assert.match(refusContact(t) || '', /autre messagerie/, `devrait être refusé : ${t}`);
+  }
+  for (const t of ['Mon site : https://www.moncoiffeur.com', 'https://sport.me/x', 'https://www.facebook.com/monsalon', 'https://boutique.com/whatsapp', 'https://t.media/x']) {
+    assert.equal(refusContact(t), null, `devrait être permis : ${t}`);
+  }
+});

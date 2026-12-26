@@ -70,7 +70,7 @@ async function ensureParentChildActivityTable() {
 }
 
 // Crée la table parent_child_messages si elle n'existe pas (dev ET production)
-async function ensureParentChildMessagesTable() {
+export async function ensureParentChildMessagesTable() {
   return uneSeuleFois('parentChild:ensureParentChildMessagesTable', async () => {
   try {
     await sequelize.query(`

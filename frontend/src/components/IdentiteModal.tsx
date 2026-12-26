@@ -1,3 +1,4 @@
+import { useTraduction } from "../i18n/traduction";
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { getPhotoUrl, getNumeroHForDisplay } from "../utils/auth";
@@ -47,6 +48,7 @@ export default function IdentiteModal({
   onEditProfile?: () => void;
   freshUserData?: UserData | null;
 }) {
+  const { tr } = useTraduction()
   const [userData, setUserData] = useState<UserData | null>(null);
   const [showDeleteModal, setShowDeleteModal] = useState(false);
   const [deletePassword, setDeletePassword] = useState("");
@@ -107,14 +109,14 @@ export default function IdentiteModal({
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center justify-between gap-2">
-          <h3 className="text-lg sm:text-2xl font-bold truncate">Identité</h3>
+          <h3 className="text-base min-[360px]:text-lg sm:text-2xl font-bold">{tr("Identité")}</h3>
           <div className="flex items-center gap-1 sm:gap-2 flex-shrink-0">
             {/* Bouton Paramètres ⚙️ */}
             <div className="relative">
               <button
                 onClick={() => { setShowSettings(!showSettings); setShowLang(false); }}
                 className="w-8 h-8 sm:w-9 sm:h-9 rounded-lg bg-gray-100 hover:bg-gray-200 flex items-center justify-center transition-colors flex-shrink-0"
-                title="Paramètres"
+                title={tr("Paramètres")}
               >
                 <svg className="w-4 h-4 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
@@ -145,7 +147,7 @@ export default function IdentiteModal({
                         <span className="flex items-center gap-3">
                           <span>🌐</span>
                           <span className="text-left">
-                            <span className="block font-semibold text-gray-800">Langue de l'application</span>
+                            <span className="block font-semibold text-gray-800">{tr("Langue de l'application")}</span>
                             <span className="block text-xs text-gray-400 font-normal ecriture-locale">{LANG_LABELS[lang]}</span>
                           </span>
                         </span>
@@ -154,7 +156,7 @@ export default function IdentiteModal({
                       {showLang && (
                         <div className="px-4 pb-3 border-t border-slate-100">
                           <p className="text-xs text-slate-400 py-2">
-                            Choisissez la langue dans laquelle l'application s'affiche pour vous.
+                            {tr("Choisissez la langue dans laquelle l'application s'affiche pour vous.")}
                           </p>
                           <div className="grid grid-cols-2 gap-1.5">
                             {Object.entries(LANG_LABELS).map(([code, label]) => {
@@ -170,7 +172,7 @@ export default function IdentiteModal({
                                       : "border-slate-200 bg-white text-gray-700 hover:border-emerald-300 hover:bg-emerald-50"
                                   }`}
                                 >
-                                  <span className="flex-1 text-left ecriture-locale">{label}</span>
+                                  <span className="flex-1 text-left ecriture-locale">{tr(label)}</span>
                                   {isSelected && <span className="text-emerald-600">✓</span>}
                                 </button>
                               );
@@ -208,13 +210,13 @@ export default function IdentiteModal({
                 }
               }}
             >
-              ✏️ <span className="hidden sm:inline">Mettre à jour</span><span className="sm:hidden">Mettre à jour</span>
+              ✏️ <span className="hidden sm:inline">{tr("Mettre à jour")}</span><span className="sm:hidden">{tr("Mettre à jour")}</span>
             </button>
             <button
               className="px-2.5 sm:px-4 py-1.5 sm:py-2 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors text-xs sm:text-base whitespace-nowrap"
               onClick={onClose}
             >
-              Fermer
+              {tr("Fermer")}
             </button>
           </div>
         </div>
@@ -224,7 +226,7 @@ export default function IdentiteModal({
             {photoUrl ? (
               <img
                 src={photoUrl}
-                alt="Photo de profil"
+                alt={tr("Photo de profil")}
                 className="w-28 h-28 rounded-full object-cover"
                 onError={(e) => {
                   const target = e.currentTarget;
@@ -253,7 +255,7 @@ export default function IdentiteModal({
               {userData!.prenom} {userData!.nomFamille}
             </h2>
             <div className="mt-2 text-sm">
-              NuméroH:{" "}
+              {tr("NuméroH:")}{" "}
               <span className="font-semibold text-blue-700">
                 {getNumeroHForDisplay(userData!.numeroH, true, false)}
               </span>
@@ -262,55 +264,55 @@ export default function IdentiteModal({
             <div className="mt-4 bg-white/80 supports-[backdrop-filter]:bg-white/60 backdrop-blur rounded-2xl ring-1 ring-gray-200 p-4 text-gray-800">
               <div className="grid grid-cols-2 gap-x-4 gap-y-2 text-sm">
                 <div>
-                  <div className="font-semibold">Génération</div>
+                  <div className="font-semibold">{tr("Génération")}</div>
                   <div>{userData!.generation || "—"}</div>
                 </div>
                 <div>
-                  <div className="font-semibold">E-mail</div>
+                  <div className="font-semibold">{tr("E-mail")}</div>
                   <div className="break-all">{userData!.email || "—"}</div>
                 </div>
                 <div>
-                  <div className="font-semibold">Région</div>
+                  <div className="font-semibold">{tr("Région")}</div>
                   <div>{String(userData!.regionOrigine || userData!.region || "—")}</div>
                 </div>
                 <div>
-                  <div className="font-semibold">Ethnie</div>
+                  <div className="font-semibold">{tr("Ethnie")}</div>
                   <div>{userData!.ethnie || "—"}</div>
                 </div>
                 <div>
-                  <div className="font-semibold">Pays</div>
+                  <div className="font-semibold">{tr("Pays")}</div>
                   <div>{userData!.pays || "—"}</div>
                 </div>
                 <div>
-                  <div className="font-semibold">Nationalité</div>
+                  <div className="font-semibold">{tr("Nationalité")}</div>
                   <div>{userData!.nationalite || "—"}</div>
                 </div>
                 <div>
-                  <div className="font-semibold">Genre</div>
+                  <div className="font-semibold">{tr("Genre")}</div>
                   <div>{userData!.genre || "—"}</div>
                 </div>
                 <div>
-                  <div className="font-semibold">Date de naissance</div>
+                  <div className="font-semibold">{tr("Date de naissance")}</div>
                   <div>{userData!.dateNaissance || "—"}</div>
                 </div>
                 <div>
-                  <div className="font-semibold">Téléphone</div>
+                  <div className="font-semibold">{tr("Téléphone")}</div>
                   <div>{userData!.telephone || userData!.tel1 || "—"}</div>
                 </div>
                 <div>
-                  <div className="font-semibold">Père</div>
+                  <div className="font-semibold">{tr("Père")}</div>
                   <div>{userData!.prenomPere || "—"}</div>
                 </div>
                 <div>
-                  <div className="font-semibold">Mère</div>
+                  <div className="font-semibold">{tr("Mère")}</div>
                   <div>{userData!.prenomMere || "—"}</div>
                 </div>
                 <div>
-                  <div className="font-semibold">NuméroH Père</div>
+                  <div className="font-semibold">{tr("NuméroH Père")}</div>
                   <div>{userData!.numeroHPere || "—"}</div>
                 </div>
                 <div>
-                  <div className="font-semibold">NuméroH Mère</div>
+                  <div className="font-semibold">{tr("NuméroH Mère")}</div>
                   <div>{userData!.numeroHMere || "—"}</div>
                 </div>
               </div>
@@ -360,14 +362,14 @@ export default function IdentiteModal({
             }}
             className="text-sm text-blue-600 hover:text-blue-700 hover:underline"
           >
-            🔒 Changer mon mot de passe
+            {tr("🔒 Changer mon mot de passe")}
           </button>
           <button
             type="button"
             onClick={() => setShowAppareils(true)}
             className="text-sm text-blue-600 hover:text-blue-700 hover:underline"
           >
-            📱 Mes appareils connectés
+            {tr("📱 Mes appareils connectés")}
           </button>
           <button
             type="button"
@@ -379,7 +381,7 @@ export default function IdentiteModal({
             }}
             className="text-sm text-red-600 hover:text-red-700 hover:underline"
           >
-            🗑️ Supprimer définitivement mon compte
+            {tr("🗑️ Supprimer définitivement mon compte")}
           </button>
         </div>
 
@@ -387,36 +389,36 @@ export default function IdentiteModal({
         {showPasswordModal && (
           <div className="absolute inset-0 z-10 flex items-center justify-center p-4 bg-black/40 rounded-xl" onClick={() => !passwordLoading && setShowPasswordModal(false)}>
             <div className="bg-white rounded-xl shadow-xl max-w-md w-full p-6 space-y-4" onClick={(e) => e.stopPropagation()}>
-              <h3 className="text-lg font-semibold text-slate-800">Changer mon mot de passe</h3>
+              <h3 className="text-lg font-semibold text-slate-800">{tr("Changer mon mot de passe")}</h3>
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Mot de passe actuel</label>
+                <label className="block text-sm font-medium text-gray-700 mb-1">{tr("Mot de passe actuel")}</label>
                 <input
                   type="password"
                   value={currentPassword}
                   onChange={(e) => { setCurrentPassword(e.target.value); setPasswordError(""); }}
-                  placeholder="Votre mot de passe actuel"
+                  placeholder={tr("Votre mot de passe actuel")}
                   className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
                   disabled={passwordLoading}
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Nouveau mot de passe</label>
+                <label className="block text-sm font-medium text-gray-700 mb-1">{tr("Nouveau mot de passe")}</label>
                 <input
                   type="password"
                   value={newPassword}
                   onChange={(e) => { setNewPassword(e.target.value); setPasswordError(""); }}
-                  placeholder="Au moins 6 caractères"
+                  placeholder={tr("Au moins 6 caractères")}
                   className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
                   disabled={passwordLoading}
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Confirmer le nouveau mot de passe</label>
+                <label className="block text-sm font-medium text-gray-700 mb-1">{tr("Confirmer le nouveau mot de passe")}</label>
                 <input
                   type="password"
                   value={confirmNewPassword}
                   onChange={(e) => { setConfirmNewPassword(e.target.value); setPasswordError(""); }}
-                  placeholder="Retapez le nouveau mot de passe"
+                  placeholder={tr("Retapez le nouveau mot de passe")}
                   className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
                   disabled={passwordLoading}
                 />
@@ -434,7 +436,7 @@ export default function IdentiteModal({
                   className="px-4 py-2 rounded-lg bg-gray-100 hover:bg-gray-200 text-gray-700 text-sm font-medium"
                   disabled={passwordLoading}
                 >
-                  Fermer
+                  {tr("Fermer")}
                 </button>
                 <button
                   type="button"
@@ -468,7 +470,7 @@ export default function IdentiteModal({
                   className="px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium disabled:opacity-50"
                   disabled={passwordLoading}
                 >
-                  {passwordLoading ? "Modification…" : "Changer le mot de passe"}
+                  {passwordLoading ? tr("Modification…") : tr("Changer le mot de passe")}
                 </button>
               </div>
             </div>
@@ -481,24 +483,24 @@ export default function IdentiteModal({
         {showDeleteModal && (
           <div className="absolute inset-0 z-10 flex items-center justify-center p-4 bg-black/40 rounded-xl" onClick={() => !deleteLoading && setShowDeleteModal(false)}>
             <div className="bg-white rounded-xl shadow-xl max-w-md w-full p-6 space-y-4" onClick={(e) => e.stopPropagation()}>
-              <h3 className="text-lg font-semibold text-slate-800">Supprimer mon compte</h3>
+              <h3 className="text-lg font-semibold text-slate-800">{tr("Supprimer mon compte")}</h3>
               <p className="text-sm text-slate-600">
-                Cette action est irréversible. Saisissez votre mot de passe et tapez <strong>{CONFIRM_DELETE_TEXT}</strong> pour confirmer.
+                {tr("Cette action est irréversible. Saisissez votre mot de passe et tapez")}{" "}<strong>{CONFIRM_DELETE_TEXT}</strong>{" "}{tr("pour confirmer.")}
               </p>
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Mot de passe</label>
+                <label className="block text-sm font-medium text-gray-700 mb-1">{tr("Mot de passe")}</label>
                 <input
                   type="password"
                   value={deletePassword}
                   onChange={(e) => { setDeletePassword(e.target.value); setDeleteError(""); }}
-                  placeholder="Votre mot de passe"
+                  placeholder={tr("Votre mot de passe")}
                   className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-red-500 focus:border-red-500"
                   disabled={deleteLoading}
                 />
               </div>
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">
-                  Taper &quot;{CONFIRM_DELETE_TEXT}&quot; pour confirmer
+                  {tr("Taper \"")}{CONFIRM_DELETE_TEXT}{tr("\" pour confirmer")}
                 </label>
                 <input
                   type="text"
@@ -519,7 +521,7 @@ export default function IdentiteModal({
                   className="px-4 py-2 rounded-lg bg-gray-100 hover:bg-gray-200 text-gray-700 text-sm font-medium"
                   disabled={deleteLoading}
                 >
-                  Annuler
+                  {tr("Annuler")}
                 </button>
                 <button
                   type="button"
@@ -556,7 +558,7 @@ export default function IdentiteModal({
                   className="px-4 py-2 rounded-lg bg-red-600 hover:bg-red-700 text-white text-sm font-medium disabled:opacity-50"
                   disabled={deleteLoading}
                 >
-                  {deleteLoading ? "Suppression…" : "Supprimer mon compte"}
+                  {deleteLoading ? tr("Suppression…") : tr("Supprimer mon compte")}
                 </button>
               </div>
             </div>

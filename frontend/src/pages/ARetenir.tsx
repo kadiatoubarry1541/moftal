@@ -1,3 +1,4 @@
+import { useTraduction } from "../i18n/traduction";
 import { useState, useEffect } from 'react';
 import { jetonSession } from '../utils/auth';
 import { useNavigate } from 'react-router-dom';
@@ -120,6 +121,7 @@ interface PublishedSectionInfo {
 }
 
 export default function ARetenir() {
+  const { tr } = useTraduction()
   const [userData, setUserData] = useState<UserData | null>(null);
   const [storySections, setStorySections] = useState<StorySection[]>(sections);
   const [expandedSection, setExpandedSection] = useState<string | null>(null);
@@ -240,9 +242,9 @@ export default function ARetenir() {
       });
 
       if (response.ok) {
-        toast.success('Histoire sauvegardée avec succès');
+        toast.success(tr("Histoire sauvegardée avec succès"));
       } else if (response.status === 401) {
-        toast.error('Session expirée. Veuillez vous reconnecter.');
+        toast.error(tr("Session expirée. Veuillez vous reconnecter."));
         setTimeout(() => navigate('/login'), 1500);
         throw new Error('session_expired');
       } else {
@@ -251,7 +253,7 @@ export default function ARetenir() {
     } catch (error) {
       if ((error as Error).message !== 'session_expired') {
         console.error('Erreur lors de la sauvegarde:', error);
-        toast.error('Erreur lors de la sauvegarde. Vérifiez que le serveur est démarré.');
+        toast.error(tr("Erreur lors de la sauvegarde. Vérifiez que le serveur est démarré."));
       }
       throw error; // rethrow pour bloquer la publication si la sauvegarde échoue
     } finally {
@@ -263,12 +265,12 @@ export default function ARetenir() {
     if (!userData) return;
     const section = storySections.find(s => s.id === sectionId);
     if (!section || !section.content || section.content.trim().length < 50) {
-      toast.error('Veuillez remplir au moins 50 caractères avant de publier');
+      toast.error(tr("Veuillez remplir au moins 50 caractères avant de publier"));
       return;
     }
     if (!canPublishSection(sectionId)) {
       const required = SECTION_AGE_REQUIREMENTS[sectionId] || 25;
-      toast.error(`Vous devez avoir au moins ${required} ans pour publier cette section`);
+      toast.error(tr("Vous devez avoir au moins {n} ans pour publier cette section", { n: required }));
       return;
     }
 
@@ -289,10 +291,10 @@ export default function ARetenir() {
         })
       });
       if (response.ok) {
-        toast.success('✨ Votre histoire a été publiée dans l\'Histoire de l\'Humanité !');
+        toast.success(tr("✨ Votre histoire a été publiée dans l'Histoire de l'Humanité !"));
         loadPublishedSections(userData.numeroH);
       } else if (response.status === 401) {
-        toast.error('Session expirée. Veuillez vous reconnecter.');
+        toast.error(tr("Session expirée. Veuillez vous reconnecter."));
         setTimeout(() => navigate('/login'), 1500);
       } else {
         const errorData = await response.json();
@@ -300,7 +302,7 @@ export default function ARetenir() {
       }
     } catch (error) {
       if ((error as Error).message?.includes('fetch') || (error as Error).name === 'TypeError') {
-        toast.error('Impossible de contacter le serveur. Vérifiez que le backend est démarré.');
+        toast.error(tr("Connexion impossible. Vérifiez votre connexion internet, puis réessayez."));
       } else {
         toast.error((error as Error).message || 'Erreur lors de la publication');
       }
@@ -311,7 +313,7 @@ export default function ARetenir() {
 
   const handleDeletePublication = async (sectionId: string) => {
     if (!userData) return;
-    if (!window.confirm('Voulez-vous vraiment supprimer cette publication ? Elle sera retirée de l\'Histoire de l\'Humanité.')) return;
+    if (!window.confirm(tr("Voulez-vous vraiment supprimer cette publication ? Elle sera retirée de l'Histoire de l'Humanité."))) return;
     try {
       const token = jetonSession();
       const response = await fetch(`${import.meta.env.VITE_API_URL || 'http://localhost:5002'}/api/user-stories/publish/${sectionId}`, {
@@ -323,14 +325,14 @@ export default function ARetenir() {
         body: JSON.stringify({ numeroH: userData.numeroH })
       });
       if (response.ok) {
-        toast.success('Publication supprimée');
+        toast.success(tr("Publication supprimée"));
         setPublishedSections(prev => prev.filter(p => p.sectionId !== sectionId));
       } else {
         const d = await response.json();
         toast.error(d.message || 'Erreur lors de la suppression');
       }
     } catch {
-      toast.error('Erreur de connexion');
+      toast.error(tr("Erreur de connexion"));
     }
   };
 
@@ -339,7 +341,7 @@ export default function ARetenir() {
 
     // Vérifier la taille pour les vidéos (max 5 minutes = ~100MB pour une vidéo compressée)
     if (type === 'video' && file.size > 100 * 1024 * 1024) {
-      toast.error('La vidéo est trop volumineuse. Maximum 100MB (environ 5 minutes)');
+      toast.error(tr("La vidéo est trop volumineuse. Maximum 100MB (environ 5 minutes)"));
       return;
     }
 
@@ -375,7 +377,7 @@ export default function ARetenir() {
                 : s
             ));
           }
-          toast.success(`${type === 'photo' ? 'Photo' : 'Vidéo'} uploadée avec succès`);
+          toast.success(type === 'photo' ? tr("Photo ajoutée") : tr("Vidéo ajoutée"));
         }
       } else {
         const errorData = await response.json();
@@ -400,7 +402,7 @@ export default function ARetenir() {
       }
       return s;
     }));
-    toast.success(`${type === 'photo' ? 'Photo' : 'Vidéo'} supprimée`);
+    toast.success(type === 'photo' ? tr("Photo supprimée") : tr("Vidéo supprimée"));
   };
 
   const handleSaveAll = async () => {
@@ -430,13 +432,13 @@ export default function ARetenir() {
       });
 
       if (response.ok) {
-        toast.success('Toutes vos histoires ont été sauvegardées');
+        toast.success(tr("Toutes vos histoires ont été sauvegardées"));
       } else {
         throw new Error('Erreur lors de la sauvegarde');
       }
     } catch (error) {
       console.error('Erreur lors de la sauvegarde:', error);
-      toast.error('Erreur lors de la sauvegarde');
+      toast.error(tr("Erreur lors de la sauvegarde"));
     } finally {
       setSaving(false);
     }
@@ -456,12 +458,12 @@ export default function ARetenir() {
                 ✍️
               </div>
               <div>
-                <h1 className="text-3xl font-bold text-white mb-1">À Retenir — Génération 96</h1>
+                <h1 className="text-3xl font-bold text-white mb-1">{tr("À Retenir — Génération 96")}</h1>
                 <p className="text-amber-100 text-base">
-                  Vous êtes l'auteur de votre propre histoire — personne d'autre ne la raconte à votre place
+                  {tr("Vous êtes l'auteur de votre propre histoire — personne d'autre ne la raconte à votre place")}
                 </p>
                 <p className="text-amber-200 text-xs mt-1">
-                  Avant vous, les anciens n'ont pas pu écrire eux-mêmes · Ici, chaque personne est responsable de son récit
+                  {tr("Avant vous, les anciens n'ont pas pu écrire eux-mêmes · Ici, chaque personne est responsable de son récit")}
                 </p>
               </div>
             </div>
@@ -470,20 +472,20 @@ export default function ARetenir() {
                 onClick={() => navigate('/histoire-humanite')}
                 className="bg-white text-amber-600 px-5 py-2.5 rounded-lg font-semibold hover:bg-amber-50 transition-colors shadow-lg text-sm"
               >
-                📚 Chronique ancestrale (Gén. 1–95)
+                {tr("📚 Chronique ancestrale (Gén. 1–95)")}
               </button>
               <button
                 onClick={handleSaveAll}
                 disabled={saving}
                 className="bg-white text-amber-600 px-5 py-2.5 rounded-lg font-semibold hover:bg-amber-50 transition-colors disabled:opacity-50 disabled:cursor-not-allowed shadow-lg text-sm"
               >
-                {saving ? 'Sauvegarde...' : '💾 Tout sauvegarder'}
+                {saving ? tr("Sauvegarde...") : tr("💾 Tout sauvegarder")}
               </button>
               <button
                 onClick={() => navigate('/moi')}
                 className="bg-white/20 hover:bg-white/30 text-white px-5 py-2.5 rounded-lg font-semibold transition-colors shadow-lg text-sm border border-white/30 whitespace-nowrap shrink-0"
               >
-                ← Retour
+                {tr("← Retour")}
               </button>
             </div>
           </div>
@@ -493,12 +495,9 @@ export default function ARetenir() {
       {/* Content */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <div className="mb-8 bg-white rounded-xl shadow-lg p-6 border-l-4 border-amber-500">
-          <h2 className="text-2xl font-bold text-gray-900 mb-3">✍️ Guide d'utilisation</h2>
+          <h2 className="text-2xl font-bold text-gray-900 mb-3">{tr("✍️ Guide d'utilisation")}</h2>
           <p className="text-gray-700 leading-relaxed">
-            Cette page vous permet de raconter votre histoire personnelle en vous inspirant des 7 étapes principales 
-            de la vie d'Adam. Chaque section vous guide pour partager vos expériences, vos valeurs 
-            et votre héritage. Remplissez chaque section avec vos propres récits, en vous référant aux références 
-            historiques pour vous inspirer.
+            {tr("Cette page vous permet de raconter votre histoire personnelle en vous inspirant des 7 étapes principales de la vie d'Adam. Chaque section vous guide pour partager vos expériences, vos valeurs et votre héritage. Remplissez chaque section avec vos propres récits, en vous référant aux références historiques pour vous inspirer.")}
           </p>
         </div>
 
@@ -519,16 +518,16 @@ export default function ARetenir() {
                     <div>
                       <div className="flex items-center flex-wrap gap-2">
                         <span className="text-white text-sm font-semibold bg-white/20 px-3 py-1 rounded-full">
-                          Étape {index + 1}
+                          {tr("Étape")}{" "}{index + 1}
                         </span>
                         <h3 className="text-2xl font-bold text-white">{section.title}</h3>
                         {/* Badge publication */}
                         <span className="text-xs font-bold px-2 py-1 rounded-full bg-green-400 text-green-900">
-                          ✓ Publication disponible
+                          {tr("✓ Publication disponible")}
                         </span>
                         {/* Badge publié */}
                         {isSectionPublished(section.id) && (
-                          <span className="text-xs font-bold px-2 py-1 rounded-full bg-emerald-400 text-emerald-900">✅ Publié</span>
+                          <span className="text-xs font-bold px-2 py-1 rounded-full bg-emerald-400 text-emerald-900">{tr("✅ Publié")}</span>
                         )}
                       </div>
                       <p className="text-blue-100 mt-1">{section.subtitle}</p>
@@ -545,30 +544,30 @@ export default function ARetenir() {
                 <div className="p-6 space-y-6">
                   {/* Description */}
                   <div className="bg-amber-50 rounded-lg p-4 border-l-4 border-amber-500">
-                    <h4 className="font-semibold text-amber-900 mb-2">📝 Description de la section</h4>
+                    <h4 className="font-semibold text-amber-900 mb-2">{tr("📝 Description de la section")}</h4>
                     <p className="text-amber-800">{section.description}</p>
                   </div>
 
                   {/* Reference */}
                   <div className="bg-amber-50 rounded-lg p-4 border-l-4 border-amber-500">
-                    <h4 className="font-semibold text-amber-900 mb-2">📖 Référence historique</h4>
+                    <h4 className="font-semibold text-amber-900 mb-2">{tr("📖 Référence historique")}</h4>
                     <p className="text-amber-800 italic">{section.reference}</p>
                   </div>
 
                   {/* Text Editor */}
                   <div>
                     <label className="block text-sm font-semibold text-gray-700 mb-2">
-                      Votre histoire - {section.title}
+                      {tr("Votre histoire -")}{" "}{section.title}
                     </label>
                     <textarea
                       value={section.content}
                       onChange={(e) => handleContentChange(section.id, e.target.value)}
-                      placeholder={`Racontez votre histoire pour cette section...\n\nExemple : ${section.description}`}
+                      placeholder={`${tr("Racontez votre histoire pour cette section...")}\n\n${tr("Exemple :")} ${tr(section.description)}`}
                       className="w-full min-h-[300px] px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-amber-500 focus:border-transparent resize-y font-serif text-gray-700 leading-relaxed"
                     />
                     <div className="mt-2 flex flex-col gap-2">
                       <p className="text-sm text-gray-500">
-                        {section.content.length} caractères {section.content.length < 50 && '(minimum 50 pour publier)'}
+                        {section.content.length}{" "}{tr("caractères")}{" "}{section.content.length < 50 && '(minimum 50 pour publier)'}
                       </p>
                       <div className="flex flex-wrap gap-3">
                         <button
@@ -576,7 +575,7 @@ export default function ARetenir() {
                           disabled={saving}
                           className="px-4 py-2 bg-amber-600 text-white rounded-lg hover:bg-amber-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed font-semibold"
                         >
-                          {saving ? '⏳ Sauvegarde...' : '💾 Sauvegarder brouillon'}
+                          {saving ? tr("⏳ Sauvegarde...") : tr("💾 Sauvegarder brouillon")}
                         </button>
                         {canPublishSection(section.id) && !isSectionPublished(section.id) && (
                           <button
@@ -584,7 +583,7 @@ export default function ARetenir() {
                             disabled={saving || !section.content || section.content.length < 50}
                             className="px-4 py-2 bg-gradient-to-r from-green-600 to-emerald-600 text-white rounded-lg hover:from-green-700 hover:to-emerald-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed font-semibold shadow-lg"
                           >
-                            ✨ Publier dans l'Histoire de l'Humanité
+                            {tr("✨ Publier dans l'Histoire de l'Humanité")}
                           </button>
                         )}
                         {isSectionPublished(section.id) && (
@@ -594,13 +593,13 @@ export default function ARetenir() {
                               disabled={saving || !section.content || section.content.length < 50}
                               className="px-4 py-2 bg-gradient-to-r from-amber-600 to-orange-600 text-white rounded-lg hover:from-amber-700 hover:to-orange-700 transition-colors disabled:opacity-50 font-semibold shadow-lg"
                             >
-                              🔄 Republier (mettre à jour)
+                              {tr("🔄 Republier (mettre à jour)")}
                             </button>
                             <button
                               onClick={() => handleDeletePublication(section.id)}
                               className="px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition-colors font-semibold"
                             >
-                              🗑️ Supprimer la publication
+                              {tr("🗑️ Supprimer la publication")}
                             </button>
                           </>
                         )}
@@ -611,11 +610,11 @@ export default function ARetenir() {
                   {/* Upload Photos */}
                   <div>
                     <label className="block text-sm font-semibold text-gray-700 mb-2">
-                      📷 Photos
+                      {tr("📷 Photos")}
                     </label>
                     <div className="flex items-center gap-4 mb-4">
                       <label className="cursor-pointer px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors font-semibold">
-                        {uploading[`${section.id}-photo`] ? '⏳ Upload...' : '📷 Ajouter une photo'}
+                        {uploading[`${section.id}-photo`] ? tr("⏳ Upload...") : tr("📷 Ajouter une photo")}
                         <input
                           type="file"
                           accept="image/*"
@@ -660,11 +659,11 @@ export default function ARetenir() {
                   {/* Upload Videos */}
                   <div>
                     <label className="block text-sm font-semibold text-gray-700 mb-2">
-                      🎥 Vidéos (maximum 1 minute)
+                      {tr("🎥 Vidéos (maximum 1 minute)")}
                     </label>
                     <div className="flex items-center gap-4 mb-4">
                       <label className="cursor-pointer px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors font-semibold">
-                        {uploading[`${section.id}-video`] ? '⏳ Upload...' : '🎥 Ajouter une vidéo'}
+                        {uploading[`${section.id}-video`] ? tr("⏳ Upload...") : tr("🎥 Ajouter une vidéo")}
                         <input
                           type="file"
                           accept="video/*"
@@ -677,7 +676,7 @@ export default function ARetenir() {
                             vid.onloadedmetadata = () => {
                               URL.revokeObjectURL(vid.src);
                               if (vid.duration > 10) {
-                                toast.error('La vidéo ne doit pas dépasser 1 minute.');
+                                toast.error(tr("La vidéo ne doit pas dépasser 1 minute."));
                                 e.target.value = '';
                                 return;
                               }
@@ -689,7 +688,7 @@ export default function ARetenir() {
                           disabled={uploading[`${section.id}-video`]}
                         />
                       </label>
-                      <span className="text-sm text-gray-500">Max 1 minute</span>
+                      <span className="text-sm text-gray-500">{tr("Max 1 minute")}</span>
                     </div>
                     {section.videos && section.videos.length > 0 && (
                       <div className="space-y-4 mb-4">
@@ -724,31 +723,31 @@ export default function ARetenir() {
 
         {/* Footer Info */}
         <div className="mt-12 bg-white rounded-xl shadow-lg p-6 border-t-4 border-amber-500">
-          <h3 className="text-xl font-bold text-gray-900 mb-3">💡 Conseils pour raconter votre histoire</h3>
+          <h3 className="text-xl font-bold text-gray-900 mb-3">{tr("💡 Conseils pour raconter votre histoire")}</h3>
           <ul className="space-y-2 text-gray-700">
             <li className="flex items-start">
               <span className="text-amber-600 mr-2">•</span>
-              <span>Soyez authentique et sincère dans vos récits</span>
+              <span>{tr("Soyez authentique et sincère dans vos récits")}</span>
             </li>
             <li className="flex items-start">
               <span className="text-amber-600 mr-2">•</span>
-              <span>Incluez des détails significatifs et des moments marquants</span>
+              <span>{tr("Incluez des détails significatifs et des moments marquants")}</span>
             </li>
             <li className="flex items-start">
               <span className="text-amber-600 mr-2">•</span>
-              <span>Mentionnez les personnes qui ont influencé votre vie</span>
+              <span>{tr("Mentionnez les personnes qui ont influencé votre vie")}</span>
             </li>
             <li className="flex items-start">
               <span className="text-amber-600 mr-2">•</span>
-              <span>Partagez les valeurs et les enseignements que vous souhaitez transmettre</span>
+              <span>{tr("Partagez les valeurs et les enseignements que vous souhaitez transmettre")}</span>
             </li>
             <li className="flex items-start">
               <span className="text-amber-600 mr-2">•</span>
-              <span>Vous pouvez ajouter des photos et des vidéos (max 5 minutes) pour illustrer votre histoire</span>
+              <span>{tr("Vous pouvez ajouter des photos et des vidéos (max 5 minutes) pour illustrer votre histoire")}</span>
             </li>
             <li className="flex items-start">
               <span className="text-amber-600 mr-2">•</span>
-              <span>Vous pouvez revenir modifier vos histoires à tout moment</span>
+              <span>{tr("Vous pouvez revenir modifier vos histoires à tout moment")}</span>
             </li>
           </ul>
         </div>

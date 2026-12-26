@@ -1,3 +1,4 @@
+import { useTraduction } from "../i18n/traduction";
 import BoutonRetour from '../components/BoutonRetour';
 import PublicationsRegion from "../components/PublicationsRegion";
 import { useState, useEffect } from 'react';
@@ -52,6 +53,7 @@ interface RegionComment {
 }
 
 export default function Guinee() {
+  const { tr } = useTraduction()
   const [userData, setUserData] = useState<UserData | null>(null);
   const [groups, setGroups] = useState<RegionGroup[]>([]);
   const [loading, setLoading] = useState(true);
@@ -166,14 +168,14 @@ export default function Guinee() {
       
       const data = await response.json().catch(() => ({}));
       if (response.ok && data.success) {
-        alert('Vous avez rejoint le Organisation !');
+        alert(tr("Vous avez rejoint le Organisation !"));
         loadGroups();
       } else {
         alert(data.message || 'Erreur lors de l\'adhésion au Organisation');
       }
     } catch (error) {
       console.error('Erreur:', error);
-      alert('Erreur lors de l\'adhésion au Organisation');
+      alert(tr("Erreur lors de l'adhésion au Organisation"));
     }
   };
 
@@ -204,7 +206,7 @@ export default function Guinee() {
       
       const data = await response.json().catch(() => ({}));
       if (response.ok && data.success) {
-        alert('Publication créée avec succès !');
+        alert(tr("Publication créée avec succès !"));
         setNewPost({ content: '', type: 'text', mediaFile: null, location: '', tags: [''] });
         loadGroups();
       } else {
@@ -212,7 +214,7 @@ export default function Guinee() {
       }
     } catch (error) {
       console.error('Erreur:', error);
-      alert('Erreur lors de la création de la publication');
+      alert(tr("Erreur lors de la création de la publication"));
     }
   };
 
@@ -234,7 +236,7 @@ export default function Guinee() {
       
       const data = await response.json().catch(() => ({}));
       if (response.ok && data.success) {
-        alert('Événement créé avec succès !');
+        alert(tr("Événement créé avec succès !"));
         setPublications(n => n + 1);
       setShowEventForm(false);
         setNewEvent({ title: '', description: '', date: '', time: '', location: '', maxParticipants: 50, type: 'cultural' });
@@ -244,7 +246,7 @@ export default function Guinee() {
       }
     } catch (error) {
       console.error('Erreur:', error);
-      alert('Erreur lors de la création de l\'événement');
+      alert(tr("Erreur lors de la création de l'événement"));
     }
   };
 
@@ -266,7 +268,7 @@ export default function Guinee() {
       
       const data = await response.json().catch(() => ({}));
       if (response.ok && data.success) {
-        alert('Annonce créée avec succès !');
+        alert(tr("Annonce créée avec succès !"));
         setPublications(n => n + 1);
       setShowAnnouncementForm(false);
         setNewAnnouncement({ title: '', content: '', priority: 'normal', category: 'general' });
@@ -276,7 +278,7 @@ export default function Guinee() {
       }
     } catch (error) {
       console.error('Erreur:', error);
-      alert('Erreur lors de la création de l\'annonce');
+      alert(tr("Erreur lors de la création de l'annonce"));
     }
   };
 
@@ -285,7 +287,7 @@ export default function Guinee() {
       <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <BoutonRetour forme="sombre" className="absolute top-3 left-2" />
         <div className="flex items-center justify-center h-64">
-          <div className="text-lg text-gray-600">Chargement de la Guinée...</div>
+          <div className="text-lg text-gray-600">{tr("Chargement de la Guinée...")}</div>
         </div>
       </div>
     );
@@ -299,15 +301,15 @@ export default function Guinee() {
         onClick={() => window.history.back()}
         className="mb-6 px-4 py-2 bg-gray-100 hover:bg-gray-200 text-gray-700 font-medium rounded-lg transition-colors duration-200 flex items-center gap-2 whitespace-nowrap shrink-0"
       >
-        ← Retour
+        {tr("← Retour")}
       </button>
 
       <div className="bg-white rounded-xl shadow-sm border-l-4 border-l-blue-500 border border-slate-200 p-6 hover:shadow-md transition-shadow duration-200">
         <div className="flex items-center gap-4 mb-6">
           <div className="text-4xl">🌊</div>
           <div>
-            <h1 className="text-3xl font-bold text-gray-900">Guinée</h1>
-            <p className="text-gray-600">Rencontrez les habitants de votre région pour échanger par écrit, vidéo et audio</p>
+            <h1 className="text-3xl font-bold text-gray-900">{tr("Guinée")}</h1>
+            <p className="text-gray-600">{tr("Rencontrez les habitants de votre région pour échanger par écrit, vidéo et audio")}</p>
           </div>
         </div>
         
@@ -315,23 +317,23 @@ export default function Guinee() {
         <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
           <div className="bg-blue-50 rounded-lg p-4 text-center">
             <div className="text-2xl font-bold text-blue-600 mb-1">{groups.length}</div>
-            <div className="text-sm text-blue-800">Groupes actifs</div>
+            <div className="text-sm text-blue-800">{tr("Groupes actifs")}</div>
           </div>
           <div className="bg-green-50 rounded-lg p-4 text-center">
             <div className="text-2xl font-bold text-green-600 mb-1">
               {groups.reduce((total, g) => total + g.members.length, 0)}
             </div>
-            <div className="text-sm text-green-800">Membres</div>
+            <div className="text-sm text-green-800">{tr("Membres")}</div>
           </div>
           <div className="bg-purple-50 rounded-lg p-4 text-center">
             <div className="text-2xl font-bold text-purple-600 mb-1">
               {groups.reduce((total, g) => total + g.posts.length, 0)}
             </div>
-            <div className="text-sm text-purple-800">Publications</div>
+            <div className="text-sm text-purple-800">{tr("Publications")}</div>
           </div>
           <div className="bg-orange-50 rounded-lg p-4 text-center">
             <div className="text-2xl font-bold text-orange-600 mb-1">3</div>
-            <div className="text-sm text-orange-800">Villes principales</div>
+            <div className="text-sm text-orange-800">{tr("Villes principales")}</div>
           </div>
         </div>
 
@@ -341,13 +343,13 @@ export default function Guinee() {
             onClick={() => setShowEventForm(true)}
             className="px-6 py-3 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors duration-200 flex items-center gap-2"
           >
-            📅 Organiser un Événement
+            {tr("📅 Organiser un Événement")}
           </button>
           <button
             onClick={() => setShowAnnouncementForm(true)}
             className="px-6 py-3 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors duration-200 flex items-center gap-2"
           >
-            📢 Publier une Annonce
+            {tr("📢 Publier une Annonce")}
           </button>
         </div>
 
@@ -355,26 +357,26 @@ export default function Guinee() {
 
         {/* Informations sur la région */}
         <div className="bg-gradient-to-r from-blue-50 to-blue-100 rounded-lg p-6 mb-6">
-          <h3 className="text-lg font-semibold text-blue-900 mb-3">🇬🇳 À propos de la Guinée</h3>
+          <h3 className="text-lg font-semibold text-blue-900 mb-3">{tr("🇬🇳 À propos de la Guinée")}</h3>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm text-blue-800">
             <div>
-              <h4 className="font-medium mb-2">Villes principales :</h4>
+              <h4 className="font-medium mb-2">{tr("Villes principales :")}</h4>
               <ul className="space-y-1">
-                <li>• Conakry (capitale)</li>
-                <li>• Kankan</li>
-                <li>• Nzérékoré</li>
-                <li>• Labé</li>
-                <li>• Kindia</li>
+                <li>{tr("• Conakry (capitale)")}</li>
+                <li>{tr("• Kankan")}</li>
+                <li>{tr("• Nzérékoré")}</li>
+                <li>{tr("• Labé")}</li>
+                <li>{tr("• Kindia")}</li>
               </ul>
             </div>
             <div>
-              <h4 className="font-medium mb-2">Caractéristiques :</h4>
+              <h4 className="font-medium mb-2">{tr("Caractéristiques :")}</h4>
               <ul className="space-y-1">
-                <li>• Quatre régions naturelles</li>
-                <li>• Côte atlantique</li>
-                <li>• Sources des fleuves Niger, Sénégal et Gambie</li>
-                <li>• Agriculture et mines</li>
-                <li>• Indépendance le 2 octobre 1958</li>
+                <li>{tr("• Quatre régions naturelles")}</li>
+                <li>{tr("• Côte atlantique")}</li>
+                <li>{tr("• Sources des fleuves Niger, Sénégal et Gambie")}</li>
+                <li>{tr("• Agriculture et mines")}</li>
+                <li>{tr("• Indépendance le 2 octobre 1958")}</li>
               </ul>
             </div>
           </div>
@@ -383,34 +385,34 @@ export default function Guinee() {
         {/* Formulaire d'événement */}
         {showEventForm && (
           <div className="bg-green-50 rounded-lg p-6 mb-6">
-            <h3 className="text-xl font-semibold text-gray-900 mb-4">Organiser un événement</h3>
+            <h3 className="text-xl font-semibold text-gray-900 mb-4">{tr("Organiser un événement")}</h3>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">Titre de l'événement</label>
+                <label className="block text-sm font-medium text-gray-700 mb-2">{tr("Titre de l'événement")}</label>
                 <input
                   type="text"
                   value={newEvent.title}
                   onChange={(e) => setNewEvent({...newEvent, title: e.target.value})}
                   className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent"
-                  placeholder="Ex: Festival culturel de Conakry"
+                  placeholder={tr("Ex: Festival culturel de Conakry")}
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">Type d'événement</label>
+                <label className="block text-sm font-medium text-gray-700 mb-2">{tr("Type d'événement")}</label>
                 <select
                   value={newEvent.type}
                   onChange={(e) => setNewEvent({...newEvent, type: e.target.value})}
                   className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent"
                 >
-                  <option value="cultural">Culturel</option>
-                  <option value="sport">Sportif</option>
-                  <option value="business">Business</option>
-                  <option value="social">Social</option>
-                  <option value="educational">Éducatif</option>
+                  <option value="cultural">{tr("Culturel")}</option>
+                  <option value="sport">{tr("Sportif")}</option>
+                  <option value="business">{tr("Business")}</option>
+                  <option value="social">{tr("Social")}</option>
+                  <option value="educational">{tr("Éducatif")}</option>
                 </select>
               </div>
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">Date</label>
+                <label className="block text-sm font-medium text-gray-700 mb-2">{tr("Date")}</label>
                 <input
                   type="date"
                   value={newEvent.date}
@@ -419,7 +421,7 @@ export default function Guinee() {
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">Heure</label>
+                <label className="block text-sm font-medium text-gray-700 mb-2">{tr("Heure")}</label>
                 <input
                   type="time"
                   value={newEvent.time}
@@ -428,17 +430,17 @@ export default function Guinee() {
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">Lieu</label>
+                <label className="block text-sm font-medium text-gray-700 mb-2">{tr("Lieu")}</label>
                 <input
                   type="text"
                   value={newEvent.location}
                   onChange={(e) => setNewEvent({...newEvent, location: e.target.value})}
                   className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent"
-                  placeholder="Ex: Palais du Peuple, Conakry"
+                  placeholder={tr("Ex: Palais du Peuple, Conakry")}
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">Nombre max de participants</label>
+                <label className="block text-sm font-medium text-gray-700 mb-2">{tr("Nombre max de participants")}</label>
                 <input
                   type="number"
                   value={newEvent.maxParticipants}
@@ -449,13 +451,13 @@ export default function Guinee() {
                 />
               </div>
               <div className="md:col-span-2">
-                <label className="block text-sm font-medium text-gray-700 mb-2">Description</label>
+                <label className="block text-sm font-medium text-gray-700 mb-2">{tr("Description")}</label>
                 <textarea
                   value={newEvent.description}
                   onChange={(e) => setNewEvent({...newEvent, description: e.target.value})}
                   className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent"
                   rows={3}
-                  placeholder="Description de l'événement..."
+                  placeholder={tr("Description de l'événement...")}
                 />
               </div>
             </div>
@@ -464,13 +466,13 @@ export default function Guinee() {
                 onClick={createEvent}
                 className="px-6 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors duration-200"
               >
-                📅 Créer l'Événement
+                {tr("📅 Créer l'Événement")}
               </button>
               <button
                 onClick={() => setShowEventForm(false)}
                 className="px-6 py-2 bg-gray-500 text-white rounded-lg hover:bg-gray-600 transition-colors duration-200"
               >
-                ❌ Annuler
+                {tr("❌ Annuler")}
               </button>
             </div>
           </div>
@@ -479,53 +481,53 @@ export default function Guinee() {
         {/* Formulaire d'annonce */}
         {showAnnouncementForm && (
           <div className="bg-purple-50 rounded-lg p-6 mb-6">
-            <h3 className="text-xl font-semibold text-gray-900 mb-4">Publier une annonce</h3>
+            <h3 className="text-xl font-semibold text-gray-900 mb-4">{tr("Publier une annonce")}</h3>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">Titre de l'annonce</label>
+                <label className="block text-sm font-medium text-gray-700 mb-2">{tr("Titre de l'annonce")}</label>
                 <input
                   type="text"
                   value={newAnnouncement.title}
                   onChange={(e) => setNewAnnouncement({...newAnnouncement, title: e.target.value})}
                   className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
-                  placeholder="Ex: Réunion communautaire"
+                  placeholder={tr("Ex: Réunion communautaire")}
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">Catégorie</label>
+                <label className="block text-sm font-medium text-gray-700 mb-2">{tr("Catégorie")}</label>
                 <select
                   value={newAnnouncement.category}
                   onChange={(e) => setNewAnnouncement({...newAnnouncement, category: e.target.value})}
                   className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
                 >
-                  <option value="general">Général</option>
-                  <option value="urgent">Urgent</option>
-                  <option value="business">Business</option>
-                  <option value="social">Social</option>
-                  <option value="cultural">Culturel</option>
+                  <option value="general">{tr("Général")}</option>
+                  <option value="urgent">{tr("Urgent")}</option>
+                  <option value="business">{tr("Business")}</option>
+                  <option value="social">{tr("Social")}</option>
+                  <option value="cultural">{tr("Culturel")}</option>
                 </select>
               </div>
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">Priorité</label>
+                <label className="block text-sm font-medium text-gray-700 mb-2">{tr("Priorité")}</label>
                 <select
                   value={newAnnouncement.priority}
                   onChange={(e) => setNewAnnouncement({...newAnnouncement, priority: e.target.value})}
                   className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
                 >
-                  <option value="low">Faible</option>
-                  <option value="normal">Normale</option>
-                  <option value="high">Élevée</option>
-                  <option value="urgent">Urgente</option>
+                  <option value="low">{tr("Faible")}</option>
+                  <option value="normal">{tr("Normale")}</option>
+                  <option value="high">{tr("Élevée")}</option>
+                  <option value="urgent">{tr("Urgente")}</option>
                 </select>
               </div>
               <div className="md:col-span-2">
-                <label className="block text-sm font-medium text-gray-700 mb-2">Contenu</label>
+                <label className="block text-sm font-medium text-gray-700 mb-2">{tr("Contenu")}</label>
                 <textarea
                   value={newAnnouncement.content}
                   onChange={(e) => setNewAnnouncement({...newAnnouncement, content: e.target.value})}
                   className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
                   rows={4}
-                  placeholder="Contenu de l'annonce..."
+                  placeholder={tr("Contenu de l'annonce...")}
                 />
               </div>
             </div>
@@ -534,13 +536,13 @@ export default function Guinee() {
                 onClick={createAnnouncement}
                 className="px-6 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors duration-200"
               >
-                📢 Publier l'Annonce
+                {tr("📢 Publier l'Annonce")}
               </button>
               <button
                 onClick={() => setShowAnnouncementForm(false)}
                 className="px-6 py-2 bg-gray-500 text-white rounded-lg hover:bg-gray-600 transition-colors duration-200"
               >
-                ❌ Annuler
+                {tr("❌ Annuler")}
               </button>
             </div>
           </div>
@@ -556,7 +558,7 @@ export default function Guinee() {
                   <p className="text-sm text-gray-600">{group.region}</p>
                 </div>
                 <div className="text-sm text-gray-500">
-                  {group.members.length} membres
+                  {group.members.length}{" "}{tr("membres")}
                 </div>
               </div>
               
@@ -582,14 +584,14 @@ export default function Guinee() {
                   onClick={() => setSelectedGroup(group)}
                   className="flex-1 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors duration-200 text-sm"
                 >
-                  💬 Discussions
+                  {tr("💬 Discussions")}
                 </button>
                 {!group.members.find(m => m.numeroH === userData?.numeroH) && (
                   <button
                     onClick={() => joinGroup(group.id)}
                     className="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors duration-200 text-sm"
                   >
-                    ➕ Rejoindre
+                    {tr("➕ Rejoindre")}
                   </button>
                 )}
               </div>
@@ -602,70 +604,70 @@ export default function Guinee() {
           <div className="mt-8 bg-gray-50 rounded-lg p-6">
             <div className="flex flex-wrap justify-between items-center mb-4 gap-3">
               <h3 className="text-lg font-semibold text-gray-900">
-                💬 Discussions - {selectedGroup.name}
+                {tr("💬 Discussions -")}{" "}{selectedGroup.name}
               </h3>
               <button
                 onClick={() => setSelectedGroup(null)}
                 className="px-3 py-1 bg-gray-500 text-white rounded-lg hover:bg-gray-600 text-sm"
               >
-                ✕ Fermer
+                {tr("✕ Fermer")}
               </button>
             </div>
             
             {/* Formulaire de publication */}
             <div className="bg-white rounded-lg p-4 mb-4">
-              <h4 className="font-medium text-gray-900 mb-3">Publier quelque chose</h4>
+              <h4 className="font-medium text-gray-900 mb-3">{tr("Publier quelque chose")}</h4>
               <div className="space-y-3">
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">Type de contenu</label>
+                  <label className="block text-sm font-medium text-gray-700 mb-2">{tr("Type de contenu")}</label>
                   <select
                     value={newPost.type}
                     onChange={(e) => setNewPost({...newPost, type: e.target.value as typeof newPost.type})}
                     className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                   >
-                    <option value="text">📝 Texte</option>
-                    <option value="image">🖼️ Image</option>
-                    <option value="video">🎥 Vidéo</option>
-                    <option value="audio">🎵 Audio</option>
+                    <option value="text">{tr("📝 Texte")}</option>
+                    <option value="image">{tr("🖼️ Image")}</option>
+                    <option value="video">{tr("🎥 Vidéo")}</option>
+                    <option value="audio">{tr("🎵 Audio")}</option>
                   </select>
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">Contenu</label>
+                  <label className="block text-sm font-medium text-gray-700 mb-2">{tr("Contenu")}</label>
                   <textarea
                     value={newPost.content}
                     onChange={(e) => setNewPost({...newPost, content: e.target.value})}
                     className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                     rows={3}
-                    placeholder="Partagez vos idées..."
+                    placeholder={tr("Partagez vos idées...")}
                   />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">Localisation (optionnel)</label>
+                  <label className="block text-sm font-medium text-gray-700 mb-2">{tr("Localisation (optionnel)")}</label>
                   <input
                     type="text"
                     value={newPost.location}
                     onChange={(e) => setNewPost({...newPost, location: e.target.value})}
                     className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                    placeholder="Ex: Conakry, Kindia..."
+                    placeholder={tr("Ex: Conakry, Kindia...")}
                   />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">Tags (séparés par des virgules)</label>
+                  <label className="block text-sm font-medium text-gray-700 mb-2">{tr("Tags (séparés par des virgules)")}</label>
                   <input
                     type="text"
                     value={newPost.tags.join(', ')}
                     onChange={(e) => setNewPost({...newPost, tags: e.target.value.split(',').map(tag => tag.trim()).filter(tag => tag)})}
                     className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                    placeholder="culture, tradition, événement..."
+                    placeholder={tr("culture, tradition, événement...")}
                   />
                 </div>
                 {newPost.type === 'audio' && (
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-2">Message vocal</label>
+                    <label className="block text-sm font-medium text-gray-700 mb-2">{tr("Message vocal")}</label>
                     {newPost.mediaFile ? (
                       <div className="flex items-center gap-2 px-3 py-2 bg-green-50 border border-green-200 rounded-lg">
-                        <span className="text-sm text-green-700 flex-1">🎙️ Audio prêt</span>
-                        <button type="button" onClick={() => setNewPost({...newPost, mediaFile: null})} className="text-red-500 hover:text-red-700 text-xs font-medium">✕ Annuler</button>
+                        <span className="text-sm text-green-700 flex-1">{tr("🎙️ Audio prêt")}</span>
+                        <button type="button" onClick={() => setNewPost({...newPost, mediaFile: null})} className="text-red-500 hover:text-red-700 text-xs font-medium">{tr("✕ Annuler")}</button>
                       </div>
                     ) : (
                       <AudioRecorder maxDuration={10} onAudioRecorded={(blob) => {
@@ -677,7 +679,7 @@ export default function Guinee() {
                 )}
                 {newPost.type !== 'text' && newPost.type !== 'audio' && (
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-2">Fichier média</label>
+                    <label className="block text-sm font-medium text-gray-700 mb-2">{tr("Fichier média")}</label>
                     <input
                       type="file"
                       accept={newPost.type === 'image' ? 'image/*' : 'video/*'}
@@ -690,7 +692,7 @@ export default function Guinee() {
                   onClick={createPost}
                   className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors duration-200"
                 >
-                  📤 Publier
+                  {tr("📤 Publier")}
                 </button>
               </div>
             </div>
@@ -759,7 +761,7 @@ export default function Guinee() {
                   {post.mediaUrl && (
                     <div className="mb-3">
                       {post.type === 'image' && (
-                        <img src={post.mediaUrl} alt="Média" className="max-w-full h-auto rounded-lg" />
+                        <img src={post.mediaUrl} alt={tr("Média")} className="max-w-full h-auto rounded-lg" />
                       )}
                       {post.type === 'video' && (
                         <video src={post.mediaUrl} controls className="max-w-full h-auto rounded-lg" />
@@ -773,7 +775,7 @@ export default function Guinee() {
                   {/* Commentaires */}
                   {post.comments.length > 0 && (
                     <div className="border-t pt-3 mt-3">
-                      <h6 className="font-medium text-gray-900 mb-2">Commentaires</h6>
+                      <h6 className="font-medium text-gray-900 mb-2">{tr("Commentaires")}</h6>
                       {post.comments.map((comment) => (
                         <div key={comment.id} className="bg-gray-50 rounded-lg p-3 mb-2">
                           <div className="flex justify-between items-start">
@@ -792,8 +794,8 @@ export default function Guinee() {
               
               {selectedGroup.posts.length === 0 && (
                 <div className="text-center text-gray-500 py-8">
-                  <p>Aucune publication pour le moment.</p>
-                  <p>Soyez le premier à partager quelque chose !</p>
+                  <p>{tr("Aucune publication pour le moment.")}</p>
+                  <p>{tr("Soyez le premier à partager quelque chose !")}</p>
                 </div>
               )}
             </div>

@@ -1,7 +1,7 @@
 // Qui peut présenter une personne en difficulté (Zakat, Solidarité) — règle de la
 // propriétaire : ce sont ceux qui connaissent les gens sur place.
 //  - les 3 chefs d'une famille (Patriarche, Porte-parole, Délégué), pour leur famille ;
-//  - les imams d'une mosquée approuvée par l'admin ;
+//  - les imams validés par l'admin (mosquée approuvée, ou réseau des imams) ;
 //  - les chefs d'un quartier ou d'une sous-préfecture.
 // L'admin peut aussi ajouter quelqu'un et retirer une fiche.
 import { Op } from 'sequelize';
@@ -32,6 +32,18 @@ export async function groupesDuResponsable(user) {
     { replacements: { moi }, type: sequelize.QueryTypes.SELECT }
   );
   for (const m of mosquees) groupes.push({ cle: `mosquee:${m.code}`, type: 'mosquee', nom: m.nom });
+
+  // Imam sans gestion de mosquée, validé dans Admin → Réseaux
+  if (!mosquees.length) {
+    const [imam] = await sequelize.query(
+      `SELECT nom_mosquee AS nom FROM imam_network_profiles WHERE numero_h = :moi AND statut = 'approved' AND is_active = true
+       UNION ALL
+       SELECT nom_structure FROM pro_network_profiles WHERE numero_h = :moi AND pro_type = 'imam' AND statut = 'approved' AND is_active = true
+       LIMIT 1`,
+      { replacements: { moi }, type: sequelize.QueryTypes.SELECT }
+    );
+    if (imam) groupes.push({ cle: `imam:${moi}`, type: 'mosquee', nom: imam.nom });
+  }
 
   const quartiers = await QuartierFund.findAll({
     where: { isActive: true, [Op.or]: [{ chef1NumeroH: moi }, { chef2NumeroH: moi }, { chef3NumeroH: moi }] },

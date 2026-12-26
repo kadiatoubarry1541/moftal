@@ -1,3 +1,4 @@
+import { useTraduction } from "../i18n/traduction";
 import { useState } from 'react'
 
 interface Reaction {
@@ -16,6 +17,7 @@ interface MediaReactionsProps {
 }
 
 export function MediaReactions({ reactions, onAddReaction }: MediaReactionsProps) {
+  const { tr } = useTraduction()
   const [showCommentForm, setShowCommentForm] = useState(false)
   const [commentText, setCommentText] = useState('')
   const [memberSession] = useState(() => {
@@ -105,7 +107,7 @@ export function MediaReactions({ reactions, onAddReaction }: MediaReactionsProps
             <textarea
               value={commentText}
               onChange={(e) => setCommentText(e.target.value)}
-              placeholder="Laissez un commentaire..."
+              placeholder={tr("Laissez un commentaire...")}
               className="w-full p-4 border-2 border-gray-200 rounded-xl text-base resize-y min-h-20 font-inherit transition-colors duration-300 focus:outline-none focus:border-indigo-500"
               rows={3}
             />
@@ -115,7 +117,7 @@ export function MediaReactions({ reactions, onAddReaction }: MediaReactionsProps
                 onClick={handleComment}
                 disabled={!commentText.trim()}
               >
-                Publier
+                {tr("Publier")}
               </button>
               <button 
                 className="bg-sky-600 text-white border-none px-5 py-3 rounded-full cursor-pointer font-medium transition-all duration-300 hover:bg-sky-700 hover:-translate-y-0.5"
@@ -124,7 +126,7 @@ export function MediaReactions({ reactions, onAddReaction }: MediaReactionsProps
                   setCommentText('')
                 }}
               >
-                Annuler
+                {tr("Annuler")}
               </button>
             </div>
           </div>
@@ -135,7 +137,7 @@ export function MediaReactions({ reactions, onAddReaction }: MediaReactionsProps
       {comments.length > 0 && (
         <div className="bg-white rounded-xl p-5 border border-gray-200">
           <h4 className="m-0 mb-5 text-gray-800 text-lg border-b-2 border-gray-200 pb-3">
-            Commentaires ({comments.length})
+            {tr("Commentaires (")}{comments.length})
           </h4>
           {comments.map(comment => (
             <div key={comment.id} className="py-4 border-b border-gray-100 last:border-b-0">
@@ -158,13 +160,13 @@ export function MediaReactions({ reactions, onAddReaction }: MediaReactionsProps
       {!memberSession && (
         <div className="text-center p-8 bg-white rounded-xl border-2 border-dashed border-gray-200">
           <p className="m-0 mb-5 text-gray-600 text-base">
-            Connectez-vous en tant que membre pour réagir et commenter
+            {tr("Connectez-vous en tant que membre pour réagir et commenter")}
           </p>
           <a 
             href="/login-membre" 
             className="bg-gradient-to-r from-indigo-500 to-purple-600 text-white no-underline px-6 py-3 rounded-full font-medium transition-all duration-300 inline-block hover:-translate-y-0.5 hover:shadow-lg"
           >
-            Se connecter
+            {tr("Se connecter")}
           </a>
         </div>
       )}

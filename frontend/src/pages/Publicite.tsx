@@ -1,3 +1,4 @@
+import { useTraduction } from "../i18n/traduction";
 import { useState, useEffect, useRef } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { getSessionUser, isMasterAdmin } from '../utils/auth'
@@ -37,6 +38,7 @@ const STATUT_INFO: Record<string, { label: string; bg: string; text: string }> =
 }
 
 export default function Publicite() {
+  const { tr } = useTraduction()
   const navigate = useNavigate()
   const token = localStorage.getItem('token')
   const fileRef = useRef<HTMLInputElement>(null)
@@ -108,7 +110,7 @@ export default function Publicite() {
       setOnglet('mes-publicites')
       chargerMesPublicites()
     } catch {
-      setErreur('Erreur de connexion.')
+      setErreur(tr("Erreur de connexion."))
     } finally {
       setLoading(false)
     }
@@ -124,7 +126,7 @@ export default function Publicite() {
       if (!d.success) { alert(d.message || 'Erreur.'); return }
       chargerMesPublicites()
     } catch {
-      alert('Erreur de connexion.')
+      alert(tr("Erreur de connexion."))
     }
   }
 
@@ -161,7 +163,7 @@ export default function Publicite() {
   }
 
   async function retirerPublicite(id: string) {
-    if (!confirm('Retirer cette publicité ?')) return
+    if (!confirm(tr("Retirer cette publicité ?"))) return
     try {
       const res = await fetch(`${API}/api/publicites/${id}`, {
         method: 'DELETE',
@@ -172,7 +174,7 @@ export default function Publicite() {
         alert(data.message || 'Le retrait a échoué. Réessayez.')
       }
     } catch {
-      alert('Le retrait a échoué : vérifiez votre connexion.')
+      alert(tr("Le retrait a échoué : vérifiez votre connexion."))
     }
     chargerMesPublicites()
   }
@@ -188,7 +190,7 @@ export default function Publicite() {
         <div className="max-w-2xl mx-auto px-4 min-h-14 py-1.5 flex items-center gap-3">
           <button onClick={() => navigate(-1)} className="w-8 h-8 flex items-center justify-center rounded-lg text-gray-500 hover:bg-gray-100">←</button>
           <div className="h-5 w-px bg-gray-200" />
-          <h1 className="font-bold text-gray-800">Publicité</h1>
+          <h1 className="font-bold text-gray-800">{tr("Publicité")}</h1>
         </div>
       </header>
 
@@ -202,7 +204,7 @@ export default function Publicite() {
           ] as const).map(t => (
             <button key={t.id} onClick={() => setOnglet(t.id)}
               className={`flex-1 py-3 text-sm font-bold transition-all ${onglet === t.id ? 'bg-emerald-600 text-white' : 'text-gray-500 hover:text-gray-700'}`}>
-              {t.label}
+              {tr(t.label)}
             </button>
           ))}
         </div>
@@ -211,24 +213,24 @@ export default function Publicite() {
         {onglet === 'publier' && (
           <>
             <div className="bg-emerald-50 border border-emerald-200 rounded-2xl p-4">
-              <div className="flex items-center justify-between mb-2">
-                <p className="font-bold text-emerald-900">{admin ? 'Publication administrateur' : 'Prix de publication'}</p>
+              <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 mb-2">
+                <p className="font-bold text-emerald-900">{admin ? tr("Publication administrateur") : tr("Prix de publication")}</p>
                 {!admin && prix !== null && (
-                  <span className="text-2xl font-black text-emerald-700">{fmt(prix)}<span className="text-sm font-semibold">/mois</span></span>
+                  <span className="text-2xl font-black text-emerald-700 whitespace-nowrap">{fmt(prix)}<span className="text-sm font-semibold">{tr("/mois")}</span></span>
                 )}
               </div>
               {admin ? (
                 <ul className="text-sm text-emerald-700 space-y-1">
-                  <li>• Votre publicité défile sur la page Famille</li>
-                  <li>• Publiée immédiatement, sans approbation ni paiement</li>
-                  <li>• Aucune limite : publiez autant de publicités que vous voulez</li>
+                  <li>{tr("• Votre publicité défile sur la page Famille")}</li>
+                  <li>{tr("• Publiée immédiatement, sans approbation ni paiement")}</li>
+                  <li>{tr("• Aucune limite : publiez autant de publicités que vous voulez")}</li>
                 </ul>
               ) : (
                 <ul className="text-sm text-emerald-700 space-y-1">
-                  <li>• Votre publicité défile sur la page Famille</li>
-                  <li>• Un administrateur examine d'abord votre image</li>
-                  <li>• Une fois approuvée, vous payez pour la mettre en ligne 30 jours</li>
-                  {zone === 'hors_afrique' && <li className="text-amber-700">• Tarif international appliqué</li>}
+                  <li>{tr("• Votre publicité défile sur la page Famille")}</li>
+                  <li>{tr("• Un administrateur examine d'abord votre image")}</li>
+                  <li>{tr("• Une fois approuvée, vous payez pour la mettre en ligne 30 jours")}</li>
+                  {zone === 'hors_afrique' && <li className="text-amber-700">{tr("• Tarif international appliqué")}</li>}
                 </ul>
               )}
             </div>
@@ -236,60 +238,60 @@ export default function Publicite() {
             <form onSubmit={soumettre} className="bg-white rounded-2xl border border-gray-200 shadow-sm p-5 space-y-4">
               <div>
                 <label className="block text-sm font-bold text-gray-700 mb-2">
-                  Image de la publicité <span className="font-normal text-gray-400">(optionnel)</span>
+                  {tr("Image de la publicité")}{" "}<span className="font-normal text-gray-400">{tr("(optionnel)")}</span>
                 </label>
                 <input ref={fileRef} type="file" accept="image/*"
                   onChange={e => { const f = e.target.files?.[0]; if (f) setPendingCropFile(f); }}
                   className="w-full text-sm text-gray-600 file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:bg-emerald-600 file:text-white file:font-semibold file:text-sm" />
                 {image && (
                   <div className="mt-3 relative rounded-xl overflow-hidden border border-gray-200" style={{ aspectRatio: '4 / 1' }}>
-                    <img src={URL.createObjectURL(image)} alt="Aperçu" className="absolute inset-0 w-full h-full object-cover" />
+                    <img src={URL.createObjectURL(image)} alt={tr("Aperçu")} className="absolute inset-0 w-full h-full object-cover" />
                   </div>
                 )}
                 {image && (
                   <button type="button" onClick={() => setPendingCropFile(image)} className="mt-2 text-xs text-emerald-700 font-semibold hover:underline">
-                    ✂️ Réajuster le cadrage
+                    {tr("✂️ Réajuster le cadrage")}
                   </button>
                 )}
                 <p className="text-xs text-gray-400 mt-1">
-                  Format 4:1 (large et bas) — exactement celui utilisé par votre publicité une fois publiée.
+                  {tr("Format 4:1 (large et bas) — exactement celui utilisé par votre publicité une fois publiée.")}
                 </p>
               </div>
 
               <div>
                 <label className="block text-sm font-bold text-gray-700 mb-2">
-                  Titre <span className="font-normal text-gray-400">(optionnel)</span>
+                  {tr("Titre")}{" "}<span className="font-normal text-gray-400">{tr("(optionnel)")}</span>
                 </label>
                 <input type="text" value={titre} onChange={e => setTitre(e.target.value)} maxLength={120}
-                  placeholder="Ex : Menuiserie Barry — meubles sur mesure"
+                  placeholder={tr("Ex : Menuiserie Barry — meubles sur mesure")}
                   className="w-full border border-gray-300 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-400" />
-                <p className="text-xs text-gray-400 mt-1">Affiché en gros sur votre publicité.</p>
+                <p className="text-xs text-gray-400 mt-1">{tr("Affiché en gros sur votre publicité.")}</p>
               </div>
 
               <div>
                 <label className="block text-sm font-bold text-gray-700 mb-2">
-                  Description <span className="font-normal text-gray-400">(optionnel)</span>
+                  {tr("Description")}{" "}<span className="font-normal text-gray-400">{tr("(optionnel)")}</span>
                 </label>
                 <textarea value={description} onChange={e => setDescription(e.target.value)} maxLength={300} rows={2}
-                  placeholder="Ex : Livraison à Conakry, devis gratuit"
+                  placeholder={tr("Ex : Livraison à Conakry, devis gratuit")}
                   className="w-full border border-gray-300 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-400 resize-none" />
               </div>
 
               <div>
                 <label className="block text-sm font-bold text-gray-700 mb-2">
-                  Texte du bouton <span className="font-normal text-gray-400">(optionnel)</span>
+                  {tr("Texte du bouton")}{" "}<span className="font-normal text-gray-400">{tr("(optionnel)")}</span>
                 </label>
                 <input type="text" value={boutonTexte} onChange={e => setBoutonTexte(e.target.value)} maxLength={40}
-                  placeholder="Ex : Nous contacter"
+                  placeholder={tr("Ex : Nous contacter")}
                   className="w-full border border-gray-300 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-400" />
               </div>
 
               <div>
                 <label className="block text-sm font-bold text-gray-700 mb-2">
-                  Page ouverte au clic
+                  {tr("Page ouverte au clic")}
                 </label>
                 <SelectDestination value={lien} onChange={setLien} pub={{ titre, description, bouton_texte: boutonTexte }} />
-                <p className="text-xs text-gray-400 mt-1">Si quelqu'un appuie sur votre publicité, il arrive directement sur cette page.</p>
+                <p className="text-xs text-gray-400 mt-1">{tr("Si quelqu'un appuie sur votre publicité, il arrive directement sur cette page.")}</p>
               </div>
 
               {erreur && (
@@ -300,7 +302,7 @@ export default function Publicite() {
 
               <button type="submit" disabled={loading}
                 className="w-full py-3.5 rounded-xl font-black text-white text-sm disabled:opacity-50 transition-all bg-emerald-600 hover:bg-emerald-700">
-                {loading ? '⏳ Envoi en cours...' : admin ? '🚀 Publier maintenant' : '📤 Envoyer pour approbation'}
+                {loading ? tr("⏳ Envoi en cours...") : admin ? tr("🚀 Publier maintenant") : tr("📤 Envoyer pour approbation")}
               </button>
             </form>
           </>
@@ -312,10 +314,10 @@ export default function Publicite() {
             {mesPublicites.length === 0 ? (
               <div className="bg-white rounded-2xl border border-gray-200 p-8 text-center text-gray-400">
                 <p className="text-3xl mb-3">📭</p>
-                <p className="font-semibold">Vous n'avez pas encore proposé de publicité.</p>
+                <p className="font-semibold">{tr("Vous n'avez pas encore proposé de publicité.")}</p>
                 <button onClick={() => setOnglet('publier')}
                   className="mt-4 px-5 py-2 bg-emerald-600 text-white rounded-xl text-sm font-bold">
-                  Proposer ma première publicité
+                  {tr("Proposer ma première publicité")}
                 </button>
               </div>
             ) : mesPublicites.map(p => {
@@ -326,20 +328,20 @@ export default function Publicite() {
                   <div className="flex items-start gap-3">
                     {p.image_url
                       ? <img src={p.image_url.startsWith('http') ? p.image_url : `${API}${p.image_url}`} alt="" className="w-20 h-20 object-cover rounded-xl border border-gray-200 flex-shrink-0" />
-                      : <div className="w-20 h-20 rounded-xl border border-gray-200 flex-shrink-0 bg-gray-100 flex items-center justify-center text-gray-400 text-[10px] text-center">Sans image</div>}
+                      : <div className="w-20 h-20 rounded-xl border border-gray-200 flex-shrink-0 bg-gray-100 flex items-center justify-center text-gray-400 text-[10px] text-center">{tr("Sans image")}</div>}
                     <div className="flex-1 min-w-0">
                       {p.titre && <p className="font-bold text-gray-900 text-sm truncate">{p.titre}</p>}
                       <span className={`text-xs font-bold px-2 py-0.5 rounded-full ${enLigne ? 'bg-green-100 text-green-700' : statutInfo.bg + ' ' + statutInfo.text}`}>
-                        {enLigne ? '🟢 En ligne' : statutInfo.label}
+                        {enLigne ? tr("🟢 En ligne") : statutInfo.label}
                       </span>
                       {p.statut === 'refuse' && p.raison_refus && (
-                        <p className="text-xs text-red-500 mt-1">Raison : {p.raison_refus}</p>
+                        <p className="text-xs text-red-500 mt-1">{tr("Raison :")}{" "}{p.raison_refus}</p>
                       )}
                       {enLigne && p.expire_le && (
-                        <p className="text-xs text-gray-400 mt-1">Expire le {fmtDate(p.expire_le)}</p>
+                        <p className="text-xs text-gray-400 mt-1">{tr("Expire le")}{" "}{fmtDate(p.expire_le)}</p>
                       )}
                       {enLigne && !p.expire_le && (
-                        <p className="text-xs text-gray-400 mt-1">Reste en ligne jusqu'à ce que vous la retiriez</p>
+                        <p className="text-xs text-gray-400 mt-1">{tr("Reste en ligne jusqu'à ce que vous la retiriez")}</p>
                       )}
                       <div className="flex flex-wrap gap-3 mt-2">
                         {!enLigne && p.statut !== 'refuse' && admin && (
@@ -347,7 +349,7 @@ export default function Publicite() {
                             onClick={() => publierGratuitementAdmin(p.id)}
                             className="text-xs bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-3 py-1.5 rounded-lg"
                           >
-                            🚀 Publier gratuitement
+                            {tr("🚀 Publier gratuitement")}
                           </button>
                         )}
                         {p.statut === 'approuve' && !enLigne && !admin && (
@@ -355,13 +357,13 @@ export default function Publicite() {
                             onClick={() => { setPayingId(p.id); setShowPayment(true) }}
                             className="text-xs bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-3 py-1.5 rounded-lg"
                           >
-                            💳 Payer et publier
+                            {tr("💳 Payer et publier")}
                           </button>
                         )}
                         {enLigne && (
                           <button onClick={() => retirerPublicite(p.id)}
                             className="text-xs text-red-500 hover:text-red-700 font-semibold">
-                            Retirer
+                            {tr("Retirer")}
                           </button>
                         )}
                       </div>
@@ -383,7 +385,7 @@ export default function Publicite() {
           aspect={PUB_ASPECT}
           outputWidth={PUB_OUTPUT_WIDTH}
           outputHeight={PUB_OUTPUT_HEIGHT}
-          title="Ajuster votre publicité (format 4:1)"
+          title={tr("Ajuster votre publicité (format 4:1)")}
           onCancel={() => { setPendingCropFile(null); if (!image && fileRef.current) fileRef.current.value = '' }}
           onConfirm={(cropped) => { setImage(cropped); setPendingCropFile(null) }}
         />
@@ -395,7 +397,7 @@ export default function Publicite() {
           onClose={() => setShowPayment(false)}
           onSuccess={() => {
             setShowPayment(false)
-            alert('Paiement confirmé ! Votre publicité est maintenant en ligne.')
+            alert(tr("Paiement confirmé ! Votre publicité est maintenant en ligne."))
             setOnglet('mes-publicites')
             chargerMesPublicites()
           }}

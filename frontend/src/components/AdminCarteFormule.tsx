@@ -1,3 +1,4 @@
+import { useTraduction } from "../i18n/traduction";
 import { useState } from "react";
 import { config } from "../config/api";
 import BoutonLienAppGestion from "./BoutonLienAppGestion";
@@ -9,6 +10,7 @@ import { getTypeInfo } from "./espaceProTypes";
 export default function AdminCarteFormule({ account }: {
   account: { id: string; name: string; type: string; status: string; planType?: string | null; tenant_code?: string | null };
 }) {
+  const { tr } = useTraduction()
   const [planType, setPlanType] = useState(account.planType === "visibility" ? "visibility" : "full");
   const [tenantCode, setTenantCode] = useState(account.tenant_code || "");
   const [envoi, setEnvoi] = useState(false);
@@ -17,8 +19,8 @@ export default function AdminCarteFormule({ account }: {
 
   const changer = async () => {
     const cible = complete ? "visibility" : "full";
-    const libelle = cible === "full" ? "🔧 Gestion complète (Visibilité + Gestion Interne)" : "📅 Visibilité + Rendez-vous";
-    if (!window.confirm(`Mettre « ${account.name} » en formule ${libelle} ?`)) return;
+    const libelle = cible === "full" ? tr("🔧 Visibilité + Gestion interne") : tr("📅 Visibilité + Rendez-vous");
+    if (!window.confirm(tr("Mettre « {nom} » en formule {formule} ?", { nom: account.name, formule: libelle }))) return;
     setEnvoi(true);
     try {
       const r = await fetch(`${config.API_BASE_URL}/professionals/admin/${account.id}/formule`, {
@@ -36,7 +38,7 @@ export default function AdminCarteFormule({ account }: {
       // Toute la page suit la nouvelle formule (onglets, application…)
       window.location.reload();
     } catch {
-      alert("Erreur de connexion. Vérifiez internet puis réessayez.");
+      alert(tr("Erreur de connexion. Vérifiez internet puis réessayez."));
     } finally {
       setEnvoi(false);
     }
@@ -46,19 +48,19 @@ export default function AdminCarteFormule({ account }: {
     <div className="max-w-5xl mx-auto px-4 pt-3">
       <div className="bg-white rounded-xl border-2 border-amber-300 shadow-sm p-4">
         <div className="flex flex-wrap items-center gap-2">
-          <span className="text-sm font-bold text-gray-900">Formule :</span>
+          <span className="text-sm font-bold text-gray-900">{tr("Formule :")}</span>
           <span className={`text-sm font-bold px-3 py-1 rounded-full ${complete ? "bg-teal-100 text-teal-800" : "bg-blue-100 text-blue-800"}`}>
-            {complete ? "🔧 Gestion complète" : "📅 Visibilité + Rendez-vous"}
+            {complete ? tr("🔧 Gestion complète") : tr("📅 Visibilité + Rendez-vous")}
           </span>
           <button onClick={changer} disabled={envoi} className="ml-auto px-3 py-1.5 rounded-lg border border-gray-300 text-sm font-semibold text-gray-700 bg-white disabled:opacity-60">
-            {envoi ? "⏳…" : complete ? "⇄ Passer en Visibilité + RDV" : "⇄ Passer en Gestion complète"}
+            {envoi ? "⏳…" : complete ? tr("⇄ Passer en Visibilité + RDV") : tr("⇄ Passer en gestion complète")}
           </button>
         </div>
         {complete && account.status === "approved" && (
           <div className="mt-3 flex flex-wrap items-start gap-2">
             {tenantCode && (
               <a href={`/${getTypeInfo(account.type).path}/${tenantCode}`}
-                className="px-3 py-1.5 rounded-lg bg-gray-900 text-white text-sm font-semibold">📂 Ouvrir sa gestion</a>
+                className="px-3 py-1.5 rounded-lg bg-gray-900 text-white text-sm font-semibold">{tr("📂 Ouvrir sa gestion")}</a>
             )}
             <BoutonLienAppGestion accountId={account.id} type={account.type} tenantCode={tenantCode || null}
               className="px-3 py-1.5 rounded-lg bg-teal-600 text-white text-sm font-semibold" />
@@ -66,8 +68,8 @@ export default function AdminCarteFormule({ account }: {
         )}
         <p className="mt-2 text-xs text-gray-500">
           {complete
-            ? "Envoyez ce lien au propriétaire : il se connecte avec son téléphone ou son e-mail et installe sa gestion."
-            : "Cette formule n'a pas d'application de gestion à installer."}
+            ? tr("Envoyez ce lien au propriétaire : il se connecte avec son téléphone ou son e-mail et installe sa gestion.")
+            : tr("Cette formule n'a pas d'application de gestion à installer.")}
         </p>
       </div>
     </div>

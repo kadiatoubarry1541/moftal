@@ -81,7 +81,7 @@ export default function AdminCreerComptePro({ onClose, onCree }: { onClose: () =
                 {tr("🔑 Code de première connexion :")} <b className="text-lg tracking-widest">{resultat.code}</b>
               </p>
             )}
-            <EnvoiLien lien={resultat.lien} message={messageLienApplication(resultat.nom, resultat.lien, true) + (resultat.code ? `\n${tr("Code de première connexion :")} ${resultat.code}` : "")} telephone={resultat.telephone} email={resultat.email} sujet={tr("Votre application {nom} sur Moftal", { nom: resultat.nom })} />
+            <EnvoiLien lien={resultat.lien} message={messageLienApplication(resultat.nom, resultat.lien, true) + (resultat.code ? `\n${tr("Code de première connexion :")} ${resultat.code}` : "")} email={resultat.email} sujet={tr("Votre application {nom} sur Moftal", { nom: resultat.nom })} />
             <button onClick={onClose} className="mt-4 w-full py-2.5 rounded-xl bg-gray-100 text-gray-800 font-semibold text-sm">{tr("Fermer")}</button>
           </div>
         ) : (

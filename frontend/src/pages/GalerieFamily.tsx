@@ -1,3 +1,4 @@
+import { useTraduction } from "../i18n/traduction";
 import { useState, useEffect, useCallback, useRef } from 'react'
 import { useNavigate, Link } from 'react-router-dom'
 
@@ -61,6 +62,7 @@ function isVideo(item: GalleryItem) {
 }
 
 export default function GalerieFamily() {
+  const { tr } = useTraduction()
   const navigate = useNavigate()
   const [items, setItems] = useState<GalleryItem[]>([])
   const [loading, setLoading] = useState(true)
@@ -104,11 +106,11 @@ export default function GalerieFamily() {
         if (qData.success && qData.points) setPoints(qData.points.disponibles || 0)
       }
     } catch {
-      setError('Impossible de charger la galerie. Vérifiez votre connexion.')
+      setError(tr("Impossible de charger la galerie. Vérifiez votre connexion."))
     } finally {
       setLoading(false)
     }
-  }, [token])
+  }, [token, tr])
 
   useEffect(() => {
     if (!token) { navigate('/login'); return }
@@ -144,7 +146,7 @@ export default function GalerieFamily() {
           v.src = url
         }).finally(() => URL.revokeObjectURL(url))
         if (videoDuration > 60) {
-          setError('La vidéo est trop longue. Maximum 1 minute pour la galerie familiale.')
+          setError(tr("La vidéo est trop longue. Maximum 1 minute pour la galerie familiale."))
           setUploading(false)
           return
         }
@@ -185,7 +187,7 @@ export default function GalerieFamily() {
       setDeleteConfirmId(null)
       setLightboxIdx(null)
     } catch {
-      setError('Impossible de supprimer cette photo.')
+      setError(tr("Impossible de supprimer cette photo."))
       setDeleteConfirmId(null)
     }
   }
@@ -215,29 +217,29 @@ export default function GalerieFamily() {
             <button
               onClick={() => navigate(-1)}
               className="flex items-center justify-center w-8 h-8 rounded-lg text-gray-500 hover:bg-gray-100 hover:text-gray-800 transition-colors"
-              title="Retour"
+              title={tr("Retour")}
             >
               ←
             </button>
             <div className="h-5 w-px bg-gray-200" />
             <div className="flex items-center gap-2">
               <span className="text-xl">🖼️</span>
-              <h1 className="text-base font-bold text-gray-800 leading-tight">Galerie Familiale</h1>
+              <h1 className="text-base font-bold text-gray-800 leading-tight">{tr("Galerie Familiale")}</h1>
             </div>
           </div>
           <div className="flex items-center gap-2">
             <span className="hidden sm:inline-flex items-center text-xs text-gray-500 bg-gray-100 px-3 py-1.5 rounded-full font-medium">
-              {items.length} souvenir{items.length !== 1 ? 's' : ''}
+              {tr(items.length !== 1 ? "{n} souvenirs" : "{n} souvenir", { n: items.length })}
             </span>
             {quota && (
               <Link
                 to="/acheter-points"
                 className="hidden sm:inline-flex items-center gap-1.5 text-xs bg-amber-50 border border-amber-200 text-amber-700 px-3 py-1.5 rounded-full font-medium hover:bg-amber-100 transition-colors"
-                title="Quota galerie familiale"
+                title={tr("Quota galerie familiale")}
               >
                 🪙 {quota.photosRestantes > 0 || quota.videosRestantes > 0
-                  ? `${quota.photosRestantes} photo${quota.photosRestantes !== 1 ? 's' : ''} + ${quota.videosRestantes} vidéo gratuite${quota.videosRestantes !== 1 ? 's' : ''}`
-                  : points > 0 ? `${points} pts` : 'Quota épuisé'}
+                  ? tr("{p} photo(s) + {v} vidéo(s) gratuites", { p: quota.photosRestantes, v: quota.videosRestantes })
+                  : points > 0 ? `${points} pts` : tr("Quota épuisé")}
               </Link>
             )}
             <button
@@ -245,7 +247,7 @@ export default function GalerieFamily() {
               className="flex items-center gap-1.5 px-3 sm:px-4 py-2 whitespace-nowrap bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold rounded-lg shadow-sm transition-colors"
             >
               <span className="text-base leading-none font-bold">+</span>
-              Ajouter
+              {tr("Ajouter")}
             </button>
           </div>
         </div>
@@ -256,7 +258,7 @@ export default function GalerieFamily() {
         <div className="bg-white border-b border-gray-200 shadow-md">
           <div className="max-w-7xl mx-auto px-4 py-5">
             <div className="flex items-center justify-between mb-4">
-              <h2 className="text-sm font-semibold text-gray-700">Ajouter une photo ou vidéo</h2>
+              <h2 className="text-sm font-semibold text-gray-700">{tr("Ajouter une photo ou vidéo")}</h2>
               <button
                 onClick={() => setShowUploadPanel(false)}
                 className="w-7 h-7 flex items-center justify-center rounded-full text-gray-400 hover:text-gray-700 hover:bg-gray-100 transition-colors text-lg"
@@ -270,28 +272,28 @@ export default function GalerieFamily() {
               <div className="mb-4 p-3 bg-gray-50 border border-gray-200 rounded-xl text-xs">
                 <div className="flex items-center justify-between flex-wrap gap-2">
                   <div className="flex items-center gap-3 flex-wrap">
-                    <span className="font-semibold text-gray-600">Quota famille :</span>
+                    <span className="font-semibold text-gray-600">{tr("Quota famille :")}</span>
                     <span className={`flex items-center gap-1 ${quota.photosRestantes > 0 ? 'text-green-700' : 'text-red-500'}`}>
-                      📷 {quota.photosUtilisees}/{quota.photosLibres} photos gratuites
+                      📷 {quota.photosUtilisees}/{quota.photosLibres}{" "}{tr("photos gratuites")}
                     </span>
                     <span className={`flex items-center gap-1 ${quota.videosRestantes > 0 ? 'text-green-700' : 'text-red-500'}`}>
-                      🎥 {quota.videosUtilisees}/{quota.videosLibres} vidéos gratuites
+                      🎥 {quota.videosUtilisees}/{quota.videosLibres}{" "}{tr("vidéos gratuites")}
                     </span>
-                    <span className="text-indigo-600 font-semibold">🪙 {points} pts disponibles</span>
+                    <span className="text-indigo-600 font-semibold">🪙 {points}{" "}{tr("pts disponibles")}</span>
                   </div>
                   {quota.photosRestantes === 0 && quota.videosRestantes === 0 && points === 0 && (
                     <Link to="/acheter-points" className="px-3 py-1 bg-amber-500 hover:bg-amber-600 text-white rounded-lg font-semibold transition-colors">
-                      Acheter des points →
+                      {tr("Acheter des points →")}
                     </Link>
                   )}
                 </div>
                 {quota.photosRestantes === 0 && points > 0 && (
-                  <p className="mt-1.5 text-gray-500">Photos : <strong>1 pt</strong> · Vidéo ≤10s : <strong>2 pts</strong> · ≤20s : <strong>3 pts</strong> · au-delà (jusqu'à 1 min) : <strong>5 pts</strong></p>
+                  <p className="mt-1.5 text-gray-500">{tr("Photos :")}{" "}<strong>1 pt</strong>{" "}{tr("· Vidéo ≤10s :")}{" "}<strong>{tr("2 pts")}</strong> · ≤20s : <strong>{tr("3 pts")}</strong>{" "}{tr("· au-delà (jusqu'à 1 min) :")}{" "}<strong>{tr("5 pts")}</strong></p>
                 )}
               </div>
             )}
             <div className="mb-4">
-              <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-2">Album de destination</p>
+              <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-2">{tr("Album de destination")}</p>
               <div className="flex flex-wrap gap-2">
                 {ALBUMS.map(a => (
                   <button
@@ -303,7 +305,7 @@ export default function GalerieFamily() {
                         : 'bg-white text-gray-600 border-gray-200 hover:border-gray-400'
                     }`}
                   >
-                    {a.emoji} {a.label}
+                    {a.emoji} {tr(a.label)}
                   </button>
                 ))}
               </div>
@@ -321,9 +323,9 @@ export default function GalerieFamily() {
             >
               <div className="text-4xl mb-2">{uploading ? '⏳' : '📸'}</div>
               <p className="text-sm font-medium text-gray-600">
-                {uploading ? 'Upload en cours...' : 'Glissez un fichier ici ou cliquez pour choisir'}
+                {uploading ? tr("Upload en cours...") : tr("Glissez un fichier ici ou cliquez pour choisir")}
               </p>
-              <p className="text-xs text-gray-400 mt-1">JPG, PNG, MP4 · max 10 Mo · vidéo max 3 min</p>
+              <p className="text-xs text-gray-400 mt-1">{tr("JPG, PNG, MP4 · max 10 Mo · vidéo max 3 min")}</p>
               <input
                 ref={fileInputRef}
                 type="file"
@@ -358,7 +360,7 @@ export default function GalerieFamily() {
         <aside className="w-52 flex-shrink-0 hidden sm:flex flex-col gap-3">
           <div className="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
             <div className="px-4 py-2.5 border-b border-gray-100 bg-gray-50">
-              <p className="text-[11px] font-bold text-gray-400 uppercase tracking-widest">Albums</p>
+              <p className="text-[11px] font-bold text-gray-400 uppercase tracking-widest">{tr("Albums")}</p>
             </div>
             {/* Tous */}
             <button
@@ -368,7 +370,7 @@ export default function GalerieFamily() {
               }`}
             >
               <span className="text-base">📁</span>
-              <span className="flex-1 text-left font-medium">Tous</span>
+              <span className="flex-1 text-left font-medium">{tr("Tous")}</span>
               <span className={`text-[11px] px-1.5 py-0.5 rounded-full font-bold ${activeAlbum === 'all' ? 'bg-white/25 text-white' : 'bg-gray-100 text-gray-500'}`}>
                 {items.length}
               </span>
@@ -387,7 +389,7 @@ export default function GalerieFamily() {
                 ) : (
                   <span className="text-xl w-8 text-center">{a.emoji}</span>
                 )}
-                <span className="flex-1 text-left font-medium truncate">{a.label}</span>
+                <span className="flex-1 text-left font-medium truncate">{tr(a.label)}</span>
                 <span className={`text-[11px] px-1.5 py-0.5 rounded-full font-bold flex-shrink-0 ${activeAlbum === a.key ? 'bg-white/25 text-white' : 'bg-gray-100 text-gray-500'}`}>
                   {a.count}
                 </span>
@@ -399,7 +401,7 @@ export default function GalerieFamily() {
             to="/famille"
             className="flex items-center gap-2 px-4 py-2.5 bg-white border border-gray-200 shadow-sm rounded-xl text-sm font-medium text-gray-600 hover:border-indigo-300 hover:text-indigo-600 transition-all"
           >
-            👨‍👩‍👧‍👦 <span>Retour Famille</span>
+            👨‍👩‍👧‍👦 <span>{tr("Retour Famille")}</span>
           </Link>
         </aside>
 
@@ -411,7 +413,7 @@ export default function GalerieFamily() {
               onClick={() => setActiveAlbum('all')}
               className={`flex-shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold border transition-colors ${activeAlbum === 'all' ? 'bg-indigo-600 text-white border-transparent' : 'bg-white text-gray-600 border-gray-200'}`}
             >
-              Tous ({items.length})
+              {tr("Tous (")}{items.length})
             </button>
             {ALBUMS.map(a => (
               <button
@@ -419,7 +421,7 @@ export default function GalerieFamily() {
                 onClick={() => setActiveAlbum(activeAlbum === a.key ? 'all' : a.key)}
                 className={`flex-shrink-0 flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-semibold border transition-colors ${activeAlbum === a.key ? `bg-gradient-to-r ${a.gradient} text-white border-transparent` : 'bg-white text-gray-600 border-gray-200'}`}
               >
-                {a.emoji} {a.label}
+                {a.emoji} {tr(a.label)}
               </button>
             ))}
           </div>
@@ -430,9 +432,9 @@ export default function GalerieFamily() {
             return (
               <div className="flex items-center gap-2 mb-4">
                 <span className="text-2xl">{a.emoji}</span>
-                <h2 className="text-lg font-bold text-gray-800">{a.label}</h2>
+                <h2 className="text-lg font-bold text-gray-800">{tr(a.label)}</h2>
                 <span className="text-sm text-gray-400 font-medium">
-                  {filtered.length} élément{filtered.length !== 1 ? 's' : ''}
+                  {tr(filtered.length !== 1 ? "{n} éléments" : "{n} élément", { n: filtered.length })}
                 </span>
               </div>
             )
@@ -441,18 +443,18 @@ export default function GalerieFamily() {
           {loading ? (
             <div className="flex flex-col items-center justify-center py-32 gap-4 bg-white rounded-xl border border-gray-200">
               <div className="w-10 h-10 border-4 border-indigo-200 border-t-indigo-600 rounded-full animate-spin" />
-              <p className="text-gray-400 text-sm">Chargement de la galerie...</p>
+              <p className="text-gray-400 text-sm">{tr("Chargement de la galerie...")}</p>
             </div>
           ) : filtered.length === 0 ? (
             <div className="flex flex-col items-center justify-center py-32 gap-4 bg-white rounded-xl border border-dashed border-gray-300">
               <div className="text-6xl">📷</div>
-              <p className="text-gray-500 font-medium text-base">Aucune photo dans cet album</p>
-              <p className="text-gray-400 text-sm">Commencez par ajouter votre premier souvenir</p>
+              <p className="text-gray-500 font-medium text-base">{tr("Aucune photo dans cet album")}</p>
+              <p className="text-gray-400 text-sm">{tr("Commencez par ajouter votre premier souvenir")}</p>
               <button
                 onClick={() => setShowUploadPanel(true)}
                 className="mt-1 px-5 py-2 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold rounded-lg shadow-sm transition-colors text-sm"
               >
-                + Ajouter une photo
+                {tr("+ Ajouter une photo")}
               </button>
             </div>
           ) : (
@@ -485,13 +487,13 @@ export default function GalerieFamily() {
 
                     {/* Badge album */}
                     <div className={`absolute top-2 left-2 flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold ${albumCfg.badge} shadow-sm`}>
-                      {albumCfg.emoji} {albumCfg.label}
+                      {albumCfg.emoji} {tr(albumCfg.label)}
                     </div>
 
                     {/* Badge vidéo */}
                     {isVideo(item) && (
                       <div className="absolute top-2 right-2 px-2 py-0.5 bg-black/70 text-white text-xs font-bold rounded-full">
-                        VIDÉO
+                        {tr("VIDÉO")}
                       </div>
                     )}
 
@@ -518,7 +520,7 @@ export default function GalerieFamily() {
           <button
             className="absolute top-4 right-4 w-9 h-9 bg-white/10 hover:bg-white/25 rounded-full flex items-center justify-center text-white text-base transition-all z-20"
             onClick={() => { setLightboxIdx(null); setDeleteConfirmId(null) }}
-            title="Fermer"
+            title={tr("Fermer")}
           >
             ✕
           </button>
@@ -560,7 +562,7 @@ export default function GalerieFamily() {
                 <div className="flex items-center gap-2 mt-0.5">
                   {(() => {
                     const a = ALBUMS.find(x => x.key === lightboxItem.album) || ALBUMS[0]
-                    return <span className={`text-xs px-2 py-0.5 rounded-full font-medium ${a.badge}`}>{a.emoji} {a.label}</span>
+                    return <span className={`text-xs px-2 py-0.5 rounded-full font-medium ${a.badge}`}>{a.emoji} {tr(a.label)}</span>
                   })()}
                   <span className="text-white/50 text-xs">{formatDate(lightboxItem.created_at)}</span>
                 </div>
@@ -574,20 +576,20 @@ export default function GalerieFamily() {
                 {deleteConfirmId === lightboxItem.id ? (
                   /* Étape 2 : confirmation explicite */
                   <div className="bg-red-950/90 border border-red-600 rounded-2xl p-4 flex flex-col items-center gap-3">
-                    <p className="text-red-200 text-sm font-bold text-center">⚠️ Supprimer définitivement cette photo ?</p>
-                    <p className="text-red-300/60 text-xs text-center">Cette action est irréversible. La photo sera perdue pour toute la famille.</p>
+                    <p className="text-red-200 text-sm font-bold text-center">{tr("⚠️ Supprimer définitivement cette photo ?")}</p>
+                    <p className="text-red-300/60 text-xs text-center">{tr("Cette action est irréversible. La photo sera perdue pour toute la famille.")}</p>
                     <div className="flex flex-wrap gap-3 mt-1">
                       <button
                         onClick={() => setDeleteConfirmId(null)}
                         className="px-6 py-2.5 bg-white/10 hover:bg-white/20 text-white text-sm font-semibold rounded-xl transition-colors"
                       >
-                        Annuler
+                        {tr("Annuler")}
                       </button>
                       <button
                         onClick={() => handleDelete(lightboxItem.id)}
                         className="px-6 py-2.5 bg-red-600 hover:bg-red-700 text-white text-sm font-bold rounded-xl transition-colors shadow-lg"
                       >
-                        Oui, supprimer
+                        {tr("Oui, supprimer")}
                       </button>
                     </div>
                   </div>
@@ -597,7 +599,7 @@ export default function GalerieFamily() {
                     onClick={() => setDeleteConfirmId(lightboxItem.id)}
                     className="w-full flex items-center justify-center gap-2 py-2.5 text-white/30 hover:text-red-400 text-xs font-medium rounded-xl border border-white/8 hover:border-red-500/40 hover:bg-red-600/10 transition-all"
                   >
-                    🗑️ Supprimer cette photo
+                    {tr("🗑️ Supprimer cette photo")}
                   </button>
                 )}
               </div>

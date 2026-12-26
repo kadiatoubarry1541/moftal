@@ -1,4 +1,5 @@
 ﻿import { useState, useEffect } from "react";
+import { useTraduction } from "../i18n/traduction";
 import AccesRefuseGestion from "../components/AccesRefuseGestion";
 import { useParams, useNavigate } from "react-router-dom";
 import { getSessionUser } from "../utils/auth";
@@ -47,6 +48,7 @@ const PRIORITE: Record<string, { color: string; label: string }> = {
 };
 
 export default function GestionArtisan() {
+  const { tr } = useTraduction()
   const [recherche, setRecherche] = useState("");
   const { tenantCode } = useParams<{ tenantCode: string }>();
   const navigate = useNavigate();
@@ -112,7 +114,7 @@ export default function GestionArtisan() {
       setTenant(info.tenant);
       const d = await dashRes.json();
       if (d.success) setDash(d);
-    } catch { setError("Erreur de connexion"); }
+    } catch { setError(tr("Erreur de connexion")); }
     setLoading(false);
   }
 
@@ -142,7 +144,7 @@ export default function GestionArtisan() {
   }
 
   async function saveIntervention() {
-    if (!intForm.titre) return alert("Titre requis");
+    if (!intForm.titre) return alert(tr("Titre requis"));
     const d = await poster(`${b(tenantCode!)}/interventions`, intForm);
     if (d.success) { setShowAddInt(false); setIntForm({ client_id: "", service_id: "", titre: "", description: "", adresse: "", date_debut: "", cout_estime: "", priorite: "normale", notes: "" }); loadInterventions(); loadAll(); }
     else alert(d.message || "Erreur : rien n'a été enregistré.");
@@ -164,27 +166,27 @@ export default function GestionArtisan() {
   }
 
   async function saveService() {
-    if (!svcForm.nom) return alert("Nom requis");
+    if (!svcForm.nom) return alert(tr("Nom requis"));
     const d = await poster(`${b(tenantCode!)}/services`, svcForm);
     if (d.success) { setShowAddSvc(false); setSvcForm({ nom: "", categorie: "Plomberie", prix_base: "", description: "", zone_intervention: "" }); loadServices(); }
     else alert(d.message || "Erreur : rien n'a été enregistré.");
   }
 
   async function deleteService(id: number) {
-    if (!confirm("Supprimer ce service ?")) return;
+    if (!confirm(tr("Supprimer ce service ?"))) return;
     if (!(await envoyerGestion(`${b(tenantCode!)}/services/${id}`, { method: "DELETE", headers: auth() }))) { return; }
     loadServices();
   }
 
   async function saveClient() {
-    if (!cliForm.nom) return alert("Nom requis");
+    if (!cliForm.nom) return alert(tr("Nom requis"));
     const d = await poster(`${b(tenantCode!)}/clients`, cliForm);
     if (d.success) { setShowAddCli(false); setCliForm({ nom: "", telephone: "", adresse: "", email: "" }); loadClients(); }
     else alert(d.message || "Erreur : rien n'a été enregistré.");
   }
 
   async function saveAnn() {
-    if (!annForm.titre || !annForm.contenu) return alert("Titre et contenu requis");
+    if (!annForm.titre || !annForm.contenu) return alert(tr("Titre et contenu requis"));
     const d = await poster(`${b(tenantCode!)}/announcements`, annForm);
     if (d.success) { setShowAddAnn(false); setAnnForm({ titre: "", contenu: "", type: "general" }); loadAnnouncements(); }
     else alert(d.message || "Erreur : rien n'a été enregistré.");
@@ -226,11 +228,11 @@ export default function GestionArtisan() {
           <TenantLogo tenantCode={tenantCode} logoUrl={tenant?.logo_url} fallback="🔧" size={48} radius={12} style={{ background: "rgba(255,255,255,0.15)" }} />
           <div style={{ flex: 1, minWidth: 0, overflow: "hidden" }}>
             <h1 style={{ margin: 0, fontSize: 22, fontWeight: 700, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{tenant?.name || "Artisanat & Services"}</h1>
-            <p style={{ margin: 0, opacity: 0.85, fontSize: 14 }}>Gestion Interne — Artisan</p>
+            <p style={{ margin: 0, opacity: 0.85, fontSize: 14 }}>{tr("Gestion Interne — Artisan")}</p>
           </div>
           <div className="gestion-entete-actions" style={{ display: "flex", gap: 8, marginLeft: "auto", flexShrink: 0 }}>
             <InstallAppButton name={tenant?.name} logoUrl={tenant?.logo_url} themeColor={COLOR} />
-            <button onClick={() => goToMoftal(navigate)} title="Retour sur Moftal" style={{ display: "inline-flex", alignItems: "center", gap: 6, whiteSpace: "nowrap", ...btn("rgba(255,255,255,0.2)"), fontSize: 13 }}><MoftalMark /> Moftal</button>
+            <button onClick={() => goToMoftal(navigate)} title={tr("Retour sur Moftal")} style={{ display: "inline-flex", alignItems: "center", gap: 6, whiteSpace: "nowrap", ...btn("rgba(255,255,255,0.2)"), fontSize: 13 }}><MoftalMark /> Moftal</button>
           </div>
         </div>
       </div>
@@ -239,7 +241,7 @@ export default function GestionArtisan() {
       <div style={{ display: "flex", gap: 8, marginBottom: 20, flexWrap: "wrap" }}>
         {TABS.map(t => (
           <button key={t.id} onClick={() => setTab(t.id)} style={{ padding: "8px 16px", borderRadius: 8, border: "none", cursor: "pointer", fontWeight: 600, fontSize: 14, background: tab === t.id ? COLOR : COLOR_BG, color: tab === t.id ? "white" : COLOR }}>
-            {t.emoji} {t.label}
+            {t.emoji} {tr(t.label)}
           </button>
         ))}
       </div>
@@ -260,13 +262,13 @@ export default function GestionArtisan() {
               <div key={s.label} style={{ background: s.warn ? "#fff7ed" : COLOR_BG, border: `1px solid ${s.warn ? "#fed7aa" : COLOR_BDR}`, borderRadius: 10, padding: "14px 16px" }}>
                 <div style={{ fontSize: 22, marginBottom: 4 }}>{s.emoji}</div>
                 <div style={{ fontWeight: 700, fontSize: 20, color: s.warn ? "#ea580c" : COLOR }}>{s.val}</div>
-                <div style={{ fontSize: 12, color: "#64748b" }}>{s.label}</div>
+                <div style={{ fontSize: 12, color: "#64748b" }}>{tr(s.label)}</div>
               </div>
             ))}
           </div>
           {(dash?.recentInterventions?.length > 0) && (
             <div style={{ background: "white", border: "1px solid #e2e8f0", borderRadius: 10, padding: 16 }}>
-              <h3 style={{ margin: "0 0 12px", fontSize: 15 }}>Dernières interventions</h3>
+              <h3 style={{ margin: "0 0 12px", fontSize: 15 }}>{tr("Dernières interventions")}</h3>
               {dash.recentInterventions.map((i) => {
                 const st = STATUT_INT[i.statut] || STATUT_INT.en_attente;
                 const pr = PRIORITE[i.priorite] || PRIORITE.normale;
@@ -277,8 +279,8 @@ export default function GestionArtisan() {
                       {i.client_nom && <span style={{ color: "#64748b" }}> · {i.client_nom}</span>}
                     </div>
                     <div style={{ display: "flex", gap: 6 }}>
-                      <span style={{ color: pr.color, fontSize: 12 }}>{pr.label}</span>
-                      <span style={{ background: st.bg, color: st.color, padding: "2px 8px", borderRadius: 12, fontSize: 12, fontWeight: 600 }}>{st.label}</span>
+                      <span style={{ color: pr.color, fontSize: 12 }}>{tr(pr.label)}</span>
+                      <span style={{ background: st.bg, color: st.color, padding: "2px 8px", borderRadius: 12, fontSize: 12, fontWeight: 600 }}>{tr(st.label)}</span>
                     </div>
                   </div>
                 );
@@ -293,49 +295,49 @@ export default function GestionArtisan() {
         <div>
           <BarreRecherche valeur={recherche} onChange={setRecherche} />
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 12 }}>
-            <h2 style={{ margin: 0, fontSize: 18 }}>🔧 Interventions</h2>
-            <button onClick={() => { setShowAddInt(true); if (!services.length) loadServices(); if (!clients.length) loadClients(); }} style={btn(COLOR)}>+ Nouvelle</button>
+            <h2 style={{ margin: 0, fontSize: 18 }}>{tr("🔧 Interventions")}</h2>
+            <button onClick={() => { setShowAddInt(true); if (!services.length) loadServices(); if (!clients.length) loadClients(); }} style={btn(COLOR)}>{tr("+ Nouvelle")}</button>
           </div>
           <div style={{ display: "flex", gap: 8, marginBottom: 14, flexWrap: "wrap" }}>
             {["tous", "en_attente", "confirmee", "en_cours", "terminee", "annulee"].map(s => (
               <button key={s} onClick={() => { setFilterStatut(s); }} style={{ padding: "4px 12px", borderRadius: 16, border: "none", cursor: "pointer", fontSize: 13, background: filterStatut === s ? COLOR : "#f1f5f9", color: filterStatut === s ? "white" : "#374151" }}>
-                {s === "tous" ? "Toutes" : STATUT_INT[s]?.label || s}
+                {s === "tous" ? tr("Toutes") : STATUT_INT[s]?.label || s}
               </button>
             ))}
           </div>
           {showAddInt && (
             <div style={{ background: COLOR_BG, border: `1px solid ${COLOR_BDR}`, borderRadius: 10, padding: 16, marginBottom: 16 }}>
               <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>
-                <div><label style={{ fontSize: 12, color: "#64748b" }}>Titre *</label><input style={inp} value={intForm.titre} onChange={e => setIntForm(f => ({ ...f, titre: e.target.value }))} placeholder="Ex: Réparation fuite" /></div>
-                <div><label style={{ fontSize: 12, color: "#64748b" }}>Priorité</label>
+                <div><label style={{ fontSize: 12, color: "#64748b" }}>{tr("Titre *")}</label><input style={inp} value={intForm.titre} onChange={e => setIntForm(f => ({ ...f, titre: e.target.value }))} placeholder={tr("Ex: Réparation fuite")} /></div>
+                <div><label style={{ fontSize: 12, color: "#64748b" }}>{tr("Priorité")}</label>
                   <select style={inp} value={intForm.priorite} onChange={e => setIntForm(f => ({ ...f, priorite: e.target.value }))}>
                     {["urgente", "haute", "normale", "basse"].map(p => <option key={p}>{p}</option>)}
                   </select>
                 </div>
-                <div><label style={{ fontSize: 12, color: "#64748b" }}>Client</label>
+                <div><label style={{ fontSize: 12, color: "#64748b" }}>{tr("Client")}</label>
                   <select style={inp} value={intForm.client_id} onChange={e => setIntForm(f => ({ ...f, client_id: e.target.value }))}>
-                    <option value="">Choisir (optionnel)</option>
+                    <option value="">{tr("Choisir (optionnel)")}</option>
                     {clients.map(c => <option key={c.id} value={c.id}>{c.nom} {c.telephone && `· ${c.telephone}`}</option>)}
                   </select>
                 </div>
-                <div><label style={{ fontSize: 12, color: "#64748b" }}>Service</label>
+                <div><label style={{ fontSize: 12, color: "#64748b" }}>{tr("Service")}</label>
                   <select style={inp} value={intForm.service_id} onChange={e => setIntForm(f => ({ ...f, service_id: e.target.value }))}>
-                    <option value="">Choisir (optionnel)</option>
+                    <option value="">{tr("Choisir (optionnel)")}</option>
                     {services.map(s => <option key={s.id} value={s.id}>{s.nom}</option>)}
                   </select>
                 </div>
-                <div><label style={{ fontSize: 12, color: "#64748b" }}>Adresse d'intervention</label><input style={inp} value={intForm.adresse} onChange={e => setIntForm(f => ({ ...f, adresse: e.target.value }))} /></div>
-                <div><label style={{ fontSize: 12, color: "#64748b" }}>Date prévue</label><input style={inp} type="date" value={intForm.date_debut} onChange={e => setIntForm(f => ({ ...f, date_debut: e.target.value }))} /></div>
-                <div><label style={{ fontSize: 12, color: "#64748b" }}>Coût estimé (GNF)</label><input style={inp} type="number" value={intForm.cout_estime} onChange={e => setIntForm(f => ({ ...f, cout_estime: e.target.value }))} /></div>
-                <div style={{ gridColumn: "1/-1" }}><label style={{ fontSize: 12, color: "#64748b" }}>Description</label><textarea style={{ ...inp, minHeight: 60, resize: "vertical" }} value={intForm.description} onChange={e => setIntForm(f => ({ ...f, description: e.target.value }))} /></div>
+                <div><label style={{ fontSize: 12, color: "#64748b" }}>{tr("Adresse d'intervention")}</label><input style={inp} value={intForm.adresse} onChange={e => setIntForm(f => ({ ...f, adresse: e.target.value }))} /></div>
+                <div><label style={{ fontSize: 12, color: "#64748b" }}>{tr("Date prévue")}</label><input style={inp} type="date" value={intForm.date_debut} onChange={e => setIntForm(f => ({ ...f, date_debut: e.target.value }))} /></div>
+                <div><label style={{ fontSize: 12, color: "#64748b" }}>{tr("Coût estimé (GNF)")}</label><input style={inp} type="number" value={intForm.cout_estime} onChange={e => setIntForm(f => ({ ...f, cout_estime: e.target.value }))} /></div>
+                <div style={{ gridColumn: "1/-1" }}><label style={{ fontSize: 12, color: "#64748b" }}>{tr("Description")}</label><textarea style={{ ...inp, minHeight: 60, resize: "vertical" }} value={intForm.description} onChange={e => setIntForm(f => ({ ...f, description: e.target.value }))} /></div>
               </div>
               <div style={{ display: "flex", gap: 8, marginTop: 12 }}>
-                <button onClick={saveIntervention} disabled={saving} style={btn(COLOR)}>{saving ? "..." : "Créer"}</button>
-                <button onClick={() => setShowAddInt(false)} style={btn("#e2e8f0", "#374151")}>Annuler</button>
+                <button onClick={saveIntervention} disabled={saving} style={btn(COLOR)}>{saving ? "..." : tr("Créer")}</button>
+                <button onClick={() => setShowAddInt(false)} style={btn("#e2e8f0", "#374151")}>{tr("Annuler")}</button>
               </div>
             </div>
           )}
-          {interventions.length === 0 && <p style={{ color: "#94a3b8", fontStyle: "italic" }}>Aucune intervention.</p>}
+          {interventions.length === 0 && <p style={{ color: "#94a3b8", fontStyle: "italic" }}>{tr("Aucune intervention.")}</p>}
           {filtrer(interventions, recherche).map(int => {
             const st = STATUT_INT[int.statut] || STATUT_INT.en_attente;
             const pr = PRIORITE[int.priorite] || PRIORITE.normale;
@@ -345,31 +347,31 @@ export default function GestionArtisan() {
                   <div style={{ flex: 1 }}>
                     <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
                       <span style={{ fontWeight: 600 }}>{int.titre}</span>
-                      <span style={{ color: pr.color, fontSize: 12 }}>{pr.label}</span>
+                      <span style={{ color: pr.color, fontSize: 12 }}>{tr(pr.label)}</span>
                     </div>
                     {int.client_nom && <div style={{ fontSize: 13, color: "#64748b" }}>👤 {int.client_nom} {int.client_telephone && `· ${int.client_telephone}`}</div>}
                     {int.service_nom && <div style={{ fontSize: 13, color: "#64748b" }}>⚙️ {int.service_nom}</div>}
                     {int.adresse && <div style={{ fontSize: 13, color: "#64748b" }}>📍 {int.adresse}</div>}
-                    <div style={{ fontSize: 12, color: "#94a3b8" }}>Estimé: {fmtMoney(int.cout_estime)} · Réel: {fmtMoney(int.cout_reel)}</div>
+                    <div style={{ fontSize: 12, color: "#94a3b8" }}>{tr("Estimé:")}{" "}{fmtMoney(int.cout_estime)}{" "}{tr("· Réel:")}{" "}{fmtMoney(int.cout_reel)}</div>
                     {int.description && <div style={{ fontSize: 12, color: "#64748b", marginTop: 4, fontStyle: "italic" }}>{int.description}</div>}
                   </div>
                   <div style={{ display: "flex", flexDirection: "column", gap: 6, alignItems: "flex-end", marginLeft: 12 }}>
-                    <span style={{ background: st.bg, color: st.color, padding: "4px 10px", borderRadius: 12, fontSize: 12, fontWeight: 600, whiteSpace: "nowrap" }}>{st.label}</span>
+                    <span style={{ background: st.bg, color: st.color, padding: "4px 10px", borderRadius: 12, fontSize: 12, fontWeight: 600, whiteSpace: "nowrap" }}>{tr(st.label)}</span>
                     <button onClick={() => imprimerRecu({
                       titre: int.statut === "terminee" ? "Facture d'intervention" : "Devis d'intervention", numero: int.id, date: int.date_fin || int.date_debut || int.created_at,
                       etablissement: tenant || {}, couleur: COLOR, client: int.client_nom, clientTelephone: int.client_telephone,
                       details: [...(int.adresse ? [{ label: "Adresse", valeur: int.adresse }] : []), ...(int.service_nom ? [{ label: "Service", valeur: int.service_nom }] : [])],
                       lignes: [{ libelle: int.titre + (int.description ? ` — ${int.description}` : ""), montant: +int.cout_reel || +int.cout_estime || 0 }],
                       total: +int.cout_reel || +int.cout_estime || 0, note: int.notes,
-                    })} style={{ fontSize: 11, border: "1px solid #e2e8f0", background: "#f8fafc", borderRadius: 6, padding: "3px 8px", cursor: "pointer", fontWeight: 600 }}>🖨 {int.statut === "terminee" ? "Facture" : "Devis"}</button>
+                    })} style={{ fontSize: 11, border: "1px solid #e2e8f0", background: "#f8fafc", borderRadius: 6, padding: "3px 8px", cursor: "pointer", fontWeight: 600 }}>🖨 {int.statut === "terminee" ? tr("Facture") : tr("Devis")}</button>
                   </div>
                 </div>
                 {(int.statut === "en_attente" || int.statut === "confirmee" || int.statut === "en_cours") && (
                   <div style={{ display: "flex", gap: 6, marginTop: 10, flexWrap: "wrap" }}>
-                    {int.statut === "en_attente" && <button onClick={() => patchIntervention(int.id, "confirmee")} style={btn("#eff6ff", "#2563eb")}>Confirmer</button>}
-                    {(int.statut === "en_attente" || int.statut === "confirmee") && <button onClick={() => patchIntervention(int.id, "en_cours")} style={btn("#f0fdf0", "#1a8f1a")}>Démarrer</button>}
-                    {int.statut === "en_cours" && <button onClick={() => terminerIntervention(int.id)} style={btn(COLOR)}>Terminer ✓</button>}
-                    <button onClick={() => patchIntervention(int.id, "annulee")} style={btn("#fef2f2", "#dc2626")}>Annuler</button>
+                    {int.statut === "en_attente" && <button onClick={() => patchIntervention(int.id, "confirmee")} style={btn("#eff6ff", "#2563eb")}>{tr("Confirmer")}</button>}
+                    {(int.statut === "en_attente" || int.statut === "confirmee") && <button onClick={() => patchIntervention(int.id, "en_cours")} style={btn("#f0fdf0", "#1a8f1a")}>{tr("Démarrer")}</button>}
+                    {int.statut === "en_cours" && <button onClick={() => terminerIntervention(int.id)} style={btn(COLOR)}>{tr("Terminer ✓")}</button>}
+                    <button onClick={() => patchIntervention(int.id, "annulee")} style={btn("#fef2f2", "#dc2626")}>{tr("Annuler")}</button>
                   </div>
                 )}
               </div>
@@ -383,30 +385,30 @@ export default function GestionArtisan() {
         <div>
           <BarreRecherche valeur={recherche} onChange={setRecherche} />
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 16 }}>
-            <h2 style={{ margin: 0, fontSize: 18 }}>⚙️ Services proposés</h2>
-            <button onClick={() => setShowAddSvc(true)} style={btn(COLOR)}>+ Ajouter</button>
+            <h2 style={{ margin: 0, fontSize: 18 }}>{tr("⚙️ Services proposés")}</h2>
+            <button onClick={() => setShowAddSvc(true)} style={btn(COLOR)}>{tr("+ Ajouter")}</button>
           </div>
           {showAddSvc && (
             <div style={{ background: COLOR_BG, border: `1px solid ${COLOR_BDR}`, borderRadius: 10, padding: 16, marginBottom: 16 }}>
               <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>
-                <div><label style={{ fontSize: 12, color: "#64748b" }}>Service *</label><input style={inp} value={svcForm.nom} onChange={e => setSvcForm(f => ({ ...f, nom: e.target.value }))} placeholder="Ex: Réparation plomberie" /></div>
-                <div><label style={{ fontSize: 12, color: "#64748b" }}>Catégorie</label>
+                <div><label style={{ fontSize: 12, color: "#64748b" }}>{tr("Service *")}</label><input style={inp} value={svcForm.nom} onChange={e => setSvcForm(f => ({ ...f, nom: e.target.value }))} placeholder={tr("Ex: Réparation plomberie")} /></div>
+                <div><label style={{ fontSize: 12, color: "#64748b" }}>{tr("Catégorie")}</label>
                   <select style={inp} value={svcForm.categorie} onChange={e => setSvcForm(f => ({ ...f, categorie: e.target.value }))}>
                     {["Plomberie", "Électricité", "Menuiserie", "Maçonnerie", "Peinture", "Soudure", "Climatisation", "Jardinage", "Autre"].map(c => <option key={c}>{c}</option>)}
                   </select>
                 </div>
-                <div><label style={{ fontSize: 12, color: "#64748b" }}>Prix de base (GNF)</label><input style={inp} type="number" value={svcForm.prix_base} onChange={e => setSvcForm(f => ({ ...f, prix_base: e.target.value }))} /></div>
-                <div><label style={{ fontSize: 12, color: "#64748b" }}>Zone d'intervention</label><input style={inp} value={svcForm.zone_intervention} onChange={e => setSvcForm(f => ({ ...f, zone_intervention: e.target.value }))} placeholder="Ex: Conakry, Matam..." /></div>
-                <div style={{ gridColumn: "1/-1" }}><label style={{ fontSize: 12, color: "#64748b" }}>Description</label><input style={inp} value={svcForm.description} onChange={e => setSvcForm(f => ({ ...f, description: e.target.value }))} /></div>
+                <div><label style={{ fontSize: 12, color: "#64748b" }}>{tr("Prix de base (GNF)")}</label><input style={inp} type="number" value={svcForm.prix_base} onChange={e => setSvcForm(f => ({ ...f, prix_base: e.target.value }))} /></div>
+                <div><label style={{ fontSize: 12, color: "#64748b" }}>{tr("Zone d'intervention")}</label><input style={inp} value={svcForm.zone_intervention} onChange={e => setSvcForm(f => ({ ...f, zone_intervention: e.target.value }))} placeholder={tr("Ex: Conakry, Matam...")} /></div>
+                <div style={{ gridColumn: "1/-1" }}><label style={{ fontSize: 12, color: "#64748b" }}>{tr("Description")}</label><input style={inp} value={svcForm.description} onChange={e => setSvcForm(f => ({ ...f, description: e.target.value }))} /></div>
               </div>
               <div style={{ display: "flex", gap: 8, marginTop: 12 }}>
-                <button onClick={saveService} disabled={saving} style={btn(COLOR)}>{saving ? "..." : "Ajouter"}</button>
-                <button onClick={() => setShowAddSvc(false)} style={btn("#e2e8f0", "#374151")}>Annuler</button>
+                <button onClick={saveService} disabled={saving} style={btn(COLOR)}>{saving ? "..." : tr("Ajouter")}</button>
+                <button onClick={() => setShowAddSvc(false)} style={btn("#e2e8f0", "#374151")}>{tr("Annuler")}</button>
               </div>
             </div>
           )}
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill,minmax(240px,1fr))", gap: 12 }}>
-            {services.length === 0 && <p style={{ color: "#94a3b8", fontStyle: "italic" }}>Aucun service encore.</p>}
+            {services.length === 0 && <p style={{ color: "#94a3b8", fontStyle: "italic" }}>{tr("Aucun service encore.")}</p>}
             {filtrer(services, recherche).map(s => (
               <div key={s.id} style={{ background: "white", border: "1px solid #e2e8f0", borderRadius: 10, padding: 14 }}>
                 {/* Case photo : la photo apparaît sur le site */}
@@ -418,7 +420,7 @@ export default function GestionArtisan() {
                     <div style={{ fontWeight: 600 }}>{s.nom}</div>
                     <div style={{ fontSize: 12, color: COLOR, fontWeight: 600 }}>{s.categorie}</div>
                     {s.zone_intervention && <div style={{ fontSize: 12, color: "#64748b" }}>📍 {s.zone_intervention}</div>}
-                    {s.prix_base > 0 && <div style={{ fontSize: 13, marginTop: 4, fontWeight: 700 }}>À partir de {fmtMoney(s.prix_base)}</div>}
+                    {s.prix_base > 0 && <div style={{ fontSize: 13, marginTop: 4, fontWeight: 700 }}>{tr("À partir de")}{" "}{fmtMoney(s.prix_base)}</div>}
                     {s.description && <div style={{ fontSize: 12, color: "#64748b", marginTop: 4 }}>{s.description}</div>}
                   </div>
                   <button onClick={() => deleteService(s.id)} style={{ background: "none", border: "none", cursor: "pointer", color: "#dc2626", fontSize: 18 }}>🗑</button>
@@ -438,25 +440,25 @@ export default function GestionArtisan() {
         <div>
           <BarreRecherche valeur={recherche} onChange={setRecherche} />
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 16 }}>
-            <h2 style={{ margin: 0, fontSize: 18 }}>👤 Clients</h2>
-            <button onClick={() => setShowAddCli(true)} style={btn(COLOR)}>+ Ajouter</button>
+            <h2 style={{ margin: 0, fontSize: 18 }}>{tr("👤 Clients")}</h2>
+            <button onClick={() => setShowAddCli(true)} style={btn(COLOR)}>{tr("+ Ajouter")}</button>
           </div>
           {showAddCli && (
             <div style={{ background: COLOR_BG, border: `1px solid ${COLOR_BDR}`, borderRadius: 10, padding: 16, marginBottom: 16 }}>
               <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>
-                <div><label style={{ fontSize: 12, color: "#64748b" }}>Nom *</label><input style={inp} value={cliForm.nom} onChange={e => setCliForm(f => ({ ...f, nom: e.target.value }))} /></div>
-                <div><label style={{ fontSize: 12, color: "#64748b" }}>Téléphone</label><input style={inp} value={cliForm.telephone} onChange={e => setCliForm(f => ({ ...f, telephone: e.target.value }))} /></div>
-                <div><label style={{ fontSize: 12, color: "#64748b" }}>Adresse</label><input style={inp} value={cliForm.adresse} onChange={e => setCliForm(f => ({ ...f, adresse: e.target.value }))} /></div>
-                <div><label style={{ fontSize: 12, color: "#64748b" }}>Email</label><input style={inp} value={cliForm.email} onChange={e => setCliForm(f => ({ ...f, email: e.target.value }))} /></div>
+                <div><label style={{ fontSize: 12, color: "#64748b" }}>{tr("Nom *")}</label><input style={inp} value={cliForm.nom} onChange={e => setCliForm(f => ({ ...f, nom: e.target.value }))} /></div>
+                <div><label style={{ fontSize: 12, color: "#64748b" }}>{tr("Téléphone")}</label><input style={inp} value={cliForm.telephone} onChange={e => setCliForm(f => ({ ...f, telephone: e.target.value }))} /></div>
+                <div><label style={{ fontSize: 12, color: "#64748b" }}>{tr("Adresse")}</label><input style={inp} value={cliForm.adresse} onChange={e => setCliForm(f => ({ ...f, adresse: e.target.value }))} /></div>
+                <div><label style={{ fontSize: 12, color: "#64748b" }}>{tr("Email")}</label><input style={inp} value={cliForm.email} onChange={e => setCliForm(f => ({ ...f, email: e.target.value }))} /></div>
               </div>
               <div style={{ display: "flex", gap: 8, marginTop: 12 }}>
-                <button onClick={saveClient} disabled={saving} style={btn(COLOR)}>{saving ? "..." : "Ajouter"}</button>
-                <button onClick={() => setShowAddCli(false)} style={btn("#e2e8f0", "#374151")}>Annuler</button>
+                <button onClick={saveClient} disabled={saving} style={btn(COLOR)}>{saving ? "..." : tr("Ajouter")}</button>
+                <button onClick={() => setShowAddCli(false)} style={btn("#e2e8f0", "#374151")}>{tr("Annuler")}</button>
               </div>
             </div>
           )}
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill,minmax(240px,1fr))", gap: 12 }}>
-            {clients.length === 0 && <p style={{ color: "#94a3b8", fontStyle: "italic" }}>Aucun client encore.</p>}
+            {clients.length === 0 && <p style={{ color: "#94a3b8", fontStyle: "italic" }}>{tr("Aucun client encore.")}</p>}
             {filtrer(clients, recherche).map(c => (
               <div key={c.id} style={{ background: "white", border: "1px solid #e2e8f0", borderRadius: 10, padding: 14 }}>
                 <div style={{ fontWeight: 600 }}>{c.nom}</div>
@@ -474,27 +476,27 @@ export default function GestionArtisan() {
         <div>
           <BarreRecherche valeur={recherche} onChange={setRecherche} />
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 16 }}>
-            <h2 style={{ margin: 0, fontSize: 18 }}>📣 Annonces</h2>
-            <button onClick={() => setShowAddAnn(true)} style={btn(COLOR)}>+ Publier</button>
+            <h2 style={{ margin: 0, fontSize: 18 }}>{tr("📣 Annonces")}</h2>
+            <button onClick={() => setShowAddAnn(true)} style={btn(COLOR)}>{tr("+ Publier")}</button>
           </div>
           {showAddAnn && (
             <div style={{ background: COLOR_BG, border: `1px solid ${COLOR_BDR}`, borderRadius: 10, padding: 16, marginBottom: 16 }}>
               <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
-                <div><label style={{ fontSize: 12, color: "#64748b" }}>Titre *</label><input style={inp} value={annForm.titre} onChange={e => setAnnForm(f => ({ ...f, titre: e.target.value }))} /></div>
-                <div><label style={{ fontSize: 12, color: "#64748b" }}>Contenu *</label><textarea style={{ ...inp, minHeight: 80, resize: "vertical" }} value={annForm.contenu} onChange={e => setAnnForm(f => ({ ...f, contenu: e.target.value }))} /></div>
-                <div><label style={{ fontSize: 12, color: "#64748b" }}>Type</label>
+                <div><label style={{ fontSize: 12, color: "#64748b" }}>{tr("Titre *")}</label><input style={inp} value={annForm.titre} onChange={e => setAnnForm(f => ({ ...f, titre: e.target.value }))} /></div>
+                <div><label style={{ fontSize: 12, color: "#64748b" }}>{tr("Contenu *")}</label><textarea style={{ ...inp, minHeight: 80, resize: "vertical" }} value={annForm.contenu} onChange={e => setAnnForm(f => ({ ...f, contenu: e.target.value }))} /></div>
+                <div><label style={{ fontSize: 12, color: "#64748b" }}>{tr("Type")}</label>
                   <select style={inp} value={annForm.type} onChange={e => setAnnForm(f => ({ ...f, type: e.target.value }))}>
                     {["general", "promotion", "fermeture", "evenement"].map(t => <option key={t}>{t}</option>)}
                   </select>
                 </div>
               </div>
               <div style={{ display: "flex", gap: 8, marginTop: 12 }}>
-                <button onClick={saveAnn} disabled={saving} style={btn(COLOR)}>{saving ? "..." : "Publier"}</button>
-                <button onClick={() => setShowAddAnn(false)} style={btn("#e2e8f0", "#374151")}>Annuler</button>
+                <button onClick={saveAnn} disabled={saving} style={btn(COLOR)}>{saving ? "..." : tr("Publier")}</button>
+                <button onClick={() => setShowAddAnn(false)} style={btn("#e2e8f0", "#374151")}>{tr("Annuler")}</button>
               </div>
             </div>
           )}
-          {announcements.length === 0 && <p style={{ color: "#94a3b8", fontStyle: "italic" }}>Aucune annonce.</p>}
+          {announcements.length === 0 && <p style={{ color: "#94a3b8", fontStyle: "italic" }}>{tr("Aucune annonce.")}</p>}
           {filtrer(announcements, recherche).map(a => (
             <div key={a.id} style={{ background: "white", border: "1px solid #e2e8f0", borderRadius: 10, padding: 14, marginBottom: 10 }}>
               <div style={{ fontWeight: 600 }}>{a.titre}</div>

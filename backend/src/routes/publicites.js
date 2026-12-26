@@ -6,6 +6,8 @@ import { PRIX_PUBLICITE_AFRIQUE, PRIX_PUBLICITE_HORS_AFRIQUE } from './payment.j
 import { uploadToImageKit } from '../services/imagekitStorage.js';
 import { uploadToIDrive } from '../services/idriveStorage.js';
 
+import { estLienMessagerie, REFUS_LIEN_MESSAGERIE } from '../utils/filtreContacts.js';
+
 const router = express.Router();
 
 // ─── Création de la table au démarrage ────────────────────────────────────────
@@ -174,6 +176,7 @@ router.post('/soumettre', authenticate, upload.single('image'), async (req, res)
     const nom = `${req.user.prenom || ''} ${req.user.nomFamille || ''}`.trim();
     // Aucun champ n'est obligatoire, y compris l'image : sans fichier envoyé,
     // la publicité n'a simplement pas d'image.
+    if (estLienMessagerie(req.body.lien)) return res.status(400).json({ success: false, message: REFUS_LIEN_MESSAGERIE });
     let imageUrl = null;
     if (req.file) {
       imageUrl = await uploadToImageKit(req.file.buffer, req.file.originalname, 'publicites');
@@ -287,6 +290,7 @@ router.patch('/:id/lien', authenticate, async (req, res) => {
     if (pub.numero_h !== req.user.numeroH && !req.user.isMasterAdmin) {
       return res.status(403).json({ success: false, message: 'Vous ne pouvez modifier que vos propres publicités.' });
     }
+    if (estLienMessagerie(req.body?.lien)) return res.status(400).json({ success: false, message: REFUS_LIEN_MESSAGERIE });
     const lien = (req.body?.lien || '').toString().trim().slice(0, 500) || null;
     await sequelize.query(
       `UPDATE publicites SET lien = :lien WHERE id = :id`,

@@ -1,3 +1,6 @@
+import { legendeMedia } from '../utils/ecrire'
+import { useTraduction } from "../i18n/traduction";
+import { voirDernierMessage } from "../utils/dernierMessage";
 import { useState, useEffect, useRef, useCallback } from 'react'
 import { getSocket } from '../services/socket'
 import { useConversationLue } from '../utils/messagesNonLus'
@@ -35,6 +38,7 @@ interface Props {
 }
 
 export function ParentChildChat({ linkId, myNumeroH, partnerLabel }: Props) {
+  const { tr } = useTraduction()
   const [messages, setMessages] = useState<ParentChildMessageItem[]>([])
   useConversationLue(`pc:${linkId}`, messages.length)
   const [loading, setLoading] = useState(true)
@@ -47,7 +51,7 @@ export function ParentChildChat({ linkId, myNumeroH, partnerLabel }: Props) {
   const messagesEndRef = useRef<HTMLDivElement | null>(null)
 
   const token = () => localStorage.getItem('token')
-  const scrollToBottom = () => messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' })
+  const scrollToBottom = () => voirDernierMessage(messagesEndRef.current)
 
   const loadMessages = useCallback(async () => {
     if (!linkId) return
@@ -101,7 +105,7 @@ export function ParentChildChat({ linkId, myNumeroH, partnerLabel }: Props) {
         alert(data.message || 'Erreur lors de l\'envoi du message')
       }
     } catch {
-      alert('Erreur de connexion au serveur')
+      alert(tr("Erreur de connexion au serveur"))
     } finally {
       setIsSending(false)
     }
@@ -152,11 +156,11 @@ export function ParentChildChat({ linkId, myNumeroH, partnerLabel }: Props) {
         alert(data.message || 'Erreur envoi média')
       }
     } catch {
-      alert('Erreur de connexion au serveur')
+      alert(tr("Erreur de connexion au serveur"))
     } finally {
       setIsSending(false)
     }
-  }, [linkId, category])
+  }, [linkId, category, tr])
 
   const toMediaUrl = (url: string) => url.startsWith('http') || url.startsWith('data:') ? url : `${API_BASE}${url}`
 
@@ -168,7 +172,7 @@ export function ParentChildChat({ linkId, myNumeroH, partnerLabel }: Props) {
             onClick={() => setFeedFilter('all')}
             className={`flex-shrink-0 px-3 py-1 rounded-full text-xs font-medium transition-colors ${feedFilter === 'all' ? 'bg-blue-600 text-white' : 'bg-gray-100 text-gray-600'}`}
           >
-            💬 Tout
+            {tr("💬 Tout")}
           </button>
           {PARENT_CHILD_CATEGORIES.map(cat => (
             <button
@@ -176,7 +180,7 @@ export function ParentChildChat({ linkId, myNumeroH, partnerLabel }: Props) {
               onClick={() => setFeedFilter(cat.id)}
               className={`flex-shrink-0 px-3 py-1 rounded-full text-xs font-medium transition-colors ${feedFilter === cat.id ? 'bg-blue-600 text-white' : 'bg-gray-100 text-gray-600'}`}
             >
-              {cat.icon} {cat.label}
+              {cat.icon} {tr(cat.label)}
             </button>
           ))}
         </div>
@@ -190,8 +194,8 @@ export function ParentChildChat({ linkId, myNumeroH, partnerLabel }: Props) {
         ) : messages.length === 0 ? (
           <div className="flex items-center justify-center h-full">
             <div className="text-center text-gray-500 text-sm space-y-2">
-              <p>Aucun message pour le moment.</p>
-              <p>Écrivez à {partnerLabel}.</p>
+              <p>{tr("Aucun message pour le moment.")}</p>
+              <p>{tr("Écrivez à")}{" "}{partnerLabel}.</p>
             </div>
           </div>
         ) : (
@@ -205,7 +209,7 @@ export function ParentChildChat({ linkId, myNumeroH, partnerLabel }: Props) {
                   <div key={msg.id} className={`flex ${isMe ? 'justify-end' : 'justify-start'}`}>
                     <div className={`max-w-xs sm:max-w-md px-3 py-2 rounded-2xl shadow-sm ${isMe ? 'bg-blue-500 text-white rounded-br-sm' : 'bg-white text-gray-900 rounded-bl-sm'}`}>
                       {(msg.messageType === 'text' || !msg.messageType) && (
-                        <p className="text-sm whitespace-pre-line">
+                        <p className="text-sm whitespace-pre-line break-words">
                           {msg.category && msg.category !== 'information' && (
                             <span className="mr-1">{PARENT_CHILD_CATEGORIES.find(c => c.id === msg.category)?.icon}</span>
                           )}
@@ -213,8 +217,9 @@ export function ParentChildChat({ linkId, myNumeroH, partnerLabel }: Props) {
                         </p>
                       )}
                       {msg.mediaUrl && msg.messageType === 'image' && (
-                        <img src={toMediaUrl(msg.mediaUrl)} alt="Pièce jointe" className="mt-1 rounded-lg max-h-60 object-cover" />
+                        <img src={toMediaUrl(msg.mediaUrl)} alt={tr("Pièce jointe")} className="mt-1 rounded-lg max-h-60 object-cover" />
                       )}
+                      {legendeMedia(msg) && <p className="mt-1 text-sm whitespace-pre-line break-words">{legendeMedia(msg)}</p>}
                       {msg.mediaUrl && msg.messageType === 'video' && (
                         <video src={toMediaUrl(msg.mediaUrl)} controls className="mt-1 rounded-lg max-h-60 w-full" />
                       )}
@@ -237,7 +242,7 @@ export function ParentChildChat({ linkId, myNumeroH, partnerLabel }: Props) {
         <div className="relative flex items-center gap-2">
           <label
             className={`w-9 h-9 rounded-full bg-white border border-gray-200 flex items-center justify-center text-xl text-gray-500 hover:bg-gray-100 cursor-pointer transition-colors ${isSending ? 'opacity-50 pointer-events-none' : ''}`}
-            title="Envoyer une photo ou vidéo"
+            title={tr("Envoyer une photo ou vidéo")}
           >
             📷
             <input
@@ -253,7 +258,7 @@ export function ParentChildChat({ linkId, myNumeroH, partnerLabel }: Props) {
             <button
               type="button"
               onClick={() => setShowCategoryGrid(v => !v)}
-              title="Choisir le type d'information"
+              title={tr("Choisir le type d'information")}
               className={`absolute left-1 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full overflow-hidden flex items-center justify-center transition-colors ${showCategoryGrid ? 'bg-blue-100' : 'hover:bg-gray-100'}`}
             >
               <span className="text-base leading-none">{PARENT_CHILD_CATEGORIES.find(c => c.id === category)?.icon}</span>
@@ -263,7 +268,7 @@ export function ParentChildChat({ linkId, myNumeroH, partnerLabel }: Props) {
               value={newMessage}
               onChange={(e) => setNewMessage(e.target.value)}
               onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMessage() } }}
-              placeholder={`Écrivez à ${partnerLabel}...`}
+              placeholder={`${tr("Écrivez à")} ${partnerLabel}...`}
               className="w-full min-w-0 pl-10 pr-4 py-2 rounded-full border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white text-sm"
             />
             {showCategoryGrid && (

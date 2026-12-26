@@ -1,3 +1,4 @@
+import { useTraduction } from "../i18n/traduction";
 import { Link, Navigate } from 'react-router-dom'
 import { useI18n } from '../i18n/useI18n'
 import { getSessionUser } from '../utils/auth'
@@ -23,6 +24,7 @@ function utilisateurConnecte(): boolean {
 }
 
 export function Home() {
+  const { tr } = useTraduction()
   const { t } = useI18n()
 
   // Redirection immédiate (pas d'effet après affichage) : la page de bienvenue
@@ -33,7 +35,7 @@ export function Home() {
     <div className="flex-1 flex flex-col">
 
       {/* Zone principale : logo + slogan + boutons */}
-      <div className="flex-1 flex flex-col items-center justify-center px-4">
+      <div className="flex-1 flex flex-col items-center justify-center px-6">
 
         {/* Logo */}
         <img
@@ -43,12 +45,12 @@ export function Home() {
         />
 
         {/* Slogan */}
-        <div className="mt-3 mb-6 text-center max-w-xs mx-auto">
+        <div className="mt-3 mb-6 text-center max-w-[290px] mx-auto text-balance">
           <p className="text-gray-900 font-bold text-base leading-snug">
-            Connaître d'où tu viens. Construire où tu vas.
+            {tr("Connaître d'où tu viens. Construire où tu vas.")}
           </p>
           <p className="text-gray-500 font-medium text-xs mt-1 leading-relaxed">
-            Moftal réunit votre famille, vos services et votre communauté — tout en un, partout dans le monde.
+            {tr("Moftal réunit votre famille, vos services et votre communauté — tout en un, partout dans le monde.")}
           </p>
         </div>
 
@@ -64,7 +66,7 @@ export function Home() {
 
           <div className="flex items-center gap-3">
             <div className="flex-1 h-px bg-gray-200" />
-            <span className="text-gray-400 text-xs font-medium">ou</span>
+            <span className="text-gray-400 text-xs font-medium">{tr("ou")}</span>
             <div className="flex-1 h-px bg-gray-200" />
           </div>
 
@@ -73,7 +75,7 @@ export function Home() {
             className="flex items-center justify-center w-full py-3.5 rounded-xl text-white font-bold text-base tracking-wide shadow-sm transition-all active:scale-[0.98]"
             style={{ backgroundColor: '#111111' }}
           >
-            Créer un compte
+            {tr("Créer un compte")}
           </Link>
 
         </div>

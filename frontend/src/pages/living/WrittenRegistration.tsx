@@ -1,4 +1,5 @@
 ﻿import { useState, useMemo } from 'react'
+import { useTraduction } from "../../i18n/traduction";
 import RecadrerPhoto from '../../components/RecadrerPhoto'
 import { useNavigate } from 'react-router-dom'
 import { api } from '../../utils/api'
@@ -55,6 +56,7 @@ interface WrittenData {
 }
 
 export function WrittenRegistration() {
+  const { tr } = useTraduction()
   const [data, setData] = useState<WrittenData>({
     numeroHPere: '',
     numeroHMere: '',
@@ -195,11 +197,11 @@ export function WrittenRegistration() {
     const file = event.target.files?.[0]
     if (file) {
       if (!file.type.startsWith('image/')) {
-        alert('Veuillez sélectionner un fichier image valide.')
+        alert(tr("Veuillez sélectionner un fichier image valide."))
         return
       }
       if (file.size > 10 * 1024 * 1024) {
-        alert('La photo doit faire moins de 10MB.')
+        alert(tr("La photo doit faire moins de 10MB."))
         return
       }
       // D'abord le recadrage dans le cercle (photo produite : 512 px, JPEG)
@@ -230,7 +232,7 @@ export function WrittenRegistration() {
   const handleSubmit = async () => {
     if (loading) return
     if (!validateRequiredFields()) {
-      alert('Veuillez remplir tous les champs obligatoires (marqués en rouge).')
+      alert(tr("Veuillez remplir tous les champs obligatoires (marqués en rouge)."))
       const firstErrorField = document.querySelector('.border-red-500')
       if (firstErrorField) {
         firstErrorField.scrollIntoView({ behavior: 'smooth', block: 'center' })
@@ -348,7 +350,7 @@ export function WrittenRegistration() {
       }
     } catch (error) {
       console.error('Erreur enregistrement (écrit):', error)
-      alert("Erreur de connexion : votre compte n'a pas été créé. Vérifiez votre connexion internet et réessayez.")
+      alert(tr("Erreur de connexion : votre compte n'a pas été créé. Vérifiez votre connexion internet et réessayez."))
     } finally {
       setLoading(false)
     }
@@ -403,14 +405,14 @@ export function WrittenRegistration() {
         <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
           <path strokeLinecap="round" strokeLinejoin="round" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
         </svg>
-        Retour
+        {tr("Retour")}
       </button>
-      <h2>Inscription par écrit</h2>
+      <h2>{tr("Inscription par écrit")}</h2>
 
       {/* ── Barre de progression ── */}
       <div className="mb-4">
         <div className="flex items-center justify-between text-xs font-medium text-gray-600 mb-1">
-          <span>Étape {currentStep} sur {totalSteps}</span>
+          <span>{tr("Étape")}{" "}{currentStep}{" "}{tr("sur")}{" "}{totalSteps}</span>
           <span className="text-blue-600 font-semibold">{stepLabels[currentStep - 1]}</span>
         </div>
         <div className="w-full h-2 bg-gray-200 rounded-full overflow-hidden">
@@ -422,7 +424,7 @@ export function WrittenRegistration() {
         <div className="flex justify-between mt-1 text-[10px] text-gray-500">
           {stepLabels.map((label, i) => (
             <span key={label} className={currentStep > i ? 'text-blue-600 font-semibold' : ''}>
-              {currentStep > i ? '✓ ' : ''}{label}
+              {currentStep > i ? '✓ ' : ''}{tr(label)}
             </span>
           ))}
         </div>
@@ -434,11 +436,11 @@ export function WrittenRegistration() {
         <div className="row">
           <div className="col-6">
             <div className="field">
-              <label>Date de naissance *</label>
+              <label>{tr("Date de naissance *")}</label>
               <input
                 type="text"
                 inputMode="numeric"
-                placeholder="JJ/MM/AAAA"
+                placeholder={tr("JJ/MM/AAAA")}
                 maxLength={10}
                 value={data.dateNaissance
                   ? (() => {
@@ -479,7 +481,7 @@ export function WrittenRegistration() {
           </div>
           <div className="col-6">
             <div className="field">
-              <label>Genre *</label>
+              <label>{tr("Genre *")}</label>
               <div className="flex flex-wrap gap-3">
                 {[
                   { val: 'HOMME', label: '👨 Homme' },
@@ -495,7 +497,7 @@ export function WrittenRegistration() {
                         : 'border-gray-200 bg-white text-gray-600 hover:border-gray-400'
                     }`}
                   >
-                    {label}
+                    {tr(label)}
                   </button>
                 ))}
               </div>
@@ -506,7 +508,7 @@ export function WrittenRegistration() {
         {/* ══ SECTION 2 – Champ Pays (unifié) : contient Pays + Région + Préfecture + Sous-préfecture + Quartier ══ */}
         {data.dateNaissance && (
           <div className="field" style={{ animation: 'fadeInDown 0.3s ease' }} onBlur={handlePaysSectionBlur}>
-            <label>Pays *</label>
+            <label>{tr("Pays *")}</label>
             {paysComplete && !paysSectionExpanded ? (
               <div
                 role="button"
@@ -521,7 +523,7 @@ export function WrittenRegistration() {
             ) : (
               <div className="space-y-3 p-4 border-2 border-gray-300 rounded-lg bg-white">
                 <div>
-                  <label className="block text-xs font-medium text-gray-600 mb-1">Pays</label>
+                  <label className="block text-xs font-medium text-gray-600 mb-1">{tr("Pays")}</label>
                   <select
                     value={data.continentCode && data.paysCode ? `${data.continentCode}_${data.paysCode}` : ''}
                     onChange={(e) => {
@@ -546,7 +548,7 @@ export function WrittenRegistration() {
                     required
                     className={getFieldClassName('paysCode', !!data.paysCode)}
                   >
-                    <option value="">— Choisir un pays —</option>
+                    <option value="">{tr("— Choisir un pays —")}</option>
                     {countries.map((c) => (
                       <option key={`${c.continentCode}_${c.code}`} value={`${c.continentCode}_${c.code}`}>{c.name}</option>
                     ))}
@@ -636,7 +638,7 @@ export function WrittenRegistration() {
           <div className="row" style={{ animation: 'fadeInDown 0.3s ease' }}>
             <div className="col-12">
               <div className="field">
-                <label>Activité principale *</label>
+                <label>{tr("Activité principale *")}</label>
                 <ActiviteChoix
                   value={data.activite1}
                   onChange={(v) => {
@@ -649,7 +651,7 @@ export function WrittenRegistration() {
                       })
                     }
                   }}
-                  placeholder="— Choisir une activité —"
+                  placeholder={tr("— Choisir une activité —")}
                   className={getFieldClassName('activite1', !!data.activite1.trim())}
                 />
 
@@ -663,7 +665,7 @@ export function WrittenRegistration() {
           <div className="row" style={{ animation: 'fadeInDown 0.3s ease' }}>
             <div className="col-6">
               <div className="field">
-                <label>Ethnie *</label>
+                <label>{tr("Ethnie *")}</label>
                 <input
                   type="text"
                   value={data.ethnie === 'Autre' ? (data.ethnieAutre || '') : data.ethnie}
@@ -684,7 +686,7 @@ export function WrittenRegistration() {
                     }
                   }}
                   list="ethnie-list"
-                  placeholder="Ex. Soninké, Peuls, Malinkés..."
+                  placeholder={tr("Ex. Soninké, Peuls, Malinkés...")}
                   className={getFieldClassName('ethnie', ethnieFilled)}
                 />
                 <datalist id="ethnie-list">
@@ -699,7 +701,7 @@ export function WrittenRegistration() {
             </div>
             <div className="col-6">
               <div className="field">
-                <label>Famille (Nom) *</label>
+                <label>{tr("Famille (Nom) *")}</label>
                 <input
                   type="text"
                   value={data.famille === 'Autre' ? (data.familleAutre || '') : data.famille}
@@ -720,7 +722,7 @@ export function WrittenRegistration() {
                     }
                   }}
                   list="famille-list"
-                  placeholder="Ex. Keita, Diallo, Barry..."
+                  placeholder={tr("Ex. Keita, Diallo, Barry...")}
                   className={getFieldClassName('famille', familleFilled)}
                 />
                 <datalist id="famille-list">
@@ -741,7 +743,7 @@ export function WrittenRegistration() {
           <div className="row" style={{ animation: 'fadeInDown 0.3s ease' }}>
             <div className="col-6">
               <div className="field">
-                <label>Prénom *</label>
+                <label>{tr("Prénom *")}</label>
                 <input
                   value={data.prenom}
                   onChange={(e) => {
@@ -754,7 +756,7 @@ export function WrittenRegistration() {
                       })
                     }
                   }}
-                  placeholder="Prénom"
+                  placeholder={tr("Prénom")}
                   required
                   className={getFieldClassName('prenom', !!data.prenom)}
                 />
@@ -762,7 +764,7 @@ export function WrittenRegistration() {
             </div>
             <div className="col-6">
               <div className="field">
-                <label>Téléphone *</label>
+                <label>{tr("Téléphone *")}</label>
                 <input
                   value={data.telephone}
                   onChange={(e) => {
@@ -775,7 +777,7 @@ export function WrittenRegistration() {
                       })
                     }
                   }}
-                  placeholder="Téléphone"
+                  placeholder={tr("Téléphone")}
                   required
                   className={getFieldClassName('telephone', !!data.telephone)}
                 />
@@ -792,7 +794,7 @@ export function WrittenRegistration() {
             <div className="row" style={{ animation: 'fadeInDown 0.3s ease' }}>
               <div className="col-6">
                 <div className="field">
-                  <label>E-mail *</label>
+                  <label>{tr("E-mail *")}</label>
                   <input
                     type="email"
                     value={data.email}
@@ -806,7 +808,7 @@ export function WrittenRegistration() {
                         })
                       }
                     }}
-                    placeholder="Email"
+                    placeholder={tr("Email")}
                     required
                     className={getFieldClassName('email', !!data.email)}
                   />
@@ -814,7 +816,7 @@ export function WrittenRegistration() {
               </div>
               <div className="col-6">
                 <div className="field">
-                  <label>Religion *</label>
+                  <label>{tr("Religion *")}</label>
                   <input
                     value={data.religion}
                     onChange={(e) => {
@@ -827,7 +829,7 @@ export function WrittenRegistration() {
                         })
                       }
                     }}
-                    placeholder="Religion"
+                    placeholder={tr("Religion")}
                     className={getFieldClassName('religion', !!data.religion)}
                   />
                 </div>
@@ -842,7 +844,7 @@ export function WrittenRegistration() {
             <div className="row" style={{ animation: 'fadeInDown 0.3s ease' }}>
               <div className="col-6">
                 <div className="field">
-                  <label>Mot de passe *</label>
+                  <label>{tr("Mot de passe *")}</label>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
                     <input
                       type={showPassword ? 'text' : 'password'}
@@ -857,7 +859,7 @@ export function WrittenRegistration() {
                           })
                         }
                       }}
-                      placeholder="Mot de passe"
+                      placeholder={tr("Mot de passe")}
                       minLength={6}
                       required
                       className={getFieldClassName('password', !!data.password && data.password.length >= 6)}
@@ -865,21 +867,21 @@ export function WrittenRegistration() {
                     <button
                       type="button"
                       onClick={() => setShowPassword((prev) => !prev)}
-                      aria-label={showPassword ? 'Masquer' : 'Afficher'}
+                      aria-label={showPassword ? tr("Masquer") : tr("Afficher")}
                       style={{ border: '1px solid #d1d5db', borderRadius: '999px', padding: '0.4rem 0.7rem', background: 'white', cursor: 'pointer', fontSize: '1.1rem' }}
                     >
                       {showPassword ? '🙈' : '👁️'}
                     </button>
                   </div>
                   {data.password && data.password.length < 6 && (
-                    <small className="error">Au moins 6 caractères requis</small>
+                    <small className="error">{tr("Au moins 6 caractères requis")}</small>
                   )}
                 </div>
               </div>
               {data.password && (
                 <div className="col-6">
                   <div className="field">
-                    <label>Confirmer le mot de passe *</label>
+                    <label>{tr("Confirmer le mot de passe *")}</label>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
                       <input
                         type={showConfirmPassword ? 'text' : 'password'}
@@ -894,7 +896,7 @@ export function WrittenRegistration() {
                             })
                           }
                         }}
-                        placeholder="Confirmer"
+                        placeholder={tr("Confirmer")}
                         minLength={6}
                         required
                         className={getFieldClassName('confirmPassword', !!data.confirmPassword && data.password === data.confirmPassword && data.password.length >= 6)}
@@ -902,17 +904,17 @@ export function WrittenRegistration() {
                       <button
                         type="button"
                         onClick={() => setShowConfirmPassword((prev) => !prev)}
-                        aria-label={showConfirmPassword ? 'Masquer' : 'Afficher'}
+                        aria-label={showConfirmPassword ? tr("Masquer") : tr("Afficher")}
                         style={{ border: '1px solid #d1d5db', borderRadius: '999px', padding: '0.4rem 0.7rem', background: 'white', cursor: 'pointer', fontSize: '1.1rem' }}
                       >
                         {showConfirmPassword ? '🙈' : '👁️'}
                       </button>
                     </div>
                     {data.confirmPassword && data.password !== data.confirmPassword && (
-                      <small className="error">Les mots de passe ne correspondent pas</small>
+                      <small className="error">{tr("Les mots de passe ne correspondent pas")}</small>
                     )}
                     {data.confirmPassword && data.password === data.confirmPassword && data.password.length >= 6 && (
-                      <small className="success">✓ Les mots de passe correspondent</small>
+                      <small className="success">{tr("✓ Les mots de passe correspondent")}</small>
                     )}
                   </div>
                 </div>
@@ -922,7 +924,7 @@ export function WrittenRegistration() {
             <div className="row">
               <div className="col-12">
                 <div className="field">
-                  <label>Photo de profil *</label>
+                  <label>{tr("Photo de profil *")}</label>
                   <div className={`photo-upload-section${validationErrors.has('photo') ? ' border-2 border-red-500 rounded-lg p-1' : ''}`}>
                     {photoARecadrer && (
                       <RecadrerPhoto
@@ -937,10 +939,10 @@ export function WrittenRegistration() {
                     )}
                     {data.photoPreview ? (
                       <div className="photo-preview">
-                        <img src={data.photoPreview} alt="Aperçu de la photo" className="preview-image" />
+                        <img src={data.photoPreview} alt={tr("Aperçu de la photo")} className="preview-image" />
                         <div className="photo-actions">
                           <button type="button" className="btn-small secondary" onClick={removePhoto}>
-                            Supprimer
+                            {tr("Supprimer")}
                           </button>
                         </div>
                       </div>
@@ -955,7 +957,7 @@ export function WrittenRegistration() {
                         />
                         <label htmlFor="photo-upload-written" className="upload-button">
                           <span className="upload-icon" style={{ fontSize: '2.5rem', lineHeight: 1 }}>📷</span>
-                          <span style={{ fontWeight: 600 }}>Photo de profil</span>
+                          <span style={{ fontWeight: 600 }}>{tr("Photo de profil")}</span>
                         </label>
                       </div>
                     )}
@@ -972,10 +974,10 @@ export function WrittenRegistration() {
                 style={{ opacity: isDisabled || loading ? 0.6 : 1, cursor: isDisabled || loading ? 'not-allowed' : 'pointer' }}
               >
                 {isDisabled
-                  ? 'Remplir les champs obligatoires'
+                  ? tr("Remplir les champs obligatoires")
                   : loading
-                  ? 'Envoi en cours…'
-                  : '✅ Envoyer'}
+                  ? tr("Envoi en cours…")
+                  : tr("✅ Envoyer")}
               </button>
             </div>
           </>

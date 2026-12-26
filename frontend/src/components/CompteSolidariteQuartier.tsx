@@ -1,4 +1,5 @@
 import PresenterPersonne from "./PresenterPersonne";
+import { useTraduction } from "../i18n/traduction";
 import { useState, useEffect, useCallback, forwardRef, useImperativeHandle } from 'react';
 import PaymentModal from './PaymentModal';
 
@@ -53,6 +54,7 @@ const CompteSolidariteQuartier = forwardRef<CompteSolidariteQuartierHandle, Prop
   { scope, location, locationName },
   ref
 ) {
+  const { tr } = useTraduction()
   const [open, setOpen] = useState(false);
   useImperativeHandle(ref, () => ({ open: () => setOpen(true) }), []);
   const [loading, setLoading] = useState(false);
@@ -103,19 +105,19 @@ const CompteSolidariteQuartier = forwardRef<CompteSolidariteQuartierHandle, Prop
         setErreur(d.message || 'Erreur.');
       }
     } catch {
-      setErreur('Impossible de contacter le serveur.');
+      setErreur(tr("Impossible de contacter le serveur."));
     } finally {
       setLoading(false);
     }
-  }, [scope, location, locationName]);
+  }, [scope, location, locationName, tr]);
 
   useEffect(() => { if (open) charger(); }, [open, charger]);
 
   const estAdminPrincipal = myNumeroH === 'G7C7P7R7E7F7 7';
 
   async function creerCompte() {
-    if (!chef1) return alert('Le chef 1 est requis.');
-    if (!chef2 && !estAdminPrincipal) return alert('Il faut désigner au moins 2 chefs.');
+    if (!chef1) return alert(tr("Le chef 1 est requis."));
+    if (!chef2 && !estAdminPrincipal) return alert(tr("Il faut désigner au moins 2 chefs."));
     setLoading(true);
     try {
       const r = await fetch(`${API_BASE}/api/quartier-fund/creer`, {
@@ -131,7 +133,7 @@ const CompteSolidariteQuartier = forwardRef<CompteSolidariteQuartierHandle, Prop
         alert(d.message || 'Erreur.');
       }
     } catch {
-      alert('Impossible de contacter le serveur.');
+      alert(tr("Impossible de contacter le serveur."));
     } finally {
       setLoading(false);
     }
@@ -139,7 +141,7 @@ const CompteSolidariteQuartier = forwardRef<CompteSolidariteQuartierHandle, Prop
 
   function deposer() {
     const m = parseInt(montantDepot, 10);
-    if (!m || m < 1000) return alert('Montant minimum : 1 000 GNF');
+    if (!m || m < 1000) return alert(tr("Montant minimum : 1 000 GNF"));
     setShowDepotPayment(true);
   }
 
@@ -152,11 +154,11 @@ const CompteSolidariteQuartier = forwardRef<CompteSolidariteQuartierHandle, Prop
   async function envoyerDemande() {
     if (demandeForm.type === 'sante') {
       const m = parseInt(demandeForm.montant, 10);
-      if (!m || m <= 0) return alert('Montant invalide.');
-      if (!demandeForm.beneficiaireNom.trim()) return alert("Indiquez le nom de l'hôpital.");
+      if (!m || m <= 0) return alert(tr("Montant invalide."));
+      if (!demandeForm.beneficiaireNom.trim()) return alert(tr("Indiquez le nom de l'hôpital."));
     } else {
       const sacs = parseInt(demandeForm.nombreSacs, 10);
-      if (!sacs || sacs < 1) return alert('Indiquez un nombre de sacs de riz valide.');
+      if (!sacs || sacs < 1) return alert(tr("Indiquez un nombre de sacs de riz valide."));
     }
     setDemandeLoading(true);
     try {
@@ -174,7 +176,7 @@ const CompteSolidariteQuartier = forwardRef<CompteSolidariteQuartierHandle, Prop
         alert(d.message || 'Erreur.');
       }
     } catch {
-      alert('Impossible de contacter le serveur.');
+      alert(tr("Impossible de contacter le serveur."));
     } finally {
       setDemandeLoading(false);
     }
@@ -191,14 +193,14 @@ const CompteSolidariteQuartier = forwardRef<CompteSolidariteQuartierHandle, Prop
       if (!d.success) alert(d.message || 'Erreur.');
       await charger();
     } catch {
-      alert('Impossible de contacter le serveur.');
+      alert(tr("Impossible de contacter le serveur."));
     } finally {
       setLoading(false);
     }
   }
 
   async function rejeter(id: string) {
-    if (!confirm('Rejeter cette demande ?')) return;
+    if (!confirm(tr("Rejeter cette demande ?"))) return;
     setLoading(true);
     try {
       const r = await fetch(`${API_BASE}/api/quartier-fund/rejeter/${id}`, {
@@ -209,7 +211,7 @@ const CompteSolidariteQuartier = forwardRef<CompteSolidariteQuartierHandle, Prop
       if (!d.success) alert(d.message || 'Erreur.');
       await charger();
     } catch {
-      alert('Impossible de contacter le serveur.');
+      alert(tr("Impossible de contacter le serveur."));
     } finally {
       setLoading(false);
     }
@@ -224,18 +226,18 @@ const CompteSolidariteQuartier = forwardRef<CompteSolidariteQuartierHandle, Prop
             onClick={e => e.stopPropagation()}
           >
             <div className="sticky top-0 bg-white border-b px-4 py-3 flex items-center justify-between">
-              <h2 className="font-black text-base">💰 Caisse — {locationName}</h2>
+              <h2 className="font-black text-base">{tr("💰 Caisse —")}{" "}{locationName}</h2>
               <button onClick={() => setOpen(false)} className="text-gray-400 text-xl leading-none">✕</button>
             </div>
 
             <div className="p-4 space-y-4">
               {erreur && <div className="bg-red-50 text-red-700 text-sm p-2 rounded-lg">{erreur}</div>}
-              {loading && !compte && existe === null && <div className="text-center text-sm text-gray-400 py-6">Chargement...</div>}
+              {loading && !compte && existe === null && <div className="text-center text-sm text-gray-400 py-6">{tr("Chargement...")}</div>}
 
               {existe === false && (
                 <div className="text-center py-6 space-y-3">
                   <p className="text-sm text-gray-500">
-                    Pas encore de Compte Solidarité pour {locationName}.
+                    {tr("Pas encore de Compte Solidarité pour")}{" "}{locationName}.
                   </p>
                   {peutCreer ? (
                     !showCreer ? (
@@ -243,25 +245,25 @@ const CompteSolidariteQuartier = forwardRef<CompteSolidariteQuartierHandle, Prop
                         onClick={() => { if (estAdminPrincipal && myNumeroH) setChef1(myNumeroH); setShowCreer(true); }}
                         className="px-4 py-2 rounded-full bg-cyan-700 text-white text-sm font-bold"
                       >
-                        Créer le compte
+                        {tr("Créer le compte")}
                       </button>
                     ) : (
                       <div className="text-left space-y-2 bg-gray-50 p-3 rounded-xl">
                         <p className="text-xs text-gray-500 mb-1">
                           {estAdminPrincipal
-                            ? 'En tant qu\'admin, tu peux créer seule (pour voir le compte) ou désigner directement les chefs.'
-                            : 'Désigne 2 ou 3 chefs (numéro H). 2 confirmations seront requises pour chaque paiement.'}
+                            ? tr("En tant qu'admin, tu peux créer seule (pour voir le compte) ou désigner directement les chefs.")
+                            : tr("Désigne 2 ou 3 chefs (numéro H). 2 confirmations seront requises pour chaque paiement.")}
                         </p>
-                        <input value={chef1} onChange={e => setChef1(e.target.value)} placeholder="Numéro H — Chef 1" className="w-full border rounded-lg px-3 py-2 text-sm" />
+                        <input value={chef1} onChange={e => setChef1(e.target.value)} placeholder={tr("Numéro H — Chef 1")} className="w-full border rounded-lg px-3 py-2 text-sm" />
                         <input value={chef2} onChange={e => setChef2(e.target.value)} placeholder={`Numéro H — Chef 2${estAdminPrincipal ? ' (optionnel)' : ''}`} className="w-full border rounded-lg px-3 py-2 text-sm" />
-                        <input value={chef3} onChange={e => setChef3(e.target.value)} placeholder="Numéro H — Chef 3 (optionnel)" className="w-full border rounded-lg px-3 py-2 text-sm" />
+                        <input value={chef3} onChange={e => setChef3(e.target.value)} placeholder={tr("Numéro H — Chef 3 (optionnel)")} className="w-full border rounded-lg px-3 py-2 text-sm" />
                         <button onClick={creerCompte} disabled={loading} className="w-full py-2 rounded-full bg-cyan-700 text-white text-sm font-bold disabled:opacity-50">
-                          Confirmer la création
+                          {tr("Confirmer la création")}
                         </button>
                       </div>
                     )
                   ) : (
-                    <p className="text-xs text-gray-400">Seul un administrateur peut créer ce compte.</p>
+                    <p className="text-xs text-gray-400">{tr("Seul un administrateur peut créer ce compte.")}</p>
                   )}
                 </div>
               )}
@@ -272,48 +274,47 @@ const CompteSolidariteQuartier = forwardRef<CompteSolidariteQuartierHandle, Prop
                   {!compte.soldes && (
                     <div className="bg-amber-50 border border-amber-100 rounded-xl p-4 text-center">
                       <div className="text-3xl mb-1">🔒</div>
-                      <p className="text-sm font-bold text-amber-900">Seuls les responsables du quartier voient la caisse.</p>
-                      <p className="text-xs text-amber-700 mt-1">💵 Vous pouvez déposer de l'argent. Vos reçus restent ici.</p>
+                      <p className="text-sm font-bold text-amber-900">{tr("Seuls les responsables du quartier voient la caisse.")}</p>
+                      <p className="text-xs text-amber-700 mt-1">{tr("💵 Vous pouvez déposer de l'argent. Vos reçus restent ici.")}</p>
                     </div>
                   )}
                   {compte.soldes && (<>
                   <div className="bg-cyan-50 rounded-xl p-4 text-center">
-                    <div className="text-xs text-cyan-700 font-bold">💰 Solde total</div>
+                    <div className="text-xs text-cyan-700 font-bold">{tr("💰 Solde total")}</div>
                     <div className="text-2xl font-black text-cyan-900">{fmt(compte.soldes.total)} GNF</div>
                     <button onClick={() => setShowDetail(v => !v)} className="text-[11px] text-cyan-700 underline mt-1">
-                      {showDetail ? 'Cacher le détail' : 'Voir le détail'}
+                      {showDetail ? tr("Cacher le détail") : tr("Voir le détail")}
                     </button>
                   </div>
 
                   {showDetail && (
                     <div className="grid grid-cols-3 gap-2">
                       <div className="bg-emerald-50 rounded-xl p-2 text-center">
-                        <div className="text-[10px] text-emerald-700 font-bold">🏥 Santé</div>
+                        <div className="text-[10px] text-emerald-700 font-bold">{tr("🏥 Santé")}</div>
                         <div className="text-sm font-black text-emerald-800">{fmt(compte.soldes.sante)}</div>
                       </div>
                       <div className="bg-amber-50 rounded-xl p-2 text-center">
-                        <div className="text-[10px] text-amber-700 font-bold">🍚 Orphelins</div>
+                        <div className="text-[10px] text-amber-700 font-bold">{tr("🍚 Orphelins")}</div>
                         <div className="text-sm font-black text-amber-800">{fmt(compte.soldes.orphelins)}</div>
                       </div>
                       <div className="bg-gray-100 rounded-xl p-2 text-center">
-                        <div className="text-[10px] text-gray-500 font-bold">🔒 Projets</div>
+                        <div className="text-[10px] text-gray-500 font-bold">{tr("🔒 Projets")}</div>
                         <div className="text-sm font-black text-gray-600">{fmt(compte.soldes.developpement)}</div>
                       </div>
                     </div>
                   )}
                   <p className="text-[11px] text-gray-400 text-center">
-                    Chaque dépôt est réparti automatiquement : 50% santé, 20% orphelins, 30% projets (bloqué pour le moment).
-                    Jamais de retrait en argent. Total déposé depuis le début : {fmt(compte.totalDepose ?? 0)} GNF.
+                    {tr("Chaque dépôt est réparti automatiquement : 50% santé, 20% orphelins, 30% projets (bloqué pour le moment). Jamais de retrait en argent. Total déposé depuis le début :")}{" "}{fmt(compte.totalDepose ?? 0)}{" "}{tr("GNF.")}
                   </p>
                   </>)}
 
                   {/* Chefs */}
                   <div className="bg-gray-50 rounded-xl p-3">
-                    <p className="text-xs font-bold text-gray-600 mb-1.5">Chefs gestionnaires ({compte.seuilConfirmation} confirmations requises)</p>
+                    <p className="text-xs font-bold text-gray-600 mb-1.5">{tr("Chefs gestionnaires (")}{compte.seuilConfirmation}{" "}{tr("confirmations requises)")}</p>
                     <div className="flex flex-wrap gap-2">
                       {compte.chefs.map(c => (
                         <span key={c.numeroH} className="text-xs bg-white border px-2 py-1 rounded-full">
-                          {c.nom || c.numeroH}{c.numeroH === myNumeroH ? ' (toi)' : ''}
+                          {c.nom || c.numeroH}{c.numeroH === myNumeroH ? tr(" (toi)") : ''}
                         </span>
                       ))}
                     </div>
@@ -323,23 +324,23 @@ const CompteSolidariteQuartier = forwardRef<CompteSolidariteQuartierHandle, Prop
 
                   {/* Dépôt */}
                   <div className="bg-gray-50 rounded-xl p-3 space-y-2">
-                    <p className="text-xs font-bold text-gray-600">Déposer de l'argent</p>
+                    <p className="text-xs font-bold text-gray-600">{tr("Déposer de l'argent")}</p>
                     <div className="flex gap-2">
                       <input
                         type="number"
                         value={montantDepot}
                         onChange={e => setMontantDepot(e.target.value)}
-                        placeholder="Montant (GNF)"
+                        placeholder={tr("Montant (GNF)")}
                         className="flex-1 border rounded-lg px-3 py-2 text-sm"
                       />
-                      <button onClick={deposer} className="px-4 py-2 rounded-lg bg-cyan-700 text-white text-sm font-bold">Déposer</button>
+                      <button onClick={deposer} className="px-4 py-2 rounded-lg bg-cyan-700 text-white text-sm font-bold">{tr("Déposer")}</button>
                     </div>
                   </div>
 
                   {/* Mes dépôts (reçus) — chaque habitant voit les siens */}
                   {mesDepots.length > 0 && (
                     <div className="bg-gray-50 rounded-xl p-3 space-y-1.5">
-                      <p className="text-xs font-bold text-gray-600">🧾 Mes dépôts</p>
+                      <p className="text-xs font-bold text-gray-600">{tr("🧾 Mes dépôts")}</p>
                       {mesDepots.map(m => (
                         <div key={m.id} className="flex items-center justify-between text-sm bg-white rounded-lg px-3 py-2 border">
                           <span className="text-gray-500 text-xs">{new Date(m.date).toLocaleDateString('fr-FR', { day: '2-digit', month: 'short', year: 'numeric' })}</span>
@@ -353,9 +354,9 @@ const CompteSolidariteQuartier = forwardRef<CompteSolidariteQuartierHandle, Prop
                   {compte.estChef && (
                     <div className="bg-gray-50 rounded-xl p-3 space-y-2">
                       <div className="flex items-center justify-between">
-                        <p className="text-xs font-bold text-gray-600">Demander un paiement</p>
+                        <p className="text-xs font-bold text-gray-600">{tr("Demander un paiement")}</p>
                         {!showDemande && (
-                          <button onClick={() => setShowDemande(true)} className="text-xs font-bold text-cyan-700">+ Nouvelle demande</button>
+                          <button onClick={() => setShowDemande(true)} className="text-xs font-bold text-cyan-700">{tr("+ Nouvelle demande")}</button>
                         )}
                       </div>
                       {showDemande && (
@@ -364,16 +365,16 @@ const CompteSolidariteQuartier = forwardRef<CompteSolidariteQuartierHandle, Prop
                             <button
                               onClick={() => setDemandeForm(f => ({ ...f, type: 'sante' }))}
                               className={`flex-1 py-1.5 rounded-full text-xs font-bold ${demandeForm.type === 'sante' ? 'bg-emerald-600 text-white' : 'bg-white border text-gray-600'}`}
-                            >🏥 Santé (hôpital)</button>
+                            >{tr("🏥 Santé (hôpital)")}</button>
                             <button
                               onClick={() => setDemandeForm(f => ({ ...f, type: 'orphelins' }))}
                               className={`flex-1 py-1.5 rounded-full text-xs font-bold ${demandeForm.type === 'orphelins' ? 'bg-amber-600 text-white' : 'bg-white border text-gray-600'}`}
-                            >🍚 Orphelins (riz)</button>
+                            >{tr("🍚 Orphelins (riz)")}</button>
                           </div>
                           <input
                             value={demandeForm.beneficiaireNom}
                             onChange={e => setDemandeForm(f => ({ ...f, beneficiaireNom: e.target.value }))}
-                            placeholder={demandeForm.type === 'sante' ? "Nom de l'hôpital" : "Nom de l'orphelin/tuteur"}
+                            placeholder={demandeForm.type === 'sante' ? tr("Nom de l'hôpital") : tr("Nom de l'orphelin/tuteur")}
                             className="w-full border rounded-lg px-3 py-2 text-sm"
                           />
                           {demandeForm.type === 'sante' ? (
@@ -381,7 +382,7 @@ const CompteSolidariteQuartier = forwardRef<CompteSolidariteQuartierHandle, Prop
                               type="number"
                               value={demandeForm.montant}
                               onChange={e => setDemandeForm(f => ({ ...f, montant: e.target.value }))}
-                              placeholder="Montant (GNF)"
+                              placeholder={tr("Montant (GNF)")}
                               className="w-full border rounded-lg px-3 py-2 text-sm"
                             />
                           ) : (
@@ -389,20 +390,20 @@ const CompteSolidariteQuartier = forwardRef<CompteSolidariteQuartierHandle, Prop
                               type="number"
                               value={demandeForm.nombreSacs}
                               onChange={e => setDemandeForm(f => ({ ...f, nombreSacs: e.target.value }))}
-                              placeholder="Nombre de sacs de riz"
+                              placeholder={tr("Nombre de sacs de riz")}
                               className="w-full border rounded-lg px-3 py-2 text-sm"
                             />
                           )}
                           <textarea
                             value={demandeForm.description}
                             onChange={e => setDemandeForm(f => ({ ...f, description: e.target.value }))}
-                            placeholder="Détails (raison, contact...)"
+                            placeholder={tr("Détails (raison, contact...)")}
                             className="w-full border rounded-lg px-3 py-2 text-sm"
                             rows={2}
                           />
                           <div className="flex flex-wrap gap-2">
-                            <button onClick={() => setShowDemande(false)} className="flex-1 py-2 rounded-full border text-sm font-bold text-gray-600">Annuler</button>
-                            <button onClick={envoyerDemande} disabled={demandeLoading} className="flex-1 py-2 rounded-full bg-cyan-700 text-white text-sm font-bold disabled:opacity-50">Envoyer</button>
+                            <button onClick={() => setShowDemande(false)} className="flex-1 py-2 rounded-full border text-sm font-bold text-gray-600">{tr("Annuler")}</button>
+                            <button onClick={envoyerDemande} disabled={demandeLoading} className="flex-1 py-2 rounded-full bg-cyan-700 text-white text-sm font-bold disabled:opacity-50">{tr("Envoyer")}</button>
                           </div>
                         </div>
                       )}
@@ -412,7 +413,7 @@ const CompteSolidariteQuartier = forwardRef<CompteSolidariteQuartierHandle, Prop
                   {/* Liste des demandes */}
                   {demandes.length > 0 && (
                     <div className="space-y-2">
-                      <p className="text-xs font-bold text-gray-600">Demandes de paiement</p>
+                      <p className="text-xs font-bold text-gray-600">{tr("Demandes de paiement")}</p>
                       {demandes.map(d => (
                         <div key={d.id} className="border rounded-xl p-3 text-sm space-y-1">
                           <div className="flex items-center justify-between">
@@ -420,23 +421,23 @@ const CompteSolidariteQuartier = forwardRef<CompteSolidariteQuartierHandle, Prop
                             <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
                               d.statut === 'approuve' ? 'bg-green-100 text-green-700' :
                               d.statut === 'rejete' ? 'bg-red-100 text-red-700' : 'bg-yellow-100 text-yellow-700'
-                            }`}>{d.statut === 'approuve' ? 'Payé' : d.statut === 'rejete' ? 'Rejeté' : 'En attente'}</span>
+                            }`}>{d.statut === 'approuve' ? tr("Payé") : d.statut === 'rejete' ? tr("Rejeté") : tr("En attente")}</span>
                           </div>
-                          {d.type === 'orphelins' && d.nombreSacs && <p className="text-xs text-gray-500">{d.nombreSacs} sac(s) de riz</p>}
-                          {d.beneficiaireNom && <p className="text-xs text-gray-500">Vers : {d.beneficiaireNom}</p>}
+                          {d.type === 'orphelins' && d.nombreSacs && <p className="text-xs text-gray-500">{d.nombreSacs}{" "}{tr("sac(s) de riz")}</p>}
+                          {d.beneficiaireNom && <p className="text-xs text-gray-500">{tr("Vers :")}{" "}{d.beneficiaireNom}</p>}
                           {d.description && <p className="text-xs text-gray-400">{d.description}</p>}
                           <p className="text-[11px] text-gray-400">
-                            Demandé par {d.demandeurNom} · {d.confirmations.length}/{compte.seuilConfirmation} confirmation(s)
+                            {tr("Demandé par")}{" "}{d.demandeurNom} · {d.confirmations.length}/{compte.seuilConfirmation}{" "}{tr("confirmation(s)")}
                           </p>
                           {d.statut === 'en_attente' && compte.estChef && (
                             <div className="flex flex-wrap gap-2 pt-1">
                               {!d.confirmations.some(c => c.numeroH === myNumeroH) && (
                                 <button onClick={() => confirmer(d.id)} className="flex-1 py-1.5 rounded-full bg-green-600 text-white text-xs font-bold">
-                                  Confirmer
+                                  {tr("Confirmer")}
                                 </button>
                               )}
                               <button onClick={() => rejeter(d.id)} className="flex-1 py-1.5 rounded-full bg-red-50 text-red-600 text-xs font-bold border border-red-200">
-                                Rejeter
+                                {tr("Rejeter")}
                               </button>
                             </div>
                           )}

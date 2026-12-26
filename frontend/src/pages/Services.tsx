@@ -346,7 +346,7 @@ export default function Services({ espace = 'services' }: { espace?: Espace }) {
   }, [rawAccounts, autourOk, categorie, mairieDeMaVille, ville, userGeo, favoriteIds, espace])
 
   const badgeDe = (pro: ProAccount) =>
-    pro.distanceM != null ? { text: `à ${libelleDistance(pro.distanceM)}`, color: '#047857' } : proximityLabel(pro, userGeo)
+    pro.distanceM != null ? { text: tr("à {d}", { d: libelleDistance(pro.distanceM) }), color: '#047857' } : proximityLabel(pro, userGeo)
 
   const PageCategorie = categorie?.Page
 

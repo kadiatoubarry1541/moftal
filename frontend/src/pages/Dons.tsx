@@ -1,3 +1,4 @@
+import { useTraduction } from "../i18n/traduction";
 import BoutonRetour from '../components/BoutonRetour';
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
@@ -53,6 +54,7 @@ interface Donation {
 }
 
 export default function Solidarite() {
+  const { tr } = useTraduction()
   const [userData, setUserData] = useState<UserData | null>(null);
   const [activeTab, setActiveTab] = useState<'pauvres' | 'dons'>('pauvres');
   const [poorPeople, setPoorPeople] = useState<PoorPerson[]>([]);
@@ -189,7 +191,7 @@ export default function Solidarite() {
 
     // Le don passe par le compte Zakat (argent, en GNF) : enregistré en base
     if (donationForm.type !== 'money' || donationForm.currency !== 'FG') {
-      alert('Pour le moment, seuls les dons en argent (Franc Guinéen) depuis votre compte Zakat sont possibles.');
+      alert(tr("Pour le moment, seuls les dons en argent (Franc Guinéen) depuis votre compte Zakat sont possibles."));
       return;
     }
 
@@ -218,7 +220,7 @@ export default function Solidarite() {
       }
     } catch (error) {
       console.error('Erreur lors du don:', error);
-      alert('Erreur lors du don : vérifiez votre connexion.');
+      alert(tr("Erreur lors du don : vérifiez votre connexion."));
     }
   };
 
@@ -257,7 +259,7 @@ export default function Solidarite() {
         <BoutonRetour forme="sombre" className="absolute top-3 left-2" />
         <div className="text-center">
           <div className="animate-spin rounded-full h-32 w-32 border-b-2 border-blue-600 mx-auto"></div>
-          <p className="mt-4 text-gray-600">Chargement des données de dons...</p>
+          <p className="mt-4 text-gray-600">{tr("Chargement des données de dons...")}</p>
         </div>
       </div>
     );
@@ -270,14 +272,14 @@ export default function Solidarite() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex flex-wrap justify-between items-center py-6 gap-3">
             <div>
-              <h1 className="text-3xl font-bold text-gray-900">🤝 Solidarité</h1>
+              <h1 className="text-3xl font-bold text-gray-900">{tr("🤝 Solidarité")}</h1>
             </div>
             <div className="flex space-x-4">
               <button
                 onClick={() => navigate('/moi')}
                 className="bg-gray-100 hover:bg-gray-200 text-gray-700 px-4 py-2 rounded-lg transition-colors whitespace-nowrap shrink-0"
               >
-                ← Retour
+                {tr("← Retour")}
               </button>
             </div>
           </div>
@@ -302,7 +304,7 @@ export default function Solidarite() {
                 }`}
               >
                 <span className="text-base sm:text-lg">{tab.icon}</span>
-                <span className="text-center leading-tight">{tab.label}</span>
+                <span className="text-center leading-tight">{tr(tab.label)}</span>
               </button>
             ))}
           </nav>
@@ -319,7 +321,7 @@ export default function Solidarite() {
               <div className="flex-1">
                 <input
                   type="text"
-                    placeholder="Rechercher par nom ou localisation..."
+                    placeholder={tr("Rechercher par nom ou localisation...")}
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
                     className="w-full border border-gray-300 rounded-lg px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
@@ -330,40 +332,40 @@ export default function Solidarite() {
                 onChange={(e) => setSelectedUrgency(e.target.value)}
                   className="border border-gray-300 rounded-lg px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
                 >
-                  <option value="">Toutes les urgences</option>
-                  <option value="critical">Critique</option>
-                  <option value="high">Élevée</option>
-                  <option value="medium">Moyenne</option>
-                  <option value="low">Faible</option>
+                  <option value="">{tr("Toutes les urgences")}</option>
+                  <option value="critical">{tr("Critique")}</option>
+                  <option value="high">{tr("Élevée")}</option>
+                  <option value="medium">{tr("Moyenne")}</option>
+                  <option value="low">{tr("Faible")}</option>
                 </select>
                 <select
                   value={selectedLocation}
                   onChange={(e) => setSelectedLocation(e.target.value)}
                   className="border border-gray-300 rounded-lg px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
                 >
-                  <option value="">Toutes les villes</option>
-                  <option value="Conakry">Conakry</option>
-                  <option value="Kindia">Kindia</option>
-                  <option value="Kankan">Kankan</option>
-                  <option value="Labé">Labé</option>
-                  <option value="N\'Zérékoré">N'Zérékoré</option>
+                  <option value="">{tr("Toutes les villes")}</option>
+                  <option value="Conakry">{tr("Conakry")}</option>
+                  <option value="Kindia">{tr("Kindia")}</option>
+                  <option value="Kankan">{tr("Kankan")}</option>
+                  <option value="Labé">{tr("Labé")}</option>
+                  <option value="N\'Zérékoré">{tr("N'Zérékoré")}</option>
               </select>
               </div>
             </div>
 
             {/* Liste des pauvres */}
             <div className="bg-white rounded-lg shadow-sm p-6">
-              <h2 className="text-2xl font-bold text-gray-900 mb-4">👥 Liste des Pauvres</h2>
+              <h2 className="text-2xl font-bold text-gray-900 mb-4">{tr("👥 Liste des Pauvres")}</h2>
               <div className="mb-4 p-4 bg-blue-50 rounded-lg">
                 <p className="text-sm text-gray-700">
-                  <strong>Note importante :</strong> Cette page est destinée aux <strong>dons généraux (Sadaqah)</strong> qui peuvent être donnés à tous les pauvres, quelle que soit leur religion. Pour les dons spécifiques aux musulmans (Zakat), veuillez utiliser la page <strong>Zaka (Musulman)</strong>.
+                  <strong>{tr("Note importante :")}</strong>{" "}{tr("Cette page est destinée aux")}{" "}<strong>{tr("dons généraux (Sadaqah)")}</strong>{" "}{tr("qui peuvent être donnés à tous les pauvres, quelle que soit leur religion. Pour les dons spécifiques aux musulmans (Zakat), veuillez utiliser la page")}{" "}<strong>{tr("Zaka (Musulman)")}</strong>.
                 </p>
               </div>
               {loadError && (
                 <div className="mb-4 p-4 bg-red-50 text-red-700 rounded-lg text-sm">{loadError}</div>
               )}
               {!loadError && filteredPoorPeople.length === 0 && (
-                <div className="mb-4 p-4 bg-gray-50 text-gray-600 rounded-lg text-sm">Aucun bénéficiaire pour le moment.</div>
+                <div className="mb-4 p-4 bg-gray-50 text-gray-600 rounded-lg text-sm">{tr("Aucun bénéficiaire pour le moment.")}</div>
               )}
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
               {filteredPoorPeople.map((person) => (
@@ -380,7 +382,7 @@ export default function Solidarite() {
                     <div className="space-y-2 mb-4">
                       <div className="flex items-center text-sm text-gray-600">
                         <span className="mr-2">🎂</span>
-                        <span>{person.age} ans</span>
+                        <span>{person.age}{" "}{tr("ans")}</span>
                     </div>
                       <div className="flex items-center text-sm text-gray-600">
                         <span className="mr-2">📍</span>
@@ -388,7 +390,7 @@ export default function Solidarite() {
                       </div>
                       <div className="flex items-center text-sm text-gray-600">
                         <span className="mr-2">👥</span>
-                        <span>{person.familySize} personnes</span>
+                        <span>{person.familySize}{" "}{tr("personnes")}</span>
                       </div>
                       {person.occupation && (
                         <div className="flex items-center text-sm text-gray-600">
@@ -399,12 +401,12 @@ export default function Solidarite() {
                   </div>
                   
                   <div className="mb-4">
-                      <h4 className="font-medium text-gray-900 mb-2">Situation:</h4>
+                      <h4 className="font-medium text-gray-900 mb-2">{tr("Situation:")}</h4>
                       <p className="text-sm text-gray-600">{person.situation}</p>
                   </div>
                   
                   <div className="mb-4">
-                      <h4 className="font-medium text-gray-900 mb-2">Besoins:</h4>
+                      <h4 className="font-medium text-gray-900 mb-2">{tr("Besoins:")}</h4>
                     <div className="flex flex-wrap gap-1">
                       {person.needs.map((need, index) => (
                           <span key={index} className="bg-blue-100 text-blue-800 px-2 py-1 rounded text-xs">
@@ -416,13 +418,13 @@ export default function Solidarite() {
                   
                     {person.healthCondition && (
                   <div className="mb-4">
-                        <h4 className="font-medium text-gray-900 mb-1">État de santé:</h4>
+                        <h4 className="font-medium text-gray-900 mb-1">{tr("État de santé:")}</h4>
                         <p className="text-sm text-gray-600">{person.healthCondition}</p>
                   </div>
                     )}
 
                     <div className="mb-4">
-                      <h4 className="font-medium text-gray-900 mb-1">Contact:</h4>
+                      <h4 className="font-medium text-gray-900 mb-1">{tr("Contact:")}</h4>
                       {person.contactInfo.phone && (
                         <p className="text-sm text-gray-600">📞 {person.contactInfo.phone}</p>
                       )}
@@ -434,10 +436,10 @@ export default function Solidarite() {
                         onClick={() => handleDonation(person)}
                         className="flex-1 bg-blue-600 hover:bg-blue-700 text-white py-2 px-4 rounded-lg transition-colors"
                       >
-                        💝 Aider
+                        {tr("💝 Aider")}
                     </button>
                       <button className="flex-1 bg-gray-600 hover:bg-gray-700 text-white py-2 px-4 rounded-lg transition-colors">
-                        📞 Contacter
+                        {tr("📞 Contacter")}
                     </button>
                   </div>
                 </div>
@@ -450,29 +452,29 @@ export default function Solidarite() {
         {activeTab === 'dons' && (
           <div className="space-y-6">
             <div className="bg-white rounded-lg shadow-sm p-6">
-              <h2 className="text-2xl font-bold text-gray-900 mb-4">💝 Mes Dons</h2>
+              <h2 className="text-2xl font-bold text-gray-900 mb-4">{tr("💝 Mes Dons")}</h2>
               <div className="space-y-4">
                 {donations.map((donation) => (
                   <div key={donation.id} className="border rounded-lg p-4">
                     <div className="flex justify-between items-start">
                     <div>
                         <h3 className="font-semibold text-gray-900">
-                          Don à {donation.recipientName}
+                          {tr("Don à")}{" "}{donation.recipientName}
                         </h3>
                         <p className="text-sm text-gray-600">
-                          Montant: {donation.amount.toLocaleString()} {donation.currency}
+                          {tr("Montant:")}{" "}{donation.amount.toLocaleString()} {donation.currency}
                         </p>
                         <p className="text-sm text-gray-600">
-                          Type: {donation.type === 'money' ? 'Argent' :
-                                 donation.type === 'food' ? 'Nourriture' :
-                                 donation.type === 'clothing' ? 'Vêtements' :
-                                 donation.type === 'medicine' ? 'Médicaments' : 'Autre'}
+                          {tr("Type:")}{" "}{donation.type === 'money' ? tr("Argent") :
+                                 donation.type === 'food' ? tr("Nourriture") :
+                                 donation.type === 'clothing' ? tr("Vêtements") :
+                                 donation.type === 'medicine' ? tr("Médicaments") : tr("Autre")}
                         </p>
                         {donation.description && (
-                          <p className="text-sm text-gray-600">Description: {donation.description}</p>
+                          <p className="text-sm text-gray-600">{tr("Description:")}{" "}{donation.description}</p>
                         )}
                         <p className="text-sm text-gray-600">
-                          Date: {new Date(donation.createdAt).toLocaleDateString()}
+                          {tr("Date:")}{" "}{new Date(donation.createdAt).toLocaleDateString()}
                         </p>
                     </div>
                       <span className={`px-3 py-1 rounded-full text-sm font-medium ${
@@ -480,15 +482,15 @@ export default function Solidarite() {
                         donation.status === 'pending' ? 'bg-yellow-100 text-yellow-800' :
                         'bg-red-100 text-red-800'
                       }`}>
-                        {donation.status === 'completed' ? 'Effectué' :
-                         donation.status === 'pending' ? 'En attente' : 'Annulé'}
+                        {donation.status === 'completed' ? tr("Effectué") :
+                         donation.status === 'pending' ? tr("En attente") : tr("Annulé")}
                       </span>
                     </div>
                   </div>
                 ))}
                 {donations.length === 0 && (
                   <div className="text-center py-8">
-                    <p className="text-gray-500">Aucun don effectué</p>
+                    <p className="text-gray-500">{tr("Aucun don effectué")}</p>
                   </div>
                 )}
                   </div>
@@ -502,61 +504,61 @@ export default function Solidarite() {
           <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
           <div className="bg-white rounded-lg p-6 w-full max-w-md">
             <h3 className="text-xl font-bold text-gray-900 mb-4">
-              💝 Faire un Don à {selectedPoorPerson.prenom} {selectedPoorPerson.nomFamille}
+              {tr("💝 Faire un Don à")}{" "}{selectedPoorPerson.prenom} {selectedPoorPerson.nomFamille}
               </h3>
               <div className="space-y-4">
                 <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">
-                  Type de don
+                  {tr("Type de don")}
                 </label>
                 <select
                   value={donationForm.type}
                   onChange={(e) => setDonationForm({...donationForm, type: e.target.value as typeof donationForm.type})}
                   className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
                 >
-                  <option value="money">Argent</option>
-                  <option value="food">Nourriture</option>
-                  <option value="clothing">Vêtements</option>
-                  <option value="medicine">Médicaments</option>
-                  <option value="other">Autre</option>
+                  <option value="money">{tr("Argent")}</option>
+                  <option value="food">{tr("Nourriture")}</option>
+                  <option value="clothing">{tr("Vêtements")}</option>
+                  <option value="medicine">{tr("Médicaments")}</option>
+                  <option value="other">{tr("Autre")}</option>
                 </select>
                 </div>
                 <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">
-                  Montant/Valeur
+                  {tr("Montant/Valeur")}
                 </label>
                 <input
                   type="number"
                   value={donationForm.amount}
                   onChange={(e) => setDonationForm({...donationForm, amount: e.target.value})}
                   className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
-                  placeholder="Montant en FG"
+                  placeholder={tr("Montant en FG")}
                 />
                 </div>
                 <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">
-                  Devise
+                  {tr("Devise")}
                 </label>
                 <select
                   value={donationForm.currency}
                   onChange={(e) => setDonationForm({...donationForm, currency: e.target.value})}
                   className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
                 >
-                  <option value="FG">Franc Guinéen (FG)</option>
-                  <option value="USD">Dollar US (USD)</option>
-                  <option value="EUR">Euro (EUR)</option>
+                  <option value="FG">{tr("Franc Guinéen (FG)")}</option>
+                  <option value="USD">{tr("Dollar US (USD)")}</option>
+                  <option value="EUR">{tr("Euro (EUR)")}</option>
                 </select>
                   </div>
                   <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">
-                  Description (optionnel)
+                  {tr("Description (optionnel)")}
                 </label>
                 <textarea
                   value={donationForm.description}
                   onChange={(e) => setDonationForm({...donationForm, description: e.target.value})}
                   className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
                   rows={3}
-                  placeholder="Description du don..."
+                  placeholder={tr("Description du don...")}
                 />
                   </div>
               </div>
@@ -565,13 +567,13 @@ export default function Solidarite() {
                 onClick={() => setShowDonationForm(false)}
                 className="flex-1 bg-gray-300 hover:bg-gray-400 text-gray-700 py-2 px-4 rounded-lg transition-colors"
               >
-                Annuler
+                {tr("Annuler")}
                 </button>
                 <button
                 onClick={submitDonation}
                 className="flex-1 bg-blue-600 hover:bg-blue-700 text-white py-2 px-4 rounded-lg transition-colors"
                 >
-                Effectuer le don
+                {tr("Effectuer le don")}
                 </button>
               </div>
             </div>

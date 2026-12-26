@@ -1,9 +1,11 @@
+import { useTraduction } from "../i18n/traduction";
 import BoutonRetour from '../components/BoutonRetour'
 import { useState, useEffect } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { api } from '../utils/api'
 
 export function ForgotPassword() {
+  const { tr } = useTraduction()
   const navigate = useNavigate()
   const [searchParams] = useSearchParams()
 
@@ -32,7 +34,7 @@ export function ForgotPassword() {
   const onVerify = async () => {
     setError('')
     if (!numeroH.trim()) {
-      setError('Veuillez saisir votre NuméroH, votre téléphone ou votre email.')
+      setError(tr("Veuillez saisir votre NuméroH, votre téléphone ou votre email."))
       return
     }
     setLoading(true)
@@ -63,7 +65,7 @@ export function ForgotPassword() {
   const onVerifyCode = async () => {
     setError('')
     if (!otpCode.trim() || otpCode.trim().length !== 6) {
-      setError('Veuillez saisir le code à 6 chiffres reçu par email.')
+      setError(tr("Veuillez saisir le code à 6 chiffres reçu par email."))
       return
     }
     setLoading(true)
@@ -85,11 +87,11 @@ export function ForgotPassword() {
   const onReset = async () => {
     setError('')
     if (newPassword.length < 6) {
-      setError('Le mot de passe doit contenir au moins 6 caractères.')
+      setError(tr("Le mot de passe doit contenir au moins 6 caractères."))
       return
     }
     if (newPassword !== confirmPassword) {
-      setError('Les deux mots de passe ne correspondent pas.')
+      setError(tr("Les deux mots de passe ne correspondent pas."))
       return
     }
     setLoading(true)
@@ -111,20 +113,20 @@ export function ForgotPassword() {
     <div className="stack max-w-lg mx-auto w-full px-4 py-8 sm:py-12">
       <BoutonRetour vers="/login" className="self-start" />
       <h1 className="text-xl xs:text-2xl sm:text-3xl font-bold text-gray-900 dark:text-gray-100">
-        Mot de passe oublié
+        {tr("Mot de passe oublié")}
       </h1>
       <div className="card stack">
         {step === 'verify' ? (
           <>
             <p className="text-gray-600 dark:text-gray-400 text-sm">
-              Saisissez votre NuméroH, votre numéro de téléphone ou votre email pour retrouver votre compte.
+              {tr("Saisissez votre NuméroH, votre numéro de téléphone ou votre email pour retrouver votre compte.")}
             </p>
             <div className="text-xs text-amber-900 bg-amber-50 border border-amber-200 rounded-xl px-3 py-2">
-              ⚠️ Le code est envoyé à l'<strong>email</strong> du compte : sans email, le compte ne peut pas être récupéré.
+              {tr("⚠️ Le code est envoyé à l'")}<strong>{tr("email")}</strong>{" "}{tr("du compte : sans email, le compte ne peut pas être récupéré.")}
             </div>
 
             <div className="field">
-              <label>NuméroH, téléphone ou email <span className="text-red-500">*</span></label>
+              <label>{tr("NuméroH, téléphone ou email")}{" "}<span className="text-red-500">*</span></label>
               <input
                 value={numeroH}
                 onChange={(e) => setNumeroH(e.target.value)}
@@ -132,7 +134,7 @@ export function ForgotPassword() {
               />
             </div>
             <div className="field">
-              <label>NumeroH d'un parent (père ou mère) <span className="text-gray-400 text-xs font-normal">— facultatif</span></label>
+              <label>{tr("NumeroH d'un parent (père ou mère)")}{" "}<span className="text-gray-400 text-xs font-normal">{tr("— facultatif")}</span></label>
               <input
                 value={parentNumeroH}
                 onChange={(e) => setParentNumeroH(e.target.value)}
@@ -140,13 +142,13 @@ export function ForgotPassword() {
               />
             </div>
             <div className="field">
-              <label>Numéro de l'arbre familial <span className="text-gray-400 text-xs font-normal">— facultatif</span></label>
+              <label>{tr("Numéro de l'arbre familial")}{" "}<span className="text-gray-400 text-xs font-normal">{tr("— facultatif")}</span></label>
               <input
                 value={familyCode}
                 onChange={(e) => setFamilyCode(e.target.value.toUpperCase())}
-                placeholder="Ex: FADAMS3"
+                placeholder={tr("Ex: FADAMS3")}
               />
-              <span className="text-xs text-gray-400">Visible dans votre arbre généalogique (disponible dès 10 membres)</span>
+              <span className="text-xs text-gray-400">{tr("Visible dans votre arbre généalogique (disponible dès 10 membres)")}</span>
             </div>
             {error && <div className="error">{error}</div>}
             <div className="actions">
@@ -156,7 +158,7 @@ export function ForgotPassword() {
                 onClick={onVerify}
                 disabled={loading}
               >
-                {loading ? 'Vérification…' : 'Vérifier mon identité'}
+                {loading ? tr("Vérification…") : tr("Vérifier mon identité")}
               </button>
             </div>
           </>
@@ -165,19 +167,19 @@ export function ForgotPassword() {
             {/* Étape 2 : saisir le code reçu par email */}
             {emailInfo?.sent && emailInfo.masked ? (
               <div className="rounded-lg border border-blue-200 bg-blue-50 dark:bg-blue-950 dark:border-blue-800 px-4 py-3 text-sm text-blue-800 dark:text-blue-200">
-                Un code à 6 chiffres a été envoyé à <strong>{emailInfo.masked}</strong>. Saisissez-le ci-dessous.
+                {tr("Un code à 6 chiffres a été envoyé à")}{" "}<strong>{emailInfo.masked}</strong>{tr(". Saisissez-le ci-dessous.")}
               </div>
             ) : emailInfo?.masked ? (
               <div className="rounded-lg border border-yellow-200 bg-yellow-50 dark:bg-yellow-950 dark:border-yellow-800 px-4 py-3 text-sm text-yellow-800 dark:text-yellow-200">
-                Identité vérifiée, mais l'envoi de l'email à <strong>{emailInfo.masked}</strong> a échoué pour le moment. Veuillez réessayer dans quelques minutes.
+                {tr("Identité vérifiée, mais l'envoi de l'email à")}{" "}<strong>{emailInfo.masked}</strong>{" "}{tr("a échoué pour le moment. Veuillez réessayer dans quelques minutes.")}
               </div>
             ) : (
               <div className="rounded-lg border border-yellow-200 bg-yellow-50 dark:bg-yellow-950 dark:border-yellow-800 px-4 py-3 text-sm text-yellow-800 dark:text-yellow-200">
-                Identité vérifiée. Aucun email associé à ce compte — veuillez contacter un administrateur.
+                {tr("Identité vérifiée. Aucun email associé à ce compte — veuillez contacter un administrateur.")}
               </div>
             )}
             <div className="field">
-              <label>Code reçu par email</label>
+              <label>{tr("Code reçu par email")}</label>
               <input
                 type="text"
                 inputMode="numeric"
@@ -196,7 +198,7 @@ export function ForgotPassword() {
                 onClick={onVerifyCode}
                 disabled={loading || !emailInfo?.sent}
               >
-                {loading ? 'Vérification…' : 'Valider le code'}
+                {loading ? tr("Vérification…") : tr("Valider le code")}
               </button>
             </div>
             <button
@@ -204,7 +206,7 @@ export function ForgotPassword() {
               className="link text-sm text-gray-500 dark:text-gray-400"
               onClick={() => { setStep('verify'); setError(''); setOtpCode(''); setEmailInfo(null) }}
             >
-              ← Modifier les informations de vérification
+              {tr("← Modifier les informations de vérification")}
             </button>
           </>
         ) : (
@@ -212,10 +214,10 @@ export function ForgotPassword() {
             {/* Étape 3 : nouveau mot de passe */}
 
             <p className="text-gray-600 dark:text-gray-400 text-sm">
-              Choisissez un nouveau mot de passe (au moins 6 caractères).
+              {tr("Choisissez un nouveau mot de passe (au moins 6 caractères).")}
             </p>
             <div className="field">
-              <label>Nouveau mot de passe</label>
+              <label>{tr("Nouveau mot de passe")}</label>
               <input
                 type="password"
                 value={newPassword}
@@ -224,7 +226,7 @@ export function ForgotPassword() {
               />
             </div>
             <div className="field">
-              <label>Confirmer le mot de passe</label>
+              <label>{tr("Confirmer le mot de passe")}</label>
               <input
                 type="password"
                 value={confirmPassword}
@@ -240,7 +242,7 @@ export function ForgotPassword() {
                 onClick={onReset}
                 disabled={loading}
               >
-                {loading ? 'Enregistrement…' : 'Enregistrer le nouveau mot de passe'}
+                {loading ? tr("Enregistrement…") : tr("Enregistrer le nouveau mot de passe")}
               </button>
             </div>
             {/* Bouton retour seulement si l'utilisateur n'est pas arrivé via un lien email */}
@@ -250,14 +252,14 @@ export function ForgotPassword() {
                 className="link text-sm text-gray-500 dark:text-gray-400"
                 onClick={() => { setStep('verify'); setError(''); setEmailInfo(null); }}
               >
-                ← Modifier les informations de vérification
+                {tr("← Modifier les informations de vérification")}
               </button>
             )}
           </>
         )}
         <div className="text-center mt-4 text-gray-600 dark:text-gray-400 text-sm">
           <Link to="/login" className="text-indigo-500 dark:text-indigo-400 underline hover:no-underline">
-            Retour à la connexion
+            {tr("Retour à la connexion")}
           </Link>
         </div>
       </div>

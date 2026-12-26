@@ -3,6 +3,7 @@ import { FamilyTree } from '../models/additional.js';
 import CoupleLink from '../models/CoupleLink.js';
 import ParentChildLink from '../models/ParentChildLink.js';
 import ResidenceGroup from '../models/ResidenceGroup.js';
+import { membresDeMaFamille } from './familleArbre.js';
 
 // ─── Liens entre deux personnes : un seul lien, le même partout ──────────────
 // Famille (arbre, parents, conjoint, enfants) passe avant Voisin (même
@@ -64,11 +65,14 @@ export async function liensDe(user) {
   const famille = new Set();
   const voisin = new Set();
   if (!numeroH) return { famille, voisin };
-  const [proches, arbre, quartiers] = await Promise.all([
+  const [proches, arbre, quartiers, membres] = await Promise.all([
     getImmediateFamilyNumeroHs(numeroH),
     findMyFamilyTree(numeroH),
-    findMyQuartierGroups(user)
+    findMyQuartierGroups(user),
+    // Tous ses arbres et sa famille confirmée : frères, sœurs, oncles, tantes, cousins…
+    membresDeMaFamille(numeroH)
   ]);
+  membres.forEach((nh) => famille.add(nh));
   proches.forEach((nh) => famille.add(nh));
   (arbre?.members || []).forEach((nh) => famille.add(nh));
   [arbre?.rootMember, arbre?.chefFamille1, arbre?.chefFamille2].forEach((nh) => nh && famille.add(nh));

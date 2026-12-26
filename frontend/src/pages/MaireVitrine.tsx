@@ -372,7 +372,7 @@ export default function MaireVitrine() {
             <h2 style={{ fontSize: 30, fontWeight: 800, color: "#0f172a", marginBottom: 8 }}>{tr("Nous Contacter")}</h2>
             <p style={{ color: "#64748b", fontSize: 15 }}>{tr("Nos agents sont disponibles pour répondre à vos questions.")}</p>
           </div>
-          <div className="contact-grid" style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 24, maxWidth: 800, margin: "0 auto" }}>
+          <div className="grille-contacts contact-grid" style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 24, maxWidth: 800, margin: "0 auto" }}>
             {[
               { icon: "📞", label: "Téléphone", val: mairie.phone   || tr("Après rendez-vous accepté") },
               { icon: "✉️", label: "Email",     val: mairie.email   || tr("Après rendez-vous accepté") },
