@@ -6,7 +6,7 @@
 import { sequelize } from '../config/database.js';
 
 export function ajouterRoutesModifier(router, middlewares, ressources) {
-  for (const [chemin, { table, colonnes }] of Object.entries(ressources)) {
+  for (const [chemin, { table, colonnes, verifier }] of Object.entries(ressources)) {
     router.put(`/:tenantCode/${chemin}/:id`, ...middlewares, async (req, res) => {
       try {
         const body = req.body || {};
@@ -14,6 +14,9 @@ export function ajouterRoutesModifier(router, middlewares, ressources) {
         if (!cols.length) return res.status(400).json({ success: false, message: 'Aucune modification envoyée.' });
         const replacements = { id: req.params.id, code: req.params.tenantCode };
         for (const c of cols) replacements[c] = body[c] === '' || body[c] === undefined ? null : body[c];
+        // Contrôle propre à la ressource : renvoie le message du refus, ou rien
+        const refus = verifier && await verifier(replacements);
+        if (refus) return res.status(400).json({ success: false, message: refus });
         const set = cols.map(c => `"${c}"=:${c}`).join(', ');
         const [rows] = await sequelize.query(
           `UPDATE "${table}" SET ${set} WHERE id=:id AND tenant_code=:code RETURNING *`,

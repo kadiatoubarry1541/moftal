@@ -340,7 +340,13 @@ ajouterRoutesModifier(router, [authenticate, verifyTenant], {
   'members': { table: 'mosque_members', colonnes: ['nom', 'prenom', 'telephone', 'numero_h', 'role'] },
   'announcements': { table: 'mosque_announcements', colonnes: ['titre', 'contenu', 'type'] },
   'donations': { table: 'mosque_donations', colonnes: ['donateur_nom', 'montant', 'type_don'] },
-  'quran-students': { table: 'mosque_quran_students', colonnes: ['nom', 'prenom', 'niveau_coran', 'telephone_parent', 'enseignant_id'] },
+  'quran-students': { table: 'mosque_quran_students', colonnes: ['nom', 'prenom', 'niveau_coran', 'telephone_parent', 'enseignant_id'],
+    verifier: async ({ enseignant_id: ens, code }) => {
+      if (!ens) return null;
+      const [m] = await sequelize.query('SELECT 1 AS ok FROM mosque_members WHERE id::text = :ens AND tenant_code = :code LIMIT 1',
+        { replacements: { ens: String(ens), code }, type: sequelize.QueryTypes.SELECT });
+      return m ? null : "Cet enseignant n'est pas un membre de la mosquée.";
+    } },
   'imams': { table: 'mosque_imams', colonnes: ['nom', 'prenom', 'telephone', 'numero_h'] },
   'predications': { table: 'mosque_predications', colonnes: ['titre', 'type', 'contenu', 'sourate', 'date_pred'] },
   'partenaires': { table: 'mosque_partenaires', colonnes: ['nom_mosquee', 'ville', 'imam_nom', 'telephone'] },

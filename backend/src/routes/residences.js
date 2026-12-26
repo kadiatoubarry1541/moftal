@@ -1,3 +1,4 @@
+import { lireJson } from '../utils/lireJson.js';
 import express from 'express';
 import multer from 'multer';
 import { Op } from 'sequelize';
@@ -225,7 +226,7 @@ router.post('/groups', requireAdmin, async (req, res) => {
       title,
       description,
       admin: req.user.numeroH,
-      settings: settings ? JSON.parse(settings) : {},
+      settings: lireJson(settings, {}),
       createdBy: req.user.numeroH
     });
     
