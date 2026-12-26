@@ -70,7 +70,18 @@ export function UserDashboard() {
     if (!el) return;
     const racine = document.documentElement;
     const placer = () => {
-      const haut = el.getBoundingClientRect().top;
+      const guide = el.getBoundingClientRect();
+      const haut = guide.top;
+      // Le bouton message est à gauche du Guide IA, sans bouger : au-dessus, il cachait
+      // la case « VOUS » de l'arbre. Téléphone couché (la page défile) : place habituelle.
+      const aCote = window.innerHeight > 500 && guide.height > 0;
+      racine.classList.toggle("messagerie-a-cote", aCote);
+      if (aCote) {
+        racine.style.setProperty("--bas-messagerie", `${Math.round(window.innerHeight - guide.bottom)}px`);
+        racine.style.setProperty("--droite-messagerie", `${Math.round(racine.clientWidth - guide.left + 8)}px`);
+        return;
+      }
+      racine.style.removeProperty("--droite-messagerie");
       racine.style.setProperty("--bas-messagerie", `${Math.max(112, Math.round(window.innerHeight - haut + 12))}px`);
     };
     placer();
@@ -78,9 +89,12 @@ export function UserDashboard() {
     const ro = new ResizeObserver(placer);
     ro.observe(document.body);
     if (el.parentElement) ro.observe(el.parentElement);
+    // L'arbre grandit (formulaire ouvert, nouveau membre) : l'annonce descend avec les boutons
+    const arbre = document.querySelector(".arbre-accueil");
+    if (arbre) ro.observe(arbre);
     ro.observe(el); // le Guide IA se charge à part : sa hauteur arrive après
     window.addEventListener("resize", placer);
-    return () => { ro.disconnect(); window.removeEventListener("resize", placer); racine.style.removeProperty("--bas-messagerie"); };
+    return () => { ro.disconnect(); window.removeEventListener("resize", placer); racine.style.removeProperty("--bas-messagerie"); racine.style.removeProperty("--droite-messagerie"); racine.classList.remove("messagerie-a-cote"); };
   }, [userData]);
 
   if (!userData) {
@@ -101,12 +115,15 @@ export function UserDashboard() {
   // des 6 boutons (tout en bas).
   return (
     <div className="user-dashboard bg-white dark:bg-gray-900 flex-1 min-h-0 flex flex-col">
-      <div className="flex-1 min-h-0 overflow-y-auto px-[10px]">
+      <div className="arbre-accueil flex-1 min-h-0 overflow-y-auto px-[10px]">
         <Suspense fallback={<div className="h-24 m-2 rounded-xl bg-gray-100 animate-pulse" />}>
           <ArbreFamille accueil />
         </Suspense>
       </div>
-      <div className="shrink-0 flex flex-col relative">
+      {/* L'annonce est au milieu de la place libre : même distance avec l'arbre et avec
+          les 6 boutons. Le Guide IA et le bouton message la suivent. */}
+      <div className="zone-annonce shrink-0 flex flex-col">
+      <div className="flex flex-col relative">
         {/* Guide IA : juste au-dessus de l'annonce, à droite, sans la cacher */}
         <div ref={guideRef} className="absolute right-3 bottom-full z-10 mb-1">
           <Suspense fallback={null}>
@@ -114,6 +131,7 @@ export function UserDashboard() {
           </Suspense>
         </div>
         <AdCarousel fill />
+      </div>
       </div>
     </div>
   );
