@@ -26,7 +26,7 @@ test('Éducation et Zakat', { skip: !process.env.TEST_DB && 'TEST_DB non défini
   const { sequelize } = await import('../src/config/database.js');
   for (const m of [User, Formation, Inscription, Professor, Demande]) await m.sync();
   await sequelize.query('ALTER TABLE users ADD COLUMN IF NOT EXISTS handicap VARCHAR(10)');
-  await sequelize.query('ALTER TABLE professors ADD COLUMN IF NOT EXISTS city VARCHAR(120), ADD COLUMN IF NOT EXISTS decision VARCHAR(20), ADD COLUMN IF NOT EXISTS decision_reason TEXT');
+  await sequelize.query('ALTER TABLE professors ADD COLUMN IF NOT EXISTS city VARCHAR(120), ADD COLUMN IF NOT EXISTS decision VARCHAR(20), ADD COLUMN IF NOT EXISTS decision_reason TEXT, ADD COLUMN IF NOT EXISTS subscription_valid_until TIMESTAMPTZ');
   await User.findOrCreate({ where: { numeroH: N }, defaults: { prenom: 'Ali', nomFamille: 'Bah', genre: 'HOMME', generation: 'G96', type: 'vivant', password: 'x', dateNaissance: '1990-01-01' } });
   const formation = await Formation.create({ title: 'Lecture du Coran', category: 'Islam', createdBy: N });
   const prof = await Professor.create({ name: 'M. Sow', specialty: 'Coran', contactInfo: { phone: '622009988' }, createdBy: N, isActive: true });
@@ -106,6 +106,23 @@ test('Éducation et Zakat', { skip: !process.env.TEST_DB && 'TEST_DB non défini
   assert.equal((await appel('GET', '/education/professor-requests')).requests[0].studentName, 'Ali Bah');
   assert.equal((await appel('PUT', `/education/professor-requests/${d.id}`, { status: 'approved' })).success, true);
   assert.equal((await appel('PUT', `/education/professor-requests/${d.id}`, { status: 'rejected' })).success, false, 'une seule réponse');
+  // Abonnement : 3 mois gratuits, puis 10 000 par mois ; non payé = visible, mais demandes fermées
+  const abo = async () => (await appel('GET', '/education/my-professor-profile')).professor.abonnement;
+  assert.deepEqual([(await abo()).aJour, (await abo()).prix.mois], [true, 10000]);
+  assert.ok(new Date((await abo()).finLe) >= new Date('2027-04-01'));
+  await Professor.update({ subscriptionValidUntil: new Date(Date.now() - 86400000) }, { where: { id: moi.id } });
+  const d2 = await Demande.create({ professorId: moi.id, numeroH: N, requestMessage: 'Secret', status: 'pending' });
+  const fermees = await appel('GET', '/education/professor-requests');
+  assert.deepEqual([fermees.requests.length, fermees.verrouillees], [0, 1]);
+  assert.equal((await appel('PUT', `/education/professor-requests/${d2.id}`, { status: 'approved' })).success, false);
+  assert.equal(await visible(), true, 'toujours visible');
+  const { handlePostPayment } = await import('../src/routes/payment.js');
+  const payeur = { numeroH: N, pays: 'Guinée' };
+  assert.equal((await computeAmountForPurpose('professeur_mois', moi.id, payeur)).amount, 10000);
+  assert.ok((await computeAmountForPurpose('professeur_mois', prof.id, payeur)).error, 'seulement sa propre fiche');
+  await handlePostPayment({ purpose: 'professeur_mois', relatedId: moi.id, amount: 10000, payerNumeroH: N, txRef: 'T2' });
+  assert.equal((await abo()).aJour, true);
+  assert.equal((await appel('GET', '/education/professor-requests')).requests.some((x) => x.id === d2.id), true);
   assert.equal((await appel('PUT', '/education/my-professor-profile', { isAvailable: false })).success, true);
   assert.equal(await visible(), false, 'en pause');
 });

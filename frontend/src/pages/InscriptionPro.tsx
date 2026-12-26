@@ -452,7 +452,12 @@ export default function InscriptionPro() {
           )}
 
           {/* ── Choix de formule ── */}
-          {selectedType && (
+          {selectedType === "health_worker" && (
+            <p className="mb-6 p-4 rounded-2xl border-2 border-blue-500 bg-blue-50 dark:bg-blue-900/30 text-sm text-gray-800 dark:text-gray-100">
+              🌐 <strong>Visibilité + Rendez-vous</strong> : 10 000 GNF par mois, après 3 mois gratuits (20 000 GNF hors d'Afrique).
+            </p>
+          )}
+          {selectedType && selectedType !== "health_worker" && (
             <div className="mb-6">
               <p className="text-sm font-semibold text-gray-800 dark:text-gray-100 mb-3">Quelle formule souhaitez-vous ? <span className="font-normal text-gray-400">(facultatif — Visibilité par défaut)</span></p>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">

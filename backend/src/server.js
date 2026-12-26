@@ -134,7 +134,7 @@ import { reprendreDeblocages } from './routes/payment.js';
 import { startSubscriptionChecker } from './services/subscriptionChecker.js';
 import { startMessageCleanup } from './services/messageCleanup.js';
 import './utils/erreursAsync.js';
-import { relancerCompteurTesteurs } from './utils/lancement.js';
+import { etatCompteur, suivreCompteurTesteurs } from './utils/lancement.js';
 import { creerIndexManquants } from './db/indexManquants.js';
 import { ensureAdmin, initAllTables, creerTablesManquantesSecondaires } from './db/miseAJourBase.js';
 
@@ -232,11 +232,8 @@ connectDB()
   .then(() => creerTablesManquantesSecondaires())
   .then(() => initAllTables())
   .then(() => ensureAdmin())
-  // Avant la vérification des abonnements ; en cas d'échec, réessayé au prochain démarrage
-  .then(() => relancerCompteurTesteurs().catch((e) => {
-    console.error('❌ Compteur des testeurs :', e.message);
-    enregistrerErreur({ origine: 'serveur', message: `Compteur des testeurs : ${e.message}`, pile: e.stack || null });
-  }))
+  // Avant la vérification des abonnements ; en cas d'échec, réessayé chaque heure
+  .then(() => suivreCompteurTesteurs())
   // En arrière-plan : le site répond déjà pendant ce temps
   .then(() => { creerIndexManquants().catch((e) => console.warn('⚠️ Index manquants :', e.message)); })
   // Produits déjà présents dans les gestions des commerçants → visibles dans Échange
@@ -598,7 +595,8 @@ app.get('/api/health', async (req, res) => {
     message: 'Serveur fonctionnel',
     dbConnected,
     timestamp: new Date().toISOString(),
-    environment: process.env.NODE_ENV || 'development'
+    environment: process.env.NODE_ENV || 'development',
+    compteurTesteurs: etatCompteur
   });
 });
 

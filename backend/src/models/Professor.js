@@ -1,7 +1,16 @@
 import { DataTypes, Model } from 'sequelize';
 import { sequelize } from '../../config/database.js';
+import { finEssaiGratuit } from '../utils/lancement.js';
 
 class Professor extends Model {
+  /** Fin de la période gratuite ou payée (3 mois gratuits dès l'inscription, jamais comptés avant le lancement). */
+  get finAbonnement() {
+    return this.subscriptionValidUntil ? new Date(this.subscriptionValidUntil) : finEssaiGratuit(this.created_at);
+  }
+
+  /** À jour de son abonnement ? Sinon il reste visible, mais ne voit plus ses demandes (règle 6). */
+  get aJour() { return this.finAbonnement > new Date(); }
+
   // Méthodes d'instance
   getStudentCount() {
     return this.students ? this.students.length : 0;
@@ -106,6 +115,11 @@ Professor.init({
     type: DataTypes.TEXT,
     field: 'decision_reason',
     comment: 'Motif du refus, montré au professeur'
+  },
+  subscriptionValidUntil: {
+    type: DataTypes.DATE,
+    field: 'subscription_valid_until',
+    comment: 'Fin de la période gratuite ou payée (Visibilité)'
   },
   numeroH: {
     type: DataTypes.STRING,

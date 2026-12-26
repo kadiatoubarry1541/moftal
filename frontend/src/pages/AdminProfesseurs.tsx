@@ -5,7 +5,7 @@ import { getPhotoUrl } from "../utils/auth";
 
 interface Prof {
   id: string; name: string; specialty: string; city?: string | null; bio?: string | null; experience?: number | null;
-  hourlyRate?: string | number | null; qualifications?: string[] | null; statut: "pending" | "approved" | "rejected";
+  hourlyRate?: string | number | null; qualifications?: string[] | null; finLe?: string; aJour?: boolean; statut: "pending" | "approved" | "rejected";
   decisionReason?: string | null; photo?: string | null; phone?: string | null; email?: string | null; numeroH?: string | null;
 }
 const ONGLETS = [["pending", "À valider"], ["approved", "Approuvés"], ["rejected", "Refusés"]] as const;
@@ -76,6 +76,7 @@ export default function AdminProfesseurs() {
               {!!p.qualifications?.length && <p className="text-sm text-gray-700">Diplômes : {p.qualifications.join(", ")}</p>}
               {p.bio && <p className="text-sm text-gray-700 whitespace-pre-wrap break-words">{p.bio}</p>}
               <p className="text-xs text-gray-500 break-words">{[p.phone, p.email, p.numeroH].filter(Boolean).join(" · ")}</p>
+              {p.statut === "approved" && p.finLe && <p className={`text-xs font-medium ${p.aJour ? "text-green-700" : "text-amber-700"}`}>{p.aJour ? "Gratuit ou payé jusqu'au" : "Abonnement terminé le"} {new Date(p.finLe).toLocaleDateString("fr-FR")}</p>}
               {p.statut === "rejected" && p.decisionReason && <p className="text-sm text-red-700">Motif : {p.decisionReason}</p>}
               <div className="flex flex-wrap gap-2 pt-1">
                 {p.statut !== "approved" && <button disabled={enCours === p.id} onClick={() => decider(p, "approved")} className="bg-green-600 hover:bg-green-700 text-white font-semibold px-4 py-2 rounded-lg disabled:opacity-50">Approuver</button>}

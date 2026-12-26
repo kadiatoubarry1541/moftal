@@ -17,6 +17,8 @@ test('prix par métier et compteur des testeurs', { skip: !process.env.TEST_DB &
   assert.deepEqual(prix('ngo', 'visibility'), [1000, 3000, 10000]);
   // La Visibilité ne coûte jamais plus que la formule complète
   for (const t of ['clinic', 'school', 'madrasa', 'supplier', 'enterprise', 'ngo', 'artisan']) assert.ok(prix(t, 'visibility')[0] <= prix(t)[0], t);
+  // Médecin et professeur indépendants : 10 000 par mois pour la Visibilité
+  for (const libre of ['health_worker', 'professor']) assert.deepEqual(prix(libre, 'visibility'), [10000, 30000, 100000], libre);
   assert.deepEqual(prix('school'), [15000, 45000, 150000]);
   for (const autre of ['clinic', 'health_worker', 'enterprise', 'ngo', 'restaurant', 'supplier', 'lawyer']) assert.deepEqual(prix(autre), [20000, 60000, 200000]);
 
@@ -31,7 +33,7 @@ test('prix par métier et compteur des testeurs', { skip: !process.env.TEST_DB &
   const N = 'TEST-LANCEMENT';
   const oublier = async () => {
     await sequelize.query("CREATE TABLE IF NOT EXISTS taches_quotidiennes (nom VARCHAR(50) NOT NULL, jour DATE NOT NULL, PRIMARY KEY (nom, jour))");
-    await sequelize.query("DELETE FROM taches_quotidiennes WHERE nom IN ('compteur_lancement_2027', 'abonnements')");
+    await sequelize.query("DELETE FROM taches_quotidiennes WHERE nom = 'abonnements'");
     await sequelize.query('DELETE FROM notifications WHERE recipient_numero_h = :N', { replacements: { N } });
     await ProfessionalAccount.destroy({ where: { ownerNumeroH: N } });
   };
@@ -57,7 +59,7 @@ test('prix par métier et compteur des testeurs', { skip: !process.env.TEST_DB &
   assert.deepEqual(await etat(suspendu), ['blocked', '2027-04-01', true]);
   assert.deepEqual(await etat(paye), ['active', '2028-01-01', false]);
   assert.deepEqual(await etat(vendeur), ['active', '2027-04-01', true]);
-  assert.equal(await relancerCompteurTesteurs(), 0, 'une seule fois');
+  assert.equal(await relancerCompteurTesteurs(), 0, 'repasser ne change rien');
 
   // Pendant la période gratuite, tout est ouvert
   await paye.update({ isActive: false }); await suspendu.update({ isActive: false }); await vendeur.update({ isActive: false });
