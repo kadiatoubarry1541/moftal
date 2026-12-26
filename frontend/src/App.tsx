@@ -477,7 +477,7 @@ function App() {
                   le carreau profil agrandi vers le haut) */}
               <div className="flex items-center gap-2 flex-shrink-0 mt-1">
                 {isAccueilConnecte && (
-                  <Link to="/" className="flex-shrink-0 hover:opacity-80 transition-opacity" aria-label="Accueil">
+                  <Link to="/" className="flex-shrink-0 hover:opacity-80 transition-opacity" aria-label={tr("Accueil")}>
                     <img src="/logo-moftal.svg" alt="Moftal" width="66" height="66" className="block w-[50px] h-[50px] min-[360px]:w-[66px] min-[360px]:h-[66px]"/>
                   </Link>
                 )}
@@ -501,7 +501,7 @@ function App() {
                       <span className="w-[58px] h-[58px] min-[360px]:w-[94px] min-[360px]:h-[94px] rounded-full overflow-hidden flex-shrink-0 block">
                         <img
                           src={photoUrl || DefaultAvatar}
-                          alt="Photo de profil"
+                          alt={tr("Photo de profil")}
                           className="w-full h-full object-cover block"
                           onError={(e) => { (e.target as HTMLImageElement).src = DefaultAvatar; }}
                         />
@@ -534,7 +534,7 @@ function App() {
                   </div>
                   {/* Logos attribués par l'admin : des renseignements de la personne, sur sa carte */}
                   {profileLogos.length > 0 && (
-                    <div className="flex flex-col items-center gap-0.5 flex-shrink-0" title="Logos attribués">
+                    <div className="flex flex-col items-center gap-0.5 flex-shrink-0" title={tr("Logos attribués")}>
                       {profileLogos.slice(0, 3).map(ul => (
                         <span
                           key={ul.id}
@@ -552,7 +552,7 @@ function App() {
                       role="button"
                       onClick={(e) => { e.stopPropagation(); navigate("/admin"); }}
                       className="w-8 h-8 flex items-center justify-center rounded-lg bg-red-600 hover:bg-red-700 text-white text-sm transition-colors flex-shrink-0"
-                      aria-label="Administration"
+                      aria-label={tr("Administration")}
                     >
                       👑
                     </span>
@@ -565,7 +565,7 @@ function App() {
                 {isAccueilConnecte && <NotificationBell />}
                 {/* Choix de la langue : visiteurs seulement. Connecté, il est dans les Paramètres. */}
                 {!isLoggedIn && (
-                  <div ref={langRef} className="relative">
+                  <div ref={langRef} className="relative mr-3 sm:mr-0">{/* loin du bord : jamais coupé sur un téléphone */}
                     <button
                       type="button"
                       onClick={() => setLangOpen((o) => !o)}
@@ -678,17 +678,17 @@ function App() {
               {vitrineDeLaGestion && (
                 <button
                   onClick={() => navigate(vitrineDeLaGestion)}
-                  title="Voir le site vitrine"
+                  title={tr("Voir le site vitrine")}
                   style={{ background: "rgba(255,255,255,0.12)", color: "white", border: "1px solid rgba(255,255,255,0.3)", borderRadius: 8, padding: "6px 8px", cursor: "pointer", fontSize: 12, fontWeight: 700, whiteSpace: "nowrap", flexShrink: 0 }}
                 >
-                  🌐 Site
+                  {tr("🌐 Site")}
                 </button>
               )}
               <button
                 onClick={() => isEspaceTenant ? setPanneauProOuvert(true) : navigate("/gestion-interne?tab=pro")}
                 style={{ background: "#1a8f1a", color: "white", border: "none", borderRadius: 8, padding: "6px 10px", cursor: "pointer", fontSize: 12, fontWeight: 700, whiteSpace: "nowrap", flexShrink: 0 }}
               >
-                Espace Pro
+                {tr("Espace Pro")}
               </button>
             </div>
           </div>
@@ -705,7 +705,7 @@ function App() {
           court (pas de grand vide à traverser en scrollant pour l'atteindre). */}
       {/* Sites publics : un seul bouton « Langue », en haut à droite */}
       {isVitrineMode && (
-        <div style={{ display: "flex", justifyContent: "flex-end", padding: "6px 12px", background: "white", borderBottom: "1px solid #f1f5f9" }}>
+        <div style={{ display: "flex", justifyContent: "flex-end", padding: "6px 28px 6px 12px", background: "white", borderBottom: "1px solid #f1f5f9" }}>
           <LangButton />
         </div>
       )}
@@ -972,7 +972,7 @@ function App() {
       {/* Accueil connecté : les 6 boutons en barre tout en bas (le pied de page est dans
           « Aide », sur la page du profil ; le Guide IA est au-dessus de l'annonce). */}
       {isAccueilConnecte && !isFullscreenPage && (
-        <nav aria-label="Menu principal" className="accueil-menu shrink-0 bg-white dark:bg-gray-900" style={{ paddingBottom: 'max(0.25rem, env(safe-area-inset-bottom, 0px))' }}>
+        <nav aria-label={tr("Menu principal")} className="accueil-menu shrink-0 bg-white dark:bg-gray-900" style={{ paddingBottom: 'max(0.25rem, env(safe-area-inset-bottom, 0px))' }}>
           <div className="grid grid-cols-6 gap-0.5 px-1 pt-1 pb-1">
             {([
               { id: "heritage",   label: t('famille.menu.heritage'),                path: "/famille",    pastille: nouveautes.galerie },

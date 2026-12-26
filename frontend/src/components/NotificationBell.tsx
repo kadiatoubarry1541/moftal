@@ -1,3 +1,4 @@
+import { useTraduction } from "../i18n/traduction";
 import { IconeMessage } from './IconeMessage'
 import { useState, useEffect, useRef, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
@@ -138,6 +139,7 @@ function noterInvitationNotif() {
 }
 
 export function InvitationNotifications() {
+  const { tr } = useTraduction()
   const [ouvert, setOuvert] = useState(false);
   const [etat, setEtat] = useState<"" | "en_cours" | "active" | "refuse" | "erreur">("");
 
@@ -172,27 +174,27 @@ export function InvitationNotifications() {
         <div style={{ display: "flex", alignItems: "center", gap: 14, marginBottom: 14 }}>
           <div style={{ width: 52, height: 52, borderRadius: 14, background: "#ecfdf5", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 28, flexShrink: 0 }}>🔔</div>
           <div>
-            <div style={{ fontSize: 17, fontWeight: 800, color: "#0f172a" }}>Ne manquez aucun message</div>
-            <div style={{ fontSize: 13, color: "#64748b", lineHeight: 1.5 }}>Moftal vous prévient de vos nouveaux messages et demandes, même quand l'application est fermée.</div>
+            <div style={{ fontSize: 17, fontWeight: 800, color: "#0f172a" }}>{tr("Ne manquez aucun message")}</div>
+            <div style={{ fontSize: 13, color: "#64748b", lineHeight: 1.5 }}>{tr("Moftal vous prévient de vos nouveaux messages et demandes, même quand l'application est fermée.")}</div>
           </div>
         </div>
         {etat === "active" ? (
-          <p style={{ fontSize: 14, fontWeight: 700, color: "#166534", margin: "4px 0 12px" }}>✅ C'est activé : vous serez prévenu(e) de vos nouveaux messages.</p>
+          <p style={{ fontSize: 14, fontWeight: 700, color: "#166534", margin: "4px 0 12px" }}>{tr("✅ C'est activé : vous serez prévenu(e) de vos nouveaux messages.")}</p>
         ) : etat === "refuse" ? (
           <p style={{ fontSize: 13, color: "#334155", lineHeight: 1.6, margin: "4px 0 12px" }}>
-            Les notifications sont bloquées sur ce téléphone. Pour les activer : <strong>Paramètres</strong> du téléphone → <strong>Applications</strong> → <strong>Moftal</strong> (ou Chrome) → <strong>Notifications</strong> → Autoriser.
+            {tr("Les notifications sont bloquées sur ce téléphone. Pour les activer :")}{" "}<strong>{tr("Paramètres")}</strong>{" "}{tr("du téléphone →")}{" "}<strong>{tr("Applications")}</strong> → <strong>Moftal</strong>{" "}{tr("(ou Chrome) →")}{" "}<strong>{tr("Notifications")}</strong>{" "}{tr("→ Autoriser.")}
           </p>
         ) : etat === "erreur" ? (
-          <p style={{ fontSize: 13, color: "#b91c1c", margin: "4px 0 12px" }}>L'activation n'a pas abouti (connexion ?). Réessayez depuis la cloche 🔔.</p>
+          <p style={{ fontSize: 13, color: "#b91c1c", margin: "4px 0 12px" }}>{tr("L'activation n'a pas abouti (connexion ?). Réessayez depuis la cloche 🔔.")}</p>
         ) : (
           <button onClick={activer} disabled={etat === "en_cours"}
             style={{ width: "100%", padding: 14, background: "#16a34a", color: "white", border: "none", borderRadius: 14, fontSize: 15, fontWeight: 800, cursor: "pointer", marginBottom: 10, opacity: etat === "en_cours" ? 0.75 : 1 }}>
-            {etat === "en_cours" ? "⏳ Activation…" : "🔔 Activer les notifications"}
+            {etat === "en_cours" ? tr("⏳ Activation…") : tr("🔔 Activer les notifications")}
           </button>
         )}
         <button onClick={() => setOuvert(false)}
           style={{ width: "100%", padding: 12, background: "#f1f5f9", color: "#334155", border: "none", borderRadius: 14, fontSize: 14, fontWeight: 700, cursor: "pointer" }}>
-          {etat === "active" || etat === "refuse" || etat === "erreur" ? "Fermer" : "Plus tard"}
+          {etat === "active" || etat === "refuse" || etat === "erreur" ? tr("Fermer") : tr("Plus tard")}
         </button>
       </div>
     </div>
@@ -216,6 +218,7 @@ function isMainAppInstalled(): boolean {
 }
 
 export default function NotificationBell() {
+  const { tr } = useTraduction()
   const [notifications, setNotifications] = useState<Notification[]>([]);
   const [unreadCount, setUnreadCount] = useState(0);
   // Messages non lus (bouton 💬) : aussi annoncés dans la cloche
@@ -281,7 +284,7 @@ export default function NotificationBell() {
               <p className="font-bold text-sm text-gray-900">{notif.title}</p>
               <p className="text-sm text-gray-700 mt-0.5 leading-relaxed">{notif.message}</p>
               {getNavigationPath(notif.type) && (
-                <p className="text-xs text-blue-600 font-semibold mt-1">Appuyer pour voir →</p>
+                <p className="text-xs text-blue-600 font-semibold mt-1">{tr("Appuyer pour voir →")}</p>
               )}
             </div>
           </div>
@@ -291,7 +294,7 @@ export default function NotificationBell() {
     });
     return () => { clearInterval(interval);
       window.removeEventListener(EVENEMENT_MESSAGES_LUS, chargerMessages); socket.off("new-notification"); };
-  }, [navigate]);
+  }, [navigate, tr]);
 
   useEffect(() => {
     const handleClick = (e: MouseEvent) => {
@@ -378,7 +381,7 @@ export default function NotificationBell() {
         ref={btnRef}
         onClick={handleOpen}
         className="relative min-h-[44px] min-w-[44px] flex items-center justify-center p-2 rounded-full hover:bg-gray-100 transition-colors"
-        aria-label="Notifications"
+        aria-label={tr("Notifications")}
       >
         {/* Icône cloche SVG nette */}
         <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-gray-700">
@@ -417,21 +420,21 @@ export default function NotificationBell() {
             <div className="flex items-center gap-2">
               <button
                 onClick={() => setOpen(false)}
-                aria-label="Fermer les notifications"
+                aria-label={tr("Fermer les notifications")}
                 className="w-8 h-8 rounded-full bg-gray-100 hover:bg-gray-200 flex items-center justify-center transition-colors flex-shrink-0"
               >
                 <svg className="w-4 h-4 text-gray-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M15 19l-7-7 7-7" />
                 </svg>
               </button>
-              <h3 className="text-xl font-extrabold text-gray-900 tracking-tight">Notifications</h3>
+              <h3 className="text-xl font-extrabold text-gray-900 tracking-tight">{tr("Notifications")}</h3>
             </div>
             {unreadCount > 0 && (
               <button
                 onClick={markAllRead}
                 className="text-sm text-blue-600 hover:text-blue-700 font-semibold px-3 py-1.5 rounded-xl hover:bg-blue-50 transition-colors"
               >
-                Tout marquer lu
+                {tr("Tout marquer lu")}
               </button>
             )}
           </div>
@@ -443,14 +446,14 @@ export default function NotificationBell() {
             >
               <span className="text-2xl">🔔</span>
               <span className="flex-1">
-                <span className="block text-sm font-bold text-blue-900">Activer les notifications</span>
-                <span className="block text-xs text-blue-700">Soyez prévenu(e) de chaque nouveau message, même application fermée</span>
+                <span className="block text-sm font-bold text-blue-900">{tr("Activer les notifications")}</span>
+                <span className="block text-xs text-blue-700">{tr("Soyez prévenu(e) de chaque nouveau message, même application fermée")}</span>
               </span>
             </button>
           )}
           {etatNotif === "denied" && (
             <div className="px-5 py-3 bg-amber-50 border-b border-amber-100 text-xs text-amber-900 flex-shrink-0">
-              <strong>🔕 Notifications bloquées sur ce téléphone.</strong> Pour les recevoir : Paramètres du téléphone → Applications → Moftal → Notifications → Autoriser.
+              <strong>{tr("🔕 Notifications bloquées sur ce téléphone.")}</strong>{" "}{tr("Pour les recevoir : Paramètres du téléphone → Applications → Moftal → Notifications → Autoriser.")}
             </div>
           )}
           {messagesNonLus > 0 && (
@@ -460,9 +463,9 @@ export default function NotificationBell() {
             >
               <span className="w-10 h-10 rounded-full bg-gradient-to-r from-emerald-500 to-sky-500 text-white flex items-center justify-center flex-shrink-0"><IconeMessage taille={22} /></span>
               <span className="flex-1 text-sm font-bold text-emerald-900">
-                {messagesNonLus} nouveau{messagesNonLus > 1 ? "x" : ""} message{messagesNonLus > 1 ? "s" : ""}
+                {tr(messagesNonLus > 1 ? "{n} nouveaux messages" : "{n} nouveau message", { n: messagesNonLus })}
               </span>
-              <span className="text-xs font-semibold text-emerald-700">Ouvrir ›</span>
+              <span className="text-xs font-semibold text-emerald-700">{tr("Ouvrir ›")}</span>
             </button>
           )}
 
@@ -479,14 +482,14 @@ export default function NotificationBell() {
                     <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
                   </svg>
                 </div>
-                <p className="text-base font-bold text-gray-700">Aucune notification</p>
-                <p className="text-sm text-gray-400 mt-1 text-center">Vous êtes à jour !</p>
+                <p className="text-base font-bold text-gray-700">{tr("Aucune notification")}</p>
+                <p className="text-sm text-gray-400 mt-1 text-center">{tr("Vous êtes à jour !")}</p>
               </div>
             ) : (
               <>
                 {newNotifs.length > 0 && (
                   <div>
-                    <p className="px-5 pt-4 pb-1 text-[13px] font-bold text-gray-500 uppercase tracking-wider">Nouveaux</p>
+                    <p className="px-5 pt-4 pb-1 text-[13px] font-bold text-gray-500 uppercase tracking-wider">{tr("Nouveaux")}</p>
                     {newNotifs.map(n => (
                       <NotifItem
                         key={n.id}
@@ -502,7 +505,7 @@ export default function NotificationBell() {
                 )}
                 {oldNotifs.length > 0 && (
                   <div>
-                    <p className="px-5 pt-4 pb-1 text-[13px] font-bold text-gray-500 uppercase tracking-wider">Plus tôt</p>
+                    <p className="px-5 pt-4 pb-1 text-[13px] font-bold text-gray-500 uppercase tracking-wider">{tr("Plus tôt")}</p>
                     {oldNotifs.map(n => (
                       <NotifItem
                         key={n.id}
@@ -535,6 +538,7 @@ interface NotifItemProps {
 }
 
 function NotifItem({ notif, onNavigate, navigate, setOpen, setNotifications, setUnreadCount }: NotifItemProps) {
+  const { tr } = useTraduction()
   const hasAction = ACTION_TYPES.includes(notif.type);
   const hasNav = !!getNavigationPath(notif.type);
 
@@ -598,13 +602,13 @@ function NotifItem({ notif, onNavigate, navigate, setOpen, setNotifications, set
               onClick={handleAccept}
               className="flex-1 py-2 bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold rounded-xl transition-colors"
             >
-              {notif.type === "friend_request" ? "Confirmer" : "Accepter"}
+              {notif.type === "friend_request" ? tr("Confirmer") : tr("Accepter")}
             </button>
             <button
               onClick={handleDismiss}
               className="flex-1 py-2 bg-gray-100 hover:bg-gray-200 text-gray-800 text-sm font-bold rounded-xl transition-colors"
             >
-              {notif.type === "friend_request" ? "Supprimer" : "Refuser"}
+              {notif.type === "friend_request" ? tr("Supprimer") : tr("Refuser")}
             </button>
           </div>
         )}

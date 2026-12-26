@@ -1,3 +1,4 @@
+import { useTraduction } from "../i18n/traduction";
 import { useState, useEffect, useRef } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { config } from '../config/api'
@@ -15,6 +16,7 @@ interface Pub {
 }
 
 export function AdCarousel({ fill = false, compact = false }: { fill?: boolean; compact?: boolean }) {
+  const { tr } = useTraduction()
   const navigate = useNavigate()
   const [pubs, setPubs] = useState<Pub[]>([])
   const [active, setActive] = useState(0)
@@ -100,7 +102,7 @@ export function AdCarousel({ fill = false, compact = false }: { fill?: boolean; 
           <>
             <button
               type="button"
-              aria-label="Publicité précédente"
+              aria-label={tr("Publicité précédente")}
               onClick={goPrev}
               className="absolute left-0.5 top-1/2 -translate-y-1/2 w-7 h-7 rounded-full bg-black/35 hover:bg-black/50 flex items-center justify-center transition-colors"
             >
@@ -108,7 +110,7 @@ export function AdCarousel({ fill = false, compact = false }: { fill?: boolean; 
             </button>
             <button
               type="button"
-              aria-label="Publicité suivante"
+              aria-label={tr("Publicité suivante")}
               onClick={goNext}
               className="absolute right-0.5 top-1/2 -translate-y-1/2 w-7 h-7 rounded-full bg-black/35 hover:bg-black/50 flex items-center justify-center transition-colors"
             >
@@ -121,12 +123,12 @@ export function AdCarousel({ fill = false, compact = false }: { fill?: boolean; 
   }
 
   return (
-    <div className={`max-w-2xl mx-auto px-4 ${fill ? 'pt-2 pb-0' : 'pt-6 pb-4'} w-full${fill ? ' flex-1 flex flex-col' : ''}`}>
+    <div className={`max-w-2xl mx-auto px-4 ${fill ? 'p-0' : 'pt-6 pb-4'} w-full${fill ? ' flex-1 flex flex-col' : ''}`}>
       <div
         // Accueil : sur un grand écran, la bannière garde sa forme mais ne dépasse pas
         // 22 % de la hauteur de l'écran, pour que toute la page tienne sans défiler.
         className={`relative rounded-2xl overflow-hidden bg-gray-100${fill ? ' annonce-accueil' : ''}`}
-        style={fill ? { containerType: 'inline-size', aspectRatio: '4 / 1', marginTop: 'auto', marginBottom: 23, marginLeft: 'auto', marginRight: 'auto' } : { containerType: 'inline-size', aspectRatio: '4 / 1' }}
+        style={fill ? { containerType: 'inline-size', aspectRatio: '4 / 1', marginLeft: 'auto', marginRight: 'auto' } : { containerType: 'inline-size', aspectRatio: '4 / 1' }}
       >
         {pubs.map((pub, i) => (
           <div
@@ -169,7 +171,7 @@ export function AdCarousel({ fill = false, compact = false }: { fill?: boolean; 
           <>
             <button
               type="button"
-              aria-label="Publicité précédente"
+              aria-label={tr("Publicité précédente")}
               onClick={goPrev}
               className="absolute left-2 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-black/35 hover:bg-black/50 flex items-center justify-center transition-colors"
             >
@@ -177,7 +179,7 @@ export function AdCarousel({ fill = false, compact = false }: { fill?: boolean; 
             </button>
             <button
               type="button"
-              aria-label="Publicité suivante"
+              aria-label={tr("Publicité suivante")}
               onClick={goNext}
               className="absolute right-2 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-black/35 hover:bg-black/50 flex items-center justify-center transition-colors"
             >
