@@ -13,6 +13,8 @@ export function LivingWizard() {
       <Route path="/formulaire" element={<WrittenRegistration />} />
       {/* Ancienne adresse de mise à jour du profil : tout est maintenant sur une seule page */}
       <Route path="/completer" element={<Navigate to={PAGE_MAJ_PROFIL} replace />} />
+      {/* Adresse inconnue : la création de compte, jamais une page blanche */}
+      <Route path="*" element={<Navigate to="/vivant" replace />} />
     </Routes>
   )
 }

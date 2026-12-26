@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { Route, Routes, useNavigate } from 'react-router-dom'
+import { Navigate, Route, Routes, useNavigate } from 'react-router-dom'
 import { FAMILLES, ETHNIES, REGIONS, PAYS, ETHNIE_CODES, FAMILLE_CODES } from '../../utils/constants'
 import { Field, FilePicker, Select, SelectCode } from '../../components/inputs'
 import { useI18n } from '../../i18n/useI18n'
@@ -294,6 +294,8 @@ export function DeceasedWizard() {
           </div>
         </div>
       }/>
+      {/* Adresse inconnue : le choix de la méthode, jamais une page blanche */}
+      <Route path="*" element={<Navigate to="/defunt" replace />} />
     </Routes>
   )
 }
