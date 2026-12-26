@@ -109,6 +109,7 @@ import nouveautesRoutes from './routes/nouveautes.js';
 import installationsRoutes from './routes/installations.js';
 import responsablesRoutes from './routes/responsables.js';
 import infoCardsRoutes from './routes/infoCards.js';
+import partagesRoutes from './routes/partages.js';
 import familyFundRoutes from './routes/familyFund.js';
 import quartierFundRoutes from './routes/quartierFund.js';
 import familyDataRoutes from './routes/familyData.js';
@@ -564,6 +565,7 @@ app.use('/api/code-ouverture', codeOuvertureRoutes);
 app.use('/api/upload', uploadRoutes);
 app.use('/api/quotas', quotasRoutes);
 app.use('/api/info-cards', infoCardsRoutes);
+app.use('/api/partages', partagesRoutes); // envoyer une information dans la messagerie
 app.use('/api/family-fund', familyFundRoutes);
 app.use('/api/quartier-fund', quartierFundRoutes);
 app.use('/api/quartier-documents', quartierDocumentsRoutes);
