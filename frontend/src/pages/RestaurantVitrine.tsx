@@ -333,7 +333,7 @@ export default function RestaurantVitrine() {
       {/* PANIER — barre en bas de l'écran dès qu'un plat est choisi */}
       {nbArticles > 0 && !commandeOuverte && (
         <button onClick={commander}
-          style={{ position: "fixed", left: "50%", transform: "translateX(-50%)", bottom: "max(16px, env(safe-area-inset-bottom, 0px))", zIndex: 70, background: RED, color: "white", border: "none", borderRadius: 999, padding: "14px 22px", fontWeight: 800, fontSize: 15, cursor: "pointer", boxShadow: "0 6px 24px rgba(220,38,38,0.4)", whiteSpace: "nowrap" }}>
+          style={{ position: "fixed", left: "50%", transform: "translateX(-50%)", bottom: "max(16px, env(safe-area-inset-bottom, 0px))", zIndex: 70, background: RED, color: "white", border: "none", borderRadius: 999, padding: "14px 22px", fontWeight: 800, fontSize: 15, cursor: "pointer", boxShadow: "0 6px 24px rgba(220,38,38,0.4)", width: "max-content", maxWidth: "calc(100vw - 24px)" }}>
           🛒 {tr(nbArticles > 1 ? "{n} articles" : "{n} article", { n: nbArticles })} · {fmtMoney(totalPanier)} — {tr("Commander")}
         </button>
       )}

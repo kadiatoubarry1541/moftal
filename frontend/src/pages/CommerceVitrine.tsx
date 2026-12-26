@@ -455,7 +455,7 @@ export default function CommerceVitrine() {
             <h2 style={{ fontSize: 28, fontWeight: 800, color: "#0f172a", marginBottom: 8 }}>{tr("Nous Contacter")}</h2>
             <p style={{ color: "#64748b", fontSize: 14 }}>{tr("Passez votre commande ou posez vos questions directement.")}</p>
           </div>
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 20, maxWidth: 780, margin: "0 auto 40px" }}>
+          <div className="grille-contacts" style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 20, maxWidth: 780, margin: "0 auto 40px" }}>
             {[
               { icon: "📞", label: "Téléphone", val: store.phone || tr("Après rendez-vous accepté") },
               { icon: "✉️", label: "Email",     val: store.email || tr("Après rendez-vous accepté") },

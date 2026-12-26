@@ -1507,8 +1507,8 @@ function MiniCard({ saved, onView, onEdit, onDelete }: { saved: SavedCard; onVie
         {/* Badges media petits */}
         {(hasVideo || hasAudio) && (
           <div className="flex gap-1 mt-2">
-            {hasVideo && <span className="px-1.5 py-0.5 bg-white/15 backdrop-blur-sm rounded-full text-[8px] text-white/75 font-semibold border border-white/10">▶ Vidéo</span>}
-            {hasAudio && <span className="px-1.5 py-0.5 bg-white/15 backdrop-blur-sm rounded-full text-[8px] text-white/75 font-semibold border border-white/10">♫ Audio</span>}
+            {hasVideo && <span className="px-1.5 py-0.5 bg-white/15 backdrop-blur-sm rounded-full text-[10px] text-white/75 font-semibold border border-white/10">▶ Vidéo</span>}
+            {hasAudio && <span className="px-1.5 py-0.5 bg-white/15 backdrop-blur-sm rounded-full text-[10px] text-white/75 font-semibold border border-white/10">♫ Audio</span>}
           </div>
         )}
       </div>

@@ -716,7 +716,7 @@ export default function TerreAdam() {
                   type="button"
                   onClick={() => setMenuOuvert(true)}
                   aria-label="Autres pages"
-                  style={{ position: 'relative', background: 'none', border: 'none', padding: 8, marginRight: -8, cursor: 'pointer', display: 'flex', flexDirection: 'column', gap: 4 }}
+                  style={{ position: 'relative', background: 'none', border: 'none', padding: 8, marginRight: -8, cursor: 'pointer', display: 'flex', flexDirection: 'column', justifyContent: 'center', flexShrink: 0, gap: 4 }}
                 >
                   <span style={{ display: 'block', width: 22, height: 2.5, borderRadius: 2, background: 'white' }} />
                   <span style={{ display: 'block', width: 22, height: 2.5, borderRadius: 2, background: 'white' }} />

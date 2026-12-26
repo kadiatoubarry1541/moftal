@@ -221,15 +221,15 @@ export default function WalletPro() {
               {comptes.map((c) => <option key={c.id} value={c.id}>{c.nom}</option>)}
             </select>
           )}
-          <div className="flex items-start justify-between">
-            <div>
+          <div className="flex items-start justify-between gap-3">
+            <div className="min-w-0 break-words">
               <p className="text-blue-200 text-xs font-semibold tracking-wide uppercase">Moftal Pay Pro</p>
               <h1 className="text-white font-black text-xl leading-tight mt-0.5">
                 {wallet?.nomPro || 'Moftal Pay Pro'}
               </h1>
               <p className="text-blue-300 text-xs mt-0.5">{wallet ? nomSecteur(wallet.typePro) : ''}</p>
             </div>
-            <div className="w-12 h-12 rounded-2xl flex items-center justify-center text-2xl"
+            <div className="w-12 h-12 shrink-0 rounded-2xl flex items-center justify-center text-2xl"
               style={{ background: 'rgba(255,255,255,0.15)' }}>
               💼
             </div>

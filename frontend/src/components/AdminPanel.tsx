@@ -305,7 +305,7 @@ export function AdminPanel({ userData: _userData }: AdminPanelProps) {
                           </div>
                         </div>
                       </td>
-                      <td className="px-4 py-3 text-sm font-mono text-gray-700">{user.numeroH}</td>
+                      <td className="px-4 py-3 text-sm font-mono text-gray-700 whitespace-nowrap">{user.numeroH}</td>
                       <td className="px-4 py-3">{getRoleBadge(user.role)}</td>
                       <td className="px-4 py-3">{getStatusBadge(user.isActive)}</td>
                       <td className="px-4 py-3 text-sm text-gray-600">
@@ -502,10 +502,10 @@ export function AdminPanel({ userData: _userData }: AdminPanelProps) {
             </div>
             <div className="px-5 py-4">
               <div className="flex items-start gap-4">
-                <div className="flex h-12 w-12 items-center justify-center rounded-full bg-emerald-100 text-emerald-700 text-lg font-semibold">
+                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-emerald-100 text-emerald-700 text-lg font-semibold">
                   {isQuickAccount(selectedUser) ? '📱' : (selectedUser.prenom || '?').charAt(0)}
                 </div>
-                <div className="space-y-1 text-sm">
+                <div className="min-w-0 space-y-1 text-sm">
                   <div className="text-gray-900 font-medium">{selectedUser.prenom} {selectedUser.nomFamille}</div>
                   <div className="text-gray-700"><strong>NumeroH:</strong> <span className="font-mono">{selectedUser.numeroH}</span></div>
                   {isQuickAccount(selectedUser) && <div className="text-amber-700">Inscription rapide · profil à compléter</div>}
@@ -517,7 +517,7 @@ export function AdminPanel({ userData: _userData }: AdminPanelProps) {
                   <div className="text-gray-700"><strong>Enfants:</strong> {selectedUser.children?.length ?? 0}</div>
                   <div className="text-gray-700"><strong>Membre depuis:</strong> {new Date(selectedUser.created_at).toLocaleDateString('fr-FR')}</div>
                   <div className="text-gray-700"><strong>Type:</strong> {selectedUser.type === 'vivant' ? 'Vivant' : 'Défunt'}</div>
-                  {selectedUser.email && <div className="text-gray-700"><strong>Email:</strong> {selectedUser.email}</div>}
+                  {selectedUser.email && <div className="text-gray-700 break-words min-w-0"><strong>Email:</strong> {selectedUser.email}</div>}
                 </div>
               </div>
             </div>

@@ -277,7 +277,7 @@ export default function ImmobilierVitrine() {
             <h2 style={{ fontSize: 30, fontWeight: 800, color: "#0f172a" }}>{tr("Nous Contacter")}</h2>
             <p style={{ color: "#64748b", fontSize: 15, marginTop: 8 }}>{tr("Notre équipe est disponible pour vous accompagner dans votre projet immobilier.")}</p>
           </div>
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 24, marginBottom: 32 }}>
+          <div className="grille-contacts" style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 24, marginBottom: 32 }}>
             {[
               { icon: "📞", label: "Téléphone", val: agency.phone || tr("Après rendez-vous accepté") },
               { icon: "✉️", label: "Email", val: agency.email || tr("Après rendez-vous accepté") },

@@ -418,14 +418,6 @@ export default function Sante() {
                       <a href={`tel:${hospital.phone}`} className="flex-1 text-center bg-blue-600 hover:bg-blue-700 text-white py-2 px-4 rounded-lg transition-colors">
                         {t('sante.call_btn')}
                       </a>
-                      <a
-                        href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(hospital.name + ', ' + hospital.address)}`}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="flex-1 text-center bg-green-600 hover:bg-green-700 text-white py-2 px-4 rounded-lg transition-colors"
-                      >
-                        {t('sante.route_btn')}
-                      </a>
                     </div>
                   </div>
                   );
