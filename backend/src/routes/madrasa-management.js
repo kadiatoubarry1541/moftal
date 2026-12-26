@@ -6,6 +6,7 @@
  * Matières : Coran, Tajwid, Hadith, Fiqh, Arabe, Histoire islamique, Morale
  */
 
+import { personnelEnDouble, messageDoublonPersonnel } from '../utils/personnelEnDouble.js';
 import { uneSeuleFois } from '../utils/uneSeuleFois.js';
 import express from 'express';
 import { notifierMembreEtablissement, ajouterRouteNotificationsApp } from '../utils/notificationsEtablissement.js';
@@ -338,6 +339,8 @@ router.post('/:tenantCode/staff', authenticate, verifyTenant, async (req, res) =
   }
   const { nh, personne, codePremiereConnexion } = await personnelRelie({ numero_h, telephone, email });
   const { prenom, nom } = nomPersonnel({ ...req.body }, personne);
+  const doublon = await personnelEnDouble(tc, { telephone, numeroH: nh }, null, 'madrasa_staff');
+  if (doublon) return res.status(409).json({ success: false, message: messageDoublonPersonnel(doublon), staffId: doublon.id });
   const refus = await definirAccesPersonnel(req, { numeroH: nh, nom: `${prenom} ${nom}`.trim(), poste: role || 'Enseignant', niveau: req.body.acces_gestion });
   if (refus.erreur) return res.status(403).json({ success: false, message: refus.erreur });
   await ensureColonnesPhoto();
@@ -359,6 +362,8 @@ router.put('/:tenantCode/staff/:id', authenticate, verifyTenant, async (req, res
   const { role, specialite, telephone, email, numero_h, photo_url } = req.body;
   const { nh, personne, codePremiereConnexion } = await personnelRelie({ numero_h, telephone, email });
   const { prenom, nom } = nomPersonnel({ ...req.body }, personne);
+  const doublon = await personnelEnDouble(req.params.tenantCode, { telephone, numeroH: nh }, req.params.id, 'madrasa_staff');
+  if (doublon) return res.status(409).json({ success: false, message: messageDoublonPersonnel(doublon), staffId: doublon.id });
   const [[ancien]] = await sequelize.query(`SELECT numero_h FROM madrasa_staff WHERE id = :id AND tenant_code = :tc`, { replacements: { id: req.params.id, tc: req.params.tenantCode } });
   const refus = await definirAccesPersonnel(req, { numeroH: nh, nom: `${prenom} ${nom}`.trim(), poste: role, niveau: req.body.acces_gestion });
   if (refus.erreur) return res.status(403).json({ success: false, message: refus.erreur });
