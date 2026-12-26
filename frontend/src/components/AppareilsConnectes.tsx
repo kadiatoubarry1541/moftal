@@ -1,3 +1,4 @@
+import { useTraduction } from "../i18n/traduction";
 import { useCallback, useEffect, useState } from "react";
 import { api, type AppareilConnecte } from "../utils/api";
 
@@ -26,6 +27,7 @@ const date = (iso: string) =>
   new Date(iso).toLocaleDateString("fr-GN", { day: "numeric", month: "long", year: "numeric" });
 
 export function AppareilsConnectes({ onClose }: { onClose: () => void }) {
+  const { tr } = useTraduction()
   const [appareils, setAppareils] = useState<AppareilConnecte[] | null>(null);
   const [erreur, setErreur] = useState("");
   const [info, setInfo] = useState("");
@@ -50,7 +52,7 @@ export function AppareilsConnectes({ onClose }: { onClose: () => void }) {
   };
 
   const deconnecterAutres = async () => {
-    if (!window.confirm("Déconnecter tous vos autres appareils ? Seul cet appareil restera connecté.")) return;
+    if (!window.confirm(tr("Déconnecter tous vos autres appareils ? Seul cet appareil restera connecté."))) return;
     setEnCours("autres"); setInfo(""); setErreur("");
     const r = await api.deconnecterAutresAppareils();
     setEnCours(null);
@@ -64,10 +66,9 @@ export function AppareilsConnectes({ onClose }: { onClose: () => void }) {
     <div className="fixed inset-0 z-[100000] flex items-center justify-center p-4 bg-black/50" onClick={() => !enCours && onClose()}>
       <div className="bg-white rounded-xl shadow-xl max-w-md w-full p-6 space-y-4 max-h-[90vh] overflow-y-auto" onClick={(e) => e.stopPropagation()}>
         <div>
-          <h3 className="text-lg font-semibold text-slate-800">📱 Mes appareils connectés</h3>
+          <h3 className="text-lg font-semibold text-slate-800">{tr("📱 Mes appareils connectés")}</h3>
           <p className="text-sm text-slate-600 mt-1">
-            Les appareils où votre compte est ouvert. Si vous ne reconnaissez pas un appareil,
-            ou si votre téléphone est perdu, déconnectez-le puis changez votre mot de passe.
+            {tr("Les appareils où votre compte est ouvert. Si vous ne reconnaissez pas un appareil, ou si votre téléphone est perdu, déconnectez-le puis changez votre mot de passe.")}
           </p>
         </div>
 
@@ -83,7 +84,7 @@ export function AppareilsConnectes({ onClose }: { onClose: () => void }) {
         {appareils && (
           <ul className="divide-y divide-gray-100 border border-gray-200 rounded-lg">
             {appareils.length === 0 && (
-              <li className="p-3 text-sm text-slate-500">Aucun appareil enregistré pour l'instant.</li>
+              <li className="p-3 text-sm text-slate-500">{tr("Aucun appareil enregistré pour l'instant.")}</li>
             )}
             {appareils.map((a) => (
               <li key={a.id} className="flex items-center gap-3 p-3">
@@ -91,10 +92,10 @@ export function AppareilsConnectes({ onClose }: { onClose: () => void }) {
                 <div className="flex-1 min-w-0">
                   <p className="text-sm font-semibold text-slate-800">
                     {a.appareil}
-                    {a.actuel && <span className="ml-2 text-xs font-bold text-green-700 bg-green-100 rounded px-1.5 py-0.5">Cet appareil</span>}
+                    {a.actuel && <span className="ml-2 text-xs font-bold text-green-700 bg-green-100 rounded px-1.5 py-0.5">{tr("Cet appareil")}</span>}
                   </p>
                   <p className="text-xs text-slate-500">
-                    {a.actuel ? "actif maintenant" : depuis(a.derniereActivite)} · connecté le {date(a.connecteLe)}
+                    {a.actuel ? tr("actif maintenant") : depuis(a.derniereActivite)}{" "}{tr("· connecté le")}{" "}{date(a.connecteLe)}
                   </p>
                 </div>
                 {!a.actuel && (
@@ -104,7 +105,7 @@ export function AppareilsConnectes({ onClose }: { onClose: () => void }) {
                     disabled={!!enCours}
                     className="px-3 py-1.5 rounded-lg bg-red-50 hover:bg-red-100 text-red-700 text-xs font-semibold border border-red-200 disabled:opacity-50"
                   >
-                    {enCours === a.id ? "…" : "Déconnecter"}
+                    {enCours === a.id ? "…" : tr("Déconnecter")}
                   </button>
                 )}
               </li>
@@ -119,7 +120,7 @@ export function AppareilsConnectes({ onClose }: { onClose: () => void }) {
             disabled={!!enCours}
             className="px-4 py-2 rounded-lg bg-gray-100 hover:bg-gray-200 text-gray-700 text-sm font-medium"
           >
-            Fermer
+            {tr("Fermer")}
           </button>
           {autres.length > 0 && (
             <button
@@ -128,7 +129,7 @@ export function AppareilsConnectes({ onClose }: { onClose: () => void }) {
               disabled={!!enCours}
               className="px-4 py-2 rounded-lg bg-red-600 hover:bg-red-700 text-white text-sm font-medium disabled:opacity-50"
             >
-              {enCours === "autres" ? "Déconnexion…" : "Déconnecter tous les autres"}
+              {enCours === "autres" ? tr("Déconnexion…") : tr("Déconnecter tous les autres")}
             </button>
           )}
         </div>

@@ -1,3 +1,4 @@
+import { useTraduction } from "../i18n/traduction";
 import { useState, useEffect } from 'react';
 import ErreurChargement from './ErreurChargement';
 
@@ -23,6 +24,7 @@ interface HolyBook {
 }
 
 export default function LivresSaints() {
+  const { tr } = useTraduction()
   const [holyBooks, setHolyBooks] = useState<HolyBook[]>([]);
   const [showReflexionsModal, setShowReflexionsModal] = useState(false);
   const [selectedBookForReflexions, setSelectedBookForReflexions] = useState<HolyBook | null>(null);
@@ -58,7 +60,7 @@ export default function LivresSaints() {
   };
 
   const submitNewBook = async () => {
-    if (!newBook.title.trim()) { alert('Le titre est obligatoire'); return; }
+    if (!newBook.title.trim()) { alert(tr("Le titre est obligatoire")); return; }
     setUploadingBook(true);
     try {
       const token = localStorage.getItem("token");
@@ -76,7 +78,7 @@ export default function LivresSaints() {
         body: formData
       });
       if (response.ok) {
-        alert('Livre publié avec succès !');
+        alert(tr("Livre publié avec succès !"));
         setNewBook({ title: '', description: '', author: '', language: 'Français', category: 'Islam' });
         setBookPdfFile(null);
         setShowAddBookForm(false);
@@ -86,7 +88,7 @@ export default function LivresSaints() {
         alert(err.message || 'Erreur lors de la publication');
       }
     } catch {
-      alert('Erreur de connexion');
+      alert(tr("Erreur de connexion"));
     } finally {
       setUploadingBook(false);
     }
@@ -105,7 +107,7 @@ export default function LivresSaints() {
               onClick={() => setShowAddBookForm(!showAddBookForm)}
               className="px-4 py-2 bg-yellow-600 hover:bg-yellow-700 text-white font-medium rounded-lg text-sm transition-colors"
             >
-              {showAddBookForm ? '✕ Annuler' : '➕ Publier un livre / PDF'}
+              {showAddBookForm ? tr("✕ Annuler") : tr("➕ Publier un livre / PDF")}
             </button>
           </div>
 
@@ -114,51 +116,51 @@ export default function LivresSaints() {
           {/* Formulaire ajout livre / PDF */}
           {showAddBookForm && (
             <div className="mb-6 bg-yellow-50 border border-yellow-200 rounded-xl p-5 space-y-3">
-              <h3 className="font-semibold text-yellow-900 text-base">Publier un livre ou un PDF</h3>
+              <h3 className="font-semibold text-yellow-900 text-base">{tr("Publier un livre ou un PDF")}</h3>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">Titre *</label>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">{tr("Titre *")}</label>
                   <input type="text" value={newBook.title} onChange={e => setNewBook({...newBook, title: e.target.value})}
-                    className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-yellow-500" placeholder="Ex: Le Saint Coran" />
+                    className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-yellow-500" placeholder={tr("Ex: Le Saint Coran")} />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">Auteur</label>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">{tr("Auteur")}</label>
                   <input type="text" value={newBook.author} onChange={e => setNewBook({...newBook, author: e.target.value})}
-                    className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-yellow-500" placeholder="Ex: Révélation Divine" />
+                    className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-yellow-500" placeholder={tr("Ex: Révélation Divine")} />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">Catégorie</label>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">{tr("Catégorie")}</label>
                   <select value={newBook.category} onChange={e => setNewBook({...newBook, category: e.target.value})}
                     className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-yellow-500">
-                    <option value="Islam">Islam</option>
-                    <option value="Christianisme">Christianisme</option>
-                    <option value="Judaïsme">Judaïsme</option>
-                    <option value="Bouddhisme">Bouddhisme</option>
-                    <option value="Hindouisme">Hindouisme</option>
-                    <option value="Traditions Africaines">Traditions Africaines</option>
-                    <option value="Autre">Autre</option>
+                    <option value="Islam">{tr("Islam")}</option>
+                    <option value="Christianisme">{tr("Christianisme")}</option>
+                    <option value="Judaïsme">{tr("Judaïsme")}</option>
+                    <option value="Bouddhisme">{tr("Bouddhisme")}</option>
+                    <option value="Hindouisme">{tr("Hindouisme")}</option>
+                    <option value="Traditions Africaines">{tr("Traditions Africaines")}</option>
+                    <option value="Autre">{tr("Autre")}</option>
                   </select>
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">Langue</label>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">{tr("Langue")}</label>
                   <select value={newBook.language} onChange={e => setNewBook({...newBook, language: e.target.value})}
                     className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-yellow-500">
-                    <option value="Français">Français</option>
-                    <option value="Arabe">Arabe</option>
-                    <option value="Anglais">Anglais</option>
-                    <option value="Peul">Peul</option>
-                    <option value="Soussou">Soussou</option>
-                    <option value="Malinké">Malinké</option>
+                    <option value="Français">{tr("Français")}</option>
+                    <option value="Arabe">{tr("Arabe")}</option>
+                    <option value="Anglais">{tr("Anglais")}</option>
+                    <option value="Peul">{tr("Peul")}</option>
+                    <option value="Soussou">{tr("Soussou")}</option>
+                    <option value="Malinké">{tr("Malinké")}</option>
                   </select>
                 </div>
               </div>
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Description</label>
+                <label className="block text-sm font-medium text-gray-700 mb-1">{tr("Description")}</label>
                 <textarea value={newBook.description} onChange={e => setNewBook({...newBook, description: e.target.value})}
-                  rows={2} className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-yellow-500" placeholder="Décrivez ce livre..." />
+                  rows={2} className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-yellow-500" placeholder={tr("Décrivez ce livre...")} />
               </div>
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Fichier PDF (optionnel)</label>
+                <label className="block text-sm font-medium text-gray-700 mb-1">{tr("Fichier PDF (optionnel)")}</label>
                 <input type="file" accept=".pdf,application/pdf" onChange={e => setBookPdfFile(e.target.files?.[0] || null)}
                   className="w-full text-sm text-gray-600 file:mr-3 file:py-1.5 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-medium file:bg-yellow-100 file:text-yellow-800 hover:file:bg-yellow-200" />
                 {bookPdfFile && <p className="text-xs text-green-700 mt-1">📄 {bookPdfFile.name}</p>}
@@ -168,14 +170,14 @@ export default function LivresSaints() {
                 disabled={uploadingBook || !newBook.title.trim()}
                 className="px-6 py-2 bg-yellow-600 hover:bg-yellow-700 disabled:opacity-50 text-white font-medium rounded-lg text-sm transition-colors"
               >
-                {uploadingBook ? 'Publication...' : '✓ Publier le livre'}
+                {uploadingBook ? tr("Publication...") : tr("✓ Publier le livre")}
               </button>
             </div>
           )}
 
           <div className="mb-4 p-4 bg-blue-50 rounded-lg border-l-4 border-blue-500">
             <p className="text-sm text-blue-800">
-              <strong>💡 Réfléchissons ensemble :</strong> Prenez le temps de méditer sur les passages qui vous marquent dans chaque livre sacré. La réflexion nous aide à mieux comprendre et à grandir spirituellement.
+              <strong>{tr("💡 Réfléchissons ensemble :")}</strong>{" "}{tr("Prenez le temps de méditer sur les passages qui vous marquent dans chaque livre sacré. La réflexion nous aide à mieux comprendre et à grandir spirituellement.")}
             </p>
           </div>
 
@@ -206,12 +208,12 @@ export default function LivresSaints() {
                       onClick={() => setSelectedBookForReading(book)}
                       className="flex-1 bg-blue-600 hover:bg-blue-700 text-white py-2 px-4 rounded-lg transition-colors text-sm"
                     >
-                      📖 Lire
+                      {tr("📖 Lire")}
                     </button>
                     {book.pdfUrl && (
                       <a href={book.pdfUrl} target="_blank" rel="noopener noreferrer"
                         className="flex-1 bg-green-600 hover:bg-green-700 text-white py-2 px-4 rounded-lg transition-colors text-sm text-center">
-                        📥 PDF
+                        {tr("📥 PDF")}
                       </a>
                     )}
                   </div>
@@ -222,7 +224,7 @@ export default function LivresSaints() {
                     }}
                     className="w-full bg-purple-600 hover:bg-purple-700 text-white py-2 px-4 rounded-lg transition-colors flex items-center justify-center gap-2 text-sm"
                   >
-                    🤔 Réflexions
+                    {tr("🤔 Réflexions")}
                   </button>
                 </div>
               </div>
@@ -230,7 +232,7 @@ export default function LivresSaints() {
             {holyBooks.length === 0 && (
               <div className="col-span-full text-center py-10 text-gray-500">
                 <div className="text-5xl mb-3">📖</div>
-                <p>Aucun livre disponible. Soyez le premier à publier un livre sacré.</p>
+                <p>{tr("Aucun livre disponible. Soyez le premier à publier un livre sacré.")}</p>
               </div>
             )}
           </div>
@@ -260,7 +262,7 @@ export default function LivresSaints() {
                 </div>
               ) : (
                 <div className="text-center py-8 text-gray-500">
-                  <p>Le contenu de ce livre n&apos;est pas encore disponible.</p>
+                  <p>{tr("Le contenu de ce livre n'est pas encore disponible.")}</p>
                 </div>
               )}
             </div>
@@ -269,7 +271,7 @@ export default function LivresSaints() {
                 onClick={() => setSelectedBookForReading(null)}
                 className="bg-gray-600 hover:bg-gray-700 text-white px-6 py-2 rounded-lg transition-colors"
               >
-                Fermer
+                {tr("Fermer")}
               </button>
             </div>
           </div>
@@ -282,7 +284,7 @@ export default function LivresSaints() {
           <div className="bg-white rounded-lg p-6 w-full max-w-3xl max-h-[90vh] overflow-y-auto">
             <div className="flex justify-between items-center mb-4">
               <h3 className="text-2xl font-bold text-gray-900 flex items-center gap-2">
-                🤔 Réflexions sur "{selectedBookForReflexions.title}"
+                {tr("🤔 Réflexions sur \"")}{selectedBookForReflexions.title}"
               </h3>
               <button
                 onClick={() => {
@@ -297,7 +299,7 @@ export default function LivresSaints() {
 
             <div className="mb-4 p-4 bg-blue-50 rounded-lg border-l-4 border-blue-500">
               <p className="text-sm text-blue-800">
-                <strong>💡 Invitation à la réflexion :</strong> Prenez le temps de méditer sur ces passages et points importants de ce livre sacré. Réfléchissez sur les passages qui vous marquent et notez vos pensées.
+                <strong>{tr("💡 Invitation à la réflexion :")}</strong>{" "}{tr("Prenez le temps de méditer sur ces passages et points importants de ce livre sacré. Réfléchissez sur les passages qui vous marquent et notez vos pensées.")}
               </p>
             </div>
 
@@ -310,8 +312,8 @@ export default function LivresSaints() {
                 </div>
               ) : (
                 <div className="text-center py-8 text-gray-500">
-                  <p className="mb-4">Aucune réflexion n&apos;a encore été ajoutée pour ce livre.</p>
-                  <p className="text-sm">Les réflexions vous aideront à méditer sur les passages importants et les enseignements de ce livre sacré.</p>
+                  <p className="mb-4">{tr("Aucune réflexion n'a encore été ajoutée pour ce livre.")}</p>
+                  <p className="text-sm">{tr("Les réflexions vous aideront à méditer sur les passages importants et les enseignements de ce livre sacré.")}</p>
                 </div>
               )}
             </div>
@@ -324,7 +326,7 @@ export default function LivresSaints() {
                 }}
                 className="bg-gray-600 hover:bg-gray-700 text-white px-6 py-2 rounded-lg transition-colors"
               >
-                Fermer
+                {tr("Fermer")}
               </button>
             </div>
           </div>

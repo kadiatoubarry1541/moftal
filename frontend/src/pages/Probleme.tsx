@@ -1,4 +1,5 @@
 ﻿import { useEffect, useState } from "react";
+import { useTraduction } from "../i18n/traduction";
 import BoutonRetour from "../components/BoutonRetour";
 import { useNavigate } from "react-router-dom";
 import { ReçuTransaction } from "../components/ReçuTransaction";
@@ -14,6 +15,7 @@ interface UserData {
 }
 
 export default function Probleme() {
+  const { tr } = useTraduction()
   const [userData, setUserData] = useState<UserData | null>(null);
   const navigate = useNavigate();
   const [loadingMedia, setLoadingMedia] = useState(false);
@@ -105,9 +107,9 @@ export default function Probleme() {
 
   const payerSante = async () => {
     const montant = parseInt(moftalMontant);
-    if (!montant || montant < 100) return alert("Montant invalide");
-    if (!moftalBenef) return alert("Indiquez le bénéficiaire (clinique ou médecin)");
-    if (!fundCompte?.estAdmin) return alert("Seuls les administrateurs du compte peuvent effectuer des paiements.");
+    if (!montant || montant < 100) return alert(tr("Montant invalide"));
+    if (!moftalBenef) return alert(tr("Indiquez le bénéficiaire (clinique ou médecin)"));
+    if (!fundCompte?.estAdmin) return alert(tr("Seuls les administrateurs du compte peuvent effectuer des paiements."));
     setMoftalLoading(true);
     try {
       const token = localStorage.getItem("token");
@@ -206,7 +208,7 @@ export default function Probleme() {
         <div className="text-center">
           <div className="animate-spin rounded-full h-24 w-24 border-b-2 border-red-600 mx-auto" />
           <p className="mt-4 text-gray-600">
-            Chargement de la caisse familiale...
+            {tr("Chargement de la caisse familiale...")}
           </p>
         </div>
       </div>
@@ -220,14 +222,14 @@ export default function Probleme() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex flex-wrap justify-between items-start gap-3 py-4">
             <div>
-              <h1 className="text-2xl font-bold text-gray-900">💰 Caisse</h1>
-              <p className="mt-1 text-sm text-gray-600">Aider ensemble un membre de la famille malade.</p>
+              <h1 className="text-2xl font-bold text-gray-900">{tr("💰 Caisse")}</h1>
+              <p className="mt-1 text-sm text-gray-600">{tr("Aider ensemble un membre de la famille malade.")}</p>
             </div>
             <button
               onClick={() => navigate("/famille/moi/arbre")}
               className="shrink-0 bg-gray-100 hover:bg-gray-200 text-gray-700 text-sm px-3 py-2 rounded-lg transition-colors whitespace-nowrap shrink-0"
             >
-              ← Mon arbre
+              {tr("← Mon arbre")}
             </button>
           </div>
           <button
@@ -235,7 +237,7 @@ export default function Probleme() {
             onClick={() => setShowAide(true)}
             className="mb-4 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800 text-sm font-semibold hover:bg-emerald-100"
           >
-            ❓ Comment ça marche ?
+            {tr("❓ Comment ça marche ?")}
           </button>
         </div>
       </div>
@@ -247,11 +249,11 @@ export default function Probleme() {
           <div className="flex items-center gap-3 mb-3">
             <span className="text-3xl">💰</span>
             <div>
-              <h2 className="text-lg font-bold text-emerald-900">Moftal Pay Famille</h2>
+              <h2 className="text-lg font-bold text-emerald-900">{tr("Moftal Pay Famille")}</h2>
               <p className="text-sm text-emerald-700">
                 {fundCompte
-                  ? <>Solde santé disponible : <strong>{(fundCompte.soldes?.sante || 0).toLocaleString()} GNF</strong></>
-                  : "L'argent de la famille : soins, urgences et autres besoins."}
+                  ? <>{tr("Solde santé disponible :")}{" "}<strong>{(fundCompte.soldes?.sante || 0).toLocaleString()} GNF</strong></>
+                  : tr("L'argent de la famille : soins, urgences et autres besoins.")}
               </p>
             </div>
           </div>
@@ -262,14 +264,14 @@ export default function Probleme() {
             className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-white font-bold text-sm mb-3"
             style={{ background: 'linear-gradient(135deg,#1a8f1a,#0891b2)' }}
           >
-            💰 Compte Famille Moftal Pay
+            {tr("💰 Compte Famille Moftal Pay")}
           </button>
 
           {fundCompte ? (
             <>
               {!fundCompte.estAdmin && (
                 <p className="text-xs text-amber-700 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2 mb-3">
-                  ⚠️ Seuls les responsables du compte peuvent payer.
+                  {tr("⚠️ Seuls les responsables du compte peuvent payer.")}
                 </p>
               )}
 
@@ -280,29 +282,29 @@ export default function Probleme() {
                     className="w-full py-2.5 rounded-xl text-white font-bold text-sm mb-3"
                     style={{ background: 'linear-gradient(135deg,#1a8f1a,#156315)' }}
                   >
-                    {showMoftalPay ? '✕ Annuler' : '🏥 Payer une clinique ou médecin'}
+                    {showMoftalPay ? tr("✕ Annuler") : tr("🏥 Payer une clinique ou médecin")}
                   </button>
 
                   {showMoftalPay && (
                     <div className="space-y-3 bg-white rounded-xl p-4 border border-emerald-100">
-                      <p className="text-xs text-emerald-700 font-semibold">Paiement depuis la caisse santé de la famille</p>
+                      <p className="text-xs text-emerald-700 font-semibold">{tr("Paiement depuis la caisse santé de la famille")}</p>
                       <input type="number" value={moftalMontant} onChange={e => setMoftalMontant(e.target.value)}
-                        placeholder="Montant en GNF" min="100"
+                        placeholder={tr("Montant en GNF")} min="100"
                         className="w-full rounded-xl border border-gray-200 px-4 py-2.5 text-sm outline-none" />
                       <input type="text" value={moftalBenef} onChange={e => setMoftalBenef(e.target.value)}
-                        placeholder="Clinique / médecin (bénéficiaire)"
+                        placeholder={tr("Clinique / médecin (bénéficiaire)")}
                         className="w-full rounded-xl border border-gray-200 px-4 py-2.5 text-sm outline-none" />
                       <input type="text" value={moftalContact} onChange={e => setMoftalContact(e.target.value)}
-                        placeholder="Numéro Orange Money ou MTN MoMo du bénéficiaire"
+                        placeholder={tr("Numéro Orange Money ou MTN MoMo du bénéficiaire")}
                         className="w-full rounded-xl border border-gray-200 px-4 py-2.5 text-sm outline-none" />
                       <textarea value={moftalRaison} onChange={e => setMoftalRaison(e.target.value)}
-                        placeholder="Raison (ex: hospitalisation de Mamadou, 3 jours en clinique...)"
+                        placeholder={tr("Raison (ex: hospitalisation de Mamadou, 3 jours en clinique...)")}
                         rows={2}
                         className="w-full rounded-xl border border-gray-200 px-4 py-2.5 text-sm outline-none resize-none" />
                       <button onClick={payerSante} disabled={moftalLoading}
                         className="w-full py-3 rounded-xl text-white font-bold text-sm disabled:opacity-50"
                         style={{ background: 'linear-gradient(135deg,#1a8f1a,#156315)' }}>
-                        {moftalLoading ? 'Traitement...' : '✅ Confirmer le paiement santé'}
+                        {moftalLoading ? tr("Traitement...") : tr("✅ Confirmer le paiement santé")}
                       </button>
                     </div>
                   )}
@@ -311,19 +313,19 @@ export default function Probleme() {
             </>
           ) : (
             <p className="text-xs text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-lg px-3 py-2">
-              Pas encore de Compte Famille : touchez le bouton ci-dessus.
+              {tr("Pas encore de Compte Famille : touchez le bouton ci-dessus.")}
             </p>
           )}
         </div>
 
         {/* Numéro de sang de la famille : code de l'arbre (F…S…), jamais un NuméroH */}
         <div className="bg-gradient-to-r from-emerald-50 to-teal-50 border border-emerald-200 rounded-xl p-4 sm:p-5">
-          <h2 className="text-lg font-bold text-emerald-800">🩸 Numéro de sang de la famille</h2>
+          <h2 className="text-lg font-bold text-emerald-800">{tr("🩸 Numéro de sang de la famille")}</h2>
           {arbreCode === null ? (
-            <p className="text-sm text-emerald-900">Chargement…</p>
+            <p className="text-sm text-emerald-900">{tr("Chargement…")}</p>
           ) : arbreCode.familyCode ? (
             <>
-              <p className="text-sm text-emerald-900 mb-3">Partagez-le pour que chacun sache où envoyer l&apos;aide.</p>
+              <p className="text-sm text-emerald-900 mb-3">{tr("Partagez-le pour que chacun sache où envoyer l'aide.")}</p>
               <div className="inline-flex items-center px-4 py-2 rounded-lg bg-white border border-emerald-300 shadow-sm">
                 <span className="font-mono font-bold text-base sm:text-lg tracking-widest text-emerald-900">{arbreCode.familyCode}</span>
               </div>
@@ -332,8 +334,8 @@ export default function Probleme() {
             <>
               <p className="text-sm text-emerald-900 mb-3">
                 {arbreCode.activationRequise
-                  ? "Votre famille n'a pas encore son numéro : activez votre arbre pour l'obtenir."
-                  : `Votre famille recevra son numéro quand l'arbre aura au moins 3 membres confirmés (actuellement ${arbreCode.nbMembres}).`}
+                  ? tr("Votre famille n'a pas encore son numéro : activez votre arbre pour l'obtenir.")
+                  : tr("Votre famille recevra son numéro quand l'arbre aura au moins 3 membres confirmés (actuellement {n}).", { n: arbreCode.nbMembres })}
               </p>
               <button
                 type="button"
@@ -341,7 +343,7 @@ export default function Probleme() {
                 className="inline-flex items-center px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold"
               >
                 <span className="mr-2 inline-flex rounded-md bg-white p-0.5"><LogoArbreFamille size={20} /></span>
-                {arbreCode.activationRequise ? "Activer mon arbre" : "Compléter mon arbre"}
+                {arbreCode.activationRequise ? tr("Activer mon arbre") : tr("Compléter mon arbre")}
               </button>
             </>
           )}
@@ -350,8 +352,8 @@ export default function Probleme() {
         {/* Zone de partage des vidéos / preuves pour les problèmes de santé familiaux */}
         <div className="bg-white rounded-xl shadow-sm p-4 sm:p-6 space-y-4">
           <div>
-            <h2 className="text-lg font-bold text-gray-900">🏥 Santé de la famille</h2>
-            <p className="text-sm text-gray-600">Montrez à la famille quand un membre est malade.</p>
+            <h2 className="text-lg font-bold text-gray-900">{tr("🏥 Santé de la famille")}</h2>
+            <p className="text-sm text-gray-600">{tr("Montrez à la famille quand un membre est malade.")}</p>
           </div>
 
           <div className="flex flex-col md:flex-row gap-3 items-start md:items-center">
@@ -361,13 +363,13 @@ export default function Probleme() {
                 onChange={(e) => setDescription(e.target.value)}
                 maxLength={500}
                 className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm"
-                placeholder="Décrivez brièvement le problème de santé (facultatif)..."
+                placeholder={tr("Décrivez brièvement le problème de santé (facultatif)...")}
                 rows={2}
               />
             </div>
             <div>
               <label className="inline-flex items-center px-4 py-2 bg-red-600 hover:bg-red-700 text-white text-sm font-medium rounded-lg cursor-pointer">
-                <span>{uploading ? "Envoi..." : "📤 Publier une vidéo"}</span>
+                <span>{uploading ? tr("Envoi...") : tr("📤 Publier une vidéo")}</span>
                 <input
                   type="file"
                   accept="video/*,image/*"
@@ -390,10 +392,10 @@ export default function Probleme() {
 
           <div className="mt-4 space-y-3">
             {loadingMedia ? (
-              <p className="text-sm text-gray-500">Chargement des vidéos de la famille...</p>
+              <p className="text-sm text-gray-500">{tr("Chargement des vidéos de la famille...")}</p>
             ) : familyMedia.length === 0 ? (
               <p className="text-sm text-gray-500">
-                Aucune vidéo pour le moment.
+                {tr("Aucune vidéo pour le moment.")}
               </p>
             ) : (
               familyMedia.map((m) => (
@@ -412,7 +414,7 @@ export default function Probleme() {
                     <p className="font-semibold text-gray-900 mb-1">{m.authorName}</p>
                     {m.description && <p className="mb-1">{m.description}</p>}
                     <p className="text-xs text-gray-500">
-                      Partagé le {new Date(m.created_at).toLocaleString("fr-FR")}
+                      {tr("Partagé le")}{" "}{new Date(m.created_at).toLocaleString("fr-FR")}
                     </p>
                   </div>
                 </div>
@@ -432,59 +434,50 @@ export default function Probleme() {
               onClick={(e) => e.stopPropagation()}
             >
               <div className="flex items-center justify-between">
-                <h2 className="text-lg font-bold text-gray-900">❓ Comment ça marche ?</h2>
+                <h2 className="text-lg font-bold text-gray-900">{tr("❓ Comment ça marche ?")}</h2>
                 <button
                   type="button"
                   onClick={() => setShowAide(false)}
-                  aria-label="Fermer"
+                  aria-label={tr("Fermer")}
                   className="w-8 h-8 flex items-center justify-center rounded-full text-gray-500 hover:bg-gray-100"
                 >✕</button>
               </div>
 
               <section>
-                <h3 className="font-bold text-gray-900">💰 À quoi sert cette page ?</h3>
+                <h3 className="font-bold text-gray-900">{tr("💰 À quoi sert cette page ?")}</h3>
                 <p>
-                  C&apos;est la page d&apos;entraide de la famille : assistance santé et soutien aux membres dans le besoin
-                  (maladie, situations difficiles). Quand quelqu&apos;un est malade, c&apos;est ici que l&apos;information et les
-                  preuves (vidéos, photos) sont réunies.
+                  {tr("C'est la page d'entraide de la famille : assistance santé et soutien aux membres dans le besoin (maladie, situations difficiles). Quand quelqu'un est malade, c'est ici que l'information et les preuves (vidéos, photos) sont réunies.")}
                 </p>
               </section>
 
               <section>
-                <h3 className="font-bold text-gray-900">🩸 Numéro de sang de la famille</h3>
+                <h3 className="font-bold text-gray-900">{tr("🩸 Numéro de sang de la famille")}</h3>
                 <p>
-                  C&apos;est le <strong>code unique de votre lignée</strong> (par exemple <strong>F2S1</strong>) : F est le
-                  numéro du nom de famille, S le numéro de sang de votre arbre. Il n&apos;est jamais répété et ce n&apos;est
-                  pas le NuméroH d&apos;une personne.
+                  {tr("C'est le")}{" "}<strong>{tr("code unique de votre lignée")}</strong>{" "}{tr("(par exemple")}{" "}<strong>F2S1</strong>{tr(") : F est le numéro du nom de famille, S le numéro de sang de votre arbre. Il n'est jamais répété et ce n'est pas le NuméroH d'une personne.")}
                 </p>
                 <p className="mt-1">
-                  Il est attribué quand l&apos;arbre compte au moins 3 membres confirmés et qu&apos;il est activé.
-                  Partagez-le dans la famille pour que tout le monde sache où envoyer l&apos;aide.
+                  {tr("Il est attribué quand l'arbre compte au moins 3 membres confirmés et qu'il est activé. Partagez-le dans la famille pour que tout le monde sache où envoyer l'aide.")}
                 </p>
               </section>
 
               <section>
-                <h3 className="font-bold text-gray-900">🏥 Santé de la famille</h3>
+                <h3 className="font-bold text-gray-900">{tr("🏥 Santé de la famille")}</h3>
                 <p>
-                  Quand un membre de la famille est malade, publiez une <strong>vidéo</strong> (ou une photo) pour expliquer
-                  la situation, avec une courte description si vous voulez.
+                  {tr("Quand un membre de la famille est malade, publiez une")}{" "}<strong>{tr("vidéo")}</strong>{" "}{tr("(ou une photo) pour expliquer la situation, avec une courte description si vous voulez.")}
                 </p>
-                <p className="mt-1">Seuls les membres qui ont le même nom de famille peuvent voir ces vidéos et photos.</p>
+                <p className="mt-1">{tr("Seuls les membres qui ont le même nom de famille peuvent voir ces vidéos et photos.")}</p>
               </section>
 
               <section>
-                <h3 className="font-bold text-gray-900">💰 Moftal Pay Famille</h3>
+                <h3 className="font-bold text-gray-900">{tr("💰 Moftal Pay Famille")}</h3>
                 <p>
-                  Le <strong>Compte Famille</strong> réunit l&apos;argent déposé par les membres. Sa partie « santé » sert
-                  à payer directement une clinique ou un médecin.
+                  Le <strong>{tr("Compte Famille")}</strong>{" "}{tr("réunit l'argent déposé par les membres. Sa partie « santé » sert à payer directement une clinique ou un médecin.")}
                 </p>
                 <p className="mt-1">
-                  Seuls les responsables (administrateurs) du Compte Famille peuvent faire un paiement. Chaque paiement
-                  donne un reçu.
+                  {tr("Seuls les responsables (administrateurs) du Compte Famille peuvent faire un paiement. Chaque paiement donne un reçu.")}
                 </p>
                 <p className="mt-1">
-                  Si la famille n&apos;a pas encore de Compte Famille, le bouton « Compte Famille Moftal Pay » permet
-                  d&apos;en créer un et de commencer à gérer le budget familial.
+                  {tr("Si la famille n'a pas encore de Compte Famille, le bouton « Compte Famille Moftal Pay » permet d'en créer un et de commencer à gérer le budget familial.")}
                 </p>
               </section>
             </div>

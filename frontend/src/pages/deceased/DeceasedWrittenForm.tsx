@@ -1,3 +1,4 @@
+import { useTraduction } from "../../i18n/traduction";
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { VideoRecorder } from '../../components/VideoRecorder'
@@ -29,6 +30,7 @@ interface DeceasedWrittenData {
 const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:5002'
 
 export function DeceasedWrittenForm() {
+  const { tr } = useTraduction()
   const [data, setData] = useState<DeceasedWrittenData>({
     prenom: '',
     genre: 'HOMME',
@@ -84,7 +86,7 @@ export function DeceasedWrittenForm() {
 
   const handleSubmit = async () => {
     if (!data.relationDeclarant) {
-      alert('Merci de choisir votre lien de parenté avec ce défunt (mère, père, fils, fille, etc.).')
+      alert(tr("Merci de choisir votre lien de parenté avec ce défunt (mère, père, fils, fille, etc.)."))
       return
     }
     if (submitting) return
@@ -140,7 +142,7 @@ export function DeceasedWrittenForm() {
         alert(`Erreur : ${result.message || 'Impossible d\'enregistrer le défunt.'}`)
       }
     } catch {
-      alert('Erreur de connexion au serveur. Vérifiez votre connexion.')
+      alert(tr("Erreur de connexion au serveur. Vérifiez votre connexion."))
     } finally {
       setSubmitting(false)
     }
@@ -150,12 +152,12 @@ export function DeceasedWrittenForm() {
     return (
       <div className="stack">
         <BoutonRetour secours="/defunt" className="self-start m-3 mb-0" />
-        <h2>Informations du défunt (enregistrement par écrit)</h2>
+        <h2>{tr("Informations du défunt (enregistrement par écrit)")}</h2>
         <div className="card">
           <div className="row">
             <div className="col-6">
               <div className="field">
-                <label>Prénom du défunt</label>
+                <label>{tr("Prénom du défunt")}</label>
                 <input
                   value={data.prenom}
                   onChange={(e) => setData(prev => ({ ...prev, prenom: e.target.value }))}
@@ -165,13 +167,13 @@ export function DeceasedWrittenForm() {
             </div>
             <div className="col-6">
               <div className="field">
-                <label>Genre</label>
+                <label>{tr("Genre")}</label>
                 <select
                   value={data.genre}
                   onChange={(e) => setData(prev => ({ ...prev, genre: e.target.value as DeceasedWrittenData['genre'] }))}
                 >
-                  <option value="HOMME">Homme</option>
-                  <option value="FEMME">Femme</option>
+                  <option value="HOMME">{tr("Homme")}</option>
+                  <option value="FEMME">{tr("Femme")}</option>
                 </select>
               </div>
             </div>
@@ -180,7 +182,7 @@ export function DeceasedWrittenForm() {
           <div className="row">
             <div className="col-6">
               <div className="field">
-                <label>NuméroH/HD (Père)</label>
+                <label>{tr("NuméroH/HD (Père)")}</label>
                 <input
                   value={data.numeroHPere}
                   onChange={(e) => setData(prev => ({ ...prev, numeroHPere: e.target.value }))}
@@ -190,7 +192,7 @@ export function DeceasedWrittenForm() {
             </div>
             <div className="col-6">
               <div className="field">
-                <label>NuméroH/HD (Mère)</label>
+                <label>{tr("NuméroH/HD (Mère)")}</label>
                 <input
                   value={data.numeroHMere}
                   onChange={(e) => setData(prev => ({ ...prev, numeroHMere: e.target.value }))}
@@ -203,18 +205,18 @@ export function DeceasedWrittenForm() {
           <div className="row">
             <div className="col-6">
               <div className="field">
-                <label>Continent</label>
+                <label>{tr("Continent")}</label>
                 <select
                   value={data.continent}
                   onChange={(e) => setData(prev => ({ ...prev, continent: e.target.value }))}
                 >
-                  <option value="Afrique">Afrique</option>
+                  <option value="Afrique">{tr("Afrique")}</option>
                 </select>
               </div>
             </div>
             <div className="col-6">
               <div className="field">
-                <label>Date de naissance</label>
+                <label>{tr("Date de naissance")}</label>
                 <input
                   type="date"
                   value={data.dateNaissance}
@@ -230,29 +232,29 @@ export function DeceasedWrittenForm() {
           <div className="row">
             <div className="col-6">
               <div className="field">
-                <label>Pays</label>
+                <label>{tr("Pays")}</label>
                 <select
                   value={data.pays}
                   onChange={(e) => setData(prev => ({ ...prev, pays: e.target.value }))}
                 >
-                  <option value="">Sélectionner</option>
-                  <option value="Égypte">Égypte</option>
-                  <option value="Guinée">Guinée</option>
+                  <option value="">{tr("Sélectionner")}</option>
+                  <option value="Égypte">{tr("Égypte")}</option>
+                  <option value="Guinée">{tr("Guinée")}</option>
                 </select>
               </div>
             </div>
             <div className="col-6">
               <div className="field">
-                <label>Région</label>
+                <label>{tr("Région")}</label>
                 <select
                   value={data.region}
                   onChange={(e) => setData(prev => ({ ...prev, region: e.target.value }))}
                 >
-                  <option value="">Sélectionner</option>
-                  <option value="Basse-Guinée">Basse-Guinée</option>
-                  <option value="Fouta-Djallon">Fouta-Djallon</option>
-                  <option value="Haute-Guinée">Haute-Guinée</option>
-                  <option value="Guinée forestière">Guinée forestière</option>
+                  <option value="">{tr("Sélectionner")}</option>
+                  <option value="Basse-Guinée">{tr("Basse-Guinée")}</option>
+                  <option value="Fouta-Djallon">{tr("Fouta-Djallon")}</option>
+                  <option value="Haute-Guinée">{tr("Haute-Guinée")}</option>
+                  <option value="Guinée forestière">{tr("Guinée forestière")}</option>
                 </select>
               </div>
             </div>
@@ -261,13 +263,13 @@ export function DeceasedWrittenForm() {
           <div className="row">
             <div className="col-6">
               <div className="field">
-                <label>Ethnie</label>
+                <label>{tr("Ethnie")}</label>
                 <select
                   value={data.ethnie}
                   onChange={(e) => setData(prev => ({ ...prev, ethnie: e.target.value }))}
                   className={data.ethnie ? 'border-green-500' : ''}
                 >
-                  <option value="">🌍 Sélectionner une ethnie</option>
+                  <option value="">{tr("🌍 Sélectionner une ethnie")}</option>
                   {ETHNIES.map(ethnie => (
                     <option key={ethnie} value={ethnie}>{ethnie}</option>
                   ))}
@@ -276,13 +278,13 @@ export function DeceasedWrittenForm() {
             </div>
             <div className="col-6">
               <div className="field">
-                <label>Famille</label>
+                <label>{tr("Famille")}</label>
                 <select
                   value={data.famille}
                   onChange={(e) => setData(prev => ({ ...prev, famille: e.target.value }))}
                   className={data.famille ? 'border-green-500' : ''}
                 >
-                  <option value="">👨‍👩‍👧‍👦 Sélectionner un nom de famille</option>
+                  <option value="">{tr("👨‍👩‍👧‍👦 Sélectionner un nom de famille")}</option>
                   {FAMILLES.map(famille => (
                     <option key={famille} value={famille}>{famille}</option>
                   ))}
@@ -294,7 +296,7 @@ export function DeceasedWrittenForm() {
           <div className="row">
             <div className="col-6">
               <div className="field">
-                <label>Date de décès</label>
+                <label>{tr("Date de décès")}</label>
                 <input
                   type="date"
                   value={data.dateDeces}
@@ -307,11 +309,11 @@ export function DeceasedWrittenForm() {
             </div>
             <div className="col-6">
               <div className="field">
-                <label>Lieu de décès</label>
+                <label>{tr("Lieu de décès")}</label>
                 <input
                   value={data.lieuDeces}
                   onChange={(e) => setData(prev => ({ ...prev, lieuDeces: e.target.value }))}
-                  placeholder="Ville / village / hôpital..."
+                  placeholder={tr("Ville / village / hôpital...")}
                 />
               </div>
             </div>
@@ -320,11 +322,11 @@ export function DeceasedWrittenForm() {
           <div className="row">
             <div className="col-6">
               <div className="field">
-                <label>Cause du décès</label>
+                <label>{tr("Cause du décès")}</label>
                 <input
                   value={data.causeDeces}
                   onChange={(e) => setData(prev => ({ ...prev, causeDeces: e.target.value }))}
-                  placeholder="Ex: maladie, accident, vieillesse..."
+                  placeholder={tr("Ex: maladie, accident, vieillesse...")}
                 />
               </div>
             </div>
@@ -333,54 +335,54 @@ export function DeceasedWrittenForm() {
           <div className="row">
             <div className="col-6">
               <div className="field">
-                <label>Votre lien avec ce défunt</label>
+                <label>{tr("Votre lien avec ce défunt")}</label>
                 <select
                   value={data.relationDeclarant}
                   onChange={(e) => setData(prev => ({ ...prev, relationDeclarant: e.target.value }))}
                 >
-                  <option value="">Choisir un lien de parenté</option>
-                  <option value="pere">Père</option>
-                  <option value="mere">Mère</option>
-                  <option value="fils">Fils</option>
-                  <option value="fille">Fille</option>
-                  <option value="frere">Frère</option>
-                  <option value="soeur">Sœur</option>
-                  <option value="grand-pere-paternel">Grand-père (côté père)</option>
-                  <option value="grand-mere-paternelle">Grand-mère (côté père)</option>
-                  <option value="grand-pere-maternel">Grand-père (côté mère)</option>
-                  <option value="grand-mere-maternelle">Grand-mère (côté mère)</option>
-                  <option value="oncle-paternel">Oncle (côté père)</option>
-                  <option value="oncle-maternel">Oncle (côté mère)</option>
-                  <option value="tante-paternelle">Tante (côté père)</option>
-                  <option value="tante-maternelle">Tante (côté mère)</option>
-                  <option value="cousin-paternel">Cousin (côté père)</option>
-                  <option value="cousin-maternel">Cousin (côté mère)</option>
-                  <option value="cousine-paternelle">Cousine (côté père)</option>
-                  <option value="cousine-maternelle">Cousine (côté mère)</option>
-                  <option value="neveu">Neveu</option>
-                  <option value="niece">Nièce</option>
-                  <option value="arriere-grand-pere">Arrière grand-père</option>
-                  <option value="arriere-grand-mere">Arrière grand-mère</option>
-                  <option value="autre">Autre membre de la famille</option>
+                  <option value="">{tr("Choisir un lien de parenté")}</option>
+                  <option value="pere">{tr("Père")}</option>
+                  <option value="mere">{tr("Mère")}</option>
+                  <option value="fils">{tr("Fils")}</option>
+                  <option value="fille">{tr("Fille")}</option>
+                  <option value="frere">{tr("Frère")}</option>
+                  <option value="soeur">{tr("Sœur")}</option>
+                  <option value="grand-pere-paternel">{tr("Grand-père (côté père)")}</option>
+                  <option value="grand-mere-paternelle">{tr("Grand-mère (côté père)")}</option>
+                  <option value="grand-pere-maternel">{tr("Grand-père (côté mère)")}</option>
+                  <option value="grand-mere-maternelle">{tr("Grand-mère (côté mère)")}</option>
+                  <option value="oncle-paternel">{tr("Oncle (côté père)")}</option>
+                  <option value="oncle-maternel">{tr("Oncle (côté mère)")}</option>
+                  <option value="tante-paternelle">{tr("Tante (côté père)")}</option>
+                  <option value="tante-maternelle">{tr("Tante (côté mère)")}</option>
+                  <option value="cousin-paternel">{tr("Cousin (côté père)")}</option>
+                  <option value="cousin-maternel">{tr("Cousin (côté mère)")}</option>
+                  <option value="cousine-paternelle">{tr("Cousine (côté père)")}</option>
+                  <option value="cousine-maternelle">{tr("Cousine (côté mère)")}</option>
+                  <option value="neveu">{tr("Neveu")}</option>
+                  <option value="niece">{tr("Nièce")}</option>
+                  <option value="arriere-grand-pere">{tr("Arrière grand-père")}</option>
+                  <option value="arriere-grand-mere">{tr("Arrière grand-mère")}</option>
+                  <option value="autre">{tr("Autre membre de la famille")}</option>
                 </select>
                 <small className="text-sm text-gray-600">
-                  Ce lien permet de placer correctement ce défunt dans l'arbre.
+                  {tr("Ce lien permet de placer correctement ce défunt dans l'arbre.")}
                 </small>
               </div>
             </div>
             <div className="col-6">
               <div className="field">
-                <label>Religion</label>
+                <label>{tr("Religion")}</label>
                 <input
                   value={data.religion}
                   onChange={(e) => setData(prev => ({ ...prev, religion: e.target.value }))}
-                  placeholder="Ex: Islam, Christianisme..."
+                  placeholder={tr("Ex: Islam, Christianisme...")}
                 />
               </div>
             </div>
             <div className="col-6">
               <div className="field">
-                <label>Photo de preuve d'existence</label>
+                <label>{tr("Photo de preuve d'existence")}</label>
                 <input
                   type="file"
                   accept="image/*"
@@ -397,7 +399,7 @@ export function DeceasedWrittenForm() {
           <div className="row">
             <div className="col-6">
               <div className="field">
-                <label>Génération (auto)</label>
+                <label>{tr("Génération (auto)")}</label>
                 <input
                   value={data.generation}
                   readOnly
@@ -407,7 +409,7 @@ export function DeceasedWrittenForm() {
             </div>
             <div className="col-6">
               <div className="field">
-                <label>Décet (auto)</label>
+                <label>{tr("Décet (auto)")}</label>
                 <input
                   value={data.decet}
                   readOnly
@@ -423,14 +425,14 @@ export function DeceasedWrittenForm() {
               onClick={() => setStep('video')}
               disabled={!data.prenom.trim() || !data.dateDeces || !data.pays || !data.region || !data.ethnie || !data.famille}
             >
-              Passer à la vidéo (optionnel)
+              {tr("Passer à la vidéo (optionnel)")}
             </button>
             <button
               className="btn"
               onClick={handleSubmit}
               disabled={submitting || !data.prenom.trim() || !data.dateDeces || !data.pays || !data.region || !data.ethnie || !data.famille || !data.relationDeclarant}
             >
-              {submitting ? 'Enregistrement...' : 'Enregistrer sans vidéo'}
+              {submitting ? tr("Enregistrement...") : tr("Enregistrer sans vidéo")}
             </button>
           </div>
         </div>
@@ -441,7 +443,7 @@ export function DeceasedWrittenForm() {
   if (step === 'video') {
     return (
       <div className="stack">
-        <h2>Vidéo du défunt (optionnelle)</h2>
+        <h2>{tr("Vidéo du défunt (optionnelle)")}</h2>
         <div className="card">
           <VideoRecorder
             onVideoRecorded={handleVideoRecorded}
@@ -449,10 +451,10 @@ export function DeceasedWrittenForm() {
           />
           <div className="actions">
             <button className="btn secondary" onClick={() => setStep('form')}>
-              Retour au formulaire
+              {tr("Retour au formulaire")}
             </button>
             <button className="btn" onClick={handleSubmit} disabled={submitting}>
-              {submitting ? 'Enregistrement...' : 'Terminer et enregistrer'}
+              {submitting ? tr("Enregistrement...") : tr("Terminer et enregistrer")}
             </button>
           </div>
         </div>

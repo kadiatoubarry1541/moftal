@@ -1,3 +1,4 @@
+import { useTraduction } from "../i18n/traduction";
 import { useState } from 'react'
 import { DESTINATIONS_PUBLICITE, devinerDestination, labelDestination } from '../utils/destinationsPublicite'
 
@@ -16,6 +17,7 @@ export function SelectDestination({ value, onChange, pub }: {
   /** Texte de l'annonce : sert à montrer la page choisie automatiquement */
   pub?: PubTexte
 }) {
+  const { tr } = useTraduction()
   const connue = !value || DESTINATIONS_PUBLICITE.some(d => d.chemin === value)
   const [autre, setAutre] = useState(!connue)
   const devinee = pub ? devinerDestination(pub) : null
@@ -33,17 +35,17 @@ export function SelectDestination({ value, onChange, pub }: {
         className="w-full border border-gray-300 rounded-xl px-3 py-2.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-emerald-400"
       >
         <option value="">
-          Automatique{devinee ? ` — ${labelDestination(devinee)}` : ' (selon le texte de l\'annonce)'}
+          {tr("Automatique")}{devinee ? ` — ${labelDestination(devinee)}` : tr(" (selon le texte de l'annonce)")}
         </option>
-        {DESTINATIONS_PUBLICITE.map(d => <option key={d.chemin} value={d.chemin}>{d.label}</option>)}
-        <option value={AUTRE}>Autre lien…</option>
+        {DESTINATIONS_PUBLICITE.map(d => <option key={d.chemin} value={d.chemin}>{tr(d.label)}</option>)}
+        <option value={AUTRE}>{tr("Autre lien…")}</option>
       </select>
       {autre && (
         <input
           type="text"
           value={value}
           onChange={e => onChange(e.target.value)}
-          placeholder="Ex : /services ou https://..."
+          placeholder={tr("Ex : /services ou https://...")}
           className="w-full border border-gray-300 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-400"
         />
       )}
@@ -57,6 +59,7 @@ export function ModifierLienPublicite({ pub, enregistrer }: {
   /** Envoie le lien au serveur ; renvoie un message d'erreur ou null si c'est enregistré */
   enregistrer: (id: string, lien: string) => Promise<string | null>
 }) {
+  const { tr } = useTraduction()
   const initial = pub.lien || ''
   const [lien, setLien] = useState(initial)
   const [enregistre, setEnregistre] = useState(initial)
@@ -76,10 +79,10 @@ export function ModifierLienPublicite({ pub, enregistrer }: {
     <div className="mt-3 pt-3 border-t border-gray-100">
       {!enregistre && !devinerDestination(pub) && (
         <p className="text-xs font-bold text-red-700 bg-red-50 border border-red-200 rounded-lg px-2 py-1.5 mb-2">
-          ⚠️ Cette annonce n'ouvre encore aucune page quand on appuie dessus. Choisissez sa page ci-dessous puis « Enregistrer le lien ».
+          {tr("⚠️ Cette annonce n'ouvre encore aucune page quand on appuie dessus. Choisissez sa page ci-dessous puis « Enregistrer le lien ».")}
         </p>
       )}
-      <p className="text-xs font-bold text-gray-600 mb-1.5">🔗 Page ouverte quand on appuie sur l'annonce</p>
+      <p className="text-xs font-bold text-gray-600 mb-1.5">{tr("🔗 Page ouverte quand on appuie sur l'annonce")}</p>
       <SelectDestination value={lien} onChange={v => { setLien(v); setMessage(null) }} pub={pub} />
       <div className="flex items-center gap-3 mt-2">
         <button
@@ -88,7 +91,7 @@ export function ModifierLienPublicite({ pub, enregistrer }: {
           disabled={busy || lien.trim() === enregistre}
           className="text-xs bg-emerald-600 hover:bg-emerald-700 disabled:opacity-40 text-white font-bold px-3 py-1.5 rounded-lg"
         >
-          {busy ? 'Enregistrement…' : 'Enregistrer le lien'}
+          {busy ? tr("Enregistrement…") : tr("Enregistrer le lien")}
         </button>
         {message && <span className={`text-xs font-semibold ${message.ok ? 'text-green-600' : 'text-red-600'}`}>{message.texte}</span>}
       </div>
@@ -109,6 +112,7 @@ export function ModifierAnnonce({ pub, enregistrer }: {
   /** Envoie au serveur ; renvoie un message d'erreur ou null si c'est enregistré */
   enregistrer: (id: string, textes: TextesAnnonce) => Promise<string | null>
 }) {
+  const { tr } = useTraduction()
   const depart: TextesAnnonce = {
     titre: pub.titre || '',
     description: pub.description || '',
@@ -135,16 +139,16 @@ export function ModifierAnnonce({ pub, enregistrer }: {
   const champ = 'w-full border border-gray-300 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-400'
   return (
     <div className="mt-3 pt-3 border-t border-gray-100 space-y-2">
-      <p className="text-xs font-bold text-gray-600">✏️ Modifier cette annonce</p>
+      <p className="text-xs font-bold text-gray-600">{tr("✏️ Modifier cette annonce")}</p>
       {sansPage && (
         <p className="text-xs font-bold text-red-700 bg-red-50 border border-red-200 rounded-lg px-2 py-1.5">
-          ⚠️ Cette annonce n'ouvre encore aucune page quand on appuie dessus. Choisissez sa page ci-dessous.
+          {tr("⚠️ Cette annonce n'ouvre encore aucune page quand on appuie dessus. Choisissez sa page ci-dessous.")}
         </p>
       )}
-      <input type="text" value={textes.titre} onChange={e => change('titre', e.target.value)} maxLength={120} placeholder="Titre (ex : Créez votre espace pro)" className={champ} />
-      <textarea value={textes.description} onChange={e => change('description', e.target.value)} maxLength={300} rows={2} placeholder="Description (optionnel)" className={champ + ' resize-none'} />
-      <input type="text" value={textes.boutonTexte} onChange={e => change('boutonTexte', e.target.value)} maxLength={40} placeholder="Texte du bouton (ex : Commencer)" className={champ} />
-      <p className="text-xs font-bold text-gray-600 pt-1">🔗 Page ouverte quand on appuie sur l'annonce</p>
+      <input type="text" value={textes.titre} onChange={e => change('titre', e.target.value)} maxLength={120} placeholder={tr("Titre (ex : Créez votre espace pro)")} className={champ} />
+      <textarea value={textes.description} onChange={e => change('description', e.target.value)} maxLength={300} rows={2} placeholder={tr("Description (optionnel)")} className={champ + ' resize-none'} />
+      <input type="text" value={textes.boutonTexte} onChange={e => change('boutonTexte', e.target.value)} maxLength={40} placeholder={tr("Texte du bouton (ex : Commencer)")} className={champ} />
+      <p className="text-xs font-bold text-gray-600 pt-1">{tr("🔗 Page ouverte quand on appuie sur l'annonce")}</p>
       <SelectDestination
         value={textes.lien}
         onChange={v => change('lien', v)}
@@ -157,7 +161,7 @@ export function ModifierAnnonce({ pub, enregistrer }: {
           disabled={busy || !modifie}
           className="text-xs bg-emerald-600 hover:bg-emerald-700 disabled:opacity-40 text-white font-bold px-3 py-1.5 rounded-lg"
         >
-          {busy ? 'Enregistrement…' : 'Enregistrer'}
+          {busy ? tr("Enregistrement…") : tr("Enregistrer")}
         </button>
         {message && <span className={`text-xs font-semibold ${message.ok ? 'text-green-600' : 'text-red-600'}`}>{message.texte}</span>}
       </div>

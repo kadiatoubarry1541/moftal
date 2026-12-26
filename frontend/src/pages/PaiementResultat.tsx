@@ -1,3 +1,4 @@
+import { useTraduction } from "../i18n/traduction";
 import BoutonRetour from '../components/BoutonRetour';
 import { useEffect, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
@@ -7,6 +8,7 @@ const API = (import.meta.env.VITE_API_URL || 'http://localhost:5002').replace(/\
 type PaymentStatus = 'loading' | 'success' | 'pending' | 'cancelled' | 'failed';
 
 export default function PaiementResultat() {
+  const { tr } = useTraduction()
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
 
@@ -65,7 +67,7 @@ export default function PaiementResultat() {
       <BoutonRetour forme="sombre" className="absolute top-3 left-2" />
       <div className="text-center">
         <div className="w-10 h-10 border-4 border-blue-600 border-t-transparent rounded-full animate-spin mx-auto mb-3" />
-        <p className="text-gray-500 text-sm">Vérification du paiement...</p>
+        <p className="text-gray-500 text-sm">{tr("Vérification du paiement...")}</p>
       </div>
     </div>
   );
@@ -79,12 +81,12 @@ export default function PaiementResultat() {
             <div className="w-24 h-24 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-6">
               <span className="text-5xl">✅</span>
             </div>
-            <h1 className="text-2xl font-bold text-green-600 mb-2">Paiement réussi !</h1>
-            <p className="text-gray-500 mb-2">Votre paiement a été traité avec succès.</p>
-            <p className="text-sm text-green-600 font-medium mb-2">Ce que vous avez payé est maintenant débloqué.</p>
+            <h1 className="text-2xl font-bold text-green-600 mb-2">{tr("Paiement réussi !")}</h1>
+            <p className="text-gray-500 mb-2">{tr("Votre paiement a été traité avec succès.")}</p>
+            <p className="text-sm text-green-600 font-medium mb-2">{tr("Ce que vous avez payé est maintenant débloqué.")}</p>
             {txRef && (
               <p className="text-xs text-gray-400 bg-gray-50 rounded-lg p-2 mb-6 font-mono break-all">
-                Réf: {txRef}
+                {tr("Réf:")}{" "}{txRef}
               </p>
             )}
           </>
@@ -93,29 +95,29 @@ export default function PaiementResultat() {
             <div className="w-24 h-24 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-6">
               <span className="text-5xl">⏳</span>
             </div>
-            <h1 className="text-2xl font-bold text-blue-600 mb-2">Paiement en cours de confirmation</h1>
-            <p className="text-gray-500 mb-6">Nous attendons encore la confirmation du service de paiement. Ce que vous avez payé sera débloqué dès sa réception : revenez dans quelques minutes.</p>
+            <h1 className="text-2xl font-bold text-blue-600 mb-2">{tr("Paiement en cours de confirmation")}</h1>
+            <p className="text-gray-500 mb-6">{tr("Nous attendons encore la confirmation du service de paiement. Ce que vous avez payé sera débloqué dès sa réception : revenez dans quelques minutes.")}</p>
           </>
         ) : isCancelled ? (
           <>
             <div className="w-24 h-24 bg-amber-100 rounded-full flex items-center justify-center mx-auto mb-6">
               <span className="text-5xl">⚠️</span>
             </div>
-            <h1 className="text-2xl font-bold text-amber-600 mb-2">Paiement annulé</h1>
-            <p className="text-gray-500 mb-6">Vous avez annulé le paiement. Aucun montant n'a été débité.</p>
+            <h1 className="text-2xl font-bold text-amber-600 mb-2">{tr("Paiement annulé")}</h1>
+            <p className="text-gray-500 mb-6">{tr("Vous avez annulé le paiement. Aucun montant n'a été débité.")}</p>
           </>
         ) : (
           <>
             <div className="w-24 h-24 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-6">
               <span className="text-5xl">❌</span>
             </div>
-            <h1 className="text-2xl font-bold text-red-600 mb-2">Paiement échoué</h1>
-            <p className="text-gray-500 mb-6">Le paiement n'a pas pu être traité. Veuillez réessayer.</p>
+            <h1 className="text-2xl font-bold text-red-600 mb-2">{tr("Paiement échoué")}</h1>
+            <p className="text-gray-500 mb-6">{tr("Le paiement n'a pas pu être traité. Veuillez réessayer.")}</p>
           </>
         )}
 
         {!isPending && <p className="text-sm text-gray-400 mb-4">
-          Redirection automatique dans <span className="font-bold text-gray-600">{countdown}</span>s...
+          {tr("Redirection automatique dans")}{" "}<span className="font-bold text-gray-600">{countdown}</span>s...
         </p>}
 
         <div className="flex gap-3">
@@ -123,14 +125,14 @@ export default function PaiementResultat() {
             onClick={() => navigate(redirectTarget)}
             className="flex-1 py-3 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-xl font-medium transition-colors"
           >
-            {isSuccess || isPending ? 'Mes comptes' : 'Accueil'}
+            {isSuccess || isPending ? tr("Mes comptes") : tr("Accueil")}
           </button>
           {!isSuccess && !isPending && (
             <button
               onClick={() => navigate(-1)}
               className="flex-1 py-3 bg-orange-500 hover:bg-orange-600 text-white rounded-xl font-medium transition-colors"
             >
-              Réessayer
+              {tr("Réessayer")}
             </button>
           )}
         </div>

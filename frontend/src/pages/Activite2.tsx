@@ -1,3 +1,4 @@
+import { useTraduction } from "../i18n/traduction";
 import BoutonRetour from '../components/BoutonRetour';
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
@@ -66,6 +67,7 @@ interface Activity2Comment {
 }
 
 export default function Activite2() {
+  const { tr } = useTraduction()
   const [userData, setUserData] = useState<UserData | null>(null);
   const [groups, setGroups] = useState<Activity2Group[]>([]);
   const [myGroup, setMyGroup] = useState<Activity2Group | null>(null);
@@ -181,7 +183,7 @@ export default function Activite2() {
       loadGroups();
     } catch (error) {
       console.error('Erreur:', error);
-      alert('Impossible de rejoindre ce groupe : vérifiez votre connexion.');
+      alert(tr("Impossible de rejoindre ce groupe : vérifiez votre connexion."));
     }
   };
 
@@ -213,7 +215,7 @@ export default function Activite2() {
       });
       
       if (response.ok) {
-        alert('Publication créée avec succès !');
+        alert(tr("Publication créée avec succès !"));
         setNewPost({ 
           content: '', 
           type: 'text', 
@@ -228,11 +230,11 @@ export default function Activite2() {
         });
         loadGroups();
       } else {
-        alert('Erreur lors de la création de la publication');
+        alert(tr("Erreur lors de la création de la publication"));
       }
     } catch (error) {
       console.error('Erreur:', error);
-      alert('Erreur lors de la création de la publication');
+      alert(tr("Erreur lors de la création de la publication"));
     }
   };
 
@@ -249,14 +251,14 @@ export default function Activite2() {
       });
       
       if (response.ok) {
-        alert('Vous avez rejoint l\'atelier !');
+        alert(tr("Vous avez rejoint l'atelier !"));
         loadGroups();
       } else {
-        alert('Erreur lors de l\'inscription à l\'atelier');
+        alert(tr("Erreur lors de l'inscription à l'atelier"));
       }
     } catch (error) {
       console.error('Erreur:', error);
-      alert('Erreur lors de l\'inscription à l\'atelier');
+      alert(tr("Erreur lors de l'inscription à l'atelier"));
     }
   };
 
@@ -273,14 +275,14 @@ export default function Activite2() {
       });
       
       if (response.ok) {
-        alert('Vous avez rejoint la collaboration !');
+        alert(tr("Vous avez rejoint la collaboration !"));
         loadGroups();
       } else {
-        alert('Erreur lors de l\'adhésion à la collaboration');
+        alert(tr("Erreur lors de l'adhésion à la collaboration"));
       }
     } catch (error) {
       console.error('Erreur:', error);
-      alert('Erreur lors de l\'adhésion à la collaboration');
+      alert(tr("Erreur lors de l'adhésion à la collaboration"));
     }
   };
 
@@ -289,7 +291,7 @@ export default function Activite2() {
       <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <BoutonRetour forme="sombre" className="absolute top-3 left-2" />
         <div className="flex items-center justify-center h-64">
-          <div className="text-lg text-gray-600">Chargement des rencontres Activité2...</div>
+          <div className="text-lg text-gray-600">{tr("Chargement des rencontres Activité2...")}</div>
         </div>
       </div>
     );
@@ -300,11 +302,11 @@ export default function Activite2() {
   if (!loading && !myGroup && !activityValue) {
     return (
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        <button onClick={() => window.history.back()} className="mb-6 px-4 py-2 bg-gray-100 hover:bg-gray-200 text-gray-700 font-medium rounded-lg transition-colors flex items-center gap-2 whitespace-nowrap shrink-0">← Retour</button>
+        <button onClick={() => window.history.back()} className="mb-6 px-4 py-2 bg-gray-100 hover:bg-gray-200 text-gray-700 font-medium rounded-lg transition-colors flex items-center gap-2 whitespace-nowrap shrink-0">{tr("← Retour")}</button>
         <div className="bg-amber-50 border border-amber-200 rounded-xl p-8 text-center">
           <div className="text-4xl mb-3">🔧</div>
-          <h2 className="text-xl font-bold text-amber-800 mb-2">Activité 2 non renseignée</h2>
-          <p className="text-amber-700">Pour rejoindre le groupe de votre deuxième activité, renseignez votre Activité 2 dans votre profil.</p>
+          <h2 className="text-xl font-bold text-amber-800 mb-2">{tr("Activité 2 non renseignée")}</h2>
+          <p className="text-amber-700">{tr("Pour rejoindre le groupe de votre deuxième activité, renseignez votre Activité 2 dans votre profil.")}</p>
         </div>
       </div>
     );
@@ -316,20 +318,20 @@ export default function Activite2() {
         onClick={() => window.history.back()}
         className="mb-6 px-4 py-2 bg-gray-100 hover:bg-gray-200 text-gray-700 font-medium rounded-lg transition-colors duration-200 flex items-center gap-2 whitespace-nowrap shrink-0"
       >
-        ← Retour
+        {tr("← Retour")}
       </button>
 
       <div className="bg-white rounded-xl shadow-sm border-l-4 border-l-green-500 border border-slate-200 p-6 hover:shadow-md transition-shadow duration-200">
         <div className="flex items-center gap-4 mb-2">
           <div className="text-4xl">🔧</div>
           <div>
-            <h1 className="text-3xl font-bold text-gray-900">Activité 2 — {activityValue}</h1>
-            <p className="text-gray-600">Groupe des personnes ayant la même activité : <span className="font-semibold text-green-700">{activityValue}</span></p>
+            <h1 className="text-3xl font-bold text-gray-900">{tr("Activité 2 —")}{" "}{activityValue}</h1>
+            <p className="text-gray-600">{tr("Groupe des personnes ayant la même activité :")}{" "}<span className="font-semibold text-green-700">{activityValue}</span></p>
           </div>
         </div>
         {myGroup && (
           <div className="mb-4 px-4 py-2 bg-green-50 border border-green-200 rounded-lg text-green-800 text-sm">
-            ✅ Vous êtes automatiquement dans ce groupe avec tous les membres ayant l'activité <strong>{activityValue}</strong>.
+            {tr("✅ Vous êtes automatiquement dans ce groupe avec tous les membres ayant l'activité")}{" "}<strong>{activityValue}</strong>.
           </div>
         )}
         
@@ -337,25 +339,25 @@ export default function Activite2() {
         <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
           <div className="bg-green-50 rounded-lg p-4 text-center">
             <div className="text-2xl font-bold text-green-600 mb-1">{groups.length}</div>
-            <div className="text-sm text-green-800">Groupes actifs</div>
+            <div className="text-sm text-green-800">{tr("Groupes actifs")}</div>
           </div>
           <div className="bg-blue-50 rounded-lg p-4 text-center">
             <div className="text-2xl font-bold text-blue-600 mb-1">
               {groups.reduce((total, g) => total + g.members.length, 0)}
             </div>
-            <div className="text-sm text-blue-800">Membres total</div>
+            <div className="text-sm text-blue-800">{tr("Membres total")}</div>
           </div>
           <div className="bg-purple-50 rounded-lg p-4 text-center">
             <div className="text-2xl font-bold text-purple-600 mb-1">
               {groups.reduce((total, g) => total + g.posts.length, 0)}
             </div>
-            <div className="text-sm text-purple-800">Publications</div>
+            <div className="text-sm text-purple-800">{tr("Publications")}</div>
           </div>
           <div className="bg-orange-50 rounded-lg p-4 text-center">
             <div className="text-2xl font-bold text-orange-600 mb-1">
               {groups.reduce((total, g) => total + g.posts.filter(p => p.type === 'workshop' || p.type === 'collaboration').length, 0)}
             </div>
-            <div className="text-sm text-orange-800">Ateliers/Collab</div>
+            <div className="text-sm text-orange-800">{tr("Ateliers/Collab")}</div>
           </div>
         </div>
         
@@ -364,13 +366,13 @@ export default function Activite2() {
             onClick={() => setShowWorkshopForm(true)}
             className="px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors duration-200 flex items-center gap-2"
           >
-            🎨 Organiser un Atelier
+            {tr("🎨 Organiser un Atelier")}
           </button>
           <button
             onClick={() => setShowCollaborationForm(true)}
             className="px-6 py-3 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors duration-200 flex items-center gap-2"
           >
-            🤝 Proposer une Collaboration
+            {tr("🤝 Proposer une Collaboration")}
           </button>
         </div>
 
@@ -378,20 +380,20 @@ export default function Activite2() {
         {/* Formulaire d'organisation d'atelier */}
         {showWorkshopForm && (
           <div className="bg-blue-50 rounded-lg p-6 mb-6">
-            <h3 className="text-xl font-semibold text-gray-900 mb-4">Organiser un atelier</h3>
+            <h3 className="text-xl font-semibold text-gray-900 mb-4">{tr("Organiser un atelier")}</h3>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">Titre de l'atelier</label>
+                <label className="block text-sm font-medium text-gray-700 mb-2">{tr("Titre de l'atelier")}</label>
                 <input
                   type="text"
                   value={newPost.content}
                   onChange={(e) => setNewPost({...newPost, content: e.target.value})}
                   className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                  placeholder="Ex: Atelier Poterie Traditionnelle"
+                  placeholder={tr("Ex: Atelier Poterie Traditionnelle")}
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">Date</label>
+                <label className="block text-sm font-medium text-gray-700 mb-2">{tr("Date")}</label>
                 <input
                   type="date"
                   value={newPost.workshopDetails.date}
@@ -403,7 +405,7 @@ export default function Activite2() {
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">Heure</label>
+                <label className="block text-sm font-medium text-gray-700 mb-2">{tr("Heure")}</label>
                 <input
                   type="time"
                   value={newPost.workshopDetails.time}
@@ -415,7 +417,7 @@ export default function Activite2() {
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">Durée (heures)</label>
+                <label className="block text-sm font-medium text-gray-700 mb-2">{tr("Durée (heures)")}</label>
                 <input
                   type="number"
                   value={newPost.workshopDetails.duration}
@@ -429,7 +431,7 @@ export default function Activite2() {
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">Lieu</label>
+                <label className="block text-sm font-medium text-gray-700 mb-2">{tr("Lieu")}</label>
                 <input
                   type="text"
                   value={newPost.workshopDetails.location}
@@ -438,11 +440,11 @@ export default function Activite2() {
                     workshopDetails: {...newPost.workshopDetails, location: e.target.value}
                   })}
                   className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                  placeholder="Ex: Atelier d'Art"
+                  placeholder={tr("Ex: Atelier d'Art")}
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">Niveau requis</label>
+                <label className="block text-sm font-medium text-gray-700 mb-2">{tr("Niveau requis")}</label>
                 <select
                   value={newPost.workshopDetails.skillLevel}
                   onChange={(e) => setNewPost({
@@ -451,14 +453,14 @@ export default function Activite2() {
                   })}
                   className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                 >
-                  <option value="débutant">Débutant</option>
-                  <option value="intermédiaire">Intermédiaire</option>
-                  <option value="avancé">Avancé</option>
-                  <option value="expert">Expert</option>
+                  <option value="débutant">{tr("Débutant")}</option>
+                  <option value="intermédiaire">{tr("Intermédiaire")}</option>
+                  <option value="avancé">{tr("Avancé")}</option>
+                  <option value="expert">{tr("Expert")}</option>
                 </select>
               </div>
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">Nombre max de participants</label>
+                <label className="block text-sm font-medium text-gray-700 mb-2">{tr("Nombre max de participants")}</label>
                 <input
                   type="number"
                   value={newPost.workshopDetails.maxParticipants}
@@ -472,7 +474,7 @@ export default function Activite2() {
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">Matériel nécessaire</label>
+                <label className="block text-sm font-medium text-gray-700 mb-2">{tr("Matériel nécessaire")}</label>
                 <div className="space-y-2">
                   {newPost.workshopDetails.materials.map((material, index) => (
                     <div key={index} className="flex gap-2">
@@ -488,7 +490,7 @@ export default function Activite2() {
                           });
                         }}
                         className="flex-1 px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                        placeholder="Matériel..."
+                        placeholder={tr("Matériel...")}
                       />
                       {newPost.workshopDetails.materials.length > 1 && (
                         <button
@@ -513,7 +515,7 @@ export default function Activite2() {
                     })}
                     className="px-4 py-2 bg-gray-500 text-white rounded-lg hover:bg-gray-600"
                   >
-                    ➕ Ajouter un matériel
+                    {tr("➕ Ajouter un matériel")}
                   </button>
                 </div>
               </div>
@@ -527,13 +529,13 @@ export default function Activite2() {
                 }}
                 className="px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors duration-200"
               >
-                🎨 Créer l'Atelier
+                {tr("🎨 Créer l'Atelier")}
               </button>
               <button
                 onClick={() => setShowWorkshopForm(false)}
                 className="px-6 py-2 bg-gray-500 text-white rounded-lg hover:bg-gray-600 transition-colors duration-200"
               >
-                ❌ Annuler
+                {tr("❌ Annuler")}
               </button>
             </div>
           </div>
@@ -542,20 +544,20 @@ export default function Activite2() {
         {/* Formulaire de collaboration */}
         {showCollaborationForm && (
           <div className="bg-purple-50 rounded-lg p-6 mb-6">
-            <h3 className="text-xl font-semibold text-gray-900 mb-4">Proposer une collaboration</h3>
+            <h3 className="text-xl font-semibold text-gray-900 mb-4">{tr("Proposer une collaboration")}</h3>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">Titre du projet</label>
+                <label className="block text-sm font-medium text-gray-700 mb-2">{tr("Titre du projet")}</label>
                 <input
                   type="text"
                   value={newPost.content}
                   onChange={(e) => setNewPost({...newPost, content: e.target.value})}
                   className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
-                  placeholder="Ex: Collection Mode Africaine"
+                  placeholder={tr("Ex: Collection Mode Africaine")}
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">Type de projet</label>
+                <label className="block text-sm font-medium text-gray-700 mb-2">{tr("Type de projet")}</label>
                 <select
                   value={newPost.collaborationDetails.projectType}
                   onChange={(e) => setNewPost({
@@ -564,16 +566,16 @@ export default function Activite2() {
                   })}
                   className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
                 >
-                  <option value="">Sélectionner...</option>
-                  <option value="créatif">Projet Créatif</option>
-                  <option value="commercial">Projet Commercial</option>
-                  <option value="social">Projet Social</option>
-                  <option value="technologique">Projet Technologique</option>
-                  <option value="culturel">Projet Culturel</option>
+                  <option value="">{tr("Sélectionner...")}</option>
+                  <option value="créatif">{tr("Projet Créatif")}</option>
+                  <option value="commercial">{tr("Projet Commercial")}</option>
+                  <option value="social">{tr("Projet Social")}</option>
+                  <option value="technologique">{tr("Projet Technologique")}</option>
+                  <option value="culturel">{tr("Projet Culturel")}</option>
                 </select>
               </div>
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">Timeline</label>
+                <label className="block text-sm font-medium text-gray-700 mb-2">{tr("Timeline")}</label>
                 <input
                   type="text"
                   value={newPost.collaborationDetails.timeline}
@@ -582,11 +584,11 @@ export default function Activite2() {
                     collaborationDetails: {...newPost.collaborationDetails, timeline: e.target.value}
                   })}
                   className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
-                  placeholder="Ex: 3 mois"
+                  placeholder={tr("Ex: 3 mois")}
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">Budget (optionnel)</label>
+                <label className="block text-sm font-medium text-gray-700 mb-2">{tr("Budget (optionnel)")}</label>
                 <input
                   type="text"
                   value={newPost.collaborationDetails.budget}
@@ -595,11 +597,11 @@ export default function Activite2() {
                     collaborationDetails: {...newPost.collaborationDetails, budget: e.target.value}
                   })}
                   className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
-                  placeholder="Ex: 500,000 GNF"
+                  placeholder={tr("Ex: 500,000 GNF")}
                 />
               </div>
               <div className="md:col-span-2">
-                <label className="block text-sm font-medium text-gray-700 mb-2">Compétences recherchées</label>
+                <label className="block text-sm font-medium text-gray-700 mb-2">{tr("Compétences recherchées")}</label>
                 <div className="space-y-2">
                   {newPost.collaborationDetails.skillsNeeded.map((skill, index) => (
                     <div key={index} className="flex gap-2">
@@ -615,7 +617,7 @@ export default function Activite2() {
                           });
                         }}
                         className="flex-1 px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
-                        placeholder="Compétence..."
+                        placeholder={tr("Compétence...")}
                       />
                       {newPost.collaborationDetails.skillsNeeded.length > 1 && (
                         <button
@@ -640,7 +642,7 @@ export default function Activite2() {
                     })}
                     className="px-4 py-2 bg-gray-500 text-white rounded-lg hover:bg-gray-600"
                   >
-                    ➕ Ajouter une compétence
+                    {tr("➕ Ajouter une compétence")}
                   </button>
                 </div>
               </div>
@@ -654,13 +656,13 @@ export default function Activite2() {
                 }}
                 className="px-6 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors duration-200"
               >
-                🤝 Créer la Collaboration
+                {tr("🤝 Créer la Collaboration")}
               </button>
               <button
                 onClick={() => setShowCollaborationForm(false)}
                 className="px-6 py-2 bg-gray-500 text-white rounded-lg hover:bg-gray-600 transition-colors duration-200"
               >
-                ❌ Annuler
+                {tr("❌ Annuler")}
               </button>
             </div>
           </div>
@@ -676,7 +678,7 @@ export default function Activite2() {
                   <p className="text-sm text-gray-600">{group.activity}</p>
                 </div>
                 <div className="text-sm text-gray-500">
-                  {group.members.length} membres
+                  {group.members.length}{" "}{tr("membres")}
                 </div>
               </div>
               
@@ -708,14 +710,14 @@ export default function Activite2() {
                   onClick={() => setSelectedGroup(group)}
                   className="flex-1 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors duration-200 text-sm"
                 >
-                  💬 Discussions
+                  {tr("💬 Discussions")}
                 </button>
                 {!group.members.find(m => m.numeroH === userData?.numeroH) && (
                   <button
                     onClick={() => joinGroup(group.id)}
                     className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors duration-200 text-sm"
                   >
-                    ➕ Rejoindre
+                    {tr("➕ Rejoindre")}
                   </button>
                 )}
               </div>
@@ -728,52 +730,52 @@ export default function Activite2() {
           <div className="mt-8 bg-gray-50 rounded-lg p-6">
             <div className="flex flex-wrap justify-between items-center mb-4 gap-3">
               <h3 className="text-lg font-semibold text-gray-900">
-                💬 Discussions - {selectedGroup.name}
+                {tr("💬 Discussions -")}{" "}{selectedGroup.name}
               </h3>
               <button
                 onClick={() => setSelectedGroup(null)}
                 className="px-3 py-1 bg-gray-500 text-white rounded-lg hover:bg-gray-600 text-sm"
               >
-                ✕ Fermer
+                {tr("✕ Fermer")}
               </button>
             </div>
             
             {/* Formulaire de publication */}
             <div className="bg-white rounded-lg p-4 mb-4">
-              <h4 className="font-medium text-gray-900 mb-3">Publier quelque chose</h4>
+              <h4 className="font-medium text-gray-900 mb-3">{tr("Publier quelque chose")}</h4>
               <div className="space-y-3">
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">Type de contenu</label>
+                  <label className="block text-sm font-medium text-gray-700 mb-2">{tr("Type de contenu")}</label>
                   <select
                     value={newPost.type}
                     onChange={(e) => setNewPost({...newPost, type: e.target.value as typeof newPost.type})}
                     className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent"
                   >
-                    <option value="text">📝 Texte</option>
-                    <option value="image">🖼️ Image</option>
-                    <option value="video">🎥 Vidéo</option>
-                    <option value="audio">🎵 Audio</option>
-                    <option value="workshop">🎨 Atelier</option>
-                    <option value="collaboration">🤝 Collaboration</option>
+                    <option value="text">{tr("📝 Texte")}</option>
+                    <option value="image">{tr("🖼️ Image")}</option>
+                    <option value="video">{tr("🎥 Vidéo")}</option>
+                    <option value="audio">{tr("🎵 Audio")}</option>
+                    <option value="workshop">{tr("🎨 Atelier")}</option>
+                    <option value="collaboration">{tr("🤝 Collaboration")}</option>
                   </select>
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">Contenu</label>
+                  <label className="block text-sm font-medium text-gray-700 mb-2">{tr("Contenu")}</label>
                   <textarea
                     value={newPost.content}
                     onChange={(e) => setNewPost({...newPost, content: e.target.value})}
                     className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent"
                     rows={3}
-                    placeholder="Partagez vos idées..."
+                    placeholder={tr("Partagez vos idées...")}
                   />
                 </div>
                 {newPost.type === 'audio' && (
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-2">Message vocal</label>
+                    <label className="block text-sm font-medium text-gray-700 mb-2">{tr("Message vocal")}</label>
                     {newPost.mediaFile ? (
                       <div className="flex items-center gap-2 px-3 py-2 bg-green-50 border border-green-200 rounded-lg">
-                        <span className="text-sm text-green-700 flex-1">🎙️ Audio prêt</span>
-                        <button type="button" onClick={() => setNewPost({...newPost, mediaFile: null})} className="text-red-500 hover:text-red-700 text-xs font-medium">✕ Annuler</button>
+                        <span className="text-sm text-green-700 flex-1">{tr("🎙️ Audio prêt")}</span>
+                        <button type="button" onClick={() => setNewPost({...newPost, mediaFile: null})} className="text-red-500 hover:text-red-700 text-xs font-medium">{tr("✕ Annuler")}</button>
                       </div>
                     ) : (
                       <AudioRecorder maxDuration={10} onAudioRecorded={(blob) => {
@@ -785,7 +787,7 @@ export default function Activite2() {
                 )}
                 {newPost.type !== 'text' && newPost.type !== 'workshop' && newPost.type !== 'collaboration' && newPost.type !== 'audio' && (
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-2">Fichier média</label>
+                    <label className="block text-sm font-medium text-gray-700 mb-2">{tr("Fichier média")}</label>
                     <input
                       type="file"
                       accept={newPost.type === 'image' ? 'image/*' : 'video/*'}
@@ -798,7 +800,7 @@ export default function Activite2() {
                   onClick={createPost}
                   className="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors duration-200"
                 >
-                  📤 Publier
+                  {tr("📤 Publier")}
                 </button>
               </div>
             </div>
@@ -847,18 +849,18 @@ export default function Activite2() {
                   {/* Détails d'atelier */}
                   {post.type === 'workshop' && post.workshopDetails && (
                     <div className="bg-blue-50 rounded-lg p-4 mb-3">
-                      <h6 className="font-medium text-blue-900 mb-2">🎨 Détails de l'atelier</h6>
+                      <h6 className="font-medium text-blue-900 mb-2">{tr("🎨 Détails de l'atelier")}</h6>
                       <div className="grid grid-cols-2 gap-2 text-sm">
-                        <div><strong>Date:</strong> {post.workshopDetails.date}</div>
-                        <div><strong>Heure:</strong> {post.workshopDetails.time}</div>
-                        <div><strong>Durée:</strong> {post.workshopDetails.duration}h</div>
-                        <div><strong>Lieu:</strong> {post.workshopDetails.location}</div>
-                        <div><strong>Niveau:</strong> {post.workshopDetails.skillLevel}</div>
-                        <div><strong>Participants:</strong> {post.workshopDetails.participants.length}/{post.workshopDetails.maxParticipants}</div>
+                        <div><strong>{tr("Date:")}</strong> {post.workshopDetails.date}</div>
+                        <div><strong>{tr("Heure:")}</strong> {post.workshopDetails.time}</div>
+                        <div><strong>{tr("Durée:")}</strong> {post.workshopDetails.duration}h</div>
+                        <div><strong>{tr("Lieu:")}</strong> {post.workshopDetails.location}</div>
+                        <div><strong>{tr("Niveau:")}</strong> {post.workshopDetails.skillLevel}</div>
+                        <div><strong>{tr("Participants:")}</strong> {post.workshopDetails.participants.length}/{post.workshopDetails.maxParticipants}</div>
                       </div>
                       {post.workshopDetails.materials.length > 0 && (
                         <div className="mt-2">
-                          <strong>Matériel nécessaire:</strong>
+                          <strong>{tr("Matériel nécessaire:")}</strong>
                           <ul className="text-sm list-disc list-inside">
                             {post.workshopDetails.materials.map((material, index) => (
                               <li key={index}>{material}</li>
@@ -872,7 +874,7 @@ export default function Activite2() {
                           onClick={() => joinWorkshop(post.id)}
                           className="mt-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 text-sm"
                         >
-                          🎨 Rejoindre l'atelier
+                          {tr("🎨 Rejoindre l'atelier")}
                         </button>
                       )}
                     </div>
@@ -881,18 +883,18 @@ export default function Activite2() {
                   {/* Détails de collaboration */}
                   {post.type === 'collaboration' && post.collaborationDetails && (
                     <div className="bg-purple-50 rounded-lg p-4 mb-3">
-                      <h6 className="font-medium text-purple-900 mb-2">🤝 Détails de la collaboration</h6>
+                      <h6 className="font-medium text-purple-900 mb-2">{tr("🤝 Détails de la collaboration")}</h6>
                       <div className="grid grid-cols-2 gap-2 text-sm">
-                        <div><strong>Type:</strong> {post.collaborationDetails.projectType}</div>
-                        <div><strong>Timeline:</strong> {post.collaborationDetails.timeline}</div>
+                        <div><strong>{tr("Type:")}</strong> {post.collaborationDetails.projectType}</div>
+                        <div><strong>{tr("Timeline:")}</strong> {post.collaborationDetails.timeline}</div>
                         {post.collaborationDetails.budget && (
-                          <div><strong>Budget:</strong> {post.collaborationDetails.budget}</div>
+                          <div><strong>{tr("Budget:")}</strong> {post.collaborationDetails.budget}</div>
                         )}
-                        <div><strong>Participants:</strong> {post.collaborationDetails.participants.length}</div>
+                        <div><strong>{tr("Participants:")}</strong> {post.collaborationDetails.participants.length}</div>
                       </div>
                       {post.collaborationDetails.skillsNeeded.length > 0 && (
                         <div className="mt-2">
-                          <strong>Compétences recherchées:</strong>
+                          <strong>{tr("Compétences recherchées:")}</strong>
                           <div className="flex flex-wrap gap-1 mt-1">
                             {post.collaborationDetails.skillsNeeded.map((skill, index) => (
                               <span key={index} className="px-2 py-1 bg-purple-200 text-purple-800 rounded-full text-xs">
@@ -907,7 +909,7 @@ export default function Activite2() {
                           onClick={() => joinCollaboration(post.id)}
                           className="mt-2 px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 text-sm"
                         >
-                          🤝 Rejoindre la collaboration
+                          {tr("🤝 Rejoindre la collaboration")}
                         </button>
                       )}
                     </div>
@@ -916,7 +918,7 @@ export default function Activite2() {
                   {post.mediaUrl && (
                     <div className="mb-3">
                       {post.type === 'image' && (
-                        <img src={post.mediaUrl} alt="Média" className="max-w-full h-auto rounded-lg" />
+                        <img src={post.mediaUrl} alt={tr("Média")} className="max-w-full h-auto rounded-lg" />
                       )}
                       {post.type === 'video' && (
                         <video src={post.mediaUrl} controls className="max-w-full h-auto rounded-lg" />
@@ -930,7 +932,7 @@ export default function Activite2() {
                   {/* Commentaires */}
                   {post.comments.length > 0 && (
                     <div className="border-t pt-3 mt-3">
-                      <h6 className="font-medium text-gray-900 mb-2">Commentaires</h6>
+                      <h6 className="font-medium text-gray-900 mb-2">{tr("Commentaires")}</h6>
                       {post.comments.map((comment) => (
                         <div key={comment.id} className="bg-gray-50 rounded-lg p-3 mb-2">
                           <div className="flex justify-between items-start">
@@ -949,8 +951,8 @@ export default function Activite2() {
               
               {selectedGroup.posts.length === 0 && (
                 <div className="text-center text-gray-500 py-8">
-                  <p>Aucune publication pour le moment.</p>
-                  <p>Soyez le premier à partager quelque chose !</p>
+                  <p>{tr("Aucune publication pour le moment.")}</p>
+                  <p>{tr("Soyez le premier à partager quelque chose !")}</p>
                 </div>
               )}
             </div>

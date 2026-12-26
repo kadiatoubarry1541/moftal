@@ -1,3 +1,5 @@
+import { apercuPhoto } from "../utils/apercuFichier";
+import { useTraduction } from "../i18n/traduction";
 import { useState, useEffect, useRef } from 'react';
 import CompteSolidariteQuartier, { type CompteSolidariteQuartierHandle } from './CompteSolidariteQuartier';
 import ListeEnfants, { type ListeEnfantsHandle } from './ListeEnfants';
@@ -76,6 +78,7 @@ interface Actualite {
 }
 
 export default function DeveloppementGouvernemental({ scope, location, locationName, isJournalist, isAdmin, higherLevels = [] }: Props) {
+  const { tr } = useTraduction()
   const canPublish = isJournalist || isAdmin;
   const myNumeroH = getMyNumeroH();
   const [canPublishActu, setCanPublishActu] = useState(canPublish);
@@ -187,7 +190,7 @@ export default function DeveloppementGouvernemental({ scope, location, locationN
       } else {
         alert(d.message || 'Erreur.');
       }
-    } catch { alert('Erreur.'); }
+    } catch { alert(tr("Erreur.")); }
   };
 
   const removePublisher = async (id: string) => {
@@ -195,7 +198,7 @@ export default function DeveloppementGouvernemental({ scope, location, locationN
       const r = await fetch(api(`/publishers/${id}`), { method: 'DELETE', headers: { Authorization: `Bearer ${token()}` } });
       if (!r.ok) { const d = await r.json().catch((): null => null); alert(d?.message || "La suppression n'a pas été enregistrée."); }
       loadPublishers();
-    } catch { alert("Connexion coupée : rien n'a été supprimé. Réessayez."); }
+    } catch { alert(tr("Connexion coupée : rien n'a été supprimé. Réessayez.")); }
   };
 
   const loadLogo = async () => {
@@ -223,7 +226,7 @@ export default function DeveloppementGouvernemental({ scope, location, locationN
       } else {
         alert(d.message || 'Impossible de changer le logo');
       }
-    } catch { alert('Erreur réseau lors de l\'envoi du logo'); } finally { setUploadingLogo(false); }
+    } catch { alert(tr("Erreur réseau lors de l'envoi du logo")); } finally { setUploadingLogo(false); }
   };
 
   const loadActualites = async () => {
@@ -252,7 +255,7 @@ export default function DeveloppementGouvernemental({ scope, location, locationN
     const file = e.target.files?.[0];
     if (!file) return;
     if (!file.type.startsWith('image/') && !file.type.startsWith('video/')) {
-      alert('Seules les images et vidéos sont autorisées.');
+      alert(tr("Seules les images et vidéos sont autorisées."));
       e.target.value = '';
       return;
     }
@@ -272,7 +275,7 @@ export default function DeveloppementGouvernemental({ scope, location, locationN
         setActuMediaType('video');
       };
       videoEl.onerror = () => {
-        alert('Impossible de lire cette vidéo.');
+        alert(tr("Impossible de lire cette vidéo."));
         URL.revokeObjectURL(url);
       };
       videoEl.src = url;
@@ -313,15 +316,15 @@ export default function DeveloppementGouvernemental({ scope, location, locationN
         const e = await res.json().catch(() => ({}));
         alert(e.message || 'Erreur lors de la publication');
       }
-    } catch { alert('Erreur réseau'); } finally { setActuLoading(false); }
+    } catch { alert(tr("Erreur réseau")); } finally { setActuLoading(false); }
   };
 
   const supprimerActualite = async (id: string) => {
-    if (!confirm('Supprimer cette actualité ?')) return;
+    if (!confirm(tr("Supprimer cette actualité ?"))) return;
     try {
       const r = await fetch(api(`/actualites/${id}`), { method: 'DELETE', headers: { Authorization: `Bearer ${token()}` } });
       if (!r.ok) { const d = await r.json().catch((): null => null); alert(d?.message || "La suppression n'a pas été enregistrée."); }
-    } catch { alert("Connexion coupée : rien n'a été supprimé. Réessayez."); }
+    } catch { alert(tr("Connexion coupée : rien n'a été supprimé. Réessayez.")); }
     loadActualites();
   };
 
@@ -349,7 +352,7 @@ export default function DeveloppementGouvernemental({ scope, location, locationN
       {hasCaisseEtRegles && (
         <>
           <CompteSolidariteQuartier ref={soliRef} scope={scope} location={location} locationName={locationName} />
-          <ReglesLocalite ref={reglesRef} title="Règles de la commune" />
+          <ReglesLocalite ref={reglesRef} title={tr("Règles de la commune")} />
         </>
       )}
 
@@ -362,7 +365,7 @@ export default function DeveloppementGouvernemental({ scope, location, locationN
                 onClick={() => setShowActuForm(true)}
                 className="flex-1 flex items-center justify-center gap-2 py-2.5 bg-blue-600 text-white font-semibold rounded-xl text-sm hover:bg-blue-700 transition-colors"
               >
-                ✚ Publier une actualité
+                {tr("✚ Publier une actualité")}
               </button>
             )}
             {isAdmin && (
@@ -370,7 +373,7 @@ export default function DeveloppementGouvernemental({ scope, location, locationN
                 onClick={() => { setShowPublishers(true); loadPublishers(); }}
                 className="flex-shrink-0 px-3 py-2.5 bg-gray-100 hover:bg-gray-200 text-gray-600 text-xs font-semibold rounded-xl transition-colors"
               >
-                👥 Autorisations
+                {tr("👥 Autorisations")}
               </button>
             )}
           </div>
@@ -380,9 +383,9 @@ export default function DeveloppementGouvernemental({ scope, location, locationN
           ) : actualites.length === 0 ? (
             <div className="bg-gray-50 rounded-xl p-8 text-center">
               <div className="text-4xl mb-2">📰</div>
-              <p className="text-gray-500 text-sm font-medium">Aucune actualité publiée</p>
-              {canPublishActu && <p className="text-gray-400 text-xs mt-1">Publiez la première actualité sur le développement de {locationName}</p>}
-              {!canPublishActu && <p className="text-gray-400 text-xs mt-1">Les journalistes approuvés publient les informations sur le développement ici</p>}
+              <p className="text-gray-500 text-sm font-medium">{tr("Aucune actualité publiée")}</p>
+              {canPublishActu && <p className="text-gray-400 text-xs mt-1">{tr("Publiez la première actualité sur le développement de")}{" "}{locationName}</p>}
+              {!canPublishActu && <p className="text-gray-400 text-xs mt-1">{tr("Les journalistes approuvés publient les informations sur le développement ici")}</p>}
             </div>
           ) : (
             <div className="space-y-3">
@@ -431,24 +434,24 @@ export default function DeveloppementGouvernemental({ scope, location, locationN
         <div className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-end sm:items-center justify-center p-4">
           <div className="bg-white rounded-2xl shadow-2xl w-full max-w-md overflow-hidden max-h-[85vh] flex flex-col">
             <div className="bg-gradient-to-r from-slate-700 to-slate-800 p-5 flex items-center justify-between">
-              <h2 className="text-lg font-bold text-white">👥 Autorisés à publier — {locationName}</h2>
+              <h2 className="text-lg font-bold text-white">{tr("👥 Autorisés à publier —")}{" "}{locationName}</h2>
               <button onClick={() => setShowPublishers(false)} className="text-white/80 hover:text-white text-xl leading-none">✕</button>
             </div>
             <div className="flex-1 overflow-y-auto p-5 space-y-4">
-              <p className="text-xs text-gray-500">Journalistes et administrateurs peuvent déjà publier partout. Ajoute ici les chefs ou correspondants que tu autorises pour ce lieu précis.</p>
+              <p className="text-xs text-gray-500">{tr("Journalistes et administrateurs peuvent déjà publier partout. Ajoute ici les chefs ou correspondants que tu autorises pour ce lieu précis.")}</p>
               <div className="border border-gray-200 rounded-xl p-3 space-y-2">
                 <input
                   type="text"
                   value={newPublisher.numeroH}
                   onChange={(e) => setNewPublisher({ ...newPublisher, numeroH: e.target.value })}
-                  placeholder="NuméroH"
+                  placeholder={tr("NuméroH")}
                   className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-gray-400"
                 />
                 <input
                   type="text"
                   value={newPublisher.name}
                   onChange={(e) => setNewPublisher({ ...newPublisher, name: e.target.value })}
-                  placeholder="Nom (optionnel)"
+                  placeholder={tr("Nom (optionnel)")}
                   className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-gray-400"
                 />
                 <select
@@ -456,17 +459,17 @@ export default function DeveloppementGouvernemental({ scope, location, locationN
                   onChange={(e) => setNewPublisher({ ...newPublisher, role: e.target.value })}
                   className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-gray-400"
                 >
-                  <option value="chef">Chef</option>
-                  <option value="correspondant">Correspondant local</option>
-                  <option value="autre">Autre</option>
+                  <option value="chef">{tr("Chef")}</option>
+                  <option value="correspondant">{tr("Correspondant local")}</option>
+                  <option value="autre">{tr("Autre")}</option>
                 </select>
                 <button onClick={addPublisher} className="w-full py-2 bg-slate-800 hover:bg-slate-900 text-white text-sm font-bold rounded-lg transition-colors">
-                  + Autoriser
+                  {tr("+ Autoriser")}
                 </button>
               </div>
               <div className="space-y-2">
                 {publishers.length === 0 ? (
-                  <p className="text-sm text-gray-400 text-center py-4">Personne d'autre autorisé pour l'instant</p>
+                  <p className="text-sm text-gray-400 text-center py-4">{tr("Personne d'autre autorisé pour l'instant")}</p>
                 ) : publishers.map((p) => (
                   <div key={p.id} className="flex items-center justify-between gap-2 bg-gray-50 rounded-lg p-3">
                     <div>
@@ -474,7 +477,7 @@ export default function DeveloppementGouvernemental({ scope, location, locationN
                       <p className="text-xs text-gray-500">{p.numeroH} · {p.role || 'autorisé'}</p>
                     </div>
                     <button onClick={() => removePublisher(p.id)} className="text-red-500 hover:text-red-700 text-xs font-semibold">
-                      Retirer
+                      {tr("Retirer")}
                     </button>
                   </div>
                 ))}
@@ -489,49 +492,49 @@ export default function DeveloppementGouvernemental({ scope, location, locationN
         <div className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-end sm:items-center justify-center p-4">
           <div className="bg-white rounded-2xl shadow-2xl w-full max-w-md overflow-hidden">
             <div className="bg-gradient-to-r from-blue-700 to-blue-500 p-5">
-              <h2 className="text-lg font-bold text-white">📰 Publier une actualité</h2>
+              <h2 className="text-lg font-bold text-white">{tr("📰 Publier une actualité")}</h2>
               <p className="text-blue-100 text-xs mt-1">{locationName}</p>
             </div>
             <div className="p-5 space-y-3">
               <div>
-                <label className="block text-xs font-semibold text-gray-700 mb-1">Titre *</label>
+                <label className="block text-xs font-semibold text-gray-700 mb-1">{tr("Titre *")}</label>
                 <input
                   type="text"
                   value={actuForm.titre}
                   onChange={e => setActuForm({ ...actuForm, titre: e.target.value })}
                   className="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-300"
-                  placeholder="Titre de l'actualité..."
+                  placeholder={tr("Titre de l'actualité...")}
                 />
               </div>
               <div>
-                <label className="block text-xs font-semibold text-gray-700 mb-1">Contenu *</label>
+                <label className="block text-xs font-semibold text-gray-700 mb-1">{tr("Contenu *")}</label>
                 <textarea
                   value={actuForm.content}
                   onChange={e => setActuForm({ ...actuForm, content: e.target.value })}
                   rows={4}
                   className="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-300 resize-none"
-                  placeholder="Décrivez l'activité de développement..."
+                  placeholder={tr("Décrivez l'activité de développement...")}
                 />
               </div>
               <div>
-                <label className="block text-xs font-semibold text-gray-700 mb-1">Domaine</label>
+                <label className="block text-xs font-semibold text-gray-700 mb-1">{tr("Domaine")}</label>
                 <select
                   value={actuForm.domaine}
                   onChange={e => setActuForm({ ...actuForm, domaine: e.target.value })}
                   className="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-300"
                 >
-                  <option value="">— Choisir un domaine —</option>
-                  {DOMAINES_OPTIONS.map(d => <option key={d.id} value={d.id}>{d.emoji} {d.label}</option>)}
+                  <option value="">{tr("— Choisir un domaine —")}</option>
+                  {DOMAINES_OPTIONS.map(d => <option key={d.id} value={d.id}>{d.emoji} {tr(d.label)}</option>)}
                 </select>
               </div>
               <div>
-                <label className="block text-xs font-semibold text-gray-700 mb-1">Photo ou vidéo (optionnel)</label>
+                <label className="block text-xs font-semibold text-gray-700 mb-1">{tr("Photo ou vidéo (optionnel)")}</label>
                 {actuMediaPreview ? (
                   <div className="relative">
                     {actuMediaType === 'video' ? (
-                      <video src={actuMediaPreview} controls className="w-full max-h-48 rounded-xl bg-black" />
+                      <video src={apercuPhoto(actuMediaPreview)} controls className="w-full max-h-48 rounded-xl bg-black" />
                     ) : (
-                      <img src={actuMediaPreview} alt="Aperçu" className="w-full max-h-48 object-contain rounded-xl" />
+                      <img src={apercuPhoto(actuMediaPreview)} alt={tr("Aperçu")} className="w-full max-h-48 object-contain rounded-xl" />
                     )}
                     <button
                       onClick={removeActuMedia}
@@ -545,7 +548,7 @@ export default function DeveloppementGouvernemental({ scope, location, locationN
                     onClick={() => actuMediaInputRef.current?.click()}
                     className="w-full py-3 border-2 border-dashed border-gray-300 rounded-xl text-sm text-gray-500 hover:bg-gray-50 transition-colors"
                   >
-                    📷 Ajouter une photo ou une vidéo (5s max)
+                    {tr("📷 Ajouter une photo ou une vidéo (5s max)")}
                   </button>
                 )}
                 <input
@@ -558,7 +561,7 @@ export default function DeveloppementGouvernemental({ scope, location, locationN
               </div>
               {allowedHigherLevels.length > 0 && (
                 <div>
-                  <label className="block text-xs font-semibold text-gray-700 mb-1">Faire remonter aussi vers</label>
+                  <label className="block text-xs font-semibold text-gray-700 mb-1">{tr("Faire remonter aussi vers")}</label>
                   <div className="space-y-1.5">
                     {allowedHigherLevels.map(lvl => (
                       <label key={`${lvl.scope}:${lvl.location}`} className="flex items-center gap-2 text-sm text-gray-700">
@@ -568,22 +571,22 @@ export default function DeveloppementGouvernemental({ scope, location, locationN
                           onChange={() => togglePartage(lvl)}
                           className="w-4 h-4 accent-blue-600"
                         />
-                        {lvl.label}
+                        {tr(lvl.label)}
                       </label>
                     ))}
                   </div>
-                  <p className="text-xs text-gray-400 mt-1">La même publication apparaîtra aussi là-bas — sans être enregistrée deux fois.</p>
+                  <p className="text-xs text-gray-400 mt-1">{tr("La même publication apparaîtra aussi là-bas — sans être enregistrée deux fois.")}</p>
                 </div>
               )}
             </div>
             <div className="px-5 pb-5 flex flex-wrap gap-3">
-              <button onClick={() => { setShowActuForm(false); removeActuMedia(); setSelectedPartages(new Set()); }} className="flex-1 py-2.5 bg-gray-100 hover:bg-gray-200 text-gray-700 font-semibold rounded-xl text-sm transition-colors">Annuler</button>
+              <button onClick={() => { setShowActuForm(false); removeActuMedia(); setSelectedPartages(new Set()); }} className="flex-1 py-2.5 bg-gray-100 hover:bg-gray-200 text-gray-700 font-semibold rounded-xl text-sm transition-colors">{tr("Annuler")}</button>
               <button
                 onClick={publierActualite}
                 disabled={actuLoading || !actuForm.titre.trim() || !actuForm.content.trim()}
                 className="flex-1 py-2.5 bg-blue-600 hover:bg-blue-700 disabled:opacity-50 text-white font-bold rounded-xl text-sm transition-colors"
               >
-                {actuLoading ? 'Publication...' : '📰 Publier'}
+                {actuLoading ? tr("Publication...") : tr("📰 Publier")}
               </button>
             </div>
           </div>
@@ -597,7 +600,7 @@ export default function DeveloppementGouvernemental({ scope, location, locationN
       {showInfos && (
         <div className="fixed inset-0 bg-gray-50 z-50 flex flex-col">
           <div className="bg-gray-800 text-white px-4 py-3 flex items-center gap-3 flex-shrink-0">
-            <button onClick={() => setShowInfos(false)} aria-label="Retour" className="text-3xl leading-none">‹</button>
+            <button onClick={() => setShowInfos(false)} aria-label={tr("Retour")} className="text-3xl leading-none">‹</button>
             <h2 className="font-bold text-base truncate">{locationName}</h2>
           </div>
           <div className="flex-1 overflow-y-auto p-5 flex flex-col items-center gap-5">
@@ -631,7 +634,7 @@ export default function DeveloppementGouvernemental({ scope, location, locationN
                   onClick={() => logoInputRef.current?.click()}
                   className="text-emerald-700 text-sm font-semibold -mt-3"
                 >
-                  📷 Changer la photo
+                  {tr("📷 Changer la photo")}
                 </button>
               </>
             )}
@@ -640,7 +643,7 @@ export default function DeveloppementGouvernemental({ scope, location, locationN
                 onClick={() => { setShowInfos(false); listeRef.current?.open(); }}
                 className="w-full flex items-center justify-between gap-3 p-4 bg-white rounded-xl shadow border border-gray-200"
               >
-                <span className="flex items-center gap-3 font-bold text-gray-800 text-sm">👥 Liste des {childLabel}</span>
+                <span className="flex items-center gap-3 font-bold text-gray-800 text-sm">{tr("👥 Liste des")}{" "}{childLabel}</span>
                 <span className="text-gray-400">›</span>
               </button>
               {canPublish && (
@@ -649,7 +652,7 @@ export default function DeveloppementGouvernemental({ scope, location, locationN
                   disabled={uploadingLogo}
                   className="w-full flex items-center justify-between gap-3 p-4 bg-white rounded-xl shadow border border-gray-200 disabled:opacity-50"
                 >
-                  <span className="flex items-center gap-3 font-bold text-gray-800 text-sm">🖼️ Photo de profil</span>
+                  <span className="flex items-center gap-3 font-bold text-gray-800 text-sm">{tr("🖼️ Photo de profil")}</span>
                   <span className="text-gray-400">›</span>
                 </button>
               )}
@@ -658,7 +661,7 @@ export default function DeveloppementGouvernemental({ scope, location, locationN
                   onClick={() => { setShowInfos(false); soliRef.current?.open(); }}
                   className="w-full flex items-center justify-between gap-3 p-4 bg-gradient-to-r from-green-700 to-emerald-600 rounded-xl shadow"
                 >
-                  <span className="flex items-center gap-3 font-bold text-white text-sm">💰 Caisse</span>
+                  <span className="flex items-center gap-3 font-bold text-white text-sm">{tr("💰 Caisse")}</span>
                   <span className="text-white/80">›</span>
                 </button>
               )}
@@ -666,7 +669,7 @@ export default function DeveloppementGouvernemental({ scope, location, locationN
                 onClick={() => { setShowInfos(false); livreRef.current?.open(); }}
                 className="w-full flex items-center justify-between gap-3 p-4 bg-gradient-to-r from-amber-700 to-amber-600 rounded-xl shadow"
               >
-                <span className="flex items-center gap-3 font-bold text-white text-sm">📚 Livre</span>
+                <span className="flex items-center gap-3 font-bold text-white text-sm">{tr("📚 Livre")}</span>
                 <span className="text-white/80">›</span>
               </button>
 
@@ -675,7 +678,7 @@ export default function DeveloppementGouvernemental({ scope, location, locationN
                   onClick={() => { setShowInfos(false); reglesRef.current?.open(); }}
                   className="w-full flex items-center justify-between gap-3 p-4 bg-white rounded-xl shadow border border-gray-200"
                 >
-                  <span className="flex items-center gap-3 font-bold text-gray-800 text-sm">📜 Règles de la commune</span>
+                  <span className="flex items-center gap-3 font-bold text-gray-800 text-sm">{tr("📜 Règles de la commune")}</span>
                   <span className="text-gray-400">›</span>
                 </button>
               )}
