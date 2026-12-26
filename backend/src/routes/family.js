@@ -4,6 +4,7 @@ import { Op } from 'sequelize';
 import { membresDeMaFamille } from '../utils/familleArbre.js';
 import { accesFamilleConjoint } from '../utils/liensFamille.js';
 import multer from 'multer';
+import { memoireVerifiee } from '../utils/fichierSur.js';
 import path from 'path';
 import { authenticate } from '../middleware/auth.js';
 import User from '../models/User.js';
@@ -21,7 +22,7 @@ const ALLOWED_VIDEO_EXTENSIONS = ['.mp4', '.webm', '.ogg', '.mov', '.avi'];
 // Stockage en mémoire (pas sur disque) → médias privés rangés à part (mediasPrives.js) :
 // la ligne ne garde qu'un repère, transformé en lien signé dans les réponses
 const upload = multer({
-  storage: multer.memoryStorage(),
+  storage: memoireVerifiee(),
   limits: { fileSize: 10 * 1024 * 1024 }, // 10 Mo max
   fileFilter: (_req, file, cb) => {
     const ext = path.extname(file.originalname).toLowerCase();

@@ -23,6 +23,8 @@ import { sendPasswordResetEmail, sendPasswordOtpEmail, sendWelcomeEmail, maskEma
 import { trouverPersonne } from '../utils/trouverPersonne.js';
 import { ouvrirSession, signerJeton, listerSessions, fermerSession, fermerAutresSessions } from '../services/sessionsAppareils.js';
 import { aEteAjoutee, preparerColonne as preparerColonnePremiereConnexion, empreinteCodePremiereConnexion, donnerCodePremiereConnexion } from '../services/comptesProvisoires.js';
+import { estMotDePassePublie, REFUS_MOT_DE_PASSE_PUBLIE } from '../utils/motsDePassePublies.js';
+import { enregistrerErreur } from '../services/journalErreurs.js';
 import { premiereActiviteBloquee, messageActiviteBloquee } from '../utils/activitesBloquees.js';
 
 const router = Router();
@@ -246,6 +248,9 @@ router.post('/register', validateUser, async (req, res) => {
       });
     }
 
+    if (!estDefunt && estMotDePassePublie(password)) {
+      return res.status(400).json({ success: false, message: REFUS_MOT_DE_PASSE_PUBLIE });
+    }
     // Hasher le mot de passe
     const saltRounds = config.BCRYPT_ROUNDS;
     const hashedPassword = estDefunt ? null : await bcrypt.hash(password, saltRounds);
@@ -489,6 +494,7 @@ router.post('/register-quick', [
       return res.status(409).json({ success: false, message: 'Cette adresse e-mail a déjà un compte. Connectez-vous avec cet e-mail.' });
     }
 
+    if (estMotDePassePublie(req.body.password)) return res.status(400).json({ success: false, message: REFUS_MOT_DE_PASSE_PUBLIE });
     const numeroH = `${PROVISIONAL_PREFIX}${Date.now().toString(36).toUpperCase()}${Math.random().toString(36).slice(2, 6).toUpperCase()}`;
     const hashedPassword = await bcrypt.hash(req.body.password, config.BCRYPT_ROUNDS);
     const newUser = await User.create({
@@ -726,6 +732,7 @@ router.post('/premiere-connexion', async (req, res) => {
     const password = String(req.body?.password || '');
     const code = String(req.body?.code || '').replace(/\s+/g, '');
     if (password.length < 6) return res.status(400).json({ success: false, message: 'Le mot de passe doit contenir au moins 6 caractères.' });
+    if (estMotDePassePublie(password)) return res.status(400).json({ success: false, message: REFUS_MOT_DE_PASSE_PUBLIE });
     const nh = await compteAPremiereConnexion(req.body?.identifiant);
     if (!nh) return res.status(400).json({ success: false, message: 'Ce compte a déjà un mot de passe : connectez-vous normalement.' });
     if (!/^[0-9]{6}$/.test(code)) {
@@ -875,6 +882,11 @@ router.post('/login', [
         });
       }
 
+      // Administrateur avec un mot de passe lisible dans l'historique public du projet
+      if (estAdminUtilisateur(user) && estMotDePassePublie(password)) {
+        enregistrerErreur({ origine: 'serveur', message: 'Sécurité : le mot de passe administrateur est publié dans l\'historique du projet. Changez-le tout de suite (Profil → Mot de passe).' });
+      }
+
       // Mise à jour lastLogin en arrière-plan, sans bloquer la réponse
       user.update({ lastLogin: new Date() }).catch(() => {});
 
@@ -949,7 +961,7 @@ router.post('/forgot-password/verify', [
     const digitsOnly = identifiant.replace(/[^0-9]/g, '');
     let user = null;
     if (identifiant.includes('@')) {
-      user = await User.findOne({ where: { email: { [Op.iLike]: identifiant } } });
+      user = await User.findOne({ where: { email: { [Op.iLike]: identifiant.replace(/[\\%_]/g, '\\$&') } } });
     } else if (digitsOnly.length >= 6 && digitsOnly === identifiant.replace(/[\s\-().+]/g, '')) {
       const n = await findNumeroHByPhone(digitsOnly);
       if (n) user = await User.findByNumeroH(n);
@@ -1154,6 +1166,7 @@ router.post('/forgot-password/reset', [
     if (payload.pwv !== versionMotDePasse(user)) {
       return res.status(400).json({ success: false, message: 'Ce lien a déjà été utilisé. Recommencez la procédure « Mot de passe oublié ».' });
     }
+    if (estMotDePassePublie(newPassword)) return res.status(400).json({ success: false, message: REFUS_MOT_DE_PASSE_PUBLIE });
     user.password = await bcrypt.hash(newPassword, config.BCRYPT_ROUNDS);
     await user.save();
     // Mot de passe oublié (peut-être volé) : tous les appareils sont déconnectés
@@ -1719,6 +1732,7 @@ router.put('/change-password', authenticate, [
       return res.status(401).json({ success: false, message: 'Mot de passe actuel incorrect' });
     }
 
+    if (estMotDePassePublie(newPassword)) return res.status(400).json({ success: false, message: REFUS_MOT_DE_PASSE_PUBLIE });
     user.password = await bcrypt.hash(newPassword, config.BCRYPT_ROUNDS);
     await user.save();
 

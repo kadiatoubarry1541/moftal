@@ -21,7 +21,7 @@ if (process.env.DATABASE_URL) {
     dialectOptions: {
       ssl: {
         require: true,
-        rejectUnauthorized: false // Nécessaire pour Neon
+        rejectUnauthorized: process.env.DB_SSL_VERIFY === 'oui' // Nécessaire pour Neon
       }
     },
     pool: {
@@ -49,7 +49,7 @@ if (process.env.DATABASE_URL) {
     dialectOptions: process.env.DB_HOST && process.env.DB_HOST.includes('neon.tech') ? {
       ssl: {
         require: true,
-        rejectUnauthorized: false
+        rejectUnauthorized: process.env.DB_SSL_VERIFY === 'oui'
       }
     } : {},
   pool: {

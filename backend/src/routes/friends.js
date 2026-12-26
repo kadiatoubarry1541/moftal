@@ -1,6 +1,7 @@
 import { uneSeuleFois } from '../utils/uneSeuleFois.js';
 import express from 'express';
 import multer from 'multer';
+import { memoireVerifiee } from '../utils/fichierSur.js';
 import { Op } from 'sequelize';
 import Friend from '../models/Friend.js';
 import FriendRequest from '../models/FriendRequest.js';
@@ -25,7 +26,7 @@ import { conversationAvec } from '../services/conversations.js';
 import { lirePersonne } from '../utils/lirePersonne.js';
 
 // Upload en mémoire — jamais sur le disque du serveur — puis envoyé vers le stockage cloud.
-const uploadFriendMedia = multer({ storage: multer.memoryStorage(), limits: { fileSize: 50 * 1024 * 1024 } });
+const uploadFriendMedia = multer({ storage: memoireVerifiee(), limits: { fileSize: 50 * 1024 * 1024 } });
 
 const router = express.Router();
 

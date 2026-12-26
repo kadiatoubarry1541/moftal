@@ -1,5 +1,6 @@
 import express from 'express';
 import multer from 'multer';
+import { memoireVerifiee } from '../utils/fichierSur.js';
 import { Op } from 'sequelize';
 import { sequelize } from '../config/database.js';
 import ExchangeProduct from '../models/ExchangeProduct.js';
@@ -91,7 +92,7 @@ const COMMANDE_VERROUILLEE = 'Votre abonnement est terminé : réglez-le pour vo
 
 // Configuration multer pour l'upload des fichiers — en mémoire, jamais sur disque
 // (le disque du serveur est effacé à chaque redémarrage/redéploiement)
-const storage = multer.memoryStorage();
+const storage = memoireVerifiee();
 
 const upload = multer({
   storage: storage,

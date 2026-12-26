@@ -49,7 +49,7 @@ if (process.env.DATABASE_URL) {
     dialectOptions: process.env.DB_SSL === 'true' ? {
       ssl: {
         require: true,
-        rejectUnauthorized: false
+        rejectUnauthorized: process.env.DB_SSL_VERIFY === 'oui'
       }
     } : {},
     pool: {

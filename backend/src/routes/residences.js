@@ -1,6 +1,7 @@
 import { lireJson } from '../utils/lireJson.js';
 import express from 'express';
 import multer from 'multer';
+import { memoireVerifiee } from '../utils/fichierSur.js';
 import { Op } from 'sequelize';
 import ResidenceGroup from '../models/ResidenceGroup.js';
 import ResidenceMessage from '../models/ResidenceMessage.js';
@@ -82,7 +83,7 @@ function formatDisplayName(str) {
 // Upload en mémoire pour les médias — jamais sur le disque du serveur
 // (effacé à chaque redémarrage/redéploiement), envoyé ensuite vers le cloud.
 const upload = multer({
-  storage: multer.memoryStorage(),
+  storage: memoireVerifiee(),
   limits: { fileSize: 50 * 1024 * 1024 }, // 50MB max
   fileFilter: (req, file, cb) => {
     if (file.mimetype.startsWith('image/') || file.mimetype.startsWith('video/') || file.mimetype.startsWith('audio/')) {
@@ -95,7 +96,7 @@ const upload = multer({
 
 // Upload en mémoire dédié au logo de groupe (image uniquement, plus léger)
 const uploadLogo = multer({
-  storage: multer.memoryStorage(),
+  storage: memoireVerifiee(),
   limits: { fileSize: 5 * 1024 * 1024 }, // 5MB max
   fileFilter: (req, file, cb) => {
     if (file.mimetype.startsWith('image/')) {

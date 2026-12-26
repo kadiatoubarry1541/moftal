@@ -1,6 +1,7 @@
 import express from 'express';
 import { attraperErreursAsync } from '../utils/routerAsync.js';
 import multer from 'multer';
+import { memoireVerifiee } from '../utils/fichierSur.js';
 import { Op } from 'sequelize';
 import { authenticate, requireAdmin } from '../middleware/auth.js';
 import { Game, GamePlayer, GameQuestion, GameAnswer, GameDeposit, GameTransaction, User } from '../models/index.js';
@@ -12,7 +13,7 @@ import { uploadToIDrive } from '../services/idriveStorage.js';
 // Upload en mémoire pour les médias — jamais sur le disque du serveur
 // (effacé à chaque redémarrage/redéploiement), envoyé ensuite vers le cloud.
 const upload = multer({
-  storage: multer.memoryStorage(),
+  storage: memoireVerifiee(),
   limits: { fileSize: 100 * 1024 * 1024 }, // 100MB max
   fileFilter: (req, file, cb) => {
     if (file.mimetype.startsWith('video/') || file.mimetype.startsWith('audio/')) {

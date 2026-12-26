@@ -1,6 +1,7 @@
 import { photoVisible } from '../utils/relationsFamille.js';
 import express from 'express';
 import multer from 'multer';
+import { memoireVerifiee } from '../utils/fichierSur.js';
 import { fileURLToPath } from 'url';
 import path from 'path';
 import { authenticate, isProvisionalNumeroH, MASTER_ADMIN_NUMEROS } from '../middleware/auth.js';
@@ -39,7 +40,7 @@ const __dirname = path.dirname(__filename);
 const MAX_SIZES = { image: 3, video: 5, audio: 2 }; // en MB
 
 const uploadFamilyMedia = multer({
-  storage: multer.memoryStorage(),
+  storage: memoireVerifiee(),
   limits: { fileSize: 6 * 1024 * 1024 }, // 6 MB max absolu
   fileFilter: (req, file, cb) => {
     if (file.mimetype.startsWith('image/') || file.mimetype.startsWith('video/') || file.mimetype.startsWith('audio/')) {

@@ -1,5 +1,6 @@
 import express from 'express';
 import multer from 'multer';
+import { memoireVerifiee } from '../utils/fichierSur.js';
 import { authenticate, requireAdmin } from '../middleware/auth.js';
 import HealthProduct from '../models/HealthProduct.js';
 import { Op } from 'sequelize';
@@ -11,7 +12,7 @@ const router = express.Router();
 // Upload en mémoire pour les images de produits — jamais sur le disque du
 // serveur (effacé à chaque redémarrage/redéploiement), envoyé vers le cloud.
 const upload = multer({
-  storage: multer.memoryStorage(),
+  storage: memoireVerifiee(),
   limits: { fileSize: 5 * 1024 * 1024 }, // 5MB max
   fileFilter: (req, file, cb) => {
     if (file.mimetype.startsWith('image/')) {

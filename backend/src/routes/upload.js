@@ -1,5 +1,6 @@
 import express from 'express';
 import multer from 'multer';
+import { memoireVerifiee } from '../utils/fichierSur.js';
 import rateLimit from 'express-rate-limit';
 import { adresseVisiteur, validationLimite } from '../utils/cleLimite.js';
 import { uploadToR2 } from '../services/r2Storage.js';
@@ -9,7 +10,7 @@ import { authenticate as verifyToken } from '../middleware/auth.js';
 
 const router = express.Router();
 
-const memStorage = multer.memoryStorage();
+const memStorage = memoireVerifiee();
 const upload = multer({
   storage: memStorage,
   limits: { fileSize: 200 * 1024 * 1024 }, // 200MB max (vidéos inscription)

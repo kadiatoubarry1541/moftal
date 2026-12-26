@@ -1,5 +1,6 @@
 import express from 'express';
 import multer from 'multer';
+import { memoireVerifiee } from '../utils/fichierSur.js';
 import { authenticate, requireAdmin, MASTER_ADMIN_NUMEROS } from '../middleware/auth.js';
 import { sequelize } from '../config/database.js';
 import { PRIX_PUBLICITE_AFRIQUE, PRIX_PUBLICITE_HORS_AFRIQUE } from './payment.js';
@@ -120,7 +121,7 @@ ensurePublicitesTable().then(seedHouseAds);
 // ─── Upload des images de publicité — en mémoire puis envoyées vers le cloud
 // (jamais sur le disque du serveur, effacé à chaque redémarrage/redéploiement) ──
 const upload = multer({
-  storage: multer.memoryStorage(),
+  storage: memoireVerifiee(),
   limits: { fileSize: 8 * 1024 * 1024 }, // 8MB
   fileFilter: (req, file, cb) => {
     if (file.mimetype.startsWith('image/')) cb(null, true);

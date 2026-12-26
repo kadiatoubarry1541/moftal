@@ -1,5 +1,6 @@
 import express from 'express';
 import multer from 'multer';
+import { memoireVerifiee } from '../utils/fichierSur.js';
 import { authenticate } from '../middleware/auth.js';
 import ResidenceProof from '../models/ResidenceProof.js';
 import ResidenceGroup from '../models/ResidenceGroup.js';
@@ -15,7 +16,7 @@ const router = express.Router();
 router.use(authenticate);
 
 const upload = multer({
-  storage: multer.memoryStorage(),
+  storage: memoireVerifiee(),
   limits: { fileSize: 20 * 1024 * 1024 }, // 20MB max
   fileFilter: (req, file, cb) => {
     if (file.mimetype === 'application/pdf' || file.mimetype.startsWith('image/')) {

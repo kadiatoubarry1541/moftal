@@ -1,6 +1,7 @@
 import { uneSeuleFois } from '../utils/uneSeuleFois.js';
 import express from 'express';
 import multer from 'multer';
+import { memoireVerifiee } from '../utils/fichierSur.js';
 import { authenticate } from '../middleware/auth.js';
 import User from '../models/User.js';
 import ParentChildLink from '../models/ParentChildLink.js';
@@ -32,7 +33,7 @@ import {
 
 // Upload en mémoire — jamais sur le disque du serveur (effacé à chaque
 // redémarrage/redéploiement) — puis envoyé vers le stockage cloud.
-const uploadChild = multer({ storage: multer.memoryStorage(), limits: { fileSize: 50 * 1024 * 1024 } });
+const uploadChild = multer({ storage: memoireVerifiee(), limits: { fileSize: 50 * 1024 * 1024 } });
 
 const router = express.Router();
 router.use(authenticate);

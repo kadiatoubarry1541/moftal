@@ -62,9 +62,11 @@ test('galeries : galerie personnelle, offre gratuite, remplacement et points', {
     });
     return { status: r.status, d: await r.json().catch(() => ({})) };
   };
+  // Vraie photo (1 pixel) : le serveur vérifie le contenu
+  const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64');
   const fichier = async (methode, chemin, jeton, video = false, champ = 'media', extra = {}) => {
     const form = new FormData();
-    form.append(champ, new Blob([Buffer.from(video ? 'video' : 'image')], { type: video ? 'video/mp4' : 'image/png' }), video ? 'v.mp4' : 'p.png');
+    form.append(champ, new Blob([video ? Buffer.from('video') : PNG], { type: video ? 'video/mp4' : 'image/png' }), video ? 'v.mp4' : 'p.png');
     for (const [k, v] of Object.entries(extra)) form.append(k, v);
     const r = await fetch(url(chemin), { method: methode, headers: { Authorization: `Bearer ${jeton}` }, body: form });
     return { status: r.status, d: await r.json().catch(() => ({})) };

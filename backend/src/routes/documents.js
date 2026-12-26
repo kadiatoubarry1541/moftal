@@ -1,5 +1,6 @@
 import express from 'express';
 import multer from 'multer';
+import { memoireVerifiee } from '../utils/fichierSur.js';
 import { Op } from 'sequelize';
 import Document from '../models/Document.js';
 import DocumentPermission from '../models/DocumentPermission.js';
@@ -13,7 +14,7 @@ const router = express.Router();
 // Upload en mémoire — jamais sur le disque du serveur (effacé à chaque
 // redémarrage/redéploiement) — puis envoyé vers le stockage cloud.
 const upload = multer({
-  storage: multer.memoryStorage(),
+  storage: memoireVerifiee(),
   limits: {
     fileSize: 10 * 1024 * 1024 // 10MB
   },

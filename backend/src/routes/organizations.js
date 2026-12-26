@@ -1,5 +1,6 @@
 import express from 'express';
 import multer from 'multer';
+import { memoireVerifiee } from '../utils/fichierSur.js';
 import { Op } from 'sequelize';
 import OrganizationGroup from '../models/OrganizationGroup.js';
 import { authenticate } from '../middleware/auth.js';
@@ -13,7 +14,7 @@ const router = express.Router();
 // Multer pour Inspir (démographie : Hommes / Femmes / Enfants) — en mémoire,
 // jamais sur le disque du serveur (effacé à chaque redémarrage/redéploiement).
 const uploadInspir = multer({
-  storage: multer.memoryStorage(),
+  storage: memoireVerifiee(),
   limits: { fileSize: 50 * 1024 * 1024 },
   fileFilter: (req, file, cb) => {
     if (file.mimetype.startsWith('image/') || file.mimetype.startsWith('video/') || file.mimetype.startsWith('audio/') || file.mimetype === 'application/pdf') {

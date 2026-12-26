@@ -97,6 +97,7 @@ import { nombresGestion } from './middleware/nombresGestion.js';
 import { erreursDonnees, surPanneServeur } from './middleware/erreursDonnees.js';
 import { enregistrerErreur } from './services/journalErreurs.js';
 import { problemeCleJwt } from './utils/verifierCleJwt.js';
+import { estMotDePassePublie } from './utils/motsDePassePublies.js';
 import erreursRoutes from './routes/erreurs.js';
 import sitemapRoutes from './routes/sitemap.js';
 import messageClientRoutes from './routes/messageClient.js';
@@ -223,10 +224,15 @@ process.on('unhandledRejection', (raison) => {
 surPanneServeur(enregistrerErreur);
 // Clé JWT déjà publiée ou trop courte : alerte (journal des erreurs + notification admin)
 {
-  const probleme = problemeCleJwt(config.JWT_SECRET);
-  if (probleme && (process.env.NODE_ENV === 'production' || process.env.RENDER)) {
-    console.error(`🚨 ${probleme}`);
-    setTimeout(() => enregistrerErreur({ origine: 'serveur', message: `Sécurité : ${probleme}` }), 20000);
+  const problemes = [
+    problemeCleJwt(config.JWT_SECRET),
+    estMotDePassePublie(process.env.SUPER_ADMIN_PASSWORD) && 'SUPER_ADMIN_PASSWORD est un mot de passe déjà publié : changez-le tout de suite chez l\'hébergeur.',
+  ].filter(Boolean);
+  if (process.env.NODE_ENV === 'production' || process.env.RENDER) {
+    for (const probleme of problemes) {
+      console.error(`🚨 ${probleme}`);
+      setTimeout(() => enregistrerErreur({ origine: 'serveur', message: `Sécurité : ${probleme}` }), 20000);
+    }
   }
 }
 
@@ -480,6 +486,24 @@ const limiteurCompte = rateLimit({
 app.post('/api/auth/login', limiteurConnexion, limiteurCompte);
 // Anti-robot (Cloudflare Turnstile) : création de compte et code « mot de passe oublié »
 app.post(['/api/auth/register', '/api/auth/register-quick', '/api/auth/forgot-password/verify'], verifierAntiRobot);
+// Formulaires ouverts sans compte (demande, commande, pré-inscription, avis…) :
+// 20 envois par heure et par visiteur pour un même établissement (sinon un robot
+// remplissait la base et la cloche du professionnel).
+const limiteurFormulairesPublics = rateLimit({
+  windowMs: 60 * 60 * 1000,
+  max: isDev ? 1000 : 20,
+  keyGenerator: (req) => {
+    // Adresse décodée : la même page écrite autrement garde le même compteur
+    let page = req.path;
+    try { page = decodeURIComponent(page); } catch { /* adresse illisible : prise telle quelle */ }
+    return `formulaire:${cleLimite(req)}:${page.toLowerCase().replace(/\/+$/, '')}`;
+  },
+  validate: validationLimite,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { success: false, message: 'Trop d\'envois. Réessayez dans une heure.' }
+});
+app.post(/^\/api\/(clinic-public|commerce-public|pro-public)\/.+/i, limiteurFormulairesPublics);
 app.use('/api/auth', authRoutes);
 // Badges : gérés depuis l'espace admin (/api/admin/badges), réservés aux admins
 app.use('/api/admin/badges', badgeRoutes);

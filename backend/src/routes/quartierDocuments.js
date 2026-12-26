@@ -1,5 +1,6 @@
 import express from 'express';
 import multer from 'multer';
+import { memoireVerifiee } from '../utils/fichierSur.js';
 import { authenticate } from '../middleware/auth.js';
 import QuartierDocument from '../models/QuartierDocument.js';
 import { uploadToR2, deleteFromR2 } from '../services/r2Storage.js';
@@ -12,7 +13,7 @@ const router = express.Router();
 router.use(authenticate);
 
 const upload = multer({
-  storage: multer.memoryStorage(),
+  storage: memoireVerifiee(),
   limits: { fileSize: 20 * 1024 * 1024 }, // 20MB max
   fileFilter: (req, file, cb) => {
     if (file.mimetype === 'application/pdf' || file.mimetype.startsWith('image/')) {

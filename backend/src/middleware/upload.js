@@ -1,6 +1,7 @@
 import multer from 'multer';
 import path from 'path';
 import fs from 'fs';
+import { refusFichier, typeSur } from '../utils/fichierSur.js';
 import { fileURLToPath } from 'url';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -14,7 +15,7 @@ if (!fs.existsSync(uploadsDir)) {
 }
 
 // Configuration du stockage
-const storage = multer.diskStorage({
+const disque = multer.diskStorage({
   destination: (req, file, cb) => {
     cb(null, uploadsDir);
   },
@@ -25,6 +26,25 @@ const storage = multer.diskStorage({
     cb(null, file.fieldname + '-' + uniqueSuffix + ext);
   }
 });
+
+// Contenu vérifié dès l'arrivée : un fichier refusé est aussitôt effacé du disque
+const storage = {
+  _handleFile(req, file, cb) {
+    disque._handleFile(req, file, async (err, infos) => {
+      if (err) return cb(err);
+      try {
+        const f = await fs.promises.open(infos.path);
+        const debut = Buffer.alloc(1024);
+        const { bytesRead } = await f.read(debut, 0, 1024, 0).finally(() => f.close());
+        const refus = refusFichier(debut.subarray(0, bytesRead), file);
+        if (!refus) return cb(null, { ...infos, mimetype: typeSur(file.mimetype) });
+        await fs.promises.unlink(infos.path).catch(() => {});
+        cb(Object.assign(new Error(refus), { status: 400 }));
+      } catch (e) { cb(e); }
+    });
+  },
+  _removeFile: (req, file, cb) => disque._removeFile(req, file, cb),
+};
 
 // Filtre des types de fichiers autorisés
 const fileFilter = (req, file, cb) => {

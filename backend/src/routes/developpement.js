@@ -1,5 +1,6 @@
 import express from 'express';
 import multer from 'multer';
+import { memoireVerifiee } from '../utils/fichierSur.js';
 import { authenticate, estAdminUtilisateur } from '../middleware/auth.js';
 import { sequelize } from '../config/database.js';
 import { notifier } from '../utils/notifier.js';
@@ -20,7 +21,7 @@ const router = express.Router();
 // Upload en mémoire — jamais sur le disque du serveur (effacé à chaque
 // redémarrage/redéploiement) — puis envoyé vers le stockage cloud.
 const uploadLogo = multer({
-  storage: multer.memoryStorage(),
+  storage: memoireVerifiee(),
   limits: { fileSize: 5 * 1024 * 1024 }, // 5MB max
   fileFilter: (req, file, cb) => {
     if (file.mimetype.startsWith('image/')) {
@@ -34,7 +35,7 @@ const uploadLogo = multer({
 // Média des actualités : photo ou courte vidéo (la durée max de 5s est vérifiée
 // côté client avant l'envoi — 20MB couvre largement une vidéo de 5 secondes).
 const uploadActuMedia = multer({
-  storage: multer.memoryStorage(),
+  storage: memoireVerifiee(),
   limits: { fileSize: 50 * 1024 * 1024 }, // 50MB max : une vidéo d'1 minute filmée au téléphone
   fileFilter: (req, file, cb) => {
     if (file.mimetype.startsWith('image/') || file.mimetype.startsWith('video/')) {

@@ -1,6 +1,6 @@
 -- Création du compte Super Admin (G7C7P7R7E7F7 7) et Sous-Admin (G0C0P0R0E0F0 0)
--- Mot de passe par défaut : admin1234  (à changer après la première connexion)
--- Hash bcrypt 6 rounds de "admin1234"
+-- Aucun mot de passe : « ! » ne correspond à rien, la connexion est impossible.
+-- Pour en mettre un : ADMIN_PASSWORD=… node backend/scripts/setup-local.mjs
 
 INSERT OR IGNORE INTO users (
   numero_h, password, type, role, is_active, is_verified,
@@ -9,14 +9,14 @@ INSERT OR IGNORE INTO users (
 ) VALUES
   (
     'G7C7P7R7E7F7 7',
-    '$2a$06$BrgKZw93neBE7sa44pwBn.R2LRqNg0g3efSjPDaNaV6DmsAfsv4Bm',
+    '!',
     'vivant', 'admin', 1, 1,
     'Super', 'Admin', 'MASCULIN', 'G7',
     datetime('now'), datetime('now')
   ),
   (
     'G0C0P0R0E0F0 0',
-    '$2a$06$BrgKZw93neBE7sa44pwBn.R2LRqNg0g3efSjPDaNaV6DmsAfsv4Bm',
+    '!',
     'vivant', 'admin', 1, 1,
     'Admin', 'Principal', 'MASCULIN', 'G0',
     datetime('now'), datetime('now')

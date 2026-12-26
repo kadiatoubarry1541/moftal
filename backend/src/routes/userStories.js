@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import multer from 'multer';
+import { memoireVerifiee } from '../utils/fichierSur.js';
 import { Op } from 'sequelize';
 import { sequelize } from '../config/database.js';
 import User from '../models/User.js';
@@ -12,7 +13,7 @@ import { priveDepuisFichier } from '../services/mediasPrives.js';
 
 // Stockage en mémoire → médias rangés à part (mediasPrives.js)
 const upload = multer({
-  storage: multer.memoryStorage(),
+  storage: memoireVerifiee(),
   limits: {
     fileSize: 20 * 1024 * 1024, // 20MB max
   },

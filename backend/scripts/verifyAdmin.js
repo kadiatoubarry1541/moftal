@@ -71,7 +71,7 @@ async function verifyAdmin() {
     console.log('🎉 Toutes les vérifications sont passées avec succès!');
     console.log('\n📝 Informations de connexion:');
     console.log(`   NumeroH: ${ADMIN_NUMERO_H}`);
-    console.log(`   Mot de passe: ${ADMIN_PASSWORD}\n`);
+    console.log(`   Mot de passe: (celui de ADMIN_PASSWORD)\n`);
     
     process.exit(0);
     

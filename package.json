@@ -13,7 +13,6 @@
     "build": "cd frontend && npm ci && npm run build"
   },
   "dependencies": {
-    "compression": "^1.8.1",
     "concurrently": "^8.2.0",
     "pptxgenjs": "^4.0.1"
   },

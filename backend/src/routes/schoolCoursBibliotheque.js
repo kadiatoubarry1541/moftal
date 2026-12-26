@@ -1,4 +1,5 @@
 import multer from 'multer';
+import { memoireVerifiee } from '../utils/fichierSur.js';
 import { sequelize } from '../config/database.js';
 import { authenticate } from '../middleware/auth.js';
 import { enforceGestionAccess } from '../middleware/gestionAccessGuard.js';
@@ -19,7 +20,7 @@ import { trouverOuPreparerPersonne } from '../services/comptesProvisoires.js';
 const FUSEAU = 'Africa/Conakry';
 const Q = sequelize.QueryTypes;
 const PDF_MAX = 25 * 1024 * 1024;
-const uploadPdf = multer({ storage: multer.memoryStorage(), limits: { fileSize: PDF_MAX } });
+const uploadPdf = multer({ storage: memoireVerifiee(), limits: { fileSize: PDF_MAX } });
 
 let tablesPretes = null;
 function preparerTables() {

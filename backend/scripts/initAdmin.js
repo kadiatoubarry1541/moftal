@@ -77,7 +77,7 @@ async function initAdmin() {
       console.log(`   Nom: ${existingAdmin.prenom} ${existingAdmin.nomFamille}`);
       console.log(`   Rôle: ${existingAdmin.role}`);
       console.log(`   Actif: ${existingAdmin.isActive ? 'Oui' : 'Non'}`);
-      console.log(`   Mot de passe: ${ADMIN_PASSWORD}`);
+      console.log(`   Mot de passe: (celui de ADMIN_PASSWORD)`);
       
     } else {
       // Créer le compte administrateur
@@ -105,7 +105,7 @@ async function initAdmin() {
       console.log(`   NumeroH: ${admin.numeroH}`);
       console.log(`   Nom: ${admin.prenom} ${admin.nomFamille}`);
       console.log(`   Rôle: ${admin.role}`);
-      console.log(`   Mot de passe: ${ADMIN_PASSWORD}`);
+      console.log(`   Mot de passe: (celui de ADMIN_PASSWORD)`);
     }
     
     console.log('\n🎉 Initialisation terminée avec succès!');

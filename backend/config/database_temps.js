@@ -16,7 +16,7 @@ if (urlTemps) {
   sequelizeTemps = new Sequelize(urlTemps, {
     dialect: 'postgres',
     logging: false,
-    dialectOptions: { ssl: { require: true, rejectUnauthorized: false } },
+    dialectOptions: { ssl: { require: true, rejectUnauthorized: process.env.DB_SSL_VERIFY === 'oui' } },
     pool: { max: 5, min: 0, acquire: 30000, idle: 10000 },
     define: { timestamps: true, underscored: true, freezeTableName: true }
   });
