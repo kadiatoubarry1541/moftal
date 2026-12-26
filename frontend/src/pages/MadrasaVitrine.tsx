@@ -7,6 +7,7 @@ import GaleriePhotosSite from "../components/ecole/GaleriePhotosSite";
 import { usePhotosSite } from "../utils/photosSite";
 import { getPhotoUrl } from "../utils/auth";
 import { useTraduction } from "../i18n/traduction";
+import { useEnteteEtablissement } from "../utils/entetePage";
 import type { EtablissementPublic, DonneesVitrine, EnseignantVitrine, ClasseVitrine } from "../types/vitrine";
 import BoutonRetour from "../components/BoutonRetour";
 
@@ -34,6 +35,7 @@ export default function MadrasaVitrine() {
   const navigate = useNavigate();
   const { tr } = useTraduction();
   const [madrasa, setMadrasa] = useState<EtablissementPublic | null>(null);
+  useEnteteEtablissement(madrasa?.name, madrasa?.description);
   const [data, setData]       = useState<DonneesVitrine<{ staff: EnseignantVitrine[]; halaqas: ClasseVitrine[]; matieres: string[] }> | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError]     = useState<string | null>(null);

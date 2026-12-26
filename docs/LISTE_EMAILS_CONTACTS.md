@@ -17,14 +17,8 @@
 
 ## APIP – Antennes régionales
 
-| Antenne | Email | Téléphone |
-|---------|-------|-----------|
-| **Labé** | diamilatou.diallo@apipguinee.com | +224 620 42 78 47 |
-| **Kankan** | balla.doumbouya@apipguinee.com | +224 622 01 50 29 |
-| **N'Zérékoré** | binta.balde@apipguinee.com | +224 620 56 72 11 |
-| **Mamou** | thiernosadou.barry@apipguinee.com | +224 625 44 64 12 |
-| **Kindia** | aye.diaby@apipguinee.com | +224 628 93 68 81 |
-| **Boké** | amara.kourouma@apipguinee.com | +224 623 21 70 45 |
+Labé, Kankan, N'Zérékoré, Mamou, Kindia, Boké : contacts directs retirés (personnes privées).
+Passer par l'adresse générale info@apip.gov.gn.
 
 ---
 

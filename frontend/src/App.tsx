@@ -25,6 +25,8 @@ import { cheminVitrineDepuisGestion, lireRetourGestion, ecrireRetourGestion } fr
 import { InvitationInstallerMoftal, AvertissementDoubleInstallation } from "./components/InstallAppButton";
 import { LangButton } from "./components/LangButton";
 import { useTraduction } from "./i18n/traduction";
+import { useEntetePage } from "./utils/entetePage";
+import DemandeAccordSuivi from "./components/DemandeAccordSuivi";
 
 // Page d'accueil — chargée immédiatement (première vue de l'utilisateur)
 import { Home } from "./pages/Home";
@@ -194,6 +196,7 @@ const Mairie = lazy(() => import("./pages/Mairie"));
 const Reseau = lazy(() => import("./pages/Reseau"));
 const Vendeurs = lazy(() => import("./pages/Vendeurs"));
 const Producteurs = lazy(() => import("./pages/Producteurs"));
+const PageIntrouvable = lazy(() => import("./pages/PageIntrouvable"));
 
 const LoadingBar = () => (
   <div className="fixed top-0 left-0 w-full h-1 z-[9999] bg-gray-200">
@@ -345,6 +348,7 @@ function App() {
       .catch(() => {});
   }, [currentUser?.numeroH]);
 
+  useEntetePage(pathname);
   const isGestionMode = pathname.startsWith("/gestion");
   // Espace d'un professionnel ouvert (/gestion-xxx/CODE) : son logo remplace celui de Moftal
   const proBrand = useProBrand();
@@ -459,6 +463,7 @@ function App() {
     {isLoggedIn && !isFullscreenPage && <InvitationInstallerMoftal />}
     {isLoggedIn && !isFullscreenPage && <InvitationNotifications />}
     {!isFullscreenPage && <AvertissementDoubleInstallation />}
+    {!isFullscreenPage && <DemandeAccordSuivi avecBarre={isLoggedIn} />}
     {/* Accueil connecté : une seule page, sans défiler, sur ordinateur comme sur
         téléphone — hauteur de l'écran ; les cartes Famille se resserrent si la place manque. */}
     <div className={`flex flex-col bg-stone-50 dark:bg-gray-900${!isFullscreenPage ? ' w-full min-h-dvh' : ''}${isHome ? ' h-dvh overflow-hidden' : ''}${isAccueilConnecte && !isFullscreenPage ? ' accueil-ecran' : ''}`} style={{ overflowX: isHome ? undefined : 'clip' }}>
@@ -932,7 +937,7 @@ function App() {
           <Route path="/gestion-imam-pro/:tenantCode"   element={<GestionImam />} />
           <Route path="/gestion-madrasa-v2/:tenantCode" element={<GestionEnseignement mode="madrasa" />} />
           <Route path="/gestion-ecole-v1/:tenantCode"   element={<GestionEnseignement mode="school" />} />
-          <Route path="*" element={<Navigate to="/" replace />} />
+          <Route path="*" element={<PageIntrouvable />} />
         </Routes>
         </Suspense>
       </main>

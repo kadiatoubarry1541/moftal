@@ -7,6 +7,7 @@ import { CouverturePhotoSite, GalerieVitrine } from "../components/PhotosVitrine
 import { usePhotosSite } from "../utils/photosSite";
 import EcrireAuSite from "../components/EcrireAuSite";
 import { useTraduction } from "../i18n/traduction";
+import { useEnteteEtablissement } from "../utils/entetePage";
 import type { EtablissementPublic, DonneesVitrine, ProjetOngVitrine, AnnonceVitrine } from "../types/vitrine";
 import BoutonRetour from "../components/BoutonRetour";
 
@@ -24,6 +25,7 @@ export default function NgoVitrine() {
   const navigate = useNavigate();
   const { tr } = useTraduction();
   const [ngo, setNgo]         = useState<EtablissementPublic | null>(null);
+  useEnteteEtablissement(ngo?.name, ngo?.description);
   const [data, setData]       = useState<DonneesVitrine<{ projects: ProjetOngVitrine[]; announcements: AnnonceVitrine[] }> | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError]     = useState<string | null>(null);

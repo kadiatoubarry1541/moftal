@@ -9,6 +9,7 @@ import { CouverturePhotoSite, GalerieVitrine } from "./PhotosVitrine";
 import { usePhotosSite } from "../utils/photosSite";
 import { getPhotoUrl } from "../utils/auth";
 import { useTraduction } from "../i18n/traduction";
+import { useEnteteEtablissement } from "../utils/entetePage";
 import type { AnnonceVitrine, ArticleVitrine, DonneesVitrine, EtablissementPublic } from "../types/vitrine";
 import BoutonRetour from "./BoutonRetour";
 
@@ -45,6 +46,7 @@ export default function VitrineSimple({ tenantCode, modele: m }: { tenantCode: s
   const navigate = useNavigate();
   const { tr } = useTraduction();
   const [pro, setPro] = useState<EtablissementPublic | null>(null);
+  useEnteteEtablissement(pro?.name, pro?.description);
   const [data, setData] = useState<DonneesVitrine<{ products: ArticleVitrine[]; services: ArticleVitrine[]; works: ArticleVitrine[]; announcements: AnnonceVitrine[] }> | null>(null);
   const [chargement, setChargement] = useState(true);
   const [erreur, setErreur] = useState<string | null>(null);

@@ -6,6 +6,7 @@ import LogoEtablissement from "../components/LogoEtablissement";
 import { CouverturePhotoSite, GalerieVitrine } from "../components/PhotosVitrine";
 import { usePhotosSite } from "../utils/photosSite";
 import { useTraduction } from "../i18n/traduction";
+import { useEnteteEtablissement } from "../utils/entetePage";
 import type { EtablissementPublic, StatsMairieVitrine } from "../types/vitrine";
 import type { AgentMairie } from "../types/mairie";
 import BoutonRetour from "../components/BoutonRetour";
@@ -35,6 +36,7 @@ export default function MaireVitrine() {
   const { tr } = useTraduction();
 
   const [mairie, setMairie]   = useState<EtablissementPublic | null>(null);
+  useEnteteEtablissement(mairie?.name, mairie?.description);
   const [agents, setAgents]   = useState<AgentMairie[]>([]);
   const [stats, setStats]     = useState<StatsMairieVitrine>({});
   const [loading, setLoading] = useState(true);

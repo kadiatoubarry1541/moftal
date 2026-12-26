@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=5.0, user-scalable=yes" />
     <meta name="theme-color" content="#065f46" />
-    <meta name="description" content="Les Enfants d'Adam - Plateforme guinéenne : famille & services, santé, éducation et solidarité." />
+    <meta name="description" content="Moftal réunit votre famille et les services de Guinée : arbre généalogique, écoles, cliniques, commerces, artisans, rendez-vous et solidarité." />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
     <meta name="mobile-web-app-capable" content="yes" />
@@ -20,6 +20,14 @@
       }
     </script>
     <meta name="robots" content="index, follow" />
+    <!-- Aperçu affiché quand on partage un lien du site -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Moftal" />
+    <meta property="og:locale" content="fr_FR" />
+    <meta property="og:title" content="Moftal — Famille, santé, éducation et services en Guinée" />
+    <meta property="og:description" content="Votre famille, les services et votre communauté, réunis au même endroit." />
+    <meta property="og:image" content="https://moftal.com/playstore/moftal-presentation-1024x500.png" />
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"Moftal","url":"https://moftal.com/","logo":"https://moftal.com/icon-moftal-512.png","email":"support@moftal.com"}</script>
 
     <!-- Favicon -->
     <link rel="icon" type="image/svg+xml" href="/logo-moftal.svg" />
@@ -41,6 +49,12 @@
           var proMatch = p.match(/^\/espace-pro\/([^/]+)/);
           var gestionMatch = p.match(/^(\/gestion-[^/]+\/([^/]+))/);
           var h = window.location.hostname;
+          // iPhone : nom court sous l'icône (le titre de la page est plus long)
+          if (!proMatch && !gestionMatch) {
+            var nomApp = document.createElement('meta');
+            nomApp.name = 'apple-mobile-web-app-title'; nomApp.content = 'Moftal';
+            document.head.appendChild(nomApp);
+          }
           var surMoftal = /(^|\.)moftal\.com$/.test(h) && h.indexOf('gestions.') !== 0;
           if (gestionMatch && surMoftal) {
             // L'app d'une gestion ne s'installe que depuis gestions.moftal.com : installée
@@ -88,8 +102,9 @@
       (function(){try{document.documentElement.classList.remove('dark');document.documentElement.classList.add('light');localStorage.setItem('theme','light');}catch(e){}})();
     </script>
 
-    <title>Moftal</title>
-    <!-- Suivi des erreurs : chargé sans bloquer l'affichage (réseau lent ou coupé = le site s'affiche quand même).
+    <title>Moftal — Famille, santé, éducation et services en Guinée</title>
+    <!-- Suivi des visites et des erreurs : chargé SEULEMENT si la personne a accepté
+         (components/DemandeAccordSuivi.tsx), et chargé sans bloquer l'affichage (réseau lent ou coupé = le site s'affiche quand même).
          Vie privée : l'enregistrement ne garde AUCUN texte de l'écran ni rien de ce que la
          personne tape (montants, soldes, messages, noms, mots de passe, photos → masqués :
          ils ne sont jamais envoyés), ni le contenu des échanges avec le serveur, ni le jeton de connexion.
@@ -108,8 +123,17 @@
           shouldCaptureIP: false
         });
       };
+      window.chargerSuivi = function () {
+        if (window.suiviCharge) return;
+        window.suiviCharge = true;
+        var s = document.createElement('script');
+        s.async = true; s.crossOrigin = 'anonymous';
+        s.src = 'https://cdn.logr-in.com/LogRocket.min.js';
+        s.onload = window.demarrerSuiviErreurs;
+        document.head.appendChild(s);
+      };
+      try { if (localStorage.getItem('accordSuivi') === 'oui') window.chargerSuivi(); } catch (e) {}
     </script>
-    <script async src="https://cdn.logr-in.com/LogRocket.min.js" crossorigin="anonymous" onload="window.demarrerSuiviErreurs && window.demarrerSuiviErreurs()"></script>
   </head>
   <body style="background-color:#ffffff;color-scheme:only light;">
     <div id="root" style="background-color:#ffffff;"></div>

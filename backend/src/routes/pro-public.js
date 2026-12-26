@@ -5,6 +5,7 @@ import { notifierMembreEtablissement } from '../utils/notificationsEtablissement
 import { ajouterRoutesPhotosPubliques } from './photosSiteEtablissement.js';
 import { fillTenantsFromAccounts } from '../utils/tenantSync.js';
 import { sequelize } from '../config/database.js';
+import { texteCourt, telephoneValide, dateValide } from '../utils/champsFormulaire.js';
 import { authenticate } from '../middleware/auth.js';
 import { ensureTenantExtraColumns } from './clinic-management.js';
 import { ensureEnrollRequestsTable, ensureSchoolReviewsTable } from './school-management.js';
@@ -391,8 +392,14 @@ router.post('/school/:tenantCode/enroll-request', async (req, res) => {
   try {
     const { tenantCode } = req.params;
     await ensureEnrollRequestsTable();
-    const { nom_enfant, date_naissance, niveau_souhaite, nom_parent, telephone_parent } = req.body;
+    const nom_enfant = texteCourt(req.body?.nom_enfant, 150);
+    const date_naissance = texteCourt(req.body?.date_naissance, 30);
+    const niveau_souhaite = texteCourt(req.body?.niveau_souhaite, 50);
+    const nom_parent = texteCourt(req.body?.nom_parent, 150);
+    const telephone_parent = texteCourt(req.body?.telephone_parent, 50);
     if (!nom_enfant || !telephone_parent) return res.status(400).json({ success: false, message: 'Nom de l\'enfant et téléphone requis.' });
+    if (!telephoneValide(telephone_parent)) return res.status(400).json({ success: false, message: 'Numéro de téléphone invalide.' });
+    if (date_naissance && !dateValide(date_naissance)) return res.status(400).json({ success: false, message: 'Date de naissance invalide.' });
     // Seulement pour une école qui existe et est active
     const [ecole] = await q(`SELECT tenant_code FROM management_tenants WHERE tenant_code = :code AND is_active = true LIMIT 1`, { code: tenantCode });
     if (!ecole) return res.status(404).json({ success: false, message: 'École introuvable.' });

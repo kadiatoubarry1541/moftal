@@ -17,7 +17,11 @@ const VITRINE = {
   transport: 'transport', mairie: 'mairie', vendor: 'vendeur', producer: 'producteur', beauty: 'beaute-vitrine',
   artisan: 'artisan', lawyer: 'juridique-vitrine', legal_advisor: 'juridique-vitrine', imam: 'imam',
 };
-const PAGES = ['/', '/services', '/professionnels', '/liste-professionnels', '/conditions-utilisation', '/politique-confidentialite'];
+// Pages lisibles sans compte seulement (les autres renvoient vers la connexion)
+const PAGES = ['/', '/services', '/professionnels', '/liste-professionnels', '/inscription-pro', '/ecoles', '/mosquee', '/transport',
+  '/immobilier', '/restaurants', '/beaute', '/juridique', '/artisans', '/commerce', '/entreprise', '/fournisseurs', '/vendeurs',
+  '/producteurs', '/journalistes', '/mairie', '/echange', '/famille/histoire', '/guide-entrepreneur', '/professeur-ia',
+  '/conditions-utilisation', '/politique-confidentialite'];
 
 const xml = (texte) => String(texte).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 

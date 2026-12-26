@@ -52,6 +52,17 @@ Si elle échoue, GitHub vous envoie un e-mail : il faut alors regarder l'onglet 
       Le script refuse d'écrire dans une base qui contient déjà des tables.
    4. Vérifier les données, puis mettre la nouvelle adresse dans `DATABASE_URL` sur Render.
 
+## Le site ne marche plus après une mise à jour (retour arrière)
+
+Les données ne sont jamais touchées par ces deux manœuvres.
+
+- **Le site** : GitHub → onglet **Actions** → « Retour arrière du site (en cas de problème) » →
+  *Run workflow* → écrire `OUI`. La version précédente revient en ligne.
+- **Le serveur** : Render → le service → **Events** → choisir la dernière mise en ligne qui
+  marchait → **Rollback**.
+
+Ensuite, corriger le code : le prochain envoi sur `main` remettra la nouvelle version en ligne.
+
 ## Médias privés de la famille (galerie, photos de famille, problèmes de la famille, messages de l'arbre, histoires, stories)
 
 Ils ne sont plus enregistrés en base64 dans les lignes : la ligne garde un repère

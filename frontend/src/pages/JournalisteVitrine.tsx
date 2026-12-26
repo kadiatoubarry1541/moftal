@@ -6,6 +6,7 @@ import LogoEtablissement from "../components/LogoEtablissement";
 import { CouverturePhotoSite, GalerieVitrine } from "../components/PhotosVitrine";
 import { usePhotosSite } from "../utils/photosSite";
 import { useTraduction } from "../i18n/traduction";
+import { useEnteteEtablissement } from "../utils/entetePage";
 import type { EtablissementPublic, DonneesVitrine, ArticlePresseVitrine, JournalisteVitrine } from "../types/vitrine";
 import BoutonRetour from "../components/BoutonRetour";
 
@@ -29,6 +30,7 @@ export default function JournalisteVitrine() {
   const navigate = useNavigate();
   const { tr } = useTraduction();
   const [media, setMedia]     = useState<EtablissementPublic | null>(null);
+  useEnteteEtablissement(media?.name, media?.description);
   const [data, setData]       = useState<DonneesVitrine<{ articles: ArticlePresseVitrine[]; reporters: JournalisteVitrine[] }> | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError]     = useState<string | null>(null);
