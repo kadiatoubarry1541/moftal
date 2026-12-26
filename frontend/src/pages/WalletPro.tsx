@@ -1,3 +1,4 @@
+import { useTraduction } from "../i18n/traduction";
 import BoutonRetour from '../components/BoutonRetour';
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
@@ -49,6 +50,7 @@ const STATUT_COLOR: Record<string, string> = {
 };
 
 export default function WalletPro() {
+  const { tr } = useTraduction()
   const navigate = useNavigate();
   const user = getSessionUser();
   const token = localStorage.getItem('token');
@@ -97,7 +99,7 @@ export default function WalletPro() {
       else setError(wData.message || 'Impossible de charger le Moftal Pay Pro');
       if (tData.success) setTransactions(tData.transactions || []);
     } catch {
-      setError('Erreur de connexion au serveur');
+      setError(tr("Erreur de connexion au serveur"));
     } finally {
       setLoading(false);
     }
@@ -140,7 +142,7 @@ export default function WalletPro() {
   function initierDepot(e: React.FormEvent) {
     e.preventDefault();
     const montant = parseInt(montantDepot);
-    if (!montant || montant < 1000) { alert('Montant minimum : 1 000 GNF'); return; }
+    if (!montant || montant < 1000) { alert(tr("Montant minimum : 1 000 GNF")); return; }
     setShowDepotPayment(true);
   }
 
@@ -157,7 +159,7 @@ export default function WalletPro() {
       <BoutonRetour forme="sombre" className="absolute top-3 left-2" />
       <div className="text-center">
         <div className="w-10 h-10 border-4 border-blue-600 border-t-transparent rounded-full animate-spin mx-auto mb-3" />
-        <p className="text-gray-500 text-sm">Chargement de votre Moftal Pay Pro...</p>
+        <p className="text-gray-500 text-sm">{tr("Chargement de votre Moftal Pay Pro...")}</p>
       </div>
     </div>
   );
@@ -166,18 +168,18 @@ export default function WalletPro() {
     <div className="min-h-screen flex items-center justify-center bg-gray-50 p-4">
       <div className="bg-white rounded-2xl shadow p-8 text-center max-w-sm w-full">
         <div className="text-5xl mb-3">💳</div>
-        <p className="text-indigo-700 font-black text-lg mb-2">Moftal Pay</p>
+        <p className="text-indigo-700 font-black text-lg mb-2">{tr("Moftal Pay")}</p>
         <p className="text-gray-600 text-sm mb-3">
-          Moftal Pay fait partie de la formule <strong>Visibilité + Gestion Interne</strong>.
+          {tr("Moftal Pay fait partie de la formule")}{" "}<strong>{tr("Visibilité + Gestion Interne")}</strong>.
         </p>
         <p className="text-gray-400 text-xs mb-5">
-          Vous pouvez changer de formule dans votre Espace Pro, onglet Paramètres.
+          {tr("Vous pouvez changer de formule dans votre Espace Pro, onglet Paramètres.")}
         </p>
         <button
           onClick={() => navigate(-1)}
           className="w-full py-3 rounded-xl font-bold text-white text-sm whitespace-nowrap shrink-0"
           style={{ background: 'linear-gradient(135deg,#1e3a5f,#2563eb)' }}>
-          ← Retour
+          {tr("← Retour")}
         </button>
       </div>
     </div>
@@ -187,16 +189,16 @@ export default function WalletPro() {
     <div className="min-h-screen flex items-center justify-center bg-gray-50 p-4">
       <div className="bg-white rounded-2xl shadow p-8 text-center max-w-sm w-full">
         <div className="text-4xl mb-3">⚠️</div>
-        <p className="text-red-600 font-bold mb-2">Accès refusé</p>
+        <p className="text-red-600 font-bold mb-2">{tr("Accès refusé")}</p>
         <p className="text-gray-500 text-sm mb-4">{error}</p>
         <p className="text-gray-400 text-xs mb-4">
-          Seuls les comptes professionnels enregistrés sur Moftal peuvent accéder à Moftal Pay.
+          {tr("Seuls les comptes professionnels enregistrés sur Moftal peuvent accéder à Moftal Pay.")}
         </p>
         <button
           onClick={() => navigate('/inscription-pro')}
           className="w-full py-3 rounded-xl font-bold text-white text-sm"
           style={{ background: 'linear-gradient(135deg,#1e3a5f,#2563eb)' }}>
-          Créer un compte professionnel
+          {tr("Créer un compte professionnel")}
         </button>
         <BoutonRetour className="mt-3" />
       </div>
@@ -209,13 +211,13 @@ export default function WalletPro() {
       <div className="px-4 pt-6 pb-4" style={{ background: 'linear-gradient(135deg,#1e3a5f,#2563eb)' }}>
         <div className="max-w-lg mx-auto">
           <div className="flex items-center gap-3 mb-4">
-            <button onClick={() => navigate(-1)} className="text-white/70 hover:text-white text-sm whitespace-nowrap shrink-0">← Retour</button>
+            <button onClick={() => navigate(-1)} className="text-white/70 hover:text-white text-sm whitespace-nowrap shrink-0">{tr("← Retour")}</button>
           </div>
           {comptes.length > 1 && (
             <select
               value={wallet?.proAccountId || ''}
               onChange={(e) => { setCompteChoisi(e.target.value); charger(e.target.value); }}
-              aria-label="Choisir l'établissement"
+              aria-label={tr("Choisir l'établissement")}
               className="w-full mb-4 px-3 py-2.5 rounded-xl bg-white text-gray-900 text-sm font-semibold"
             >
               {comptes.map((c) => <option key={c.id} value={c.id}>{c.nom}</option>)}
@@ -223,7 +225,7 @@ export default function WalletPro() {
           )}
           <div className="flex items-start justify-between gap-3">
             <div className="min-w-0 break-words">
-              <p className="text-blue-200 text-xs font-semibold tracking-wide uppercase">Moftal Pay Pro</p>
+              <p className="text-blue-200 text-xs font-semibold tracking-wide uppercase">{tr("Moftal Pay Pro")}</p>
               <h1 className="text-white font-black text-xl leading-tight mt-0.5">
                 {wallet?.nomPro || 'Moftal Pay Pro'}
               </h1>
@@ -237,15 +239,15 @@ export default function WalletPro() {
 
           {/* Solde principal */}
           <div className="mt-5 rounded-2xl p-4" style={{ background: 'rgba(255,255,255,0.12)' }}>
-            <p className="text-blue-200 text-xs mb-1">Solde disponible</p>
+            <p className="text-blue-200 text-xs mb-1">{tr("Solde disponible")}</p>
             <p className="text-white font-black text-3xl">{fmt(wallet?.solde || 0)}</p>
             <div className="flex gap-4 mt-3">
               <div>
-                <p className="text-blue-300 text-xs">Total reçu</p>
+                <p className="text-blue-300 text-xs">{tr("Total reçu")}</p>
                 <p className="text-white font-bold text-sm">{fmt(wallet?.totalRecu || 0)}</p>
               </div>
               <div>
-                <p className="text-blue-300 text-xs">Total retiré</p>
+                <p className="text-blue-300 text-xs">{tr("Total retiré")}</p>
                 <p className="text-white font-bold text-sm">{fmt(wallet?.totalRetire || 0)}</p>
               </div>
             </div>
@@ -257,13 +259,13 @@ export default function WalletPro() {
               onClick={() => { setShowDepot(!showDepot); setShowRetrait(false); }}
               className="flex-1 py-2.5 rounded-xl font-bold text-sm transition-all"
               style={{ background: showDepot ? '#fff' : 'rgba(255,255,255,0.2)', color: showDepot ? '#1e3a5f' : '#fff' }}>
-              ⬆️ Déposer
+              {tr("⬆️ Déposer")}
             </button>
             <button
               onClick={() => { setShowRetrait(!showRetrait); setShowDepot(false); }}
               className="flex-1 py-2.5 rounded-xl font-bold text-sm transition-all"
               style={{ background: showRetrait ? '#fff' : 'rgba(255,255,255,0.2)', color: showRetrait ? '#1e3a5f' : '#fff' }}>
-              ⬇️ Retirer
+              {tr("⬇️ Retirer")}
             </button>
           </div>
         </div>
@@ -274,26 +276,26 @@ export default function WalletPro() {
         {/* Formulaire Dépôt */}
         {showDepot && (
           <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-5">
-            <h3 className="font-bold text-gray-800 mb-1">Déposer de l'argent</h3>
+            <h3 className="font-bold text-gray-800 mb-1">{tr("Déposer de l'argent")}</h3>
             <p className="text-gray-400 text-xs mb-4">
-              Rechargez votre wallet via Orange Money, MTN MoMo ou carte bancaire.
+              {tr("Rechargez votre wallet via Orange Money, MTN MoMo ou carte bancaire.")}
             </p>
             <form onSubmit={initierDepot} className="space-y-3">
               <div>
-                <label className="text-xs font-bold text-gray-600 block mb-1">Montant (FG)</label>
+                <label className="text-xs font-bold text-gray-600 block mb-1">{tr("Montant (FG)")}</label>
                 <input
                   type="number" min="1000" step="1000" required
                   value={montantDepot} onChange={e => setMontantDepot(e.target.value)}
                   placeholder="Ex: 50000"
                   className="w-full rounded-xl border border-gray-200 px-4 py-2.5 text-sm outline-none focus:border-blue-400"
                 />
-                <p className="text-xs text-gray-400 mt-1">Minimum : 1 000 FG</p>
+                <p className="text-xs text-gray-400 mt-1">{tr("Minimum : 1 000 FG")}</p>
               </div>
               <button
                 type="submit"
                 className="w-full py-3 rounded-xl font-bold text-white text-sm disabled:opacity-50"
                 style={{ background: 'linear-gradient(135deg,#1e3a5f,#2563eb)' }}>
-                ⬆️ Payer →
+                {tr("⬆️ Payer →")}
               </button>
             </form>
           </div>
@@ -302,13 +304,13 @@ export default function WalletPro() {
         {/* Formulaire Retrait */}
         {showRetrait && (
           <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-5">
-            <h3 className="font-bold text-gray-800 mb-1">Retirer vers Orange Money</h3>
+            <h3 className="font-bold text-gray-800 mb-1">{tr("Retirer vers Orange Money")}</h3>
             <p className="text-gray-400 text-xs mb-4">
-              Votre demande sera examinée par un administrateur avant l'envoi de l'argent.
+              {tr("Votre demande sera examinée par un administrateur avant l'envoi de l'argent.")}
             </p>
             <form onSubmit={demanderRetrait} className="space-y-3">
               <div>
-                <label className="text-xs font-bold text-gray-600 block mb-1">Montant à retirer (FG)</label>
+                <label className="text-xs font-bold text-gray-600 block mb-1">{tr("Montant à retirer (FG)")}</label>
                 <input
                   type="number" min="10000" step="1000" required
                   value={montantRetrait} onChange={e => setMontantRetrait(e.target.value)}
@@ -318,7 +320,7 @@ export default function WalletPro() {
               </div>
               <div>
                 <label className="text-xs font-bold text-gray-600 block mb-1">
-                  Numéro Orange Money {wallet?.orangeMoneyNumero ? `(enregistré : ${wallet.orangeMoneyNumero})` : '(non enregistré)'}
+                  {tr("Numéro Orange Money")}{" "}{wallet?.orangeMoneyNumero ? `(enregistré : ${wallet.orangeMoneyNumero})` : tr("(non enregistré)")}
                 </label>
                 <input
                   type="tel"
@@ -326,7 +328,7 @@ export default function WalletPro() {
                   placeholder={wallet?.orangeMoneyNumero || 'Ex: 628000000'}
                   className="w-full rounded-xl border border-gray-200 px-4 py-2.5 text-sm outline-none focus:border-blue-400"
                 />
-                <p className="text-xs text-gray-400 mt-1">Laissez vide pour utiliser le numéro enregistré.</p>
+                <p className="text-xs text-gray-400 mt-1">{tr("Laissez vide pour utiliser le numéro enregistré.")}</p>
               </div>
               {retraitMsg && (
                 <div className={`rounded-xl px-4 py-3 text-sm font-bold ${
@@ -339,7 +341,7 @@ export default function WalletPro() {
                 type="submit" disabled={retraitLoading}
                 className="w-full py-3 rounded-xl font-bold text-white text-sm disabled:opacity-50"
                 style={{ background: 'linear-gradient(135deg,#1e3a5f,#2563eb)' }}>
-                {retraitLoading ? 'Traitement...' : '⬇️ Demander le retrait'}
+                {retraitLoading ? tr("Traitement...") : tr("⬇️ Demander le retrait")}
               </button>
             </form>
           </div>
@@ -350,10 +352,9 @@ export default function WalletPro() {
           <div className="flex items-start gap-3">
             <span className="text-2xl">💸</span>
             <div>
-              <p className="font-bold text-blue-900 text-sm">Paiements internes — Gratuits</p>
+              <p className="font-bold text-blue-900 text-sm">{tr("Paiements internes — Gratuits")}</p>
               <p className="text-blue-700 text-xs mt-0.5 leading-relaxed">
-                Les familles Moftal peuvent vous payer directement depuis leur Moftal Pay familial.
-                Ces transferts sont <strong>100% gratuits</strong> et instantanés.
+                {tr("Les familles Moftal peuvent vous payer directement depuis leur Moftal Pay familial. Ces transferts sont")}{" "}<strong>{tr("100% gratuits")}</strong>{" "}{tr("et instantanés.")}
               </p>
             </div>
           </div>
@@ -362,13 +363,13 @@ export default function WalletPro() {
         {/* Historique des transactions */}
         <div className="bg-white rounded-2xl shadow-sm border border-gray-100">
           <div className="px-5 py-4 border-b border-gray-50">
-            <h3 className="font-bold text-gray-800">Historique des transactions</h3>
+            <h3 className="font-bold text-gray-800">{tr("Historique des transactions")}</h3>
           </div>
           {transactions.length === 0 ? (
             <div className="px-5 py-8 text-center">
               <p className="text-4xl mb-2">📭</p>
-              <p className="text-gray-400 text-sm">Aucune transaction pour le moment.</p>
-              <p className="text-gray-300 text-xs mt-1">Les dépôts et paiements apparaîtront ici.</p>
+              <p className="text-gray-400 text-sm">{tr("Aucune transaction pour le moment.")}</p>
+              <p className="text-gray-300 text-xs mt-1">{tr("Les dépôts et paiements apparaîtront ici.")}</p>
             </div>
           ) : (
             <div className="divide-y divide-gray-50">
@@ -394,7 +395,7 @@ export default function WalletPro() {
                       )}
                       <div className="flex items-center justify-between mt-0.5">
                         <span className={`text-xs font-semibold ${STATUT_COLOR[t.statut] || 'text-gray-400'}`}>
-                          {t.statut === 'confirme' ? '✓ Confirmé' : t.statut === 'en_attente' ? '⏳ En attente' : '✗ Échoué'}
+                          {t.statut === 'confirme' ? tr("✓ Confirmé") : t.statut === 'en_attente' ? tr("⏳ En attente") : tr("✗ Échoué")}
                         </span>
                         <span className="text-xs text-gray-300">
                           {new Date(t.createdAt).toLocaleDateString('fr-GN', { day: '2-digit', month: 'short', year: 'numeric' })}
@@ -412,7 +413,7 @@ export default function WalletPro() {
         <button
           onClick={() => navigate('/mon-espace-pro')}
           className="w-full py-3 rounded-xl border-2 border-gray-200 font-semibold text-sm text-gray-500 hover:bg-gray-50 transition-all whitespace-nowrap shrink-0">
-          ← Retour à mon espace professionnel
+          {tr("← Retour à mon espace professionnel")}
         </button>
       </div>
 
