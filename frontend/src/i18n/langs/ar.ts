@@ -509,7 +509,6 @@ const ar: Record<string, string> = {
   'sante.emergency_label': 'الطوارئ:',
   'sante.services_label': 'الخدمات:',
   'sante.call_btn': 'اتصال',
-  'sante.route_btn': 'الاتجاهات',
   'sante.doctors_title': 'أطباء مؤهلون',
   'sante.years_experience': 'سنوات خبرة',
   'sante.specialties_label': 'التخصصات:',

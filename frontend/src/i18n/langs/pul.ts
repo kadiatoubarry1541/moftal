@@ -481,7 +481,6 @@ const pul: Record<string, string> = {
   'sante.emergency_label': 'Remmoo:',
   'sante.services_label': 'Golle:',
   'sante.call_btn': 'Noddu',
-  'sante.route_btn': 'Laawol',
   'sante.doctors_title': 'Dokotorɓe Ɓurɓe Anndude',
   'sante.years_experience': 'hitaande ganndal',
   'sante.specialties_label': 'Golle:',

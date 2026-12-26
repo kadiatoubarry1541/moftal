@@ -512,7 +512,6 @@ const en: Record<string, string> = {
   'sante.emergency_label': 'Emergency:',
   'sante.services_label': 'Services:',
   'sante.call_btn': 'Call',
-  'sante.route_btn': 'Directions',
   'sante.doctors_title': 'Qualified Doctors',
   'sante.years_experience': 'years of experience',
   'sante.specialties_label': 'Specialties:',

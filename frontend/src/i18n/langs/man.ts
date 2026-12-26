@@ -481,7 +481,6 @@ const man: Record<string, string> = {
   'sante.emergency_label': 'Kɔrɔtɔ :',
   'sante.services_label': 'Baaraw :',
   'sante.call_btn': 'A wele',
-  'sante.route_btn': 'Sira',
   'sante.doctors_title': 'Dɔkɔtɔrɔ Sɛbɛw',
   'sante.years_experience': 'san dɔnniya',
   'sante.specialties_label': 'Baaraw :',
