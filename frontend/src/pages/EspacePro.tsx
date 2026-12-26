@@ -2060,7 +2060,7 @@ export default function EspacePro() {
                   type="text"
                   value={retraitCoord}
                   onChange={e => setRetraitCoord(e.target.value)}
-                  placeholder="Orange Money ou compte bancaire pour le virement"
+                  placeholder={tr("Orange Money ou compte bancaire pour le virement")}
                   className="w-full rounded-xl border border-gray-200 px-4 py-2.5 text-sm outline-none focus:border-blue-400"
                 />
                 <textarea

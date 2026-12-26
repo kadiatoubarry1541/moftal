@@ -1,3 +1,4 @@
+import { useTraduction } from "../i18n/traduction";
 import { lazy, Suspense, useEffect, useState } from "react";
 
 const CarteLibre = lazy(() => import("./CarteLibre"));
@@ -18,6 +19,7 @@ interface CompteAVerifier {
 
 /** Admin : positions d'établissements dont le quartier GPS ne correspond pas à l'adresse déclarée. */
 export default function AdminPositionsAVerifier() {
+  const { tr } = useTraduction()
   const [comptes, setComptes] = useState<CompteAVerifier[]>([]);
   const [ouvert, setOuvert] = useState<string | null>(null);
   const [occupe, setOccupe] = useState<string | null>(null);
@@ -48,22 +50,22 @@ export default function AdminPositionsAVerifier() {
   if (!comptes.length) return null;
   return (
     <div className="bg-amber-50 rounded-2xl border border-amber-300 p-4">
-      <div className="font-bold text-amber-900 mb-1">📍 Positions à vérifier ({comptes.length})</div>
-      <p className="text-xs text-amber-800 mb-3">Le quartier trouvé par le GPS ne correspond pas à l'adresse déclarée par le pro.</p>
+      <div className="font-bold text-amber-900 mb-1">{tr("📍 Positions à vérifier (")}{comptes.length})</div>
+      <p className="text-xs text-amber-800 mb-3">{tr("Le quartier trouvé par le GPS ne correspond pas à l'adresse déclarée par le pro.")}</p>
       <div className="space-y-3">
         {comptes.map((c) => (
           <div key={c.id} className="bg-white rounded-xl border border-amber-200 p-3">
             <div className="font-semibold text-gray-900">{c.name}</div>
             <div className="text-xs text-gray-600 mt-0.5">
-              Adresse déclarée : <strong>{[c.address, c.city].filter(Boolean).join(", ") || "—"}</strong> · Quartier GPS : <strong>{c.quartierGps || "—"}</strong>
+              {tr("Adresse déclarée :")}{" "}<strong>{[c.address, c.city].filter(Boolean).join(", ") || "—"}</strong>{" "}{tr("· Quartier GPS :")}{" "}<strong>{c.quartierGps || "—"}</strong>
             </div>
-            {c.repere && <div className="text-xs text-gray-600 mt-0.5">Repère : {c.repere}</div>}
+            {c.repere && <div className="text-xs text-gray-600 mt-0.5">{tr("Repère :")}{" "}{c.repere}</div>}
             <div className="flex flex-wrap gap-2 mt-2">
               <button type="button" onClick={() => setOuvert(ouvert === c.id ? null : c.id)} className="px-3 py-1.5 rounded-lg bg-gray-100 text-sm font-semibold">
-                {ouvert === c.id ? "Fermer" : "Voir sur la carte"}
+                {ouvert === c.id ? tr("Fermer") : tr("Voir sur la carte")}
               </button>
               <button type="button" disabled={occupe === c.id} onClick={() => void valider(c.id)} className="px-3 py-1.5 rounded-lg bg-emerald-600 text-white text-sm font-semibold disabled:opacity-60">
-                ✓ Position correcte
+                {tr("✓ Position correcte")}
               </button>
             </div>
             {ouvert === c.id && (
@@ -71,7 +73,7 @@ export default function AdminPositionsAVerifier() {
                 <Suspense fallback={<div className="h-[220px] rounded-xl bg-gray-100 animate-pulse" />}>
                   <CarteLibre points={[{ id: c.id, latitude: c.latitude, longitude: c.longitude }]} hauteur={220} />
                 </Suspense>
-                {c.photoFacade && <img src={c.photoFacade} alt="Façade" className="w-full max-h-48 object-cover rounded-lg" />}
+                {c.photoFacade && <img src={c.photoFacade} alt={tr("Façade")} className="w-full max-h-48 object-cover rounded-lg" />}
               </div>
             )}
           </div>

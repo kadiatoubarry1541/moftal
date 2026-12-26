@@ -1,3 +1,4 @@
+import { useTraduction } from "../i18n/traduction";
 import { useCallback, useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { config } from "../config/api";
@@ -15,6 +16,7 @@ const METIERS: Record<string, string> = {
 };
 
 export default function AdminReseaux() {
+  const { tr } = useTraduction()
   const navigate = useNavigate();
   const [liste, setListe] = useState<Inscription[] | null>(null);
   const [maximum, setMaximum] = useState(3);
@@ -38,8 +40,8 @@ export default function AdminReseaux() {
     let reason: string | null = "";
     if (decision === "rejected") {
       reason = prompt(i.statut === "approved"
-        ? `Pourquoi retirer ${i.personne || i.nom} ? (décès, départ…)`
-        : `Pourquoi refuser ${i.personne || i.nom} ? (la personne verra ce motif)`);
+        ? tr("Pourquoi retirer {nom} ? (décès, départ…)", { nom: i.personne || i.nom })
+        : tr("Pourquoi refuser {nom} ? (la personne verra ce motif)", { nom: i.personne || i.nom }));
       if (reason === null) return;
     }
     setEnCours(`${i.source}${i.id}`);
@@ -47,7 +49,7 @@ export default function AdminReseaux() {
       const chemin = `/${i.source}/${i.id}`;
       let d = await appeler(chemin, "PUT", { decision, reason });
       if (d.limite) {
-        if (!confirm(`${d.message}\n\nLa limite normale est de ${maximum}. Accepter quand même cette personne (très grande mosquée) ?`)) { setEnCours(""); return; }
+        if (!confirm(`${d.message}\n\n${tr("La limite normale est de {n}. Accepter quand même cette personne (très grande mosquée) ?", { n: maximum })}`)) { setEnCours(""); return; }
         d = await appeler(chemin, "PUT", { decision, exception: true });
       }
       setMessage({ ok: true, texte: d.message });
@@ -61,21 +63,21 @@ export default function AdminReseaux() {
     <div className="min-h-screen bg-gray-50">
       <header className="bg-white border-b shadow-sm sticky top-0 z-10">
         <div className="max-w-3xl mx-auto px-4 min-h-14 py-1.5 flex items-center gap-3">
-          <button onClick={() => navigate(-1)} aria-label="Retour" className="w-10 h-10 rounded-lg text-gray-600 hover:bg-gray-100">←</button>
-          <h1 className="font-bold text-gray-800">🕌 Réseaux : imams et professionnels</h1>
+          <button onClick={() => navigate(-1)} aria-label={tr("Retour")} className="w-10 h-10 rounded-lg text-gray-600 hover:bg-gray-100">←</button>
+          <h1 className="font-bold text-gray-800">{tr("🕌 Réseaux : imams et professionnels")}</h1>
         </div>
       </header>
       <main className="max-w-3xl mx-auto px-4 py-6 space-y-4">
         <div className="flex flex-wrap gap-2">
           {ONGLETS.map(([id, nom]) => (
             <button key={id} onClick={() => setOnglet(id)} className={`px-4 py-2 rounded-lg text-sm font-semibold ${onglet === id ? "bg-indigo-600 text-white" : "bg-white border border-gray-200 text-gray-700"}`}>
-              {nom} ({(liste || []).filter((i) => i.statut === id).length})
+              {tr(nom)} ({(liste || []).filter((i) => i.statut === id).length})
             </button>
           ))}
         </div>
         {message && <p role="status" className={`rounded-lg p-3 text-sm font-medium ${message.ok ? "bg-green-50 text-green-800" : "bg-red-50 text-red-700"}`}>{message.texte}</p>}
-        {!liste ? !message && <p className="text-center text-gray-500 py-10">Chargement…</p>
-          : visibles.length === 0 ? <p className="bg-white rounded-xl border border-gray-200 p-8 text-center text-gray-500">Personne ici pour le moment.</p>
+        {!liste ? !message && <p className="text-center text-gray-500 py-10">{tr("Chargement…")}</p>
+          : visibles.length === 0 ? <p className="bg-white rounded-xl border border-gray-200 p-8 text-center text-gray-500">{tr("Personne ici pour le moment.")}</p>
           : visibles.map((i) => (
             <article key={`${i.source}${i.id}`} className="bg-white rounded-xl border border-gray-200 p-4 space-y-2">
               <div className="flex items-center gap-3">
@@ -90,13 +92,13 @@ export default function AdminReseaux() {
               <p className="text-xs text-gray-500 break-words">{[i.telephone, i.numero_h].filter(Boolean).join(" · ")}</p>
               {!!i.dejaImams?.length && (
                 <p className={`rounded-lg p-2 text-sm ${i.dejaImams.length >= maximum ? "bg-red-50 text-red-700 font-semibold" : "bg-gray-50 text-gray-700"}`}>
-                  {i.dejaImams.length >= maximum ? "⚠️ " : ""}Imams déjà validés dans cette mosquée ({i.dejaImams.length} sur {maximum}) : {i.dejaImams.join(", ")}
+                  {i.dejaImams.length >= maximum ? "⚠️ " : ""}{tr("Imams déjà validés dans cette mosquée (")}{i.dejaImams.length}{" "}{tr("sur")}{" "}{maximum}) : {i.dejaImams.join(", ")}
                 </p>
               )}
-              {i.statut === "rejected" && i.motif && <p className="text-sm text-red-700">Motif : {i.motif}</p>}
+              {i.statut === "rejected" && i.motif && <p className="text-sm text-red-700">{tr("Motif :")}{" "}{i.motif}</p>}
               <div className="flex flex-wrap gap-2 pt-1">
-                {i.statut !== "approved" && <button disabled={enCours === `${i.source}${i.id}`} onClick={() => decider(i, "approved")} className="bg-green-600 hover:bg-green-700 text-white font-semibold px-4 py-2 rounded-lg disabled:opacity-50">✅ Valider</button>}
-                {i.statut !== "rejected" && <button disabled={enCours === `${i.source}${i.id}`} onClick={() => decider(i, "rejected")} className="bg-red-50 hover:bg-red-100 text-red-700 font-semibold px-4 py-2 rounded-lg disabled:opacity-50">{i.statut === "approved" ? "Retirer" : "Refuser"}</button>}
+                {i.statut !== "approved" && <button disabled={enCours === `${i.source}${i.id}`} onClick={() => decider(i, "approved")} className="bg-green-600 hover:bg-green-700 text-white font-semibold px-4 py-2 rounded-lg disabled:opacity-50">{tr("✅ Valider")}</button>}
+                {i.statut !== "rejected" && <button disabled={enCours === `${i.source}${i.id}`} onClick={() => decider(i, "rejected")} className="bg-red-50 hover:bg-red-100 text-red-700 font-semibold px-4 py-2 rounded-lg disabled:opacity-50">{i.statut === "approved" ? tr("Retirer") : tr("Refuser")}</button>}
               </div>
             </article>
           ))}

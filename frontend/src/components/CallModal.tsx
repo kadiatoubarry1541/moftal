@@ -267,7 +267,7 @@ export default function CallModal({ socket, currentUser, outgoingCall, incomingC
           </div>
           <p className="text-white text-xl font-bold">{remoteName}</p>
           <p className="text-gray-400 text-sm mt-1">
-            {callState === 'calling' && (enCommunication ? 'Connexion...' : 'Appel en cours...')}
+            {callState === 'calling' && (enCommunication ? tr("Connexion...") : tr("Appel en cours..."))}
             {callState === 'receiving' && 'Appel entrant'}
             {callState === 'connected' && formatDuration(duration)}
             {callState === 'ended' && 'Appel terminé'}
