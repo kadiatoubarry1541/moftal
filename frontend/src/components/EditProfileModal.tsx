@@ -1,4 +1,4 @@
-import { apercuFichier } from "../utils/apercuFichier";
+import { apercuFichier, photoEnregistree } from "../utils/apercuFichier";
 import { useTraduction } from "../i18n/traduction";
 import { useState, useEffect, useRef, useMemo } from "react";
 import { useNavigate } from "react-router-dom";
@@ -645,7 +645,7 @@ export default function EditProfileModal({
             <div className="grid grid-cols-2 gap-3 mb-3">
               <div className="text-center">
                 {vitrinePhoto1Preview ? (
-                  <img src={vitrinePhoto1File ? apercuFichier(vitrinePhoto1Preview) : getPhotoUrl(userData.vitrinePhoto1) || undefined} alt={tr("Photo vitrine 1")} className="w-full h-28 object-cover rounded-lg border border-emerald-200 mb-1" />
+                  <img src={vitrinePhoto1File ? apercuFichier(vitrinePhoto1Preview) : photoEnregistree(userData.vitrinePhoto1)} alt={tr("Photo vitrine 1")} className="w-full h-28 object-cover rounded-lg border border-emerald-200 mb-1" />
                 ) : (
                   <div className="w-full h-28 rounded-lg border border-dashed border-emerald-300 bg-white flex items-center justify-center text-xs text-gray-400 mb-1">{tr("Photo 1")}</div>
                 )}
@@ -656,7 +656,7 @@ export default function EditProfileModal({
               </div>
               <div className="text-center">
                 {vitrinePhoto2Preview ? (
-                  <img src={vitrinePhoto2File ? apercuFichier(vitrinePhoto2Preview) : getPhotoUrl(userData.vitrinePhoto2) || undefined} alt={tr("Photo vitrine 2")} className="w-full h-28 object-cover rounded-lg border border-emerald-200 mb-1" />
+                  <img src={vitrinePhoto2File ? apercuFichier(vitrinePhoto2Preview) : photoEnregistree(userData.vitrinePhoto2)} alt={tr("Photo vitrine 2")} className="w-full h-28 object-cover rounded-lg border border-emerald-200 mb-1" />
                 ) : (
                   <div className="w-full h-28 rounded-lg border border-dashed border-emerald-300 bg-white flex items-center justify-center text-xs text-gray-400 mb-1">{tr("Photo 2")}</div>
                 )}
