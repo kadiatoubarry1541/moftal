@@ -4,6 +4,9 @@
  * Préfixe : /api/pro-network/:type
  */
 
+import { refusContact } from '../utils/filtreContacts.js';
+import { estUrgence } from '../utils/contactsPro.js';
+import { demanderValidation, memeMosquee, EN_ATTENTE } from '../utils/reseauxValides.js';
 import express from 'express';
 import { notifierUtilisateur } from '../utils/notificationsEtablissement.js';
 import { sequelize } from '../config/database.js';
@@ -25,17 +28,36 @@ function validateType(req, res, next) {
   next();
 }
 
+/** Réservé à un professionnel validé par l'admin dans ce réseau. */
+async function proValide(req, res, next) {
+  const [r] = await sequelize.query(
+    `SELECT 1 FROM pro_network_profiles WHERE numero_h = :nh AND pro_type = :type AND statut = 'approved' AND is_active = true`,
+    { replacements: { nh: req.userId, type: req.params.type } });
+  if (!r.length) return res.status(403).json({ success: false, message: EN_ATTENTE });
+  next();
+}
+
 // ── Profil ─────────────────────────────────────────────────────────────────────
 
 router.post('/:type/register', authenticate, validateType, async (req, res) => {
-  const { nom_structure, adresse, quartier, ville, pays, bio } = req.body;
   const { type } = req.params;
+  const texte = (v, max) => String(v ?? '').trim().slice(0, max);
+  const b = req.body || {};
+  const f = { nom: texte(b.nom_structure, 255), adr: texte(b.adresse, 255), qrt: texte(b.quartier, 100), vil: texte(b.ville, 100), pays: texte(b.pays, 100), bio: texte(b.bio, 2000) };
   const numeroH = req.userId;
-  if (!nom_structure || !ville) return res.status(400).json({ message: 'Nom et ville requis.' });
+  // Un imam s'inscrit dans le Réseau des Imams, où sa mosquée est vérifiée
+  if (type === 'imam') return res.status(400).json({ success: false, message: 'Inscrivez-vous dans le Réseau des Imams.' });
+  if (!f.nom || !f.vil) return res.status(400).json({ success: false, message: 'Nom et ville requis.' });
+  const refus = estUrgence(type) ? null : refusContact(f.nom, f.adr, f.qrt, f.vil, f.bio);
+  if (refus) return res.status(400).json({ success: false, message: refus });
   try {
+    const [[avant]] = await sequelize.query(
+      'SELECT statut, nom_structure AS nom, quartier, ville, pays FROM pro_network_profiles WHERE numero_h = :nh AND pro_type = :type', { replacements: { nh: numeroH, type } });
+    const garde = avant?.statut === 'approved' && memeMosquee(avant, { nom: f.nom, quartier: f.qrt, ville: f.vil, pays: f.pays });
+    const statut = garde ? 'approved' : 'pending';
     const [rows] = await sequelize.query(
-      `INSERT INTO pro_network_profiles (numero_h, pro_type, nom_structure, adresse, quartier, ville, pays, bio)
-       VALUES (:nh, :type, :nom, :adr, :qrt, :vil, :pays, :bio)
+      `INSERT INTO pro_network_profiles (numero_h, pro_type, nom_structure, adresse, quartier, ville, pays, bio, statut)
+       VALUES (:nh, :type, :nom, :adr, :qrt, :vil, :pays, :bio, :statut)
        ON CONFLICT (numero_h, pro_type) DO UPDATE SET
          nom_structure = EXCLUDED.nom_structure,
          adresse       = EXCLUDED.adresse,
@@ -43,11 +65,17 @@ router.post('/:type/register', authenticate, validateType, async (req, res) => {
          ville         = EXCLUDED.ville,
          pays          = EXCLUDED.pays,
          bio           = EXCLUDED.bio,
+         statut        = EXCLUDED.statut,
+         motif         = NULL,
          updated_at    = NOW()
        RETURNING *`,
-      { replacements: { nh: numeroH, type, nom: nom_structure, adr: adresse || '', qrt: quartier || '', vil: ville, pays: pays || '', bio: bio || '' } }
+      { replacements: { nh: numeroH, type, ...f, statut } }
     );
-    res.json({ success: true, profile: rows[0] });
+    const { prenom, nomFamille, photo } = req.user;
+    if (statut === 'pending' && avant?.statut !== 'pending') {
+      await demanderValidation({ numeroH, personne: [prenom, nomFamille].filter(Boolean).join(' '), nom: f.nom, quartier: f.qrt, ville: f.vil, pays: f.pays });
+    }
+    res.json({ success: true, profile: { ...rows[0], prenom, nom_famille: nomFamille, photo } });
   } catch (err) { res.status(500).json({ message: err.message }); }
 });
 
@@ -77,7 +105,7 @@ router.get('/:type/members', authenticate, validateType, async (req, res) => {
                WHERE cm.pro_numero_h = p.numero_h AND cm.pro_type = p.pro_type AND cm.is_active = true) AS nb_membres
        FROM pro_network_profiles p
        LEFT JOIN users u ON u.numero_h = p.numero_h
-       WHERE p.pro_type = :type AND p.is_active = true
+       WHERE p.pro_type = :type AND p.is_active = true AND p.statut = 'approved'
        ${search ? "AND (p.nom_structure ILIKE :s OR p.quartier ILIKE :s OR p.ville ILIKE :s)" : ""}
        ORDER BY p.ville, p.nom_structure`,
       { replacements: { type: req.params.type, s: `%${search}%` } }
@@ -88,12 +116,16 @@ router.get('/:type/members', authenticate, validateType, async (req, res) => {
 
 // ── Connexions pair ↔ pair ─────────────────────────────────────────────────────
 
-router.post('/:type/connect/:targetNh', authenticate, validateType, async (req, res) => {
+router.post('/:type/connect/:targetNh', authenticate, validateType, proValide, async (req, res) => {
   const from = req.userId;
   const to   = req.params.targetNh;
   const { type } = req.params;
   if (from === to) return res.status(400).json({ message: 'Impossible de vous connecter à vous-même.' });
   try {
+    const [cible] = await sequelize.query(
+      `SELECT 1 FROM pro_network_profiles WHERE numero_h = :to AND pro_type = :type AND statut = 'approved' AND is_active = true`,
+      { replacements: { to, type } });
+    if (!cible.length) return res.status(404).json({ message: 'Professionnel introuvable.' });
     await sequelize.query(
       `INSERT INTO pro_connections (from_numero_h, to_numero_h, pro_type, statut)
        VALUES (:from, :to, :type, 'pending')
@@ -105,14 +137,15 @@ router.post('/:type/connect/:targetNh', authenticate, validateType, async (req, 
   } catch (err) { res.status(500).json({ message: err.message }); }
 });
 
-router.put('/:type/connect/:fromNh/accept', authenticate, validateType, async (req, res) => {
+router.put('/:type/connect/:fromNh/accept', authenticate, validateType, proValide, async (req, res) => {
   const { type, fromNh } = req.params;
   const to = req.userId;
-  await sequelize.query(
+  const [demande] = await sequelize.query(
     `UPDATE pro_connections SET statut = 'accepted'
-     WHERE from_numero_h = :from AND to_numero_h = :to AND pro_type = :type`,
+     WHERE from_numero_h = :from AND to_numero_h = :to AND pro_type = :type RETURNING id`,
     { replacements: { from: fromNh, to, type } }
   );
+  if (!demande.length) return res.status(404).json({ success: false, message: 'Demande introuvable.' });
   await sequelize.query(
     `INSERT INTO pro_connections (from_numero_h, to_numero_h, pro_type, statut)
      VALUES (:to, :from, :type, 'accepted')
@@ -122,7 +155,7 @@ router.put('/:type/connect/:fromNh/accept', authenticate, validateType, async (r
   res.json({ success: true });
 });
 
-router.get('/:type/connections', authenticate, validateType, async (req, res) => {
+router.get('/:type/connections', authenticate, validateType, proValide, async (req, res) => {
   try {
     const { type } = req.params;
     const [connections] = await sequelize.query(
@@ -148,7 +181,7 @@ router.get('/:type/connections', authenticate, validateType, async (req, res) =>
 
 // ── Communauté (followers/membres) ────────────────────────────────────────────
 
-router.get('/:type/community', authenticate, validateType, async (req, res) => {
+router.get('/:type/community', authenticate, validateType, proValide, async (req, res) => {
   try {
     const [members] = await sequelize.query(
       `SELECT m.*, u.prenom, u.nom_famille, u.photo
@@ -158,7 +191,8 @@ router.get('/:type/community', authenticate, validateType, async (req, res) => {
        ORDER BY m.joined_at DESC`,
       { replacements: { nh: req.userId, type: req.params.type } }
     );
-    res.json({ members, total: members.length });
+    // Le numéro d'un membre n'est jamais donné : on lui écrit dans Moftal
+    res.json({ members: members.map(({ telephone: _t, ...m }) => m), total: members.length });
   } catch (err) { res.status(500).json({ message: err.message }); }
 });
 
@@ -166,7 +200,7 @@ router.post('/:type/community/join/:proNh', authenticate, validateType, async (r
   const { type, proNh } = req.params;
   const memberNh = req.userId;
   const [pro] = await sequelize.query(
-    `SELECT * FROM pro_network_profiles WHERE numero_h = :nh AND pro_type = :type AND is_active = true`,
+    `SELECT * FROM pro_network_profiles WHERE numero_h = :nh AND pro_type = :type AND is_active = true AND statut = 'approved'`,
     { replacements: { nh: proNh, type } }
   );
   if (!pro.length) return res.status(404).json({ message: 'Professionnel introuvable.' });
@@ -200,10 +234,12 @@ router.delete('/:type/community/leave/:proNh', authenticate, validateType, async
 
 // ── Annonces (broadcast à la communauté) ──────────────────────────────────────
 
-router.post('/:type/announcement', authenticate, validateType, async (req, res) => {
+router.post('/:type/announcement', authenticate, validateType, proValide, async (req, res) => {
   const { titre, contenu, date_annonce } = req.body;
   const { type } = req.params;
   if (!contenu) return res.status(400).json({ message: 'Contenu requis.' });
+  const refus = estUrgence(type) ? null : refusContact(titre, contenu);
+  if (refus) return res.status(400).json({ success: false, message: refus });
   try {
     const [rows] = await sequelize.query(
       `INSERT INTO pro_announcements (pro_numero_h, pro_type, titre, contenu, date_annonce)
@@ -215,7 +251,7 @@ router.post('/:type/announcement', authenticate, validateType, async (req, res) 
   } catch (err) { res.status(500).json({ message: err.message }); }
 });
 
-router.post('/:type/announcement/:id/send', authenticate, validateType, async (req, res) => {
+router.post('/:type/announcement/:id/send', authenticate, validateType, proValide, async (req, res) => {
   const { type } = req.params;
   const proNh = req.userId;
   const [anns] = await sequelize.query(

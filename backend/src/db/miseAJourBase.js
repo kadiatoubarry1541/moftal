@@ -2422,6 +2422,8 @@ async function initAllTables() {
         "created_at" TIMESTAMP DEFAULT NOW()
       );
     `).catch(() => {});
+    // Validation par l'admin : personne n'est visible avant son accord
+    await sequelize.query(`ALTER TABLE "imam_network_profiles" ADD COLUMN IF NOT EXISTS "statut" VARCHAR(20) NOT NULL DEFAULT 'pending', ADD COLUMN IF NOT EXISTS "motif" TEXT;`);
     console.log('✅ Tables réseau des imams prêtes');
   } catch (err) {
     console.warn('⚠️ initAllTables [imam-network]:', err.message);
@@ -2479,6 +2481,7 @@ async function initAllTables() {
         "created_at"   TIMESTAMP    DEFAULT NOW()
       );
     `).catch(() => {});
+    await sequelize.query(`ALTER TABLE "pro_network_profiles" ADD COLUMN IF NOT EXISTS "statut" VARCHAR(20) NOT NULL DEFAULT 'pending', ADD COLUMN IF NOT EXISTS "motif" TEXT;`);
     console.log('✅ Tables réseau professionnel générique prêtes');
   } catch (err) {
     console.warn('⚠️ initAllTables [pro-network]:', err.message);

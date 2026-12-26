@@ -1014,7 +1014,7 @@ export default function Education() {
                         <h4 className="font-semibold text-gray-900 mb-2">{t('education.interactive_exercises_title')}</h4>
                         <p className="text-gray-600 text-sm mb-4">{t('education.interactive_exercises_desc')}</p>
                         <button
-                          onClick={() => alert('Les exercices interactifs arrivent bientôt.')}
+                          onClick={() => navigate('/professeur-ia')}
                           className="w-full bg-blue-600 hover:bg-blue-700 text-white py-2 px-4 rounded text-sm"
                         >
                           {t('education.ai_start_btn')}
