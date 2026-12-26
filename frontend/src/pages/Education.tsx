@@ -608,7 +608,7 @@ export default function Education() {
                   if (tab.id === 'inscription-suivi') setInscriptionStep('button');
                 }
               }}
-              className={`flex flex-col items-center justify-center gap-1 px-1 py-1.5 sm:px-4 sm:py-3 rounded-lg font-medium text-[9px] sm:text-sm transition-all ${
+              className={`flex flex-col items-center justify-center gap-1 px-1 py-1.5 sm:px-4 sm:py-3 rounded-lg font-medium text-[10.5px] leading-tight sm:text-sm transition-all ${
                 activeTab === tab.id
                   ? 'bg-blue-500 text-white shadow-md'
                   : 'bg-gray-100 text-gray-600 hover:bg-gray-200'

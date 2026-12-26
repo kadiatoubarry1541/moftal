@@ -111,7 +111,7 @@ export function ArbreGenealogique({ userData, cercleCounts, treeHidden = [], onT
   // Arbre complet : 40 % par défaut. Accueil : 100 % = tout l'arbre tient à l'écran.
   const zoomDepart = vue === 'accueil' ? 1 : 0.4
   const [zoom, setZoom] = useState(zoomDepart)
-  // Accueil : place disponible pour l'arbre (largeur du cadre, hauteur jusqu'au bas visible)
+  // Place disponible pour l'arbre (largeur du cadre ; accueil : aussi la hauteur jusqu'au bas visible)
   const [place, setPlace] = useState({ largeur: 0, hauteur: 0 })
   // Conteneur de l'arbre : l'arbre est toujours centré à l'écran
   const arbreScrollRef = useRef<HTMLDivElement>(null)
@@ -120,7 +120,18 @@ export function ArbreGenealogique({ userData, cercleCounts, treeHidden = [], onT
 
   useLayoutEffect(() => {
     const el = arbreScrollRef.current
-    if (vue !== 'accueil' || !el) return
+    if (!el) return
+    if (vue !== 'accueil') {
+      const suivre = () => {
+        const style = getComputedStyle(el)
+        const largeur = el.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight)
+        setPlace(p => (Math.abs(p.largeur - largeur) < 1 ? p : { largeur, hauteur: 0 }))
+      }
+      suivre()
+      const ro = new ResizeObserver(suivre)
+      ro.observe(el)
+      return () => ro.disconnect()
+    }
     // La zone de l'accueil qui défile : l'arbre doit tenir dedans, sans pousser
     let zone: HTMLElement | null = el.parentElement
     while (zone && !/auto|scroll/.test(getComputedStyle(zone).overflowY)) zone = zone.parentElement
@@ -159,6 +170,18 @@ export function ArbreGenealogique({ userData, cercleCounts, treeHidden = [], onT
     const id = requestAnimationFrame(centrer)
     return () => cancelAnimationFrame(id)
   }, [zoom, place, familyMembers.length])
+  // Un prénom long reste dans sa case : le texte se resserre juste ce qu'il faut
+  useLayoutEffect(() => {
+    arbreScrollRef.current?.querySelectorAll<SVGTextElement>('.tree-svg text:not([text-anchor])').forEach(texte => {
+      texte.removeAttribute('textLength')
+      texte.removeAttribute('lengthAdjust')
+      const place = 100 // case de 160 : 54 à 58 pour la photo, puis le bord
+      if (texte.getComputedTextLength() > place) {
+        texte.setAttribute('textLength', String(place))
+        texte.setAttribute('lengthAdjust', 'spacingAndGlyphs')
+      }
+    })
+  })
   const navigate = useNavigate()
   // Petits-enfants RÉELS : liens parent-enfant confirmés (cross-comptes), un
   // par enfant G2, chargés depuis /api/parent-child/children-of/:numeroH —
@@ -1603,7 +1626,9 @@ export function ArbreGenealogique({ userData, cercleCounts, treeHidden = [], onT
         const SVG_VISIBLE_HT = SVG_H - SVG_TOP_T
         // Accueil : l'arbre entier tient dans la place disponible, centré ; le zoom part de là.
         // Tablette, ordinateur : il grandit pour remplir l'écran (2,2 fois au plus)
-        const echelle = !reduit ? zoom
+        // Arbre complet, vue globale : un petit arbre se resserre un peu pour tenir en entier
+        const echelle = !reduit
+          ? (zoom === zoomDepart && place.largeur ? Math.min(zoom, Math.max(0.3, place.largeur / SVG_WT)) : zoom)
           : zoom * Math.min(2.2, (place.largeur || 320) / SVG_WT, (place.hauteur || 320) / SVG_VISIBLE_HT)
         const caseOncle = (o: CaseOncle, x: number) => renderSVGNode(
           o.genre, x, 190, o.prenom, o.numeroH, o.relation === 'tante' ? 'Tante' : 'Oncle',

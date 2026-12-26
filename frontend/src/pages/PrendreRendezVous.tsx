@@ -1,3 +1,4 @@
+import { estLienMessagerie } from "../utils/lienMessagerie";
 import { useState, useEffect, useRef } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import LogoEtablissement from "../components/LogoEtablissement";
@@ -167,8 +168,7 @@ export default function PrendreRendezVous() {
   if (!account) return <div className="min-h-screen bg-gray-50 dark:bg-gray-900 flex flex-col items-center justify-center gap-4"><div className="text-red-500">{tr("Établissement non trouvé")}</div><BoutonRetour secours="/services" /></div>;
 
   const typeInfo = TYPE_LABELS[account.type] || { label: account.type, icon: "📄" };
-  const websiteMatch = account.description?.match(/https?:\/\/[^\s]+/);
-  const websiteUrl = websiteMatch ? websiteMatch[0] : "";
+  const websiteUrl = (account.description?.match(/https?:\/\/[^\s]+/g) || []).find(l => !estLienMessagerie(l)) || "";
 
   // === Succès ===
   if (mode === "done") {
@@ -196,12 +196,12 @@ export default function PrendreRendezVous() {
     <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
       <div className="max-w-2xl mx-auto px-4 py-6">
         {/* Header */}
-        <div className="flex items-center gap-3 mb-6">
+        <div className="flex flex-wrap items-center gap-3 mb-6">
           <button onClick={() => mode === "choose" ? navigate(-1) : setMode("choose")} className="min-h-[44px] px-4 py-2 bg-gray-100 dark:bg-gray-700 hover:bg-gray-200 dark:hover:bg-gray-600 rounded-lg text-gray-700 dark:text-gray-200 font-medium transition-colors whitespace-nowrap shrink-0">
             {tr("← Retour")}
           </button>
           <span className="text-2xl">{typeInfo.icon}</span>
-          <div>
+          <div className="w-full sm:w-auto sm:flex-1 min-w-0">
             <h1 className="text-lg sm:text-xl font-bold text-gray-900 dark:text-gray-100">{account.name}</h1>
             <p className="text-sm text-gray-500">{tr(typeInfo.label)} • {account.city}</p>
           </div>

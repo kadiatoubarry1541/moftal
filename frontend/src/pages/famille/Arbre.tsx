@@ -684,7 +684,7 @@ const enhancedUser: UserData = useMemo(() => {
   }, [sharedItems])
 
   return (
-    <div className={accueil ? "pb-2" : "max-w-6xl mx-auto px-4 pb-6 pt-1"}>
+    <div className={accueil ? "pb-2" : "max-w-6xl mx-auto px-2 sm:px-4 pb-6 pt-1"}>
 
         {activeTab === 'arbre-conjoint' && partner && (
           <FamilleConjoint partner={partner} onRetour={() => setActiveTab('arbre')} />
@@ -753,7 +753,7 @@ const enhancedUser: UserData = useMemo(() => {
                                   {chef.nom ? chef.nom.charAt(0) : '—'}
                                 </div>
                             }
-                            <span className="text-[8px] text-gray-500 leading-tight">{chef.label}</span>
+                            <span className="text-[10px] text-gray-500 leading-tight">{chef.label}</span>
                           </div>
                         ))}
                         <span className="text-amber-600 text-xs">{showDesignerChefs ? '▲' : '▼'}</span>
