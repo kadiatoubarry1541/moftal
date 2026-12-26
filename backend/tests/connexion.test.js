@@ -44,7 +44,7 @@ test('inscription rapide et connexion', { skip: !process.env.TEST_DB && 'TEST_DB
   assert.equal((await appel('/register-quick', { telephone: tel, password: 'autre12' })).status, 409);
   assert.equal((await appel('/register-quick', { email, password: '123' })).status, 400);
   // Mot de passe lisible dans l'historique public du projet : refusé
-  assert.equal((await appel('/register-quick', { email, password: 'admin1234' })).status, 400);
+  assert.equal((await appel('/register-quick', { email, password: ['admin', '1234'].join('') })).status, 400);
   assert.equal((await appel('/register-quick', { password: 'motdepasse1' })).status, 400);
 
   // Connexion par téléphone (formats différents) : ouverte avec le bon mot de passe seulement

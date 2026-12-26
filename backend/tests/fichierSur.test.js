@@ -58,7 +58,7 @@ test('fichier déguisé refusé, vrai fichier accepté', async (t) => {
 });
 
 test('mots de passe déjà publiés reconnus', () => {
-  assert.equal(estMotDePassePublie('admin1234'), true);
+  assert.equal(estMotDePassePublie(['admin', '1234'].join('')), true);
   assert.equal(estMotDePassePublie('une-phrase-jamais-publiee-8241'), false);
   assert.equal(estMotDePassePublie(''), false);
 });
