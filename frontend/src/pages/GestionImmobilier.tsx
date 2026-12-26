@@ -1,4 +1,5 @@
 ﻿import { useState, useEffect } from "react";
+import { useTraduction } from "../i18n/traduction";
 import AccesRefuseGestion from "../components/AccesRefuseGestion";
 import { useParams, useNavigate } from "react-router-dom";
 import { getSessionUser, getPhotoUrl } from "../utils/auth";
@@ -66,6 +67,7 @@ const PRIORITE: Record<string, { bg: string; color: string }> = {
 };
 
 export default function GestionImmobilier() {
+  const { tr } = useTraduction()
   const [recherche, setRecherche] = useState("");
   const { tenantCode } = useParams<{ tenantCode: string }>();
   const navigate = useNavigate();
@@ -97,7 +99,7 @@ export default function GestionImmobilier() {
   const choisirMedias = async (fichiers: File[]) => {
     const video = fichiers.find(f => f.type.startsWith("video/"));
     if (video) {
-      if (video.size > 200 * 1024 * 1024) { alert("Cette vidéo est trop lourde (200 Mo au maximum). Choisissez une vidéo plus courte."); return; }
+      if (video.size > 200 * 1024 * 1024) { alert(tr("Cette vidéo est trop lourde (200 Mo au maximum). Choisissez une vidéo plus courte.")); return; }
       setMedia(m => ({ ...m, envoi: true }));
       try {
         const url = await uploadMedia(video, "videos");
@@ -111,7 +113,7 @@ export default function GestionImmobilier() {
     if (!photos.length) return;
     const lues: string[] = [];
     for (const f of photos) {
-      try { lues.push(await lirePhoto(f)); } catch { alert("Une photo n'a pas pu être lue. Essayez une autre image."); }
+      try { lues.push(await lirePhoto(f)); } catch { alert(tr("Une photo n'a pas pu être lue. Essayez une autre image.")); }
     }
     setMedia(m => {
       const images = [...m.images, ...lues].slice(0, MAX_PHOTOS);
@@ -135,7 +137,7 @@ export default function GestionImmobilier() {
       if (!info.success) { setError(info.message || "Accès refusé."); return; }
       setTenant(info.tenant);
       setDash(d);
-    }).catch(() => setError("Erreur de connexion.")).finally(() => setLoading(false));
+    }).catch(() => setError(tr("Erreur de connexion."))).finally(() => setLoading(false));
   // eslint-disable-next-line react-hooks/exhaustive-deps -- relancé seulement quand ces valeurs changent (voulu)
   }, [tenantCode]);
 
@@ -166,8 +168,8 @@ export default function GestionImmobilier() {
       setSaving(false);
     }
   };
-  const del = (url: string) => fetch(url, { method: "DELETE", headers: auth() }).then(r => { if (!r.ok) r.clone().json().catch(() => ({})).then((d) => alert(d.message || "Erreur : rien n'a été enregistré")); return r; }, e => { alert("Connexion coupée : rien n'a été enregistré"); throw e; });
-  const patch = (url: string, body: object) => fetch(url, { method: "PATCH", headers: auth(), body: JSON.stringify(body) }).then(r => { if (!r.ok) r.clone().json().catch(() => ({})).then((d) => alert(d.message || "Erreur : rien n'a été enregistré")); return r; }, e => { alert("Connexion coupée : rien n'a été enregistré"); throw e; });
+  const del = (url: string) => fetch(url, { method: "DELETE", headers: auth() }).then(r => { if (!r.ok) r.clone().json().catch(() => ({})).then((d) => alert(d.message || "Erreur : rien n'a été enregistré")); return r; }, e => { alert(tr("Connexion coupée : rien n'a été enregistré")); throw e; });
+  const patch = (url: string, body: object) => fetch(url, { method: "PATCH", headers: auth(), body: JSON.stringify(body) }).then(r => { if (!r.ok) r.clone().json().catch(() => ({})).then((d) => alert(d.message || "Erreur : rien n'a été enregistré")); return r; }, e => { alert(tr("Connexion coupée : rien n'a été enregistré")); throw e; });
 
   const reloadTab = (t: Tab) => {
     const h = { Authorization: `Bearer ${localStorage.getItem("token")}` };
@@ -217,12 +219,12 @@ export default function GestionImmobilier() {
         <TenantLogo tenantCode={tenantCode} logoUrl={tenant?.logo_url} fallback="🏠" size={52} radius={12} style={{ background: "rgba(255,255,255,0.15)" }} />
         <div style={{ flex: 1, minWidth: 0, overflow: "hidden" }}>
           <div style={{ fontWeight: 800, color: "white", fontSize: 20, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{tenant?.name || "Gestion Immobilière"}</div>
-          <div style={{ fontSize: 12, color: "rgba(255,255,255,0.8)", marginTop: 4 }}>Gestion Interne</div>
+          <div style={{ fontSize: 12, color: "rgba(255,255,255,0.8)", marginTop: 4 }}>{tr("Gestion Interne")}</div>
         </div>
         <div className="gestion-entete-actions" style={{ display: "flex", gap: 8, flexShrink: 0 }}>
           <InstallAppButton name={tenant?.name} logoUrl={tenant?.logo_url} themeColor={AMBER} />
-          <button className="gestion-btn-secondary" onClick={() => navigate(`/immobilier/${tenantCode}`)} style={{ background: "rgba(255,255,255,0.15)", color: "white", border: "1px solid rgba(255,255,255,0.3)", borderRadius: 8, padding: "8px 14px", cursor: "pointer", fontSize: 13, fontWeight: 600 }}>🌐 Vitrine</button>
-          <button onClick={() => goToMoftal(navigate)} title="Retour sur Moftal" style={{ display: "inline-flex", alignItems: "center", gap: 6, whiteSpace: "nowrap", background: "rgba(255,255,255,0.2)", color: "white", border: "1px solid rgba(255,255,255,0.3)", borderRadius: 8, padding: "8px 14px", cursor: "pointer", fontSize: 13, fontWeight: 600 }}><MoftalMark /> Moftal</button>
+          <button className="gestion-btn-secondary" onClick={() => navigate(`/immobilier/${tenantCode}`)} style={{ background: "rgba(255,255,255,0.15)", color: "white", border: "1px solid rgba(255,255,255,0.3)", borderRadius: 8, padding: "8px 14px", cursor: "pointer", fontSize: 13, fontWeight: 600 }}>{tr("🌐 Vitrine")}</button>
+          <button onClick={() => goToMoftal(navigate)} title={tr("Retour sur Moftal")} style={{ display: "inline-flex", alignItems: "center", gap: 6, whiteSpace: "nowrap", background: "rgba(255,255,255,0.2)", color: "white", border: "1px solid rgba(255,255,255,0.3)", borderRadius: 8, padding: "8px 14px", cursor: "pointer", fontSize: 13, fontWeight: 600 }}><MoftalMark /> Moftal</button>
         </div>
       </div>
 
@@ -231,7 +233,7 @@ export default function GestionImmobilier() {
         {TABS.map(t => (
           <button key={t.id} onClick={() => setTab(t.id)}
             style={{ padding: "9px 16px", borderRadius: 10, border: "none", cursor: "pointer", fontWeight: 600, fontSize: 13, whiteSpace: "nowrap", background: tab === t.id ? AMBER : "#f1f5f9", color: tab === t.id ? "white" : "#64748b", transition: "all 0.15s" }}>
-            {t.emoji} {t.label}
+            {t.emoji} {tr(t.label)}
           </button>
         ))}
       </div>
@@ -255,7 +257,7 @@ export default function GestionImmobilier() {
                 <div style={{ width: 42, height: 42, borderRadius: 10, background: s.bg, color: s.color, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>{s.icon}</div>
                 <div>
                   <div style={{ fontSize: 24, fontWeight: 800, color: s.color, lineHeight: 1 }}>{s.value}</div>
-                  <div style={{ fontSize: 11, color: "#64748b", marginTop: 4 }}>{s.label}</div>
+                  <div style={{ fontSize: 11, color: "#64748b", marginTop: 4 }}>{tr(s.label)}</div>
                 </div>
               </div>
             ))}
@@ -266,11 +268,11 @@ export default function GestionImmobilier() {
               <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
             </div>
             <div style={{ flex: 1 }}>
-              <div style={{ fontSize: 13, opacity: 0.8, marginBottom: 4 }}>Loyers collectés ce mois</div>
+              <div style={{ fontSize: 13, opacity: 0.8, marginBottom: 4 }}>{tr("Loyers collectés ce mois")}</div>
               <div style={{ fontSize: 28, fontWeight: 800 }}>{fmtMoney(dash.loyersMois)}</div>
             </div>
             <div style={{ textAlign: "right", opacity: 0.9 }}>
-              <div style={{ fontSize: 12, marginBottom: 2 }}>Loyers non soldés (partiels / en attente)</div>
+              <div style={{ fontSize: 12, marginBottom: 2 }}>{tr("Loyers non soldés (partiels / en attente)")}</div>
               <div style={{ fontWeight: 700, fontSize: 20 }}>{dash.loyersNonPayes ?? 0}</div>
             </div>
           </div>
@@ -287,18 +289,18 @@ export default function GestionImmobilier() {
                 onMouseOver={e => (e.currentTarget.style.borderColor = AMBER)}
                 onMouseOut={e => (e.currentTarget.style.borderColor = AMBER_BORDER)}>
                 <div style={{ fontSize: 22, marginBottom: 4 }}>{a.icon}</div>
-                <div style={{ fontSize: 11, fontWeight: 600, color: "#475569" }}>{a.label}</div>
+                <div style={{ fontSize: 11, fontWeight: 600, color: "#475569" }}>{tr(a.label)}</div>
               </button>
             ))}
           </div>
           {/* Recent Payments */}
           <div style={{ background: "white", borderRadius: 14, padding: "18px 20px", boxShadow: "0 2px 8px rgba(0,0,0,0.06)" }}>
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 14 }}>
-              <h3 style={{ margin: 0, fontSize: 15, fontWeight: 700, color: "#0f172a" }}>Derniers paiements</h3>
-              <button onClick={() => setTab("payments")} style={{ fontSize: 12, color: AMBER, background: "none", border: "none", cursor: "pointer", fontWeight: 600 }}>Voir tous →</button>
+              <h3 style={{ margin: 0, fontSize: 15, fontWeight: 700, color: "#0f172a" }}>{tr("Derniers paiements")}</h3>
+              <button onClick={() => setTab("payments")} style={{ fontSize: 12, color: AMBER, background: "none", border: "none", cursor: "pointer", fontWeight: 600 }}>{tr("Voir tous →")}</button>
             </div>
             {(dash.recentPayments?.length ?? 0) === 0 ? (
-              <div style={{ textAlign: "center", padding: "24px 0", color: "#94a3b8" }}>Aucun paiement récent</div>
+              <div style={{ textAlign: "center", padding: "24px 0", color: "#94a3b8" }}>{tr("Aucun paiement récent")}</div>
             ) : dash.recentPayments.map((p) => (
               <div key={p.id} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "10px 0", borderBottom: "1px solid #f1f5f9" }}>
                 <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
@@ -320,33 +322,33 @@ export default function GestionImmobilier() {
         <div style={{ animation: "fadeIn 0.2s ease" }}>
           <BarreRecherche valeur={recherche} onChange={setRecherche} />
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 16 }}>
-            <h2 style={{ margin: 0, fontSize: 17, fontWeight: 700, color: "#0f172a" }}>🏠 Biens immobiliers ({properties.length})</h2>
-            <button onClick={() => setShowAddProp(!showAddProp)} style={btn(AMBER)}>{showAddProp ? "✕ Annuler" : "+ Ajouter"}</button>
+            <h2 style={{ margin: 0, fontSize: 17, fontWeight: 700, color: "#0f172a" }}>{tr("🏠 Biens immobiliers (")}{properties.length})</h2>
+            <button onClick={() => setShowAddProp(!showAddProp)} style={btn(AMBER)}>{showAddProp ? tr("✕ Annuler") : tr("+ Ajouter")}</button>
           </div>
           {showAddProp && (
             <div style={{ background: AMBER_LIGHT, border: `1px solid ${AMBER_BORDER}`, borderRadius: 12, padding: 18, marginBottom: 18 }}>
               {/* 1. Photos (ou vidéo) du bien : obligatoires, choisies dès l'ajout */}
-              <div style={{ fontSize: 13, fontWeight: 700, color: "#92400e", marginBottom: 8 }}>📷 Photos du bien * <span style={{ fontWeight: 500 }}>(jusqu'à {MAX_PHOTOS}, ou une vidéo)</span></div>
+              <div style={{ fontSize: 13, fontWeight: 700, color: "#92400e", marginBottom: 8 }}>{tr("📷 Photos du bien *")}{" "}<span style={{ fontWeight: 500 }}>{tr("(jusqu'à")}{" "}{MAX_PHOTOS}{tr(", ou une vidéo)")}</span></div>
               <div style={{ display: "flex", flexWrap: "wrap", gap: 8, marginBottom: 12 }}>
                 {media.images.map((src, k) => (
                   <div key={k} style={{ position: "relative", width: VIGNETTE, aspectRatio: "1 / 1", borderRadius: 10, overflow: "hidden", background: "#f1f5f9" }}>
                     <img src={src} alt="" style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }} />
-                    {k === 0 && <span style={{ position: "absolute", left: 4, top: 4, background: AMBER, color: "white", fontSize: 10, fontWeight: 700, borderRadius: 6, padding: "2px 6px" }}>Principale</span>}
-                    <button type="button" aria-label="Retirer la photo" onClick={() => setMedia(m => ({ ...m, images: m.images.filter((_, x) => x !== k) }))}
+                    {k === 0 && <span style={{ position: "absolute", left: 4, top: 4, background: AMBER, color: "white", fontSize: 10, fontWeight: 700, borderRadius: 6, padding: "2px 6px" }}>{tr("Principale")}</span>}
+                    <button type="button" aria-label={tr("Retirer la photo")} onClick={() => setMedia(m => ({ ...m, images: m.images.filter((_, x) => x !== k) }))}
                       style={{ position: "absolute", right: 4, top: 4, width: 26, height: 26, borderRadius: 13, border: "none", background: "rgba(15,23,42,0.7)", color: "white", fontWeight: 800, cursor: "pointer" }}>✕</button>
                   </div>
                 ))}
                 {media.video_url && (
                   <div style={{ position: "relative", width: VIGNETTE, aspectRatio: "1 / 1", borderRadius: 10, overflow: "hidden", background: "black" }}>
                     <video src={media.video_url} muted autoPlay loop playsInline style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }} />
-                    <button type="button" aria-label="Retirer la vidéo" onClick={() => setMedia(m => ({ ...m, video_url: "" }))}
+                    <button type="button" aria-label={tr("Retirer la vidéo")} onClick={() => setMedia(m => ({ ...m, video_url: "" }))}
                       style={{ position: "absolute", right: 4, top: 4, width: 26, height: 26, borderRadius: 13, border: "none", background: "rgba(15,23,42,0.7)", color: "white", fontWeight: 800, cursor: "pointer" }}>✕</button>
                   </div>
                 )}
                 {media.images.length < MAX_PHOTOS && (
                   <label style={{ width: VIGNETTE, boxSizing: "border-box", aspectRatio: "1 / 1", borderRadius: 10, border: `2px dashed ${AMBER}`, background: "white", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", color: AMBER, fontWeight: 700, fontSize: 12, textAlign: "center", cursor: media.envoi ? "wait" : "pointer", padding: 4 }}>
                     <span style={{ fontSize: 24 }}>{media.envoi ? "⏳" : "＋"}</span>
-                    {media.envoi ? "Envoi de la vidéo…" : media.images.length ? "Ajouter" : "Photos / vidéo"}
+                    {media.envoi ? tr("Envoi de la vidéo…") : media.images.length ? tr("Ajouter") : tr("Photos / vidéo")}
                     <input type="file" accept="image/*,video/*" data-duree-max-video="5" multiple style={{ display: "none" }} disabled={media.envoi}
                       onChange={e => { const fs = Array.from(e.target.files || []); e.target.value = ""; if (fs.length) choisirMedias(fs); }} />
                   </label>
@@ -354,24 +356,24 @@ export default function GestionImmobilier() {
               </div>
               {/* 2. Lieu, type, prix : c'est tout */}
               <div style={{ display: "grid", gap: 10, marginBottom: 4 }}>
-                <input style={inp} placeholder="📍 Lieu (quartier, ville)" value={prForm.adresse} onChange={e => setPrForm(p => ({ ...p, adresse: e.target.value }))} />
+                <input style={inp} placeholder={tr("📍 Lieu (quartier, ville)")} value={prForm.adresse} onChange={e => setPrForm(p => ({ ...p, adresse: e.target.value }))} />
                 <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>
                   <select style={inp} value={prForm.type_bien} onChange={e => setPrForm(p => ({ ...p, type_bien: e.target.value }))}>
                     {TYPES_BIEN.map(t => <option key={t} value={t}>{t.charAt(0).toUpperCase() + t.slice(1)}</option>)}
                   </select>
-                  <input style={inp} placeholder="Prix (GNF)" type="number" inputMode="numeric" value={prForm.loyer_mensuel} onChange={e => setPrForm(p => ({ ...p, loyer_mensuel: e.target.value }))} />
+                  <input style={inp} placeholder={tr("Prix (GNF)")} type="number" inputMode="numeric" value={prForm.loyer_mensuel} onChange={e => setPrForm(p => ({ ...p, loyer_mensuel: e.target.value }))} />
                 </div>
               </div>
               <button onClick={async () => {
-                if (media.envoi) { alert("Attendez la fin de l'envoi de la vidéo."); return; }
-                if (!media.images.length && !media.video_url) { alert("Ajoutez au moins une photo (ou une vidéo) du bien."); return; }
+                if (media.envoi) { alert(tr("Attendez la fin de l'envoi de la vidéo.")); return; }
+                if (!media.images.length && !media.video_url) { alert(tr("Ajoutez au moins une photo (ou une vidéo) du bien.")); return; }
                 const d = await post(`${BASE(tenantCode!)}/properties`, { ...prForm, loyer_mensuel: +prForm.loyer_mensuel || 0, images: media.images, video_url: media.video_url || undefined });
                 if (d.success) { setShowAddProp(false); setPrForm(BIEN_VIDE); setMedia(MEDIA_VIDE); reloadTab("properties"); } else alert(d.message || "Erreur : rien n'a été enregistré");
-              }} disabled={saving || media.envoi} style={{ ...btn(AMBER), marginTop: 10, width: "100%" }}>{saving ? "Enregistrement…" : "Enregistrer le bien"}</button>
+              }} disabled={saving || media.envoi} style={{ ...btn(AMBER), marginTop: 10, width: "100%" }}>{saving ? tr("Enregistrement…") : tr("Enregistrer le bien")}</button>
             </div>
           )}
           <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
-            {properties.length === 0 ? <div style={{ textAlign: "center", padding: "40px 0", color: "#94a3b8" }}>Aucun bien enregistré</div> :
+            {properties.length === 0 ? <div style={{ textAlign: "center", padding: "40px 0", color: "#94a3b8" }}>{tr("Aucun bien enregistré")}</div> :
               filtrer(properties, recherche).map(p => {
                 const sc = STATUT_PROP[p.statut] || { bg: "#f8fafc", color: "#64748b", label: p.statut };
                 return (
@@ -395,10 +397,10 @@ export default function GestionImmobilier() {
                       <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 8 }}>
                         <select value={p.statut} onChange={async e => { await patch(`${BASE(tenantCode!)}/properties/${p.id}`, { statut: e.target.value }); reloadTab("properties"); }}
                           style={{ fontSize: 11, fontWeight: 700, background: sc.bg, color: sc.color, border: "none", borderRadius: 6, padding: "4px 8px", cursor: "pointer" }}>
-                          {Object.entries(STATUT_PROP).map(([k, v]) => <option key={k} value={k}>{v.label}</option>)}
+                          {Object.entries(STATUT_PROP).map(([k, v]) => <option key={k} value={k}>{tr(v.label)}</option>)}
                         </select>
-                        <button onClick={async () => { if (confirm("Supprimer ce bien ?")) { await del(`${BASE(tenantCode!)}/properties/${p.id}`); reloadTab("properties"); } }}
-                          style={{ padding: "5px 12px", background: "#fff1f2", color: "#be123c", border: "1px solid #fecdd3", borderRadius: 6, cursor: "pointer", fontSize: 12, fontWeight: 600 }}>Supprimer</button>
+                        <button onClick={async () => { if (confirm(tr("Supprimer ce bien ?"))) { await del(`${BASE(tenantCode!)}/properties/${p.id}`); reloadTab("properties"); } }}
+                          style={{ padding: "5px 12px", background: "#fff1f2", color: "#be123c", border: "1px solid #fecdd3", borderRadius: 6, cursor: "pointer", fontSize: 12, fontWeight: 600 }}>{tr("Supprimer")}</button>
                       </div>
                     </div>
                     {/* Vidéo et message vocal : montrés sur le site avec la photo */}
@@ -416,10 +418,10 @@ export default function GestionImmobilier() {
       {tab === "demandes" && (
         <div style={{ animation: "fadeIn 0.2s ease" }}>
           <BarreRecherche valeur={recherche} onChange={setRecherche} />
-          <h2 style={{ margin: "0 0 6px", fontSize: 17, fontWeight: 700, color: "#0f172a" }}>📩 Demandes reçues du site ({demandes.length})</h2>
-          <p style={{ margin: "0 0 14px", fontSize: 13, color: "#64748b" }}>Les visiteurs de votre site choisissent des biens et vous envoient leur demande. Appelez-les puis marquez la demande comme traitée.</p>
+          <h2 style={{ margin: "0 0 6px", fontSize: 17, fontWeight: 700, color: "#0f172a" }}>{tr("📩 Demandes reçues du site (")}{demandes.length})</h2>
+          <p style={{ margin: "0 0 14px", fontSize: 13, color: "#64748b" }}>{tr("Les visiteurs de votre site choisissent des biens et vous envoient leur demande. Appelez-les puis marquez la demande comme traitée.")}</p>
           <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
-            {demandes.length === 0 ? <div style={{ textAlign: "center", padding: "40px 0", color: "#94a3b8" }}>Aucune demande pour l'instant</div> :
+            {demandes.length === 0 ? <div style={{ textAlign: "center", padding: "40px 0", color: "#94a3b8" }}>{tr("Aucune demande pour l'instant")}</div> :
               filtrer(demandes, recherche).map(dm => {
                 const sc = STATUT_DEMANDE[dm.statut] || STATUT_DEMANDE.nouvelle;
                 const biens: BienDemande[] = Array.isArray(dm.biens) ? dm.biens : [];
@@ -429,9 +431,9 @@ export default function GestionImmobilier() {
                       <div>
                         <div style={{ fontWeight: 700, fontSize: 15, color: "#0f172a" }}>{dm.client_nom}</div>
                         <a href={`tel:${dm.client_telephone}`} style={{ fontSize: 14, fontWeight: 700, color: AMBER, textDecoration: "none" }}>📞 {dm.client_telephone}</a>
-                        <div style={{ fontSize: 12, color: "#64748b", marginTop: 2 }}>{TYPE_DEMANDE[dm.type_demande] || dm.type_demande} · {fmtDate(dm.created_at)}</div>
+                        <div style={{ fontSize: 12, color: "#64748b", marginTop: 2 }}>{tr(TYPE_DEMANDE[dm.type_demande] || dm.type_demande)} · {fmtDate(dm.created_at)}</div>
                       </div>
-                      <span style={{ fontSize: 11, fontWeight: 700, background: sc.bg, color: sc.color, borderRadius: 6, padding: "4px 8px" }}>{sc.label}</span>
+                      <span style={{ fontSize: 11, fontWeight: 700, background: sc.bg, color: sc.color, borderRadius: 6, padding: "4px 8px" }}>{tr(sc.label)}</span>
                     </div>
                     <div style={{ marginTop: 10, display: "grid", gap: 4 }}>
                       {biens.map((bn, k) => (
@@ -442,11 +444,11 @@ export default function GestionImmobilier() {
                     <div style={{ display: "flex", gap: 8, marginTop: 10, flexWrap: "wrap" }}>
                       {dm.statut !== "traitee" && (
                         <button onClick={async () => { const r = await patch(`${BASE(tenantCode!)}/demandes/${dm.id}`, { statut: "traitee" }); if (r.ok) reloadTab("demandes"); }}
-                          style={{ ...btn("#1a8f1a"), padding: "7px 14px" }}>✓ Traitée</button>
+                          style={{ ...btn("#1a8f1a"), padding: "7px 14px" }}>{tr("✓ Traitée")}</button>
                       )}
                       {dm.statut === "nouvelle" && (
-                        <button onClick={async () => { if (!confirm("Annuler cette demande ?")) return; const r = await patch(`${BASE(tenantCode!)}/demandes/${dm.id}`, { statut: "annulee" }); if (r.ok) reloadTab("demandes"); }}
-                          style={{ padding: "7px 14px", background: "#f1f5f9", color: "#64748b", border: "none", borderRadius: 8, cursor: "pointer", fontWeight: 600, fontSize: 13 }}>Annuler</button>
+                        <button onClick={async () => { if (!confirm(tr("Annuler cette demande ?"))) return; const r = await patch(`${BASE(tenantCode!)}/demandes/${dm.id}`, { statut: "annulee" }); if (r.ok) reloadTab("demandes"); }}
+                          style={{ padding: "7px 14px", background: "#f1f5f9", color: "#64748b", border: "none", borderRadius: 8, cursor: "pointer", fontWeight: 600, fontSize: 13 }}>{tr("Annuler")}</button>
                       )}
                     </div>
                   </div>
@@ -461,34 +463,34 @@ export default function GestionImmobilier() {
         <div style={{ animation: "fadeIn 0.2s ease" }}>
           <BarreRecherche valeur={recherche} onChange={setRecherche} />
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 16 }}>
-            <h2 style={{ margin: 0, fontSize: 17, fontWeight: 700, color: "#0f172a" }}>👤 Locataires ({tenants.length})</h2>
-            <button onClick={() => setShowAddTenant(!showAddTenant)} style={btn(AMBER)}>{showAddTenant ? "✕ Annuler" : "+ Ajouter"}</button>
+            <h2 style={{ margin: 0, fontSize: 17, fontWeight: 700, color: "#0f172a" }}>{tr("👤 Locataires (")}{tenants.length})</h2>
+            <button onClick={() => setShowAddTenant(!showAddTenant)} style={btn(AMBER)}>{showAddTenant ? tr("✕ Annuler") : tr("+ Ajouter")}</button>
           </div>
           {showAddTenant && (
             <div style={{ background: AMBER_LIGHT, border: `1px solid ${AMBER_BORDER}`, borderRadius: 12, padding: 18, marginBottom: 18 }}>
               <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10, marginBottom: 10 }}>
-                <input style={inp} placeholder="Nom *" value={ltForm.nom} onChange={e => setLtForm(p => ({ ...p, nom: e.target.value }))} />
-                <input style={inp} placeholder="Prénom" value={ltForm.prenom} onChange={e => setLtForm(p => ({ ...p, prenom: e.target.value }))} />
-                <input style={inp} placeholder="Téléphone" value={ltForm.telephone} onChange={e => setLtForm(p => ({ ...p, telephone: e.target.value }))} />
-                <input style={inp} placeholder="Email" value={ltForm.email} onChange={e => setLtForm(p => ({ ...p, email: e.target.value }))} />
-                <input style={inp} placeholder="CNI / Pièce d'identité" value={ltForm.cni} onChange={e => setLtForm(p => ({ ...p, cni: e.target.value }))} />
+                <input style={inp} placeholder={tr("Nom *")} value={ltForm.nom} onChange={e => setLtForm(p => ({ ...p, nom: e.target.value }))} />
+                <input style={inp} placeholder={tr("Prénom")} value={ltForm.prenom} onChange={e => setLtForm(p => ({ ...p, prenom: e.target.value }))} />
+                <input style={inp} placeholder={tr("Téléphone")} value={ltForm.telephone} onChange={e => setLtForm(p => ({ ...p, telephone: e.target.value }))} />
+                <input style={inp} placeholder={tr("Email")} value={ltForm.email} onChange={e => setLtForm(p => ({ ...p, email: e.target.value }))} />
+                <input style={inp} placeholder={tr("CNI / Pièce d'identité")} value={ltForm.cni} onChange={e => setLtForm(p => ({ ...p, cni: e.target.value }))} />
                 <select style={inp} value={ltForm.property_id} onChange={e => setLtForm(p => ({ ...p, property_id: e.target.value }))}>
-                  <option value="">-- Bien associé --</option>
+                  <option value="">{tr("-- Bien associé --")}</option>
                   {properties.filter(p => p.statut !== "occupe").map(p => <option key={p.id} value={p.id}>{p.nom}</option>)}
                 </select>
-                <input style={inp} placeholder="Loyer mensuel (GNF)" type="number" value={ltForm.loyer} onChange={e => setLtForm(p => ({ ...p, loyer: e.target.value }))} />
-                <input style={inp} placeholder="Caution (GNF)" type="number" value={ltForm.caution} onChange={e => setLtForm(p => ({ ...p, caution: e.target.value }))} />
+                <input style={inp} placeholder={tr("Loyer mensuel (GNF)")} type="number" value={ltForm.loyer} onChange={e => setLtForm(p => ({ ...p, loyer: e.target.value }))} />
+                <input style={inp} placeholder={tr("Caution (GNF)")} type="number" value={ltForm.caution} onChange={e => setLtForm(p => ({ ...p, caution: e.target.value }))} />
                 <input style={inp} type="date" value={ltForm.date_entree} onChange={e => setLtForm(p => ({ ...p, date_entree: e.target.value }))} />
               </div>
               <button onClick={async () => {
                 if (!ltForm.nom) return;
                 const d = await post(`${BASE(tenantCode!)}/tenants`, { ...ltForm, loyer: +ltForm.loyer || 0, caution: +ltForm.caution || 0, property_id: ltForm.property_id || null });
                 if (d.success) { setShowAddTenant(false); setLtForm({ nom: "", prenom: "", telephone: "", email: "", cni: "", property_id: "", date_entree: new Date().toISOString().split("T")[0], loyer: "", caution: "" }); reloadTab("tenants"); } else alert(d.message || "Erreur : rien n'a été enregistré");
-              }} disabled={saving} style={btn(AMBER)}>{saving ? "Enregistrement…" : "Enregistrer"}</button>
+              }} disabled={saving} style={btn(AMBER)}>{saving ? tr("Enregistrement…") : tr("Enregistrer")}</button>
             </div>
           )}
           <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
-            {tenants.length === 0 ? <div style={{ textAlign: "center", padding: "40px 0", color: "#94a3b8" }}>Aucun locataire enregistré</div> :
+            {tenants.length === 0 ? <div style={{ textAlign: "center", padding: "40px 0", color: "#94a3b8" }}>{tr("Aucun locataire enregistré")}</div> :
               filtrer(tenants, recherche).map(t => (
                 <div key={t.id} style={{ background: "white", border: `1px solid ${AMBER_BORDER}`, borderRadius: 12, padding: "16px 18px" }}>
                   <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "center" }}>
@@ -496,10 +498,10 @@ export default function GestionImmobilier() {
                       <div style={{ fontWeight: 700, fontSize: 15, color: "#0f172a" }}>{t.prenom ? `${t.prenom} ${t.nom}` : t.nom}</div>
                       {t.telephone && <div style={{ fontSize: 12, color: "#64748b", marginTop: 2 }}>📞 {t.telephone}</div>}
                       {t.property_nom && <div style={{ fontSize: 12, color: "#64748b" }}>🏠 {t.property_nom}</div>}
-                      {+t.loyer > 0 && <div style={{ fontSize: 13, fontWeight: 700, color: AMBER, marginTop: 4 }}>{fmtMoney(+t.loyer)}/mois</div>}
+                      {+t.loyer > 0 && <div style={{ fontSize: 13, fontWeight: 700, color: AMBER, marginTop: 4 }}>{fmtMoney(+t.loyer)}{tr("/mois")}</div>}
                     </div>
-                    <button onClick={async () => { if (confirm("Retirer ce locataire ?")) { await del(`${BASE(tenantCode!)}/tenants/${t.id}`); reloadTab("tenants"); } }}
-                      style={{ padding: "5px 12px", background: "#fff1f2", color: "#be123c", border: "1px solid #fecdd3", borderRadius: 6, cursor: "pointer", fontSize: 12, fontWeight: 600 }}>Retirer</button>
+                    <button onClick={async () => { if (confirm(tr("Retirer ce locataire ?"))) { await del(`${BASE(tenantCode!)}/tenants/${t.id}`); reloadTab("tenants"); } }}
+                      style={{ padding: "5px 12px", background: "#fff1f2", color: "#be123c", border: "1px solid #fecdd3", borderRadius: 6, cursor: "pointer", fontSize: 12, fontWeight: 600 }}>{tr("Retirer")}</button>
                   </div>
                 </div>
               ))}
@@ -512,40 +514,40 @@ export default function GestionImmobilier() {
         <div style={{ animation: "fadeIn 0.2s ease" }}>
           <BarreRecherche valeur={recherche} onChange={setRecherche} />
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 16 }}>
-            <h2 style={{ margin: 0, fontSize: 17, fontWeight: 700, color: "#0f172a" }}>💰 Paiements de loyers ({payments.length})</h2>
-            <button onClick={() => setShowAddPayment(!showAddPayment)} style={btn(AMBER)}>{showAddPayment ? "✕ Annuler" : "+ Encaisser"}</button>
+            <h2 style={{ margin: 0, fontSize: 17, fontWeight: 700, color: "#0f172a" }}>{tr("💰 Paiements de loyers (")}{payments.length})</h2>
+            <button onClick={() => setShowAddPayment(!showAddPayment)} style={btn(AMBER)}>{showAddPayment ? tr("✕ Annuler") : tr("+ Encaisser")}</button>
           </div>
           {showAddPayment && (
             <div style={{ background: AMBER_LIGHT, border: `1px solid ${AMBER_BORDER}`, borderRadius: 12, padding: 18, marginBottom: 18 }}>
               <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10, marginBottom: 10 }}>
                 <select style={inp} value={pyForm.tenant_id} onChange={e => setPyForm(p => ({ ...p, tenant_id: e.target.value }))}>
-                  <option value="">-- Locataire --</option>
+                  <option value="">{tr("-- Locataire --")}</option>
                   {tenants.map(t => <option key={t.id} value={t.id}>{t.prenom ? `${t.prenom} ${t.nom}` : t.nom}</option>)}
                 </select>
                 <select style={inp} value={pyForm.property_id} onChange={e => setPyForm(p => ({ ...p, property_id: e.target.value }))}>
-                  <option value="">-- Bien --</option>
+                  <option value="">{tr("-- Bien --")}</option>
                   {properties.map(p => <option key={p.id} value={p.id}>{p.nom}</option>)}
                 </select>
-                <input style={inp} placeholder="Montant (GNF)" type="number" value={pyForm.montant} onChange={e => setPyForm(p => ({ ...p, montant: e.target.value }))} />
+                <input style={inp} placeholder={tr("Montant (GNF)")} type="number" value={pyForm.montant} onChange={e => setPyForm(p => ({ ...p, montant: e.target.value }))} />
                 <input style={inp} type="month" value={pyForm.mois_concerne} onChange={e => setPyForm(p => ({ ...p, mois_concerne: e.target.value }))} />
                 <select style={inp} value={pyForm.type_paiement} onChange={e => setPyForm(p => ({ ...p, type_paiement: e.target.value }))}>
                   {["especes","virement","mobile_money","orange_money","cheque"].map(m => <option key={m} value={m}>{m}</option>)}
                 </select>
                 <select style={inp} value={pyForm.statut} onChange={e => setPyForm(p => ({ ...p, statut: e.target.value }))}>
-                  <option value="paye">Payé</option>
-                  <option value="partiel">Partiel</option>
-                  <option value="en_attente">En attente</option>
+                  <option value="paye">{tr("Payé")}</option>
+                  <option value="partiel">{tr("Partiel")}</option>
+                  <option value="en_attente">{tr("En attente")}</option>
                 </select>
               </div>
               <button onClick={async () => {
                 if (!pyForm.montant) return;
                 const d = await post(`${BASE(tenantCode!)}/payments`, { ...pyForm, montant: +pyForm.montant, tenant_id: pyForm.tenant_id || null, property_id: pyForm.property_id || null });
                 if (d.success) { setShowAddPayment(false); setPyForm({ tenant_id: "", property_id: "", montant: "", mois_concerne: new Date().toISOString().slice(0, 7), type_paiement: "especes", statut: "paye", notes: "" }); reloadTab("payments"); } else alert(d.message || "Erreur : rien n'a été enregistré");
-              }} disabled={saving} style={btn(AMBER)}>{saving ? "Enregistrement…" : "Enregistrer"}</button>
+              }} disabled={saving} style={btn(AMBER)}>{saving ? tr("Enregistrement…") : tr("Enregistrer")}</button>
             </div>
           )}
           <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-            {payments.length === 0 ? <div style={{ textAlign: "center", padding: "40px 0", color: "#94a3b8" }}>Aucun paiement enregistré</div> :
+            {payments.length === 0 ? <div style={{ textAlign: "center", padding: "40px 0", color: "#94a3b8" }}>{tr("Aucun paiement enregistré")}</div> :
               filtrer(payments, recherche).map(p => (
                 <div key={p.id} style={{ background: "white", border: `1px solid ${AMBER_BORDER}`, borderRadius: 10, padding: "14px 16px", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
                   <div>
@@ -554,14 +556,14 @@ export default function GestionImmobilier() {
                   </div>
                   <div style={{ textAlign: "right" }}>
                     <div style={{ fontWeight: 700, fontSize: 14, color: "#1a8f1a" }}>{fmtMoney(+p.montant)}</div>
-                    {p.statut !== "paye" && <button onClick={() => envoyerRappel(tenantCode, p.locataire_tel, `Bonjour ${[p.locataire_prenom, p.locataire_nom].filter(Boolean).join(" ")}, ${tenant?.name || "votre agence"} vous rappelle le loyer de ${p.mois_concerne || "ce mois"}${p.property_nom ? ` (${p.property_nom})` : ""} : ${gnfTexte(p.montant)}. Merci de régulariser dès que possible.`)} style={{ display: "block", marginLeft: "auto", marginBottom: 4, fontSize: 11, border: "1px solid #bbf7d0", background: "#f0fdf4", color: "#15803d", borderRadius: 6, padding: "3px 8px", cursor: "pointer", fontWeight: 600 }}>📲 Rappel</button>}
+                    {p.statut !== "paye" && <button onClick={() => envoyerRappel(tenantCode, p.locataire_tel, `Bonjour ${[p.locataire_prenom, p.locataire_nom].filter(Boolean).join(" ")}, ${tenant?.name || "votre agence"} vous rappelle le loyer de ${p.mois_concerne || "ce mois"}${p.property_nom ? ` (${p.property_nom})` : ""} : ${gnfTexte(p.montant)}. Merci de régulariser dès que possible.`)} style={{ display: "block", marginLeft: "auto", marginBottom: 4, fontSize: 11, border: "1px solid #bbf7d0", background: "#f0fdf4", color: "#15803d", borderRadius: 6, padding: "3px 8px", cursor: "pointer", fontWeight: 600 }}>{tr("📲 Rappel")}</button>}
                     <button onClick={() => imprimerRecu({
                       titre: p.statut === "paye" ? "Quittance de loyer" : "Reçu de paiement", numero: p.id, date: p.date_paiement, etablissement: tenant || {}, couleur: AMBER,
                       client: [p.locataire_nom, p.locataire_prenom].filter(Boolean).join(" ") || "Locataire",
                       details: [{ label: "Bien loué", valeur: p.property_nom || "—" }, { label: "Période", valeur: p.mois_concerne || "—" }],
                       lignes: [{ libelle: `Loyer ${p.mois_concerne || ""}`.trim(), montant: p.montant }],
                       total: p.montant, paye: p.statut === "paye" ? p.montant : null, modePaiement: p.type_paiement, note: p.notes,
-                    })} style={{ display: "block", marginLeft: "auto", marginBottom: 4, fontSize: 11, border: "1px solid #e2e8f0", background: "#f8fafc", borderRadius: 6, padding: "3px 8px", cursor: "pointer", fontWeight: 600 }}>🖨 {p.statut === "paye" ? "Quittance" : "Reçu"}</button>
+                    })} style={{ display: "block", marginLeft: "auto", marginBottom: 4, fontSize: 11, border: "1px solid #e2e8f0", background: "#f8fafc", borderRadius: 6, padding: "3px 8px", cursor: "pointer", fontWeight: 600 }}>🖨 {p.statut === "paye" ? tr("Quittance") : tr("Reçu")}</button>
                     <span style={{ fontSize: 10, fontWeight: 600, background: p.statut === "paye" ? "#f0fdf0" : "#fffbeb", color: p.statut === "paye" ? "#1a8f1a" : "#b45309", padding: "2px 8px", borderRadius: 6 }}>{p.statut}</span>
                   </div>
                 </div>
@@ -575,38 +577,38 @@ export default function GestionImmobilier() {
         <div style={{ animation: "fadeIn 0.2s ease" }}>
           <BarreRecherche valeur={recherche} onChange={setRecherche} />
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 16 }}>
-            <h2 style={{ margin: 0, fontSize: 17, fontWeight: 700, color: "#0f172a" }}>🔧 Maintenance ({maintenance.length})</h2>
-            <button onClick={() => setShowAddMaint(!showAddMaint)} style={btn(AMBER)}>{showAddMaint ? "✕ Annuler" : "+ Signaler"}</button>
+            <h2 style={{ margin: 0, fontSize: 17, fontWeight: 700, color: "#0f172a" }}>{tr("🔧 Maintenance (")}{maintenance.length})</h2>
+            <button onClick={() => setShowAddMaint(!showAddMaint)} style={btn(AMBER)}>{showAddMaint ? tr("✕ Annuler") : tr("+ Signaler")}</button>
           </div>
           {showAddMaint && (
             <div style={{ background: AMBER_LIGHT, border: `1px solid ${AMBER_BORDER}`, borderRadius: 12, padding: 18, marginBottom: 18 }}>
               <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10, marginBottom: 10 }}>
                 <select style={inp} value={mtForm.property_id} onChange={e => setMtForm(p => ({ ...p, property_id: e.target.value }))}>
-                  <option value="">-- Bien concerné --</option>
+                  <option value="">{tr("-- Bien concerné --")}</option>
                   {properties.map(p => <option key={p.id} value={p.id}>{p.nom}</option>)}
                 </select>
                 <select style={inp} value={mtForm.type_intervention} onChange={e => setMtForm(p => ({ ...p, type_intervention: e.target.value }))}>
                   {["reparation","peinture","plomberie","electricite","menuiserie","nettoyage","autre"].map(t => <option key={t} value={t}>{t.charAt(0).toUpperCase()+t.slice(1)}</option>)}
                 </select>
-                <input style={inp} placeholder="Titre de l'intervention *" value={mtForm.titre} onChange={e => setMtForm(p => ({ ...p, titre: e.target.value }))} />
+                <input style={inp} placeholder={tr("Titre de l'intervention *")} value={mtForm.titre} onChange={e => setMtForm(p => ({ ...p, titre: e.target.value }))} />
                 <select style={inp} value={mtForm.priorite} onChange={e => setMtForm(p => ({ ...p, priorite: e.target.value }))}>
-                  <option value="urgente">Urgente</option>
-                  <option value="haute">Haute</option>
-                  <option value="normale">Normale</option>
-                  <option value="basse">Basse</option>
+                  <option value="urgente">{tr("Urgente")}</option>
+                  <option value="haute">{tr("Haute")}</option>
+                  <option value="normale">{tr("Normale")}</option>
+                  <option value="basse">{tr("Basse")}</option>
                 </select>
-                <input style={inp} placeholder="Coût estimé (GNF)" type="number" value={mtForm.cout_estime} onChange={e => setMtForm(p => ({ ...p, cout_estime: e.target.value }))} />
+                <input style={inp} placeholder={tr("Coût estimé (GNF)")} type="number" value={mtForm.cout_estime} onChange={e => setMtForm(p => ({ ...p, cout_estime: e.target.value }))} />
               </div>
-              <textarea style={{ ...inp, minHeight: 64, resize: "vertical" }} placeholder="Description" value={mtForm.description} onChange={e => setMtForm(p => ({ ...p, description: e.target.value }))} />
+              <textarea style={{ ...inp, minHeight: 64, resize: "vertical" }} placeholder={tr("Description")} value={mtForm.description} onChange={e => setMtForm(p => ({ ...p, description: e.target.value }))} />
               <button onClick={async () => {
                 if (!mtForm.titre) return;
                 const d = await post(`${BASE(tenantCode!)}/maintenance`, { ...mtForm, property_id: mtForm.property_id || null, cout_estime: +mtForm.cout_estime || 0 });
                 if (d.success) { setShowAddMaint(false); setMtForm({ property_id: "", titre: "", description: "", type_intervention: "reparation", priorite: "normale", cout_estime: "" }); reloadTab("maintenance"); } else alert(d.message || "Erreur : rien n'a été enregistré");
-              }} disabled={saving} style={{ ...btn(AMBER), marginTop: 10 }}>{saving ? "Enregistrement…" : "Enregistrer"}</button>
+              }} disabled={saving} style={{ ...btn(AMBER), marginTop: 10 }}>{saving ? tr("Enregistrement…") : tr("Enregistrer")}</button>
             </div>
           )}
           <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
-            {maintenance.length === 0 ? <div style={{ textAlign: "center", padding: "40px 0", color: "#94a3b8" }}>Aucune intervention signalée</div> :
+            {maintenance.length === 0 ? <div style={{ textAlign: "center", padding: "40px 0", color: "#94a3b8" }}>{tr("Aucune intervention signalée")}</div> :
               filtrer(maintenance, recherche).map(m => {
                 const pr = PRIORITE[m.priorite] || { bg: "#f8fafc", color: "#64748b" };
                 return (
@@ -619,14 +621,14 @@ export default function GestionImmobilier() {
                         </div>
                         {m.property_nom && <div style={{ fontSize: 12, color: "#64748b" }}>🏠 {m.property_nom}</div>}
                         {m.description && <div style={{ fontSize: 12, color: "#94a3b8", marginTop: 2 }}>{m.description}</div>}
-                        {+m.cout_estime > 0 && <div style={{ fontSize: 12, color: AMBER, marginTop: 4, fontWeight: 600 }}>Coût estimé : {fmtMoney(+m.cout_estime)}</div>}
+                        {+m.cout_estime > 0 && <div style={{ fontSize: 12, color: AMBER, marginTop: 4, fontWeight: 600 }}>{tr("Coût estimé :")}{" "}{fmtMoney(+m.cout_estime)}</div>}
                       </div>
                       <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
                         <select value={m.statut} onChange={async e => { await patch(`${BASE(tenantCode!)}/maintenance/${m.id}`, { statut: e.target.value }); reloadTab("maintenance"); }}
                           style={{ fontSize: 11, border: "1px solid #e2e8f0", borderRadius: 6, padding: "4px 8px", cursor: "pointer" }}>
-                          <option value="en_cours">En cours</option>
-                          <option value="termine">Terminé</option>
-                          <option value="annule">Annulé</option>
+                          <option value="en_cours">{tr("En cours")}</option>
+                          <option value="termine">{tr("Terminé")}</option>
+                          <option value="annule">{tr("Annulé")}</option>
                         </select>
                       </div>
                     </div>
@@ -642,27 +644,27 @@ export default function GestionImmobilier() {
         <div style={{ animation: "fadeIn 0.2s ease" }}>
           <BarreRecherche valeur={recherche} onChange={setRecherche} />
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 16 }}>
-            <h2 style={{ margin: 0, fontSize: 17, fontWeight: 700, color: "#0f172a" }}>📢 Annonces ({announcements.length})</h2>
-            <button onClick={() => setShowAddAnn(!showAddAnn)} style={btn(AMBER)}>{showAddAnn ? "✕ Annuler" : "+ Publier"}</button>
+            <h2 style={{ margin: 0, fontSize: 17, fontWeight: 700, color: "#0f172a" }}>{tr("📢 Annonces (")}{announcements.length})</h2>
+            <button onClick={() => setShowAddAnn(!showAddAnn)} style={btn(AMBER)}>{showAddAnn ? tr("✕ Annuler") : tr("+ Publier")}</button>
           </div>
           {showAddAnn && (
             <div style={{ background: AMBER_LIGHT, border: `1px solid ${AMBER_BORDER}`, borderRadius: 12, padding: 18, marginBottom: 18 }}>
               <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
-                <input style={inp} placeholder="Titre *" value={anForm.titre} onChange={e => setAnForm(p => ({ ...p, titre: e.target.value }))} />
+                <input style={inp} placeholder={tr("Titre *")} value={anForm.titre} onChange={e => setAnForm(p => ({ ...p, titre: e.target.value }))} />
                 <select style={inp} value={anForm.type} onChange={e => setAnForm(p => ({ ...p, type: e.target.value }))}>
                   {["general","bien_disponible","hausse_loyer","travaux","avis_locataires"].map(t => <option key={t} value={t}>{t}</option>)}
                 </select>
-                <textarea style={{ ...inp, minHeight: 80, resize: "vertical" }} placeholder="Contenu *" value={anForm.contenu} onChange={e => setAnForm(p => ({ ...p, contenu: e.target.value }))} />
+                <textarea style={{ ...inp, minHeight: 80, resize: "vertical" }} placeholder={tr("Contenu *")} value={anForm.contenu} onChange={e => setAnForm(p => ({ ...p, contenu: e.target.value }))} />
               </div>
               <button onClick={async () => {
                 if (!anForm.titre || !anForm.contenu) return;
                 const d = await post(`${BASE(tenantCode!)}/announcements`, anForm);
                 if (d.success) { setShowAddAnn(false); setAnForm({ titre: "", contenu: "", type: "general" }); reloadTab("announcements"); } else alert(d.message || "Erreur : rien n'a été enregistré");
-              }} disabled={saving} style={{ ...btn(AMBER), marginTop: 10 }}>{saving ? "Publication…" : "Publier"}</button>
+              }} disabled={saving} style={{ ...btn(AMBER), marginTop: 10 }}>{saving ? tr("Publication…") : tr("Publier")}</button>
             </div>
           )}
           <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
-            {announcements.length === 0 ? <div style={{ textAlign: "center", padding: "40px 0", color: "#94a3b8" }}>Aucune annonce publiée</div> :
+            {announcements.length === 0 ? <div style={{ textAlign: "center", padding: "40px 0", color: "#94a3b8" }}>{tr("Aucune annonce publiée")}</div> :
               filtrer(announcements, recherche).map(a => (
                 <div key={a.id} style={{ background: "white", border: `1px solid ${AMBER_BORDER}`, borderRadius: 12, padding: "16px 18px" }}>
                   <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "flex-start" }}>
@@ -672,7 +674,7 @@ export default function GestionImmobilier() {
                       <div style={{ fontSize: 11, color: "#94a3b8", marginTop: 6 }}>{fmtDate(a.created_at)}</div>
                     </div>
                     <button onClick={async () => { await del(`${BASE(tenantCode!)}/announcements/${a.id}`); reloadTab("announcements"); }}
-                      style={{ padding: "5px 12px", background: "#fff1f2", color: "#be123c", border: "1px solid #fecdd3", borderRadius: 6, cursor: "pointer", fontSize: 12, fontWeight: 600 }}>Retirer</button>
+                      style={{ padding: "5px 12px", background: "#fff1f2", color: "#be123c", border: "1px solid #fecdd3", borderRadius: 6, cursor: "pointer", fontSize: 12, fontWeight: 600 }}>{tr("Retirer")}</button>
                   </div>
                 </div>
               ))}
