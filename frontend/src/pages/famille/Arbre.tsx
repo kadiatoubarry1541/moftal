@@ -122,7 +122,7 @@ function ActivationArbreCard({ treeId, apiBase }: { treeId: string; apiBase: str
                   : 'bg-white text-amber-800 border-amber-200 hover:border-amber-400'
               }`}
             >
-              {d.label}
+              {tr(d.label)}
               {prixBase !== null && (
                 <span className={`block text-[9px] font-medium mt-0.5 ${dureeIdx === i ? 'text-amber-100' : 'text-amber-500'}`}>
                   {(prixBase * d.parts).toLocaleString()} GNF
@@ -756,7 +756,7 @@ const enhancedUser: UserData = useMemo(() => {
                                   {chef.nom ? chef.nom.charAt(0) : '—'}
                                 </div>
                             }
-                            <span className="text-[10px] text-gray-500 leading-tight">{chef.label}</span>
+                            <span className="text-[10px] text-gray-500 leading-tight">{tr(chef.label)}</span>
                           </div>
                         ))}
                         <span className="text-amber-600 text-xs">{showDesignerChefs ? '▲' : '▼'}</span>
@@ -1149,7 +1149,7 @@ const enhancedUser: UserData = useMemo(() => {
                           <div className="w-full h-full flex items-center justify-center text-5xl opacity-40">{cfg.emoji}</div>
                         )}
                       </div>
-                      <p className="mt-1.5 px-0.5 text-sm font-bold text-gray-900 truncate">{cfg.emoji} {cfg.label}</p>
+                      <p className="mt-1.5 px-0.5 text-sm font-bold text-gray-900 truncate">{cfg.emoji} {tr(cfg.label)}</p>
                       <p className="px-0.5 text-xs text-gray-500">{count === 0 ? tr("Vide") : `${count} élément${count > 1 ? 's' : ''}`}</p>
                     </button>
                   )

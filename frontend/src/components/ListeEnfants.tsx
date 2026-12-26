@@ -1,3 +1,4 @@
+import { useTraduction } from "../i18n/traduction";
 import { useState, useCallback, forwardRef, useImperativeHandle } from 'react';
 
 const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:5002';
@@ -24,6 +25,7 @@ const ListeEnfants = forwardRef<ListeEnfantsHandle, Props>(function ListeEnfants
   { scope, location, locationName, childLabel, canManage = false },
   ref
 ) {
+  const { tr } = useTraduction()
   const [open, setOpen] = useState(false);
   const [children, setChildren] = useState<ChildItem[]>([]);
   const [loading, setLoading] = useState(false);
@@ -63,14 +65,14 @@ const ListeEnfants = forwardRef<ListeEnfantsHandle, Props>(function ListeEnfants
       if (d.success) { setNouveauNom(''); charger(); }
       else alert(d.message || 'Erreur.');
     } catch {
-      alert('Impossible de contacter le serveur.');
+      alert(tr("Impossible de contacter le serveur."));
     } finally {
       setEnvoiEnCours(false);
     }
   }
 
   async function retirer(id: string) {
-    if (!confirm('Retirer ce nom de la liste ?')) return;
+    if (!confirm(tr("Retirer ce nom de la liste ?"))) return;
     try {
       const r = await fetch(`${API_BASE}/api/location-children/${id}`, {
         method: 'DELETE',
@@ -80,7 +82,7 @@ const ListeEnfants = forwardRef<ListeEnfantsHandle, Props>(function ListeEnfants
       if (d.success) charger();
       else alert(d.message || 'Erreur.');
     } catch {
-      alert('Impossible de contacter le serveur.');
+      alert(tr("Impossible de contacter le serveur."));
     }
   }
 
@@ -118,9 +120,9 @@ const ListeEnfants = forwardRef<ListeEnfantsHandle, Props>(function ListeEnfants
           )}
 
           {loading ? (
-            <div className="text-center text-sm text-gray-400 py-6">Chargement...</div>
+            <div className="text-center text-sm text-gray-400 py-6">{tr("Chargement...")}</div>
           ) : children.length === 0 ? (
-            <p className="text-center text-gray-400 text-sm py-6">Aucun{childLabel.endsWith('s') ? '' : 'e'} {childLabel} pour l'instant</p>
+            <p className="text-center text-gray-400 text-sm py-6">{tr("Aucun")}{childLabel.endsWith('s') ? '' : 'e'} {childLabel}{" "}{tr("pour l'instant")}</p>
           ) : (
             <div className="space-y-2">
               {children.map(c => (
@@ -128,7 +130,7 @@ const ListeEnfants = forwardRef<ListeEnfantsHandle, Props>(function ListeEnfants
                   <span className="text-sm font-semibold text-gray-800">{c.name}</span>
                   {canManage && (
                     <button onClick={() => retirer(c.id)} className="text-red-500 hover:text-red-700 text-xs font-semibold flex-shrink-0">
-                      Retirer
+                      {tr("Retirer")}
                     </button>
                   )}
                 </div>

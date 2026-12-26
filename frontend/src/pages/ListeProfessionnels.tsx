@@ -1,3 +1,4 @@
+import { useTraduction } from "../i18n/traduction";
 import { useState, useEffect, useMemo } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { getSessionUser, isAdmin } from "../utils/auth";
@@ -70,6 +71,7 @@ const TYPES = [
 
 
 export default function ListeProfessionnels() {
+  const { tr } = useTraduction()
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
   const [rawAccounts, setRawAccounts] = useState<ProAccount[]>([]);
@@ -195,9 +197,9 @@ export default function ListeProfessionnels() {
         {/* Header */}
         <div className="flex items-center gap-3 mb-6">
           <button onClick={() => navigate("/compte")} className="min-h-[44px] px-4 py-2 bg-gray-100 dark:bg-gray-700 hover:bg-gray-200 dark:hover:bg-gray-600 rounded-lg text-gray-700 dark:text-gray-200 font-medium transition-colors whitespace-nowrap shrink-0">
-            ← Retour
+            {tr("← Retour")}
           </button>
-          <h1 className="text-xl sm:text-2xl font-bold text-gray-900 dark:text-gray-100">Professionnels & Services</h1>
+          <h1 className="text-xl sm:text-2xl font-bold text-gray-900 dark:text-gray-100">{tr("Professionnels & Services")}</h1>
         </div>
 
         {/* Recherche */}
@@ -205,7 +207,7 @@ export default function ListeProfessionnels() {
           <input
             type="text" value={search} onChange={e => setSearch(e.target.value)}
             onKeyDown={e => e.key === "Enter" && handleSearch()}
-            placeholder="Rechercher un nom, une adresse, une ville..."
+            placeholder={tr("Rechercher un nom, une adresse, une ville...")}
             className="flex-1 min-w-0 min-h-[44px] px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 focus:ring-2 focus:ring-blue-500"
           />
           <button onClick={handleSearch} className="min-h-[44px] px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg font-medium transition-colors">
@@ -219,15 +221,15 @@ export default function ListeProfessionnels() {
             <span className="text-xl">🏛️</span>
             <div>
               <p className="text-sm font-bold text-blue-900">
-                Mairie de votre sous-préfecture : <span className="capitalize">{filterCity}</span>
+                {tr("Mairie de votre sous-préfecture :")}{" "}<span className="capitalize">{filterCity}</span>
               </p>
-              <p className="text-xs text-blue-600">Seule la mairie de votre sous-préfecture est affichée</p>
+              <p className="text-xs text-blue-600">{tr("Seule la mairie de votre sous-préfecture est affichée")}</p>
             </div>
           </div>
         )}
         {isMairie && filterCity && accounts.length === 0 && !loading && (
           <div className="mb-4 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">
-            Aucune mairie enregistrée pour la sous-préfecture de <strong className="capitalize">{filterCity}</strong> pour le moment.
+            {tr("Aucune mairie enregistrée pour la sous-préfecture de")}{" "}<strong className="capitalize">{filterCity}</strong>{" "}{tr("pour le moment.")}
           </div>
         )}
 
@@ -243,7 +245,7 @@ export default function ListeProfessionnels() {
                   : "bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700"
               }`}
             >
-              <span>{t.icon}</span> {t.label}
+              <span>{t.icon}</span> {tr(t.label)}
             </button>
           ))}
         </div>
@@ -255,10 +257,10 @@ export default function ListeProfessionnels() {
               <>
                 <div className="flex-1 min-w-[200px] flex items-center gap-2 text-sm text-emerald-800 bg-emerald-50 border border-emerald-200 rounded-lg px-3 py-2">
                   <span>📍</span>
-                  <span>Autour de vous, dans un rayon de {autourOk.rayonKm} km — du plus proche au plus loin</span>
+                  <span>{tr("Autour de vous, dans un rayon de")}{" "}{autourOk.rayonKm}{" "}{tr("km — du plus proche au plus loin")}</span>
                 </div>
                 <button onClick={() => setAutour(null)} className="min-h-[44px] px-4 py-2 bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-200 rounded-lg text-sm font-medium">
-                  ✕ Toute la liste
+                  {tr("✕ Toute la liste")}
                 </button>
               </>
             ) : (
@@ -267,12 +269,12 @@ export default function ListeProfessionnels() {
                 disabled={autour?.etape === "recherche"}
                 className="min-h-[44px] px-4 py-2 bg-emerald-600 hover:bg-emerald-700 disabled:opacity-60 text-white rounded-lg text-sm font-semibold transition-colors"
               >
-                {autour?.etape === "recherche" ? "⏳ Recherche de votre position…" : "📍 Autour de moi"}
+                {autour?.etape === "recherche" ? tr("⏳ Recherche de votre position…") : tr("📍 Autour de moi")}
               </button>
             )}
             {!autour && (userGeo.city || userGeo.country) && (
               <span className="text-xs text-gray-500 dark:text-gray-400">
-                Liste triée selon votre lieu de résidence ({userGeo.city || userGeo.country})
+                {tr("Liste triée selon votre lieu de résidence (")}{userGeo.city || userGeo.country})
               </span>
             )}
           </div>
@@ -284,15 +286,15 @@ export default function ListeProfessionnels() {
         {/* Liste */}
         <ErreurChargement visible={erreurChargement && !loading} onRetry={handleSearch} />
         {loading ? (
-          <div className="text-center py-12 text-gray-500">Chargement...</div>
+          <div className="text-center py-12 text-gray-500">{tr("Chargement...")}</div>
         ) : autourOk && accounts.length === 0 ? (
           <div className="py-12 px-6 text-center bg-white dark:bg-gray-800 rounded-2xl border border-dashed border-gray-200 dark:border-gray-700">
             <div className="text-5xl mb-3">📍</div>
             <p className="text-sm text-gray-600 dark:text-gray-300 mb-4">
-              Aucun établissement n'a encore indiqué sa position dans un rayon de {autourOk.rayonKm} km autour de vous.
+              {tr("Aucun établissement n'a encore indiqué sa position dans un rayon de")}{" "}{autourOk.rayonKm}{" "}{tr("km autour de vous.")}
             </p>
             <button onClick={() => setAutour(null)} className="min-h-[44px] px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-sm font-semibold">
-              Voir toute la liste
+              {tr("Voir toute la liste")}
             </button>
           </div>
         ) : accounts.length === 0 ? (
@@ -301,19 +303,19 @@ export default function ListeProfessionnels() {
               {filterType ? (TYPES.find(t => t.id === filterType)?.icon || "🏢") : "💼"}
             </div>
             <h3 className="text-base font-bold text-gray-700 mb-2">
-              Aucun professionnel inscrit pour l'instant
+              {tr("Aucun professionnel inscrit pour l'instant")}
             </h3>
             <p className="text-sm text-gray-500 mb-6 max-w-xs leading-relaxed">
               {filterType
-                ? `Aucun ${TYPES.find(t => t.id === filterType)?.label?.toLowerCase() || 'professionnel'} n'a encore rejoint la plateforme. Soyez le premier !`
-                : "Aucun professionnel n'a encore rejoint la plateforme. Proposez votre service dès aujourd'hui !"
+                ? tr("Aucun professionnel n'a encore rejoint dans ce secteur. Soyez le premier !")
+                : tr("Aucun professionnel n'a encore rejoint la plateforme. Proposez votre service dès aujourd'hui !")
               }
             </p>
             <button
               onClick={() => navigate('/inscription-pro')}
               className="px-5 py-2.5 bg-orange-600 hover:bg-orange-700 active:bg-orange-800 text-white font-bold text-sm rounded-xl shadow-sm transition-colors"
             >
-              ➕ Proposer votre service
+              {tr("➕ Proposer votre service")}
             </button>
           </div>
         ) : hasGeoContext ? (
@@ -324,7 +326,7 @@ export default function ListeProfessionnels() {
                 <div className="flex items-center gap-3 mb-4">
                   <div className="flex items-center gap-2 bg-emerald-600 text-white px-4 py-1.5 rounded-full text-sm font-semibold shadow-sm">
                     <span>📍</span>
-                    <span>Dans votre pays ({localAccounts.length})</span>
+                    <span>{tr("Dans votre pays (")}{localAccounts.length})</span>
                   </div>
                   <div className="flex-1 h-px bg-emerald-200 dark:bg-emerald-800" />
                 </div>
@@ -341,7 +343,7 @@ export default function ListeProfessionnels() {
                     <LogoEtablissement src={pro.photo} name={pro.name} type={pro.type} fontSize={56} />
                     {/* Badge type */}
                     <span className="absolute top-2 left-2 px-2 py-0.5 bg-white/90 dark:bg-gray-800/90 text-gray-700 dark:text-gray-200 text-xs font-semibold rounded-full shadow-sm">
-                      {TYPES.find(t => t.id === pro.type)?.icon} {TYPES.find(t => t.id === pro.type)?.label}
+                      {TYPES.find(t => t.id === pro.type)?.icon} {tr(TYPES.find(t => t.id === pro.type)?.label || "")}
                     </span>
                     {/* Badge proximité */}
                     {(() => {
@@ -408,7 +410,7 @@ export default function ListeProfessionnels() {
                           href={`tel:${pro.phone}`}
                           className="flex-1 flex items-center justify-center gap-1 min-h-[38px] px-3 py-2 bg-green-600 hover:bg-green-700 text-white text-xs font-semibold rounded-xl transition-colors"
                         >
-                          📞 Appeler
+                          {tr("📞 Appeler")}
                         </a>
                       )}
                       <button
@@ -419,7 +421,7 @@ export default function ListeProfessionnels() {
                             : "bg-white dark:bg-gray-700 text-gray-700 dark:text-gray-200 border-gray-300 dark:border-gray-600 hover:bg-gray-50 dark:hover:bg-gray-600"
                         }`}
                       >
-                        {isExpanded ? "✕ Fermer" : "＋ Plus d'infos"}
+                        {isExpanded ? tr("✕ Fermer") : tr("＋ Plus d'infos")}
                       </button>
                     </div>
 
@@ -430,7 +432,7 @@ export default function ListeProfessionnels() {
                         {/* Description */}
                         {pro.description && (
                           <div>
-                            <p className="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wide mb-1">Description</p>
+                            <p className="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wide mb-1">{tr("Description")}</p>
                             <p className="text-sm text-gray-700 dark:text-gray-300 leading-relaxed">{pro.description}</p>
                           </div>
                         )}
@@ -438,7 +440,7 @@ export default function ListeProfessionnels() {
                         {/* Spécialités */}
                         {pro.specialties?.length > 0 && (
                           <div>
-                            <p className="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wide mb-1">Spécialités</p>
+                            <p className="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wide mb-1">{tr("Spécialités")}</p>
                             <div className="flex flex-wrap gap-1">
                               {pro.specialties.map((s, i) => (
                                 <span key={i} className="px-2 py-0.5 bg-purple-50 dark:bg-purple-900/30 text-purple-700 dark:text-purple-300 text-xs rounded-full border border-purple-100 dark:border-purple-800">
@@ -464,7 +466,7 @@ export default function ListeProfessionnels() {
                           onClick={() => navigate(`/rendez-vous/${pro.id}`)}
                           className="w-full min-h-[40px] px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold rounded-xl transition-colors mt-2"
                         >
-                          📅 Prendre rendez-vous
+                          {tr("📅 Prendre rendez-vous")}
                         </button>
 
                         {/* Bouton admin — accès direct au dashboard du professionnel */}
@@ -473,7 +475,7 @@ export default function ListeProfessionnels() {
                             onClick={() => navigate(`/espace-pro/${pro.id}`)}
                             className="w-full min-h-[40px] px-4 py-2 bg-amber-500 hover:bg-amber-600 text-white text-sm font-semibold rounded-xl transition-colors flex items-center justify-center gap-2"
                           >
-                            👁️ Voir le dashboard (Admin)
+                            {tr("👁️ Voir le dashboard (Admin)")}
                           </button>
                         )}
                       </div>
@@ -493,7 +495,7 @@ export default function ListeProfessionnels() {
                   <div className="flex items-center gap-3 mb-4">
                     <div className="flex items-center gap-2 bg-gray-400 dark:bg-gray-600 text-white px-4 py-1.5 rounded-full text-sm font-semibold shadow-sm">
                       <span>🌍</span>
-                      <span>Autres pays ({otherAccounts.length})</span>
+                      <span>{tr("Autres pays (")}{otherAccounts.length})</span>
                     </div>
                     <div className="flex-1 h-px bg-gray-300 dark:bg-gray-600" />
                   </div>
@@ -507,7 +509,7 @@ export default function ListeProfessionnels() {
                       <div key={pro.id} className="bg-white dark:bg-gray-800 rounded-2xl shadow-sm ring-1 ring-gray-200 dark:ring-gray-700 overflow-hidden hover:shadow-lg transition-shadow flex flex-col">
                         <div className="relative w-full h-44 bg-gray-100 dark:bg-gray-700 flex-shrink-0">
                           <LogoEtablissement src={pro.photo} name={pro.name} type={pro.type} fontSize={56} />
-                          <span className="absolute top-2 left-2 px-2 py-0.5 bg-white/90 dark:bg-gray-800/90 text-gray-700 dark:text-gray-200 text-xs font-semibold rounded-full shadow-sm">{TYPES.find(t => t.id === pro.type)?.icon} {TYPES.find(t => t.id === pro.type)?.label}</span>
+                          <span className="absolute top-2 left-2 px-2 py-0.5 bg-white/90 dark:bg-gray-800/90 text-gray-700 dark:text-gray-200 text-xs font-semibold rounded-full shadow-sm">{TYPES.find(t => t.id === pro.type)?.icon} {tr(TYPES.find(t => t.id === pro.type)?.label || "")}</span>
                           {prox && <span className="absolute top-2 right-2 px-2 py-0.5 text-white text-xs font-semibold rounded-full shadow-sm" style={{ backgroundColor: prox.color }}>{prox.text}</span>}
                         </div>
                         <div className="p-4 flex flex-col flex-1">
@@ -522,16 +524,16 @@ export default function ListeProfessionnels() {
                           {pro.phone && <div className="flex items-center gap-1.5 mb-3"><span className="text-sm flex-shrink-0">📞</span><a href={`tel:${pro.phone}`} className="text-sm font-semibold text-green-600 dark:text-green-400 hover:underline">{pro.phone}</a></div>}
                           <div className="flex-1" />
                           <div className="flex flex-wrap gap-2 mt-2">
-                            {pro.phone && <a href={`tel:${pro.phone}`} className="flex-1 flex items-center justify-center gap-1 min-h-[38px] px-3 py-2 bg-green-600 hover:bg-green-700 text-white text-xs font-semibold rounded-xl transition-colors">📞 Appeler</a>}
-                            <button onClick={() => setExpandedId(isExpanded ? null : pro.id)} className={`flex items-center justify-center gap-1 min-h-[38px] px-3 py-2 text-xs font-semibold rounded-xl transition-colors border ${isExpanded ? "bg-gray-200 dark:bg-gray-600 text-gray-700 dark:text-gray-200 border-gray-300 dark:border-gray-500" : "bg-white dark:bg-gray-700 text-gray-700 dark:text-gray-200 border-gray-300 dark:border-gray-600 hover:bg-gray-50 dark:hover:bg-gray-600"}`}>{isExpanded ? "✕ Fermer" : "＋ Plus d'infos"}</button>
+                            {pro.phone && <a href={`tel:${pro.phone}`} className="flex-1 flex items-center justify-center gap-1 min-h-[38px] px-3 py-2 bg-green-600 hover:bg-green-700 text-white text-xs font-semibold rounded-xl transition-colors">{tr("📞 Appeler")}</a>}
+                            <button onClick={() => setExpandedId(isExpanded ? null : pro.id)} className={`flex items-center justify-center gap-1 min-h-[38px] px-3 py-2 text-xs font-semibold rounded-xl transition-colors border ${isExpanded ? "bg-gray-200 dark:bg-gray-600 text-gray-700 dark:text-gray-200 border-gray-300 dark:border-gray-500" : "bg-white dark:bg-gray-700 text-gray-700 dark:text-gray-200 border-gray-300 dark:border-gray-600 hover:bg-gray-50 dark:hover:bg-gray-600"}`}>{isExpanded ? tr("✕ Fermer") : tr("＋ Plus d'infos")}</button>
                           </div>
                           {isExpanded && (
                             <div className="mt-4 pt-4 border-t border-gray-100 dark:border-gray-700 space-y-3">
-                              {pro.description && <div><p className="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wide mb-1">Description</p><p className="text-sm text-gray-700 dark:text-gray-300 leading-relaxed">{pro.description}</p></div>}
-                              {pro.specialties?.length > 0 && <div><p className="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wide mb-1">Spécialités</p><div className="flex flex-wrap gap-1">{pro.specialties.map((s, i) => <span key={i} className="px-2 py-0.5 bg-purple-50 dark:bg-purple-900/30 text-purple-700 dark:text-purple-300 text-xs rounded-full border border-purple-100 dark:border-purple-800">{s}</span>)}</div></div>}
+                              {pro.description && <div><p className="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wide mb-1">{tr("Description")}</p><p className="text-sm text-gray-700 dark:text-gray-300 leading-relaxed">{pro.description}</p></div>}
+                              {pro.specialties?.length > 0 && <div><p className="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wide mb-1">{tr("Spécialités")}</p><div className="flex flex-wrap gap-1">{pro.specialties.map((s, i) => <span key={i} className="px-2 py-0.5 bg-purple-50 dark:bg-purple-900/30 text-purple-700 dark:text-purple-300 text-xs rounded-full border border-purple-100 dark:border-purple-800">{s}</span>)}</div></div>}
                               {pro.email && <div className="flex items-center gap-1.5"><span className="text-sm">✉️</span><a href={`mailto:${pro.email}`} className="text-sm text-blue-600 dark:text-blue-400 hover:underline break-all">{pro.email}</a></div>}
-                              <button onClick={() => navigate(`/rendez-vous/${pro.id}`)} className="w-full min-h-[40px] px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold rounded-xl transition-colors mt-2">📅 Prendre rendez-vous</button>
-                              {userIsAdmin && <button onClick={() => navigate(`/espace-pro/${pro.id}`)} className="w-full min-h-[40px] px-4 py-2 bg-amber-500 hover:bg-amber-600 text-white text-sm font-semibold rounded-xl transition-colors flex items-center justify-center gap-2">👁️ Voir le dashboard (Admin)</button>}
+                              <button onClick={() => navigate(`/rendez-vous/${pro.id}`)} className="w-full min-h-[40px] px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold rounded-xl transition-colors mt-2">{tr("📅 Prendre rendez-vous")}</button>
+                              {userIsAdmin && <button onClick={() => navigate(`/espace-pro/${pro.id}`)} className="w-full min-h-[40px] px-4 py-2 bg-amber-500 hover:bg-amber-600 text-white text-sm font-semibold rounded-xl transition-colors flex items-center justify-center gap-2">{tr("👁️ Voir le dashboard (Admin)")}</button>}
                             </div>
                           )}
                         </div>
@@ -552,7 +554,7 @@ export default function ListeProfessionnels() {
                 <div key={pro.id} className="bg-white dark:bg-gray-800 rounded-2xl shadow-sm ring-1 ring-gray-200 dark:ring-gray-700 overflow-hidden hover:shadow-lg transition-shadow flex flex-col">
                   <div className="relative w-full h-44 bg-gray-100 dark:bg-gray-700 flex-shrink-0">
                     <LogoEtablissement src={pro.photo} name={pro.name} type={pro.type} fontSize={56} />
-                    <span className="absolute top-2 left-2 px-2 py-0.5 bg-white/90 dark:bg-gray-800/90 text-gray-700 dark:text-gray-200 text-xs font-semibold rounded-full shadow-sm">{TYPES.find(t => t.id === pro.type)?.icon} {TYPES.find(t => t.id === pro.type)?.label}</span>
+                    <span className="absolute top-2 left-2 px-2 py-0.5 bg-white/90 dark:bg-gray-800/90 text-gray-700 dark:text-gray-200 text-xs font-semibold rounded-full shadow-sm">{TYPES.find(t => t.id === pro.type)?.icon} {tr(TYPES.find(t => t.id === pro.type)?.label || "")}</span>
                     {prox && <span className="absolute top-2 right-2 px-2 py-0.5 text-white text-xs font-semibold rounded-full shadow-sm" style={{ backgroundColor: prox.color }}>{prox.text}</span>}
                   </div>
                   <div className="p-4 flex flex-col flex-1">
@@ -562,16 +564,16 @@ export default function ListeProfessionnels() {
                     {pro.phone && <div className="flex items-center gap-1.5 mb-3"><span className="text-sm flex-shrink-0">📞</span><a href={`tel:${pro.phone}`} className="text-sm font-semibold text-green-600 dark:text-green-400 hover:underline">{pro.phone}</a></div>}
                     <div className="flex-1" />
                     <div className="flex flex-wrap gap-2 mt-2">
-                      {pro.phone && <a href={`tel:${pro.phone}`} className="flex-1 flex items-center justify-center gap-1 min-h-[38px] px-3 py-2 bg-green-600 hover:bg-green-700 text-white text-xs font-semibold rounded-xl transition-colors">📞 Appeler</a>}
-                      <button onClick={() => setExpandedId(isExpanded ? null : pro.id)} className={`flex items-center justify-center gap-1 min-h-[38px] px-3 py-2 text-xs font-semibold rounded-xl transition-colors border ${isExpanded ? "bg-gray-200 dark:bg-gray-600 text-gray-700 dark:text-gray-200 border-gray-300 dark:border-gray-500" : "bg-white dark:bg-gray-700 text-gray-700 dark:text-gray-200 border-gray-300 dark:border-gray-600 hover:bg-gray-50 dark:hover:bg-gray-600"}`}>{isExpanded ? "✕ Fermer" : "＋ Plus d'infos"}</button>
+                      {pro.phone && <a href={`tel:${pro.phone}`} className="flex-1 flex items-center justify-center gap-1 min-h-[38px] px-3 py-2 bg-green-600 hover:bg-green-700 text-white text-xs font-semibold rounded-xl transition-colors">{tr("📞 Appeler")}</a>}
+                      <button onClick={() => setExpandedId(isExpanded ? null : pro.id)} className={`flex items-center justify-center gap-1 min-h-[38px] px-3 py-2 text-xs font-semibold rounded-xl transition-colors border ${isExpanded ? "bg-gray-200 dark:bg-gray-600 text-gray-700 dark:text-gray-200 border-gray-300 dark:border-gray-500" : "bg-white dark:bg-gray-700 text-gray-700 dark:text-gray-200 border-gray-300 dark:border-gray-600 hover:bg-gray-50 dark:hover:bg-gray-600"}`}>{isExpanded ? tr("✕ Fermer") : tr("＋ Plus d'infos")}</button>
                     </div>
                     {isExpanded && (
                       <div className="mt-4 pt-4 border-t border-gray-100 dark:border-gray-700 space-y-3">
-                        {pro.description && <div><p className="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wide mb-1">Description</p><p className="text-sm text-gray-700 dark:text-gray-300 leading-relaxed">{pro.description}</p></div>}
-                        {pro.specialties?.length > 0 && <div><p className="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wide mb-1">Spécialités</p><div className="flex flex-wrap gap-1">{pro.specialties.map((s, i) => <span key={i} className="px-2 py-0.5 bg-purple-50 dark:bg-purple-900/30 text-purple-700 dark:text-purple-300 text-xs rounded-full border border-purple-100 dark:border-purple-800">{s}</span>)}</div></div>}
+                        {pro.description && <div><p className="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wide mb-1">{tr("Description")}</p><p className="text-sm text-gray-700 dark:text-gray-300 leading-relaxed">{pro.description}</p></div>}
+                        {pro.specialties?.length > 0 && <div><p className="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wide mb-1">{tr("Spécialités")}</p><div className="flex flex-wrap gap-1">{pro.specialties.map((s, i) => <span key={i} className="px-2 py-0.5 bg-purple-50 dark:bg-purple-900/30 text-purple-700 dark:text-purple-300 text-xs rounded-full border border-purple-100 dark:border-purple-800">{s}</span>)}</div></div>}
                         {pro.email && <div className="flex items-center gap-1.5"><span className="text-sm">✉️</span><a href={`mailto:${pro.email}`} className="text-sm text-blue-600 dark:text-blue-400 hover:underline break-all">{pro.email}</a></div>}
-                        <button onClick={() => navigate(`/rendez-vous/${pro.id}`)} className="w-full min-h-[40px] px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold rounded-xl transition-colors mt-2">📅 Prendre rendez-vous</button>
-                        {userIsAdmin && <button onClick={() => navigate(`/espace-pro/${pro.id}`)} className="w-full min-h-[40px] px-4 py-2 bg-amber-500 hover:bg-amber-600 text-white text-sm font-semibold rounded-xl transition-colors flex items-center justify-center gap-2">👁️ Voir le dashboard (Admin)</button>}
+                        <button onClick={() => navigate(`/rendez-vous/${pro.id}`)} className="w-full min-h-[40px] px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold rounded-xl transition-colors mt-2">{tr("📅 Prendre rendez-vous")}</button>
+                        {userIsAdmin && <button onClick={() => navigate(`/espace-pro/${pro.id}`)} className="w-full min-h-[40px] px-4 py-2 bg-amber-500 hover:bg-amber-600 text-white text-sm font-semibold rounded-xl transition-colors flex items-center justify-center gap-2">{tr("👁️ Voir le dashboard (Admin)")}</button>}
                       </div>
                     )}
                   </div>

@@ -217,19 +217,19 @@ export default function EchangeSecondaire() {
   const createProduct = async () => {
     try {
       if (!newProduct.title.trim() || !newProduct.category || !newProduct.price || !newProduct.location.trim()) {
-        alert("Remplissez le titre, la catégorie, le prix et la localisation.");
+        alert(tr("Remplissez le titre, la catégorie, le prix et la localisation."));
         return;
       }
       if (publishMode === 'ecrit' && newProduct.images.length === 0) {
-        alert("Ajoutez au moins une photo.");
+        alert(tr("Ajoutez au moins une photo."));
         return;
       }
       if (publishMode === 'photo_audio' && (!newProduct.photoForAudio || !newProduct.audio30s)) {
-        alert("Ajoutez une photo et enregistrez un message vocal (max 1 min).");
+        alert(tr("Ajoutez une photo et enregistrez un message vocal (max 1 min)."));
         return;
       }
       if (publishMode === 'video' && newProduct.videos.length === 0) {
-        alert("Enregistrez une vidéo de présentation.");
+        alert(tr("Enregistrez une vidéo de présentation."));
         return;
       }
 
@@ -267,7 +267,7 @@ export default function EchangeSecondaire() {
       });
       
       if (response.ok) {
-        alert('Produit créé avec succès !');
+        alert(tr("Produit créé avec succès !"));
         setShowCreateProduct(false);
         setPublishMode(null);
         setNewProduct({
@@ -294,7 +294,7 @@ export default function EchangeSecondaire() {
       }
     } catch (error) {
       console.error('Erreur:', error);
-      alert("Erreur de connexion. Vérifiez votre connexion internet et réessayez.");
+      alert(tr("Erreur de connexion. Vérifiez votre connexion internet et réessayez."));
     }
   };
 
@@ -319,7 +319,7 @@ export default function EchangeSecondaire() {
       });
       
       if (response.ok) {
-        alert('Demande d\'inscription envoyée ! Vous serez contacté après validation.');
+        alert(tr("Demande d'inscription envoyée ! Vous serez contacté après validation."));
         setShowSupplierRegistration(false);
         setNewSupplier({
           businessName: '',
@@ -331,11 +331,11 @@ export default function EchangeSecondaire() {
         });
         loadData();
       } else {
-        alert('Erreur lors de l\'inscription');
+        alert(tr("Erreur lors de l'inscription"));
       }
     } catch (error) {
       console.error('Erreur:', error);
-      alert('Erreur lors de l\'inscription');
+      alert(tr("Erreur lors de l'inscription"));
     }
   };
 
@@ -352,14 +352,14 @@ export default function EchangeSecondaire() {
       });
       
       if (response.ok) {
-        alert('Fournisseur approuvé avec succès !');
+        alert(tr("Fournisseur approuvé avec succès !"));
         loadData();
       } else {
-        alert('Erreur lors de l\'approbation');
+        alert(tr("Erreur lors de l'approbation"));
       }
     } catch (error) {
       console.error('Erreur:', error);
-      alert('Erreur lors de l\'approbation');
+      alert(tr("Erreur lors de l'approbation"));
     }
   };
 
@@ -376,14 +376,14 @@ export default function EchangeSecondaire() {
       });
       
       if (response.ok) {
-        alert('Demande de fournisseur rejetée.');
+        alert(tr("Demande de fournisseur rejetée."));
         loadData();
       } else {
-        alert('Erreur lors du rejet');
+        alert(tr("Erreur lors du rejet"));
       }
     } catch (error) {
       console.error('Erreur:', error);
-      alert('Erreur lors du rejet');
+      alert(tr("Erreur lors du rejet"));
     }
   };
 
@@ -416,9 +416,9 @@ export default function EchangeSecondaire() {
     <div className="max-w-md mx-auto px-4 py-6">
       <BoutonRetour secours="/" />
       <div className="text-center mt-10">
-        <p className="text-gray-600 mb-4">Connectez-vous pour voir les échanges.</p>
+        <p className="text-gray-600 mb-4">{tr("Connectez-vous pour voir les échanges.")}</p>
         <button onClick={() => navigate('/login')} className="min-h-[44px] px-6 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-medium">
-          Se connecter
+          {tr("Se connecter")}
         </button>
       </div>
     </div>
@@ -512,7 +512,7 @@ export default function EchangeSecondaire() {
                 }`}
               >
                 <span className="text-2xl">{tab.emoji}</span>
-                <span className="text-center leading-tight">{tab.label}</span>
+                <span className="text-center leading-tight">{tr(tab.label)}</span>
               </button>
             ))}
           </div>
@@ -565,42 +565,42 @@ export default function EchangeSecondaire() {
               >
                 <option value="">{t('echange_primaire.select_category')}</option>
                 <optgroup label={t('echange_secondaire.optgroup_mode')}>
-                  <option value="Vêtement">Vêtement</option>
-                  <option value="Chaussure">Chaussure</option>
-                  <option value="Sac">Sac</option>
-                  <option value="Accessoire">Accessoire</option>
+                  <option value="Vêtement">{tr("Vêtement")}</option>
+                  <option value="Chaussure">{tr("Chaussure")}</option>
+                  <option value="Sac">{tr("Sac")}</option>
+                  <option value="Accessoire">{tr("Accessoire")}</option>
                 </optgroup>
                 <optgroup label={t('echange_secondaire.optgroup_textile')}>
-                  <option value="Textile">Textile</option>
-                  <option value="Tissu">Tissu</option>
-                  <option value="Coton">Coton</option>
-                  <option value="Broderie">Broderie</option>
-                  <option value="Filature">Filature</option>
+                  <option value="Textile">{tr("Textile")}</option>
+                  <option value="Tissu">{tr("Tissu")}</option>
+                  <option value="Coton">{tr("Coton")}</option>
+                  <option value="Broderie">{tr("Broderie")}</option>
+                  <option value="Filature">{tr("Filature")}</option>
                 </optgroup>
                 <optgroup label={t('echange_quaternaire.optgroup_vehicules')}>
-                  <option value="Voiture">Voiture</option>
-                  <option value="Moto">Moto</option>
-                  <option value="Scooter">Scooter</option>
-                  <option value="Vélo">Vélo</option>
-                  <option value="Camion">Camion</option>
-                  <option value="Autre véhicule">Autre véhicule</option>
+                  <option value="Voiture">{tr("Voiture")}</option>
+                  <option value="Moto">{tr("Moto")}</option>
+                  <option value="Scooter">{tr("Scooter")}</option>
+                  <option value="Vélo">{tr("Vélo")}</option>
+                  <option value="Camion">{tr("Camion")}</option>
+                  <option value="Autre véhicule">{tr("Autre véhicule")}</option>
                 </optgroup>
                 <optgroup label={t('echange_secondaire.optgroup_machinery')}>
-                  <option value="Machine à coudre">Machine à coudre</option>
-                  <option value="Générateur">Générateur / Groupe électrogène</option>
-                  <option value="Pompe à eau">Pompe à eau</option>
-                  <option value="Compresseur">Compresseur / Outillage</option>
-                  <option value="Électroménager">Électroménager (frigo, clim…)</option>
-                  <option value="Machine industrielle">Machine industrielle</option>
-                  <option value="Tracteur / Engin">Tracteur / Engin agricole</option>
-                  <option value="Autre équipement">Autre équipement</option>
+                  <option value="Machine à coudre">{tr("Machine à coudre")}</option>
+                  <option value="Générateur">{tr("Générateur / Groupe électrogène")}</option>
+                  <option value="Pompe à eau">{tr("Pompe à eau")}</option>
+                  <option value="Compresseur">{tr("Compresseur / Outillage")}</option>
+                  <option value="Électroménager">{tr("Électroménager (frigo, clim…)")}</option>
+                  <option value="Machine industrielle">{tr("Machine industrielle")}</option>
+                  <option value="Tracteur / Engin">{tr("Tracteur / Engin agricole")}</option>
+                  <option value="Autre équipement">{tr("Autre équipement")}</option>
                 </optgroup>
                 <optgroup label={t('echange_secondaire.optgroup_other')}>
-                  <option value="Machinerie">Machinerie</option>
-                  <option value="Équipement">Équipement</option>
-                  <option value="Mobilier">Mobilier</option>
-                  <option value="Outillage">Outillage</option>
-                  <option value="Autre">Autre</option>
+                  <option value="Machinerie">{tr("Machinerie")}</option>
+                  <option value="Équipement">{tr("Équipement")}</option>
+                  <option value="Mobilier">{tr("Mobilier")}</option>
+                  <option value="Outillage">{tr("Outillage")}</option>
+                  <option value="Autre">{tr("Autre")}</option>
                 </optgroup>
               </select>
             </div>
@@ -620,8 +620,8 @@ export default function EchangeSecondaire() {
                   className="px-4 py-3 border-2 border-gray-300 rounded-xl focus:ring-2 focus:ring-orange-500 focus:border-orange-500 transition-colors duration-200"
                 >
                   <option value="FG">FG</option>
-                  <option value="USD">USD</option>
-                  <option value="EUR">EUR</option>
+                  <option value="USD">{tr("USD")}</option>
+                  <option value="EUR">{tr("EUR")}</option>
                 </select>
               </div>
             </div>
@@ -810,7 +810,7 @@ export default function EchangeSecondaire() {
                   contactInfo: {...newSupplier.contactInfo, email: e.target.value}
                 })}
                 className="w-full px-4 py-3 border-2 border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors duration-200"
-                placeholder="contact@entreprise.com"
+                placeholder={tr("contact@entreprise.com")}
               />
             </div>
             <div>
