@@ -25,7 +25,7 @@ if (urlTemps) {
     dialect: 'postgres',
     host: process.env.DB_HOST || 'localhost',
     port: process.env.DB_PORT || 5432,
-    database: process.env.DB_TEMPS_NAME || 'enfants_adam_eve',
+    database: process.env.DB_TEMPS_NAME || process.env.DB_NAME || 'enfants_adam_eve',
     username: process.env.DB_USER || 'postgres',
     password: process.env.DB_PASSWORD || '',
     logging: false,

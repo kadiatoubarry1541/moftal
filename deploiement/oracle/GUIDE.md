@@ -71,6 +71,12 @@ nano .env
 - `NEON_DATABASE_URL` : l'adresse de la base **Neon** (Neon → le projet → Connection string).
 - `DB_PASSWORD` : **laisser vide** (généré automatiquement).
 - `SAUVEGARDE_CLE` : le même mot de passe que le secret GitHub `SAUVEGARDE_CLE`.
+- **Ne pas recopier** `DATABASE_URL`, `DATABASE_URL_PRO`, `_IA`, `_TEMPS`, `_DIANGOU` :
+  le serveur Oracle utilise sa propre base (de toute façon ignorées s'ils sont copiés).
+- À ne surtout pas oublier s'ils existent sur Render : `JWT_SECRET` (sinon tout le monde
+  est déconnecté), `FICHIERS_PRIVES_CLE` (sinon les vocaux et documents privés déjà
+  envoyés ne se lisent plus), `TURNSTILE_SECRET_KEY` (anti-robot), les clés de stockage
+  (`IMAGEKIT_*`, `R2_*`, `IDRIVE_*`), d'e-mail et de paiement (`DJOMY_*`).
 
 Enregistrer : `Ctrl+O`, `Entrée`, `Ctrl+X`.
 
@@ -105,13 +111,22 @@ docker compose logs --tail 50 serveur # pas d'erreur rouge
 3. **Cloudflare** (DNS de moftal.com) : l'enregistrement `api` → type **A** → l'**adresse IP**
    de la machine Oracle, **proxy désactivé (nuage gris)** pour que le certificat HTTPS
    se crée tout seul. Attendre quelques minutes.
+   Puis, sur la machine, relancer le HTTPS pour qu'il prenne le certificat tout de suite :
+   ```bash
+   docker compose restart caddy
+   ```
 4. Tester : ouvrir `https://api.moftal.com/api/health` → doit répondre. Puis se connecter sur
-   moftal.com, ouvrir quelques pages, envoyer un message.
-5. **Garder Render (en pause) et Neon pendant 2 semaines** par sécurité. Ensuite seulement,
+   moftal.com, ouvrir quelques pages, envoyer un message, ouvrir une gestion.
+5. **Paiements Djomy** : dans l'espace marchand Djomy, vérifier que l'adresse de
+   notification (webhook) est bien `https://api.moftal.com/api/djomy/webhook`
+   (et pas une ancienne adresse `onrender.com`).
+6. **Garder Render (en pause) et Neon pendant 2 semaines** par sécurité. Ensuite seulement,
    les supprimer : c'est là que vous arrêtez de payer.
 
 Retour en arrière (en cas de problème) : remettre l'enregistrement `api` comme avant et
-relancer le service Render. Neon n'a jamais été modifié.
+relancer le service Render. Neon n'a jamais été modifié. Attention : ce qui a été créé sur
+Oracle depuis la bascule (comptes, messages…) n'est pas dans Neon — décider du retour en
+arrière dans les premières heures, pas après plusieurs jours.
 
 ## Étape 9 — Mises à jour automatiques après chaque modification
 

@@ -13,7 +13,7 @@ FORCER="${1:-}"
 
 [ -f .env ] || { echo "❌ Fichier .env absent : copiez env.exemple en .env et remplissez-le." >&2; exit 1; }
 # Lecture sans « source » : les adresses contiennent « & » et « ? »
-lire() { grep -m1 "^$1=" .env | cut -d= -f2- | sed -E 's/^"(.*)"$/\1/'; }
+lire() { { grep -m1 "^$1=" .env || true; } | cut -d= -f2- | sed -E 's/^"(.*)"$/\1/'; }
 NEON_DATABASE_URL="$(lire NEON_DATABASE_URL)"
 DB_PASSWORD="$(lire DB_PASSWORD)"
 : "${NEON_DATABASE_URL:?❌ NEON_DATABASE_URL vide dans .env (adresse de la base Neon, voir GUIDE.md)}"
@@ -30,6 +30,24 @@ docker compose stop serveur 2>/dev/null || true
 compter() { outils psql "$1" -XAtqc "SELECT count(*) FROM information_schema.tables WHERE table_type='BASE TABLE' AND table_schema='public'"; }
 lignes() { outils psql "$1" -XAtqc "SELECT (SELECT count(*) FROM users)||' comptes, '||(SELECT count(*) FROM professional_accounts)||' comptes pro'" 2>/dev/null || echo "?"; }
 
+# Anciennes bases séparées (DATABASE_URL_PRO / _IA / _TEMPS / _DIANGOU) : plus utilisées
+# par le serveur (tout est dans la base principale) et ignorées sur Oracle. Simple avis.
+for var in DATABASE_URL_PRO DATABASE_URL_IA DATABASE_URL_TEMPS DATABASE_URL_DIANGOU; do
+  autre="$(lire "$var" | sed -E 's/-pooler\././')"
+  if [ -n "$autre" ] && [ "${autre%%\?*}" != "${SOURCE%%\?*}" ]; then
+    echo "ℹ️  $var (ancienne base séparée) est ignorée sur Oracle : seule la base principale est utilisée."
+  fi
+done
+
+# Extensions utilisées sur Neon : elles doivent exister aussi dans la base Oracle
+manquantes="$(outils psql "$SOURCE" -XAtqc "SELECT string_agg(extname, ' ') FROM pg_extension WHERE extname <> 'plpgsql'")"
+for ext in $manquantes; do
+  if [ "$(outils psql "$CIBLE" -XAtqc "SELECT count(*) FROM pg_available_extensions WHERE name='$ext'")" = "0" ]; then
+    echo "❌ L'extension « $ext » (utilisée sur Neon) n'existe pas dans la base Oracle : ne pas basculer, demander de l'aide." >&2
+    exit 1
+  fi
+done
+
 existantes="$(compter "$CIBLE")"
 if [ "$existantes" != "0" ] && [ "$FORCER" != "--forcer" ]; then
   echo "❌ La base Oracle contient déjà $existantes tables. Pour la remplacer par Neon : sudo bash transferer-base.sh --forcer" >&2
@@ -43,7 +61,7 @@ tables_source="$(compter "$SOURCE")"
 resume_source="$(lignes "$SOURCE")"
 
 echo "▶ Restauration dans la base Oracle…"
-outils psql "$CIBLE" -XAtqc "DROP SCHEMA IF EXISTS public CASCADE; CREATE SCHEMA public;" >/dev/null
+outils psql "$CIBLE" -XAtqc "SET client_min_messages=warning; DROP SCHEMA IF EXISTS public CASCADE; CREATE SCHEMA public;" >/dev/null
 outils pg_restore --no-owner --no-acl --exit-on-error --dbname="$CIBLE" /transfert/moftal.dump
 tables_cible="$(compter "$CIBLE")"
 resume_cible="$(lignes "$CIBLE")"

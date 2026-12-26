@@ -7,7 +7,7 @@
 #   sudo bash sauvegarder.sh
 set -euo pipefail
 cd "$(dirname "$0")"
-lire() { grep -m1 "^$1=" .env | cut -d= -f2- | sed -E 's/^"(.*)"$/\1/'; }
+lire() { { grep -m1 "^$1=" .env || true; } | cut -d= -f2- | sed -E 's/^"(.*)"$/\1/'; }
 DB_PASSWORD="$(lire DB_PASSWORD)"
 : "${DB_PASSWORD:?❌ DB_PASSWORD vide dans .env}"
 

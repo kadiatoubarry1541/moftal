@@ -41,12 +41,23 @@ services:
     environment:
       NODE_ENV: production
       PORT: "5002"
-      # Base locale (sans le chiffrement exigé par Neon) : DATABASE_URL doit rester vide
+      # Base locale (sans le chiffrement exigé par Neon) : toutes les adresses de base
+      # restent vides, même si elles ont été recopiées de Render dans .env — sinon le
+      # serveur continuerait d'écrire dans Neon.
       DATABASE_URL: ""
+      DATABASE_URL_PRO: ""
+      DATABASE_URL_IA: ""
+      DATABASE_URL_TEMPS: ""
+      DATABASE_URL_DIANGOU: ""
       DB_HOST: postgres
       DB_PORT: "5432"
       DB_NAME: moftal
+      DB_PRO_NAME: moftal
+      DB_IA_NAME: moftal
+      DB_TEMPS_NAME: moftal
+      DB_DIANGOU_NAME: moftal
       DB_USER: moftal
+      DB_SSL: "false"
       DISABLE_IA_AUTO_START: "true"
       PUBLIC_API_URL: https://api.moftal.com
       OSRM_URL_PIED: http://osrm-pied:5000
