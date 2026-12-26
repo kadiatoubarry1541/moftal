@@ -1,7 +1,14 @@
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { config } from "../config/api";
 import { useTraduction } from "../i18n/traduction";
+import PaymentModal from "./PaymentModal";
 
+type Periode = "mois" | "troisMois" | "an";
+const PERIODES: { cle: Periode; purpose: string; label: string }[] = [
+  { cle: "mois", purpose: "professeur_mois", label: "1 mois" },
+  { cle: "troisMois", purpose: "professeur_3mois", label: "3 mois" },
+  { cle: "an", purpose: "professeur_an", label: "1 an (2 mois offerts)" },
+];
 interface Fiche {
   specialty: string;
   city?: string | null;
@@ -12,6 +19,8 @@ interface Fiche {
   isAvailable: boolean;
   statut: "pending" | "approved" | "rejected";
   decisionReason?: string | null;
+  id: string;
+  abonnement: { aJour: boolean; finLe: string; prix: Record<Periode, number> };
 }
 interface Demande { id: string; studentName: string; message: string; status: string; requestedAt: string }
 
@@ -31,10 +40,12 @@ async function appeler(chemin: string, method = "GET", corps?: unknown) {
 
 /** S'inscrire comme professeur, suivre sa validation, répondre aux élèves. */
 export default function ProfesseurIndependant({ onChange }: { onChange: () => void }) {
-  const { tr } = useTraduction();
+  const { tr, locale } = useTraduction();
   const [fiche, setFiche] = useState<Fiche | null>(null);
   const [pret, setPret] = useState(false);
   const [demandes, setDemandes] = useState<Demande[]>([]);
+  const [verrouillees, setVerrouillees] = useState(0);
+  const [periode, setPeriode] = useState<(typeof PERIODES)[number] | null>(null);
   const [ouvert, setOuvert] = useState(false);
   const [form, setForm] = useState(VIDE);
   const [envoi, setEnvoi] = useState(false);
@@ -44,7 +55,10 @@ export default function ProfesseurIndependant({ onChange }: { onChange: () => vo
     try {
       const { professor } = await appeler("my-professor-profile");
       setFiche(professor);
-      if (professor) setDemandes((await appeler("professor-requests")).requests);
+      if (professor) {
+        const d = await appeler("professor-requests");
+        setDemandes(d.requests); setVerrouillees(d.verrouillees || 0);
+      }
       setPret(true);
     } catch (e) { setMessage({ ok: false, texte: (e as Error).message }); }
   }, []);
@@ -87,6 +101,7 @@ export default function ProfesseurIndependant({ onChange }: { onChange: () => vo
           <div className="min-w-0">
             <h3 className="font-bold text-gray-900">🎓 {tr("Vous êtes professeur ?")}</h3>
             <p className="text-sm text-gray-600">{tr("Inscrivez-vous : après validation, les élèves vous trouvent ici et vous demandent des cours.")}</p>
+            <p className="text-sm text-gray-600">{tr("3 mois gratuits, puis 10 000 GNF par mois (20 000 hors d'Afrique).")}</p>
           </div>
           <button onClick={ouvrir} className="bg-purple-600 hover:bg-purple-700 text-white font-semibold px-4 py-2 rounded-lg">{tr("Devenir professeur")}</button>
         </div>
@@ -109,6 +124,27 @@ export default function ProfesseurIndependant({ onChange }: { onChange: () => vo
           </div>
         </div>
       ))}
+
+      {!ouvert && fiche?.statut === "approved" && (
+        <div className={`rounded-lg border p-4 space-y-3 ${fiche.abonnement.aJour ? "bg-gray-50 border-gray-200" : "bg-amber-50 border-amber-300"}`}>
+          <p className="text-sm text-gray-800">
+            {fiche.abonnement.aJour
+              ? tr("Abonnement valable jusqu'au {date}.", { date: new Date(fiche.abonnement.finLe).toLocaleDateString(locale) })
+              : <>🔒 {tr("Votre abonnement est terminé : réglez-le pour voir vos demandes et y répondre. Tout est gardé.")}{verrouillees > 0 && <strong> {tr("Demandes en attente : {n}", { n: verrouillees })}</strong>}</>}
+          </p>
+          <div className="flex flex-wrap gap-2">
+            {PERIODES.map((p) => (
+              <button key={p.cle} onClick={() => setPeriode(p)} className="bg-white border border-purple-300 hover:bg-purple-50 text-purple-800 text-sm font-semibold px-3 py-2 rounded-lg">
+                {tr(p.label)} : {fiche.abonnement.prix[p.cle].toLocaleString("fr-FR")} GNF
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+      {periode && fiche && (
+        <PaymentModal isOpen onClose={() => setPeriode(null)} onSuccess={() => { setPeriode(null); void charger(); }} amount={fiche.abonnement.prix[periode.cle]}
+          purpose={periode.purpose} relatedId={fiche.id} description={`Abonnement professeur — ${periode.label}`} />
+      )}
 
       {ouvert && (
         <form onSubmit={envoyer} className="grid grid-cols-1 md:grid-cols-2 gap-4">

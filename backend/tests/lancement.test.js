@@ -17,6 +17,8 @@ test('prix par métier et compteur des testeurs', { skip: !process.env.TEST_DB &
   assert.deepEqual(prix('ngo', 'visibility'), [1000, 3000, 10000]);
   // La Visibilité ne coûte jamais plus que la formule complète
   for (const t of ['clinic', 'school', 'madrasa', 'supplier', 'enterprise', 'ngo', 'artisan']) assert.ok(prix(t, 'visibility')[0] <= prix(t)[0], t);
+  // Médecin et professeur indépendants : 10 000 par mois pour la Visibilité
+  for (const libre of ['health_worker', 'professor']) assert.deepEqual(prix(libre, 'visibility'), [10000, 30000, 100000], libre);
   assert.deepEqual(prix('school'), [15000, 45000, 150000]);
   for (const autre of ['clinic', 'health_worker', 'enterprise', 'ngo', 'restaurant', 'supplier', 'lawyer']) assert.deepEqual(prix(autre), [20000, 60000, 200000]);
 

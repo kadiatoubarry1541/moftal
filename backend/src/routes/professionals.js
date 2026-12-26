@@ -271,7 +271,8 @@ router.post('/register', authenticate, async (req, res) => {
       specialties: specialties || [],
       photo: logo,
       justificatifDocument: (justificatifDocument && String(justificatifDocument).trim()) || null,
-      planType: planType === 'full' ? 'full' : 'visibility',
+      // Médecin indépendant : Visibilité + Rendez-vous seulement (10 000 par mois)
+      planType: planType === 'full' && type !== 'health_worker' ? 'full' : 'visibility',
       ownerNumeroH: req.userId,
       status: 'pending'
     });
@@ -1409,6 +1410,9 @@ router.put('/admin/:id/formule', authenticate, requireAdmin, async (req, res) =>
     }
     const account = await ProfessionalAccount.findByPk(req.params.id);
     if (!account) return res.status(404).json({ success: false, message: 'Compte non trouvé' });
+    if (account.type === 'health_worker' && planType === 'full') {
+      return res.status(400).json({ success: false, message: 'Un médecin indépendant a seulement la formule Visibilité + Rendez-vous.' });
+    }
     await account.update({ planType });
     res.json({ success: true, account: { id: account.id, planType: account.planType } });
   } catch (e) {
