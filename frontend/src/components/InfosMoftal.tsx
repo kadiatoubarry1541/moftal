@@ -1,3 +1,4 @@
+import { useTraduction } from "../i18n/traduction";
 import type { ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { useI18n } from "../i18n/useI18n";
@@ -6,6 +7,7 @@ import { useI18n } from "../i18n/useI18n";
 // conditions et confidentialité. Les mêmes partout : dans le pied de page du site
 // et dans la fenêtre « Aide » du profil.
 export function InfosMoftal({ extra }: { extra?: ReactNode }) {
+  const { tr } = useTraduction()
   const { t } = useI18n();
   return (
     <div className={`relative mx-auto text-center space-y-1 ${extra ? "pl-4 pr-16" : "px-4"}`}>
@@ -22,10 +24,10 @@ export function InfosMoftal({ extra }: { extra?: ReactNode }) {
       </p>
       <p className="leading-snug flex flex-wrap justify-center gap-x-4 gap-y-1">
         <a href="mailto:support@moftal.com" className="text-gray-400 hover:text-white text-[11px] sm:text-xs underline transition-colors">
-          Contact : support@moftal.com
+          {tr("Contact : support@moftal.com")}
         </a>
         <a href="tel:+224625326037" className="text-gray-400 hover:text-white text-[11px] sm:text-xs underline transition-colors">
-          Tél : +224 625 32 60 37
+          {tr("Tél : +224 625 32 60 37")}
         </a>
       </p>
       <div className="flex flex-wrap justify-center gap-x-4 gap-y-1">

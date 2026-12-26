@@ -1,4 +1,5 @@
 ﻿import { useState, useEffect } from "react";
+import { useTraduction } from "../i18n/traduction";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import IdentiteModal from "../components/IdentiteModal";
 import EditProfileModal from "../components/EditProfileModal";
@@ -47,6 +48,7 @@ interface EtablissementMembre {
   role?: string | null;
 }
 export default function MonProfil() {
+  const { tr } = useTraduction()
   const { t } = useI18n();
   const [userData, setUserData] = useState<{
     prenom?: string;
@@ -179,7 +181,7 @@ export default function MonProfil() {
       setMemberships(prev => prev.filter(m => m.id !== membership.id));
     } catch (error) {
       console.error('Erreur lors de la sortie de l\'établissement:', error);
-      alert('Impossible de quitter l\'établissement : vérifiez votre connexion.');
+      alert(tr("Impossible de quitter l'établissement : vérifiez votre connexion."));
     }
   };
 
@@ -197,7 +199,7 @@ export default function MonProfil() {
           <button
             onClick={() => navigate(-1)}
             className="w-10 h-10 rounded-full bg-gray-100 hover:bg-gray-200 flex items-center justify-center transition-colors flex-shrink-0"
-            aria-label="Retour"
+            aria-label={tr("Retour")}
           >
             <svg className="w-5 h-5 text-gray-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M15 19l-7-7 7-7" />
@@ -231,7 +233,7 @@ export default function MonProfil() {
                     <img
                       key={photoUrl}
                       src={photoUrl}
-                      alt="Photo de profil"
+                      alt={tr("Photo de profil")}
                       className="w-full h-full object-cover absolute inset-0"
                       onError={(e) => {
                         const target = e.target as HTMLImageElement;
@@ -295,7 +297,7 @@ export default function MonProfil() {
               </div>
               {userData.languesAutre && (
                 <div className="text-slate-600">
-                  <span className="font-medium">🌐 Langues :</span>{" "}
+                  <span className="font-medium">{tr("🌐 Langues :")}</span>{" "}
                   <span className="text-slate-700">
                     {(userData.languesAutre as string).split(";").map(l => l.trim()).filter(Boolean).join(" · ")}
                   </span>
@@ -343,14 +345,14 @@ export default function MonProfil() {
                 className="flex-1 min-w-[100px] px-3 sm:px-4 py-2 text-white font-semibold rounded-lg transition-colors duration-200 flex items-center justify-center gap-1 text-sm sm:text-base"
                 style={{ background: 'linear-gradient(135deg,#f59e0b,#ea580c)' }}
               >
-                📣 Publicité
+                {tr("📣 Publicité")}
               </button>
               {/* Aide : les renseignements de Moftal (e-mail, téléphone, conditions) */}
               <button
                 onClick={() => setShowAide(true)}
                 className="flex-1 min-w-[100px] px-3 sm:px-4 py-2 bg-slate-700 hover:bg-slate-800 text-white font-semibold rounded-lg transition-colors duration-200 flex items-center justify-center gap-1 text-sm sm:text-base"
               >
-                ❓ Aide
+                {tr("❓ Aide")}
               </button>
             </div>
           </div>
@@ -549,7 +551,7 @@ export default function MonProfil() {
                 { icon: '💇', label: 'Vendeur' },
               ].map(item => (
                 <span key={item.label} className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white border border-slate-200 text-xs text-slate-600 shadow-sm">
-                  {item.icon} {item.label}
+                  {item.icon} {tr(item.label)}
                 </span>
               ))}
             </div>

@@ -1,3 +1,4 @@
+import { useTraduction } from "../i18n/traduction";
 import { useEffect, useMemo, useRef, useState } from 'react'
 
 /**
@@ -41,6 +42,7 @@ function barresPour(src: string): number[] {
 }
 
 export default function LecteurVocal({ src, couleur = '#16a34a', moi = false }: Props) {
+  const { tr } = useTraduction()
   const audioRef = useRef<HTMLAudioElement | null>(null)
   const idRef = useRef(Math.random().toString(36).slice(2))
   const [enLecture, setEnLecture] = useState(false)
@@ -142,7 +144,7 @@ export default function LecteurVocal({ src, couleur = '#16a34a', moi = false }: 
       <button
         type="button"
         onClick={() => void basculer()}
-        aria-label={enLecture ? 'Mettre le vocal en pause' : 'Écouter le vocal'}
+        aria-label={enLecture ? tr("Mettre le vocal en pause") : tr("Écouter le vocal")}
         className="no-touch-target w-10 h-10 shrink-0 rounded-full flex items-center justify-center text-white shadow-sm"
         style={{ background: couleur }}
       >
@@ -160,7 +162,7 @@ export default function LecteurVocal({ src, couleur = '#16a34a', moi = false }: 
           className="relative h-8 flex items-center gap-[2px] cursor-pointer"
           onClick={avancer}
           role="slider"
-          aria-label="Position dans le vocal"
+          aria-label={tr("Position dans le vocal")}
           aria-valuemin={0}
           aria-valuemax={Math.round(duree)}
           aria-valuenow={Math.round(position)}
@@ -177,13 +179,13 @@ export default function LecteurVocal({ src, couleur = '#16a34a', moi = false }: 
           })}
         </div>
         <div className="flex items-center justify-between text-[11px] text-gray-500 tabular-nums leading-none mt-0.5">
-          <span>{erreur ? 'Vocal illisible' : `🎤 ${formatTemps(affiche)}`}</span>
+          <span>{erreur ? tr("Vocal illisible") : `🎤 ${formatTemps(affiche)}`}</span>
           {(enLecture || vitesse !== 1) && (
             <button
               type="button"
               onClick={changerVitesse}
               className="no-touch-target px-1.5 py-0.5 rounded-full bg-gray-200 text-gray-700 font-semibold"
-              aria-label="Changer la vitesse d'écoute"
+              aria-label={tr("Changer la vitesse d'écoute")}
             >
               {String(vitesse).replace('.', ',')}×
             </button>

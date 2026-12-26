@@ -150,19 +150,19 @@ export default function EchangeQuaternaire() {
   const createProduct = async () => {
     try {
       if (!newProduct.title.trim() || !newProduct.price || !newProduct.location.trim()) {
-        alert('Remplissez le titre, le prix et la localisation.');
+        alert(tr("Remplissez le titre, le prix et la localisation."));
         return;
       }
       if (publishMode === 'ecrit' && newProduct.images.length === 0) {
-        alert('Ajoutez au moins une photo.');
+        alert(tr("Ajoutez au moins une photo."));
         return;
       }
       if (publishMode === 'photo_audio' && (!newProduct.photoForAudio || !newProduct.audio30s)) {
-        alert('Ajoutez une photo et enregistrez un message vocal.');
+        alert(tr("Ajoutez une photo et enregistrez un message vocal."));
         return;
       }
       if (publishMode === 'video' && newProduct.videos.length === 0) {
-        alert('Enregistrez une vidéo de présentation.');
+        alert(tr("Enregistrez une vidéo de présentation."));
         return;
       }
 
@@ -201,7 +201,7 @@ export default function EchangeQuaternaire() {
         }
       }
     } catch {
-      alert("Erreur de connexion. Vérifiez votre connexion internet et réessayez.");
+      alert(tr("Erreur de connexion. Vérifiez votre connexion internet et réessayez."));
     }
   };
 
@@ -291,7 +291,7 @@ export default function EchangeQuaternaire() {
                 }`}
               >
                 <span className="text-2xl">{tab.emoji}</span>
-                <span className="text-center leading-tight">{tab.label}</span>
+                <span className="text-center leading-tight">{tr(tab.label)}</span>
               </button>
             ))}
           </div>
@@ -348,41 +348,41 @@ export default function EchangeQuaternaire() {
               >
                 <option value="">{t('echange_tertiaire.choose_category')}</option>
                 <optgroup label={t('echange_quaternaire.optgroup_telephones')}>
-                  <option value="Smartphone">Smartphone</option>
-                  <option value="Téléphone basique">Téléphone basique</option>
-                  <option value="Téléphone double SIM">Téléphone double SIM</option>
+                  <option value="Smartphone">{tr("Smartphone")}</option>
+                  <option value="Téléphone basique">{tr("Téléphone basique")}</option>
+                  <option value="Téléphone double SIM">{tr("Téléphone double SIM")}</option>
                 </optgroup>
                 <optgroup label={t('echange_quaternaire.optgroup_ordinateurs')}>
-                  <option value="Laptop / PC portable">Laptop / PC portable</option>
-                  <option value="PC de bureau">PC de bureau</option>
-                  <option value="Tablette">Tablette</option>
-                  <option value="Pièces & composants">Pièces &amp; composants</option>
+                  <option value="Laptop / PC portable">{tr("Laptop / PC portable")}</option>
+                  <option value="PC de bureau">{tr("PC de bureau")}</option>
+                  <option value="Tablette">{tr("Tablette")}</option>
+                  <option value="Pièces & composants">{tr("Pièces & composants")}</option>
                 </optgroup>
                 <optgroup label={t('echange_quaternaire.optgroup_tv')}>
-                  <option value="Télévision">Télévision</option>
-                  <option value="Appareil photo">Appareil photo</option>
-                  <option value="Caméra">Caméra / Dashcam</option>
-                  <option value="Enceinte / Sono">Enceinte / Sono</option>
-                  <option value="Projecteur">Projecteur / Vidéoprojecteur</option>
+                  <option value="Télévision">{tr("Télévision")}</option>
+                  <option value="Appareil photo">{tr("Appareil photo")}</option>
+                  <option value="Caméra">{tr("Caméra / Dashcam")}</option>
+                  <option value="Enceinte / Sono">{tr("Enceinte / Sono")}</option>
+                  <option value="Projecteur">{tr("Projecteur / Vidéoprojecteur")}</option>
                 </optgroup>
                 <optgroup label={t('echange_quaternaire.optgroup_accessoires')}>
-                  <option value="Écouteurs / Casque">Écouteurs / Casque</option>
-                  <option value="Chargeur">Chargeur / Câble</option>
-                  <option value="Coque / Protection">Coque / Protection</option>
-                  <option value="Batterie externe">Batterie externe / Powerbank</option>
-                  <option value="Clé USB / Stockage">Clé USB / Carte mémoire</option>
-                  <option value="Souris / Clavier">Souris / Clavier</option>
-                  <option value="Imprimante / Scanner">Imprimante / Scanner</option>
-                  <option value="Disque dur">Disque dur externe</option>
+                  <option value="Écouteurs / Casque">{tr("Écouteurs / Casque")}</option>
+                  <option value="Chargeur">{tr("Chargeur / Câble")}</option>
+                  <option value="Coque / Protection">{tr("Coque / Protection")}</option>
+                  <option value="Batterie externe">{tr("Batterie externe / Powerbank")}</option>
+                  <option value="Clé USB / Stockage">{tr("Clé USB / Carte mémoire")}</option>
+                  <option value="Souris / Clavier">{tr("Souris / Clavier")}</option>
+                  <option value="Imprimante / Scanner">{tr("Imprimante / Scanner")}</option>
+                  <option value="Disque dur">{tr("Disque dur externe")}</option>
                 </optgroup>
                 <optgroup label={t('echange_quaternaire.optgroup_vehicules')}>
-                  <option value="Voiture">Voiture / Auto</option>
-                  <option value="Moto">Moto / Scooter</option>
-                  <option value="Vélo">Vélo</option>
-                  <option value="Camion">Camion / Pickup</option>
-                  <option value="Taxi">Taxi</option>
-                  <option value="Pièce auto">Pièce auto / Mécanique</option>
-                  <option value="Pneu">Pneu / Jante</option>
+                  <option value="Voiture">{tr("Voiture / Auto")}</option>
+                  <option value="Moto">{tr("Moto / Scooter")}</option>
+                  <option value="Vélo">{tr("Vélo")}</option>
+                  <option value="Camion">{tr("Camion / Pickup")}</option>
+                  <option value="Taxi">{tr("Taxi")}</option>
+                  <option value="Pièce auto">{tr("Pièce auto / Mécanique")}</option>
+                  <option value="Pneu">{tr("Pneu / Jante")}</option>
                 </optgroup>
               </select>
             </div>
@@ -402,8 +402,8 @@ export default function EchangeQuaternaire() {
                   className="px-4 py-3 border-2 border-gray-300 dark:border-gray-600 rounded-xl bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 focus:ring-2 focus:ring-violet-500 focus:border-violet-500"
                 >
                   <option value="FG">FG</option>
-                  <option value="USD">USD</option>
-                  <option value="EUR">EUR</option>
+                  <option value="USD">{tr("USD")}</option>
+                  <option value="EUR">{tr("EUR")}</option>
                 </select>
               </div>
             </div>
@@ -505,7 +505,7 @@ export default function EchangeQuaternaire() {
       <div className="mb-4 flex items-center gap-3">
         <span className="text-2xl">{currentTab.emoji}</span>
         <div>
-          <h2 className="text-xl font-bold text-gray-900 dark:text-white">{currentTab.label}</h2>
+          <h2 className="text-xl font-bold text-gray-900 dark:text-white">{tr(currentTab.label)}</h2>
         </div>
       </div>
 
@@ -515,7 +515,7 @@ export default function EchangeQuaternaire() {
           <div className="col-span-full text-center py-14 bg-violet-50 dark:bg-violet-900/10 rounded-2xl border border-violet-200 dark:border-violet-800">
             <span className="text-6xl block mb-4">{currentTab.emoji}</span>
             <p className="text-gray-600 dark:text-gray-400 text-lg mb-4">
-              {t('echange_tertiaire.no_ads_before')} <strong>{currentTab.label}</strong> {t('echange_tertiaire.no_ads_after')}
+              {t('echange_tertiaire.no_ads_before')} <strong>{tr(currentTab.label)}</strong> {t('echange_tertiaire.no_ads_after')}
             </p>
             {userData && (
               <button onClick={() => navigate('/echange/publier?secteur=quaternaire')} className="px-6 py-3 bg-violet-600 text-white rounded-xl hover:bg-violet-700">

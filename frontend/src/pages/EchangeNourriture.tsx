@@ -120,7 +120,7 @@ export default function EchangeNourriture() {
   };
 
   const submitVendorRegistration = async () => {
-    if (!newVendor.nomBoutique.trim()) return alert('Le nom de la boutique est obligatoire.');
+    if (!newVendor.nomBoutique.trim()) return alert(tr("Le nom de la boutique est obligatoire."));
     setVendorSubmitting(true);
     try {
       const token = localStorage.getItem("token");
@@ -138,7 +138,7 @@ export default function EchangeNourriture() {
         alert(data.message || 'Erreur lors de l\'envoi de la demande.');
       }
     } catch {
-      alert('Erreur réseau. Vérifiez votre connexion.');
+      alert(tr("Erreur réseau. Vérifiez votre connexion."));
     } finally {
       setVendorSubmitting(false);
     }
@@ -217,7 +217,7 @@ export default function EchangeNourriture() {
       });
       
       if (response.ok) {
-        alert('Produit créé avec succès !');
+        alert(tr("Produit créé avec succès !"));
         setShowCreateProduct(false);
         setNewProduct({
           title: '',
@@ -234,11 +234,11 @@ export default function EchangeNourriture() {
         });
         loadData();
       } else {
-        alert('Erreur lors de la création du produit');
+        alert(tr("Erreur lors de la création du produit"));
       }
     } catch (error) {
       console.error('Erreur:', error);
-      alert('Erreur lors de la création du produit');
+      alert(tr("Erreur lors de la création du produit"));
     }
   };
 
@@ -373,8 +373,8 @@ export default function EchangeNourriture() {
                   className="px-4 py-3 border-2 border-gray-300 rounded-xl focus:ring-2 focus:ring-green-500 focus:border-green-500 transition-colors duration-200"
                 >
                   <option value="FG">FG</option>
-                  <option value="USD">USD</option>
-                  <option value="EUR">EUR</option>
+                  <option value="USD">{tr("USD")}</option>
+                  <option value="EUR">{tr("EUR")}</option>
                 </select>
               </div>
             </div>

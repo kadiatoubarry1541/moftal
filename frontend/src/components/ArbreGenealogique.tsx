@@ -900,7 +900,7 @@ export function ArbreGenealogique({ userData, cercleCounts, treeHidden = [], onT
   // Petit badge "+" dans le coin inférieur droit des cartes vides — n'efface pas la carte existante
   const renderPlusButton = (cx: number, cy: number, label: string, relation: string, cote: '' | 'pere' | 'mere' = '') => (
     <g style={{ cursor: 'pointer' }} onClick={() => openAddForm(relation, cote)}>
-      <title>{label}</title>
+      <title>{tr(label)}</title>
       {/* Posé sur le coin bas-droit de la case : ne cache jamais le NuméroH */}
       <circle cx={cx + 68} cy={cy + 42} r={11} fill="#22a722" stroke="white" strokeWidth="2"/>
       <text x={cx + 68} y={cy + 47} textAnchor="middle" fontSize="15" fill="white" fontWeight="bold">+</text>
@@ -1301,7 +1301,7 @@ export function ArbreGenealogique({ userData, cercleCounts, treeHidden = [], onT
                     <option value="enfant">{tr("Enfant")}</option>
                     <option value="conjoint">{tr("Conjoint(e)")}</option>
                     <option value="frere">{tr("Frère")}</option>
-                    <option value="soeur">Sœur</option>
+                    <option value="soeur">{tr("Sœur")}</option>
                     <optgroup label="Famille élargie">
                       <option value="grand-pere">{tr("Grand-père")}</option>
                       <option value="grand-mere">{tr("Grand-mère")}</option>
@@ -1404,7 +1404,7 @@ export function ArbreGenealogique({ userData, cercleCounts, treeHidden = [], onT
                 {filtres.options.map(o => (
                   <button key={o.cle} type="button" onClick={() => { filtres.onChange(o.cle); setShowZoomMenu(false) }}
                     className={`shrink-0 h-9 px-3 rounded-full border text-xs font-semibold shadow-sm text-left ${filtres.valeur === o.cle ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-white text-gray-600 border-gray-200 active:bg-gray-50'}`}>
-                    {filtres.valeur === o.cle ? '✓ ' : ''}{o.libelle}
+                    {filtres.valeur === o.cle ? '✓ ' : ''}{tr(o.libelle)}
                   </button>
                 ))}
               </>
@@ -1819,7 +1819,7 @@ export function ArbreGenealogique({ userData, cercleCounts, treeHidden = [], onT
               return (
                 <g key={`vide-${r}`}>
                   {renderSVGNode(r === 'frere' ? 'HOMME' : 'FEMME', x, 350, nom, '', nom, undefined, undefined, undefined, `c-ph-${r}`, undefined)}
-                  {renderPlusButton(x+80, 375, `Lier ${nom.toLowerCase()}`, r)}
+                  {renderPlusButton(x+80, 375, tr(`Lier ${nom.toLowerCase()}`), r)}
                 </g>
               )
             })}

@@ -1,7 +1,9 @@
+import { useTraduction } from "../i18n/traduction";
 import { Link } from 'react-router-dom'
 import { useI18n } from '../i18n/useI18n'
 
 export function Inscription() {
+  const { tr } = useTraduction()
   const { t } = useI18n()
 
   return (
@@ -17,7 +19,7 @@ export function Inscription() {
             <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
               <path strokeLinecap="round" strokeLinejoin="round" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
             </svg>
-            Retour
+            {tr("Retour")}
           </Link>
         </div>
 
@@ -33,7 +35,7 @@ export function Inscription() {
         {/* Titre et sous-titre */}
         <div className="text-center mb-10">
           <h1 className="text-3xl font-bold text-gray-900 mb-2">
-            Créer un compte
+            {tr("Créer un compte")}
           </h1>
           <p className="text-gray-500 text-base">
             {t('home.choose_option')}
@@ -57,7 +59,7 @@ export function Inscription() {
                 {t('home.register.vivant')}
               </p>
               <p className="text-sm text-gray-500 mt-0.5">
-                Inscrivez-vous pour accéder à votre espace personnel
+                {tr("Inscrivez-vous pour accéder à votre espace personnel")}
               </p>
             </div>
 
@@ -72,9 +74,9 @@ export function Inscription() {
 
         {/* Lien connexion */}
         <p className="text-center text-sm text-gray-500 mt-8">
-          Vous avez déjà un compte ?{' '}
+          {tr("Vous avez déjà un compte ?")}{' '}
           <Link to="/login" className="text-indigo-600 hover:text-indigo-800 font-medium underline-offset-2 hover:underline transition-colors">
-            Se connecter
+            {tr("Se connecter")}
           </Link>
         </p>
 

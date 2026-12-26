@@ -1,3 +1,4 @@
+import { useTraduction } from "../i18n/traduction";
 import { DUREE_MAX_AUDIO } from '../utils/dureesMedias'
 import { useState, useRef } from 'react'
 
@@ -10,6 +11,7 @@ const MAX_DURATION = 60 // vidéo : 1 minute
 const MAX_DURATION_AUDIO = DUREE_MAX_AUDIO // audio : 5 secondes
 
 export function MediaUploader({ onClose, onUpload }: MediaUploaderProps) {
+  const { tr } = useTraduction()
   const [mediaType, setMediaType] = useState<'photo' | 'video' | 'audio'>('photo')
   const [caption, setCaption] = useState('')
   const [isRecording, setIsRecording] = useState(false)
@@ -50,7 +52,7 @@ export function MediaUploader({ onClose, onUpload }: MediaUploaderProps) {
         setMediaUrl(url)
       }
       el.onerror = () => {
-        alert('Impossible de lire ce fichier.')
+        alert(tr("Impossible de lire ce fichier."))
         URL.revokeObjectURL(url)
       }
       el.src = url
@@ -75,7 +77,7 @@ export function MediaUploader({ onClose, onUpload }: MediaUploaderProps) {
       }
     } catch (error) {
       console.error('Erreur accès caméra/micro:', error)
-      alert('Impossible d\'accéder à la caméra ou au microphone')
+      alert(tr("Impossible d'accéder à la caméra ou au microphone"))
       setIsCapturing(false)
     }
   }
@@ -177,7 +179,7 @@ export function MediaUploader({ onClose, onUpload }: MediaUploaderProps) {
       }, 1000)
     } catch (error) {
       console.error('Erreur enregistrement audio:', error)
-      alert('Impossible d\'accéder au microphone')
+      alert(tr("Impossible d'accéder au microphone"))
     }
   }
 
@@ -220,7 +222,7 @@ export function MediaUploader({ onClose, onUpload }: MediaUploaderProps) {
       <div className="space-y-6">
         {/* Sélection du type de média */}
         <div>
-          <h4 className="text-lg font-semibold text-slate-700 mb-3">Type de média</h4>
+          <h4 className="text-lg font-semibold text-slate-700 mb-3">{tr("Type de média")}</h4>
           <div className="flex flex-wrap gap-3">
             <button
               className={`flex-1 px-4 py-3 rounded-lg border-2 font-medium transition-all duration-200 ${
@@ -230,7 +232,7 @@ export function MediaUploader({ onClose, onUpload }: MediaUploaderProps) {
               }`}
               onClick={() => setMediaType('photo')}
             >
-              📷 Photo
+              {tr("📷 Photo")}
             </button>
             <button
               className={`flex-1 px-4 py-3 rounded-lg border-2 font-medium transition-all duration-200 ${
@@ -240,7 +242,7 @@ export function MediaUploader({ onClose, onUpload }: MediaUploaderProps) {
               }`}
               onClick={() => setMediaType('video')}
             >
-              🎥 Vidéo
+              {tr("🎥 Vidéo")}
             </button>
             <button
               className={`flex-1 px-4 py-3 rounded-lg border-2 font-medium transition-all duration-200 ${
@@ -250,7 +252,7 @@ export function MediaUploader({ onClose, onUpload }: MediaUploaderProps) {
               }`}
               onClick={() => setMediaType('audio')}
             >
-              🎤 Audio
+              {tr("🎤 Audio")}
             </button>
           </div>
         </div>
@@ -265,13 +267,13 @@ export function MediaUploader({ onClose, onUpload }: MediaUploaderProps) {
                     className="px-6 py-3 bg-blue-600 hover:bg-blue-700 text-white font-medium rounded-lg transition-colors duration-200"
                     onClick={() => fileInputRef.current?.click()}
                   >
-                    📁 Choisir une photo
+                    {tr("📁 Choisir une photo")}
                   </button>
                   <button 
                     className="px-6 py-3 bg-green-600 hover:bg-green-700 text-white font-medium rounded-lg transition-colors duration-200"
                     onClick={startCameraCapture}
                   >
-                    📷 Prendre une photo
+                    {tr("📷 Prendre une photo")}
                   </button>
                 </div>
               ) : (
@@ -282,13 +284,13 @@ export function MediaUploader({ onClose, onUpload }: MediaUploaderProps) {
                       className="px-6 py-3 bg-purple-600 hover:bg-purple-700 text-white font-medium rounded-lg transition-colors duration-200"
                       onClick={capturePhoto}
                     >
-                      📸 Capturer
+                      {tr("📸 Capturer")}
                     </button>
                     <button 
                       className="px-6 py-3 bg-gray-600 hover:bg-gray-700 text-white font-medium rounded-lg transition-colors duration-200"
                       onClick={stopCameraCapture}
                     >
-                      Annuler
+                      {tr("Annuler")}
                     </button>
                   </div>
                 </div>
@@ -304,13 +306,13 @@ export function MediaUploader({ onClose, onUpload }: MediaUploaderProps) {
                     className="px-6 py-3 bg-blue-600 hover:bg-blue-700 text-white font-medium rounded-lg transition-colors duration-200"
                     onClick={() => fileInputRef.current?.click()}
                   >
-                    📁 Choisir une vidéo
+                    {tr("📁 Choisir une vidéo")}
                   </button>
                   <button 
                     className="px-6 py-3 bg-green-600 hover:bg-green-700 text-white font-medium rounded-lg transition-colors duration-200"
                     onClick={startCameraCapture}
                   >
-                    🎥 Filmer
+                    {tr("🎥 Filmer")}
                   </button>
                 </div>
               ) : (
@@ -318,7 +320,7 @@ export function MediaUploader({ onClose, onUpload }: MediaUploaderProps) {
                   <video ref={videoRef} autoPlay muted className="w-full h-64 bg-black rounded-lg mb-4" />
                   {isRecording && (
                     <p className="text-center text-sm font-semibold text-red-600 mb-2">
-                      🔴 {recordedSeconds}s / {MAX_DURATION}s (1 min max)
+                      🔴 {recordedSeconds}s / {MAX_DURATION}{tr("s (1 min max)")}
                     </p>
                   )}
                   <div className="flex flex-wrap gap-3 justify-center">
@@ -327,21 +329,21 @@ export function MediaUploader({ onClose, onUpload }: MediaUploaderProps) {
                         className="px-6 py-3 bg-red-600 hover:bg-red-700 text-white font-medium rounded-lg transition-colors duration-200 flex items-center gap-2"
                         onClick={startVideoRecording}
                       >
-                        🔴 Commencer l'enregistrement
+                        {tr("🔴 Commencer l'enregistrement")}
                       </button>
                     ) : (
                       <button
                         className="px-6 py-3 bg-orange-600 hover:bg-orange-700 text-white font-medium rounded-lg transition-colors duration-200 animate-pulse"
                         onClick={stopVideoRecording}
                       >
-                        ⏹️ Arrêter l'enregistrement
+                        {tr("⏹️ Arrêter l'enregistrement")}
                       </button>
                     )}
                     <button 
                       className="px-6 py-3 bg-gray-600 hover:bg-gray-700 text-white font-medium rounded-lg transition-colors duration-200"
                       onClick={stopCameraCapture}
                     >
-                      Annuler
+                      {tr("Annuler")}
                     </button>
                   </div>
                 </div>
@@ -357,13 +359,13 @@ export function MediaUploader({ onClose, onUpload }: MediaUploaderProps) {
                     className="px-6 py-3 bg-blue-600 hover:bg-blue-700 text-white font-medium rounded-lg transition-colors duration-200"
                     onClick={() => fileInputRef.current?.click()}
                   >
-                    📁 Choisir un fichier audio
+                    {tr("📁 Choisir un fichier audio")}
                   </button>
                   <button 
                     className="px-6 py-3 bg-green-600 hover:bg-green-700 text-white font-medium rounded-lg transition-colors duration-200"
                     onClick={startAudioRecording}
                   >
-                    🎤 Enregistrer un audio
+                    {tr("🎤 Enregistrer un audio")}
                   </button>
                 </div>
               ) : (
@@ -371,7 +373,7 @@ export function MediaUploader({ onClose, onUpload }: MediaUploaderProps) {
                   <div className="inline-flex items-center gap-3 bg-red-50 border-2 border-red-200 rounded-lg px-6 py-4 mb-4">
                     <div className="w-3 h-3 bg-red-600 rounded-full animate-pulse"></div>
                     <span className="text-red-700 font-semibold">
-                      Enregistrement en cours... {recordedSeconds}s / {MAX_DURATION_AUDIO}s ({MAX_DURATION_AUDIO} s max)
+                      {tr("Enregistrement en cours...")}{" "}{recordedSeconds}s / {MAX_DURATION_AUDIO}s ({MAX_DURATION_AUDIO}{" "}{tr("s max)")}
                     </span>
                   </div>
                   <div>
@@ -379,7 +381,7 @@ export function MediaUploader({ onClose, onUpload }: MediaUploaderProps) {
                       className="px-6 py-3 bg-orange-600 hover:bg-orange-700 text-white font-medium rounded-lg transition-colors duration-200"
                       onClick={stopAudioRecording}
                     >
-                      ⏹️ Arrêter l'enregistrement
+                      {tr("⏹️ Arrêter l'enregistrement")}
                     </button>
                   </div>
                 </div>
@@ -390,9 +392,9 @@ export function MediaUploader({ onClose, onUpload }: MediaUploaderProps) {
           {/* Prévisualisation du média */}
           {mediaUrl && (
             <div className="mt-6">
-              <h4 className="text-lg font-semibold text-slate-700 mb-3">Aperçu</h4>
+              <h4 className="text-lg font-semibold text-slate-700 mb-3">{tr("Aperçu")}</h4>
               {mediaType === 'photo' && (
-                <img src={mediaUrl} alt="Aperçu" className="w-full max-h-64 object-contain rounded-lg" />
+                <img src={mediaUrl} alt={tr("Aperçu")} className="w-full max-h-64 object-contain rounded-lg" />
               )}
               {mediaType === 'video' && (
                 <video src={mediaUrl} controls className="w-full max-h-64 rounded-lg" />
@@ -406,11 +408,11 @@ export function MediaUploader({ onClose, onUpload }: MediaUploaderProps) {
 
         {/* Champ de description */}
         <div>
-          <label className="block text-sm font-medium text-slate-700 mb-2">Description (optionnelle):</label>
+          <label className="block text-sm font-medium text-slate-700 mb-2">{tr("Description (optionnelle):")}</label>
           <textarea
             value={caption}
             onChange={(e) => setCaption(e.target.value)}
-            placeholder="Ajoutez une description..."
+            placeholder={tr("Ajoutez une description...")}
             className="w-full px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
             rows={3}
           />
@@ -437,13 +439,13 @@ export function MediaUploader({ onClose, onUpload }: MediaUploaderProps) {
             onClick={handleUpload}
             disabled={!mediaUrl}
           >
-            📤 Publier
+            {tr("📤 Publier")}
           </button>
           <button 
             className="px-6 py-3 bg-gray-600 hover:bg-gray-700 text-white font-medium rounded-lg transition-colors duration-200"
             onClick={handleCancel}
           >
-            Annuler
+            {tr("Annuler")}
           </button>
         </div>
       </div>

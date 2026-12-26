@@ -1,3 +1,4 @@
+import { useTraduction } from "../i18n/traduction";
 import { useEffect, useState } from 'react'
 import { getNumeroHForDisplay } from '../utils/auth'
 
@@ -17,6 +18,7 @@ const nom = (p: Personne | null) => (p ? `${p.prenom || ''} ${p.nomFamille || ''
 // élargie), et ma famille élargie confirmée — tout vient de la base ; on peut
 // annuler une demande ou retirer un lien (rien n'est effacé : le lien est désactivé).
 export default function MesDemandesEnvoyees() {
+  const { tr } = useTraduction()
   const [envoyees, setEnvoyees] = useState<Ligne[]>([])
   const [liens, setLiens] = useState<Ligne[]>([])
   const [erreur, setErreur] = useState('')
@@ -55,7 +57,7 @@ export default function MesDemandesEnvoyees() {
         annuler: del(`/api/famille-elargie/${l.id}`) })))
       setErreur('')
     } catch {
-      setErreur('Impossible de charger vos demandes. Vérifiez votre connexion.')
+      setErreur(tr("Impossible de charger vos demandes. Vérifiez votre connexion."))
     }
   }
   useEffect(() => { charger() }, []) // eslint-disable-line react-hooks/exhaustive-deps
@@ -69,7 +71,7 @@ export default function MesDemandesEnvoyees() {
       if (!r.ok || !d.success) alert(d.message || "L'action n'a pas été enregistrée.")
       await charger()
     } catch {
-      alert('Erreur de connexion au serveur')
+      alert(tr("Erreur de connexion au serveur"))
     } finally {
       setEnvoi(false)
     }
@@ -97,13 +99,13 @@ export default function MesDemandesEnvoyees() {
     <div className="bg-slate-50 rounded-xl border border-slate-200 p-4 mb-4 space-y-4">
       {envoyees.length > 0 && (
         <div>
-          <h3 className="text-sm font-bold text-slate-700 mb-2">⏳ Mes demandes en attente de réponse</h3>
+          <h3 className="text-sm font-bold text-slate-700 mb-2">{tr("⏳ Mes demandes en attente de réponse")}</h3>
           {liste(envoyees, 'Annuler', (l) => `Annuler la demande envoyée à ${nom(l.personne)} ?`)}
         </div>
       )}
       {liens.length > 0 && (
         <div>
-          <h3 className="text-sm font-bold text-slate-700 mb-2">🌳 Ma famille élargie confirmée</h3>
+          <h3 className="text-sm font-bold text-slate-700 mb-2">{tr("🌳 Ma famille élargie confirmée")}</h3>
           {liste(liens, 'Retirer', (l) => `Retirer ${nom(l.personne)} de votre famille élargie ?`)}
         </div>
       )}

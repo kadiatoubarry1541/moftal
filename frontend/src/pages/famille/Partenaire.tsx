@@ -1,3 +1,4 @@
+import { useTraduction } from "../../i18n/traduction";
 import { useEffect, useState } from 'react'
 import { useNavigate, useLocation } from 'react-router-dom'
 import { isAdmin, getNumeroHForDisplay } from '../../utils/auth'
@@ -66,6 +67,7 @@ type SessionId = 'avant' | 'paradis' | 'objectif'
 
 // focusNumeroH : ouvre directement la galerie avec cette épouse / ce mari (clic depuis le Noyau)
 export default function Partenaire({ inline, focusNumeroH }: { inline?: boolean; focusNumeroH?: string } = {}) {
+  const { tr } = useTraduction()
   const navigate = useNavigate()
   const location = useLocation()
   const [user, setUser] = useState<UserData | null>(null)
@@ -300,14 +302,14 @@ export default function Partenaire({ inline, focusNumeroH }: { inline?: boolean;
         loadPendingSent()
       } else alert(data.message || 'Erreur')
     } catch {
-      alert('Erreur réseau')
+      alert(tr("Erreur réseau"))
     } finally {
       setSubmitting(false)
     }
   }
 
   const handleRejectLink = async (linkId: string) => {
-    if (!confirm('Refuser cette demande ? L\'autre personne sera notifiée (Désolé).')) return
+    if (!confirm(tr("Refuser cette demande ? L'autre personne sera notifiée (Désolé)."))) return
     setSubmitting(true)
     try {
       const token = getToken()
@@ -322,7 +324,7 @@ export default function Partenaire({ inline, focusNumeroH }: { inline?: boolean;
         loadPendingSent()
       } else alert(data.message || 'Erreur')
     } catch {
-      alert('Erreur réseau')
+      alert(tr("Erreur réseau"))
     } finally {
       setSubmitting(false)
     }
@@ -366,7 +368,7 @@ export default function Partenaire({ inline, focusNumeroH }: { inline?: boolean;
         setPartner(null); setLinkInfo(null)
         reloadAll()
       } else alert(data.message || 'Erreur')
-    } catch { alert('Erreur réseau') }
+    } catch { alert(tr("Erreur réseau")) }
     finally { setSubmitting(false) }
   }
 
@@ -392,7 +394,7 @@ export default function Partenaire({ inline, focusNumeroH }: { inline?: boolean;
       const data = await res.json()
       if (data.success) { reloadAll(); alert(data.message) }
       else alert(data.message || 'Erreur')
-    } catch { alert('Erreur réseau') }
+    } catch { alert(tr("Erreur réseau")) }
     finally { setSubmitting(false) }
   }
 
@@ -442,7 +444,7 @@ export default function Partenaire({ inline, focusNumeroH }: { inline?: boolean;
 
   const handleCreateLink = async () => {
     if (!linkForm.partnerNumeroH.trim()) {
-      alert('Le NumeroH du partenaire est obligatoire.')
+      alert(tr("Le NumeroH du partenaire est obligatoire."))
       return
     }
     setSubmitting(true)
@@ -471,7 +473,7 @@ export default function Partenaire({ inline, focusNumeroH }: { inline?: boolean;
         alert(data.message || 'Erreur lors de la liaison')
       }
     } catch {
-      alert('Erreur réseau')
+      alert(tr("Erreur réseau"))
     } finally {
       setSubmitting(false)
     }
@@ -501,7 +503,7 @@ export default function Partenaire({ inline, focusNumeroH }: { inline?: boolean;
         alert(data.message || 'Erreur')
       }
     } catch {
-      alert('Erreur réseau')
+      alert(tr("Erreur réseau"))
     } finally {
       setSubmitting(false)
     }
@@ -562,7 +564,7 @@ export default function Partenaire({ inline, focusNumeroH }: { inline?: boolean;
 
   // Retirer un de ses souvenirs : sa place dans l'offre gratuite est libérée
   const supprimerSouvenir = async (id: string) => {
-    if (!confirm("Supprimer ce souvenir ? C'est définitif.")) return
+    if (!confirm(tr("Supprimer ce souvenir ? C'est définitif."))) return
     try {
       const res = await fetch(`${API_BASE}/api/couple/activity/${id}`, {
         method: 'DELETE', headers: { Authorization: `Bearer ${getToken()}` }
@@ -570,7 +572,7 @@ export default function Partenaire({ inline, focusNumeroH }: { inline?: boolean;
       const data = await res.json().catch(() => ({}))
       if (!res.ok || !data.success) alert(data.message || "La suppression n'a pas été enregistrée.")
     } catch {
-      alert("La suppression n'a pas été enregistrée : vérifiez votre connexion.")
+      alert(tr("La suppression n'a pas été enregistrée : vérifiez votre connexion."))
     }
     await loadActivities()
   }
@@ -578,7 +580,7 @@ export default function Partenaire({ inline, focusNumeroH }: { inline?: boolean;
   const handleAddNote = async () => {
     if (!user || user.genre !== 'HOMME') return
     if (noteRating < 1 || noteRating > 5) {
-      alert('Veuillez choisir une note entre 1 et 5 étoiles.')
+      alert(tr("Veuillez choisir une note entre 1 et 5 étoiles."))
       return
     }
     setSubmitting(true)
@@ -600,7 +602,7 @@ export default function Partenaire({ inline, focusNumeroH }: { inline?: boolean;
         alert(data.message || 'Erreur')
       }
     } catch {
-      alert('Erreur réseau')
+      alert(tr("Erreur réseau"))
     } finally {
       setSubmitting(false)
     }
@@ -616,9 +618,9 @@ export default function Partenaire({ inline, focusNumeroH }: { inline?: boolean;
   }
 
   const isHomme = user?.genre === 'HOMME'
-  const title = isHomme ? 'Ma Femme' : 'Mon Homme'
+  const title = isHomme ? tr('Ma Femme') : tr('Mon Homme')
   const titleIcon = isHomme ? '👰' : '🤵'
-  const partnerLabel = isHomme ? 'votre femme' : 'votre homme'
+  const partnerLabel = isHomme ? tr('votre femme') : tr('votre homme')
   const userIsAdmin = isAdmin(user)
 
   const focusedOnPartner = !!focusNumeroH && partner?.numeroH === focusNumeroH
@@ -646,7 +648,7 @@ export default function Partenaire({ inline, focusNumeroH }: { inline?: boolean;
                   ? `${brokenByOther[0].partner ? `${brokenByOther[0].partner.prenom} ${brokenByOther[0].partner.nomFamille}` : 'Votre partenaire'} a rompu le lien.`
                   : `${brokenByOther.length} de vos partenaires ont rompu le lien.`}
               </p>
-              <p className="text-xs text-rose-600 mt-1">Ce lien est définitivement rompu. Vous pouvez supprimer cet historique de votre côté.</p>
+              <p className="text-xs text-rose-600 mt-1">{tr("Ce lien est définitivement rompu. Vous pouvez supprimer cet historique de votre côté.")}</p>
               <div className="mt-3 flex flex-wrap gap-2">
                 {brokenByOther.map(({ link }) => (
                   <div key={link.id} className="flex gap-2">
@@ -655,7 +657,7 @@ export default function Partenaire({ inline, focusNumeroH }: { inline?: boolean;
                       disabled={submitting}
                       className="px-3 py-1.5 bg-red-100 hover:bg-red-200 text-red-700 text-xs font-medium rounded-lg border border-red-200 transition-colors"
                     >
-                      🗑 Supprimer mon historique
+                      {tr("🗑 Supprimer mon historique")}
                     </button>
                   </div>
                 ))}
@@ -677,7 +679,7 @@ export default function Partenaire({ inline, focusNumeroH }: { inline?: boolean;
           onClick={() => setShowVerifSection(!showVerifSection)}
           className="px-4 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-medium rounded-lg border border-slate-200 transition-colors"
         >
-          {showVerifSection ? '✕ Fermer' : '🔍 Vérifier'}
+          {showVerifSection ? tr("✕ Fermer") : tr("🔍 Vérifier")}
         </button>
       </div>
 
@@ -691,12 +693,12 @@ export default function Partenaire({ inline, focusNumeroH }: { inline?: boolean;
                 onClick={() => setShowLinkForm(!showLinkForm)}
                 className="px-5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-medium rounded-lg transition-colors text-sm"
               >
-                {showLinkForm ? '✕ Annuler' : `💍 Ajouter une épouse (${wives.length}/4)`}
+                {showLinkForm ? tr("✕ Annuler") : `💍 Ajouter une épouse (${wives.length}/4)`}
               </button>
             )}
             {isHomme && wives.length >= 4 && (
               <span className="px-4 py-2 bg-gray-100 text-gray-500 rounded-lg text-sm">
-                ✅ 4/4 épouses — maximum atteint
+                {tr("✅ 4/4 épouses — maximum atteint")}
               </span>
             )}
             {/* FEMME : 1 seul époux autorisé */}
@@ -705,12 +707,12 @@ export default function Partenaire({ inline, focusNumeroH }: { inline?: boolean;
                 onClick={() => setShowLinkForm(!showLinkForm)}
                 className="px-5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-medium rounded-lg transition-colors text-sm"
               >
-                {showLinkForm ? '✕ Annuler' : `💍 Ajouter un époux (${husbands.length}/1)`}
+                {showLinkForm ? tr("✕ Annuler") : `💍 Ajouter un époux (${husbands.length}/1)`}
               </button>
             )}
             {!isHomme && husbands.length >= 1 && (
               <span className="px-4 py-2 bg-gray-100 text-gray-500 rounded-lg text-sm">
-                ✅ Époux lié — une femme ne peut avoir qu'un seul homme actif
+                {tr("✅ Époux lié — une femme ne peut avoir qu'un seul homme actif")}
               </span>
             )}
             {/* Historique (liens rompus + archivés) */}
@@ -719,7 +721,7 @@ export default function Partenaire({ inline, focusNumeroH }: { inline?: boolean;
                 onClick={() => setShowBroken(!showBroken)}
                 className="px-4 py-2 bg-gray-100 hover:bg-gray-200 text-gray-600 font-medium rounded-lg transition-colors text-sm border border-gray-200"
               >
-                📖 Historique ({brokenLinks.length + archivedLinks.length})
+                {tr("📖 Historique (")}{brokenLinks.length + archivedLinks.length})
               </button>
             )}
           </div>
@@ -746,7 +748,7 @@ export default function Partenaire({ inline, focusNumeroH }: { inline?: boolean;
                 <span>🤵</span>
                 <span>{h.husband ? `${h.husband.prenom} ${h.husband.nomFamille}` : `Époux ${i + 1}`}</span>
                 {h.link.status === 'pending' && (
-                  <span className="ml-1 px-1.5 py-0.5 bg-amber-100 text-amber-700 text-xs rounded-full">En attente</span>
+                  <span className="ml-1 px-1.5 py-0.5 bg-amber-100 text-amber-700 text-xs rounded-full">{tr("En attente")}</span>
                 )}
               </button>
               {h.link.status === 'active' && (
@@ -784,7 +786,7 @@ export default function Partenaire({ inline, focusNumeroH }: { inline?: boolean;
                 <span>👰</span>
                 <span>{w.wife ? `${w.wife.prenom} ${w.wife.nomFamille}` : `Épouse ${i + 1}`}</span>
                 {w.link.status === 'pending' && (
-                  <span className="ml-1 px-1.5 py-0.5 bg-amber-100 text-amber-700 text-xs rounded-full">En attente</span>
+                  <span className="ml-1 px-1.5 py-0.5 bg-amber-100 text-amber-700 text-xs rounded-full">{tr("En attente")}</span>
                 )}
               </button>
               {w.link.status === 'active' && (
@@ -805,14 +807,14 @@ export default function Partenaire({ inline, focusNumeroH }: { inline?: boolean;
       {/* ── HISTORIQUE PASSÉ (liens rompus + archivés) ───────────────── */}
       {showBroken && (brokenLinks.length > 0 || archivedLinks.length > 0) && (
         <div className="mb-6 rounded-xl border border-gray-200 bg-gray-50 p-4">
-          <h3 className="mb-3 text-base font-semibold text-gray-700">📖 Historique passé</h3>
-          <p className="mb-3 text-xs text-gray-500">Ces liens sont définitivement rompus. Lecture seule — vous pouvez supprimer votre historique.</p>
+          <h3 className="mb-3 text-base font-semibold text-gray-700">{tr("📖 Historique passé")}</h3>
+          <p className="mb-3 text-xs text-gray-500">{tr("Ces liens sont définitivement rompus. Lecture seule — vous pouvez supprimer votre historique.")}</p>
           <div className="space-y-3">
             {[...brokenLinks, ...archivedLinks].map(({ link, partner: p }) => (
               <div key={link.id} className="flex items-center justify-between gap-3 rounded-lg bg-white px-4 py-3 border border-gray-200">
                 <div>
                   <p className="text-sm font-medium text-gray-800">
-                    {isHomme ? '👰' : '🤵'} {p ? `${p.prenom} ${p.nomFamille}` : 'Partenaire inconnu'}
+                    {isHomme ? '👰' : '🤵'} {p ? `${p.prenom} ${p.nomFamille}` : tr("Partenaire inconnu")}
                   </p>
                   <p className="text-xs text-gray-500 mt-0.5">
                     {link.brokenAt
@@ -828,7 +830,7 @@ export default function Partenaire({ inline, focusNumeroH }: { inline?: boolean;
                   disabled={submitting}
                   className="px-3 py-1.5 bg-red-100 hover:bg-red-200 text-red-700 text-xs font-medium rounded-lg transition-colors border border-red-200"
                 >
-                  🗑 Supprimer mon historique
+                  {tr("🗑 Supprimer mon historique")}
                 </button>
               </div>
             ))}
@@ -838,7 +840,7 @@ export default function Partenaire({ inline, focusNumeroH }: { inline?: boolean;
 
       {showPersonModal && (
         <AddPersonModal
-          title={`Trouver ${partnerLabel}`}
+          title={tr('Trouver {qui}', { qui: partnerLabel })}
           myNumeroH={user?.numeroH}
           myPrenom={user?.prenom}
           myNom={user?.nomFamille}
@@ -853,12 +855,12 @@ export default function Partenaire({ inline, focusNumeroH }: { inline?: boolean;
       {showLinkForm && (
         <div className="bg-emerald-50 rounded-xl border border-emerald-200 p-6 mb-6">
           <h3 className="text-lg font-semibold text-slate-800 mb-4">
-            Lier {title}
+            {tr("Lier")}{" "}{title}
           </h3>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
               <label className="block text-sm font-medium text-slate-700 mb-2">
-                NuméroH, téléphone ou e-mail de {partnerLabel} <span className="text-slate-500">*</span>
+                {tr("NuméroH, téléphone ou e-mail de")}{" "}{partnerLabel} <span className="text-slate-500">*</span>
               </label>
               <div className="flex gap-2">
                 <ChampPersonne
@@ -871,20 +873,20 @@ export default function Partenaire({ inline, focusNumeroH }: { inline?: boolean;
                   onClick={() => setShowPersonModal(true)}
                   className="px-3 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-sm font-semibold whitespace-nowrap"
                 >
-                  ➕ Chercher
+                  {tr("➕ Chercher")}
                 </button>
               </div>
             </div>
             <div>
               <label className="block text-sm font-medium text-slate-700 mb-2">
-                Numéro reçu lors du mariage à la mairie (optionnel)
+                {tr("Numéro reçu lors du mariage à la mairie (optionnel)")}
               </label>
               <input
                 type="text"
                 value={linkForm.numeroMariageMairie}
                 onChange={(e) => setLinkForm({ ...linkForm, numeroMariageMairie: e.target.value })}
                 className="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-emerald-500"
-                placeholder="Ex: MARIAGE-2024-001"
+                placeholder={tr("Ex: MARIAGE-2024-001")}
               />
             </div>
           </div>
@@ -894,13 +896,13 @@ export default function Partenaire({ inline, focusNumeroH }: { inline?: boolean;
               disabled={submitting}
               className="px-6 py-2 bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white font-medium rounded-lg"
             >
-              {submitting ? 'Enregistrement...' : '✓ Lier'}
+              {submitting ? tr("Enregistrement...") : tr("✓ Lier")}
             </button>
             <button
               onClick={() => setShowLinkForm(false)}
               className="px-6 py-2 bg-gray-600 hover:bg-gray-700 text-white font-medium rounded-lg"
             >
-              Annuler
+              {tr("Annuler")}
             </button>
           </div>
         </div>
@@ -908,7 +910,7 @@ export default function Partenaire({ inline, focusNumeroH }: { inline?: boolean;
 
       {pendingSent.length > 0 && (
         <div className="bg-slate-50 rounded-xl border border-slate-200 p-6 mb-6">
-          <h3 className="text-lg font-bold text-slate-800 mb-4">📤 Demandes que j&apos;ai envoyées</h3>
+          <h3 className="text-lg font-bold text-slate-800 mb-4">{tr("📤 Demandes que j'ai envoyées")}</h3>
           <div className="space-y-3">
             {pendingSent.map((inv) => (
               <div key={inv.id} className="flex items-center justify-between bg-white rounded-lg p-4 border border-slate-200">
@@ -916,10 +918,10 @@ export default function Partenaire({ inline, focusNumeroH }: { inline?: boolean;
                   <span className="text-2xl">💑</span>
                   <div>
                     <p className="font-semibold text-slate-800">
-                      {inv.partner ? `${inv.partner.prenom} ${inv.partner.nomFamille}` : 'Partenaire'}
+                      {inv.partner ? `${inv.partner.prenom} ${inv.partner.nomFamille}` : tr("Partenaire")}
                     </p>
                     <p className="text-sm text-slate-500">
-                      {inv.status === 'rejected' ? '❌ Refusé (Désolé)' : '⏳ En attente'}
+                      {inv.status === 'rejected' ? tr("❌ Refusé (Désolé)") : tr("⏳ En attente")}
                     </p>
                   </div>
                 </div>
@@ -931,7 +933,7 @@ export default function Partenaire({ inline, focusNumeroH }: { inline?: boolean;
 
       {pendingInvitations.length > 0 && (
         <div className="bg-amber-50 rounded-xl border border-amber-200 p-4 mb-4">
-          <h3 className="text-sm font-bold text-amber-800 mb-3">📩 Invitations reçues</h3>
+          <h3 className="text-sm font-bold text-amber-800 mb-3">{tr("📩 Invitations reçues")}</h3>
           <div className="space-y-3">
             {pendingInvitations.map((inv) => (
               <div key={inv.id} className="flex items-center justify-between bg-white rounded-lg p-4 border border-amber-200">
@@ -941,7 +943,7 @@ export default function Partenaire({ inline, focusNumeroH }: { inline?: boolean;
                     <p className="font-semibold text-slate-800">
                       {inv.initiator ? `${inv.initiator.prenom} ${inv.initiator.nomFamille}` : inv.initiatedByNumeroH}
                     </p>
-                    <p className="text-sm text-slate-500">Numéro mairie : {inv.numeroMariageMairie}</p>
+                    <p className="text-sm text-slate-500">{tr("Numéro mairie :")}{" "}{inv.numeroMariageMairie}</p>
                   </div>
                 </div>
                 <div className="flex flex-wrap gap-2">
@@ -950,14 +952,14 @@ export default function Partenaire({ inline, focusNumeroH }: { inline?: boolean;
                     disabled={submitting}
                     className="px-4 py-2 bg-green-600 hover:bg-green-700 disabled:opacity-50 text-white font-medium rounded-lg"
                   >
-                    ✓ Confirmer
+                    {tr("✓ Confirmer")}
                   </button>
                   <button
                     onClick={() => handleRejectLink(inv.id)}
                     disabled={submitting}
                     className="px-4 py-2 bg-red-600 hover:bg-red-700 disabled:opacity-50 text-white font-medium rounded-lg"
                   >
-                    Refuser
+                    {tr("Refuser")}
                   </button>
                 </div>
               </div>
@@ -970,13 +972,13 @@ export default function Partenaire({ inline, focusNumeroH }: { inline?: boolean;
           {partner ? (
             <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-6 mb-6">
               <div className="flex items-center justify-between flex-wrap gap-4">
-                <h3 className="text-xl font-bold text-slate-800 mb-4">💑 Mon partenaire</h3>
+                <h3 className="text-xl font-bold text-slate-800 mb-4">{tr("💑 Mon partenaire")}</h3>
                 <button
                   onClick={() => isHomme ? handleLeaveLink(linkInfo?.id) : handleArchiveLink()}
                   disabled={submitting}
                   className="text-sm text-rose-600 hover:text-rose-700 disabled:opacity-50"
                 >
-                  💔 Rompre le lien
+                  {tr("💔 Rompre le lien")}
                 </button>
               </div>
               <div className="flex items-center gap-4">
@@ -990,7 +992,7 @@ export default function Partenaire({ inline, focusNumeroH }: { inline?: boolean;
                   <p className="text-slate-600">{getNumeroHForDisplay(partner.numeroH, false)}</p>
                   {linkInfo?.numeroMariageMairie && (
                     <p className="text-sm text-slate-500 mt-1">
-                      Numéro mariage (mairie) : <span className="font-mono">{linkInfo.numeroMariageMairie}</span>
+                      {tr("Numéro mariage (mairie) :")}{" "}<span className="font-mono">{linkInfo.numeroMariageMairie}</span>
                     </p>
                   )}
                 </div>
@@ -999,12 +1001,12 @@ export default function Partenaire({ inline, focusNumeroH }: { inline?: boolean;
           ) : userIsAdmin ? (
             <div className="bg-amber-50 border border-amber-200 rounded-xl px-4 py-3 mb-4 flex items-center gap-3">
               <span className="text-lg">👑</span>
-              <span className="text-amber-900 text-sm font-medium">Mode admin — aperçu de la page</span>
+              <span className="text-amber-900 text-sm font-medium">{tr("Mode admin — aperçu de la page")}</span>
               <button
                 onClick={() => setShowLinkForm(true)}
                 className="ml-auto px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-medium rounded-lg"
               >
-                💍 Lier
+                {tr("💍 Lier")}
               </button>
             </div>
           ) : null}
@@ -1060,7 +1062,7 @@ export default function Partenaire({ inline, focusNumeroH }: { inline?: boolean;
                               </span>
                             )}
                           </div>
-                          <p className={`text-[10px] sm:text-[11px] font-extrabold leading-tight text-center line-clamp-2 break-words w-full transition-colors ${isActive ? tile.activeText : 'text-slate-700'}`}>{tile.label}</p>
+                          <p className={`text-[10px] sm:text-[11px] font-extrabold leading-tight text-center line-clamp-2 break-words w-full transition-colors ${isActive ? tile.activeText : 'text-slate-700'}`}>{tr(tile.label)}</p>
                         </button>
                       )
                     })}
@@ -1074,8 +1076,8 @@ export default function Partenaire({ inline, focusNumeroH }: { inline?: boolean;
                           <div className="flex items-center gap-3">
                             <span className={`w-10 h-10 rounded-xl flex items-center justify-center text-xl ${active.activeBg} text-white`}>{active.icon}</span>
                             <div>
-                              <h4 className="text-base font-bold text-slate-800">{active.label}</h4>
-                              <p className="text-xs text-slate-500">{active.desc}</p>
+                              <h4 className="text-base font-bold text-slate-800">{tr(active.label)}</h4>
+                              <p className="text-xs text-slate-500">{tr(active.desc)}</p>
                             </div>
                           </div>
                           <button
@@ -1083,19 +1085,19 @@ export default function Partenaire({ inline, focusNumeroH }: { inline?: boolean;
                             onClick={() => setUploaderSession(openSection as SessionId)}
                             className="flex items-center gap-2 px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-medium rounded-lg text-sm"
                           >
-                            📷 Ajouter
+                            {tr("📷 Ajouter")}
                           </button>
                         </div>
                         <OffreGalerie offre={offre} className="mb-4" />
                         {(mediaBySession[openSection as SessionId]?.length ?? 0) === 0 ? (
                           <div className="rounded-xl border-2 border-dashed border-slate-300 bg-slate-50 p-10 text-center">
-                            <p className="text-slate-500 text-sm mb-3">Aucun média dans cette section</p>
+                            <p className="text-slate-500 text-sm mb-3">{tr("Aucun média dans cette section")}</p>
                             <button
                               type="button"
                               onClick={() => setUploaderSession(openSection as SessionId)}
                               className="px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-medium rounded-lg text-sm"
                             >
-                              🚀 Commencer à partager
+                              {tr("🚀 Commencer à partager")}
                             </button>
                           </div>
                         ) : (
@@ -1103,7 +1105,7 @@ export default function Partenaire({ inline, focusNumeroH }: { inline?: boolean;
                             {(mediaBySession[openSection as SessionId] || []).map((m) => (
                               <div key={m.id} className="relative bg-white rounded-lg border border-slate-200 overflow-hidden">
                                 {m.from && m.from === user?.numeroH && (
-                                  <button type="button" onClick={() => supprimerSouvenir(m.id)} aria-label="Supprimer"
+                                  <button type="button" onClick={() => supprimerSouvenir(m.id)} aria-label={tr("Supprimer")}
                                     className="absolute top-1.5 right-1.5 z-10 w-8 h-8 rounded-full bg-black/55 text-white text-sm">🗑</button>
                                 )}
                                 {m.type === 'photo' && <img src={m.url} alt="" className="w-full h-40 object-cover" />}
@@ -1121,8 +1123,8 @@ export default function Partenaire({ inline, focusNumeroH }: { inline?: boolean;
                         <div className="flex items-center gap-3 mb-5">
                           <span className="w-10 h-10 rounded-xl flex items-center justify-center text-xl bg-amber-500 text-white">⭐</span>
                           <div>
-                            <h4 className="text-base font-bold text-slate-800">Notes</h4>
-                            <p className="text-xs text-slate-500">{isHomme ? 'données à ma femme' : 'reçues de mon homme'}</p>
+                            <h4 className="text-base font-bold text-slate-800">{tr("Notes")}</h4>
+                            <p className="text-xs text-slate-500">{isHomme ? tr("données à ma femme") : tr("reçues de mon homme")}</p>
                           </div>
                         </div>
 
@@ -1132,8 +1134,8 @@ export default function Partenaire({ inline, focusNumeroH }: { inline?: boolean;
                             <table className="min-w-full text-sm">
                               <thead className="bg-amber-100 text-amber-900">
                                 <tr>
-                                  <th className="px-4 py-3 text-left font-semibold">Année</th>
-                                  <th className="px-4 py-3 text-left font-semibold">Note</th>
+                                  <th className="px-4 py-3 text-left font-semibold">{tr("Année")}</th>
+                                  <th className="px-4 py-3 text-left font-semibold">{tr("Note")}</th>
                                 </tr>
                               </thead>
                               <tbody>
@@ -1173,7 +1175,7 @@ export default function Partenaire({ inline, focusNumeroH }: { inline?: boolean;
                                 disabled={submitting || noteRating < 1}
                                 className="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white font-medium rounded-lg text-sm"
                               >
-                                {submitting ? 'Envoi…' : '✓ Ajouter la note'}
+                                {submitting ? tr("Envoi…") : tr("✓ Ajouter la note")}
                               </button>
                             </div>
                           </div>
@@ -1181,11 +1183,11 @@ export default function Partenaire({ inline, focusNumeroH }: { inline?: boolean;
 
                         {/* Tableau des notes */}
                         <div className="overflow-x-auto rounded-xl border-2 border-slate-300 bg-white shadow-sm">
-                          <table className="min-w-full text-sm" aria-label="Notes">
+                          <table className="min-w-full text-sm" aria-label={tr("Notes")}>
                             <thead className="bg-slate-200 text-slate-800 border-b-2 border-slate-300">
                               <tr>
-                                <th scope="col" className="px-4 py-3 text-left font-semibold">Année</th>
-                                <th scope="col" className="px-4 py-3 text-left font-semibold">Note</th>
+                                <th scope="col" className="px-4 py-3 text-left font-semibold">{tr("Année")}</th>
+                                <th scope="col" className="px-4 py-3 text-left font-semibold">{tr("Note")}</th>
                               </tr>
                             </thead>
                             <tbody className="divide-y divide-slate-200">
@@ -1193,8 +1195,8 @@ export default function Partenaire({ inline, focusNumeroH }: { inline?: boolean;
                                 <tr>
                                   <td colSpan={2} className="px-4 py-8 text-center text-slate-500 bg-slate-50 text-sm">
                                     {isHomme
-                                      ? 'Aucune note. Renseignez une année et une note ci-dessus puis cliquez sur « Ajouter la note ».'
-                                      : "Aucune note pour l'instant. Votre mari peut vous noter depuis son espace « Ma Femme »."}
+                                      ? tr("Aucune note. Renseignez une année et une note ci-dessus puis cliquez sur « Ajouter la note ».")
+                                      : tr("Aucune note pour l'instant. Votre mari peut vous noter depuis son espace « Ma Femme ».")}
                                   </td>
                                 </tr>
                               ) : (
@@ -1215,10 +1217,10 @@ export default function Partenaire({ inline, focusNumeroH }: { inline?: boolean;
                             </tbody>
                           </table>
                           <div className="px-4 py-2 bg-slate-100 border-t border-slate-200 text-xs font-medium text-slate-600 rounded-b-xl flex flex-wrap items-center justify-between gap-2">
-                            <span>Tableau <strong>Notes</strong> — {partnerRatings.length} note{partnerRatings.length !== 1 ? 's' : ''}</span>
+                            <span>{tr("Tableau")}{" "}<strong>{tr("Notes")}</strong> — {tr(partnerRatings.length !== 1 ? "{n} notes" : "{n} note", { n: partnerRatings.length })}</span>
                             {partnerRatings.length > 0 && (
                               <span className="bg-purple-50 text-purple-800 px-3 py-1 rounded-lg font-semibold">
-                                Note moyenne : {(partnerRatings.reduce((s, r) => s + r.note, 0) / partnerRatings.length).toFixed(1)}/5 ★
+                                {tr("Note moyenne :")}{" "}{(partnerRatings.reduce((s, r) => s + r.note, 0) / partnerRatings.length).toFixed(1)}/5 ★
                               </span>
                             )}
                           </div>
@@ -1237,7 +1239,7 @@ export default function Partenaire({ inline, focusNumeroH }: { inline?: boolean;
             <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4" onClick={() => setUploaderSession(null)}>
               <div className="bg-white rounded-xl shadow-xl max-w-2xl w-full max-h-[90vh] overflow-y-auto" onClick={(e) => e.stopPropagation()}>
                 <div className="flex justify-between items-center p-4 border-b">
-                  <h3 className="text-xl font-semibold text-slate-800">📷 Ajouter un média</h3>
+                  <h3 className="text-xl font-semibold text-slate-800">{tr("📷 Ajouter un média")}</h3>
                   <button type="button" className="text-slate-500 hover:text-slate-700 text-2xl" onClick={() => setUploaderSession(null)}>✕</button>
                 </div>
                 <div className="p-4">

@@ -1,3 +1,4 @@
+import { useTraduction } from "../../i18n/traduction";
 import { useState, useEffect, useCallback, useMemo, lazy, Suspense } from 'react'
 import { getPhotoUrl, getSessionUser, isAdmin } from '../../utils/auth'
 import { AudioRecorder } from '../../components/AudioRecorder'
@@ -129,6 +130,7 @@ function blobToBase64(blob: Blob): Promise<string> {
 }
 
 function MemberAvatar({ member, size = 'md' }: { member: Member; size?: 'sm' | 'md' | 'lg' }) {
+  const { tr } = useTraduction()
   const sizeClasses = { sm: 'w-10 h-10 text-lg', md: 'w-14 h-14 text-2xl', lg: 'w-20 h-20 text-3xl' }
   const photoUrl = getPhotoUrl(member.photo)
   const emoji = member.genre === 'FEMME' ? '👩' : member.genre === 'HOMME' ? '👨' : '🧑'
@@ -140,21 +142,22 @@ function MemberAvatar({ member, size = 'md' }: { member: Member; size?: 'sm' | '
         <span>{emoji}</span>
       )}
       {member.type === 'defunt' && (
-        <span className="absolute -bottom-0.5 -right-0.5 text-xs bg-white dark:bg-gray-800 rounded-full p-0.5" title="Défunt(e)">🕊️</span>
+        <span className="absolute -bottom-0.5 -right-0.5 text-xs bg-white dark:bg-gray-800 rounded-full p-0.5" title={tr("Défunt(e)")}>🕊️</span>
       )}
     </div>
   )
 }
 
 function MemberCard({ member, badge, onOpen }: { member: Member; badge?: string; onOpen?: () => void }) {
+  const { tr } = useTraduction()
   const body = (
     <>
       <MemberAvatar member={member} />
       <div className="min-w-0 flex-1 text-left">
         <p className="font-semibold text-gray-900 dark:text-white truncate">{member.prenom} {member.nomFamille}</p>
-        {member.type === 'defunt' && <p className="text-xs text-gray-400">Défunt(e)</p>}
+        {member.type === 'defunt' && <p className="text-xs text-gray-400">{tr("Défunt(e)")}</p>}
         {badge && <p className="text-xs text-amber-600">{badge}</p>}
-        {onOpen && <p className="text-xs font-semibold text-emerald-600">📷 Voir notre galerie</p>}
+        {onOpen && <p className="text-xs font-semibold text-emerald-600">{tr("📷 Voir notre galerie")}</p>}
       </div>
       {onOpen && <span className="text-2xl text-emerald-500 flex-shrink-0">›</span>}
     </>
@@ -171,13 +174,14 @@ function MemberCard({ member, badge, onOpen }: { member: Member; badge?: string;
 }
 
 function GroupHeader({ title, onAdd, addLabel }: { title: string; onAdd?: () => void; addLabel?: string }) {
+  const { tr } = useTraduction()
   return (
     <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
-      <h2 className="text-sm font-bold text-gray-700 dark:text-gray-300 uppercase tracking-wide">{title}</h2>
+      <h2 className="text-sm font-bold text-gray-700 dark:text-gray-300 uppercase tracking-wide">{tr(title)}</h2>
       {onAdd && (
         <button type="button" onClick={onAdd}
           className="text-xs font-semibold px-2.5 py-1 rounded-lg border border-emerald-200 text-emerald-700 hover:bg-emerald-50">
-          {addLabel || '+ Ajouter'}
+          {addLabel ? tr(addLabel) : tr('+ Ajouter')}
         </button>
       )}
     </div>
@@ -219,6 +223,7 @@ function EntryCard({
   onToggleVisibility: () => Promise<void>
   onRemove: () => Promise<void>
 }) {
+  const { tr } = useTraduction()
   const [busy, setBusy] = useState(false)
   const typeIcon = entry.type === 'audio' ? '🎙️' : entry.type === 'video' ? '🎥' : '📝'
   const date = new Date(entry.createdAt).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })
@@ -233,7 +238,7 @@ function EntryCard({
   }
 
   const remove = async () => {
-    if (!confirm('Retirer cette entrée du livre ?')) return
+    if (!confirm(tr("Retirer cette entrée du livre ?"))) return
     setBusy(true)
     try {
       await onRemove()
@@ -254,7 +259,7 @@ function EntryCard({
         </div>
         {entry.visibility === 'scelle' && (
           <span className="px-2 py-0.5 rounded-full text-xs font-medium bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-300 whitespace-nowrap">
-            {founderAlive ? '🔒 Scellé' : '🔓 Révélé'}
+            {founderAlive ? tr("🔒 Scellé") : tr("🔓 Révélé")}
           </span>
         )}
       </div>
@@ -272,14 +277,14 @@ function EntryCard({
             onClick={toggleVisibility}
             className="text-xs px-2.5 py-1 rounded-lg border border-emerald-200 text-emerald-700 dark:border-emerald-800 dark:text-emerald-300 hover:bg-emerald-50 dark:hover:bg-emerald-900/30 disabled:opacity-50"
           >
-            {entry.visibility === 'scelle' ? 'Rendre visible maintenant' : "Sceller jusqu'à mon décès"}
+            {entry.visibility === 'scelle' ? tr("Rendre visible maintenant") : tr("Sceller jusqu'à mon décès")}
           </button>
           <button
             disabled={busy}
             onClick={remove}
             className="text-xs px-2.5 py-1 rounded-lg border border-red-200 text-red-600 dark:border-red-800 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20 disabled:opacity-50"
           >
-            Retirer
+            {tr("Retirer")}
           </button>
         </div>
       )}
@@ -291,6 +296,7 @@ function AddEntryModal({ onClose, onSave }: {
   onClose: () => void
   onSave: (payload: { type: 'texte' | 'audio' | 'video'; title: string; content: string; visibility: 'visible' | 'scelle' }) => Promise<{ success: boolean; message?: string }>
 }) {
+  const { tr } = useTraduction()
   const [type, setType] = useState<'texte' | 'audio' | 'video'>('texte')
   const [title, setTitle] = useState('')
   const [text, setText] = useState('')
@@ -320,7 +326,7 @@ function AddEntryModal({ onClose, onSave }: {
       }
       onClose()
     } catch {
-      setError('Erreur réseau.')
+      setError(tr("Erreur réseau."))
     } finally {
       setSubmitting(false)
     }
@@ -332,7 +338,7 @@ function AddEntryModal({ onClose, onSave }: {
         className="bg-white dark:bg-gray-800 rounded-2xl max-w-lg w-full max-h-[90vh] overflow-y-auto p-5"
         onClick={(e) => e.stopPropagation()}
       >
-        <h3 className="text-lg font-bold text-gray-900 dark:text-white mb-3">📖 Ajouter au Livre</h3>
+        <h3 className="text-lg font-bold text-gray-900 dark:text-white mb-3">{tr("📖 Ajouter au Livre")}</h3>
 
         <div className="flex flex-wrap gap-2 mb-4">
           {(['texte', 'audio', 'video'] as const).map((t) => (
@@ -348,7 +354,7 @@ function AddEntryModal({ onClose, onSave }: {
                   : 'border-emerald-200 text-emerald-700 dark:border-emerald-800 dark:text-emerald-300'
               }`}
             >
-              {t === 'texte' ? '📝 Texte' : t === 'audio' ? '🎙️ Audio' : '🎥 Vidéo'}
+              {t === 'texte' ? tr("📝 Texte") : t === 'audio' ? tr("🎙️ Audio") : tr("🎥 Vidéo")}
             </button>
           ))}
         </div>
@@ -357,7 +363,7 @@ function AddEntryModal({ onClose, onSave }: {
           type="text"
           value={title}
           onChange={(e) => setTitle(e.target.value)}
-          placeholder="Titre (optionnel)"
+          placeholder={tr("Titre (optionnel)")}
           className="w-full mb-3 px-3 py-2 rounded-lg border border-gray-200 dark:border-gray-600 dark:bg-gray-700 dark:text-white text-sm"
         />
 
@@ -366,7 +372,7 @@ function AddEntryModal({ onClose, onSave }: {
             value={text}
             onChange={(e) => setText(e.target.value)}
             rows={6}
-            placeholder="Votre message pour vos enfants..."
+            placeholder={tr("Votre message pour vos enfants...")}
             className="w-full mb-3 px-3 py-2 rounded-lg border border-gray-200 dark:border-gray-600 dark:bg-gray-700 dark:text-white text-sm resize-none"
           />
         )}
@@ -384,18 +390,18 @@ function AddEntryModal({ onClose, onSave }: {
         )}
 
         <div className="mb-4">
-          <p className="text-xs font-semibold text-gray-600 dark:text-gray-300 mb-2">Visibilité</p>
+          <p className="text-xs font-semibold text-gray-600 dark:text-gray-300 mb-2">{tr("Visibilité")}</p>
           <div className="space-y-2">
             <label className="flex items-start gap-2 text-sm cursor-pointer">
               <input type="radio" checked={visibility === 'visible'} onChange={() => setVisibility('visible')} className="mt-1" />
               <span>
-                <strong>Partager maintenant</strong> — visible par les membres du noyau dès aujourd'hui.
+                <strong>{tr("Partager maintenant")}</strong>{" "}{tr("— visible par les membres du noyau dès aujourd'hui.")}
               </span>
             </label>
             <label className="flex items-start gap-2 text-sm cursor-pointer">
               <input type="radio" checked={visibility === 'scelle'} onChange={() => setVisibility('scelle')} className="mt-1" />
               <span>
-                <strong>Garder scellé</strong> — restera caché et sera révélé à mes enfants seulement après mon décès.
+                <strong>{tr("Garder scellé")}</strong>{" "}{tr("— restera caché et sera révélé à mes enfants seulement après mon décès.")}
               </span>
             </label>
           </div>
@@ -408,14 +414,14 @@ function AddEntryModal({ onClose, onSave }: {
             onClick={onClose}
             className="flex-1 py-2 rounded-lg border border-gray-200 dark:border-gray-600 text-gray-700 dark:text-gray-300 text-sm font-medium"
           >
-            Annuler
+            {tr("Annuler")}
           </button>
           <button
             onClick={handleSubmit}
             disabled={submitting}
             className="flex-1 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-medium disabled:opacity-50"
           >
-            {submitting ? 'Enregistrement...' : 'Ajouter au livre'}
+            {submitting ? tr("Enregistrement...") : tr("Ajouter au livre")}
           </button>
         </div>
       </div>
@@ -424,6 +430,7 @@ function AddEntryModal({ onClose, onSave }: {
 }
 
 export default function Noyau() {
+  const { tr } = useTraduction()
   const [loading, setLoading] = useState(true)
   // Famille proche (mêmes sources que les galeries → le clic ouvre la bonne galerie)
   const [myParents, setMyParents] = useState<Array<{ member: Member; parentType?: string; status?: string }>>([])
@@ -532,7 +539,7 @@ export default function Noyau() {
         alert(data.message || 'La modification n\'a pas été enregistrée. Réessayez.')
       }
     } catch {
-      alert('La modification n\'a pas été enregistrée : vérifiez votre connexion.')
+      alert(tr("La modification n'a pas été enregistrée : vérifiez votre connexion."))
     }
     await load()
   }
@@ -552,7 +559,7 @@ export default function Noyau() {
         alert(data.message || 'La suppression n\'a pas été enregistrée. Réessayez.')
       }
     } catch {
-      alert('La suppression n\'a pas été enregistrée : vérifiez votre connexion.')
+      alert(tr("La suppression n'a pas été enregistrée : vérifiez votre connexion."))
     }
     await load()
   }
@@ -561,7 +568,7 @@ export default function Noyau() {
     return (
       <div className="relative min-h-screen flex items-center justify-center bg-gradient-to-b from-emerald-50 to-white dark:from-gray-900 dark:to-gray-900">
         <BoutonRetour forme="sombre" className="absolute top-3 left-2" />
-        <p className="text-emerald-600 dark:text-emerald-400 font-medium">Chargement du noyau familial...</p>
+        <p className="text-emerald-600 dark:text-emerald-400 font-medium">{tr("Chargement du noyau familial...")}</p>
       </div>
     )
   }
@@ -579,10 +586,9 @@ export default function Noyau() {
         <div className="max-w-3xl lg:max-w-6xl mx-auto flex items-start gap-1">
           <BoutonRetour forme="fleche" secours="/famille" className="-ml-3" />
           <div>
-            <h1 className="text-2xl sm:text-3xl font-bold mt-1 flex items-center gap-2">🏠 Noyau Familial</h1>
+            <h1 className="text-2xl sm:text-3xl font-bold mt-1 flex items-center gap-2">{tr("🏠 Noyau Familial")}</h1>
             <p className="text-emerald-50 mt-1 text-sm">
-              Ma famille proche : mes parents, mon foyer, mes enfants — et le Livre que l'on laisse aux siens.
-              Touchez une personne pour ouvrir votre galerie commune.
+              {tr("Ma famille proche : mes parents, mon foyer, mes enfants — et le Livre que l'on laisse aux siens. Touchez une personne pour ouvrir votre galerie commune.")}
             </p>
           </div>
         </div>
@@ -606,12 +612,12 @@ export default function Noyau() {
               <>
                 {demo && (
                   <p className="rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-800">
-                    Aperçu admin : exemples de personnes. Touchez-en une pour voir la galerie.
+                    {tr("Aperçu admin : exemples de personnes. Touchez-en une pour voir la galerie.")}
                   </p>
                 )}
                 {/* Ma carte : ma galerie personnelle, que moi seul vois */}
                 <div>
-                  <GroupHeader title="Moi" />
+                  <GroupHeader title={tr("Moi")} />
                   <button type="button" onClick={() => setGaleriePerso(true)}
                     className="w-full flex items-center gap-3 rounded-xl border border-emerald-200 bg-white dark:bg-gray-800 dark:border-emerald-900/40 p-3 shadow-sm hover:border-emerald-300 hover:bg-emerald-50/50 active:scale-[0.99] transition-all">
                     <MemberAvatar member={{
@@ -620,8 +626,8 @@ export default function Noyau() {
                     }} />
                     <div className="min-w-0 flex-1 text-left">
                       <p className="font-semibold text-gray-900 dark:text-white truncate">{user?.prenom} {user?.nomFamille}</p>
-                      <p className="text-xs font-semibold text-emerald-600">🔒 Ma galerie personnelle</p>
-                      <p className="text-xs text-gray-400">Visible uniquement par vous</p>
+                      <p className="text-xs font-semibold text-emerald-600">{tr("🔒 Ma galerie personnelle")}</p>
+                      <p className="text-xs text-gray-400">{tr("Visible uniquement par vous")}</p>
                     </div>
                     <span className="text-2xl text-emerald-500 flex-shrink-0">›</span>
                   </button>
@@ -630,16 +636,16 @@ export default function Noyau() {
                     className="mt-2 w-full flex items-center gap-3 rounded-xl border border-emerald-200 bg-white dark:bg-gray-800 dark:border-emerald-900/40 p-3 shadow-sm hover:border-emerald-300 hover:bg-emerald-50/50 active:scale-[0.99] transition-all">
                     <span className="w-12 h-12 rounded-full bg-emerald-50 dark:bg-emerald-900/30 flex items-center justify-center text-2xl flex-shrink-0">📝</span>
                     <div className="min-w-0 flex-1 text-left">
-                      <p className="text-xs font-semibold text-emerald-600">🔒 Mes notes personnelles</p>
-                      <p className="text-xs text-gray-500 dark:text-gray-400">À faire · Ma semaine · Mon budget</p>
-                      <p className="text-xs text-gray-400">Visible uniquement par vous</p>
+                      <p className="text-xs font-semibold text-emerald-600">{tr("🔒 Mes notes personnelles")}</p>
+                      <p className="text-xs text-gray-500 dark:text-gray-400">{tr("À faire · Ma semaine · Mon budget")}</p>
+                      <p className="text-xs text-gray-400">{tr("Visible uniquement par vous")}</p>
                     </div>
                     <span className="text-2xl text-emerald-500 flex-shrink-0">›</span>
                   </button>
                 </div>
                 <div>
                   <GroupHeader
-                    title={parents.length > 1 ? 'Mes parents' : 'Mon parent'}
+                    title={parents.length > 1 ? tr("Mes parents") : tr("Mon parent")}
                     onAdd={parents.length < 2 ? () => setOpenGallery({ kind: 'parent', member: null }) : undefined}
                     addLabel="+ Lier un parent" />
                   {parents.length ? (
@@ -650,12 +656,12 @@ export default function Noyau() {
                           onOpen={() => setOpenGallery({ kind: 'parent', member: p.member })} />
                       ))}
                     </div>
-                  ) : <p className="text-sm text-gray-400 italic">Aucun parent lié pour le moment.</p>}
+                  ) : <p className="text-sm text-gray-400 italic">{tr("Aucun parent lié pour le moment.")}</p>}
                 </div>
 
                 <div>
                   <GroupHeader
-                    title={isMan ? plural(spouses.length, 'Mon épouse', 'Mes épouses') : 'Mon mari'}
+                    title={isMan ? plural(spouses.length, 'Mon épouse', 'Mes épouses') : tr("Mon mari")}
                     onAdd={(isMan ? spouses.length < 4 : spouses.length < 1) ? () => setOpenGallery({ kind: 'conjoint', member: null }) : undefined}
                     addLabel={isMan ? '+ Lier une épouse' : '+ Lier mon mari'} />
                   {spouses.length ? (
@@ -666,7 +672,7 @@ export default function Noyau() {
                           onOpen={() => setOpenGallery({ kind: 'conjoint', member: sp.member })} />
                       ))}
                     </div>
-                  ) : <p className="text-sm text-gray-400 italic">{isMan ? 'Aucune épouse liée pour le moment.' : 'Aucun mari lié pour le moment.'}</p>}
+                  ) : <p className="text-sm text-gray-400 italic">{isMan ? tr("Aucune épouse liée pour le moment.") : tr("Aucun mari lié pour le moment.")}</p>}
                 </div>
 
                 <div>
@@ -682,28 +688,26 @@ export default function Noyau() {
                           onOpen={() => setOpenGallery({ kind: 'enfant', member: k.member })} />
                       ))}
                     </div>
-                  ) : <p className="text-sm text-gray-400 italic">Aucun enfant lié pour le moment.</p>}
+                  ) : <p className="text-sm text-gray-400 italic">{tr("Aucun enfant lié pour le moment.")}</p>}
                 </div>
               </>
             )
           })()}
         </div>
 
-        <h2 className="text-base font-bold text-gray-800 dark:text-gray-200 mb-3">📖 Noyau & Livre</h2>
+        <h2 className="text-base font-bold text-gray-800 dark:text-gray-200 mb-3">{tr("📖 Noyau & Livre")}</h2>
         {!activeTab && !isDemo ? (
           <div className="text-center py-6">
             <p className="text-4xl mb-3">📖</p>
             <p className="text-gray-600 dark:text-gray-400 max-w-sm mx-auto">
-              Le Livre apparaît dès que vous avez au moins un enfant confirmé dans votre arbre,
-              ou dès que votre père ou votre mère y est enregistré.
+              {tr("Le Livre apparaît dès que vous avez au moins un enfant confirmé dans votre arbre, ou dès que votre père ou votre mère y est enregistré.")}
             </p>
           </div>
         ) : (
           <>
             {isDemo && (
               <div className="mb-4 rounded-xl border border-amber-200 bg-amber-50 dark:bg-amber-900/20 dark:border-amber-800 px-4 py-3 text-sm text-amber-800 dark:text-amber-300">
-                <strong>Aperçu (mode démo, visible par les admins)</strong> — vous n'avez pas encore de noyau réel.
-                Cet aperçu montre à quoi ressemblera cette page une fois que vous aurez un enfant confirmé dans votre arbre.
+                <strong>{tr("Aperçu (mode démo, visible par les admins)")}</strong>{" "}{tr("— vous n'avez pas encore de noyau réel. Cet aperçu montre à quoi ressemblera cette page une fois que vous aurez un enfant confirmé dans votre arbre.")}
               </div>
             )}
 
@@ -719,7 +723,7 @@ export default function Noyau() {
                         : 'bg-emerald-50 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-300 hover:bg-emerald-100 dark:hover:bg-emerald-900/50'
                     }`}
                   >
-                    {tab.label}
+                    {tr(tab.label)}
                   </button>
                 ))}
               </div>
@@ -736,24 +740,24 @@ export default function Noyau() {
                           {current.founder.prenom} {current.founder.nomFamille}
                         </p>
                         <p className="text-sm text-gray-500 dark:text-gray-400">
-                          Fondateur du noyau{isMyNoyau ? ' (vous)' : ''}
+                          {tr("Fondateur du noyau")}{isMyNoyau ? tr(" (vous)") : ''}
                         </p>
                         {isMyNoyau && (
                           <button type="button" onClick={() => setGaleriePerso(true)}
                             className="mt-1 text-xs font-semibold text-emerald-600 hover:underline">
-                            🔒 Ma galerie personnelle ›
+                            {tr("🔒 Ma galerie personnelle ›")}
                           </button>
                         )}
                         {isMyNoyau && (
                           <button type="button" onClick={() => setNotesPerso(true)}
                             className="mt-1 ml-3 text-xs font-semibold text-emerald-600 hover:underline">
-                            📝 Mes notes personnelles ›
+                            {tr("📝 Mes notes personnelles ›")}
                           </button>
                         )}
                         {!isMyNoyau && current.founder && myParents.some(p => p.member.numeroH === current.founder!.numeroH) && (
                           <button type="button" onClick={() => setOpenGallery({ kind: 'parent', member: current.founder! })}
                             className="mt-1 text-xs font-semibold text-emerald-600 hover:underline">
-                            📷 Voir notre galerie ›
+                            {tr("📷 Voir notre galerie ›")}
                           </button>
                         )}
                       </div>
@@ -765,12 +769,12 @@ export default function Noyau() {
                           : 'bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-300'
                       }`}
                     >
-                      {current.status === 'actif' ? '🟢 Actif' : '📕 Archivé'}
+                      {current.status === 'actif' ? tr("🟢 Actif") : tr("📕 Archivé")}
                     </span>
                   </div>
                   {current.status === 'archive' && (
                     <p className="mt-2 text-xs text-gray-500 dark:text-gray-400">
-                      Ce noyau est archivé : il devient une page d'histoire, consultable par les générations futures.
+                      {tr("Ce noyau est archivé : il devient une page d'histoire, consultable par les générations futures.")}
                     </p>
                   )}
                 </div>
@@ -810,21 +814,21 @@ export default function Noyau() {
                 <div className="mb-4">
                   <div className="flex flex-wrap items-center justify-between mb-2 gap-3">
                     <h2 className="text-sm font-bold text-gray-700 dark:text-gray-300 uppercase tracking-wide">
-                      📖 Le Livre
+                      {tr("📖 Le Livre")}
                     </h2>
                     {isMyNoyau && (
                       <button
                         onClick={() => setShowModal(true)}
                         className="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-sm font-medium"
                       >
-                        + Ajouter
+                        {tr("+ Ajouter")}
                       </button>
                     )}
                   </div>
                   {!current.entries?.length ? (
                     <p className="text-sm text-gray-500 dark:text-gray-400 italic">
                       {isMyNoyau
-                        ? "Vous n'avez encore rien écrit dans votre livre."
+                        ? tr("Vous n'avez encore rien écrit dans votre livre.")
                         : `${current.founder.prenom} n'a encore rien laissé dans son livre.`}
                     </p>
                   ) : (
@@ -851,13 +855,13 @@ export default function Noyau() {
       {showModal && <AddEntryModal onClose={() => setShowModal(false)} onSave={addEntry} />}
 
       {galeriePerso && (
-        <Suspense fallback={<div className="fixed inset-0 z-50 bg-white flex items-center justify-center text-emerald-600"><button type="button" onClick={() => setGaleriePerso(false)} aria-label="Retour au Noyau" className="absolute top-3 left-2 w-11 h-11 text-4xl font-bold leading-none text-gray-800">‹</button>Chargement de la galerie…</div>}>
+        <Suspense fallback={<div className="fixed inset-0 z-50 bg-white flex items-center justify-center text-emerald-600"><button type="button" onClick={() => setGaleriePerso(false)} aria-label={tr("Retour au Noyau")} className="absolute top-3 left-2 w-11 h-11 text-4xl font-bold leading-none text-gray-800">‹</button>{tr("Chargement de la galerie…")}</div>}>
           <GaleriePersonnelle onClose={() => setGaleriePerso(false)} />
         </Suspense>
       )}
 
       {notesPerso && (
-        <Suspense fallback={<div className="fixed inset-0 z-50 bg-white flex items-center justify-center text-emerald-600"><button type="button" onClick={() => setNotesPerso(false)} aria-label="Retour au Noyau" className="absolute top-3 left-2 w-11 h-11 text-4xl font-bold leading-none text-gray-800">‹</button>Chargement de vos notes…</div>}>
+        <Suspense fallback={<div className="fixed inset-0 z-50 bg-white flex items-center justify-center text-emerald-600"><button type="button" onClick={() => setNotesPerso(false)} aria-label={tr("Retour au Noyau")} className="absolute top-3 left-2 w-11 h-11 text-4xl font-bold leading-none text-gray-800">‹</button>{tr("Chargement de vos notes…")}</div>}>
           <NotesPersonnelles genre={user?.genre} onClose={() => setNotesPerso(false)} />
         </Suspense>
       )}
@@ -867,17 +871,17 @@ export default function Noyau() {
         <div className="fixed inset-0 z-50 bg-gray-50 dark:bg-gray-900 overflow-y-auto">
           <div className="sticky top-0 z-10 flex items-center gap-2 bg-gradient-to-r from-emerald-600 to-teal-700 text-white px-3 py-3 shadow">
             <button type="button" onClick={() => { setOpenGallery(null); load() }}
-              className="text-3xl leading-none px-2" aria-label="Retour au Noyau">‹</button>
+              className="text-3xl leading-none px-2" aria-label={tr("Retour au Noyau")}>‹</button>
             <div className="min-w-0">
               <p className="font-bold truncate">
                 {openGallery.member
                   ? `${openGallery.member.prenom} ${openGallery.member.nomFamille}`
-                  : openGallery.kind === 'parent' ? 'Mes parents' : openGallery.kind === 'enfant' ? 'Mes enfants' : isMan ? 'Mon épouse' : 'Mon mari'}
+                  : openGallery.kind === 'parent' ? tr("Mes parents") : openGallery.kind === 'enfant' ? tr("Mes enfants") : isMan ? tr("Mon épouse") : tr("Mon mari")}
               </p>
-              <p className="text-xs text-emerald-100">Notre galerie commune</p>
+              <p className="text-xs text-emerald-100">{tr("Notre galerie commune")}</p>
             </div>
           </div>
-          <Suspense fallback={<p className="p-8 text-center text-emerald-600">Chargement de la galerie…</p>}>
+          <Suspense fallback={<p className="p-8 text-center text-emerald-600">{tr("Chargement de la galerie…")}</p>}>
             {openGallery.kind === 'parent' && <ParentsGallery inline focusNumeroH={openGallery.member?.numeroH} />}
             {openGallery.kind === 'enfant' && <EnfantsGallery inline focusNumeroH={openGallery.member?.numeroH} />}
             {openGallery.kind === 'conjoint' && <PartenaireGallery inline focusNumeroH={openGallery.member?.numeroH} />}

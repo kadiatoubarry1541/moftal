@@ -803,7 +803,7 @@ export function FloatingGuideIA() {
                             color: '#156315',
                           }}
                         >
-                          {lnk.label} →
+                          {tr(lnk.label)} →
                         </button>
                       ))}
                     </div>
@@ -859,7 +859,7 @@ export function FloatingGuideIA() {
                     className="px-2.5 py-1.5 text-[11px] font-medium rounded-xl border transition-all hover:shadow-sm active:scale-95"
                     style={{ background: '#fff', borderColor: '#bbf7bb', color: '#156315' }}
                   >
-                    {q.label}
+                    {tr(q.label)}
                   </button>
                 ))}
               </div>

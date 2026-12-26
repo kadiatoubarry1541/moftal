@@ -372,8 +372,8 @@ export default function EchangePublier() {
                       <select value={product.currency} onChange={e => setProduct({ ...product, currency: e.target.value })}
                         className="w-full px-3 py-3 border-2 border-gray-200 rounded-xl text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-200">
                         <option value="FG">FG</option>
-                        <option value="USD">USD</option>
-                        <option value="EUR">EUR</option>
+                        <option value="USD">{tr("USD")}</option>
+                        <option value="EUR">{tr("EUR")}</option>
                       </select>
                     </div>
                   </div>
@@ -465,8 +465,8 @@ export default function EchangePublier() {
                     <select value={product.currency} onChange={e => setProduct({ ...product, currency: e.target.value })}
                       className="w-full px-3 py-3 border-2 border-gray-200 rounded-xl text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-violet-200">
                       <option value="FG">FG</option>
-                      <option value="USD">USD</option>
-                      <option value="EUR">EUR</option>
+                      <option value="USD">{tr("USD")}</option>
+                      <option value="EUR">{tr("EUR")}</option>
                     </select>
                   </div>
                   <div>

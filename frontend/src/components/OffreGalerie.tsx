@@ -1,3 +1,4 @@
+import { useTraduction } from "../i18n/traduction";
 import { Link } from "react-router-dom";
 import type { Offre } from "../utils/offreGaleries";
 
@@ -12,22 +13,23 @@ import type { Offre } from "../utils/offreGaleries";
  */
 
 export default function OffreGalerie({ offre, className = "" }: { offre: Offre | null; className?: string }) {
+  const { tr } = useTraduction()
   if (!offre) return null;
   const complet = offre.photosRestantes === 0 || offre.videosRestantes === 0;
   const pastille = (n: number, max: number) => (n >= max ? "text-red-600" : "text-emerald-700");
   return (
     <div className={`flex flex-wrap items-center gap-x-3 gap-y-1 text-xs bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 ${className}`}>
-      <span className="font-semibold text-slate-600">Offre gratuite :</span>
+      <span className="font-semibold text-slate-600">{tr("Offre gratuite :")}</span>
       <span className={`font-semibold ${pastille(offre.photosUtilisees, offre.photosLibres)}`}>
-        📷 {Math.min(offre.photosUtilisees, offre.photosLibres)}/{offre.photosLibres} photos
+        📷 {Math.min(offre.photosUtilisees, offre.photosLibres)}/{offre.photosLibres}{" "}{tr("photos")}
       </span>
       <span className={`font-semibold ${pastille(offre.videosUtilisees, offre.videosLibres)}`}>
-        🎥 {Math.min(offre.videosUtilisees, offre.videosLibres)}/{offre.videosLibres} vidéos
+        🎥 {Math.min(offre.videosUtilisees, offre.videosLibres)}/{offre.videosLibres}{" "}{tr("vidéos")}
       </span>
       {complet && (
         <span className="w-full text-slate-500">
-          Supprimez ou remplacez un élément pour rester gratuit, ou{" "}
-          <Link to="/acheter-points" className="font-bold text-amber-600 underline">achetez des points</Link>.
+          {tr("Supprimez ou remplacez un élément pour rester gratuit, ou")}{" "}
+          <Link to="/acheter-points" className="font-bold text-amber-600 underline">{tr("achetez des points")}</Link>.
         </span>
       )}
     </div>
