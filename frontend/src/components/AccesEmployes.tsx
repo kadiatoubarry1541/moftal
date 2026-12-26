@@ -131,7 +131,7 @@ export default function AccesEmployes({ base, couleur = "#1a8f1a", nomEtablissem
               </div>
             )}
             <EnvoiLien lien={lienApp} message={messageLienApplication(nomEtablissement || "notre établissement", lienApp) + (invitation.code ? `\nCode de première connexion : ${invitation.code}` : "")}
-              telephone={invitation.telephone} email={invitation.email} sujet={`Application — ${nomEtablissement || "Moftal"}`} />
+              email={invitation.email} sujet={`Application — ${nomEtablissement || "Moftal"}`} />
             <button onClick={() => setInvitation(null)} style={{ marginTop: 10, background: "none", border: "none", color: "#64748b", fontSize: 12, cursor: "pointer" }}>Masquer</button>
           </div>
         )}

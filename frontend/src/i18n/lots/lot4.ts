@@ -378,8 +378,13 @@ const lot: Lot = {
   "Lien de l'application :": ["App link:", "رابط التطبيق:", "Aplikasiyɔn siri :", "Jokkol aplikaasiyoŋ :"],
   "✅ Message copié": ["✅ Message copied", "✅ تم نسخ الرسالة", "✅ Bataki tara", "✅ Ɓatakuru nattaama"],
   "📋 Copier le message": ["📋 Copy the message", "📋 نسخ الرسالة", "📋 Bataki ta", "📋 Natto ɓatakuru"],
-  "📲 Message": ["📲 Message", "📲 رسالة", "📲 Bataki", "📲 Ɓatakuru"],
   "✉️ E-mail": ["✉️ Email", "✉️ البريد الإلكتروني", "✉️ Imeli", "✉️ Imeel"],
   "Favoris": ["Favourites", "المفضلة", "Fɛn diyalenw", "Ɓurɗe yiɗeede"],
+  // Rappel envoyé à un client dans la messagerie Moftal
+  "Envoyer ce message dans la messagerie Moftal ?": ["Send this message in Moftal messaging?", "هل تريد إرسال هذه الرسالة عبر رسائل موفتال؟", "Ka nin bataki ci Moftal bataki yɔrɔ la wa?", "Neldude ɗoo bataakuru e nder bataakuuji Moftal?"],
+  "✅ Message envoyé dans la messagerie Moftal.": ["✅ Message sent in Moftal messaging.", "✅ تم إرسال الرسالة عبر رسائل موفتال.", "✅ Bataki cira Moftal bataki yɔrɔ la.", "✅ Bataakuru nduu neldaama e nder bataakuuji Moftal."],
+  "Le message n'a pas été envoyé. Réessayez.": ["The message was not sent. Please try again.", "لم يتم إرسال الرسالة. حاول مرة أخرى.", "Bataki ma ci. A lasegin.", "Bataakuru nduu neldaaka. Eto kadi."],
+  "Cette personne n'a pas encore de compte Moftal avec ce numéro : le message ne peut pas lui être envoyé.": ["This person does not have a Moftal account with this number yet: the message cannot be sent.", "ليس لدى هذا الشخص حساب موفتال بهذا الرقم بعد: لا يمكن إرسال الرسالة إليه.", "Moftal konti tɛ nin mɔgɔ bolo fɔlɔ ni nin nimɔrɔ ye : bataki tɛ se ka ci a ma.", "O neɗɗo alaa konte Moftal e ngoo limoore taho : bataakuru nduu waawaa neldeede mo."],
+  "Plusieurs comptes Moftal ont ce numéro : le message ne peut pas être envoyé.": ["Several Moftal accounts have this number: the message cannot be sent.", "عدة حسابات موفتال لها هذا الرقم: لا يمكن إرسال الرسالة.", "Moftal konti caman bɛ ni nin nimɔrɔ ye : bataki tɛ se ka ci.", "Konteeji Moftal buy no jogii ngoo limoore : bataakuru nduu waawaa neldeede."],
 };
 export default lot;

@@ -1064,7 +1064,7 @@ export default function GestionEnseignement({ mode }: Props) {
               <p style={{ margin: 0, fontSize: 13, color: "#475569" }}>
                 {tr("{prenom} ouvre ce lien, se connecte avec son numéro et choisit son mot de passe : il arrive directement dans son espace, avec les droits que vous lui avez donnés. Même sans compte Moftal.", { prenom: lienPour.prenom || tr("La personne") })}
               </p>
-              <EnvoiLien lien={lien} message={message} telephone={lienPour.telephone} email={lienPour.email} sujet={tr("Application de {ecole}", { ecole: tenant.name })} />
+              <EnvoiLien lien={lien} message={message} email={lienPour.email} sujet={tr("Application de {ecole}", { ecole: tenant.name })} />
               <button onClick={() => setLienPour(null)} style={{ marginTop: 12, width: "100%", padding: "10px", borderRadius: 10, border: "1px solid #e2e8f0", background: "white", fontWeight: 700, cursor: "pointer" }}>{tr("Fermer")}</button>
             </div>
           </div>
@@ -1608,7 +1608,7 @@ export default function GestionEnseignement({ mode }: Props) {
                               <button onClick={async()=>{ if(!confirm(tr("Encaisser {montant} pour {eleve} ?", { montant: fmtMoney(+f.montant), eleve: `${f.student_prenom || ""} ${f.student_nom || ""}`.trim() }))) return; const d=await put(`/fees/${f.id}/pay`,{}); if(d.success){setFees(fs=>fs.map((x) =>x.id===f.id?{...x,est_paye:true,montant_paye:x.montant,date_paiement:new Date().toISOString(),...(d.fee||{}),student_prenom:x.student_prenom,student_nom:x.student_nom,telephone_parent:x.telephone_parent}:x));showToast(tr("Paiement enregistré"));} else showToast(tr(d.message || "Erreur : rien n'a été enregistré"), false); }} style={{ padding:"5px 10px",background:V.color,color:"white",border:"none",borderRadius:6,cursor:"pointer",fontSize:11,fontWeight:600 }}>{tr("Encaisser")}</button>
                             )}
                             {!f.est_paye && (
-                              <button onClick={() => envoyerRappel(f.telephone_parent, tr(f.echeance
+                              <button onClick={() => envoyerRappel(tenantCode, f.telephone_parent, tr(f.echeance
                                 ? "Bonjour, {etab} vous rappelle que {frais} de {eleve} ({reste} restant à payer) sont à régler avant le {date}. Merci."
                                 : "Bonjour, {etab} vous rappelle que {frais} de {eleve} ({reste} restant à payer) restent à régler. Merci.", {
                                 etab: tenant?.name || tr("l'établissement"),
