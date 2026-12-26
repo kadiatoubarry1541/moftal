@@ -1,4 +1,6 @@
 import express from 'express';
+import rateLimit from 'express-rate-limit';
+import { cleLimite, validationLimite } from '../utils/cleLimite.js';
 import { authenticate, requireAdmin, isProvisionalNumeroH, estAdminUtilisateur } from '../middleware/auth.js';
 import { sequelize } from '../config/database.js';
 import ProfessionalWallet from '../models/ProfessionalWallet.js';
@@ -88,6 +90,8 @@ async function ensureZakatTables() {
 
     // Ajouter solde_recu si la table existait sans cette colonne
     await sequelize.query(`ALTER TABLE "zakat_poor_people" ADD COLUMN IF NOT EXISTS "solde_recu" DECIMAL(15,2) DEFAULT 0;`).catch(() => {});
+    // Accord de la personne : ses contacts sont donnés au donateur qui la choisit
+    await sequelize.query(`ALTER TABLE "zakat_poor_people" ADD COLUMN IF NOT EXISTS "contact_partage" BOOLEAN NOT NULL DEFAULT false;`).catch(() => {});
     await sequelize.query(`ALTER TABLE "zakat_poor_people" ADD COLUMN IF NOT EXISTS "total_recu" DECIMAL(15,2) DEFAULT 0;`).catch(() => {});
 
   } catch (err) {
@@ -152,6 +156,51 @@ router.get('/mon-compte', async (req, res) => {
 // /api/djomy/initiate ou /api/djomy/gateway avec purpose='wallet_depot_zakat'.
 // Le crédit du compte est effectué par handlePostPayment (payment.js) une fois
 // le paiement confirmé — voir /api/zakat/mon-compte pour lire le solde à jour.
+
+// Don de la main à la main (règle de la propriétaire) : le donateur choisit
+// lui-même une personne dans la liste, reçoit son contact et lui donne directement.
+// L'argent ne passe ni par Moftal ni par l'admin.
+const limiteContacts = rateLimit({
+  windowMs: 60 * 60 * 1000,
+  max: 20, // personne ne peut recopier toute la liste des numéros
+  message: { success: false, message: 'Trop de demandes, réessayez plus tard.' },
+  keyGenerator: cleLimite,
+  validate: validationLimite,
+});
+
+// GET /api/zakat/pauvre/:id/contact — contact de la personne choisie (si elle est d'accord)
+router.get('/pauvre/:id/contact', limiteContacts, async (req, res) => {
+  try {
+    const [[p]] = await sequelize.query(
+      'SELECT phone, address, location, contact_partage FROM zakat_poor_people WHERE id = :id AND is_active = true',
+      { replacements: { id: req.params.id } }
+    );
+    if (!p) return res.status(404).json({ success: false, message: "Cette personne n'est plus dans la liste." });
+    if (!p.contact_partage || !p.phone) return res.json({ success: true, contact: null });
+    res.json({ success: true, contact: { phone: p.phone, address: p.address || '', location: p.location || '' } });
+  } catch (err) {
+    res.status(500).json({ success: false, message: err.message });
+  }
+});
+
+// POST /api/zakat/don-direct/:id — le donateur note ce qu'il a remis lui-même.
+// Simple historique : aucun solde ne bouge, puisque l'argent est déjà chez la personne.
+router.post('/don-direct/:id', async (req, res) => {
+  try {
+    const m = Number(req.body?.montant);
+    if (!Number.isInteger(m) || m <= 0 || m > 1e12) return res.status(400).json({ success: false, message: 'Montant invalide.' });
+    const [[p]] = await sequelize.query('SELECT prenom, nom_famille FROM zakat_poor_people WHERE id = :id AND is_active = true', { replacements: { id: req.params.id } });
+    if (!p) return res.status(404).json({ success: false, message: "Cette personne n'est plus dans la liste." });
+    const nom = `${req.user.prenom || ''} ${req.user.nomFamille || ''}`.trim();
+    await sequelize.query(`
+      INSERT INTO zakat_operations (type, de_numero_h, de_nom, vers_id, vers_nom, montant, currency, description, statut, created_at)
+      VALUES ('don_au_pauvre', :numeroH, :nom, :id, :vers, :m, 'GNF', 'Remis directement par le donateur', 'confirme', NOW())
+    `, { replacements: { numeroH: req.user.numeroH, nom, id: req.params.id, vers: `${p.prenom} ${p.nom_famille}`, m } });
+    res.json({ success: true, message: 'Votre don est noté. Merci !' });
+  } catch (err) {
+    res.status(500).json({ success: false, message: err.message });
+  }
+});
 
 // POST /api/zakat/donner-au-pauvre/:poorId — envoyer de l'argent à un pauvre
 // INTERNE — gratuit — pas de passerelle de paiement
@@ -469,10 +518,12 @@ async function lireFichePauvre(b = {}) {
     age: Math.max(0, parseInt(b.age) || 0), location: texte(b.location, 200), situation: texte(b.situation, 1000),
     needs: JSON.stringify((Array.isArray(b.needs) ? b.needs : String(b.needs ?? '').split(',')).map((n) => texte(n, 100)).filter(Boolean)),
     urgency: b.urgency || 'medium', religion: texte(b.religion, 50) || 'Islam',
+    contactPartage: b.contactPartage === true,
     phone: texte(b.phone, 50) || null, address: texte(b.address, 300), familySize: Math.max(1, parseInt(b.familySize) || 1),
     occupation: texte(b.occupation, 200) || null, healthCondition: texte(b.healthCondition, 300) || null,
   };
   if (!f.prenom || !f.nomFamille || !f.location || !f.situation) return { erreur: 'Prénom, nom, localisation et situation sont requis.' };
+  if (f.contactPartage && !f.phone) return { erreur: 'Écrivez le téléphone : le donateur en a besoin pour donner directement.' };
   if (f.age > 130) return { erreur: 'Âge invalide.' };
   if (!['low', 'medium', 'high', 'critical'].includes(f.urgency)) return { erreur: 'Niveau d\'urgence invalide.' };
   if (f.numeroH) {
@@ -485,13 +536,16 @@ async function lireFichePauvre(b = {}) {
 // GET /api/zakat/admin/pauvres — toute la liste, y compris les personnes retirées
 router.get('/admin/pauvres', requireAdmin, async (req, res) => {
   try {
-    const [rows] = await sequelize.query('SELECT * FROM zakat_poor_people ORDER BY is_active DESC, created_at DESC');
+    const [rows] = await sequelize.query(`
+      SELECT p.*, (SELECT COALESCE(SUM(o.montant), 0) FROM zakat_operations o WHERE o.type = 'don_au_pauvre' AND o.vers_id = p.id::text) AS dons
+        FROM zakat_poor_people p ORDER BY p.is_active DESC, p.created_at DESC`);
     res.json({
       success: true,
       personnes: rows.map((p) => ({
         id: p.id, numeroH: p.numero_h, prenom: p.prenom, nomFamille: p.nom_famille, age: p.age, location: p.location, situation: p.situation,
         needs: p.needs || [], urgency: p.urgency, religion: p.religion, phone: p.phone, address: p.address, familySize: p.family_size,
-        occupation: p.occupation, healthCondition: p.health_condition, isActive: p.is_active, totalRecu: parseFloat(p.total_recu) || 0, solde: parseFloat(p.solde_recu) || 0,
+        occupation: p.occupation, healthCondition: p.health_condition, isActive: p.is_active, totalRecu: parseFloat(p.dons) || 0, solde: parseFloat(p.solde_recu) || 0,
+        contactPartage: p.contact_partage === true,
       })),
     });
   } catch (err) {
@@ -507,10 +561,10 @@ router.post('/admin/ajouter-pauvre', requireAdmin, async (req, res) => {
     const [[row]] = await sequelize.query(`
       INSERT INTO zakat_poor_people
         (numero_h, prenom, nom_famille, age, location, situation, needs, urgency, religion,
-         phone, address, family_size, occupation, health_condition, verified_by, created_at, updated_at)
+         phone, address, family_size, occupation, health_condition, contact_partage, verified_by, created_at, updated_at)
       VALUES
         (:numeroH, :prenom, :nomFamille, :age, :location, :situation, ARRAY(SELECT jsonb_array_elements_text(CAST(:needs AS jsonb))), :urgency, :religion,
-         :phone, :address, :familySize, :occupation, :healthCondition, :verifiedBy, NOW(), NOW())
+         :phone, :address, :familySize, :occupation, :healthCondition, :contactPartage, :verifiedBy, NOW(), NOW())
       RETURNING id
     `, { replacements: { ...f, verifiedBy: req.user.numeroH } });
     res.json({ success: true, message: 'Personne ajoutée.', id: row.id });
@@ -527,7 +581,7 @@ router.put('/admin/pauvre/:id', requireAdmin, async (req, res) => {
     const [lignes] = await sequelize.query(`
       UPDATE zakat_poor_people SET numero_h = :numeroH, prenom = :prenom, nom_famille = :nomFamille, age = :age, location = :location,
         situation = :situation, needs = ARRAY(SELECT jsonb_array_elements_text(CAST(:needs AS jsonb))), urgency = :urgency, religion = :religion,
-        phone = :phone, address = :address, family_size = :familySize, occupation = :occupation, health_condition = :healthCondition,
+        phone = :phone, address = :address, family_size = :familySize, occupation = :occupation, health_condition = :healthCondition, contact_partage = :contactPartage,
         is_active = true, updated_at = NOW()
       WHERE id = :id RETURNING id
     `, { replacements: { ...f, id: req.params.id } });

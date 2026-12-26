@@ -638,16 +638,9 @@ export async function computeAmountForPurpose(purpose, relatedId, user) {
     amount = montantDepot;
   }
 
-  // Zakat donnée directement à la personne choisie dans la liste —
-  // relatedId = "idPersonne:montant"
-  if (purpose === 'zakat_don_pauvre') {
-    const [idPauvre, m] = String(relatedId || '').split(':');
-    const montantDon = parseInt(m, 10);
-    if (!montantDon || montantDon < 1000) return { error: 'Montant minimum : 1 000 GNF.' };
-    const [[pauvre]] = await sequelize.query('SELECT 1 AS ok FROM zakat_poor_people WHERE CAST(id AS TEXT) = :idPauvre AND is_active = true', { replacements: { idPauvre } });
-    if (!pauvre) return { error: 'Cette personne n\'est plus dans la liste.' };
-    amount = montantDon;
-  }
+  // La Zakat ne se paie plus par Moftal : le donateur la remet lui-même à la
+  // personne choisie (routes/zakat.js). Un paiement déjà ouvert est encore crédité.
+  if (purpose === 'zakat_don_pauvre') return { error: 'Choisissez la personne dans la liste et donnez-lui directement.' };
 
   // Dépôt Compte Solidarité (quartier/sous-préfecture) — relatedId encodé
   // "scope:location:montant" car ce dépôt ne concerne pas l'auteur du paiement
