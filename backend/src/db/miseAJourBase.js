@@ -788,7 +788,8 @@ async function initAllTables() {
     // Professeurs indépendants : ville, décision de l'admin et motif du refus
     `ALTER TABLE "professors" ADD COLUMN IF NOT EXISTS "city" VARCHAR(120);`,
     `ALTER TABLE "professors" ADD COLUMN IF NOT EXISTS "decision" VARCHAR(20);`,
-    `ALTER TABLE "professors" ADD COLUMN IF NOT EXISTS "decision_reason" TEXT;`
+    `ALTER TABLE "professors" ADD COLUMN IF NOT EXISTS "decision_reason" TEXT;`,
+    `ALTER TABLE "professors" ADD COLUMN IF NOT EXISTS "subscription_valid_until" TIMESTAMPTZ;`
   ];
   for (const sql of userAlters) {
     await sequelize.query(sql).catch(() => {});

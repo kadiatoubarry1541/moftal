@@ -4,6 +4,8 @@ import { Op } from 'sequelize';
 import Formation from '../models/Formation.js';
 import FormationRegistration from '../models/FormationRegistration.js';
 import Professor from '../models/Professor.js';
+import { getPrixPro } from './payment.js';
+import { finEssaiGratuit } from '../utils/lancement.js';
 import ProfessorRequest from '../models/ProfessorRequest.js';
 import Course from '../models/Course.js';
 import CoursePermission from '../models/CoursePermission.js';
@@ -78,6 +80,13 @@ async function inscriptionsAvecTitre(where) {
 // ── Professeurs indépendants ──
 const nomDuMembre = (u, sinon = 'Professeur') => [u?.prenom, u?.nomFamille].map((x) => String(x || '').trim()).filter(Boolean).join(' ') || sinon;
 const statutProfesseur = (p) => (p.isActive ? 'approved' : p.decision === 'rejected' ? 'rejected' : 'pending');
+// Abonnement non payé (règle 6) : le professeur reste visible et reçoit des demandes,
+// mais ne les voit pas et n'y répond pas avant d'avoir payé.
+const ABONNEMENT_TERMINE = 'Votre abonnement est terminé : réglez-le pour voir vos demandes et y répondre. Tout est gardé.';
+const abonnementDe = (p, pays) => ({
+  aJour: p.aJour, finLe: p.finAbonnement,
+  prix: Object.fromEntries(['mois', 'troisMois', 'an'].map((k) => [k, getPrixPro('professor', k, pays, 'visibility')])),
+});
 const contactsMembre = (u) => [u?.tel1, u?.email].map((x) => String(x || '').trim()).filter(Boolean).join(' / ');
 
 /** Fiche remplie par le professeur : vérifiée, sans numéro ni e-mail (règle 5). */
@@ -313,6 +322,9 @@ router.get('/professor-requests', async (req, res) => {
   try {
     const professor = await Professor.findOne({ where: { numeroH: req.user.numeroH } });
     if (!professor) return res.json({ success: true, requests: [] });
+    if (!professor.aJour) {
+      return res.json({ success: true, requests: [], verrouillees: await ProfessorRequest.count({ where: { professorId: professor.id, status: 'pending' } }) });
+    }
     const demandes = await ProfessorRequest.getProfessorRequests(professor.id);
     const eleves = await User.findAll({ where: { numeroH: [...new Set(demandes.map((d) => d.numeroH))] }, attributes: ['numeroH', 'prenom', 'nomFamille'] });
     const noms = new Map(eleves.map((e) => [e.numeroH, nomDuMembre(e, 'Un membre')]));
@@ -337,6 +349,7 @@ router.put('/professor-requests/:id', async (req, res) => {
     if (!['approved', 'rejected'].includes(status)) return res.status(400).json({ success: false, message: 'Réponse invalide.' });
     const professor = await Professor.findOne({ where: { numeroH: req.user.numeroH, isActive: true } });
     if (!professor) return res.status(403).json({ success: false, message: 'Votre inscription de professeur n\'est pas encore validée.' });
+    if (!professor.aJour) return res.status(402).json({ success: false, message: ABONNEMENT_TERMINE });
     const reponse = String(responseMessage || '').trim().slice(0, 1000) || null;
     // Une seule réponse par demande, même en cas de double appui
     const [n] = await ProfessorRequest.update(
@@ -369,7 +382,7 @@ router.get('/admin/professors', requireAdmin, async (req, res) => {
       success: true,
       professors: liste.map((p) => {
         const m = parNumero.get(p.numeroH);
-        return { ...p.toJSON(), statut: statutProfesseur(p), photo: m?.photo || null, phone: m?.tel1 || p.contactInfo?.phone || null, email: m?.email || p.contactInfo?.email || null };
+        return { ...p.toJSON(), statut: statutProfesseur(p), finLe: p.finAbonnement, aJour: p.aJour, photo: m?.photo || null, phone: m?.tel1 || p.contactInfo?.phone || null, email: m?.email || p.contactInfo?.email || null };
       })
     });
   } catch (error) {
@@ -388,9 +401,13 @@ router.put('/admin/professors/:id', requireAdmin, async (req, res) => {
     if (!professor) return res.status(404).json({ success: false, message: 'Professeur non trouvé' });
     const ok = decision === 'approved';
     const motif = ok ? null : String(req.body.reason || '').trim().slice(0, 500) || null;
-    await professor.update({ decision, decisionReason: motif, isActive: ok, isAvailable: ok });
+    await professor.update({
+      decision, decisionReason: motif, isActive: ok, isAvailable: ok,
+      // 3 mois gratuits à la première validation (jamais relancés ensuite)
+      ...(ok && !professor.subscriptionValidUntil ? { subscriptionValidUntil: finEssaiGratuit() } : {}),
+    });
     notifier(professor.numeroH, 'demande_professeur',
-      ok ? 'Votre inscription est validée : les élèves peuvent maintenant vous trouver dans Éducation → Professeurs disponibles.'
+      ok ? 'Votre inscription est validée : les élèves peuvent maintenant vous trouver dans Éducation → Professeurs disponibles. C\'est gratuit pendant 3 mois.'
         : `Votre inscription comme professeur n'est pas validée.${motif ? ` Motif : ${motif}` : ''} Vous pouvez corriger votre fiche et la renvoyer.`,
       ok ? '🎓 Vous êtes professeur sur Moftal' : 'Inscription professeur');
     res.json({ success: true, message: ok ? 'Professeur approuvé.' : 'Professeur refusé.' });
@@ -406,7 +423,7 @@ router.put('/admin/professors/:id', requireAdmin, async (req, res) => {
 router.get('/my-professor-profile', async (req, res) => {
   try {
     const professor = await Professor.findOne({ where: { numeroH: req.user.numeroH } });
-    res.json({ success: true, professor: professor ? { ...professor.toJSON(), statut: statutProfesseur(professor) } : null });
+    res.json({ success: true, professor: professor ? { ...professor.toJSON(), statut: statutProfesseur(professor), abonnement: abonnementDe(professor, req.user.pays) } : null });
   } catch (error) {
     console.error('Erreur récupération profil professeur:', error);
     res.status(500).json({ success: false, message: 'Erreur serveur' });
@@ -546,7 +563,7 @@ router.get('/professors', async (req, res) => {
     const professors = await Professor.findAll({
       where,
       // Ni téléphone ni e-mail pour le public : on passe par Moftal
-      attributes: { exclude: ['contactInfo', 'decision', 'decisionReason'] },
+      attributes: { exclude: ['contactInfo', 'decision', 'decisionReason', 'subscriptionValidUntil'] },
       order: [['created_at', 'DESC']]
     });
     
@@ -636,7 +653,9 @@ router.post('/professors/:id/request', async (req, res) => {
     // Sans avertir personne, la demande restait dans la base sans être vue
     const eleve = [req.user.prenom, req.user.nomFamille].filter(Boolean).join(' ') || 'Un membre';
     notifier(professor.numeroH || professor.createdBy, 'demande_professeur',
-      `${eleve} souhaite un cours avec ${professor.name} : ${String(requestMessage).trim().slice(0, 300)}`, 'Demande de cours');
+      professor.aJour || !professor.numeroH
+        ? `${eleve} souhaite un cours avec ${professor.name} : ${String(requestMessage).trim().slice(0, 300)}`
+        : `Un élève vous attend. ${ABONNEMENT_TERMINE}`, 'Demande de cours');
     
     res.json({
       success: true,
@@ -758,7 +777,7 @@ const canCreateCourse = async (req, res, next) => {
       hasPermission = ecoles.length > 0;
     }
     // Un professeur validé par l'admin publie aussi ses cours
-    if (!hasPermission) hasPermission = (await Professor.count({ where: { numeroH: user.numeroH, isActive: true } })) > 0;
+    if (!hasPermission) hasPermission = !!(await Professor.findOne({ where: { numeroH: user.numeroH, isActive: true } }))?.aJour;
     if (!hasPermission) {
       return res.status(403).json({
         success: false,
@@ -956,7 +975,7 @@ router.get('/my-linked-courses', async (req, res) => {
 router.get('/my-linked-students', async (req, res) => {
   try {
     const professor = await Professor.findOne({ where: { numeroH: req.user.numeroH } });
-    if (!professor) {
+    if (!professor?.aJour) {
       return res.json({ success: true, students: [] });
     }
 
