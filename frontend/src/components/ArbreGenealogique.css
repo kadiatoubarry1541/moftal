@@ -342,8 +342,11 @@
   margin: 0 -20px;
   width: auto;
   max-width: none;
-  padding: 0 4px 10px;
+  padding: 0 4px;
 }
+
+/* Accueil : pas de vide sous l'arbre, l'annonce se place au milieu de la place libre */
+.arbre-genealogique-accueil { padding-bottom: 0; }
 
 /* Très petit téléphone : le titre et « Voir plus » ne se touchent pas */
 @media (max-width: 349px) {
@@ -357,7 +360,7 @@
 @media (min-width: 1024px) {
   .arbre-genealogique-accueil {
     max-width: none;
-    padding: 0 10px 10px;
+    padding: 0 10px;
   }
 
   .arbre-genealogique-accueil .tree-view-accueil {
