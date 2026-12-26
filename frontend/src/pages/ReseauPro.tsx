@@ -303,7 +303,7 @@ export default function ReseauPro() {
       if (s.success === false) { alert(s.message || "L'annonce est enregistrée, mais elle n'a pas pu être envoyée."); return; }
       setShowForm(false);
       setAForm({ titre: "", contenu: "", date_annonce: new Date().toISOString().slice(0, 10) });
-      alert(`Envoyé à ${s.nb_notifies || 0} membre(s).`);
+      alert(tr("Envoyé à {n} membre(s).", { n: s.nb_notifies || 0 }));
     } catch {
       alert(tr("Connexion coupée : l'annonce n'a peut-être pas été envoyée. Vérifiez l'historique avant de réessayer."));
     } finally {

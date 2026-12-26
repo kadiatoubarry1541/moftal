@@ -160,9 +160,9 @@ export default function Developpement() {
   const decider = async (p: Proposition, decision: "approuve" | "refuse" | "termine") => {
     let motif = "";
     if (decision === "refuse") {
-      motif = window.prompt(`Motif du refus de « ${p.titre} » (l'auteur le verra) :`)?.trim() || "";
+      motif = window.prompt(tr("Motif du refus de « {titre} » (l'auteur le verra) :", { titre: p.titre }))?.trim() || "";
       if (!motif) return;
-    } else if (!window.confirm(decision === "approuve" ? `Approuver « ${p.titre} » ? Il sera publié.` : `Marquer « ${p.titre} » comme terminé ?`)) {
+    } else if (!window.confirm(decision === "approuve" ? tr("Approuver « {titre} » ? Il sera publié.", { titre: p.titre }) : tr("Marquer « {titre} » comme terminé ?", { titre: p.titre }))) {
       return;
     }
     try {
@@ -415,7 +415,7 @@ export default function Developpement() {
                             <p className="font-bold text-slate-800">{p.titre}</p>
                             <span className={`flex-shrink-0 text-[11px] font-bold rounded-full px-2 py-0.5 ${STATUT_PROPOSITION[p.statut].classe}`}>{STATUT_PROPOSITION[p.statut].label}</span>
                           </div>
-                          <p className="text-xs text-slate-400 mt-0.5">{[p.lieu, p.auteurNom && `proposé par ${p.auteurNom}`].filter(Boolean).join(" · ")}</p>
+                          <p className="text-xs text-slate-400 mt-0.5">{[p.lieu, p.auteurNom && tr("proposé par {nom}", { nom: p.auteurNom })].filter(Boolean).join(" · ")}</p>
                           <p className="text-sm text-slate-600 mt-2 whitespace-pre-line">{p.description}</p>
                           {userIsAdmin && p.statut === "approuve" && (
                             <button onClick={() => decider(p, "termine")} className="mt-2 text-xs font-semibold text-blue-700 hover:underline">{tr("✅ Marquer terminé")}</button>

@@ -904,7 +904,7 @@ export default function Enfants({ inline, focusNumeroH }: { inline?: boolean; fo
                                                     type="button"
                                                     className={`text-2xl transition-colors ${noteRating >= star ? 'text-amber-400' : 'text-slate-300 hover:text-slate-400'}`}
                                                     onClick={() => setNoteRating(star)}
-                                                    aria-label={`${star} étoile${star > 1 ? 's' : ''}`}
+                                                    aria-label={tr("{n} étoile(s)", { n: star })}
                                                   >
                                                     ★
                                                   </button>

@@ -246,7 +246,7 @@ export default function Science() {
       // Vérifier la taille du fichier (max 100MB)
       const maxSize = 100 * 1024 * 1024; // 100MB
       if (file.size > maxSize) {
-        alert(`Le fichier est trop volumineux. Taille maximale: 100MB. Votre fichier: ${(file.size / 1024 / 1024).toFixed(2)}MB`);
+        alert(tr("Le fichier est trop volumineux (maximum 100 Mo). Votre fichier : {n} Mo", { n: (file.size / 1024 / 1024).toFixed(2) }));
         e.target.value = ''; // Réinitialiser l'input
         return;
       }
@@ -549,7 +549,7 @@ export default function Science() {
                             })}
                             className="text-xs text-blue-600 hover:text-blue-800"
                           >
-                            {expandedComments.has(post.id) ? tr("Masquer les commentaires") : `Voir ${post.comments.length} commentaire${post.comments.length > 1 ? 's' : ''} →`}
+                            {expandedComments.has(post.id) ? tr("Masquer les commentaires") : tr("Voir {n} commentaire(s) →", { n: post.comments.length })}
                           </button>
                           {expandedComments.has(post.id) && (
                             <div className="mt-2 space-y-2">

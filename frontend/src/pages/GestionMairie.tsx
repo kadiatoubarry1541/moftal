@@ -1,5 +1,5 @@
 ﻿import { useState, useEffect, useCallback } from "react";
-import { useTraduction } from "../i18n/traduction";
+import { trHors, useTraduction } from "../i18n/traduction";
 import AccesRefuseGestion from "../components/AccesRefuseGestion";
 import { useParams, useNavigate } from "react-router-dom";
 import { getSessionUser } from "../utils/auth";
@@ -33,9 +33,9 @@ async function appeler(url: string, init?: RequestInit): Promise<{ status: numbe
   }
   try {
     const d = await r.json();
-    return { status: r.status, d: d && typeof d === "object" ? d : { success: false, message: `Réponse inattendue du serveur (${r.status}).` } };
+    return { status: r.status, d: d && typeof d === "object" ? d : { success: false, message: trHors("Réponse inattendue du serveur ({code}).", { code: r.status }) } };
   } catch {
-    return { status: r.status, d: { success: false, message: `Réponse inattendue du serveur (${r.status}).` } };
+    return { status: r.status, d: { success: false, message: trHors("Réponse inattendue du serveur ({code}).", { code: r.status }) } };
   }
 }
 
@@ -651,7 +651,7 @@ export default function GestionMairie() {
                   <StatutBadge statut={n.statut} />
                 </div>
                 <div style={{ fontSize: 11, color: "#64748b" }}>
-                  N° {n.numero_dossier} · Né(e) le {fmtDate(n.date_naissance)} {n.lieu_naissance ? `à ${n.lieu_naissance}` : ""}
+                  N° {n.numero_dossier} · Né(e) le {fmtDate(n.date_naissance)} {n.lieu_naissance ? tr("à {lieu}", { lieu: n.lieu_naissance }) : ""}
                 </div>
                 {(n.pere_nom || n.mere_nom) && (
                   <div style={{ fontSize: 11, color: "#94a3b8", marginTop: 2 }}>
@@ -739,7 +739,7 @@ export default function GestionMairie() {
                   <StatutBadge statut={d.statut} />
                 </div>
                 <div style={{ fontSize: 11, color: "#64748b" }}>
-                  N° {d.numero_dossier}{" "}{tr("· Décédé(e) le")}{" "}{fmtDate(d.date_deces)} {d.lieu_deces ? `à ${d.lieu_deces}` : ""}
+                  N° {d.numero_dossier}{" "}{tr("· Décédé(e) le")}{" "}{fmtDate(d.date_deces)} {d.lieu_deces ? tr("à {lieu}", { lieu: d.lieu_deces }) : ""}
                 </div>
                 {d.declarant_nom && <div style={{ fontSize: 11, color: "#94a3b8", marginTop: 2 }}>{tr("Déclarant :")}{" "}{d.declarant_nom} {d.declarant_telephone ? `· ${d.declarant_telephone}` : ""}</div>}
                 {d.cause_deces && <div style={{ fontSize: 11, color: "#94a3b8", marginTop: 2 }}>{tr("Cause :")}{" "}{d.cause_deces}</div>}

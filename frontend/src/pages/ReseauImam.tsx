@@ -141,7 +141,7 @@ export default function ReseauImam() {
       if (!s.success) { alert(s.message || tr("Le message est enregistré, mais il n'a pas pu être envoyé.")); return; }
       setShowFriday(false);
       setFForm({ sourate_nom: "", texte_arabe: "", traduction: "", message_imam: "", date_vendredi: new Date().toISOString().slice(0, 10) });
-      alert(`Envoyé à ${s.nb_notifies || 0} fidèle(s).`);
+      alert(tr("Envoyé à {n} fidèle(s).", { n: s.nb_notifies || 0 }));
     } catch {
       alert(tr("Connexion coupée : le message n'a peut-être pas été envoyé. Vérifiez la liste avant de réessayer."));
     } finally {

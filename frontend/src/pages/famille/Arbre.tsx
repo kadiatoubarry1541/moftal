@@ -1150,7 +1150,7 @@ const enhancedUser: UserData = useMemo(() => {
                         )}
                       </div>
                       <p className="mt-1.5 px-0.5 text-sm font-bold text-gray-900 truncate">{cfg.emoji} {tr(cfg.label)}</p>
-                      <p className="px-0.5 text-xs text-gray-500">{count === 0 ? tr("Vide") : `${count} élément${count > 1 ? 's' : ''}`}</p>
+                      <p className="px-0.5 text-xs text-gray-500">{count === 0 ? tr("Vide") : tr("{n} élément(s)", { n: count })}</p>
                     </button>
                   )
                 })}

@@ -229,7 +229,7 @@ export default function GestionSecurite() {
             <div style={{ flex: 1 }}>
               <div style={{ fontSize: 13, opacity: 0.75, marginBottom: 4 }}>{tr("État opérationnel")}</div>
               <div style={{ fontSize: 22, fontWeight: 800 }}>{dash.missionsEnCours ?? 0}{" "}{tr("mission")}{(dash.missionsEnCours ?? 0) !== 1 ? "s" : ""}{" "}{tr("en cours")}</div>
-              <div style={{ fontSize: 12, opacity: 0.7, marginTop: 4 }}>{dash.totalAgents ?? 0}{" "}{tr("agent")}{(dash.totalAgents ?? 0) !== 1 ? "s" : ""}{" "}{tr("déployés ·")}{" "}{dash.totalClients ?? 0}{" "}{tr("client")}{(dash.totalClients ?? 0) !== 1 ? "s" : ""}{" "}{tr("protégés")}</div>
+              <div style={{ fontSize: 12, opacity: 0.7, marginTop: 4 }}>{tr("{a} agent(s) déployé(s) · {c} client(s) protégé(s)", { a: dash.totalAgents ?? 0, c: dash.totalClients ?? 0 })}</div>
             </div>
           </div>
           {/* Quick Actions */}

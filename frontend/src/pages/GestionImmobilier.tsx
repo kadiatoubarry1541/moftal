@@ -106,7 +106,7 @@ export default function GestionImmobilier() {
         setMedia(m => ({ ...m, video_url: url, envoi: false }));
       } catch (e) {
         setMedia(m => ({ ...m, envoi: false }));
-        alert(`La vidéo n'a pas été envoyée : ${(e as Error)?.message || "vérifiez la connexion"}. Réessayez.`);
+        alert(tr("La vidéo n'a pas été envoyée : {cause}. Réessayez.", { cause: (e as Error)?.message || tr("vérifiez la connexion") }));
       }
     }
     const photos = fichiers.filter(f => f.type.startsWith("image/"));
@@ -117,7 +117,7 @@ export default function GestionImmobilier() {
     }
     setMedia(m => {
       const images = [...m.images, ...lues].slice(0, MAX_PHOTOS);
-      if (m.images.length + lues.length > MAX_PHOTOS) alert(`${MAX_PHOTOS} photos au maximum par bien.`);
+      if (m.images.length + lues.length > MAX_PHOTOS) alert(tr("{n} photos au maximum par bien.", { n: MAX_PHOTOS }));
       return { ...m, images };
     });
   };
@@ -391,7 +391,7 @@ export default function GestionImmobilier() {
                       <div>
                         <div style={{ fontWeight: 700, fontSize: 15, color: "#0f172a" }}>{p.nom}</div>
                         <div style={{ fontSize: 12, color: "#64748b", marginTop: 3 }}>{p.type_bien} · {p.adresse}{p.ville ? ` · ${p.ville}` : ""}</div>
-                        {(p.surface || p.nb_pieces) && <div style={{ fontSize: 12, color: "#94a3b8", marginTop: 2 }}>{p.surface ? `${p.surface} m²` : ""}{p.surface && p.nb_pieces ? " · " : ""}{p.nb_pieces ? `${p.nb_pieces} pièces` : ""}</div>}
+                        {(p.surface || p.nb_pieces) && <div style={{ fontSize: 12, color: "#94a3b8", marginTop: 2 }}>{p.surface ? `${p.surface} m²` : ""}{p.surface && p.nb_pieces ? " · " : ""}{p.nb_pieces ? tr("{n} pièces", { n: p.nb_pieces }) : ""}</div>}
                         {+p.loyer_mensuel > 0 && <div style={{ fontSize: 13, fontWeight: 700, color: AMBER, marginTop: 6 }}>{fmtMoney(+p.loyer_mensuel)}</div>}
                       </div>
                       <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 8 }}>

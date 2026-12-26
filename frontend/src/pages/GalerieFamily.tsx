@@ -238,7 +238,7 @@ export default function GalerieFamily() {
                 title={tr("Quota galerie familiale")}
               >
                 🪙 {quota.photosRestantes > 0 || quota.videosRestantes > 0
-                  ? `${quota.photosRestantes} photo${quota.photosRestantes !== 1 ? 's' : ''} + ${quota.videosRestantes} vidéo gratuite${quota.videosRestantes !== 1 ? 's' : ''}`
+                  ? tr("{p} photo(s) + {v} vidéo(s) gratuites", { p: quota.photosRestantes, v: quota.videosRestantes })
                   : points > 0 ? `${points} pts` : tr("Quota épuisé")}
               </Link>
             )}

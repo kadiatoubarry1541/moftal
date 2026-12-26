@@ -646,7 +646,7 @@ export default function Zaka() {
       if (response.ok) {
         const data = await response.json();
         const zakatAmount = data.montantZakat ?? totalWealth * 0.025;
-        alert(`Votre zakat s'élève à ${zakatAmount.toLocaleString()} ${zakatForm.currency}`);
+        alert(tr("Votre zakat s'élève à {montant}", { montant: `${zakatAmount.toLocaleString()} ${zakatForm.currency}` }));
         setShowZakatForm(false);
         loadZakatCalculations();
       } else {

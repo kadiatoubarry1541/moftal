@@ -98,7 +98,7 @@ export default function GestionEntreprise() {
     setSaving(true);
     try {
       const r = await fetch(url, { method: "POST", headers: auth(), body: JSON.stringify(body) });
-      return await r.json().catch(() => ({ success: false, message: `Erreur du serveur (${r.status}) : rien n'a été enregistré.` }));
+      return await r.json().catch(() => ({ success: false, message: tr("Erreur du serveur ({code}) : rien n'a été enregistré.", { code: r.status }) }));
     } catch {
       return { success: false, message: "Erreur de connexion : rien n'a été enregistré." };
     } finally {

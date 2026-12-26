@@ -324,7 +324,7 @@ export default function GestionInterne() {
                 {regul && !regul.moisDus
                   ? tr("Rien à payer : contactez l'administrateur de Moftal.")
                   : regul
-                  ? `${regul.moisDus} mois consommé${regul.moisDus > 1 ? "s" : ""} impayé${regul.moisDus > 1 ? "s" : ""} à régler : ${regul.montant.toLocaleString("fr-GN")} GNF`
+                  ? tr("{n} mois consommé(s) impayé(s) à régler : {montant} GNF", { n: regul.moisDus, montant: regul.montant.toLocaleString("fr-GN") })
                   : tr("Calcul du montant à régler...")}
               </p>
             </div>
@@ -382,7 +382,7 @@ export default function GestionInterne() {
             <span style={{ fontSize:20 }}>⏳</span>
             <div>
               <p style={{ margin:0, fontSize:13, color:"#1e40af", fontWeight:700 }}>
-                {tr("Essai gratuit Gestion Interne —")}{" "}<strong>{tr(accesGI.joursRestants > 1 ? "{n} jours" : "{n} jour", { n: accesGI.joursRestants })}</strong>{" "}{tr("restant")}{accesGI.joursRestants > 1 ? "s" : ""}
+                {tr("Essai gratuit Gestion Interne —")}{" "}<strong>{tr(accesGI.joursRestants > 1 ? "{n} jours" : "{n} jour", { n: accesGI.joursRestants })}</strong>{" "}{tr("restant(s)")}
               </p>
               <p style={{ margin:"2px 0 0", fontSize:11, color:"#3b82f6" }}>
                 {tr("Inclut : Visibilité + Rendez-vous + Gestion complète")}
@@ -401,7 +401,7 @@ export default function GestionInterne() {
         <span style={{ fontSize:20 }}>✅</span>
         <div>
           <p style={{ margin:0, fontSize:13, color:"#0f4b0f", fontWeight:700 }}>
-            {tr("Gestion Interne active —")}{" "}{tr(accesGI.joursRestants > 1 ? "{n} jours" : "{n} jour", { n: accesGI.joursRestants })}{" "}{tr("restant")}{accesGI.joursRestants > 1 ? "s" : ""}
+            {tr("Gestion Interne active —")}{" "}{tr(accesGI.joursRestants > 1 ? "{n} jours" : "{n} jour", { n: accesGI.joursRestants })}{" "}{tr("restant(s)")}
           </p>
           <p style={{ margin:"2px 0 0", fontSize:11, color:"#16a34a" }}>{tr("Visibilité + Rendez-vous + Gestion complète inclus")}</p>
         </div>
@@ -480,7 +480,7 @@ export default function GestionInterne() {
               <div style={{ flex:"1 1 180px" }}>
                 <div style={{ fontWeight:800, color:"white", fontSize:18 }}>{tr("Espace Administrateur")}</div>
                 <div style={{ fontSize:13, color:"rgba(255,255,255,0.8)", marginTop:4 }}>
-                  {GESTION_SERVICES.length}{" "}{tr("services ·")}{" "}{tr(totalReal !== 1 ? "{n} établissements" : "{n} établissement", { n: totalReal })}{" "}{tr("enregistré")}{totalReal !== 1 ? "s" : ""}
+                  {GESTION_SERVICES.length}{" "}{tr("services ·")}{" "}{tr(totalReal !== 1 ? "{n} établissements" : "{n} établissement", { n: totalReal })}{" "}{tr("enregistré(s)")}
                 </div>
               </div>
               <div style={{ background:"rgba(255,255,255,0.15)", borderRadius:12, padding:"10px 18px", textAlign:"center" }}>
@@ -725,7 +725,7 @@ export default function GestionInterne() {
     // Formule Visibilité : l'Espace Pro (vitrine, publications, rendez-vous), pas la gestion complète
     espacePro = {
       emoji: "🌐", titre: "Espace Pro",
-      desc: accounts.length === 1 ? (accounts[0].name || "") : `${accounts.length} établissements`,
+      desc: accounts.length === 1 ? (accounts[0].name || "") : tr("{n} établissements", { n: accounts.length }),
       label: "Ouvrir mon Espace Pro",
       onClick: () => navigate(`/espace-pro/${accounts[0].id}`),
     };
@@ -746,7 +746,7 @@ export default function GestionInterne() {
   } else {
     espacePro = {
       emoji: "📊", titre: "Espace Pro",
-      desc: `${accounts.length} établissements`,
+      desc: tr("{n} établissements", { n: accounts.length }),
       label: "Mes espaces pro",
       onClick: () => document.getElementById("mes-espaces-pro-liste")?.scrollIntoView({ behavior: "smooth" }),
     };
@@ -875,7 +875,7 @@ export default function GestionInterne() {
       {/* Modal connecter client */}
       {connectModal && (
         <AddPersonModal
-          title={`Connecter un client — ${connectModal.name}`}
+          title={`${tr("Connecter un client")} — ${connectModal.name}`}
           onSelect={async (numeroH) => {
             try {
               const r = await fetch(`${API}/api/professionals/${connectModal.accountId}/connect-client`, {
