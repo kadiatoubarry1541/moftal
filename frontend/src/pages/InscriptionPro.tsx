@@ -1,3 +1,4 @@
+import { useTraduction } from "../i18n/traduction";
 import { useRef, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import LogoPicker from "../components/LogoPicker";
@@ -147,6 +148,7 @@ const CUISINE_TYPES = [
 const MENU_CATEGORIES = ["Entrée", "Plat principal", "Accompagnement", "Boisson", "Dessert", "Spécialité du jour"];
 
 export default function InscriptionPro() {
+  const { tr } = useTraduction()
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const typeFromUrl = searchParams.get("type") || "";
@@ -195,30 +197,30 @@ export default function InscriptionPro() {
 
   const getServicesPlaceholder = () => {
     switch (selectedType) {
-      case "security_agency": return "Ex: Gardiennage, Surveillance, Escorte VIP";
-      case "health_worker": return "Ex: Consultation générale, Soins, Vaccination";
-      case "clinic": return "Ex: Consultations, Urgences, Chirurgie";
-      case "school": return "Ex: Maternelle, Primaire, Secondaire";
-      case "ngo": return "Ex: Aide alimentaire, Formation, Santé communautaire";
-      case "transport": return "Ex: Taxi, Moto, Livraison à domicile";
-      case "beauty": return "Ex: Coiffure, Soins du visage, Massage";
-      case "artisan": return "Ex: Plomberie, Électricité, Menuiserie";
-      case "lawyer": return "Ex: Consultation, Assistance devant le tribunal, Rédaction d'actes";
-      case "legal_advisor": return "Ex: Rédaction de contrats, Création d'entreprise, Recouvrement";
-      default: return "Ex: Services proposés...";
+      case "security_agency": return tr("Ex: Gardiennage, Surveillance, Escorte VIP");
+      case "health_worker": return tr("Ex: Consultation générale, Soins, Vaccination");
+      case "clinic": return tr("Ex: Consultations, Urgences, Chirurgie");
+      case "school": return tr("Ex: Maternelle, Primaire, Secondaire");
+      case "ngo": return tr("Ex: Aide alimentaire, Formation, Santé communautaire");
+      case "transport": return tr("Ex: Taxi, Moto, Livraison à domicile");
+      case "beauty": return tr("Ex: Coiffure, Soins du visage, Massage");
+      case "artisan": return tr("Ex: Plomberie, Électricité, Menuiserie");
+      case "lawyer": return tr("Ex: Consultation, Assistance devant le tribunal, Rédaction d'actes");
+      case "legal_advisor": return tr("Ex: Rédaction de contrats, Création d'entreprise, Recouvrement");
+      default: return tr("Ex: Services proposés...");
     }
   };
 
   const getSpecialtiesPlaceholder = () => {
     switch (selectedType) {
-      case "security_agency": return "Ex: Sécurité événementielle, Protection de personnalité, Intervention d'urgence";
-      case "health_worker": return "Ex: Médecine générale, Pédiatrie, Gynécologie, Cardiologie";
-      case "clinic": return "Ex: Cardiologie, Pédiatrie, Gynécologie, Neurologie";
-      case "school": return "Ex: Mathématiques, Sciences, Langues, Sport";
-      case "scientist": return "Ex: Biologie, Chimie, Physique, Informatique";
-      case "lawyer": return "Ex: Droit foncier, Droit de la famille, Droit des affaires, Pénal";
-      case "legal_advisor": return "Ex: Droit des affaires, Droit du travail, Fiscalité";
-      default: return "Ex: Spécialités...";
+      case "security_agency": return tr("Ex: Sécurité événementielle, Protection de personnalité, Intervention d'urgence");
+      case "health_worker": return tr("Ex: Médecine générale, Pédiatrie, Gynécologie, Cardiologie");
+      case "clinic": return tr("Ex: Cardiologie, Pédiatrie, Gynécologie, Neurologie");
+      case "school": return tr("Ex: Mathématiques, Sciences, Langues, Sport");
+      case "scientist": return tr("Ex: Biologie, Chimie, Physique, Informatique");
+      case "lawyer": return tr("Ex: Droit foncier, Droit de la famille, Droit des affaires, Pénal");
+      case "legal_advisor": return tr("Ex: Droit des affaires, Droit du travail, Fiscalité");
+      default: return tr("Ex: Spécialités...");
     }
   };
   const [justificatifFileName, setJustificatifFileName] = useState("");
@@ -265,12 +267,12 @@ export default function InscriptionPro() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!selectedType) { setError("Veuillez choisir un type de compte."); return; }
-    if (!form.phone.trim()) { setError("Le numéro de téléphone est obligatoire."); return; }
+    if (!selectedType) { setError(tr("Veuillez choisir un type de compte.")); return; }
+    if (!form.phone.trim()) { setError(tr("Le numéro de téléphone est obligatoire.")); return; }
     // Le logo est obligatoire : il représente l'établissement partout (gestion,
     // site client, listes, icône de l'app installée).
     if (!form.mediaUrl.trim()) {
-      setError("Le logo de votre établissement est obligatoire : importez votre logo ou cliquez sur « Choisir un logo ».");
+      setError(tr("Le logo de votre établissement est obligatoire : importez votre logo ou cliquez sur « Choisir un logo »."));
       document.getElementById("champ-logo")?.scrollIntoView({ behavior: "smooth", block: "center" });
       return;
     }
@@ -279,11 +281,11 @@ export default function InscriptionPro() {
     // niveau d'échanges sont facultatifs à l'inscription et pourront être
     // complétés plus tard depuis le profil, pour ne pas alourdir l'inscription.
     if (form.name.trim() && nomStatut === 'pris') {
-      setError(`Le nom "${form.name.trim()}" est déjà utilisé. Veuillez en choisir un autre.`);
+      setError(tr("Le nom « {nom} » est déjà utilisé. Veuillez en choisir un autre.", { nom: form.name.trim() }));
       return;
     }
     if (form.name.trim() && nomStatut === 'checking') {
-      setError("Vérification du nom en cours, attendez un instant...");
+      setError(tr("Vérification du nom en cours, attendez un instant..."));
       return;
     }
     setLoading(true);
@@ -355,7 +357,7 @@ export default function InscriptionPro() {
         setError(data.message || "Erreur lors de l'inscription");
       }
     } catch {
-      setError("Erreur de connexion au serveur");
+      setError(tr("Erreur de connexion au serveur"));
     } finally {
       setLoading(false);
     }
@@ -369,27 +371,26 @@ export default function InscriptionPro() {
       <div className="min-h-screen bg-gray-50 dark:bg-gray-900 flex items-center justify-center p-4">
         <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-lg p-8 max-w-md w-full text-center">
           <div className="text-6xl mb-4">✅</div>
-          <h2 className="text-2xl font-bold text-gray-900 dark:text-gray-100 mb-2">Inscription envoyée !</h2>
+          <h2 className="text-2xl font-bold text-gray-900 dark:text-gray-100 mb-2">{tr("Inscription envoyée !")}</h2>
           <p className="text-gray-600 dark:text-gray-400 mb-6">
-            Votre établissement est enregistré. Vous recevrez une notification
-            dès que votre espace professionnel sera prêt.
+            {tr("Votre établissement est enregistré. Vous recevrez une notification dès que votre espace professionnel sera prêt.")}
           </p>
           {validationPercent < 100 && (
             <div className="mb-6 p-4 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800 text-left">
-              <p className="font-bold text-amber-800 dark:text-amber-200">Compte validé à {validationPercent} %</p>
+              <p className="font-bold text-amber-800 dark:text-amber-200">{tr("Compte validé à")}{" "}{validationPercent} %</p>
               <div className="mt-2 h-2 rounded-full bg-amber-100 dark:bg-amber-900 overflow-hidden">
                 <div className="h-full bg-amber-500" style={{ width: `${validationPercent}%` }} />
               </div>
               <p className="mt-2 text-sm text-amber-800 dark:text-amber-200">
-                Pour le reste, mettez votre profil à jour : votre compte passera automatiquement à 100 %.
+                {tr("Pour le reste, mettez votre profil à jour : votre compte passera automatiquement à 100 %.")}
               </p>
               <button onClick={() => navigate(PAGE_MAJ_PROFIL)} className="mt-3 w-full min-h-[44px] px-4 py-2 rounded-lg font-semibold text-white bg-amber-500 hover:bg-amber-600">
-                ✏️ Mettre mon profil à jour
+                {tr("✏️ Mettre mon profil à jour")}
               </button>
             </div>
           )}
           <button onClick={() => navigate("/compte")} className="w-full min-h-[44px] px-6 py-3 bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-lg transition-colors">
-            Retour à mon espace
+            {tr("Retour à mon espace")}
           </button>
         </div>
       </div>
@@ -401,10 +402,10 @@ export default function InscriptionPro() {
       <div className="max-w-4xl mx-auto px-4 py-6 sm:py-8">
         <div className="flex items-center gap-3 mb-4">
           <button type="button" onClick={() => navigate("/compte")} className="min-h-[44px] px-4 py-2 bg-gray-100 dark:bg-gray-700 hover:bg-gray-200 dark:hover:bg-gray-600 rounded-lg text-gray-700 dark:text-gray-200 font-medium transition-colors whitespace-nowrap shrink-0">
-            ← Retour
+            {tr("← Retour")}
           </button>
           <h1 className="text-xl sm:text-2xl font-bold text-gray-900 dark:text-gray-100">
-            Inscription Professionnelle
+            {tr("Inscription Professionnelle")}
           </h1>
         </div>
 
@@ -412,10 +413,9 @@ export default function InscriptionPro() {
         <div className="mb-6 flex items-center gap-4 rounded-2xl bg-gradient-to-r from-orange-500 to-amber-500 px-5 py-4 text-white shadow-md">
           <div className="text-4xl flex-shrink-0">🚀</div>
           <div className="flex-1 min-w-0">
-            <div className="font-extrabold text-lg leading-tight">Lancez votre service sur Moftal</div>
+            <div className="font-extrabold text-lg leading-tight">{tr("Lancez votre service sur Moftal")}</div>
             <div className="text-sm text-orange-100 mt-0.5">
-              Remplissez ce formulaire, choisissez votre logo, puis validez : toutes les informations utiles
-              vous attendront dans votre tableau de bord.
+              {tr("Remplissez ce formulaire, choisissez votre logo, puis validez : toutes les informations utiles vous attendront dans votre tableau de bord.")}
             </div>
           </div>
         </div>
@@ -424,19 +424,19 @@ export default function InscriptionPro() {
           {/* Sélection du type */}
           {selectedType ? (
             <div className="mb-6 p-3 rounded-lg bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
-              <span className="text-sm font-medium text-gray-600 dark:text-gray-400">Vous vous inscrivez en tant que :</span>
+              <span className="text-sm font-medium text-gray-600 dark:text-gray-400">{tr("Vous vous inscrivez en tant que :")}</span>
               <p className="mt-1 text-lg font-semibold text-gray-900 dark:text-gray-100">
                 {PRO_TYPES.find((t) => t.id === selectedType)?.icon} {PRO_TYPES.find((t) => t.id === selectedType)?.label}
               </p>
             </div>
           ) : (
             <div className="mb-6">
-              <label className={labelCls}>Type de compte *</label>
+              <label className={labelCls}>{tr("Type de compte *")}</label>
               <select required value={selectedType} onChange={e => setSelectedType(e.target.value)}
                 className="w-full min-h-[44px] px-4 py-2.5 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 focus:ring-2 focus:ring-blue-500">
-                <option value="">Choisir un type...</option>
+                <option value="">{tr("Choisir un type...")}</option>
                 {PRO_TYPES.map((t) => (
-                  <option key={t.id} value={t.id}>{t.icon} {t.label}</option>
+                  <option key={t.id} value={t.id}>{t.icon} {tr(t.label)}</option>
                 ))}
               </select>
             </div>
@@ -444,9 +444,9 @@ export default function InscriptionPro() {
 
           {selectedType && PRO_TYPE_INFO[selectedType] && (
             <div className="mb-6 p-4 rounded-xl bg-blue-50 dark:bg-blue-950/40 border border-blue-200 dark:border-blue-800 space-y-3">
-              <p className="text-sm font-medium text-blue-900 dark:text-blue-100">📋 Ce qu'on attend de vous :</p>
+              <p className="text-sm font-medium text-blue-900 dark:text-blue-100">{tr("📋 Ce qu'on attend de vous :")}</p>
               <p className="text-sm text-gray-700 dark:text-gray-300 leading-relaxed">{PRO_TYPE_INFO[selectedType].expect}</p>
-              <p className="text-sm font-medium text-blue-900 dark:text-blue-100">📍 Où vous serez publié :</p>
+              <p className="text-sm font-medium text-blue-900 dark:text-blue-100">{tr("📍 Où vous serez publié :")}</p>
               <p className="text-sm text-gray-700 dark:text-gray-300 leading-relaxed">{PRO_TYPE_INFO[selectedType].page.replace(/\*\*(.*?)\*\*/g, "$1")}</p>
             </div>
           )}
@@ -454,12 +454,12 @@ export default function InscriptionPro() {
           {/* ── Choix de formule ── */}
           {selectedType === "health_worker" && (
             <p className="mb-6 p-4 rounded-2xl border-2 border-blue-500 bg-blue-50 dark:bg-blue-900/30 text-sm text-gray-800 dark:text-gray-100">
-              🌐 <strong>Visibilité + Rendez-vous</strong> : 10 000 GNF par mois, après 3 mois gratuits (20 000 GNF hors d'Afrique).
+              🌐 <strong>{tr("Visibilité + Rendez-vous")}</strong>{" "}{tr(": 10 000 GNF par mois, après 3 mois gratuits (20 000 GNF hors d'Afrique).")}
             </p>
           )}
           {selectedType && selectedType !== "health_worker" && (
             <div className="mb-6">
-              <p className="text-sm font-semibold text-gray-800 dark:text-gray-100 mb-3">Quelle formule souhaitez-vous ? <span className="font-normal text-gray-400">(facultatif — Visibilité par défaut)</span></p>
+              <p className="text-sm font-semibold text-gray-800 dark:text-gray-100 mb-3">{tr("Quelle formule souhaitez-vous ?")}{" "}<span className="font-normal text-gray-400">{tr("(facultatif — Visibilité par défaut)")}</span></p>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
 
                 {/* Option 1 : Visibilité + RDV */}
@@ -474,16 +474,16 @@ export default function InscriptionPro() {
                 >
                   <div className="flex items-center gap-2 mb-2">
                     <span className="text-2xl">🌐</span>
-                    <span className="font-bold text-gray-900 dark:text-gray-100 text-sm">Visibilité + Rendez-vous</span>
+                    <span className="font-bold text-gray-900 dark:text-gray-100 text-sm">{tr("Visibilité + Rendez-vous")}</span>
                     {planType === 'visibility' && <span className="ml-auto w-5 h-5 rounded-full bg-blue-500 flex items-center justify-center text-white text-xs font-bold">✓</span>}
                   </div>
                   <ul className="text-xs text-gray-600 dark:text-gray-300 space-y-1 mt-2">
-                    <li>✅ Présent dans les pages publiques du site (ex. : Santé)</li>
-                    <li>✅ Les clients vous trouvent et prennent rendez-vous</li>
-                    <li className="text-gray-400">❌ Pas de gestion interne</li>
-                    <li className="text-gray-400">❌ Pas de site ni d'application à vous</li>
+                    <li>{tr("✅ Présent dans les pages publiques du site (ex. : Santé)")}</li>
+                    <li>{tr("✅ Les clients vous trouvent et prennent rendez-vous")}</li>
+                    <li className="text-gray-400">{tr("❌ Pas de gestion interne")}</li>
+                    <li className="text-gray-400">{tr("❌ Pas de site ni d'application à vous")}</li>
                   </ul>
-                  <div className="mt-3 text-xs font-bold text-blue-600 dark:text-blue-400">Formule de base — incluse</div>
+                  <div className="mt-3 text-xs font-bold text-blue-600 dark:text-blue-400">{tr("Formule de base — incluse")}</div>
                 </button>
 
                 {/* Option 2 : Visibilité + RDV + Gestion Interne */}
@@ -496,21 +496,21 @@ export default function InscriptionPro() {
                       : 'border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-700 hover:border-orange-300'
                   }`}
                 >
-                  <div className="absolute top-3 right-3 bg-orange-500 text-white text-[10px] font-bold px-2 py-0.5 rounded-full">COMPLET</div>
+                  <div className="absolute top-3 right-3 bg-orange-500 text-white text-[10px] font-bold px-2 py-0.5 rounded-full">{tr("COMPLET")}</div>
                   <div className="flex items-center gap-2 mb-2">
                     <span className="text-2xl">🏢</span>
-                    <span className="font-bold text-gray-900 dark:text-gray-100 text-sm">Visibilité + Gestion Interne</span>
+                    <span className="font-bold text-gray-900 dark:text-gray-100 text-sm">{tr("Visibilité + Gestion Interne")}</span>
                     {planType === 'full' && <span className="ml-auto w-5 h-5 rounded-full bg-orange-500 flex items-center justify-center text-white text-xs font-bold">✓</span>}
                   </div>
                   <ul className="text-xs text-gray-600 dark:text-gray-300 space-y-1 mt-2">
-                    <li>✅ Tout de la formule 1 (pages publiques + rendez-vous)</li>
-                    <li>✅ Votre propre site vitrine</li>
-                    <li>✅ Tableau de bord complet</li>
-                    <li>✅ Gestion stock, clients, personnel…</li>
-                    <li>✅ Votre application à installer sur vos appareils</li>
-                    <li>✅ Connexion continue avec vos clients</li>
+                    <li>{tr("✅ Tout de la formule 1 (pages publiques + rendez-vous)")}</li>
+                    <li>{tr("✅ Votre propre site vitrine")}</li>
+                    <li>{tr("✅ Tableau de bord complet")}</li>
+                    <li>{tr("✅ Gestion stock, clients, personnel…")}</li>
+                    <li>{tr("✅ Votre application à installer sur vos appareils")}</li>
+                    <li>{tr("✅ Connexion continue avec vos clients")}</li>
                   </ul>
-                  <div className="mt-3 text-xs font-bold text-orange-600 dark:text-orange-400">Formule complète — tous les outils de gestion</div>
+                  <div className="mt-3 text-xs font-bold text-orange-600 dark:text-orange-400">{tr("Formule complète — tous les outils de gestion")}</div>
                 </button>
 
               </div>
@@ -524,8 +524,8 @@ export default function InscriptionPro() {
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="sm:col-span-2">
               <label className={labelCls}>
-                {selectedType === "restaurant" ? "Nom du restaurant" : "Nom de l'entreprise"}{" "}
-                <span className="text-gray-400 font-normal">(optionnel, à compléter plus tard si besoin)</span>
+                {selectedType === "restaurant" ? tr("Nom du restaurant") : tr("Nom de l'entreprise")}{" "}
+                <span className="text-gray-400 font-normal">{tr("(optionnel, à compléter plus tard si besoin)")}</span>
               </label>
               <div className="relative">
                 <input
@@ -534,7 +534,7 @@ export default function InscriptionPro() {
                   onChange={e => { setForm({ ...form, name: e.target.value }); setNomStatut(''); }}
                   onBlur={verifierNom}
                   className={`${inputCls} ${nomStatut === 'pris' ? 'border-red-400 focus:ring-red-400' : nomStatut === 'disponible' ? 'border-green-400 focus:ring-green-400' : ''}`}
-                  placeholder={selectedType === "restaurant" ? "Ex: Restaurant Chez Kadiatou" : "Ex : Boutique Barry & Fils"}
+                  placeholder={selectedType === "restaurant" ? tr("Ex: Restaurant Chez Kadiatou") : tr("Ex : Boutique Barry & Fils")}
                 />
                 {nomStatut === 'checking' && (
                   <div className="absolute right-3 top-1/2 -translate-y-1/2">
@@ -544,27 +544,27 @@ export default function InscriptionPro() {
               </div>
               {nomStatut === 'pris' && (
                 <p className="mt-1 text-sm text-red-600 font-semibold">
-                  ❌ Ce nom est déjà utilisé. Choisissez un autre nom.
+                  {tr("❌ Ce nom est déjà utilisé. Choisissez un autre nom.")}
                 </p>
               )}
               {nomStatut === 'disponible' && (
                 <p className="mt-1 text-sm text-green-600 font-semibold">
-                  ✅ Ce nom est disponible.
+                  {tr("✅ Ce nom est disponible.")}
                 </p>
               )}
             </div>
             <div className="sm:col-span-2">
-              <label className={labelCls}>Description</label>
+              <label className={labelCls}>{tr("Description")}</label>
               <textarea value={form.description} onChange={e => setForm({ ...form, description: e.target.value })} rows={3}
                 className="w-full px-4 py-2.5 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 focus:ring-2 focus:ring-orange-400"
-                placeholder={selectedType === "restaurant" ? "Décrivez votre restaurant, ambiance, spécialités..." : "Décrivez votre activité..."} />
+                placeholder={selectedType === "restaurant" ? tr("Décrivez votre restaurant, ambiance, spécialités...") : tr("Décrivez votre activité...")} />
             </div>
             <div className="sm:col-span-2" id="champ-logo">
               <label className={labelCls}>
-                Logo de votre établissement <span className="text-red-500">*</span>
+                {tr("Logo de votre établissement")}{" "}<span className="text-red-500">*</span>
               </label>
               <p className="text-xs text-gray-500 dark:text-gray-400 mb-2">
-                📲 Ce logo sera l'icône de votre app sur les téléphones (le vôtre et celui de vos clients). Carré recommandé.
+                {tr("📲 Ce logo sera l'icône de votre app sur les téléphones (le vôtre et celui de vos clients). Carré recommandé.")}
               </p>
               <div className="flex flex-col sm:flex-row gap-2">
                 <input type="file" accept="image/*"
@@ -589,7 +589,7 @@ export default function InscriptionPro() {
                     }}
                     className="min-h-[44px] px-4 py-2.5 rounded-lg border-2 border-orange-300 bg-orange-50 hover:bg-orange-100 text-orange-700 text-sm font-semibold whitespace-nowrap transition-colors"
                   >
-                    🎨 Choisir un logo
+                    {tr("🎨 Choisir un logo")}
                   </button>
                 )}
               </div>
@@ -598,7 +598,7 @@ export default function InscriptionPro() {
               )}
               {!form.mediaUrl && (
                 <p className="mt-1.5 text-xs text-gray-400">
-                  Obligatoire. Pas encore de logo ? Cliquez sur « Choisir un logo » : vous pourrez en prendre un tout fait puis le modifier (texte, taille) en attendant de créer le vôtre.
+                  {tr("Obligatoire. Pas encore de logo ? Cliquez sur « Choisir un logo » : vous pourrez en prendre un tout fait puis le modifier (texte, taille) en attendant de créer le vôtre.")}
                 </p>
               )}
               {selectedType && showLogoPicker && (
@@ -623,35 +623,35 @@ export default function InscriptionPro() {
               {form.mediaUrl && (
                 <div className="mt-3 flex items-center gap-3">
                   <div className="w-16 h-16 rounded-xl overflow-hidden border-2 border-orange-200 bg-gray-100 flex-shrink-0">
-                    <img src={form.mediaUrl} alt="Aperçu logo" className="w-full h-full object-contain" />
+                    <img src={form.mediaUrl} alt={tr("Aperçu logo")} className="w-full h-full object-contain" />
                   </div>
                   <div>
-                    <p className="text-xs font-semibold text-green-700">✅ {showLogoPicker ? "Logo retenu — il suit vos modifications" : "Logo chargé"}</p>
-                    <p className="text-xs text-gray-500">Voici comment votre icône apparaîtra sur l'écran d'accueil</p>
+                    <p className="text-xs font-semibold text-green-700">✅ {showLogoPicker ? tr("Logo retenu — il suit vos modifications") : tr("Logo chargé")}</p>
+                    <p className="text-xs text-gray-500">{tr("Voici comment votre icône apparaîtra sur l'écran d'accueil")}</p>
                   </div>
                 </div>
               )}
             </div>
             <div>
-              <label className={labelCls}>Adresse (quartier)</label>
+              <label className={labelCls}>{tr("Adresse (quartier)")}</label>
               <input type="text" value={form.address} onChange={e => setForm({ ...form, address: e.target.value })} className={inputCls}
-                placeholder="Ex : quartier Madina, près du marché" />
+                placeholder={tr("Ex : quartier Madina, près du marché")} />
             </div>
             <div>
-              <label className={labelCls}>Ville</label>
+              <label className={labelCls}>{tr("Ville")}</label>
               <input type="text" value={form.city} onChange={e => setForm({ ...form, city: e.target.value })} className={inputCls} />
             </div>
             <div>
-              <label className={labelCls}>Pays</label>
+              <label className={labelCls}>{tr("Pays")}</label>
               <input type="text" value={form.country} onChange={e => setForm({ ...form, country: e.target.value })} className={inputCls} />
             </div>
             <div>
-              <label className={labelCls}>Téléphone *</label>
+              <label className={labelCls}>{tr("Téléphone *")}</label>
               <input type="tel" required value={form.phone} onChange={e => setForm({ ...form, phone: e.target.value })} className={inputCls}
                 placeholder={selectedType === "restaurant" ? "Ex: 620 00 00 00" : ""} />
             </div>
             <div>
-              <label className={labelCls}>Email <span className="font-normal text-gray-400">(facultatif)</span></label>
+              <label className={labelCls}>{tr("Email")}{" "}<span className="font-normal text-gray-400">{tr("(facultatif)")}</span></label>
               <input type="email" value={form.email} onChange={e => setForm({ ...form, email: e.target.value })} className={inputCls} />
             </div>
 
@@ -659,7 +659,7 @@ export default function InscriptionPro() {
             {NEEDS_SUBSECTOR.includes(selectedType) && (
               <div className="bg-orange-50 dark:bg-orange-900/20 border border-orange-200 dark:border-orange-700 rounded-xl p-4">
                 <label className="block text-sm font-semibold text-orange-800 dark:text-orange-300 mb-3">
-                  Niveau d'échanges * — dans quelle section voulez-vous apparaître ?
+                  {tr("Niveau d'échanges * — dans quelle section voulez-vous apparaître ?")}
                 </label>
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                   {([
@@ -675,13 +675,13 @@ export default function InscriptionPro() {
                           : "border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-700 hover:border-orange-300"
                       }`}>
                       <div className="text-2xl mb-1">{opt.icon}</div>
-                      <div className="font-semibold text-gray-900 dark:text-gray-100">{opt.label}</div>
-                      <div className="text-xs text-gray-500 dark:text-gray-400 mt-1">{opt.desc}</div>
+                      <div className="font-semibold text-gray-900 dark:text-gray-100">{tr(opt.label)}</div>
+                      <div className="text-xs text-gray-500 dark:text-gray-400 mt-1">{tr(opt.desc)}</div>
                     </button>
                   ))}
                 </div>
                 {!subSector && (
-                  <p className="text-xs text-orange-600 dark:text-orange-400 mt-2">Veuillez choisir un niveau pour continuer.</p>
+                  <p className="text-xs text-orange-600 dark:text-orange-400 mt-2">{tr("Veuillez choisir un niveau pour continuer.")}</p>
                 )}
               </div>
             )}
@@ -690,7 +690,7 @@ export default function InscriptionPro() {
             {selectedType === "security_agency" && (
               <div className="sm:col-span-2 bg-slate-50 dark:bg-slate-800/40 border border-slate-200 dark:border-slate-700 rounded-xl p-4">
                 <label className="block text-sm font-semibold text-slate-800 dark:text-slate-200 mb-3">
-                  Type de service de sécurité *
+                  {tr("Type de service de sécurité *")}
                 </label>
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                   {([
@@ -707,12 +707,12 @@ export default function InscriptionPro() {
                           : "border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-700 hover:border-slate-400"
                       }`}>
                       <div className="text-2xl mb-1">{opt.icon}</div>
-                      <div className="font-semibold text-sm text-gray-900 dark:text-gray-100">{opt.label}</div>
+                      <div className="font-semibold text-sm text-gray-900 dark:text-gray-100">{tr(opt.label)}</div>
                     </button>
                   ))}
                 </div>
                 {!securityType && (
-                  <p className="text-xs text-slate-500 dark:text-slate-400 mt-2">Veuillez choisir votre type de service.</p>
+                  <p className="text-xs text-slate-500 dark:text-slate-400 mt-2">{tr("Veuillez choisir votre type de service.")}</p>
                 )}
               </div>
             )}
@@ -721,59 +721,59 @@ export default function InscriptionPro() {
             {selectedType === "restaurant" && (
               <>
                 <div>
-                  <label className={labelCls}>Type de cuisine *</label>
+                  <label className={labelCls}>{tr("Type de cuisine *")}</label>
                   <select value={cuisineType} onChange={e => setCuisineType(e.target.value)}
                     className="w-full min-h-[44px] px-4 py-2.5 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 focus:ring-2 focus:ring-orange-400">
-                    <option value="">— Choisir —</option>
+                    <option value="">{tr("— Choisir —")}</option>
                     {CUISINE_TYPES.map(c => <option key={c} value={c}>{c}</option>)}
                   </select>
                 </div>
                 <div>
-                  <label className={labelCls}>Horaires d'ouverture</label>
+                  <label className={labelCls}>{tr("Horaires d'ouverture")}</label>
                   <input type="text" value={openingHours} onChange={e => setOpeningHours(e.target.value)} className={inputCls}
-                    placeholder="Ex: Lun-Sam 8h-22h, Dim 10h-20h" />
+                    placeholder={tr("Ex: Lun-Sam 8h-22h, Dim 10h-20h")} />
                 </div>
 
                 {/* Builder de menu */}
                 <div className="sm:col-span-2">
                   <div className="p-4 bg-orange-50 dark:bg-orange-900/20 border-2 border-orange-200 dark:border-orange-700 rounded-xl">
                     <h3 className="font-bold text-orange-800 dark:text-orange-200 mb-4 flex items-center gap-2">
-                      🍽️ Menu du restaurant
-                      <span className="text-xs font-normal text-orange-600 dark:text-orange-400">({menuItems.length} plat{menuItems.length > 1 ? "s" : ""} ajouté{menuItems.length > 1 ? "s" : ""})</span>
+                      {tr("🍽️ Menu du restaurant")}
+                      <span className="text-xs font-normal text-orange-600 dark:text-orange-400">({tr(menuItems.length > 1 ? "{n} plats" : "{n} plat", { n: menuItems.length })}{" "}{tr("ajouté")}{menuItems.length > 1 ? "s" : ""})</span>
                     </h3>
 
                     {/* Formulaire d'ajout d'un plat */}
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3">
                       <div>
-                        <label className="block text-xs font-medium text-gray-600 dark:text-gray-400 mb-1">Nom du plat *</label>
+                        <label className="block text-xs font-medium text-gray-600 dark:text-gray-400 mb-1">{tr("Nom du plat *")}</label>
                         <input type="text" value={menuDraft.name} onChange={e => setMenuDraft(d => ({ ...d, name: e.target.value }))}
                           className="w-full min-h-[40px] px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 focus:ring-2 focus:ring-orange-400 text-sm"
-                          placeholder="Ex: Riz sauce arachide" />
+                          placeholder={tr("Ex: Riz sauce arachide")} />
                       </div>
                       <div>
-                        <label className="block text-xs font-medium text-gray-600 dark:text-gray-400 mb-1">Prix *</label>
+                        <label className="block text-xs font-medium text-gray-600 dark:text-gray-400 mb-1">{tr("Prix *")}</label>
                         <input type="text" value={menuDraft.price} onChange={e => setMenuDraft(d => ({ ...d, price: e.target.value }))}
                           className="w-full min-h-[40px] px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 focus:ring-2 focus:ring-orange-400 text-sm"
-                          placeholder="Ex: 15 000 GNF" />
+                          placeholder={tr("Ex: 15 000 GNF")} />
                       </div>
                       <div>
-                        <label className="block text-xs font-medium text-gray-600 dark:text-gray-400 mb-1">Catégorie</label>
+                        <label className="block text-xs font-medium text-gray-600 dark:text-gray-400 mb-1">{tr("Catégorie")}</label>
                         <select value={menuDraft.category} onChange={e => setMenuDraft(d => ({ ...d, category: e.target.value }))}
                           className="w-full min-h-[40px] px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 focus:ring-2 focus:ring-orange-400 text-sm">
                           {MENU_CATEGORIES.map(c => <option key={c} value={c}>{c}</option>)}
                         </select>
                       </div>
                       <div>
-                        <label className="block text-xs font-medium text-gray-600 dark:text-gray-400 mb-1">Description (optionnel)</label>
+                        <label className="block text-xs font-medium text-gray-600 dark:text-gray-400 mb-1">{tr("Description (optionnel)")}</label>
                         <input type="text" value={menuDraft.description} onChange={e => setMenuDraft(d => ({ ...d, description: e.target.value }))}
                           className="w-full min-h-[40px] px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 focus:ring-2 focus:ring-orange-400 text-sm"
-                          placeholder="Ingrédients, précisions..." />
+                          placeholder={tr("Ingrédients, précisions...")} />
                       </div>
                     </div>
                     <button type="button" onClick={addMenuItem}
                       disabled={!menuDraft.name.trim() || !menuDraft.price.trim()}
                       className="px-5 py-2 bg-orange-500 hover:bg-orange-600 disabled:bg-gray-300 disabled:cursor-not-allowed text-white font-semibold rounded-lg text-sm transition-colors">
-                      ➕ Ajouter ce plat au menu
+                      {tr("➕ Ajouter ce plat au menu")}
                     </button>
 
                     {/* Liste des plats ajoutés */}
@@ -797,7 +797,7 @@ export default function InscriptionPro() {
                     )}
                     {menuItems.length === 0 && (
                       <p className="mt-3 text-sm text-orange-600 dark:text-orange-400 italic">
-                        Aucun plat ajouté — ajoutez au moins un plat pour que votre menu soit visible.
+                        {tr("Aucun plat ajouté — ajoutez au moins un plat pour que votre menu soit visible.")}
                       </p>
                     )}
                   </div>
@@ -809,12 +809,12 @@ export default function InscriptionPro() {
             {selectedType !== "restaurant" && (
               <>
                 <div>
-                  <label className={labelCls}>Services (séparés par virgule)</label>
+                  <label className={labelCls}>{tr("Services (séparés par virgule)")}</label>
                   <input type="text" value={form.services} onChange={e => setForm({ ...form, services: e.target.value })}
                     className={inputCls} placeholder={getServicesPlaceholder()} />
                 </div>
                 <div className="sm:col-span-2">
-                  <label className={labelCls}>Spécialités (séparées par virgule)</label>
+                  <label className={labelCls}>{tr("Spécialités (séparées par virgule)")}</label>
                   <input type="text" value={form.specialties} onChange={e => setForm({ ...form, specialties: e.target.value })}
                     className={inputCls} placeholder={getSpecialtiesPlaceholder()} />
                 </div>
@@ -824,39 +824,39 @@ export default function InscriptionPro() {
             {/* Justificatif */}
             <div className="sm:col-span-2">
               <label className={labelCls}>
-                Justificatif d'activité{" "}
-                <span className="text-gray-400 font-normal">(optionnel, à ajouter plus tard si besoin)</span>
+                {tr("Justificatif d'activité")}{" "}
+                <span className="text-gray-400 font-normal">{tr("(optionnel, à ajouter plus tard si besoin)")}</span>
               </label>
               {REQUIRES_JUSTIFICATIF.includes(selectedType) && (
                 // Un conseil, pas une erreur : couleur neutre
                 <p className="text-xs text-blue-700 dark:text-blue-300 mb-1">
-                  💡 Conseil : ce document prouve votre activité et rassure vos futurs clients. Vous pouvez aussi l'ajouter plus tard.
+                  {tr("💡 Conseil : ce document prouve votre activité et rassure vos futurs clients. Vous pouvez aussi l'ajouter plus tard.")}
                 </p>
               )}
               <p className="text-xs text-gray-500 dark:text-gray-400 mb-2">
                 {selectedType === "clinic" || selectedType === "health_worker"
-                  ? "Diplôme médical, agrément sanitaire, autorisation d'exercice. PDF ou image. Max 10 Mo."
+                  ? tr("Diplôme médical, agrément sanitaire, autorisation d'exercice. PDF ou image. Max 10 Mo.")
                   : selectedType === "school"
-                  ? "Autorisation d'ouverture d'établissement scolaire. PDF ou image. Max 10 Mo."
+                  ? tr("Autorisation d'ouverture d'établissement scolaire. PDF ou image. Max 10 Mo.")
                   : selectedType === "mairie"
-                  ? "Document officiel attestant votre fonction. PDF ou image. Max 10 Mo."
+                  ? tr("Document officiel attestant votre fonction. PDF ou image. Max 10 Mo.")
                   : selectedType === "security_agency"
-                  ? "Agrément de sécurité, carte professionnelle ou autorisation. PDF ou image. Max 10 Mo."
+                  ? tr("Agrément de sécurité, carte professionnelle ou autorisation. PDF ou image. Max 10 Mo.")
                   : selectedType === "lawyer"
-                  ? "Carte professionnelle d'avocat ou attestation d'inscription au Barreau. PDF ou image. Max 10 Mo."
+                  ? tr("Carte professionnelle d'avocat ou attestation d'inscription au Barreau. PDF ou image. Max 10 Mo.")
                   : selectedType === "legal_advisor"
-                  ? "Registre du commerce ou statuts du cabinet. PDF ou image. Max 10 Mo."
+                  ? tr("Registre du commerce ou statuts du cabinet. PDF ou image. Max 10 Mo.")
                   : selectedType === "ngo"
-                  ? "Récépissé d'enregistrement de l'ONG ou association. PDF ou image. Max 10 Mo."
+                  ? tr("Récépissé d'enregistrement de l'ONG ou association. PDF ou image. Max 10 Mo.")
                   : selectedType === "restaurant"
-                  ? "Autorisation d'exploitation, patente, ou photo du local. PDF ou image. Max 10 Mo."
-                  : "Diplôme, agrément, Kbis... PDF ou image. Max 10 Mo. Réservé à l'administrateur."}
+                  ? tr("Autorisation d'exploitation, patente, ou photo du local. PDF ou image. Max 10 Mo.")
+                  : tr("Diplôme, agrément, Kbis... PDF ou image. Max 10 Mo. Réservé à l'administrateur.")}
               </p>
               <input type="file" accept=".pdf,.jpg,.jpeg,.png,.webp"
                 onChange={e => {
                   const file = e.target.files?.[0];
                   if (!file) { setForm(f => ({ ...f, justificatifDocument: "" })); setJustificatifFileName(""); return; }
-                  if (file.size > 10 * 1024 * 1024) { setError("Le fichier ne doit pas dépasser 10 Mo."); return; }
+                  if (file.size > 10 * 1024 * 1024) { setError(tr("Le fichier ne doit pas dépasser 10 Mo.")); return; }
                   setError("");
                   const reader = new FileReader();
                   reader.onload = () => setForm(f => ({ ...f, justificatifDocument: String(reader.result) }));
@@ -865,20 +865,20 @@ export default function InscriptionPro() {
                 }}
                 className="w-full min-h-[44px] px-4 py-2.5 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 file:mr-3 file:py-2 file:px-4 file:rounded file:border-0 file:bg-orange-50 file:text-orange-700"
               />
-              {justificatifFileName && <p className="mt-1 text-sm text-green-600 dark:text-green-400">Fichier : {justificatifFileName}</p>}
+              {justificatifFileName && <p className="mt-1 text-sm text-green-600 dark:text-green-400">{tr("Fichier :")}{" "}{justificatifFileName}</p>}
             </div>
             {/* Site web : uniquement pour la formule Visibilité (sans gestion interne plateforme) */}
             {planType !== 'full' && (
               <div className="sm:col-span-2">
-                <label className={labelCls}>Site web (optionnel)</label>
+                <label className={labelCls}>{tr("Site web (optionnel)")}</label>
                 <input type="url" value={form.website} onChange={e => setForm({ ...form, website: e.target.value })}
-                  className={inputCls} placeholder="https://..." />
+                  className={inputCls} placeholder={tr("https://...")} />
               </div>
             )}
           </div>
 
           <p className="mt-6 text-sm text-gray-600 dark:text-gray-300">
-            Vérifiez votre logo et vos informations, puis validez votre inscription.
+            {tr("Vérifiez votre logo et vos informations, puis validez votre inscription.")}
           </p>
           {/* L'erreur aussi à côté du bouton : sur téléphone, le haut du formulaire n'est pas visible */}
           {error && <div className="mt-6 p-3 bg-red-50 dark:bg-red-900/30 text-red-700 dark:text-red-300 rounded-lg text-sm font-semibold">⚠️ {error}</div>}
@@ -886,7 +886,7 @@ export default function InscriptionPro() {
             className={`mt-6 w-full min-h-[44px] px-6 py-3 disabled:bg-gray-400 text-white font-semibold rounded-lg transition-colors shadow-sm ${
               selectedType === "restaurant" ? "bg-orange-500 hover:bg-orange-600" : "bg-blue-600 hover:bg-blue-700"
             }`}>
-            {loading ? "Envoi en cours..." : "✅ Valider mon inscription"}
+            {loading ? tr("Envoi en cours...") : tr("✅ Valider mon inscription")}
           </button>
         </form>
       </div>
