@@ -1,3 +1,4 @@
+import { useTraduction } from "../i18n/traduction";
 import { useEffect, useState } from 'react'
 import { getNumeroHForDisplay } from '../utils/auth'
 
@@ -17,6 +18,7 @@ interface DemandeFamille {
 // Demandes « je vous ajoute comme mon grand-père / oncle / cousine… » reçues :
 // enregistrées en base ; la personne ajoutée confirme ou refuse ici.
 export default function DemandesFamilleElargie({ onChange }: { onChange?: () => void }) {
+  const { tr } = useTraduction()
   const [demandes, setDemandes] = useState<DemandeFamille[]>([])
   const [envoi, setEnvoi] = useState(false)
   const entetes = () => ({ Authorization: `Bearer ${localStorage.getItem('token') || ''}` })
@@ -31,7 +33,7 @@ export default function DemandesFamilleElargie({ onChange }: { onChange?: () => 
   useEffect(() => { charger() }, []) // eslint-disable-line react-hooks/exhaustive-deps
 
   const repondre = async (id: string, action: 'confirmer' | 'refuser') => {
-    if (action === 'refuser' && !confirm('Refuser cette demande ?')) return
+    if (action === 'refuser' && !confirm(tr("Refuser cette demande ?"))) return
     setEnvoi(true)
     try {
       const res = await fetch(`${API_BASE}/api/famille-elargie/${id}/${action}`, { method: 'POST', headers: entetes() })
@@ -40,7 +42,7 @@ export default function DemandesFamilleElargie({ onChange }: { onChange?: () => 
       await charger()
       onChange?.()
     } catch {
-      alert('Erreur de connexion au serveur')
+      alert(tr("Erreur de connexion au serveur"))
     } finally {
       setEnvoi(false)
     }
@@ -49,7 +51,7 @@ export default function DemandesFamilleElargie({ onChange }: { onChange?: () => 
   if (demandes.length === 0) return null
   return (
     <div className="bg-emerald-50 rounded-xl border border-emerald-200 p-4 mb-4">
-      <h3 className="text-sm font-bold text-emerald-800 mb-3">🌳 Demandes de la famille</h3>
+      <h3 className="text-sm font-bold text-emerald-800 mb-3">{tr("🌳 Demandes de la famille")}</h3>
       <div className="space-y-3">
         {demandes.map((d) => {
           const nom = d.demandeur ? `${d.demandeur.prenom || ''} ${d.demandeur.nomFamille || ''}`.trim() : 'Une personne'
@@ -58,19 +60,19 @@ export default function DemandesFamilleElargie({ onChange }: { onChange?: () => 
               <div>
                 <p className="font-semibold text-slate-800">{nom}</p>
                 <p className="text-sm text-slate-600">
-                  Vous ajoute comme {FEMININ.includes(d.relation) ? 'sa' : 'son'} <strong>{d.vousEtes}</strong>
-                  {d.cote ? ` (côté ${d.cote === 'pere' ? 'de son père' : 'de sa mère'})` : ''} — pour vous : votre {d.pourVous}
+                  {tr("Vous ajoute comme")}{" "}{FEMININ.includes(d.relation) ? 'sa' : tr("son")} <strong>{d.vousEtes}</strong>
+                  {d.cote ? ` (côté ${d.cote === 'pere' ? 'de son père' : 'de sa mère'})` : ''}{" "}{tr("— pour vous : votre")}{" "}{d.pourVous}
                 </p>
                 {d.demandeur && <p className="text-xs text-slate-400">{getNumeroHForDisplay(d.demandeur.numeroH, false)}</p>}
               </div>
               <div className="flex flex-wrap gap-2">
                 <button onClick={() => repondre(d.id, 'confirmer')} disabled={envoi}
                   className="px-4 py-2 bg-green-600 hover:bg-green-700 disabled:opacity-50 text-white font-medium rounded-lg">
-                  ✓ Confirmer
+                  {tr("✓ Confirmer")}
                 </button>
                 <button onClick={() => repondre(d.id, 'refuser')} disabled={envoi}
                   className="px-4 py-2 bg-red-600 hover:bg-red-700 disabled:opacity-50 text-white font-medium rounded-lg">
-                  Refuser
+                  {tr("Refuser")}
                 </button>
               </div>
             </div>

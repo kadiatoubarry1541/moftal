@@ -1,3 +1,4 @@
+import { useTraduction } from "../i18n/traduction";
 import { useState, useEffect } from 'react'
 import { useNavigate, useLocation } from 'react-router-dom'
 import { useI18n } from '../i18n/useI18n'
@@ -8,6 +9,7 @@ import BoutonRetour from '../components/BoutonRetour'
 const API_BASE = import.meta.env.VITE_API_URL || ''
 
 export function LoginMembre() {
+  const { tr } = useTraduction()
   const [numeroH, setNumeroH] = useState('')
   const [nomComplet, setNomComplet] = useState('')
   const [password, setPassword] = useState('')
@@ -48,7 +50,7 @@ export function LoginMembre() {
     setIsLoading(true)
 
     if (!numeroH || !password) {
-      setError('Veuillez remplir le NuméroH, téléphone ou email, et le mot de passe.')
+      setError(tr("Veuillez remplir le NuméroH, téléphone ou email, et le mot de passe."))
       setIsLoading(false)
       return
     }
@@ -76,7 +78,7 @@ export function LoginMembre() {
       const fullName = `${data.user?.prenom || ''} ${data.user?.nomFamille || ''}`.trim().toLowerCase()
       const inputName = nomComplet.trim().toLowerCase()
       if (inputName && fullName && fullName !== inputName) {
-        setError("Le nom complet ne correspond pas à ce compte.")
+        setError(tr("Le nom complet ne correspond pas à ce compte."))
         return
       }
 
@@ -87,7 +89,7 @@ export function LoginMembre() {
 
       navigate(retour, { replace: true })
     } catch {
-      setError('Erreur lors de la connexion. Vérifiez votre connexion internet.')
+      setError(tr("Erreur lors de la connexion. Vérifiez votre connexion internet."))
     } finally {
       setIsLoading(false)
     }
@@ -119,7 +121,7 @@ export function LoginMembre() {
               type="text"
               value={numeroH}
               onChange={(e) => setNumeroH(e.target.value)}
-              placeholder="Téléphone, e-mail ou NuméroH"
+              placeholder={tr("Téléphone, e-mail ou NuméroH")}
               className="w-full"
             />
           </div>
@@ -130,7 +132,7 @@ export function LoginMembre() {
               type="text"
               value={nomComplet}
               onChange={(e) => setNomComplet(e.target.value)}
-              placeholder="Ex: Fatoumata Barry"
+              placeholder={tr("Ex: Fatoumata Barry")}
               className="w-full"
             />
           </div>
@@ -142,7 +144,7 @@ export function LoginMembre() {
                 type={showPassword ? 'text' : 'password'}
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                placeholder="Votre mot de passe"
+                placeholder={tr("Votre mot de passe")}
                 className="pr-10 w-full"
               />
               <button
@@ -150,7 +152,7 @@ export function LoginMembre() {
                 onClick={() => setShowPassword(v => !v)}
                 className="absolute right-2 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
                 tabIndex={-1}
-                aria-label={showPassword ? 'Masquer le mot de passe' : 'Voir le mot de passe'}
+                aria-label={showPassword ? tr("Masquer le mot de passe") : tr("Voir le mot de passe")}
               >
                 {showPassword ? (
                   <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">

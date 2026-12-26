@@ -1,3 +1,5 @@
+import { useTraduction } from "../i18n/traduction";
+import { apercuFichier } from "../utils/apercuFichier";
 import { useState, useRef, useEffect } from 'react';
 
 interface QuickMediaCaptureProps {
@@ -16,6 +18,7 @@ export function QuickMediaCapture({
   autoPublish = true,
   maxDurationSeconds = 60
 }: QuickMediaCaptureProps) {
+  const { tr } = useTraduction()
   const [mediaType, setMediaType] = useState<'photo' | 'video' | 'audio'>('photo');
   const [isRecording, setIsRecording] = useState(false);
   const [isCapturing, setIsCapturing] = useState(false);
@@ -66,7 +69,7 @@ export function QuickMediaCapture({
       }
     } catch (error) {
       console.error('Erreur accès média:', error);
-      alert('Impossible d\'accéder à la caméra/microphone');
+      alert(tr("Impossible d'accéder à la caméra/microphone"));
       setIsCapturing(false);
     }
   };
@@ -254,7 +257,7 @@ export function QuickMediaCapture({
                 mediaType === 'photo' ? 'bg-blue-600 text-white' : 'bg-gray-700 text-gray-300'
               }`}
             >
-              📷 Photo
+              {tr("📷 Photo")}
             </button>
           )}
           {allowedTypes.includes('video') && (
@@ -267,7 +270,7 @@ export function QuickMediaCapture({
                 mediaType === 'video' ? 'bg-blue-600 text-white' : 'bg-gray-700 text-gray-300'
               }`}
             >
-              🎥 Vidéo
+              {tr("🎥 Vidéo")}
             </button>
           )}
           {allowedTypes.includes('audio') && (
@@ -280,7 +283,7 @@ export function QuickMediaCapture({
                 mediaType === 'audio' ? 'bg-blue-600 text-white' : 'bg-gray-700 text-gray-300'
               }`}
             >
-              🎤 Audio
+              {tr("🎤 Audio")}
             </button>
           )}
         </div>
@@ -291,19 +294,19 @@ export function QuickMediaCapture({
       <div className="flex-1 flex items-center justify-center relative">
         {!isCapturing && !previewUrl && (
           <div className="text-center text-white">
-            <p className="text-xl mb-4">Appuyez pour capturer</p>
+            <p className="text-xl mb-4">{tr("Appuyez pour capturer")}</p>
             <div className="flex flex-wrap gap-4 justify-center">
               <button
                 onClick={startCapture}
                 className="px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
               >
-                📷 {mediaType === 'photo' ? 'Prendre une photo' : mediaType === 'video' ? 'Filmer' : 'Enregistrer audio'}
+                📷 {mediaType === 'photo' ? tr("Prendre une photo") : mediaType === 'video' ? tr("Filmer") : tr("Enregistrer audio")}
               </button>
               <button
                 onClick={() => fileInputRef.current?.click()}
                 className="px-6 py-3 bg-green-600 text-white rounded-lg hover:bg-green-700"
               >
-                🖼️ Galerie
+                {tr("🖼️ Galerie")}
               </button>
             </div>
           </div>
@@ -322,7 +325,7 @@ export function QuickMediaCapture({
             {mediaType === 'audio' && (
               <div className="text-center text-white">
                 <div className="text-6xl mb-4">🎤</div>
-                <p className="text-xl">Enregistrement audio</p>
+                <p className="text-xl">{tr("Enregistrement audio")}</p>
               </div>
             )}
             <div className="absolute bottom-8 left-0 right-0 flex justify-center gap-4">
@@ -346,7 +349,7 @@ export function QuickMediaCapture({
                     onClick={stopCapture}
                     className="px-4 py-2 bg-gray-700 text-white rounded-lg"
                   >
-                    Annuler
+                    {tr("Annuler")}
                   </button>
                 </>
               )}
@@ -357,12 +360,12 @@ export function QuickMediaCapture({
         {isRecording && (
           <div className="text-center text-white">
             <div className="text-6xl mb-4 animate-pulse">🔴</div>
-            <p className="text-xl mb-4">Enregistrement en cours...</p>
+            <p className="text-xl mb-4">{tr("Enregistrement en cours...")}</p>
             <button
               onClick={stopRecording}
               className="px-6 py-3 bg-red-600 text-white rounded-lg hover:bg-red-700"
             >
-              ⏹️ Arrêter
+              {tr("⏹️ Arrêter")}
             </button>
           </div>
         )}
@@ -370,15 +373,15 @@ export function QuickMediaCapture({
         {previewUrl && !autoPublish && (
           <div className="text-center text-white">
             {mediaType === 'photo' && (
-              <img src={previewUrl} alt="Preview" className="max-w-full max-h-96 mx-auto rounded-lg" />
+              <img src={apercuFichier(previewUrl)} alt={tr("Preview")} className="max-w-full max-h-96 mx-auto rounded-lg" />
             )}
             {mediaType === 'video' && (
-              <video src={previewUrl} controls className="max-w-full max-h-96 mx-auto rounded-lg" />
+              <video src={apercuFichier(previewUrl)} controls className="max-w-full max-h-96 mx-auto rounded-lg" />
             )}
             {mediaType === 'audio' && (
               <div>
                 <div className="text-6xl mb-4">🎵</div>
-                <audio src={previewUrl} controls className="w-full max-w-md mx-auto" />
+                <audio src={apercuFichier(previewUrl)} controls className="w-full max-w-md mx-auto" />
               </div>
             )}
             <div className="flex flex-wrap gap-4 justify-center mt-4">
@@ -386,13 +389,13 @@ export function QuickMediaCapture({
                 onClick={handlePublish}
                 className="px-6 py-3 bg-green-600 text-white rounded-lg hover:bg-green-700"
               >
-                ✅ Publier
+                {tr("✅ Publier")}
               </button>
               <button
                 onClick={handleReset}
                 className="px-6 py-3 bg-gray-700 text-white rounded-lg hover:bg-gray-600"
               >
-                🔄 Recommencer
+                {tr("🔄 Recommencer")}
               </button>
             </div>
           </div>

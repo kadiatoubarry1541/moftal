@@ -1,3 +1,4 @@
+import { useTraduction } from "../i18n/traduction";
 import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 
@@ -55,6 +56,7 @@ function preparer(original: HTMLImageElement, quarts: number): Promise<Source> {
 const borne = (v: number, min: number, max: number) => Math.min(max, Math.max(min, v))
 
 export default function RecadrerPhoto({ fichier, onValider, onAnnuler, taille = 640 }: Props) {
+  const { tr } = useTraduction()
   const [original, setOriginal] = useState<HTMLImageElement | null>(null)
   const [quarts, setQuarts] = useState(0)
   const [source, setSource] = useState<Source | null>(null)
@@ -234,7 +236,7 @@ export default function RecadrerPhoto({ fichier, onValider, onAnnuler, taille = 
       className="fixed inset-0 z-[10000] bg-[#0b141a] flex flex-col select-none"
       role="dialog"
       aria-modal="true"
-      aria-label="Recadrer la photo de profil"
+      aria-label={tr("Recadrer la photo de profil")}
     >
       <div className="flex-1 flex items-center justify-center overflow-hidden">
         <div className="relative touch-none" style={{ width: aw, height: ah }}>
@@ -294,7 +296,7 @@ export default function RecadrerPhoto({ fichier, onValider, onAnnuler, taille = 
           )}
           {erreur && (
             <div className="absolute inset-0 flex items-center justify-center p-6 text-center text-white text-sm">
-              Cette photo ne peut pas être ouverte. Choisissez-en une autre.
+              {tr("Cette photo ne peut pas être ouverte. Choisissez-en une autre.")}
             </div>
           )}
         </div>
@@ -302,13 +304,13 @@ export default function RecadrerPhoto({ fichier, onValider, onAnnuler, taille = 
 
       <div className="flex items-center justify-between px-6 pt-4 pb-[max(1.25rem,env(safe-area-inset-bottom))]">
         <button type="button" onClick={onAnnuler} className="px-3 py-2 text-emerald-400 text-lg font-semibold">
-          Annuler
+          {tr("Annuler")}
         </button>
         <button
           type="button"
           onClick={() => setQuarts((q) => (q + 3) % 4)}
           disabled={!source}
-          aria-label="Tourner la photo"
+          aria-label={tr("Tourner la photo")}
           className="w-12 h-12 flex items-center justify-center rounded-full text-white disabled:opacity-40 active:bg-white/10"
         >
           <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -322,7 +324,7 @@ export default function RecadrerPhoto({ fichier, onValider, onAnnuler, taille = 
           disabled={!source || envoi}
           className="px-3 py-2 text-emerald-400 text-lg font-semibold disabled:opacity-40"
         >
-          {envoi ? '…' : 'Terminé'}
+          {envoi ? '…' : tr("Terminé")}
         </button>
       </div>
     </div>,

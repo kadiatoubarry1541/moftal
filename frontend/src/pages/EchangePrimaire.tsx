@@ -215,19 +215,19 @@ export default function EchangePrimaire() {
   const createProduct = async () => {
     try {
       if (!newProduct.title.trim() || !newProduct.category || !newProduct.price || !newProduct.location.trim()) {
-        alert("Remplissez le titre, la catégorie, le prix et la localisation.");
+        alert(tr("Remplissez le titre, la catégorie, le prix et la localisation."));
         return;
       }
       if (publishMode === 'ecrit' && newProduct.images.length === 0) {
-        alert("Ajoutez au moins une photo.");
+        alert(tr("Ajoutez au moins une photo."));
         return;
       }
       if (publishMode === 'photo_audio' && (!newProduct.photoForAudio || !newProduct.audio30s)) {
-        alert("Ajoutez une photo et enregistrez un message vocal.");
+        alert(tr("Ajoutez une photo et enregistrez un message vocal."));
         return;
       }
       if (publishMode === 'video' && newProduct.videos.length === 0) {
-        alert("Enregistrez une vidéo de présentation.");
+        alert(tr("Enregistrez une vidéo de présentation."));
         return;
       }
 
@@ -253,7 +253,7 @@ export default function EchangePrimaire() {
       });
 
       if (response.ok) {
-        alert('Produit publié avec succès !');
+        alert(tr("Produit publié avec succès !"));
         setShowCreateProduct(false);
         setPublishMode(null);
         setNewProduct({
@@ -280,7 +280,7 @@ export default function EchangePrimaire() {
       }
     } catch (error) {
       console.error('Erreur:', error);
-      alert("Erreur de connexion. Vérifiez votre connexion internet et réessayez.");
+      alert(tr("Erreur de connexion. Vérifiez votre connexion internet et réessayez."));
     }
   };
 
@@ -305,7 +305,7 @@ export default function EchangePrimaire() {
       });
       
       if (response.ok) {
-        alert('Demande d\'inscription envoyée ! Vous serez contacté après validation.');
+        alert(tr("Demande d'inscription envoyée ! Vous serez contacté après validation."));
         setShowSupplierRegistration(false);
         setNewSupplier({
           businessName: '',
@@ -317,11 +317,11 @@ export default function EchangePrimaire() {
         });
         loadData();
       } else {
-        alert('Erreur lors de l\'inscription');
+        alert(tr("Erreur lors de l'inscription"));
       }
     } catch (error) {
       console.error('Erreur:', error);
-      alert('Erreur lors de l\'inscription');
+      alert(tr("Erreur lors de l'inscription"));
     }
   };
 
@@ -338,14 +338,14 @@ export default function EchangePrimaire() {
       });
       
       if (response.ok) {
-        alert('Fournisseur approuvé avec succès !');
+        alert(tr("Fournisseur approuvé avec succès !"));
         loadData();
       } else {
-        alert('Erreur lors de l\'approbation');
+        alert(tr("Erreur lors de l'approbation"));
       }
     } catch (error) {
       console.error('Erreur:', error);
-      alert('Erreur lors de l\'approbation');
+      alert(tr("Erreur lors de l'approbation"));
     }
   };
 
@@ -362,14 +362,14 @@ export default function EchangePrimaire() {
       });
       
       if (response.ok) {
-        alert('Demande de fournisseur rejetée.');
+        alert(tr("Demande de fournisseur rejetée."));
         loadData();
       } else {
-        alert('Erreur lors du rejet');
+        alert(tr("Erreur lors du rejet"));
       }
     } catch (error) {
       console.error('Erreur:', error);
-      alert('Erreur lors du rejet');
+      alert(tr("Erreur lors du rejet"));
     }
   };
 
@@ -403,9 +403,9 @@ export default function EchangePrimaire() {
     <div className="max-w-md mx-auto px-4 py-6">
       <BoutonRetour secours="/" />
       <div className="text-center mt-10">
-        <p className="text-gray-600 mb-4">Connectez-vous pour voir les échanges.</p>
+        <p className="text-gray-600 mb-4">{tr("Connectez-vous pour voir les échanges.")}</p>
         <button onClick={() => navigate('/login')} className="min-h-[44px] px-6 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-medium">
-          Se connecter
+          {tr("Se connecter")}
         </button>
       </div>
     </div>
@@ -479,7 +479,7 @@ export default function EchangePrimaire() {
                 }`}
               >
                 <span className="text-2xl">{tab.emoji}</span>
-                <span className="text-center leading-tight">{tab.label}</span>
+                <span className="text-center leading-tight">{tr(tab.label)}</span>
               </button>
             ))}
           </div>
@@ -553,8 +553,8 @@ export default function EchangePrimaire() {
                     <select value={newProduct.currency} onChange={(e) => setNewProduct({...newProduct, currency: e.target.value})}
                       className="px-4 py-3 border-2 border-gray-300 rounded-xl focus:ring-2 focus:ring-green-500 focus:border-green-500">
                       <option value="FG">FG</option>
-                      <option value="USD">USD</option>
-                      <option value="EUR">EUR</option>
+                      <option value="USD">{tr("USD")}</option>
+                      <option value="EUR">{tr("EUR")}</option>
                     </select>
                   </div>
                 </div>
@@ -738,7 +738,7 @@ export default function EchangePrimaire() {
                   contactInfo: {...newSupplier.contactInfo, email: e.target.value}
                 })}
                 className="w-full px-4 py-3 border-2 border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors duration-200"
-                placeholder="contact@entreprise.com"
+                placeholder={tr("contact@entreprise.com")}
               />
             </div>
             <div>

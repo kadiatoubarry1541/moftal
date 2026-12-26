@@ -1,3 +1,4 @@
+import { useTraduction } from "../../i18n/traduction";
 import { useEffect, useState } from 'react'
 import DemandesFratrie from '../../components/DemandesFratrie'
 import DemandesFamilleElargie from '../../components/DemandesFamilleElargie'
@@ -75,6 +76,7 @@ interface PendingInvitation {
 
 // focusNumeroH : ouvre directement la galerie avec ce parent (clic depuis le Noyau)
 export default function Parents({ inline, focusNumeroH }: { inline?: boolean; focusNumeroH?: string } = {}) {
+  const { tr } = useTraduction()
   const [user, setUser] = useState<UserData | null>(null)
   const [parents, setParents] = useState<ParentLink[]>([])
   const [pendingInvitations, setPendingInvitations] = useState<PendingInvitation[]>([])
@@ -155,14 +157,14 @@ export default function Parents({ inline, focusNumeroH }: { inline?: boolean; fo
         loadMyParents()
       } else alert(data.message || 'Erreur')
     } catch {
-      alert('Erreur réseau')
+      alert(tr("Erreur réseau"))
     } finally {
       setSubmitting(false)
     }
   }
 
   const handleRejectLink = async (linkId: string) => {
-    if (!confirm('Refuser cette demande ? Le parent sera notifié (Désolé).')) return
+    if (!confirm(tr("Refuser cette demande ? Le parent sera notifié (Désolé)."))) return
     setSubmitting(true)
     try {
       const token = getToken()
@@ -176,14 +178,14 @@ export default function Parents({ inline, focusNumeroH }: { inline?: boolean; fo
         loadPendingInvitations()
       } else alert(data.message || 'Erreur')
     } catch {
-      alert('Erreur réseau')
+      alert(tr("Erreur réseau"))
     } finally {
       setSubmitting(false)
     }
   }
 
   const handleLeaveLink = async (linkId: string) => {
-    if (!confirm('Quitter cette liaison ? Vous pourrez vous relier plus tard.')) return
+    if (!confirm(tr("Quitter cette liaison ? Vous pourrez vous relier plus tard."))) return
     setSubmitting(true)
     try {
       const token = getToken()
@@ -197,7 +199,7 @@ export default function Parents({ inline, focusNumeroH }: { inline?: boolean; fo
         loadMyParents()
       } else alert(data.message || 'Erreur')
     } catch {
-      alert('Erreur réseau')
+      alert(tr("Erreur réseau"))
     } finally {
       setSubmitting(false)
     }
@@ -377,7 +379,7 @@ export default function Parents({ inline, focusNumeroH }: { inline?: boolean; fo
 
   // Retirer un de ses souvenirs : sa place dans l'offre gratuite est libérée
   const supprimerSouvenir = async (id: string) => {
-    if (!selectedParent || !confirm("Supprimer ce souvenir ? C'est définitif.")) return
+    if (!selectedParent || !confirm(tr("Supprimer ce souvenir ? C'est définitif."))) return
     try {
       const res = await fetch(`${API_BASE}/api/parent-child/activity/${id}`, {
         method: 'DELETE', headers: { Authorization: `Bearer ${getToken()}` }
@@ -385,7 +387,7 @@ export default function Parents({ inline, focusNumeroH }: { inline?: boolean; fo
       const data = await res.json().catch(() => ({}))
       if (!res.ok || !data.success) alert(data.message || "La suppression n'a pas été enregistrée.")
     } catch {
-      alert("La suppression n'a pas été enregistrée : vérifiez votre connexion.")
+      alert(tr("La suppression n'a pas été enregistrée : vérifiez votre connexion."))
     }
     await loadActivitiesForParent(selectedParent)
   }
@@ -410,7 +412,7 @@ export default function Parents({ inline, focusNumeroH }: { inline?: boolean; fo
       const data = await res.json()
       if (data.success) { setNewActivityContent(''); loadActivitiesForParent(selectedParent) }
       else alert(data.message || 'Erreur')
-    } catch { alert('Erreur réseau') }
+    } catch { alert(tr("Erreur réseau")) }
     finally { setSubmitting(false) }
   }
 
@@ -444,7 +446,7 @@ export default function Parents({ inline, focusNumeroH }: { inline?: boolean; fo
       <div className={`bg-white rounded-xl shadow-sm border border-slate-200 px-5 py-3 mb-4 flex items-center justify-between gap-3 ${focused ? 'hidden' : ''}`}>
         <div className="flex items-center gap-1">
           {!inline && <BoutonRetour forme="sombre" secours="/famille" className="-ml-3" />}
-          <h2 className="text-lg font-bold text-slate-800">👨‍👩‍👦 Mes Parents</h2>
+          <h2 className="text-lg font-bold text-slate-800">{tr("👨‍👩‍👦 Mes Parents")}</h2>
         </div>
       </div>
 
@@ -456,7 +458,7 @@ export default function Parents({ inline, focusNumeroH }: { inline?: boolean; fo
 
       {pendingInvitations.length > 0 && (
         <div className="bg-amber-50 rounded-xl border border-amber-200 p-4 mb-4">
-          <h3 className="text-sm font-bold text-amber-800 mb-3">📩 Invitations reçues</h3>
+          <h3 className="text-sm font-bold text-amber-800 mb-3">{tr("📩 Invitations reçues")}</h3>
           <div className="space-y-3">
             {pendingInvitations.map((inv) => (
               <div key={inv.id} className="flex items-center justify-between bg-white rounded-lg p-4 border border-amber-200">
@@ -479,14 +481,14 @@ export default function Parents({ inline, focusNumeroH }: { inline?: boolean; fo
                     disabled={submitting}
                     className="px-4 py-2 bg-green-600 hover:bg-green-700 disabled:opacity-50 text-white font-medium rounded-lg"
                   >
-                    ✓ Confirmer
+                    {tr("✓ Confirmer")}
                   </button>
                   <button
                     onClick={() => handleRejectLink(inv.id)}
                     disabled={submitting}
                     className="px-4 py-2 bg-red-600 hover:bg-red-700 disabled:opacity-50 text-white font-medium rounded-lg"
                   >
-                    Refuser
+                    {tr("Refuser")}
                   </button>
                 </div>
               </div>
@@ -498,14 +500,14 @@ export default function Parents({ inline, focusNumeroH }: { inline?: boolean; fo
       {parents.length === 0 && pendingInvitations.length === 0 && !userIsAdmin ? (
         <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-12 text-center">
           <p className="text-slate-500 mb-4">
-            Aucun parent lié pour le moment. Vos parents doivent vous ajouter depuis leur page « Mes Enfants » avec leur code de liaison, votre NumeroH et votre numéro maternité.
+            {tr("Aucun parent lié pour le moment. Vos parents doivent vous ajouter depuis leur page « Mes Enfants » avec leur code de liaison, votre NumeroH et votre numéro maternité.")}
           </p>
           <Link
             to="/famille"
             state={{ returnToHub: true }}
             className="inline-block px-6 py-3 bg-emerald-600 hover:bg-emerald-700 text-white font-medium rounded-lg"
           >
-            Retour à Famille
+            {tr("Retour à Famille")}
           </Link>
         </div>
       ) : (
@@ -514,8 +516,8 @@ export default function Parents({ inline, focusNumeroH }: { inline?: boolean; fo
           <div className="mb-4 rounded-xl border border-amber-300 bg-amber-50 p-4 flex items-start gap-3">
             <span className="text-2xl leading-none">👑</span>
             <div>
-              <p className="font-semibold text-amber-800 text-sm">Mode administrateur — aperçu de la page</p>
-              <p className="text-xs text-amber-700 mt-1">Aucun parent lié. Vous voyez l'interface telle que vos clients la verront une fois liés à leurs parents.</p>
+              <p className="font-semibold text-amber-800 text-sm">{tr("Mode administrateur — aperçu de la page")}</p>
+              <p className="text-xs text-amber-700 mt-1">{tr("Aucun parent lié. Vous voyez l'interface telle que vos clients la verront une fois liés à leurs parents.")}</p>
             </div>
           </div>
         )}
@@ -547,7 +549,7 @@ export default function Parents({ inline, focusNumeroH }: { inline?: boolean; fo
                         {link.parent ? `${link.parent.prenom} ${link.parent.nomFamille}` : link.parentNumeroH}
                       </p>
                       <p className="text-sm text-slate-500">
-                        {link.parentType === 'mere' ? 'Maman' : 'Papa'}
+                        {link.parentType === 'mere' ? tr("Maman") : tr("Papa")}
                       </p>
                       <p className="text-xs text-slate-400">{getNumeroHForDisplay(link.parentNumeroH, false)}</p>
                     </div>
@@ -559,7 +561,7 @@ export default function Parents({ inline, focusNumeroH }: { inline?: boolean; fo
                     disabled={submitting}
                     className="text-sm text-red-600 hover:text-red-700 disabled:opacity-50"
                   >
-                    Quitter la liaison
+                    {tr("Quitter la liaison")}
                   </button>
                 </div>
               </div>
@@ -630,7 +632,7 @@ export default function Parents({ inline, focusNumeroH }: { inline?: boolean; fo
                                     </span>
                                   )}
                                 </div>
-                                <p className={`text-[10px] sm:text-[11px] font-extrabold leading-tight text-center line-clamp-2 break-words w-full transition-colors ${isActive ? tile.activeText : 'text-slate-700'}`}>{tile.label}</p>
+                                <p className={`text-[10px] sm:text-[11px] font-extrabold leading-tight text-center line-clamp-2 break-words w-full transition-colors ${isActive ? tile.activeText : 'text-slate-700'}`}>{tr(tile.label)}</p>
                               </button>
                             )
                           })}
@@ -644,8 +646,8 @@ export default function Parents({ inline, focusNumeroH }: { inline?: boolean; fo
                             <div className="flex items-center gap-3 min-w-0">
                               <span className={`w-10 h-10 rounded-xl flex items-center justify-center text-xl ${active.activeBg} text-white flex-shrink-0`}>{active.icon}</span>
                               <div className="min-w-0">
-                                <h4 className="text-base font-bold text-slate-800">{active.label}</h4>
-                                <p className="text-xs text-slate-500">{active.desc}</p>
+                                <h4 className="text-base font-bold text-slate-800">{tr(active.label)}</h4>
+                                <p className="text-xs text-slate-500">{tr(active.desc)}</p>
                               </div>
                             </div>
                             {openSection !== 'notes' && (
@@ -654,7 +656,7 @@ export default function Parents({ inline, focusNumeroH }: { inline?: boolean; fo
                                 onClick={() => setUploaderChapter(openSection as ChapterKey)}
                                 className="flex-shrink-0 flex items-center gap-2 px-4 py-2 bg-green-600 hover:bg-green-700 text-white font-medium rounded-lg text-sm"
                               >
-                                📷 Ajouter
+                                {tr("📷 Ajouter")}
                               </button>
                             )}
                           </div>
@@ -665,13 +667,13 @@ export default function Parents({ inline, focusNumeroH }: { inline?: boolean; fo
                             const items = mediaByChapter[openSection as ChapterKey] ?? []
                             return items.length === 0 ? (
                               <div className="rounded-xl border-2 border-dashed border-slate-300 bg-slate-50 p-10 text-center">
-                                <p className="text-slate-500 text-sm mb-3">Aucun média dans cette section</p>
+                                <p className="text-slate-500 text-sm mb-3">{tr("Aucun média dans cette section")}</p>
                                 <button
                                   type="button"
                                   onClick={() => setUploaderChapter(openSection as ChapterKey)}
                                   className="px-5 py-2.5 bg-green-600 hover:bg-green-700 text-white font-medium rounded-lg text-sm"
                                 >
-                                  🚀 Commencer à partager
+                                  {tr("🚀 Commencer à partager")}
                                 </button>
                               </div>
                             ) : (
@@ -679,7 +681,7 @@ export default function Parents({ inline, focusNumeroH }: { inline?: boolean; fo
                                 {items.map((m) => (
                                   <div key={m.id} className="relative bg-white rounded-xl border border-slate-200 overflow-hidden shadow-sm hover:shadow-md transition-all">
                                     {m.from && m.from === user?.numeroH && (
-                                      <button type="button" onClick={() => supprimerSouvenir(m.id)} aria-label="Supprimer"
+                                      <button type="button" onClick={() => supprimerSouvenir(m.id)} aria-label={tr("Supprimer")}
                                         className="absolute top-1.5 right-1.5 z-10 w-8 h-8 rounded-full bg-black/55 text-white text-sm">🗑</button>
                                     )}
                                     {m.type === 'photo' && <img src={m.url} alt="" className="w-full h-36 object-cover" />}
@@ -702,9 +704,9 @@ export default function Parents({ inline, focusNumeroH }: { inline?: boolean; fo
                                 <table className="min-w-full text-sm">
                                   <thead>
                                     <tr className="bg-slate-50 border-b border-slate-200">
-                                      <th className="px-5 py-3.5 text-left text-xs font-bold text-slate-500 uppercase tracking-wider">Année</th>
-                                      <th className="px-5 py-3.5 text-left text-xs font-bold text-slate-500 uppercase tracking-wider">Note</th>
-                                      <th className="px-5 py-3.5 text-left text-xs font-bold text-slate-500 uppercase tracking-wider">Donné par</th>
+                                      <th className="px-5 py-3.5 text-left text-xs font-bold text-slate-500 uppercase tracking-wider">{tr("Année")}</th>
+                                      <th className="px-5 py-3.5 text-left text-xs font-bold text-slate-500 uppercase tracking-wider">{tr("Note")}</th>
+                                      <th className="px-5 py-3.5 text-left text-xs font-bold text-slate-500 uppercase tracking-wider">{tr("Donné par")}</th>
                                     </tr>
                                   </thead>
                                   <tbody className="divide-y divide-slate-100">
@@ -713,8 +715,8 @@ export default function Parents({ inline, focusNumeroH }: { inline?: boolean; fo
                                         <td colSpan={3} className="px-5 py-12 text-center text-slate-400 text-sm">
                                           <div className="flex flex-col items-center gap-3">
                                             <span className="text-4xl">⭐</span>
-                                            <span>Aucune note pour l&apos;instant.</span>
-                                            <span className="text-xs">Vos parents peuvent vous noter depuis leur espace « Mes Enfants ».</span>
+                                            <span>{tr("Aucune note pour l'instant.")}</span>
+                                            <span className="text-xs">{tr("Vos parents peuvent vous noter depuis leur espace « Mes Enfants ».")}</span>
                                           </div>
                                         </td>
                                       </tr>
@@ -738,7 +740,7 @@ export default function Parents({ inline, focusNumeroH }: { inline?: boolean; fo
                                 </table>
                                 {avg && (
                                   <div className="px-5 py-4 bg-gradient-to-r from-yellow-50 to-amber-50 border-t border-amber-100 flex items-center justify-between">
-                                    <span className="text-sm font-semibold text-slate-600">Note moyenne globale</span>
+                                    <span className="text-sm font-semibold text-slate-600">{tr("Note moyenne globale")}</span>
                                     <span className="text-lg font-extrabold text-yellow-600 bg-white px-4 py-1 rounded-xl shadow-sm border border-yellow-200">{avg} / 5 ★</span>
                                   </div>
                                 )}
@@ -756,7 +758,7 @@ export default function Parents({ inline, focusNumeroH }: { inline?: boolean; fo
             ) : (
               <div className="bg-slate-50 rounded-2xl border-2 border-dashed border-slate-200 p-16 text-center">
                 <div className="w-16 h-16 mx-auto bg-slate-200 rounded-2xl flex items-center justify-center text-3xl mb-4">👨‍👩‍👦</div>
-                <p className="text-slate-500 font-medium">Sélectionnez un parent pour voir les activités partagées.</p>
+                <p className="text-slate-500 font-medium">{tr("Sélectionnez un parent pour voir les activités partagées.")}</p>
               </div>
             )}
 
@@ -764,7 +766,7 @@ export default function Parents({ inline, focusNumeroH }: { inline?: boolean; fo
               <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4" onClick={() => setUploaderChapter(null)}>
                 <div className="bg-white rounded-2xl shadow-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto border border-slate-100" onClick={(e) => e.stopPropagation()}>
                   <div className="flex justify-between items-center p-5 border-b border-slate-100">
-                    <h3 className="text-lg font-bold text-slate-800">📷 Ajouter un média</h3>
+                    <h3 className="text-lg font-bold text-slate-800">{tr("📷 Ajouter un média")}</h3>
                     <button type="button" className="w-8 h-8 flex items-center justify-center rounded-lg text-slate-500 hover:text-slate-700 hover:bg-slate-100 transition-colors text-xl" onClick={() => setUploaderChapter(null)}>✕</button>
                   </div>
                   <div className="p-5"><MediaUploader onClose={() => setUploaderChapter(null)} onUpload={handleAddMedia} /></div>

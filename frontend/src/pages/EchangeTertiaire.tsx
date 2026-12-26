@@ -153,19 +153,19 @@ export default function EchangeTertiaire() {
   const createProduct = async () => {
     try {
       if (!newProduct.title.trim() || !newProduct.price || !newProduct.location.trim()) {
-        alert('Remplissez le titre, le prix et la localisation.');
+        alert(tr("Remplissez le titre, le prix et la localisation."));
         return;
       }
       if (publishMode === 'ecrit' && newProduct.images.length === 0) {
-        alert('Ajoutez au moins une photo.');
+        alert(tr("Ajoutez au moins une photo."));
         return;
       }
       if (publishMode === 'photo_audio' && (!newProduct.photoForAudio || !newProduct.audio30s)) {
-        alert('Ajoutez une photo et enregistrez un message vocal.');
+        alert(tr("Ajoutez une photo et enregistrez un message vocal."));
         return;
       }
       if (publishMode === 'video' && newProduct.videos.length === 0) {
-        alert('Enregistrez une vidéo de présentation.');
+        alert(tr("Enregistrez une vidéo de présentation."));
         return;
       }
 
@@ -204,7 +204,7 @@ export default function EchangeTertiaire() {
         }
       }
     } catch {
-      alert("Erreur de connexion. Vérifiez votre connexion internet et réessayez.");
+      alert(tr("Erreur de connexion. Vérifiez votre connexion internet et réessayez."));
     }
   };
 
@@ -296,7 +296,7 @@ export default function EchangeTertiaire() {
                 }`}
               >
                 <span className="text-2xl">{tab.emoji}</span>
-                <span className="text-center leading-tight">{tab.label}</span>
+                <span className="text-center leading-tight">{tr(tab.label)}</span>
               </button>
             ))}
           </div>
@@ -358,32 +358,32 @@ export default function EchangeTertiaire() {
                 className="w-full px-4 py-3 border-2 border-gray-300 dark:border-gray-600 rounded-xl bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 focus:ring-2 focus:ring-amber-500 focus:border-amber-500">
                 <option value="">{t('echange_tertiaire.choose_category')}</option>
                 <optgroup label={t('echange_tertiaire.optgroup_gros_oeuvre')}>
-                  <option value="Ciment">Ciment</option>
-                  <option value="Fer à béton">Fer à béton</option>
-                  <option value="Tôle">Tôle ondulée / Tôle plate</option>
-                  <option value="Bois / Planches">Bois / Planches</option>
-                  <option value="Parpaing / Brique">Parpaing / Brique</option>
-                  <option value="Sable / Gravier">Sable / Gravier</option>
-                  <option value="Acier / Charpente">Acier / Charpente métallique</option>
+                  <option value="Ciment">{tr("Ciment")}</option>
+                  <option value="Fer à béton">{tr("Fer à béton")}</option>
+                  <option value="Tôle">{tr("Tôle ondulée / Tôle plate")}</option>
+                  <option value="Bois / Planches">{tr("Bois / Planches")}</option>
+                  <option value="Parpaing / Brique">{tr("Parpaing / Brique")}</option>
+                  <option value="Sable / Gravier">{tr("Sable / Gravier")}</option>
+                  <option value="Acier / Charpente">{tr("Acier / Charpente métallique")}</option>
                 </optgroup>
                 <optgroup label={t('echange_tertiaire.optgroup_finition')}>
-                  <option value="Carrelage / Faïence">Carrelage / Faïence</option>
-                  <option value="Peinture / Enduit">Peinture / Enduit</option>
-                  <option value="Porte / Fenêtre">Porte / Fenêtre</option>
-                  <option value="Menuiserie aluminium">Menuiserie aluminium</option>
-                  <option value="Faux plafond">Faux plafond</option>
+                  <option value="Carrelage / Faïence">{tr("Carrelage / Faïence")}</option>
+                  <option value="Peinture / Enduit">{tr("Peinture / Enduit")}</option>
+                  <option value="Porte / Fenêtre">{tr("Porte / Fenêtre")}</option>
+                  <option value="Menuiserie aluminium">{tr("Menuiserie aluminium")}</option>
+                  <option value="Faux plafond">{tr("Faux plafond")}</option>
                 </optgroup>
                 <optgroup label={t('echange_tertiaire.optgroup_plomberie')}>
-                  <option value="Tuyaux PVC">Tuyaux PVC</option>
-                  <option value="Robinetterie">Robinetterie / Sanitaires</option>
-                  <option value="Pompe à eau">Pompe à eau</option>
-                  <option value="Château d'eau">Château d'eau / Réservoir</option>
+                  <option value="Tuyaux PVC">{tr("Tuyaux PVC")}</option>
+                  <option value="Robinetterie">{tr("Robinetterie / Sanitaires")}</option>
+                  <option value="Pompe à eau">{tr("Pompe à eau")}</option>
+                  <option value="Château d'eau">{tr("Château d'eau / Réservoir")}</option>
                 </optgroup>
                 <optgroup label={t('echange_tertiaire.optgroup_electricite')}>
-                  <option value="Câbles électriques">Câbles électriques</option>
-                  <option value="Panneau solaire">Panneau solaire / Onduleur</option>
-                  <option value="Tableau électrique">Tableau / Disjoncteur</option>
-                  <option value="Prises / Interrupteurs">Prises / Interrupteurs</option>
+                  <option value="Câbles électriques">{tr("Câbles électriques")}</option>
+                  <option value="Panneau solaire">{tr("Panneau solaire / Onduleur")}</option>
+                  <option value="Tableau électrique">{tr("Tableau / Disjoncteur")}</option>
+                  <option value="Prises / Interrupteurs">{tr("Prises / Interrupteurs")}</option>
                 </optgroup>
               </select>
             </div>
@@ -398,8 +398,8 @@ export default function EchangeTertiaire() {
                   onChange={(e) => setNewProduct({ ...newProduct, currency: e.target.value })}
                   className="px-4 py-3 border-2 border-gray-300 dark:border-gray-600 rounded-xl bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 focus:ring-2 focus:ring-amber-500 focus:border-amber-500">
                   <option value="FG">FG</option>
-                  <option value="USD">USD</option>
-                  <option value="EUR">EUR</option>
+                  <option value="USD">{tr("USD")}</option>
+                  <option value="EUR">{tr("EUR")}</option>
                 </select>
               </div>
             </div>
@@ -481,7 +481,7 @@ export default function EchangeTertiaire() {
       <div className="mb-4 flex items-center gap-3">
         <span className="text-2xl">{currentTab.emoji}</span>
         <div>
-          <h2 className="text-xl font-bold text-gray-900 dark:text-white">{currentTab.label}</h2>
+          <h2 className="text-xl font-bold text-gray-900 dark:text-white">{tr(currentTab.label)}</h2>
         </div>
       </div>
 
@@ -491,7 +491,7 @@ export default function EchangeTertiaire() {
           <div className="col-span-full text-center py-14 bg-amber-50 dark:bg-amber-900/10 rounded-2xl border border-amber-200 dark:border-amber-800">
             <span className="text-6xl block mb-4">{currentTab.emoji}</span>
             <p className="text-gray-600 dark:text-gray-400 text-lg mb-4">
-              {t('echange_tertiaire.no_ads_before')} <strong>{currentTab.label}</strong> {t('echange_tertiaire.no_ads_after')}
+              {t('echange_tertiaire.no_ads_before')} <strong>{tr(currentTab.label)}</strong> {t('echange_tertiaire.no_ads_after')}
             </p>
             {userData && (
               <button onClick={() => navigate('/echange/publier?secteur=tertiaire')} className="px-6 py-3 bg-amber-600 text-white rounded-xl hover:bg-amber-700">

@@ -1,3 +1,4 @@
+import { useTraduction } from "../i18n/traduction";
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { distanceAuChemin, distanceMetres, libelleDistance, libelleDuree } from "../utils/distance";
 
@@ -62,6 +63,7 @@ function parler(texte: string) {
 const minuscule = (t: string) => t.charAt(0).toLowerCase() + t.slice(1);
 
 export default function LieuRendezVous({ rdvId, nom, position }: { rdvId: string; nom: string; position: PositionPro }) {
+  const { tr } = useTraduction()
   const [moi, setMoi] = useState<{ latitude: number; longitude: number } | null>(null);
   const [erreurGps, setErreurGps] = useState("");
   const [mode, setMode] = useState<Mode>("pied");
@@ -80,7 +82,7 @@ export default function LieuRendezVous({ rdvId, nom, position }: { rdvId: string
 
   // Ma position, suivie tant que l'écran est ouvert
   useEffect(() => {
-    if (!navigator.geolocation) { setErreurGps("Ce téléphone ne permet pas de se localiser."); return; }
+    if (!navigator.geolocation) { setErreurGps(tr("Ce téléphone ne permet pas de se localiser.")); return; }
     const id = navigator.geolocation.watchPosition(
       (p) => { setMoi({ latitude: p.coords.latitude, longitude: p.coords.longitude }); setErreurGps(""); },
       (e) => setErreurGps(e.code === 1
@@ -89,7 +91,7 @@ export default function LieuRendezVous({ rdvId, nom, position }: { rdvId: string
       { enableHighAccuracy: true, maximumAge: 2000, timeout: 30000 },
     );
     return () => navigator.geolocation.clearWatch(id);
-  }, []);
+  }, [tr]);
 
   // L'écran reste allumé pendant le guidage
   useEffect(() => {
@@ -196,14 +198,14 @@ export default function LieuRendezVous({ rdvId, nom, position }: { rdvId: string
 
       <div className="flex items-center gap-3 text-xs text-gray-600">
         <span><span className="inline-block w-2.5 h-2.5 rounded-full bg-emerald-600 mr-1" />{nom}</span>
-        <span><span className="inline-block w-2.5 h-2.5 rounded-full bg-blue-600 mr-1" />Vous</span>
+        <span><span className="inline-block w-2.5 h-2.5 rounded-full bg-blue-600 mr-1" />{tr("Vous")}</span>
         {guidage && restant != null && (
           <span className="ml-auto font-semibold text-gray-800">{libelleDistance(restant)} · {libelleDuree(restant / vitesse)}</span>
         )}
       </div>
 
       {arrive && (
-        <p className="text-base font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-lg px-3 py-2">✅ Vous êtes arrivé(e) chez {nom} !</p>
+        <p className="text-base font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-lg px-3 py-2">{tr("✅ Vous êtes arrivé(e) chez")}{" "}{nom} !</p>
       )}
 
       {!guidage ? (
@@ -212,25 +214,25 @@ export default function LieuRendezVous({ rdvId, nom, position }: { rdvId: string
             {(["pied", "voiture"] as const).map((m) => (
               <button key={m} type="button" onClick={() => setMode(m)}
                 className={`py-2 rounded-lg text-sm font-semibold border-2 ${mode === m ? "border-blue-600 bg-blue-50 text-blue-800" : "border-gray-200 text-gray-600"}`}>
-                {m === "pied" ? "🚶 À pied" : "🚗 Voiture / moto"}
+                {m === "pied" ? tr("🚶 À pied") : tr("🚗 Voiture / moto")}
               </button>
             ))}
           </div>
           <button type="button" onClick={() => void demarrer()} disabled={calcul || !moi}
             className="w-full py-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold disabled:opacity-60">
-            {calcul ? "Calcul du chemin…" : !moi ? "Recherche de votre position…" : "🧭 Me guider jusqu'au lieu"}
+            {calcul ? tr("Calcul du chemin…") : !moi ? tr("Recherche de votre position…") : tr("🧭 Me guider jusqu'au lieu")}
           </button>
           {distanceDirecte != null && !arrive && (
-            <p className="text-xs text-gray-500">À vol d'oiseau : {libelleDistance(distanceDirecte)}.</p>
+            <p className="text-xs text-gray-500">{tr("À vol d'oiseau :")}{" "}{libelleDistance(distanceDirecte)}.</p>
           )}
         </div>
       ) : (
         <div className="flex flex-wrap gap-2">
           <button type="button" onClick={() => setVoix((v) => !v)} className="flex-1 py-2.5 rounded-lg bg-gray-100 text-sm font-semibold">
-            {voix ? "🔊 Voix activée" : "🔇 Voix coupée"}
+            {voix ? tr("🔊 Voix activée") : tr("🔇 Voix coupée")}
           </button>
           <button type="button" onClick={arreter} className="flex-1 py-2.5 rounded-lg bg-red-50 text-red-700 border border-red-200 text-sm font-semibold">
-            ✕ Arrêter le guidage
+            {tr("✕ Arrêter le guidage")}
           </button>
         </div>
       )}
@@ -239,12 +241,12 @@ export default function LieuRendezVous({ rdvId, nom, position }: { rdvId: string
       {erreurGps && <p className="text-xs text-amber-700">{erreurGps}</p>}
 
       {position.repere && (
-        <p className="text-sm text-gray-800 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2">🧭 <strong>Repère :</strong> {position.repere}</p>
+        <p className="text-sm text-gray-800 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2">🧭 <strong>{tr("Repère :")}</strong> {position.repere}</p>
       )}
       {position.photoFacade && (
         <figure>
           <img src={position.photoFacade} alt={`Façade de ${nom}`} className="w-full max-h-56 object-cover rounded-xl border border-gray-200" />
-          <figcaption className="text-xs text-gray-500 mt-1">La façade de l'établissement</figcaption>
+          <figcaption className="text-xs text-gray-500 mt-1">{tr("La façade de l'établissement")}</figcaption>
         </figure>
       )}
     </div>
