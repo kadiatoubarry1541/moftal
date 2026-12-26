@@ -4,10 +4,11 @@ import type { Lot } from "./type";
 
 const modules = import.meta.glob<{ default: Lot }>("./lot*.ts", { eager: true });
 
-const LANGUES = ["en", "ar", "man", "pul"] as const;
-export const LOTS: Record<string, Record<string, string>> = { en: {}, ar: {}, man: {}, pul: {} };
-for (const m of Object.values(modules)) {
-  for (const [fr, trad] of Object.entries(m.default)) {
-    LANGUES.forEach((l, i) => { if (trad[i]) LOTS[l][fr] = trad[i]; });
+/** « texte français » → traduction, pour une langue (0 anglais, 1 arabe, 2 mandingue, 3 pular). */
+export function lotsDe(langue: 0 | 1 | 2 | 3): Record<string, string> {
+  const dico: Record<string, string> = {};
+  for (const m of Object.values(modules)) {
+    for (const [fr, trad] of Object.entries(m.default)) if (trad[langue]) dico[fr] = trad[langue];
   }
+  return dico;
 }

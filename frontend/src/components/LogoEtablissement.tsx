@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { getPhotoUrl } from "../utils/auth";
 
 // Logo d'un établissement, tel qu'il a été choisi (obligatoire à l'inscription et
 // enregistré en base) : affiché en entier, jamais coupé, sur fond blanc.
@@ -40,7 +41,10 @@ export default function LogoEtablissement({ src, name, type, fontSize = 22, colo
     >
       {avecLogo ? (
         <img
-          src={src!}
+          // Logo servi par notre serveur : adresse complète ; tout le reste est affiché tel quel
+          src={src!.startsWith("/api/") ? getPhotoUrl(src)! : src!}
+          loading="lazy"
+          decoding="async"
           alt={name ? `Logo ${name}` : "Logo"}
           onError={() => setEchec(true)}
           style={{ width: "100%", height: "100%", objectFit: "contain", display: "block" }}

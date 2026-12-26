@@ -6,25 +6,25 @@
  *
  * Cas traités :
  *   J-3  → Email "Votre abonnement expire dans 3 jours"
- *   J+0  → Email "Coupure dans 24h" + passage du compte en 'overdue'
- *   Blocage définitif ('blocked') :
- *     - Vendeurs Échange (moftal_vendor) : J+1, aucun délai de grâce —
- *       ils doivent payer chaque mois, bloqués dès qu'ils ne payent pas.
- *     - Tous les autres comptes pro (Visibilité / Gestion Interne) : seulement
- *       après 3 MOIS sans paiement (délai de grâce), qu'il s'agisse de la fin
- *       de l'essai gratuit ou de la fin d'une période payée.
+ *   J+0  → compte 'overdue' : il reste visible et reçoit des demandes, mais le pro
+ *          n'accède plus à ses données jusqu'au paiement (e-mail + notification)
+ *   +3 mois sans paiement → l'admin est prévenu. Le code ne bloque JAMAIS un
+ *          compte : c'est l'admin, et lui seul, qui décide.
  */
 
 import { Op } from 'sequelize';
 import ProfessionalAccount from '../models/ProfessionalAccount.js';
 import User from '../models/User.js';
+import Notification from '../models/Notification.js';
+import Professor from '../models/Professor.js';
 import { GRACE_MOIS_VISIBILITE } from '../middleware/gestionAccessGuard.js';
 import { sequelize } from '../config/database.js';
 import {
   sendSubscriptionExpiringSoonEmail,
   sendSubscriptionCutoffWarningEmail,
-  sendSubscriptionExpiredEmail,
 } from './emailService.js';
+
+const ADMIN_NUMERO_H = 'G7C7P7R7E7F7 7';
 
 // ─── Utilitaire : début et fin d'une journée ─────────────────────────────────
 
@@ -56,13 +56,6 @@ async function premiereFoisAujourdhui() {
     `INSERT INTO taches_quotidiennes (nom, jour) VALUES ('abonnements', CURRENT_DATE) ON CONFLICT DO NOTHING RETURNING nom`
   );
   return lignes.length > 0;
-}
-
-function finDeGrace(validUntil, account) {
-  const fin = new Date(validUntil);
-  if (account.type === 'moftal_vendor') fin.setDate(fin.getDate() + 1);
-  else fin.setMonth(fin.getMonth() + GRACE_MOIS_VISIBILITE);
-  return fin;
 }
 
 // Jour déjà traité par ce serveur : retenu en mémoire, pour ne pas réveiller la
@@ -102,6 +95,7 @@ export async function runSubscriptionCheck() {
         proEmail,
         proName,
         expiresAt: account.subscriptionValidUntil,
+        resteOuvert: true,
       }).catch(err => console.error(`[J-3] ${account.name}:`, err.message));
       console.log(`  ⏰ J-3 → ${account.name} (${proEmail})`);
     }
@@ -123,69 +117,52 @@ export async function runSubscriptionCheck() {
       // Marquer comme 'overdue'
       await account.update({ subscriptionStatus: 'overdue' });
 
+      await Notification.createNotification({
+        recipientNumeroH: account.ownerNumeroH,
+        type: 'subscription_expired',
+        title: account.isTrial ? 'Essai gratuit terminé' : 'Abonnement terminé',
+        message: `« ${account.name} » reste visible et reçoit toujours des demandes. Réglez votre abonnement pour les voir et retrouver vos données : tout est gardé.`,
+        relatedId: account.id,
+        url: '/mes-comptes-pro',
+      }).catch((e) => console.error('Notification abonnement :', e.message));
+
       if (!proEmail) continue;
       sendSubscriptionCutoffWarningEmail({
         proEmail,
         proName,
         expiredAt: account.subscriptionValidUntil,
-        coupureLe: finDeGrace(account.subscriptionValidUntil, account),
       }).catch(err => console.error(`[J+0 overdue] ${account.name}:`, err.message));
-      console.log(`  🚨 Coupure 24h → ${account.name} (${proEmail})`);
+      console.log(`  ⚠️ Abonnement terminé → ${account.name} (${proEmail})`);
     }
 
-    // ── 3a. Vendeurs Échange en 'overdue' depuis hier → bloqués immédiatement ──
-    // (aucun délai de grâce : ils doivent payer chaque mois pour publier)
-    const { start: twoDaysAgoStart, end: twoDaysAgoEnd } = dayRange(-2);
-    const toBlockVendeurs = await ProfessionalAccount.findAll({
-      where: {
-        type: 'moftal_vendor',
-        subscriptionStatus: 'overdue',
-        subscriptionValidUntil: { [Op.lt]: twoDaysAgoEnd },
-      },
+    // ── 3. Trois mois d'impayé atteints depuis hier → l'admin est prévenu ─────
+    const limite = new Date();
+    limite.setMonth(limite.getMonth() - GRACE_MOIS_VISIBILITE);
+    const veille = new Date(limite.getTime() - 24 * 60 * 60 * 1000);
+    const troisMois = await ProfessionalAccount.findAll({
+      where: { subscriptionStatus: 'overdue', subscriptionValidUntil: { [Op.gt]: veille, [Op.lte]: limite } },
     });
-
-    for (const account of toBlockVendeurs) {
-      await account.update({ subscriptionStatus: 'blocked' });
-
-      const { proEmail, proName } = await resolveProEmail(account);
-      if (!proEmail) continue;
-      sendSubscriptionExpiredEmail({
-        proEmail,
-        proName,
-        expiredAt: account.subscriptionValidUntil,
-      }).catch(err => console.error(`[blocked vendeur] ${account.name}:`, err.message));
-      console.log(`  ❌ Bloqué (vendeur, sans délai) → ${account.name} (${proEmail})`);
+    const profs = (debut, fin) => Professor.findAll({ where: { isActive: true, subscriptionValidUntil: { [Op.gt]: debut, [Op.lte]: fin } } });
+    for (const p of await profs(new Date(Date.now() - 24 * 60 * 60 * 1000), new Date())) {
+      await Notification.createNotification({
+        recipientNumeroH: p.numeroH || p.createdBy,
+        type: 'subscription_expired',
+        title: 'Abonnement professeur terminé',
+        message: 'Votre fiche reste visible et reçoit toujours des demandes. Réglez votre abonnement dans Éducation → Professeurs disponibles pour les voir : tout est gardé.',
+      }).catch((e) => console.error('Notification professeur :', e.message));
+    }
+    troisMois.push(...await profs(veille, limite));
+    if (troisMois.length) {
+      await Notification.createNotification({
+        recipientNumeroH: ADMIN_NUMERO_H,
+        type: 'impaye_3_mois',
+        title: "⏰ 3 mois d'impayé : à vous de décider",
+        message: `${troisMois.map((c) => c.name).slice(0, 10).join(', ')}${troisMois.length > 10 ? '…' : ''}. Leur accès est déjà limité ; vous pouvez les bloquer depuis l'administration.`,
+        url: '/admin',
+      }).catch((e) => console.error('Notification admin :', e.message));
     }
 
-    // ── 3b. Visibilité / Gestion Interne : bloqués seulement après 3 MOIS ─────
-    // sans paiement (délai de grâce), comptés depuis la fin de l'essai gratuit
-    // ou depuis la fin de la dernière période payée.
-    const graceCutoff = new Date();
-    graceCutoff.setMonth(graceCutoff.getMonth() - GRACE_MOIS_VISIBILITE);
-
-    const toBlockAutres = await ProfessionalAccount.findAll({
-      where: {
-        type: { [Op.ne]: 'moftal_vendor' },
-        subscriptionStatus: 'overdue',
-        subscriptionValidUntil: { [Op.lt]: graceCutoff },
-      },
-    });
-
-    for (const account of toBlockAutres) {
-      await account.update({ subscriptionStatus: 'blocked' });
-
-      const { proEmail, proName } = await resolveProEmail(account);
-      if (!proEmail) continue;
-      sendSubscriptionExpiredEmail({
-        proEmail,
-        proName,
-        expiredAt: account.subscriptionValidUntil,
-      }).catch(err => console.error(`[blocked] ${account.name}:`, err.message));
-      console.log(`  ❌ Bloqué (3 mois d'impayé) → ${account.name} (${proEmail})`);
-    }
-
-    const toBlock = [...toBlockVendeurs, ...toBlockAutres];
-    const total = expiringSoon.length + expiredYesterday.length + toBlock.length;
+    const total = expiringSoon.length + expiredYesterday.length + troisMois.length;
     console.log(`  ✅ Vérification terminée — ${total} compte(s) traité(s)\n`);
   } catch (err) {
     console.error('❌ [SubscriptionChecker] Erreur :', err.message);

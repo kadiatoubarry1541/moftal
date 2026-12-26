@@ -39,13 +39,16 @@ interface GestionTenant {
 }
 
 interface ProSectionProps {
-  type: "clinic" | "security_agency" | "journalist" | "enterprise" | "school" | "supplier" | "scientist" | "ngo" | "broker" | "restaurant" | "transport" | "commerce" | "vendor" | "producer" | "artisan" | "beauty" | "mosque" | "madrasa" | "mairie" | "reseau" | "lawyer" | "legal_advisor";
+  type: "clinic" | "health_worker" | "security_agency" | "journalist" | "enterprise" | "school" | "supplier" | "scientist" | "ngo" | "broker" | "restaurant" | "transport" | "commerce" | "vendor" | "producer" | "artisan" | "beauty" | "mosque" | "madrasa" | "mairie" | "reseau" | "lawyer" | "legal_advisor";
   title: string;
   icon: string;
   description: string;
   /** Ne pas afficher le message "Aucun X disponible" quand la liste est vide */
   hideEmptyMessage?: boolean;
 }
+
+// Les madrasas sont réunies avec les écoles
+const typesDe = (type: string) => (type === "school" ? ["school", "madrasa"] : [type]);
 
 export default function ProSection({ type, title, icon, description, hideEmptyMessage }: ProSectionProps) {
   const navigate = useNavigate();
@@ -62,7 +65,7 @@ export default function ProSection({ type, title, icon, description, hideEmptyMe
   const [distances, setDistances] = useState<Record<string, number>>({});
 
   const accounts = useMemo(() => sortByProximity(avecDistances(rawAccounts, distances), userGeo), [rawAccounts, distances, userGeo]);
-  const vitrinePath = GESTION_VITRINE_PATHS[type];
+  const vitrineDe = (t: GestionTenant) => GESTION_VITRINE_PATHS[t.type] || GESTION_VITRINE_PATHS[type];
 
   // eslint-disable-next-line react-hooks/exhaustive-deps -- relancé seulement quand ces valeurs changent (voulu)
   useEffect(() => { loadAccounts(); loadTenants(); }, [type]);
@@ -73,7 +76,7 @@ export default function ProSection({ type, title, icon, description, hideEmptyMe
         setUserGeo(prev => ({ ...prev, coords }));
         setGpsActive(true);
         // Distances approchées des établissements (le point exact reste privé)
-        void chargerDistancesPros(coords, type).then(setDistances);
+        void Promise.all(typesDe(type).map(t => chargerDistancesPros(coords, t))).then(d => setDistances(Object.assign({}, ...d)));
       }
     });
   }, [type]);
@@ -81,9 +84,9 @@ export default function ProSection({ type, title, icon, description, hideEmptyMe
   const loadAccounts = async () => {
     setLoading(true);
     try {
-      const res = await fetch(`${API_BASE}/api/professionals/approved?type=${type}`);
-      const data = await res.json();
-      if (data.success) setRawAccounts((data.accounts || []).map(avecLibellesServices));
+      const listes = await Promise.all(typesDe(type).map(t =>
+        fetch(`${API_BASE}/api/professionals/approved?type=${t}`).then(r => r.json())));
+      if (listes.some(d => d.success)) setRawAccounts(listes.flatMap(d => d.accounts || []).map(avecLibellesServices));
     } catch (error) {
       console.error("Erreur:", error);
     } finally {
@@ -95,9 +98,9 @@ export default function ProSection({ type, title, icon, description, hideEmptyMe
   // leur site vitrine, jusqu'ici invisible du public, apparaît ici aussi.
   const loadTenants = async () => {
     try {
-      const res = await fetch(`${API_BASE}/api/pro-public/list/${type}`);
-      const data = await res.json();
-      if (data.success) setTenants(data.tenants || []);
+      const listes = await Promise.all(typesDe(type).map(t =>
+        fetch(`${API_BASE}/api/pro-public/list/${t}`).then(r => r.json())));
+      setTenants(listes.flatMap(d => d.tenants || []));
     } catch (error) {
       console.error("Erreur:", error);
     }
@@ -184,14 +187,14 @@ export default function ProSection({ type, title, icon, description, hideEmptyMe
       ) : (
         <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,21rem),1fr))] gap-4">
           {/* Espaces Gestion Interne — entreprises abonnées, leur site vitrine complet */}
-          {vitrinePath && filteredTenants.map((t) => (
+          {filteredTenants.filter(vitrineDe).map((t) => (
             <div key={t.tenant_code} className="bg-white dark:bg-gray-800 rounded-2xl shadow-sm ring-1 ring-indigo-200 dark:ring-indigo-800 overflow-hidden hover:shadow-lg transition-shadow flex flex-wrap sm:flex-nowrap content-start">
               <div className="contents sm:flex sm:flex-col sm:items-stretch sm:w-40 bg-gray-50 dark:bg-gray-800 flex-shrink-0">
                 <div className="relative w-20 h-20 mt-3 ms-3 rounded-xl overflow-hidden sm:w-full sm:h-32 sm:m-0 sm:rounded-none bg-gray-100 dark:bg-gray-700 flex-shrink-0">
                   <LogoEtablissement src={t.logo_url} name={t.name} type={t.type} fontSize={40} />
                 </div>
                 <button
-                  onClick={() => navigate(`/${vitrinePath}/${t.tenant_code}`)}
+                  onClick={() => navigate(`/${vitrineDe(t)}/${t.tenant_code}`)}
                   className="order-last grow mx-2 mb-3 sm:order-none sm:grow-0 sm:mt-2 sm:mx-1 sm:mb-2 flex items-center justify-center gap-1 min-h-[32px] px-2 py-1 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold rounded-xl transition-colors"
                 >
                   {tr("🌐 Voir le site")}
@@ -235,9 +238,9 @@ export default function ProSection({ type, title, icon, description, hideEmptyMe
                   <div className="relative w-20 h-20 mt-3 ms-3 rounded-xl overflow-hidden sm:w-full sm:h-32 sm:m-0 sm:rounded-none bg-gray-100 dark:bg-gray-700 flex-shrink-0">
                     <LogoEtablissement src={pro.photo || site?.logo_url} name={pro.name} type={pro.type || type} fontSize={40} />
                   </div>
-                  {site && vitrinePath && (
+                  {site && vitrineDe(site) && (
                     <button
-                      onClick={() => navigate(`/${vitrinePath}/${site.tenant_code}`)}
+                      onClick={() => navigate(`/${vitrineDe(site)}/${site.tenant_code}`)}
                       className="order-last grow mx-2 mb-3 sm:order-none sm:grow-0 sm:mt-2 sm:mx-1 sm:mb-0 flex items-center justify-center gap-1 min-h-[32px] px-2 py-1 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold rounded-xl transition-colors"
                     >
                       {tr("🌐 Voir le site")}

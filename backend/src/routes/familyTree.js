@@ -19,6 +19,7 @@ import { notifierNouveauMessage } from '../services/notificationMessages.js';
 import { arbresDe, arbrePrincipal, membresDeMaFamille, salonsFamille, salonsPersonnes } from '../utils/familleArbre.js';
 import { priveDepuisFichier } from '../services/mediasPrives.js';
 import { accesFamilleConjoint, JOURS_ACCES_COMPLET_CONJOINT, estProcheConfirme, relationsConfirmees, refusGenreParent, autreParentConfirme, refusDeuxiemeParent, sontCoParents, lienDeclare } from '../utils/liensFamille.js';
+import { lirePersonne } from '../utils/lirePersonne.js';
 
 /** Comparaison insensible à la casse pour un NuméroH saisi à la main
  *  (père/mère) — évite qu'une différence de casse ou d'espace empêche
@@ -433,10 +434,7 @@ router.get('/pending-confirmations', async (req, res) => {
     // Récupérer les informations des enfants
     const confirmationsWithChildren = await Promise.all(
       confirmations.map(async (conf) => {
-        const child = await User.findOne({
-          where: { numeroH: conf.childNumeroH },
-          attributes: ['numeroH', 'prenom', 'nomFamille', 'dateNaissance', 'photo']
-        });
+        const child = await lirePersonne(conf.childNumeroH, ['numeroH', 'prenom', 'nomFamille', 'dateNaissance', 'photo']);
         return {
           ...conf.toJSON(),
           child

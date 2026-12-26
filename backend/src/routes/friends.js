@@ -1,3 +1,4 @@
+import { uneSeuleFois } from '../utils/uneSeuleFois.js';
 import express from 'express';
 import multer from 'multer';
 import { Op } from 'sequelize';
@@ -19,6 +20,7 @@ import { OFFRES_GALERIES, coutVideo, resumeOffre, placeDansGalerie, refusOffre }
 import { notifierNouveauMessage } from '../services/notificationMessages.js';
 import { estCompteAdmin, sansComptesAdmin } from '../utils/compteAdmin.js';
 import { normalizeLoc, getImmediateFamilyNumeroHs, findMyFamilyTree, findMyQuartierGroups, liensDe, lienAvec, LIEN_MESSAGE } from '../utils/liens.js';
+import { lirePersonne } from '../utils/lirePersonne.js';
 
 // Upload en mémoire — jamais sur le disque du serveur — puis envoyé vers le stockage cloud.
 const uploadFriendMedia = multer({ storage: multer.memoryStorage(), limits: { fileSize: 50 * 1024 * 1024 } });
@@ -29,7 +31,8 @@ const router = express.Router();
 router.use(authenticate);
 
 // Crée la table friend_messages si elle n'existe pas (dev ET production)
-async function ensureFriendMessagesTable() {
+export async function ensureFriendMessagesTable() {
+  return uneSeuleFois('friends:ensureFriendMessagesTable', async () => {
   try {
     await sequelize.query(`
       CREATE TABLE IF NOT EXISTS "friend_messages" (
@@ -47,7 +50,9 @@ async function ensureFriendMessagesTable() {
     await sequelize.query(`CREATE INDEX IF NOT EXISTS idx_fm_link ON "friend_messages" ("link_id");`).catch(() => {});
   } catch (err) {
     console.warn('⚠️ ensureFriendMessagesTable:', err.message);
+    throw err; // réessayé à la prochaine requête
   }
+  }).catch(() => {});
 }
 
 /** Vérifie que l'utilisateur fait bien partie de cette amitié. */
@@ -74,6 +79,9 @@ async function lienAvecPersonne(moi, numeroH) {
 // du même sexe ; l'amitié devient précieuse quand les deux l'ont activé.
 const MAX_PRECIEUX = 10;
 
+/** Ce qu'une liste d'amis ou de demandes montre d'une personne (rôle : pour écarter l'administration). */
+const CHAMPS_AMI = ['numeroH', 'role', 'prenom', 'nomFamille', 'photo', 'genre', 'activite1', 'vitrinePhoto1', 'vitrinePhoto2', 'vitrineVideo'];
+
 /** Même sexe, connu des deux côtés (HOMME/FEMME). */
 function memeSexe(a, b) {
   const ga = String(a?.genre || '').toUpperCase();
@@ -96,6 +104,7 @@ async function estAmitiePrecieuse(friend) {
 }
 
 async function ensureFriendSouvenirsTable() {
+  return uneSeuleFois('friends:ensureFriendSouvenirsTable', async () => {
   try {
     await sequelize.query(`
       CREATE TABLE IF NOT EXISTS "friend_souvenirs" (
@@ -110,7 +119,9 @@ async function ensureFriendSouvenirsTable() {
     `);
   } catch (err) {
     console.warn('⚠️ ensureFriendSouvenirsTable:', err.message);
+    throw err; // réessayé à la prochaine requête
   }
+  }).catch(() => {});
 }
 
 /**
@@ -239,7 +250,7 @@ router.get('/list', async (req, res) => {
           ? friendship.friendNumeroH
           : friendship.userNumeroH;
 
-        const friendUser = await User.findByNumeroH(friendNumeroH);
+        const friendUser = await lirePersonne(friendNumeroH, CHAMPS_AMI);
         // Compte de l'administration : 100 % isolé, jamais montré à un membre
         if (estCompteAdmin(friendUser)) return null;
         const precieux = precieuxVuPar(friendship, numeroH);
@@ -296,7 +307,7 @@ router.get('/requests', async (req, res) => {
     // Enrichir avec les infos de l'expéditeur si fromUserName manquant
     const enriched = await Promise.all(requests.map(async (r) => {
       const data = r.toJSON();
-      const sender = await User.findByNumeroH(data.fromUser);
+      const sender = await lirePersonne(data.fromUser, CHAMPS_AMI);
       // Compte de l'administration : jamais montré à un membre
       if (estCompteAdmin(sender)) return null;
       if (!data.fromUserName && sender) {
@@ -456,7 +467,7 @@ router.post('/respond-request', async (req, res) => {
           friendNumeroH: request.toUser,
           status: 'accepted',
           origine: 'invitation',
-          requestedAt: request.createdAt,
+          requestedAt: request.created_at,
           acceptedAt: new Date(),
           mutualFriends: 0,
           commonInterests: []
@@ -928,34 +939,6 @@ router.post('/messages', async (req, res) => {
     res.status(500).json({ success: false, message: 'Erreur serveur' });
   }
 });
-
-/**
- * Message d'un établissement à un client (rappel de rendez-vous, de frais, de loyer…) :
- * il arrive dans la messagerie Moftal, et le client peut répondre au même endroit.
- */
-export async function envoyerDansMessagerie(expediteur, numeroHDestinataire, contenu) {
-  await ensureFriendMessagesTable();
-  const moi = expediteur.numeroH;
-  const entreNous = {
-    [Op.or]: [
-      { userNumeroH: moi, friendNumeroH: numeroHDestinataire },
-      { userNumeroH: numeroHDestinataire, friendNumeroH: moi }
-    ]
-  };
-  const friend = await Friend.findOne({ where: entreNous }) || await Friend.create({
-    userNumeroH: moi,
-    friendNumeroH: numeroHDestinataire,
-    status: 'accepted',
-    origine: 'messagerie',
-    acceptedAt: new Date()
-  });
-  const msg = await FriendMessage.create({ linkId: friend.id, numeroH: moi, messageType: 'text', category: 'information', content: contenu });
-  const msgData = { ...msg.toJSON(), authorName: [expediteur.prenom, expediteur.nomFamille].filter(Boolean).join(' ') };
-  const io = getIO();
-  if (io) io.to(`friend-${friend.id}`).emit('friend-message', msgData);
-  notifierNouveauMessage({ destinataires: [numeroHDestinataire], expediteur, convKey: `friend:${friend.id}`, message: msg });
-  return msgData;
-}
 
 // POST /api/friends/messages/upload — photo/vidéo/audio (≤30s côté client)
 router.post('/messages/upload', uploadFriendMedia.single('media'), async (req, res) => {

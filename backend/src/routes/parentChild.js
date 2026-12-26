@@ -1,3 +1,4 @@
+import { uneSeuleFois } from '../utils/uneSeuleFois.js';
 import express from 'express';
 import multer from 'multer';
 import { authenticate } from '../middleware/auth.js';
@@ -20,6 +21,7 @@ import { OFFRES_GALERIES, coutVideo, genreMedia, resumeOffre, placeDansGalerie, 
 import CoupleLink from '../models/CoupleLink.js';
 import EnfantSansCompte from '../models/EnfantSansCompte.js';
 import { relationsConfirmees, refusGenreParent, estDeMaFamilleElargie, autreParentConfirme, refusDeuxiemeParent, sontCoParents, lienDeclare } from '../utils/liensFamille.js';
+import { lirePersonne } from '../utils/lirePersonne.js';
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 import {
@@ -40,6 +42,7 @@ setTimeout(() => { ensureTableFiches().catch((e) => console.warn('⚠️ enfants
 
 // Crée la table parent_child_activities si elle n'existe pas (dev ET production)
 async function ensureParentChildActivityTable() {
+  return uneSeuleFois('parentChild:ensureParentChildActivityTable', async () => {
   try {
     await sequelize.query(`
       CREATE TABLE IF NOT EXISTS "parent_child_activities" (
@@ -61,11 +64,14 @@ async function ensureParentChildActivityTable() {
     await sequelize.query(`ALTER TABLE "parent_child_activities" ALTER COLUMN "media_url" TYPE TEXT;`).catch(() => {});
   } catch (err) {
     console.warn('⚠️ ensureParentChildActivityTable:', err.message);
+    throw err; // réessayé à la prochaine requête
   }
+  }).catch(() => {});
 }
 
 // Crée la table parent_child_messages si elle n'existe pas (dev ET production)
 async function ensureParentChildMessagesTable() {
+  return uneSeuleFois('parentChild:ensureParentChildMessagesTable', async () => {
   try {
     await sequelize.query(`
       CREATE TABLE IF NOT EXISTS "parent_child_messages" (
@@ -83,7 +89,9 @@ async function ensureParentChildMessagesTable() {
     await sequelize.query(`CREATE INDEX IF NOT EXISTS idx_pcm_link ON "parent_child_messages" ("link_id");`).catch(() => {});
   } catch (err) {
     console.warn('⚠️ ensureParentChildMessagesTable:', err.message);
+    throw err; // réessayé à la prochaine requête
   }
+  }).catch(() => {});
 }
 
 /**
@@ -328,10 +336,7 @@ router.get('/pending-invitations', async (req, res) => {
     const links = await ParentChildLink.getPendingInvitationsForChild(user.numeroH);
     const withParent = await Promise.all(
       links.map(async (link) => {
-        const parent = await User.findOne({
-          where: { numeroH: link.parentNumeroH },
-          attributes: ['numeroH', 'prenom', 'nomFamille', 'photo', 'genre']
-        });
+        const parent = await lirePersonne(link.parentNumeroH, ['numeroH', 'prenom', 'nomFamille', 'photo', 'genre']);
         return { ...link.toJSON(), parent };
       })
     );
@@ -342,10 +347,7 @@ router.get('/pending-invitations', async (req, res) => {
     });
     const withChild = await Promise.all(
       demandesEnfants.map(async (link) => {
-        const child = await User.findOne({
-          where: { numeroH: link.childNumeroH },
-          attributes: ['numeroH', 'prenom', 'nomFamille', 'photo', 'genre']
-        });
+        const child = await lirePersonne(link.childNumeroH, ['numeroH', 'prenom', 'nomFamille', 'photo', 'genre']);
         // `parent` = la personne qui demande (affichage), `child` pour plus de clarté
         return { ...link.toJSON(), demandeDeLEnfant: true, child, parent: child };
       })
@@ -359,10 +361,7 @@ router.get('/pending-invitations', async (req, res) => {
       demandesArbre
         .filter((c) => !dejaListes.has(`${c.childNumeroH}|${c.parentType}`))
         .map(async (c) => {
-          const child = await User.findOne({
-            where: { numeroH: c.childNumeroH },
-            attributes: ['numeroH', 'prenom', 'nomFamille', 'photo', 'genre']
-          });
+          const child = await lirePersonne(c.childNumeroH, ['numeroH', 'prenom', 'nomFamille', 'photo', 'genre']);
           return child ? {
             id: c.id, parentNumeroH: c.parentNumeroH, childNumeroH: c.childNumeroH, parentType: c.parentType,
             status: 'pending', demandeDeLEnfant: true, demandeArbre: true, child, parent: child
@@ -519,10 +518,7 @@ router.get('/pending-sent', async (req, res) => {
     const links = await ParentChildLink.getPendingSentByParent(user.numeroH);
     const withChild = await Promise.all(
       links.map(async (link) => {
-        const child = await User.findOne({
-          where: { numeroH: link.childNumeroH },
-          attributes: ['numeroH', 'prenom', 'nomFamille', 'photo', 'genre']
-        });
+        const child = await lirePersonne(link.childNumeroH, ['numeroH', 'prenom', 'nomFamille', 'photo', 'genre']);
         return { ...link.toJSON(), child };
       })
     );
@@ -559,10 +555,7 @@ router.get('/my-children', async (req, res) => {
           if (!fiche) return null;
           return { ...link.toJSON(), child: ficheCommeMembre(fiche, { avecPapiers: true }), sansCompte: true, activitiesCount: 0 };
         }
-        const child = await User.findOne({
-          where: { numeroH: link.childNumeroH },
-          attributes: ['numeroH', 'prenom', 'nomFamille', 'dateNaissance', 'photo', 'genre']
-        });
+        const child = await lirePersonne(link.childNumeroH, ['numeroH', 'prenom', 'nomFamille', 'dateNaissance', 'photo', 'genre']);
         const activities = await ParentChildActivity.getActivitiesForPair(link.parentNumeroH, link.childNumeroH);
         const ficheFusionnee = fusionnees.find((f) => f.fusionneAvec === link.childNumeroH);
         return {
@@ -627,10 +620,7 @@ router.get('/children-of/:numeroH', async (req, res) => {
           if (!fiche || (fiche.estVivant && !famille)) return null;
           return { ...ficheCommeMembre(fiche), linkId: link.id, parentNumeroH: numeroH, autreParentNumeroH: autresParents.get(link.childNumeroH) || null };
         }
-        const child = await User.findOne({
-          where: { numeroH: link.childNumeroH },
-          attributes: ['numeroH', 'prenom', 'nomFamille', 'genre', 'dateNaissance', 'photo', 'type']
-        });
+        const child = await lirePersonne(link.childNumeroH, ['numeroH', 'prenom', 'nomFamille', 'genre', 'dateNaissance', 'photo', 'type']);
         return child ? { ...await marquerDecede(child.toJSON()), linkId: link.id, parentNumeroH: numeroH, autreParentNumeroH: autresParents.get(link.childNumeroH) || null } : null;
       })
     );
@@ -680,10 +670,7 @@ router.get('/parents-of/:numeroH', async (req, res) => {
     });
     const parents = await Promise.all(
       links.map(async (link) => {
-        const parent = await User.findOne({
-          where: { numeroH: link.parentNumeroH },
-          attributes: ['numeroH', 'prenom', 'nomFamille', 'genre', 'dateNaissance', 'photo', 'type']
-        });
+        const parent = await lirePersonne(link.parentNumeroH, ['numeroH', 'prenom', 'nomFamille', 'genre', 'dateNaissance', 'photo', 'type']);
         return parent ? { ...await marquerDecede(parent.toJSON()), linkId: link.id, parentType: link.parentType, childNumeroH: numeroH } : null;
       })
     );
@@ -708,10 +695,7 @@ router.get('/my-parents', async (req, res) => {
 
     const parentsWithDetails = await Promise.all(
       links.map(async (link) => {
-        const compte = await User.findOne({
-          where: { numeroH: link.parentNumeroH },
-          attributes: ['numeroH', 'prenom', 'nomFamille', 'photo', 'genre', 'type']
-        });
+        const compte = await lirePersonne(link.parentNumeroH, ['numeroH', 'prenom', 'nomFamille', 'photo', 'genre', 'type']);
         const parent = compte ? await marquerDecede(compte.toJSON()) : null;
         const activities = await ParentChildActivity.getActivitiesForPair(link.parentNumeroH, user.numeroH);
         return {
@@ -862,6 +846,7 @@ async function verifierOffrePaire(res, { parentNumeroH, childNumeroH, genre, num
 router.get('/gallery-offer', async (req, res) => {
   try {
     const { parentNumeroH, childNumeroH } = req.query;
+    if (!parentNumeroH || !childNumeroH) return res.status(400).json({ success: false, message: 'Parent et enfant requis.' });
     if (req.user.numeroH !== parentNumeroH && req.user.numeroH !== childNumeroH && !isAdmin(req.user)) {
       return res.status(403).json({ success: false, message: 'Accès non autorisé' });
     }
@@ -1720,8 +1705,8 @@ router.get('/admin/all-links', async (req, res) => {
     const withUsers = await Promise.all(
       links.map(async (link) => {
         const [parent, child] = await Promise.all([
-          User.findOne({ where: { numeroH: link.parentNumeroH }, attributes: ['numeroH', 'prenom', 'nomFamille', 'photo'] }),
-          User.findOne({ where: { numeroH: link.childNumeroH }, attributes: ['numeroH', 'prenom', 'nomFamille', 'photo'] })
+          lirePersonne(link.parentNumeroH, ['numeroH', 'prenom', 'nomFamille', 'photo']),
+          lirePersonne(link.childNumeroH, ['numeroH', 'prenom', 'nomFamille', 'photo'])
         ]);
         return {
           ...link.toJSON(),

@@ -1,9 +1,11 @@
+import { uneSeuleFois } from '../utils/uneSeuleFois.js';
 import express from 'express';
 import { authenticate } from '../middleware/auth.js';
 import User from '../models/User.js';
 import Notification from '../models/Notification.js';
 import { sequelize } from '../config/database.js';
 import { relationsConfirmees, estDeMaFamilleElargie, familleDeSang, lienDeclare } from '../utils/liensFamille.js';
+import { lirePersonne } from '../utils/lirePersonne.js';
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const router = express.Router();
@@ -16,6 +18,7 @@ router.use(authenticate);
  * frères/sœurs se valident directement entre eux.
  */
 async function ensureSiblingLinksTable() {
+  return uneSeuleFois('sibling:ensureSiblingLinksTable', async () => {
   try {
     await sequelize.query(`
       CREATE TABLE IF NOT EXISTS "sibling_links" (
@@ -34,7 +37,9 @@ async function ensureSiblingLinksTable() {
     await sequelize.query(`CREATE INDEX IF NOT EXISTS idx_sl_h2 ON "sibling_links" ("numero_h2");`).catch(() => {});
   } catch (err) {
     console.warn('⚠️ ensureSiblingLinksTable:', err.message);
+    throw err; // réessayé à la prochaine requête
   }
+  }).catch(() => {});
 }
 
 /** Admin : aucune condition, tout voir et tout gérer. */
@@ -154,7 +159,7 @@ router.get('/pending-invitations', async (req, res) => {
     );
     const withSender = await Promise.all(links.map(async (link) => {
       const senderNumeroH = link.initiated_by_numero_h;
-      const sender = await User.findOne({ where: { numeroH: senderNumeroH }, attributes: ['numeroH', 'prenom', 'nomFamille', 'photo', 'genre'] });
+      const sender = await lirePersonne(senderNumeroH, ['numeroH', 'prenom', 'nomFamille', 'photo', 'genre']);
       return { ...link, sender: sender ? sender.toJSON() : null };
     }));
     res.json({ success: true, invitations: withSender });
@@ -246,7 +251,7 @@ router.get('/pending-sent', async (req, res) => {
     );
     const withTarget = await Promise.all(links.map(async (link) => {
       const targetNumeroH = link.numero_h1 === user.numeroH ? link.numero_h2 : link.numero_h1;
-      const target = await User.findOne({ where: { numeroH: targetNumeroH }, attributes: ['numeroH', 'prenom', 'nomFamille', 'photo', 'genre'] });
+      const target = await lirePersonne(targetNumeroH, ['numeroH', 'prenom', 'nomFamille', 'photo', 'genre']);
       return { ...link, target: target ? target.toJSON() : null };
     }));
     res.json({ success: true, invitations: withTarget });
@@ -270,7 +275,7 @@ router.get('/my-siblings', async (req, res) => {
     );
     const siblings = await Promise.all(links.map(async (link) => {
       const otherNumeroH = link.numero_h1 === user.numeroH ? link.numero_h2 : link.numero_h1;
-      const other = await User.findOne({ where: { numeroH: otherNumeroH }, attributes: ['numeroH', 'prenom', 'nomFamille', 'photo', 'genre', 'dateNaissance'] });
+      const other = await lirePersonne(otherNumeroH, ['numeroH', 'prenom', 'nomFamille', 'photo', 'genre', 'dateNaissance']);
       return other ? { ...other.toJSON(), linkId: link.id } : null;
     }));
     res.json({ success: true, siblings: siblings.filter(Boolean) });
@@ -300,7 +305,7 @@ router.get('/siblings-of/:numeroH', async (req, res) => {
     );
     const siblings = await Promise.all(links.map(async (link) => {
       const otherNumeroH = link.numero_h1 === numeroH ? link.numero_h2 : link.numero_h1;
-      const other = await User.findOne({ where: { numeroH: otherNumeroH }, attributes: ['numeroH', 'prenom', 'nomFamille', 'photo', 'genre', 'dateNaissance'] });
+      const other = await lirePersonne(otherNumeroH, ['numeroH', 'prenom', 'nomFamille', 'photo', 'genre', 'dateNaissance']);
       return other ? { ...other.toJSON(), linkId: link.id } : null;
     }));
     res.json({ success: true, siblings: siblings.filter(Boolean) });

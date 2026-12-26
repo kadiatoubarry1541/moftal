@@ -4,6 +4,8 @@
  * Tables   : retailer_products, retailer_sales, retailer_sale_items, retailer_clients, retailer_expenses
  */
 
+import { refusArticles } from '../utils/articlesVente.js';
+import { uneSeuleFois } from '../utils/uneSeuleFois.js';
 import express from 'express';
 import { suivreProduitsDansEchange } from '../services/syncEchange.js';
 import { authenticate } from '../middleware/auth.js';
@@ -46,8 +48,8 @@ async function verifyTenantProprietaire(req, res, next) {
 // ─── INFO ─────────────────────────────────────────────────────────────────────
 router.get('/:tenantCode/info', authenticate, verifyTenant, (req, res) => {
   res.json({ success: true, tenant: req.tenant });
-ajouterRouteParametres(router, [authenticate, verifyTenant]);
 });
+ajouterRouteParametres(router, [authenticate, verifyTenant]);
 
 // ─── DASHBOARD ────────────────────────────────────────────────────────────────
 router.get('/:tenantCode/dashboard', authenticate, verifyTenant, async (req, res) => {
@@ -81,6 +83,9 @@ router.get('/:tenantCode/dashboard', authenticate, verifyTenant, async (req, res
   } catch (e) { res.status(500).json({ success: false, message: e.message }); }
 });
 
+// Champ laissé vide ou absent : la valeur enregistrée ne change pas
+const ouNul = (v) => (v === undefined || v === null || v === '' ? null : +v);
+
 // ─── PRODUITS ─────────────────────────────────────────────────────────────────
 router.get('/:tenantCode/products', authenticate, verifyTenant, async (req, res) => {
   try {
@@ -100,7 +105,7 @@ router.post('/:tenantCode/products', authenticate, verifyTenant, async (req, res
     const [row] = await sequelize.query(
       `INSERT INTO retailer_products (tenant_code,nom,categorie,prix_vente,prix_achat,stock,stock_min,unite)
        VALUES (:code,:nom,:cat,:pv,:pa,:stk,:smin,:unite) RETURNING *`,
-      { replacements: { code: req.params.tenantCode, nom, cat: categorie || '', pv: +prix_vente, pa: +(prix_achat || 0), stk: +(stock || 0), smin: +(stock_min || 5), unite: unite || 'pièce' }, type: sequelize.QueryTypes.SELECT }
+      { replacements: { code: req.params.tenantCode, nom, cat: categorie || '', pv: +prix_vente, pa: +(prix_achat || 0), stk: +(stock || 0), smin: +(stock_min ?? 5), unite: unite || 'pièce' }, type: sequelize.QueryTypes.SELECT }
     );
     res.json({ success: true, product: row });
   } catch (e) { res.status(500).json({ success: false, message: e.message }); }
@@ -114,7 +119,7 @@ router.put('/:tenantCode/products/:id', authenticate, verifyTenant, async (req, 
        prix_vente=COALESCE(:pv,prix_vente), prix_achat=COALESCE(:pa,prix_achat),
        stock=COALESCE(:stk,stock), stock_min=COALESCE(:smin,stock_min), unite=COALESCE(:unite,unite)
        WHERE id=:id AND tenant_code=:code`,
-      { replacements: { id: req.params.id, code: req.params.tenantCode, nom: nom||null, cat: categorie||null, pv: prix_vente?+prix_vente:null, pa: prix_achat?+prix_achat:null, stk: stock!=null?+stock:null, smin: stock_min?+stock_min:null, unite: unite||null } }
+      { replacements: { id: req.params.id, code: req.params.tenantCode, nom: nom||null, cat: categorie||null, pv: prix_vente?+prix_vente:null, pa: ouNul(prix_achat), stk: ouNul(stock), smin: ouNul(stock_min), unite: unite||null } }
     );
     res.json({ success: true });
   } catch (e) { res.status(500).json({ success: false, message: e.message }); }
@@ -146,6 +151,8 @@ router.get('/:tenantCode/sales', authenticate, verifyTenant, async (req, res) =>
 router.post('/:tenantCode/sales', authenticate, verifyTenant, async (req, res) => {
   try {
     const { client_nom, type_paiement, est_credit, notes, items } = req.body;
+    const refus = refusArticles(items || []);
+    if (refus) return res.status(400).json({ success: false, message: refus });
     const validItems = (items || []).filter(i => i.nom && i.prix_unitaire);
     if (!validItems.length) return res.status(400).json({ success: false, message: 'Au moins un article requis.' });
     const nomClient = String(client_nom || '').trim();
@@ -179,7 +186,7 @@ router.post('/:tenantCode/sales', authenticate, verifyTenant, async (req, res) =
         await sequelize.query(
           `INSERT INTO retailer_clients (tenant_code,nom,credit_total)
            VALUES (:code,:nom,:total)
-           ON CONFLICT (tenant_code,nom) DO UPDATE SET credit_total=retailer_clients.credit_total+:total`,
+           ON CONFLICT (tenant_code,nom) DO UPDATE SET credit_total=retailer_clients.credit_total+:total, is_active=true`,
           { replacements: { code, nom: nomClient, total }, transaction: t }
         );
       }
@@ -208,7 +215,7 @@ router.post('/:tenantCode/clients', authenticate, verifyTenant, async (req, res)
     const [row] = await sequelize.query(
       `INSERT INTO retailer_clients (tenant_code,nom,telephone,adresse)
        VALUES (:code,:nom,:tel,:adr)
-       ON CONFLICT (tenant_code,nom) DO UPDATE SET telephone=EXCLUDED.telephone, is_active=true
+       ON CONFLICT (tenant_code,nom) DO UPDATE SET telephone=COALESCE(NULLIF(EXCLUDED.telephone,''),retailer_clients.telephone), adresse=COALESCE(NULLIF(EXCLUDED.adresse,''),retailer_clients.adresse), is_active=true
        RETURNING *`,
       { replacements: { code: req.params.tenantCode, nom, tel: telephone || '', adr: adresse || '' }, type: sequelize.QueryTypes.SELECT }
     );
@@ -218,6 +225,7 @@ router.post('/:tenantCode/clients', authenticate, verifyTenant, async (req, res)
 
 // Remboursements de crédit : l'argent encaissé est enregistré en base
 async function ensureRetailerCreditPayments() {
+  return uneSeuleFois('retailer-management:ensureRetailerCreditPayments', async () => {
   await sequelize.query(`
     CREATE TABLE IF NOT EXISTS retailer_credit_payments (
       id           SERIAL PRIMARY KEY,
@@ -227,6 +235,7 @@ async function ensureRetailerCreditPayments() {
       created_at   TIMESTAMPTZ DEFAULT NOW()
     );
   `);
+  });
 }
 
 router.put('/:tenantCode/clients/:id/pay-credit', authenticate, verifyTenant, async (req, res) => {
@@ -287,7 +296,8 @@ router.post('/:tenantCode/expenses', authenticate, verifyTenant, async (req, res
 // ── Rapport du mois (recettes, dépenses, bénéfice) ──
 ajouterRouteRapport(router, [authenticate, verifyTenant], {
   recettes: [{ label: 'Ventes', table: 'retailer_sales', montant: 'total', date: 'date_vente', where: 'NOT COALESCE(est_credit,false)' },
-             { label: 'Ventes à crédit', table: 'retailer_sales', montant: 'total', date: 'date_vente', where: 'COALESCE(est_credit,false)' }],
+             // Une vente à crédit n'est une recette que lorsque le client la rembourse
+             { label: 'Crédits remboursés', table: 'retailer_credit_payments', montant: 'montant', date: 'created_at' }],
   depenses: [{ label: 'Dépenses', table: 'retailer_expenses', montant: 'montant', date: 'date_depense' }],
 });
 

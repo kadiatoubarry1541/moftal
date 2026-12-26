@@ -1,5 +1,6 @@
 # Serveur Moftal — image pour le serveur Oracle (processeur ARM « Ampere ») ou tout
-# autre serveur Linux. Aucune dépendance native : la même image marche partout.
+# autre serveur Linux. La même image marche partout : le seul
+# outil natif (réduction des logos) est facultatif et livré prêt pour chaque processeur.
 FROM node:22-alpine
 WORKDIR /app
 COPY package.json package-lock.json ./

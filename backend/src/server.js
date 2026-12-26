@@ -93,11 +93,15 @@ import { mediasPrivesMiddleware, sortirMediasBase64, deplacerPrivesVersSeau } fr
 import codeOuvertureRoutes from './routes/codeOuverture.js';
 import { cleLimite, validationLimite, adresseVisiteur } from './utils/cleLimite.js';
 import { migrerPhotosDisque, deplacerFichiersHorsBase } from './services/fichiersBase.js';
+import { nombresGestion } from './middleware/nombresGestion.js';
 import { erreursDonnees, surPanneServeur } from './middleware/erreursDonnees.js';
 import { enregistrerErreur } from './services/journalErreurs.js';
 import { problemeCleJwt } from './utils/verifierCleJwt.js';
 import erreursRoutes from './routes/erreurs.js';
 import sitemapRoutes from './routes/sitemap.js';
+import messageClientRoutes from './routes/messageClient.js';
+import { suivreErreursSql } from './utils/causeErreurSql.js';
+import { gestionStricte } from './middleware/gestionStricte.js';
 import { idempotence } from './middleware/idempotence.js';
 import { echecsSynchro } from './middleware/echecsSynchro.js';
 import quotasRoutes from './routes/quotas.js';
@@ -126,8 +130,12 @@ import Payment from './models/Payment.js';
 import { handleUploadError } from './middleware/upload.js';
 import { config } from '../config.js';
 import User from './models/User.js';
+import { reprendreDeblocages } from './routes/payment.js';
 import { startSubscriptionChecker } from './services/subscriptionChecker.js';
 import { startMessageCleanup } from './services/messageCleanup.js';
+import './utils/erreursAsync.js';
+import { etatCompteur, suivreCompteurTesteurs } from './utils/lancement.js';
+import { creerIndexManquants } from './db/indexManquants.js';
 import { ensureAdmin, initAllTables, creerTablesManquantesSecondaires } from './db/miseAJourBase.js';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -224,6 +232,10 @@ connectDB()
   .then(() => creerTablesManquantesSecondaires())
   .then(() => initAllTables())
   .then(() => ensureAdmin())
+  // Avant la vérification des abonnements ; en cas d'échec, réessayé chaque heure
+  .then(() => suivreCompteurTesteurs())
+  // En arrière-plan : le site répond déjà pendant ce temps
+  .then(() => { creerIndexManquants().catch((e) => console.warn('⚠️ Index manquants :', e.message)); })
   // Produits déjà présents dans les gestions des commerçants → visibles dans Échange
   .then(() => import('./services/syncEchange.js').then((m) => { m.synchroniserTout(); }))
   .then(() => {
@@ -246,6 +258,10 @@ connectDB()
       console.log(`🔌 Socket.io activé (WebRTC signaling + temps réel)`);
       startIaServer();
       startSubscriptionChecker();
+      // Paiement encaissé juste avant un arrêt du serveur : son déblocage est repris
+      const reprendre = () => reprendreDeblocages().catch((e) => console.error('Reprise des déblocages :', e.message));
+      reprendre();
+      setInterval(reprendre, 10 * 60 * 1000);
       startMessageCleanup();
     });
 
@@ -270,14 +286,18 @@ app.use(helmet({
   contentSecurityPolicy: {
     directives: {
       defaultSrc: ["'self'"],
-      scriptSrc: ["'self'", "'unsafe-inline'", "'unsafe-eval'"],
-      styleSrc: ["'self'", "'unsafe-inline'"],
+      // Mêmes services que ceux du site (index.html, anti-robot, polices N'Ko et Adlam) :
+      // sans eux, le site ouvert depuis le serveur perdait ses polices et son suivi d'erreurs
+      scriptSrc: ["'self'", "'unsafe-inline'", "'unsafe-eval'", "https://challenges.cloudflare.com", "https://cdn.logr-in.com"],
+      scriptSrcAttr: ["'unsafe-inline'"],
+      workerSrc: ["'self'", "blob:"],
+      styleSrc: ["'self'", "'unsafe-inline'", "https://fonts.googleapis.com"],
       imgSrc: ["'self'", "data:", "blob:", "https:"],
-      connectSrc: ["'self'", "wss:", "ws:", "https://api.moftal.com", "https://moftal.com", "https://gestion.moftal.com", "https://gestions.moftal.com", "http://localhost:5002", "http://localhost:7777", "http://localhost:3000", "http://localhost:3001", "http://localhost:3002"],
-      fontSrc: ["'self'", "data:"],
+      connectSrc: ["'self'", "wss:", "ws:", "https://api.moftal.com", "https://moftal.com", "https://gestion.moftal.com", "https://gestions.moftal.com", "https://*.logr-in.com", "https://fonts.googleapis.com", "https://fonts.gstatic.com", "https://tiles.openfreemap.org", "https://tile.openstreetmap.org", "http://localhost:5002", "http://localhost:7777", "http://localhost:3000", "http://localhost:3001", "http://localhost:3002"],
+      fontSrc: ["'self'", "data:", "https://fonts.gstatic.com"],
       objectSrc: ["'none'"],
-      mediaSrc: ["'self'", "data:", "blob:"],
-      frameSrc: ["'none'"],
+      mediaSrc: ["'self'", "data:", "blob:", "https:"],
+      frameSrc: ["https://challenges.cloudflare.com"],
     },
   },
   crossOriginEmbedderPolicy: false,
@@ -308,7 +328,7 @@ app.use(cors({
     // dans CORS_ORIGIN si un aperçu en a besoin.
     if (rawOrigins.includes(origin)) return callback(null, true);
     if (/^https:\/\/([a-z0-9-]+\.)?moftal\.com$/.test(origin)) return callback(null, true);
-    return callback(new Error(`CORS: origine non autorisée — ${origin}`));
+    return callback(Object.assign(new Error(`CORS: origine non autorisée — ${origin}`), { status: 403 }));
   },
   credentials: true
 }));
@@ -321,6 +341,8 @@ const limiter = rateLimit({
   // Par membre (ou par visiteur réel), jamais une seule limite pour tout le site
   keyGenerator: cleLimite,
   validate: validationLimite,
+  // Les logos des listes ont leur propre limite (routes/professionals.js)
+  skip: (req) => /^\/api\/professionals\/logo(-gestion)?\//.test(req.originalUrl),
   max: isDev ? 10000 : 500, // en dev: illimité pour tests, en prod: 500 par 15min
   standardHeaders: true,
   legacyHeaders: false,
@@ -398,9 +420,13 @@ app.use('/api', mediasPrivesMiddleware);
 // n'est enregistré qu'une seule fois, même s'il arrive plusieurs fois
 // Envoi hors ligne refusé : enregistré et signalé (personne, responsable, admins).
 // Placé avant erreursDonnees pour lire le statut et le message déjà corrigés.
+app.use('/api', suivreErreursSql);
 app.use('/api', echecsSynchro);
 app.use('/api', erreursDonnees);
 app.use('/api', idempotence);
+app.use('/api', gestionStricte);
+// Montants et quantités des gestions internes : jamais négatifs ni illisibles
+app.use(/^\/api\/[a-z]+-mgmt(?=\/|$)/, nombresGestion);
 
 // Servir les fichiers uploads (photos, vidéos)
 app.use('/uploads', express.static(path.join(__dirname, '../uploads'), {
@@ -462,6 +488,7 @@ app.use('/api/page-admins', pageAdminRoutes);
 app.use('/api/activities', activityRoutes);
 app.use('/api/residences', residenceRoutes);
 app.use('/api/erreurs', erreursRoutes); // journal des erreurs (site → serveur, et liste pour l'admin)
+app.use('/api/message-client', messageClientRoutes); // rappels aux clients, dans la messagerie Moftal
 app.use('/api/sitemap.xml', sitemapRoutes); // plan du site (moteurs de recherche)
 app.use('/api/education', educationRoutes);
 app.use('/api/regions', regionRoutes);
@@ -568,7 +595,8 @@ app.get('/api/health', async (req, res) => {
     message: 'Serveur fonctionnel',
     dbConnected,
     timestamp: new Date().toISOString(),
-    environment: process.env.NODE_ENV || 'development'
+    environment: process.env.NODE_ENV || 'development',
+    compteurTesteurs: etatCompteur
   });
 });
 
@@ -589,6 +617,9 @@ app.get('/api/files/:filename', (req, res) => {
     }
   });
 });
+
+// Adresse d'API inconnue : réponse JSON 404, jamais la page du site (HTML, code 200)
+app.use('/api', (req, res) => res.status(404).json({ success: false, message: 'Route non trouvée' }));
 
 // Middleware pour gérer les erreurs d'upload (multer) - DOIT être APRÈS les routes
 app.use(handleUploadError);

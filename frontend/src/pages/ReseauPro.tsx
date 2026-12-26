@@ -291,16 +291,21 @@ export default function ReseauPro() {
   async function sendAnnouncement() {
     if (!aForm.contenu) return;
     setSaving(true);
-    const r = await fetch(`${BASE}/${type}/announcement`, { method: "POST", headers: auth(), body: JSON.stringify(aForm) });
-    const d = await r.json();
-    if (d.success) {
+    try {
+      const r = await fetch(`${BASE}/${type}/announcement`, { method: "POST", headers: auth(), body: JSON.stringify(aForm) });
+      const d = await r.json();
+      if (!d.success) { alert(d.message || "L'annonce n'a pas été enregistrée. Réessayez."); return; }
       const s = await (await fetch(`${BASE}/${type}/announcement/${d.announcement.id}/send`, { method: "POST", headers: auth() })).json();
-      setSaving(false);
+      if (s.success === false) { alert(s.message || "L'annonce est enregistrée, mais elle n'a pas pu être envoyée."); return; }
       setShowForm(false);
       setAForm({ titre: "", contenu: "", date_annonce: new Date().toISOString().slice(0, 10) });
       alert(`Envoyé à ${s.nb_notifies || 0} membre(s).`);
+    } catch {
+      alert("Connexion coupée : l'annonce n'a peut-être pas été envoyée. Vérifiez l'historique avant de réessayer.");
+    } finally {
+      setSaving(false);
       loadHistory();
-    } else { setSaving(false); }
+    }
   }
 
   if (loading) return (

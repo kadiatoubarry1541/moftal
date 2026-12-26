@@ -37,6 +37,16 @@ export interface UserData {
 }
 
 /**
+ * Jeton de connexion. Il est rangé à part ; d'anciennes sessions ne l'ont que
+ * dans « session_user » — et certaines sessions ne l'ont pas là du tout.
+ */
+export function jetonSession(): string | null {
+  try {
+    return localStorage.getItem("token") || JSON.parse(localStorage.getItem("session_user") || "null")?.token || null;
+  } catch { return null; }
+}
+
+/**
  * Vérifie si l'utilisateur est connecté et retourne ses données
  * @returns UserData si connecté, null sinon
  */

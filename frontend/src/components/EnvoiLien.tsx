@@ -1,10 +1,11 @@
 import { useState } from "react";
+import { envoyerRappel } from "../utils/rappelMessage";
 import { copierTexte } from "../utils/lienAppGestion";
 import { useTraduction } from "../i18n/traduction";
 
-// Le lien de l'application et les moyens de l'envoyer (copier le message, e-mail)
-export default function EnvoiLien({ lien, message, email, sujet, legende }: {
-  lien: string; message: string; email?: string | null; sujet: string; legende?: string;
+// Le lien de l'application et les moyens de l'envoyer (copier, message, e-mail)
+export default function EnvoiLien({ lien, message, tenantCode, telephone, email, sujet, legende }: {
+  lien: string; message: string; tenantCode?: string; telephone?: string | null; email?: string | null; sujet: string; legende?: string;
 }) {
   const [copie, setCopie] = useState(false);
   const { tr } = useTraduction();
@@ -18,6 +19,11 @@ export default function EnvoiLien({ lien, message, email, sujet, legende }: {
           onClick={async () => { await copierTexte(message); setCopie(true); setTimeout(() => setCopie(false), 2500); }}>
           {copie ? tr("✅ Message copié") : tr("📋 Copier le message")}
         </button>
+        {/* Dans la messagerie Moftal : seulement si la personne a déjà ouvert son compte */}
+        {telephone && tenantCode && (
+          <button type="button" className={`${btn} text-white`} style={{ background: "#1a8f1a" }}
+            onClick={() => envoyerRappel(tenantCode, telephone, message, false)}>{tr("📲 Message")}</button>
+        )}
         {email && (
           <a className={`${btn} bg-white border border-gray-300 text-gray-800`}
             href={`mailto:${email}?subject=${encodeURIComponent(sujet)}&body=${encodeURIComponent(message)}`}>{tr("✉️ E-mail")}</a>

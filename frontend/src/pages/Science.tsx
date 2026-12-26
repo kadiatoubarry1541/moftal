@@ -210,7 +210,7 @@ export default function Science() {
         const contentType = response.headers.get("content-type");
         if (contentType && contentType.includes("application/json")) {
           const data = await response.json();
-          setPosts(data.posts || []);
+          setPosts((data.posts || []).map((p: SciencePost) => ({ ...p, likes: p.likes || [], comments: p.comments || [] })));
         } else {
           setPosts([]); setErreurChargement(true);
         }

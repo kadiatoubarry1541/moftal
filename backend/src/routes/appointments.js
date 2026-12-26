@@ -7,9 +7,14 @@ import Notification from '../models/Notification.js';
 import User from '../models/User.js';
 import { sendAppointmentAcceptedEmail, sendAppointmentRejectedEmail } from '../services/emailService.js';
 import { contactsDe } from '../utils/contactsPro.js';
+import { abonnementAJour } from '../middleware/gestionAccessGuard.js';
 import { positionDe } from '../utils/positionPro.js';
 
 const router = express.Router();
+
+const refusImpaye = (res) => res.status(402).json({
+  success: false, message: 'Votre abonnement est terminé : réglez-le pour répondre à vos clients. Leurs demandes sont gardées.',
+});
 
 // POST /api/appointments/book - Prendre un rendez-vous (écrit ou vidéo)
 router.post('/book', authenticate, async (req, res) => {
@@ -24,8 +29,7 @@ router.post('/book', authenticate, async (req, res) => {
     if (!proAccount || proAccount.status !== 'approved') {
       return res.status(404).json({ success: false, message: 'Professionnel non trouvé ou non approuvé' });
     }
-    // Compte désactivé ou suspendu pour impayé : plus de nouveaux rendez-vous
-    // (l'essai gratuit et l'abonnement actif continuent de fonctionner).
+    // Compte désactivé ou bloqué par l'admin : plus de nouveaux rendez-vous
     if (!proAccount.isActive || proAccount.subscriptionStatus === 'blocked') {
       return res.status(403).json({ success: false, message: 'Ce professionnel ne prend pas de rendez-vous pour le moment.' });
     }
@@ -51,12 +55,13 @@ router.post('/book', authenticate, async (req, res) => {
       status: 'pending'
     });
 
-    // Notifier le professionnel
+    // Notifier le professionnel — sans le détail si son abonnement n'est pas payé
+    const aJour = await abonnementAJour(proAccount);
     await Notification.createNotification({
       recipientNumeroH: proAccount.ownerNumeroH,
       type: 'new_appointment',
       title: 'Nouveau rendez-vous',
-      message: `${appointment.patientName} a demandé un rendez-vous ${type === 'video' ? '(vidéo)' : `le ${appointmentDate} à ${appointmentTime} - Service: ${service}`}`,
+      message: !aJour ? `Un client demande un rendez-vous à « ${proAccount.name} ». Réglez votre abonnement pour le voir et lui répondre.` : `${appointment.patientName} a demandé un rendez-vous ${type === 'video' ? '(vidéo)' : `le ${appointmentDate} à ${appointmentTime} - Service: ${service}`}`,
       relatedId: appointment.id
     });
 
@@ -73,8 +78,10 @@ router.get('/my-appointments', authenticate, async (req, res) => {
     const appointments = await Appointment.getForPatient(req.userId);
 
     // Enrichir avec les infos du professionnel
-    const enriched = await Promise.all(appointments.map(async (apt) => {
-      const pro = await ProfessionalAccount.findByPk(apt.professionalAccountId);
+    const ids = [...new Set(appointments.map((a) => a.professionalAccountId))];
+    const pros = new Map((ids.length ? await ProfessionalAccount.findAll({ where: { id: ids } }) : []).map((p) => [String(p.id), p]));
+    const enriched = appointments.map((apt) => {
+      const pro = pros.get(String(apt.professionalAccountId));
       if (!pro) return { ...apt.toJSON(), professional: null };
       // Contacts du pro : seulement pour un rendez-vous accepté
       const contacts = apt.status === 'accepted' ? contactsDe(pro) : null;
@@ -89,7 +96,7 @@ router.get('/my-appointments', authenticate, async (req, res) => {
           ...(position ? { position } : {}),
         },
       };
-    }));
+    });
 
     res.json({ success: true, appointments: enriched });
   } catch (error) {
@@ -113,6 +120,13 @@ router.get('/professional/:proId', authenticate, async (req, res) => {
       appointments = await Appointment.getForProfessional(req.params.proId);
     }
 
+    // Abonnement non payé : les demandes en attente sont comptées, pas montrées.
+    // (Un rendez-vous déjà accepté reste visible : un client compte dessus.)
+    if (!(await abonnementAJour(proAccount))) {
+      const visibles = appointments.filter((a) => a.status !== 'pending');
+      return res.json({ success: true, impaye: true, demandesEnAttente: appointments.length - visibles.length, appointments: visibles });
+    }
+
     res.json({ success: true, appointments });
   } catch (error) {
     res.status(500).json({ success: false, message: 'Erreur serveur' });
@@ -131,6 +145,8 @@ router.post('/accept/:id', authenticate, async (req, res) => {
     if (!proAccount || proAccount.ownerNumeroH !== req.userId) {
       return res.status(403).json({ success: false, message: 'Non autorisé' });
     }
+
+    if (!(await abonnementAJour(proAccount))) return refusImpaye(res);
 
     // Seule une demande en attente peut être acceptée
     if (appointment.status !== 'pending') {
@@ -230,6 +246,8 @@ router.post('/reject/:id', authenticate, async (req, res) => {
     if (!proAccount || proAccount.ownerNumeroH !== req.userId) {
       return res.status(403).json({ success: false, message: 'Non autorisé' });
     }
+
+    if (!(await abonnementAJour(proAccount))) return refusImpaye(res);
 
     const { responseMessage } = req.body;
     await appointment.update({

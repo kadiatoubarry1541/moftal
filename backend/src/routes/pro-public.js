@@ -9,8 +9,18 @@ import { authenticate } from '../middleware/auth.js';
 import { ensureTenantExtraColumns } from './clinic-management.js';
 import { ensureEnrollRequestsTable, ensureSchoolReviewsTable } from './school-management.js';
 import { preparerDemandesImmo, preparerMediaBien } from './immo-management.js';
+import { empreinteSql, adresseSql } from '../utils/logoPublic.js';
+import { masquerContacts } from '../utils/filtreContacts.js';
+import { estUrgence } from '../utils/contactsPro.js';
 
 const router = express.Router();
+
+// Un numéro ou un e-mail glissé dans une annonce ou un article n'est jamais montré au public (règle 5)
+router.use((req, res, next) => {
+  const envoyer = res.json.bind(res);
+  res.json = (corps) => envoyer(typesEnBase(req.path.split('/').filter((x) => x && x !== 'list')[0]).some(estUrgence) ? corps : masquerContacts(corps));
+  next();
+});
 
 // Type dans l'URL du site client → type(s) réellement enregistrés dans
 // management_tenants.type (= professional_accounts.type). Ex. : l'immobilier est
@@ -68,7 +78,8 @@ router.get('/list/:type', async (req, res) => {
   try {
     const { type } = req.params;
     const tenants = await sequelize.query(
-      `SELECT mt.tenant_code, mt.type, mt.name, mt.logo_url, mt.address, mt.phone, mt.email, mt.description, mt.city
+      `SELECT mt.tenant_code, mt.type, mt.name, ${empreinteSql('mt.logo_url')} AS logo_empreinte, ${adresseSql('mt.logo_url')} AS logo_adresse,
+              mt.address, mt.phone, mt.email, mt.description, mt.city
        FROM management_tenants mt
        WHERE mt.type IN (:types) AND mt.is_active = true AND mt.tenant_code NOT LIKE 'DEMO-REF-%'
          AND ${FILTRE_GESTION_INTERNE}
@@ -76,7 +87,11 @@ router.get('/list/:type', async (req, res) => {
       { replacements: { types: typesEnBase(type) }, type: sequelize.QueryTypes.SELECT }
     );
     // Ni téléphone ni e-mail pour le public (sauf urgences) : on prend rendez-vous dans Moftal
-    res.json({ success: true, tenants: tenants.map(t => sansContacts(t)) });
+    res.json({ success: true, tenants: tenants.map(({ logo_empreinte, logo_adresse, ...t }) => sansContacts({
+      ...t,
+      // Le logo est une adresse, pas l'image entière : la liste reste légère
+      logo_url: logo_empreinte ? `/api/professionals/logo-gestion/${encodeURIComponent(t.tenant_code)}?v=${logo_empreinte}` : logo_adresse,
+    })) });
   } catch (e) {
     res.status(500).json({ success: false, message: e.message });
   }
@@ -178,13 +193,14 @@ router.get('/:type/:tenantCode/data', async (req, res) => {
       }
 
       case 'imam': {
-        const [imamsCnt, predCnt, imams, predications] = await Promise.all([
+        const [imamsCnt, predCnt, imams, predications, announcements] = await Promise.all([
           q1(`SELECT COUNT(*) as c FROM imam_network_imams WHERE tenant_code=:code AND is_active=true`, { code }),
           q1(`SELECT COUNT(*) as c FROM imam_network_predications WHERE tenant_code=:code`, { code }),
           q(`SELECT nom,prenom,specialite FROM imam_network_imams WHERE tenant_code=:code AND is_active=true ORDER BY nom LIMIT 6`, { code }),
           q(`SELECT titre,type_pred AS theme,date_pred,imam_nom,mosquee FROM imam_network_predications WHERE tenant_code=:code ORDER BY date_pred DESC LIMIT 5`, { code }),
+          q(`SELECT titre,contenu,created_at FROM imam_network_announcements WHERE tenant_code=:code AND is_active=true ORDER BY created_at DESC LIMIT 5`, { code }),
         ]);
-        return res.json({ success: true, stats: { imams: +(imamsCnt.c||0), predications: +(predCnt.c||0) }, imams, predications });
+        return res.json({ success: true, stats: { imams: +(imamsCnt.c||0), predications: +(predCnt.c||0) }, imams, predications, announcements });
       }
 
       case 'ngo': {
@@ -268,7 +284,7 @@ router.get('/:type/:tenantCode/data', async (req, res) => {
           q1(`SELECT COUNT(*) as c FROM transport_vehicles WHERE tenant_code=:code AND statut='actif'`, { code }),
           q1(`SELECT COUNT(*) as c FROM transport_drivers WHERE tenant_code=:code AND statut='disponible'`, { code }),
           q1(`SELECT COUNT(*) as c FROM transport_trips WHERE tenant_code=:code AND date_depart >= CURRENT_DATE`, { code }),
-          q(`SELECT lieu_depart,lieu_arrivee,date_depart,heure_depart,prix,places_restantes FROM transport_trips WHERE tenant_code=:code AND date_depart >= CURRENT_DATE ORDER BY date_depart LIMIT 10`, { code }),
+          q(`SELECT lieu_depart,lieu_arrivee,date_depart,heure_depart,prix,places_restantes FROM transport_trips WHERE tenant_code=:code AND date_depart >= CURRENT_DATE AND COALESCE(statut,'prevu')='prevu' ORDER BY date_depart LIMIT 10`, { code }),
         ]);
         return res.json({ success: true, stats: { vehicles: +(vehicleCnt.c||0), drivers: +(driverCnt.c||0), trips: +(tripCnt.c||0) }, trips });
       }

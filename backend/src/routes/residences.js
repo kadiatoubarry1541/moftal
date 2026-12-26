@@ -1,3 +1,4 @@
+import { lireJson } from '../utils/lireJson.js';
 import express from 'express';
 import multer from 'multer';
 import { Op } from 'sequelize';
@@ -10,7 +11,8 @@ import { uploadToImageKit } from '../services/imagekitStorage.js';
 import { uploadToR2 } from '../services/r2Storage.js';
 import { uploadToIDrive } from '../services/idriveStorage.js';
 import { notifierNouveauMessage } from '../services/notificationMessages.js';
-import { estResponsableQuartier } from '../utils/responsablesQuartier.js';
+import { estResponsableQuartier, chefsParQuartier, estAdminPlateforme, normaliserLieu } from '../utils/responsablesQuartier.js';
+import { lirePersonne } from '../utils/lirePersonne.js';
 
 // Événements du quartier : les messages de ces catégories peuvent recevoir des
 // participants (« Je participe »), enregistrés en base pour chaque personne.
@@ -176,9 +178,11 @@ router.get('/groups', async (req, res) => {
     }
     // La liste des membres n'est montrée qu'aux 3 responsables du quartier
     // (et aux administrateurs de Moftal) ; les autres voient seulement le nombre.
-    const hydratedGroups = await Promise.all(groups.map(async (g) => {
+    const admin = estAdminPlateforme(req.user);
+    const chefs = admin ? null : await chefsParQuartier();
+    const hydratedGroups = groups.map((g) => {
       const plain = g.toJSON ? g.toJSON() : g;
-      const estResponsable = await estResponsableQuartier(req.user, plain.location);
+      const estResponsable = admin || (chefs.get(normaliserLieu(plain.location)) || []).includes(req.user.numeroH);
       const membres = plain.members || [];
       return {
         ...plain,
@@ -191,7 +195,7 @@ router.get('/groups', async (req, res) => {
           ? membres.map(nh => usersByNumeroH[nh] || { numeroH: nh, prenom: '', nomFamille: '' })
           : []
       };
-    }));
+    });
 
     res.json({
       success: true,
@@ -222,7 +226,7 @@ router.post('/groups', requireAdmin, async (req, res) => {
       title,
       description,
       admin: req.user.numeroH,
-      settings: settings ? JSON.parse(settings) : {},
+      settings: lireJson(settings, {}),
       createdBy: req.user.numeroH
     });
     
@@ -397,7 +401,7 @@ router.get('/groups/:id/messages', async (req, res) => {
     // Ajouter les noms des auteurs (et, pour un événement, ses participants)
     const messagesWithAuthors = await Promise.all(
       messages.map(async (msg) => {
-        const user = await User.findOne({ where: { numero_h: msg.numeroH } });
+        const user = await lirePersonne(msg.numeroH, ['numeroH', 'prenom', 'nomFamille']);
         const evenement = CATEGORIES_EVENEMENT.includes(msg.category);
         return {
           ...msg.toJSON(),

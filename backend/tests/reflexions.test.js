@@ -26,4 +26,16 @@ test('réflexions', { skip: !process.env.TEST_DB && 'TEST_DB non défini (pas de
   assert.ok(d.reflections.some((x) => x.id === cree.id && x.tags[0] === 'a'));
   r = await fetch(base, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ title: '' }) });
   assert.equal(r.status, 400);
+
+  // « J'aime » et « Sauvegarder » : gardés en base, une seule fois par personne
+  const reagir = (genre, actif) => fetch(`${base}/${cree.id}/${genre}`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ actif }) });
+  const relire = async () => (await (await fetch(base)).json()).reflections.find((x) => x.id === cree.id);
+  await reagir('like', true); await reagir('like', true); await reagir('sauvegarde', true);
+  let lu = await relire();
+  assert.deepEqual([lu.likes, lu.aime, lu.sauvegarde], [1, true, true]);
+  await reagir('like', false);
+  lu = await relire();
+  assert.deepEqual([lu.likes, lu.aime, lu.sauvegarde], [0, false, true]);
+  assert.equal((await reagir('autre', true)).status, 404);
+  await sequelize.query('DELETE FROM reflexions_reactions WHERE numero_h = :n', { replacements: { n: 'TEST-REFLEXION' } });
 });

@@ -126,7 +126,7 @@ export function AdCarousel({ fill = false, compact = false }: { fill?: boolean; 
         // Accueil : sur un grand écran, la bannière garde sa forme mais ne dépasse pas
         // 22 % de la hauteur de l'écran, pour que toute la page tienne sans défiler.
         className={`relative rounded-2xl overflow-hidden bg-gray-100${fill ? ' annonce-accueil' : ''}`}
-        style={fill ? { containerType: 'inline-size', aspectRatio: '4 / 1', marginTop: 'auto', marginBottom: 12, marginLeft: 'auto', marginRight: 'auto' } : { containerType: 'inline-size', aspectRatio: '4 / 1' }}
+        style={fill ? { containerType: 'inline-size', aspectRatio: '4 / 1', marginTop: 'auto', marginBottom: 23, marginLeft: 'auto', marginRight: 'auto' } : { containerType: 'inline-size', aspectRatio: '4 / 1' }}
       >
         {pubs.map((pub, i) => (
           <div

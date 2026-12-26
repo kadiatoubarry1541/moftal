@@ -285,7 +285,7 @@ function CardHeader({ title, emoji, subtitle }: { title: string; emoji: string; 
 function SunDiagram({ agenda, setAgenda, but, setBut }: { agenda: string[]; setAgenda: (a: string[]) => void; but: string; setBut: (v: string) => void }) {
   const W = 260; const H = 230;
   const cx = W / 2; const cy = H / 2;
-  const rc = 28; const R = 88;
+  const rc = 42; const R = 88;
   const angles = [-90, -30, 30, 90, 150, 210];
   const pts = angles.map(deg => {
     const rad = deg * Math.PI / 180;
@@ -298,10 +298,11 @@ function SunDiagram({ agenda, setAgenda, but, setBut }: { agenda: string[]; setA
         {pts.map((p, i) => <circle key={i} cx={p.x} cy={p.y} r="4" fill="rgba(255,255,255,0.45)" />)}
         <circle cx={cx} cy={cy} r={rc} fill="rgba(255,255,255,0.15)" stroke="rgba(255,255,255,0.5)" strokeWidth="1.5" />
       </svg>
-      <div className="absolute flex flex-col items-center justify-center" style={{ left: cx - 26, top: cy - 14, width: 52 }}>
+      <div className="absolute flex flex-col items-center justify-center" style={{ left: cx - 37, top: cy - 24, width: 74 }}>
         <span className="text-white text-[9px] font-black opacity-60">BUT</span>
-        <input type="text" value={but} onChange={e => setBut(e.target.value)} placeholder="Objectif"
-          className="w-full bg-transparent text-white text-[10px] text-center outline-none placeholder-white/25 leading-tight" />
+        {/* Deux lignes : un objectif s'écrit et se relit en entier sur téléphone */}
+        <textarea rows={2} value={but} onChange={e => setBut(e.target.value.replace(/\n/g, " "))} placeholder="Objectif"
+          className="w-full bg-transparent text-white text-[11px] text-center outline-none resize-none p-0 border-0 placeholder-white/50 leading-tight" />
       </div>
       {pts.map((p, i) => (
         <div key={i} className="absolute" style={{ left: p.x - 32, top: p.y - 10, width: 64 }}>
