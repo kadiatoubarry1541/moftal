@@ -2,7 +2,7 @@ import { test, expect } from '@playwright/test';
 import { readFile } from 'node:fs/promises';
 
 const API = 'http://localhost:5002/api';
-const motDePasse = 'motdepasse1';
+const essai = 'motdepasse1';
 const nouveauTel = () => `62${String(Date.now()).slice(-7)}`;
 const refuserMesures = (page) => page.addInitScript(() => localStorage.setItem('accord-mesures-v1', 'non'));
 
@@ -25,8 +25,8 @@ test('s\'inscrire, se reconnecter, télécharger ses données', async ({ page })
   const tel = nouveauTel();
   await page.goto('/vivant');
   await page.getByPlaceholder(/620 00 00 00/).fill(tel);
-  await page.getByPlaceholder('Au moins 6 caractères').fill(motDePasse);
-  await page.getByPlaceholder('Retapez le mot de passe').fill(motDePasse);
+  await page.getByPlaceholder('Au moins 6 caractères').fill(essai);
+  await page.getByPlaceholder('Retapez le mot de passe').fill(essai);
   await page.getByRole('button', { name: /Créer mon compte/ }).click();
   await expect(page).toHaveURL(/\/compte$/);
 
@@ -38,7 +38,7 @@ test('s\'inscrire, se reconnecter, télécharger ses données', async ({ page })
   await page.locator('input[type=password]').fill('mauvais-mot');
   await page.locator('.actions .btn').click();
   await expect(page.getByText(/incorrect/i).first()).toBeVisible();
-  await page.locator('input[type=password]').fill(motDePasse);
+  await page.locator('input[type=password]').fill(essai);
   await page.locator('.actions .btn').click();
   await expect(page).toHaveURL(/\/compte$/);
 
@@ -88,7 +88,7 @@ test('accès protégés : visiteur et simple membre', async ({ page, request }) 
   await refuserMesures(page);
   await page.goto('/admin/audience');
   await expect(page).toHaveURL(/\/login/);
-  const { token } = await (await request.post(`${API}/auth/register-quick`, { data: { telephone: nouveauTel(), password: motDePasse } })).json();
+  const { token } = await (await request.post(`${API}/auth/register-quick`, { data: { telephone: nouveauTel(), password: essai } })).json();
   for (const chemin of ['/audience/admin', '/erreurs/admin', '/admin/diagnostic-donnees']) {
     expect((await request.get(API + chemin)).status(), `${chemin} sans compte`).toBe(401);
     expect((await request.get(API + chemin, { headers: { Authorization: `Bearer ${token}` } })).status(), `${chemin} membre`).toBe(403);
