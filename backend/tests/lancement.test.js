@@ -31,7 +31,7 @@ test('prix par métier et compteur des testeurs', { skip: !process.env.TEST_DB &
   const N = 'TEST-LANCEMENT';
   const oublier = async () => {
     await sequelize.query("CREATE TABLE IF NOT EXISTS taches_quotidiennes (nom VARCHAR(50) NOT NULL, jour DATE NOT NULL, PRIMARY KEY (nom, jour))");
-    await sequelize.query("DELETE FROM taches_quotidiennes WHERE nom IN ('compteur_lancement', 'abonnements')");
+    await sequelize.query("DELETE FROM taches_quotidiennes WHERE nom IN ('compteur_lancement_2027', 'abonnements')");
     await sequelize.query('DELETE FROM notifications WHERE recipient_numero_h = :N', { replacements: { N } });
     await ProfessionalAccount.destroy({ where: { ownerNumeroH: N } });
   };

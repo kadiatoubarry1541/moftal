@@ -23,8 +23,12 @@ const lot: Lot = {
   "Présentation": ["About you", "نبذة عنك", "I yɛrɛ jirali", "Holliteede"],
   "N'écrivez ni numéro ni e-mail : l'élève reçoit vos contacts quand vous acceptez sa demande.": ["Do not write a phone number or email: the student receives your contact details when you accept the request.", "لا تكتب رقمًا ولا بريدًا إلكترونيًا: يتلقى الطالب بيانات اتصالك عند قبول طلبه.", "Kana nimɔrɔ walima imɛli sɛbɛn: kalanden b'i ka nimɔrɔ sɔrɔ ni i sɔnna a ka ɲinini ma.", "Hoto winndu limre wolla e-mail: jannguɗo heɓat ɗum si a jaɓii ɗaɓɓaande mum."],
   "Demandes reçues": ["Requests received", "الطلبات الواردة", "Ɲinini sɔrɔlenw", "Ɗaɓɓaaɗe keɓaaɗe"],
-  "Faire un dépôt à {nom}": ["Send money to {nom}", "إرسال مال إلى {nom}", "Wari ci {nom} ma", "Neldude {nom} kaalis"],
-  "Montant minimum : 1 000 GNF.": ["Minimum amount: 1,000 GNF.", "الحد الأدنى: 1000 فرنك غيني.", "Wari dɔgɔman: 1 000 GNF.", "Ko ɓuri famɗude: 1 000 GNF."],
+  "Donner directement à {nom}": ["Give directly to {nom}", "العطاء مباشرة إلى {nom}", "Wari di {nom} yɛrɛ ma", "Rokkude {nom} e hoore mum"],
+  "Appelez cette personne et donnez-lui vous-même, en main propre ou par Orange Money / MTN MoMo. Moftal ne reçoit pas l'argent.": ["Call this person and give to them yourself, in person or by Orange Money / MTN MoMo. Moftal does not receive the money.", "اتصل بهذا الشخص وأعطه بنفسك، يدًا بيد أو عبر Orange Money / MTN MoMo. موفتال لا يستلم المال.", "Nin mɔgɔ wele, i yɛrɛ ka wari di a bolo, walima Orange Money / MTN MoMo fɛ. Moftal tɛ wari sɔrɔ.", "Noddu neɗɗo oo, rokkaa ɗum e hoore maa, e juuɗe walla Orange Money / MTN MoMo. Moftal heɓataa kaalis oo."],
+  "Le contact de cette personne n'est pas encore disponible. Choisissez une autre personne dans la liste.": ["This person's contact is not available yet. Please choose someone else from the list.", "بيانات الاتصال بهذا الشخص غير متاحة بعد. اختر شخصًا آخر من القائمة.", "Nin mɔgɔ nimɔrɔ ma sɔrɔ fɔlɔ. Mɔgɔ wɛrɛ sugandi lisi kɔnɔ.", "Tonngoode neɗɗo oo heɓaaka tawo. Suɓo goɗɗo e limto ngoo."],
+  "Après le don, écrivez le montant pour le garder dans votre historique :": ["After giving, enter the amount to keep it in your history:", "بعد العطاء، اكتب المبلغ لحفظه في سجلك:", "Dili kɔfɛ, a hakɛ sɛbɛn walasa ka a mara i ka tariki kɔnɔ:", "Caggal dokkal, winndu limoore nde ngam mooftude nde e taariika maa:"],
+  "J'ai donné": ["I have given", "لقد أعطيت", "N ya di", "Mi rokkii"],
+  "Utiliser mon ancien solde": ["Use my old balance", "استخدام رصيدي القديم", "N ka wari kɔrɔ kɛ baara la", "Huutoraade kaalis am ɓooyɗo"],
   "Déjà sur votre compte Zakat : {n} GNF": ["Already in your Zakat account: {n} GNF", "موجود في حساب الزكاة: {n} فرنك غيني", "A bɛ i ka jaka konti kɔnɔ kaban: {n} GNF", "Ina woni e konte maa jakka: {n} GNF"],
 };
 export default lot;

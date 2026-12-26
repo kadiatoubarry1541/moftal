@@ -232,7 +232,10 @@ connectDB()
   .then(() => initAllTables())
   .then(() => ensureAdmin())
   // Avant la vérification des abonnements ; en cas d'échec, réessayé au prochain démarrage
-  .then(() => relancerCompteurTesteurs().catch((e) => console.error('❌ Compteur des testeurs :', e.message)))
+  .then(() => relancerCompteurTesteurs().catch((e) => {
+    console.error('❌ Compteur des testeurs :', e.message);
+    enregistrerErreur({ origine: 'serveur', message: `Compteur des testeurs : ${e.message}`, pile: e.stack || null });
+  }))
   // En arrière-plan : le site répond déjà pendant ce temps
   .then(() => { creerIndexManquants().catch((e) => console.warn('⚠️ Index manquants :', e.message)); })
   // Produits déjà présents dans les gestions des commerçants → visibles dans Échange
