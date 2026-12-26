@@ -32,6 +32,7 @@ import { mesAccesEmploye } from '../utils/accesEmployes.js';
 import { SECTEURS_ECHANGE, tousLesDroits, enregistrerDroits } from '../utils/droitsEchange.js';
 import { PRIX_VENDEUR_ECHANGE } from './payment.js';
 import { notifier } from '../utils/notifier.js';
+import { COLONNES_LISTE, avecAdresseLogo, empreinteSql, logoReduit } from '../utils/logoPublic.js';
 import { finEssaiGratuit } from '../utils/lancement.js';
 
 /** Métiers qui ont une gestion interne, et le début du code de leur établissement. */
@@ -104,6 +105,9 @@ function sanitizeAccountForPublic(account) {
   // Le point exact de l'établissement non plus : seulement après un rendez-vous accepté.
   return sansPosition(sansContacts(rest));
 }
+
+/** Ligne d'une liste publique : le logo est une adresse, pas l'image entière. */
+const lignePublique = (account) => avecAdresseLogo(sanitizeAccountForPublic(account));
 
 /** Vue du propriétaire : garde ses coordonnées de paiement (billingInfo) et le
  * motif de refus, sans le justificatif ni l'attribution interne au petit admin. */
@@ -313,10 +317,11 @@ router.get('/approved', async (req, res) => {
       accounts = await ProfessionalAccount.findAll({
         // Visible publiquement si approuvé + actif + abonnement actif ou en attente de paiement
         where: { status: 'approved', isActive: true, subscriptionStatus: { [Op.in]: STATUTS_VISIBLES } },
-        order: [['name', 'ASC']]
+        order: [['name', 'ASC']],
+        attributes: COLONNES_LISTE
       });
     }
-    const sanitized = (accounts || []).map(sanitizeAccountForPublic);
+    const sanitized = (accounts || []).map(lignePublique);
     res.json({ success: true, accounts: sanitized });
   } catch (error) {
     console.error('Erreur liste approuvés:', error);
@@ -350,13 +355,13 @@ router.get('/autour', limiteAutour, async (req, res) => {
       latitude: { [Op.ne]: null }, longitude: { [Op.ne]: null }, positionAVerifier: { [Op.not]: true },
     };
     if (type) where.type = String(type);
-    const comptes = await ProfessionalAccount.findAll({ where });
+    const comptes = await ProfessionalAccount.findAll({ where, attributes: COLONNES_LISTE });
     const proches = comptes
       .map((c) => ({ c, m: distanceMetres(Number(lat), Number(lng), c.latitude, c.longitude) }))
       .filter(({ m }) => m <= rayonKm * 1000)
       .sort((a, b) => a.m - b.m)
       .slice(0, 100)
-      .map(({ c, m }) => ({ ...sanitizeAccountForPublic(c), distanceM: distancePublique(m) }));
+      .map(({ c, m }) => ({ ...lignePublique(c), distanceM: distancePublique(m) }));
     res.json({ success: true, rayonKm, accounts: proches });
   } catch (error) {
     console.error('Erreur autour de moi:', error);
@@ -370,7 +375,7 @@ router.get('/search', async (req, res) => {
     const { q, type } = req.query;
     if (!q) return res.json({ success: true, accounts: [] });
     const accounts = await ProfessionalAccount.searchAccounts(q, type || null);
-    const sanitized = (accounts || []).map(sanitizeAccountForPublic);
+    const sanitized = (accounts || []).map(lignePublique);
     res.json({ success: true, accounts: sanitized });
   } catch (error) {
     console.error('Erreur recherche:', error);
@@ -419,6 +424,46 @@ function decodeDataUrl(dataUrl) {
     : Buffer.from(decodeURIComponent(body), 'utf8');
   return { mime, buffer };
 }
+
+// Logos des listes : une page en charge beaucoup d'un coup, ils ont leur propre limite
+// (hors de la limite générale, voir server.js)
+const limiteLogos = rateLimit({
+  windowMs: 15 * 60 * 1000, max: 3000, keyGenerator: cleLimite, validate: validationLimite,
+  message: { success: false, message: 'Trop de demandes, réessayez plus tard.' },
+});
+
+/** Envoie le logo réduit. `table`, `cle` et `visible` sont fixés dans le code, jamais par le visiteur. */
+async function envoyerLogo(req, res, { table, colonne, cle, visible, valeur }) {
+  try {
+    const lire = (champ) => sequelize.query(
+      `SELECT ${champ} AS v FROM ${table} WHERE ${cle} = :valeur AND ${visible} LIMIT 1`,
+      { replacements: { valeur }, type: sequelize.QueryTypes.SELECT }
+    ).then(([ligne]) => ligne?.v);
+    const empreinte = await lire(empreinteSql(colonne));
+    if (!empreinte) return res.status(404).end();
+    const { mime, buffer } = await logoReduit(empreinte, async () => decodeDataUrl(await lire(colonne)));
+    if (!/^image\//i.test(mime)) return res.status(404).end();
+    res.set('Content-Type', mime);
+    // Adresse à jour : gardé un an par le téléphone. Ancienne adresse : une minute.
+    res.set('Cache-Control', req.query.v === empreinte ? 'public, max-age=31536000, immutable' : 'public, max-age=60');
+    res.set('Access-Control-Allow-Origin', '*');
+    // Un logo dessiné (SVG) ouvert seul ne peut rien exécuter
+    res.set('Content-Security-Policy', "default-src 'none'; style-src 'unsafe-inline'; img-src data:; sandbox");
+    return res.send(buffer);
+  } catch {
+    return res.status(500).end();
+  }
+}
+
+// GET /api/professionals/logo/:id — logo d'un compte des listes publiques
+router.get('/logo/:id', limiteLogos, (req, res) => envoyerLogo(req, res, {
+  table: 'professional_accounts', colonne: 'photo', cle: 'id::text', visible: "status = 'approved' AND is_active = true", valeur: req.params.id,
+}));
+
+// GET /api/professionals/logo-gestion/:tenantCode — logo d'un établissement (listes des sites)
+router.get('/logo-gestion/:tenantCode', limiteLogos, (req, res) => envoyerLogo(req, res, {
+  table: 'management_tenants', colonne: 'logo_url', cle: 'tenant_code', visible: 'is_active = true', valeur: req.params.tenantCode,
+}));
 
 // GET /api/professionals/pwa-icon/:id — sert le logo du pro comme image pour le manifest PWA
 router.get('/pwa-icon/:id', async (req, res) => {

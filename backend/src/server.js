@@ -343,6 +343,8 @@ const limiter = rateLimit({
   // Par membre (ou par visiteur réel), jamais une seule limite pour tout le site
   keyGenerator: cleLimite,
   validate: validationLimite,
+  // Les logos des listes ont leur propre limite (routes/professionals.js)
+  skip: (req) => /^\/api\/professionals\/logo(-gestion)?\//.test(req.originalUrl),
   max: isDev ? 10000 : 500, // en dev: illimité pour tests, en prod: 500 par 15min
   standardHeaders: true,
   legacyHeaders: false,
