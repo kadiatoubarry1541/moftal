@@ -12,8 +12,9 @@ import CoursePermission from '../models/CoursePermission.js';
 import User from '../models/User.js';
 import ParentChildLink from '../models/ParentChildLink.js';
 import School from '../models/School.js';
+import { prevenirAdmins } from '../utils/prevenirAdmins.js';
 import { notifier } from '../utils/notifier.js';
-import { authenticate, requireAdmin, estAdminUtilisateur, MASTER_ADMIN_NUMEROS } from '../middleware/auth.js';
+import { authenticate, requireAdmin, estAdminUtilisateur } from '../middleware/auth.js';
 import { lireJson } from '../utils/lireJson.js';
 import { refusContact } from '../utils/filtreContacts.js';
 
@@ -105,16 +106,6 @@ function lireFicheProfesseur(b = {}) {
   if (valeurs.hourlyRate !== null && (valeurs.hourlyRate < 0 || valeurs.hourlyRate > 99999999)) return { erreur: 'Tarif invalide.' };
   const refus = refusContact(valeurs.specialty, valeurs.city, valeurs.bio, valeurs.qualifications);
   return refus ? { erreur: refus } : { valeurs };
-}
-
-async function prevenirAdmins(message, titre) {
-  try {
-    const admins = await User.findAll({
-      where: { [Op.or]: [{ role: { [Op.in]: ['admin', 'super-admin'] } }, { numeroH: MASTER_ADMIN_NUMEROS }], isActive: true },
-      attributes: ['numeroH']
-    });
-    for (const a of admins) await notifier(a.numeroH, 'general', message, titre);
-  } catch (e) { console.warn('Notification aux admins non envoyée :', e.message); }
 }
 
 // Toutes les routes nécessitent l'authentification
