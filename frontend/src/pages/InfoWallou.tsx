@@ -1,4 +1,5 @@
 ﻿import { useState, useRef, useCallback, useEffect } from "react";
+import { trHors, useTraduction } from "../i18n/traduction";
 import { useNavigate } from "react-router-dom";
 import { BackToMoftalBadge } from "../components/InstallAppButton";
 import { reconcileInstalledFlag } from "../utils/reconcileInstalledFlag";
@@ -71,6 +72,7 @@ const defaultCard = (type: CardType): CardState => ({
 
 // ─── Photo Slot ──────────────────────────────────────────────────────────────
 function Photo({ value, onChange, label }: { value: string | null; onChange: (v: string | null) => void; label: string }) {
+  const { tr } = useTraduction()
   const ref = useRef<HTMLInputElement>(null);
   const handle = (e: React.ChangeEvent<HTMLInputElement>) => {
     const f = e.target.files?.[0]; if (!f) return;
@@ -86,7 +88,7 @@ function Photo({ value, onChange, label }: { value: string | null; onChange: (v:
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" className="text-white/50">
               <rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/>
             </svg>
-            <span className="text-[9px] text-white/50 text-center leading-tight px-1">{label}</span>
+            <span className="text-[9px] text-white/50 text-center leading-tight px-1">{tr(label)}</span>
           </div>
       }
       {value && (
@@ -108,33 +110,36 @@ function Field({ value, onChange, placeholder, className = "" }: { value: string
 
 // ─── Label de section (guide visuel) ─────────────────────────────────────────
 function Section({ icon, label }: { icon: string; label: string }) {
+  const { tr } = useTraduction()
   return (
     <div className="flex items-center gap-1.5 mb-2">
       <span className="text-base leading-none">{icon}</span>
-      <span className="text-white/60 text-[10px] font-semibold uppercase tracking-wider">{label}</span>
+      <span className="text-white/60 text-[10px] font-semibold uppercase tracking-wider">{tr(label)}</span>
     </div>
   );
 }
 
 // ─── Date Row ────────────────────────────────────────────────────────────────
 function DateRow({ value, onChange, label }: { value: string; onChange: (v: string) => void; label: string }) {
+  const { tr } = useTraduction()
   return (
-    <div className="flex items-center gap-2 px-3 py-2 rounded-lg bg-white/15 border border-white/20">
+    <div className="flex flex-wrap items-center gap-2 px-3 py-2 rounded-lg bg-white/15 border border-white/20">
       <span className="text-sm">📅</span>
-      <span className="text-white/60 text-xs flex-shrink-0">{label}</span>
+      <span className="text-white/60 text-xs flex-shrink-0">{tr(label)}</span>
       <input type="date" value={value} onChange={e => onChange(e.target.value)}
-        className="bg-transparent outline-none text-white text-xs flex-1 min-w-0" />
+        className="bg-transparent outline-none text-white text-xs flex-1 min-w-[8.5rem]" />
     </div>
   );
 }
 
 function DateTimeRow({ value, onChange, label }: { value: string; onChange: (v: string) => void; label: string }) {
+  const { tr } = useTraduction()
   return (
-    <div className="flex items-center gap-2 px-3 py-2 rounded-lg bg-white/15 border border-white/20">
+    <div className="flex flex-wrap items-center gap-2 px-3 py-2 rounded-lg bg-white/15 border border-white/20">
       <span className="text-sm">🕐</span>
-      <span className="text-white/60 text-xs flex-shrink-0">{label}</span>
+      <span className="text-white/60 text-xs flex-shrink-0">{tr(label)}</span>
       <input type="datetime-local" value={value} onChange={e => onChange(e.target.value)}
-        className="bg-transparent outline-none text-white text-xs flex-1 min-w-0" />
+        className="bg-transparent outline-none text-white text-xs flex-1 min-w-[8.5rem]" />
     </div>
   );
 }
@@ -151,6 +156,7 @@ function LieuRow({ value, onChange, placeholder = "Lieu" }: { value: string; onC
 
 // ─── Messages prédéfinis (accessible aux non-lecteurs) ───────────────────────
 function MessagePicker({ suggestions, value, onChange }: { suggestions: string[]; value: string; onChange: (v: string) => void }) {
+  const { tr } = useTraduction()
   return (
     <div className="space-y-2">
       <div className="flex flex-wrap gap-1.5">
@@ -162,7 +168,7 @@ function MessagePicker({ suggestions, value, onChange }: { suggestions: string[]
         ))}
       </div>
       <textarea value={value} onChange={e => onChange(e.target.value)}
-        placeholder="Ou tapez votre message..."
+        placeholder={tr("Ou tapez votre message...")}
         rows={2}
         className="w-full bg-white/10 border border-white/20 rounded-lg px-3 py-2 outline-none text-white placeholder-white/30 text-xs resize-none" />
     </div>
@@ -171,6 +177,7 @@ function MessagePicker({ suggestions, value, onChange }: { suggestions: string[]
 
 // ─── Micro ───────────────────────────────────────────────────────────────────
 function Mic({ card, setCard }: { card: CardState; setCard: React.Dispatch<React.SetStateAction<CardState>> }) {
+  const { tr } = useTraduction()
   const [rec, setRec] = useState(false);
   const [sec, setSec] = useState(0);
   const recRef = useRef<MediaRecorder | null>(null);
@@ -227,20 +234,21 @@ function Mic({ card, setCard }: { card: CardState; setCard: React.Dispatch<React
       <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor">
         <path d="M12 1a4 4 0 0 1 4 4v7a4 4 0 0 1-8 0V5a4 4 0 0 1 4-4zm6 10a1 1 0 0 1 2 0 8 8 0 0 1-7 7.94V21h2a1 1 0 0 1 0 2H9a1 1 0 0 1 0-2h2v-2.06A8 8 0 0 1 4 11a1 1 0 0 1 2 0 6 6 0 0 0 12 0z"/>
       </svg>
-      {rec ? `${sec}s — Appuyer pour stopper` : "🎤  Message vocal (cliquer pour enregistrer)"}
+      {rec ? tr("{n}s — Appuyer pour arrêter", { n: sec }) : tr("🎤  Message vocal (cliquer pour enregistrer)")}
     </button>
   );
 }
 
 // ─── Vidéo slot ──────────────────────────────────────────────────────────────
-function VideoSlot({ value, onChange, label = "Ajouter une video (max 1 min)" }: { value: string | null; onChange: (v: string | null) => void; label?: string }) {
+function VideoSlot({ value, onChange, label }: { value: string | null; onChange: (v: string | null) => void; label?: string }) {
+  const { tr } = useTraduction()
   const ref = useRef<HTMLInputElement>(null);
   const handle = (e: React.ChangeEvent<HTMLInputElement>) => {
     const f = e.target.files?.[0]; if (!f) return;
     const v = document.createElement("video"); v.preload = "metadata";
     v.onloadedmetadata = () => {
       URL.revokeObjectURL(v.src);
-      if (v.duration > 30) { alert("La vidéo ne doit pas dépasser 1 minute."); return; }
+      if (v.duration > 30) { alert(tr("La vidéo ne doit pas dépasser 30 secondes.")); return; }
       const r = new FileReader();
       r.onload = ev => onChange(ev.target?.result as string);
       r.readAsDataURL(f);
@@ -259,7 +267,7 @@ function VideoSlot({ value, onChange, label = "Ajouter une video (max 1 min)" }:
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
               <polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2"/>
             </svg>
-            {label}
+            {tr(label ?? "Ajouter une vidéo (30 s max)")}
           </button>
       }
       <input ref={ref} type="file" accept="video/*" onChange={handle} className="hidden" />
@@ -269,10 +277,11 @@ function VideoSlot({ value, onChange, label = "Ajouter une video (max 1 min)" }:
 
 // ─── En-tete commun ───────────────────────────────────────────────────────────
 function CardHeader({ title, emoji, subtitle }: { title: string; emoji: string; subtitle?: string }) {
+  const { tr } = useTraduction()
   return (
     <div className="px-4 py-3 flex items-center justify-between border-b border-white/20">
       <div>
-        <p className="text-[9px] tracking-[2px] text-white/40 uppercase">Moftal Info</p>
+        <p className="text-[9px] tracking-[2px] text-white/40 uppercase">{tr("Moftal Info")}</p>
         <h2 className="text-xl font-black text-white leading-tight">{title}</h2>
         {subtitle && <p className="text-white/55 text-xs mt-0.5">{subtitle}</p>}
       </div>
@@ -283,6 +292,7 @@ function CardHeader({ title, emoji, subtitle }: { title: string; emoji: string; 
 
 // ─── Diagramme Soleil ─────────────────────────────────────────────────────────
 function SunDiagram({ agenda, setAgenda, but, setBut }: { agenda: string[]; setAgenda: (a: string[]) => void; but: string; setBut: (v: string) => void }) {
+  const { tr } = useTraduction()
   const W = 260; const H = 230;
   const cx = W / 2; const cy = H / 2;
   const rc = 42; const R = 88;
@@ -299,9 +309,9 @@ function SunDiagram({ agenda, setAgenda, but, setBut }: { agenda: string[]; setA
         <circle cx={cx} cy={cy} r={rc} fill="rgba(255,255,255,0.15)" stroke="rgba(255,255,255,0.5)" strokeWidth="1.5" />
       </svg>
       <div className="absolute flex flex-col items-center justify-center" style={{ left: cx - 37, top: cy - 24, width: 74 }}>
-        <span className="text-white text-[9px] font-black opacity-60">BUT</span>
+        <span className="text-white text-[9px] font-black opacity-60">{tr("BUT")}</span>
         {/* Deux lignes : un objectif s'écrit et se relit en entier sur téléphone */}
-        <textarea rows={2} value={but} onChange={e => setBut(e.target.value.replace(/\n/g, " "))} placeholder="Objectif"
+        <textarea rows={2} value={but} onChange={e => setBut(e.target.value.replace(/\n/g, " "))} placeholder={tr("Objectif")}
           className="w-full bg-transparent text-white text-[11px] text-center outline-none resize-none p-0 border-0 placeholder-white/50 leading-tight" />
       </div>
       {pts.map((p, i) => (
@@ -320,35 +330,36 @@ function SunDiagram({ agenda, setAgenda, but, setBut }: { agenda: string[]; setA
 // ═══════════════════════════════════════════════════════════════════════════════
 
 function CarreauMariage({ card, setCard }: { card: CardState; setCard: React.Dispatch<React.SetStateAction<CardState>> }) {
+  const { tr } = useTraduction()
   return (
     <div className="rounded-xl overflow-hidden shadow-2xl" style={{ background: "linear-gradient(135deg,#7c1d3f,#be185d,#831843)" }}>
-      <CardHeader title="Mariage" emoji="💍" subtitle="Annonce de mariage" />
+      <CardHeader title={tr("Mariage")} emoji="💍" subtitle={tr("Annonce de mariage")} />
 
       <div className="px-4 py-3 border-b border-white/15">
         <Section icon="👨‍👩‍👧" label="Familles" />
         <div className="grid grid-cols-2 gap-3">
           <div className="flex flex-col items-center gap-1">
             <Photo value={card.photoFF} onChange={v => setCard(p => ({ ...p, photoFF: v }))} label="Famille de la fille" />
-            <span className="text-white/40 text-[10px] text-center">Famille fille</span>
+            <span className="text-white/40 text-[10px] text-center">{tr("Famille de la fille")}</span>
           </div>
           <div className="flex flex-col items-center gap-1">
-            <Photo value={card.photoFB} onChange={v => setCard(p => ({ ...p, photoFB: v }))} label="Famille du garcon" />
-            <span className="text-white/40 text-[10px] text-center">Famille garcon</span>
+            <Photo value={card.photoFB} onChange={v => setCard(p => ({ ...p, photoFB: v }))} label="Famille du garçon" />
+            <span className="text-white/40 text-[10px] text-center">{tr("Famille du garçon")}</span>
           </div>
         </div>
       </div>
 
       <div className="px-4 py-3 border-b border-white/15">
-        <Section icon="💑" label="Les maries" />
+        <Section icon="💑" label="Les mariés" />
         <div className="flex items-center gap-3">
           <div className="flex flex-col items-center gap-1 flex-1">
             <Photo value={card.photoCouple} onChange={v => setCard(p => ({ ...p, photoCouple: v }))} label="La fille" />
-            <Field value={card.epouse} onChange={v => setCard(p => ({ ...p, epouse: v }))} placeholder="Prenom fille" className="text-center text-sm" />
+            <Field value={card.epouse} onChange={v => setCard(p => ({ ...p, epouse: v }))} placeholder={tr("Prénom de la fille")} className="text-center text-sm" />
           </div>
           <span className="text-white text-2xl font-black bg-white/20 rounded-full w-10 h-10 flex items-center justify-center flex-shrink-0">=</span>
           <div className="flex flex-col items-center gap-1 flex-1">
-            <Photo value={card.photoBebe} onChange={v => setCard(p => ({ ...p, photoBebe: v }))} label="Le garcon" />
-            <Field value={card.epoux} onChange={v => setCard(p => ({ ...p, epoux: v }))} placeholder="Prenom garcon" className="text-center text-sm" />
+            <Photo value={card.photoBebe} onChange={v => setCard(p => ({ ...p, photoBebe: v }))} label="Le garçon" />
+            <Field value={card.epoux} onChange={v => setCard(p => ({ ...p, epoux: v }))} placeholder={tr("Prénom du garçon")} className="text-center text-sm" />
           </div>
         </div>
       </div>
@@ -356,7 +367,7 @@ function CarreauMariage({ card, setCard }: { card: CardState; setCard: React.Dis
       <div className="px-4 py-3 border-b border-white/15">
         <Section icon="🎬" label="Rencontre entre parents" />
         <div className="space-y-2">
-          <VideoSlot value={card.rencontreVideo} onChange={v => setCard(p => ({ ...p, rencontreVideo: v }))} label="Video de la rencontre" />
+          <VideoSlot value={card.rencontreVideo} onChange={v => setCard(p => ({ ...p, rencontreVideo: v }))} label="Vidéo de la rencontre" />
           <Mic card={card} setCard={setCard} />
         </div>
       </div>
@@ -364,48 +375,49 @@ function CarreauMariage({ card, setCard }: { card: CardState; setCard: React.Dis
       <div className="px-4 py-3 space-y-2">
         <Section icon="📅" label="Date et lieu" />
         <DateRow value={card.dateMarriage} onChange={v => setCard(p => ({ ...p, dateMarriage: v }))} label="Date du mariage" />
-        <LieuRow value={card.lieuMarriage} onChange={v => setCard(p => ({ ...p, lieuMarriage: v }))} placeholder="Lieu de la ceremonie" />
+        <LieuRow value={card.lieuMarriage} onChange={v => setCard(p => ({ ...p, lieuMarriage: v }))} placeholder={tr("Lieu de la cérémonie")} />
       </div>
     </div>
   );
 }
 
 function CarreauBapteme({ card, setCard }: { card: CardState; setCard: React.Dispatch<React.SetStateAction<CardState>> }) {
+  const { tr } = useTraduction()
   const genre = card.message === "fille" || card.message === "garcon" ? card.message : null;
   const isFille = genre === "fille"; const isGarcon = genre === "garcon";
   const bg = isFille ? "linear-gradient(135deg,#831843,#db2777,#9d174d)" : isGarcon ? "linear-gradient(135deg,#1e3a5f,#1d4ed8,#1e3a5f)" : "linear-gradient(135deg,#0c4a6e,#0284c7,#075985)";
   return (
     <div className="rounded-xl overflow-hidden shadow-2xl" style={{ background: bg }}>
-      <CardHeader title="Bapteme" emoji="👶" subtitle="Annonce de bapteme" />
+      <CardHeader title={tr("Baptême")} emoji="👶" subtitle={tr("Annonce de baptême")} />
 
       <div className="px-4 py-3 border-b border-white/15">
         <Section icon="👶" label="L'enfant" />
         <div className="flex items-center gap-4">
           <div className="flex flex-col items-center gap-1 w-20 shrink-0">
             <div className="relative">
-              <Photo value={card.photoBebe} onChange={v => setCard(p => ({ ...p, photoBebe: v }))} label="Photo bebe" />
+              <Photo value={card.photoBebe} onChange={v => setCard(p => ({ ...p, photoBebe: v }))} label="Photo du bébé" />
               {genre && (
                 <div className={`absolute -bottom-1.5 -right-1.5 w-6 h-6 rounded-full flex items-center justify-center text-sm shadow border border-white/30 ${isFille ? "bg-pink-400" : "bg-blue-400"}`}>
                   {isFille ? "🎀" : "👦"}
                 </div>
               )}
             </div>
-            <Field value={card.prenomBebe} onChange={v => setCard(p => ({ ...p, prenomBebe: v }))} placeholder="Prenom" className="text-center w-20 font-bold" />
+            <Field value={card.prenomBebe} onChange={v => setCard(p => ({ ...p, prenomBebe: v }))} placeholder={tr("Prénom")} className="text-center w-20 font-bold" />
           </div>
           <div className="flex-1 min-w-0 space-y-2">
             <div className="flex flex-wrap gap-2">
               <button onClick={() => setCard(p => ({ ...p, message: "fille" }))}
                 className={`flex-1 whitespace-nowrap px-2 py-1.5 rounded-lg text-xs font-semibold border transition-all ${isFille ? "bg-pink-400 border-pink-300 text-white" : "bg-white/10 border-white/20 text-white/60"}`}>
-                🎀 Fille
+                {tr("🎀 Fille")}
               </button>
               <button onClick={() => setCard(p => ({ ...p, message: "garcon" }))}
                 className={`flex-1 whitespace-nowrap px-2 py-1.5 rounded-lg text-xs font-semibold border transition-all ${isGarcon ? "bg-blue-400 border-blue-300 text-white" : "bg-white/10 border-white/20 text-white/60"}`}>
-                👦 Garcon
+                {tr("👦 Garçon")}
               </button>
             </div>
             <div className="flex flex-col items-center gap-1">
-              <Photo value={card.photoCouple} onChange={v => setCard(p => ({ ...p, photoCouple: v }))} label="Photo parents" />
-              <Field value={card.parents} onChange={v => setCard(p => ({ ...p, parents: v }))} placeholder="Noms des parents" className="text-center text-sm" />
+              <Photo value={card.photoCouple} onChange={v => setCard(p => ({ ...p, photoCouple: v }))} label="Photo des parents" />
+              <Field value={card.parents} onChange={v => setCard(p => ({ ...p, parents: v }))} placeholder={tr("Noms des parents")} className="text-center text-sm" />
             </div>
           </div>
         </div>
@@ -418,32 +430,33 @@ function CarreauBapteme({ card, setCard }: { card: CardState; setCard: React.Dis
 
       <div className="px-4 py-3 space-y-2">
         <Section icon="📅" label="Date et lieu" />
-        <DateRow value={card.dateBapteme} onChange={v => setCard(p => ({ ...p, dateBapteme: v }))} label="Date du bapteme" />
-        <LieuRow value={card.lieuBapteme} onChange={v => setCard(p => ({ ...p, lieuBapteme: v }))} placeholder="Lieu de la ceremonie" />
+        <DateRow value={card.dateBapteme} onChange={v => setCard(p => ({ ...p, dateBapteme: v }))} label="Date du baptême" />
+        <LieuRow value={card.lieuBapteme} onChange={v => setCard(p => ({ ...p, lieuBapteme: v }))} placeholder={tr("Lieu de la cérémonie")} />
       </div>
     </div>
   );
 }
 
 function CarreauDeces({ card, setCard }: { card: CardState; setCard: React.Dispatch<React.SetStateAction<CardState>> }) {
-  const condoleances = ["Nos sinceres condoleances", "Que son ame repose en paix", "Que Dieu accueille son ame", "Nous partageons votre douleur", "Priez pour lui/elle"];
+  const { tr } = useTraduction()
+  const condoleances = ["Nos sincères condoléances", "Que son âme repose en paix", "Que Dieu accueille son âme", "Nous partageons votre douleur", "Priez pour lui/elle"].map(x => tr(x));
   return (
     <div className="rounded-xl overflow-hidden shadow-2xl" style={{ background: "linear-gradient(135deg,#1c1917,#44403c,#292524)" }}>
-      <CardHeader title="Deces" emoji="🕯️" subtitle="Avis de deces" />
+      <CardHeader title={tr("Décès")} emoji="🕯️" subtitle={tr("Avis de décès")} />
 
       <div className="px-4 py-3 border-b border-white/15">
-        <Section icon="🖼️" label="Le defunt(e)" />
+        <Section icon="🖼️" label="Le défunt / la défunte" />
         <div className="flex gap-4 items-center">
           <Photo value={card.photoDefunt} onChange={v => setCard(p => ({ ...p, photoDefunt: v }))} label="Photo" />
           <div className="flex-1 min-w-0 space-y-2">
-            <Field value={card.nomDefunt} onChange={v => setCard(p => ({ ...p, nomDefunt: v }))} placeholder="Nom et prenom complet" className="font-bold text-base" />
-            <DateRow value={card.dateDeces} onChange={v => setCard(p => ({ ...p, dateDeces: v }))} label="Deces le" />
+            <Field value={card.nomDefunt} onChange={v => setCard(p => ({ ...p, nomDefunt: v }))} placeholder={tr("Nom et prénom complets")} className="font-bold text-base" />
+            <DateRow value={card.dateDeces} onChange={v => setCard(p => ({ ...p, dateDeces: v }))} label="Décédé(e) le" />
           </div>
         </div>
       </div>
 
       <div className="px-4 py-3 border-b border-white/15">
-        <Section icon="💬" label="Message de condoleances" />
+        <Section icon="💬" label="Message de condoléances" />
         <div className="flex justify-center text-2xl mb-2">🌹</div>
         <MessagePicker suggestions={condoleances} value={card.message} onChange={v => setCard(p => ({ ...p, message: v }))} />
       </div>
@@ -455,35 +468,37 @@ function CarreauDeces({ card, setCard }: { card: CardState; setCard: React.Dispa
 
       <div className="px-4 py-3 space-y-2">
         <Section icon="📅" label="Enterrement" />
-        <DateRow value={card.dateEnterrement} onChange={v => setCard(p => ({ ...p, dateEnterrement: v }))} label="Date enterrement" />
-        <LieuRow value={card.lieuEnterrement} onChange={v => setCard(p => ({ ...p, lieuEnterrement: v }))} placeholder="Lieu de l'enterrement" />
-        <LieuRow value={card.lieuDeces} onChange={v => setCard(p => ({ ...p, lieuDeces: v }))} placeholder="Lieu du deces" />
+        <DateRow value={card.dateEnterrement} onChange={v => setCard(p => ({ ...p, dateEnterrement: v }))} label="Date de l'enterrement" />
+        <LieuRow value={card.lieuEnterrement} onChange={v => setCard(p => ({ ...p, lieuEnterrement: v }))} placeholder={tr("Lieu de l'enterrement")} />
+        <LieuRow value={card.lieuDeces} onChange={v => setCard(p => ({ ...p, lieuDeces: v }))} placeholder={tr("Lieu du décès")} />
       </div>
     </div>
   );
 }
 
 function CarreauReunionPhysique({ card, setCard }: { card: CardState; setCard: React.Dispatch<React.SetStateAction<CardState>> }) {
+  const { tr } = useTraduction()
   return (
     <div className="rounded-xl overflow-hidden shadow-2xl" style={{ background: "linear-gradient(135deg,#78350f,#d97706,#92400e)" }}>
-      <CardHeader title="Reunion Physique" emoji="🤝" subtitle="Invitation a une reunion" />
+      <CardHeader title={tr("Réunion physique")} emoji="🤝" subtitle={tr("Invitation à une réunion")} />
       <div className="border-b border-white/15">
         <SunDiagram but={card.but} setBut={v => setCard(p => ({ ...p, but: v }))}
           agenda={card.agenda} setAgenda={a => setCard(p => ({ ...p, agenda: a }))} />
       </div>
       <div className="px-4 py-3 space-y-2">
-        <Section icon="📅" label="Quand et ou" />
+        <Section icon="📅" label="Quand et où" />
         <DateTimeRow value={card.dateReunion} onChange={v => setCard(p => ({ ...p, dateReunion: v }))} label="Date et heure" />
-        <LieuRow value={card.lieuReunion} onChange={v => setCard(p => ({ ...p, lieuReunion: v }))} placeholder="Adresse de la reunion" />
+        <LieuRow value={card.lieuReunion} onChange={v => setCard(p => ({ ...p, lieuReunion: v }))} placeholder={tr("Adresse de la réunion")} />
       </div>
     </div>
   );
 }
 
 function CarreauReunionLigne({ card, setCard }: { card: CardState; setCard: React.Dispatch<React.SetStateAction<CardState>> }) {
+  const { tr } = useTraduction()
   return (
     <div className="rounded-xl overflow-hidden shadow-2xl" style={{ background: "linear-gradient(135deg,#3b0764,#7c3aed,#4c1d95)" }}>
-      <CardHeader title="Reunion en Ligne" emoji="💻" subtitle="Connexion a distance" />
+      <CardHeader title={tr("Réunion en ligne")} emoji="💻" subtitle={tr("Connexion à distance")} />
       <div className="border-b border-white/15">
         <SunDiagram but={card.but} setBut={v => setCard(p => ({ ...p, but: v }))}
           agenda={card.agenda} setAgenda={a => setCard(p => ({ ...p, agenda: a }))} />
@@ -493,29 +508,30 @@ function CarreauReunionLigne({ card, setCard }: { card: CardState; setCard: Reac
         <div className="flex items-center gap-2 px-3 py-2 rounded-lg bg-white/15 border border-white/20">
           <span className="text-sm">📡</span>
           <input type="text" value={card.plateforme} onChange={e => setCard(p => ({ ...p, plateforme: e.target.value }))}
-            placeholder="Lieu ou lien de la réunion..." className="bg-transparent outline-none text-white placeholder-white/30 text-sm flex-1 min-w-0" />
+            placeholder={tr("Lieu ou lien de la réunion...")} className="bg-transparent outline-none text-white placeholder-white/30 text-sm flex-1 min-w-0" />
         </div>
         <div className="flex items-center gap-2 px-3 py-2 rounded-lg bg-white/15 border border-white/20">
           <span className="text-sm">🔗</span>
           <input type="text" value={card.lienReunion} onChange={e => setCard(p => ({ ...p, lienReunion: e.target.value }))}
-            placeholder="Lien de connexion" className="bg-transparent outline-none text-white placeholder-white/30 text-sm flex-1 min-w-0" />
+            placeholder={tr("Lien de connexion")} className="bg-transparent outline-none text-white placeholder-white/30 text-sm flex-1 min-w-0" />
         </div>
       </div>
       <div className="px-4 py-3">
         <Section icon="📅" label="Date et heure" />
-        <DateTimeRow value={card.dateReunion} onChange={v => setCard(p => ({ ...p, dateReunion: v }))} label="Date/heure" />
+        <DateTimeRow value={card.dateReunion} onChange={v => setCard(p => ({ ...p, dateReunion: v }))} label="Date / heure" />
       </div>
     </div>
   );
 }
 
 function CarreauSante({ card, setCard }: { card: CardState; setCard: React.Dispatch<React.SetStateAction<CardState>> }) {
+  const { tr } = useTraduction()
   return (
     <div className="rounded-xl overflow-hidden shadow-2xl" style={{ background: "linear-gradient(135deg,#14532d,#1a8f1a,#0f4b0f)" }}>
-      <CardHeader title="Sante" emoji="🏥" subtitle="Information de sante" />
+      <CardHeader title={tr("Santé")} emoji="🏥" subtitle={tr("Information de santé")} />
       <div className="px-4 py-3 border-b border-white/15">
-        <Section icon="🎬" label="Video d'information (max 30s)" />
-        <VideoSlot value={card.videoSante} onChange={v => setCard(p => ({ ...p, videoSante: v }))} label="Ajouter une video" />
+        <Section icon="🎬" label="Vidéo d'information (30 s max)" />
+        <VideoSlot value={card.videoSante} onChange={v => setCard(p => ({ ...p, videoSante: v }))} label="Ajouter une vidéo" />
       </div>
       <div className="px-4 py-3 border-b border-white/15">
         <Section icon="🎤" label="Message vocal" />
@@ -523,7 +539,7 @@ function CarreauSante({ card, setCard }: { card: CardState; setCard: React.Dispa
       </div>
       <div className="px-4 py-3">
         <div className="flex items-center justify-between px-3 py-2 rounded-lg bg-white/15 border border-white/20">
-          <span className="text-white/60 text-xs">Date (automatique)</span>
+          <span className="text-white/60 text-xs">{tr("Date (automatique)")}</span>
           <span className="text-white text-sm font-bold">{new Date().toLocaleDateString("fr-FR")}</span>
         </div>
       </div>
@@ -532,22 +548,23 @@ function CarreauSante({ card, setCard }: { card: CardState; setCard: React.Dispa
 }
 
 function CarreauFiancailles({ card, setCard }: { card: CardState; setCard: React.Dispatch<React.SetStateAction<CardState>> }) {
-  const msgs = ["Nous sommes fiances !", "Bientot maries", "Priez pour nous", "Que Dieu benisse notre union"];
+  const { tr } = useTraduction()
+  const msgs = ["Nous sommes fiancés !", "Bientôt mariés", "Priez pour nous", "Que Dieu bénisse notre union"].map(x => tr(x));
   return (
     <div className="rounded-xl overflow-hidden shadow-2xl" style={{ background: "linear-gradient(135deg,#78350f,#b45309,#92400e)" }}>
-      <CardHeader title="Fiancailles" emoji="💛" subtitle="Annonce de fiancailles" />
+      <CardHeader title={tr("Fiançailles")} emoji="💛" subtitle={tr("Annonce de fiançailles")} />
       <div className="px-4 py-3 flex items-center justify-around border-b border-white/15">
         <div className="flex flex-col items-center gap-1 w-20 shrink-0">
           <Photo value={card.photoFF} onChange={v => setCard(p => ({ ...p, photoFF: v }))} label="Elle" />
-          <Field value={card.epouse} onChange={v => setCard(p => ({ ...p, epouse: v }))} placeholder="Son prenom" className="text-center w-20 font-semibold" />
+          <Field value={card.epouse} onChange={v => setCard(p => ({ ...p, epouse: v }))} placeholder={tr("Son prénom")} className="text-center w-20 font-semibold" />
         </div>
         <div className="flex flex-col items-center gap-1">
           <span className="text-4xl">💛</span>
-          <span className="text-white/30 text-xs">pour toujours</span>
+          <span className="text-white/30 text-xs">{tr("pour toujours")}</span>
         </div>
         <div className="flex flex-col items-center gap-1 w-20 shrink-0">
           <Photo value={card.photoFB} onChange={v => setCard(p => ({ ...p, photoFB: v }))} label="Lui" />
-          <Field value={card.epoux} onChange={v => setCard(p => ({ ...p, epoux: v }))} placeholder="Son prenom" className="text-center w-20 font-semibold" />
+          <Field value={card.epoux} onChange={v => setCard(p => ({ ...p, epoux: v }))} placeholder={tr("Son prénom")} className="text-center w-20 font-semibold" />
         </div>
       </div>
       <div className="px-4 py-3 border-b border-white/15">
@@ -558,64 +575,66 @@ function CarreauFiancailles({ card, setCard }: { card: CardState; setCard: React
         <Mic card={card} setCard={setCard} />
       </div>
       <div className="px-4 py-3 space-y-2">
-        <DateRow value={card.dateMarriage} onChange={v => setCard(p => ({ ...p, dateMarriage: v }))} label="Ceremonie" />
-        <LieuRow value={card.lieuMarriage} onChange={v => setCard(p => ({ ...p, lieuMarriage: v }))} placeholder="Lieu de la fete" />
+        <DateRow value={card.dateMarriage} onChange={v => setCard(p => ({ ...p, dateMarriage: v }))} label="Cérémonie" />
+        <LieuRow value={card.lieuMarriage} onChange={v => setCard(p => ({ ...p, lieuMarriage: v }))} placeholder={tr("Lieu de la fête")} />
       </div>
     </div>
   );
 }
 
 function CarreauNaissance({ card, setCard }: { card: CardState; setCard: React.Dispatch<React.SetStateAction<CardState>> }) {
+  const { tr } = useTraduction()
   return (
     <div className="rounded-xl overflow-hidden shadow-2xl" style={{ background: "linear-gradient(135deg,#713f12,#ca8a04,#78350f)" }}>
-      <CardHeader title="Naissance" emoji="🌟" subtitle="Annonce de naissance" />
+      <CardHeader title={tr("Naissance")} emoji="🌟" subtitle={tr("Annonce de naissance")} />
       <div className="px-4 py-3 flex gap-4 items-start border-b border-white/15">
         <div className="flex flex-col items-center gap-1 w-20 shrink-0">
-          <Photo value={card.photoBebe} onChange={v => setCard(p => ({ ...p, photoBebe: v }))} label="Photo bebe" />
-          <Field value={card.prenomBebe} onChange={v => setCard(p => ({ ...p, prenomBebe: v }))} placeholder="Prenom" className="text-center w-20 font-bold text-sm" />
+          <Photo value={card.photoBebe} onChange={v => setCard(p => ({ ...p, photoBebe: v }))} label="Photo du bébé" />
+          <Field value={card.prenomBebe} onChange={v => setCard(p => ({ ...p, prenomBebe: v }))} placeholder={tr("Prénom")} className="text-center w-20 font-bold text-sm" />
         </div>
         <div className="flex-1 min-w-0 space-y-2">
           <div className="flex items-center gap-2 px-3 py-2 rounded-lg bg-white/15 border border-white/20">
             <span className="text-sm">⚖️</span>
             <input type="text" value={card.poids} onChange={e => setCard(p => ({ ...p, poids: e.target.value }))}
-              placeholder="Poids (ex: 3.2 kg)" className="bg-transparent outline-none text-white placeholder-white/30 text-sm flex-1 min-w-0" />
+              placeholder={tr("Poids (ex. : 3,2 kg)")} className="bg-transparent outline-none text-white placeholder-white/30 text-sm flex-1 min-w-0" />
           </div>
           <div className="flex items-center gap-2 px-3 py-2 rounded-lg bg-white/15 border border-white/20">
             <span className="text-sm">📏</span>
             <input type="text" value={card.taille} onChange={e => setCard(p => ({ ...p, taille: e.target.value }))}
-              placeholder="Taille (ex: 50 cm)" className="bg-transparent outline-none text-white placeholder-white/30 text-sm flex-1 min-w-0" />
+              placeholder={tr("Taille (ex. : 50 cm)")} className="bg-transparent outline-none text-white placeholder-white/30 text-sm flex-1 min-w-0" />
           </div>
           <div className="flex flex-col items-center gap-1">
             <Photo value={card.photoCouple} onChange={v => setCard(p => ({ ...p, photoCouple: v }))} label="Parents" />
-            <Field value={card.parents} onChange={v => setCard(p => ({ ...p, parents: v }))} placeholder="Noms des parents" className="text-center text-xs" />
+            <Field value={card.parents} onChange={v => setCard(p => ({ ...p, parents: v }))} placeholder={tr("Noms des parents")} className="text-center text-xs" />
           </div>
         </div>
       </div>
       <div className="px-4 py-3 space-y-2">
         <Section icon="📅" label="Naissance" />
-        <DateRow value={card.dateBapteme} onChange={v => setCard(p => ({ ...p, dateBapteme: v }))} label="Nee le" />
+        <DateRow value={card.dateBapteme} onChange={v => setCard(p => ({ ...p, dateBapteme: v }))} label="Né(e) le" />
         <div className="flex items-center gap-2 px-3 py-2 rounded-lg bg-white/15 border border-white/20">
           <span className="text-sm">🕐</span>
-          <span className="text-white/60 text-xs">Heure</span>
+          <span className="text-white/60 text-xs">{tr("Heure")}</span>
           <input type="time" value={card.heureNaissance} onChange={e => setCard(p => ({ ...p, heureNaissance: e.target.value }))}
             className="bg-transparent outline-none text-white text-xs flex-1 min-w-0" />
         </div>
-        <LieuRow value={card.lieuBapteme} onChange={v => setCard(p => ({ ...p, lieuBapteme: v }))} placeholder="Maternite / Hopital" />
+        <LieuRow value={card.lieuBapteme} onChange={v => setCard(p => ({ ...p, lieuBapteme: v }))} placeholder={tr("Maternité / Hôpital")} />
       </div>
     </div>
   );
 }
 
 function CarreauCommemoration({ card, setCard }: { card: CardState; setCard: React.Dispatch<React.SetStateAction<CardState>> }) {
-  const hommages = ["Tu nous manques", "On ne t'oublie jamais", "Ton souvenir reste dans nos coeurs", "Que Dieu garde ton ame", "En ta memoire"];
+  const { tr } = useTraduction()
+  const hommages = ["Tu nous manques", "On ne t'oublie jamais", "Ton souvenir reste dans nos cœurs", "Que Dieu garde ton âme", "En ta mémoire"].map(x => tr(x));
   return (
     <div className="rounded-xl overflow-hidden shadow-2xl" style={{ background: "linear-gradient(135deg,#1e1b4b,#312e81,#1e1b4b)" }}>
-      <CardHeader title="Commemoration" emoji="🕊️" subtitle="En memoire de..." />
+      <CardHeader title={tr("Commémoration")} emoji="🕊️" subtitle={tr("En mémoire de...")} />
       <div className="px-4 py-3 flex gap-4 border-b border-white/15">
         <Photo value={card.photoDefunt} onChange={v => setCard(p => ({ ...p, photoDefunt: v }))} label="Photo" />
         <div className="flex-1 min-w-0 space-y-2">
-          <Field value={card.nomDefunt} onChange={v => setCard(p => ({ ...p, nomDefunt: v }))} placeholder="Nom du defunt(e)" className="font-bold text-base" />
-          <DateRow value={card.dateDeces} onChange={v => setCard(p => ({ ...p, dateDeces: v }))} label="Decede le" />
+          <Field value={card.nomDefunt} onChange={v => setCard(p => ({ ...p, nomDefunt: v }))} placeholder={tr("Nom du défunt(e)")} className="font-bold text-base" />
+          <DateRow value={card.dateDeces} onChange={v => setCard(p => ({ ...p, dateDeces: v }))} label="Décédé(e) le" />
         </div>
       </div>
       <div className="px-4 py-3 border-b border-white/15">
@@ -627,78 +646,80 @@ function CarreauCommemoration({ card, setCard }: { card: CardState; setCard: Rea
         <Mic card={card} setCard={setCard} />
       </div>
       <div className="px-4 py-3 space-y-2">
-        <DateRow value={card.dateEnterrement} onChange={v => setCard(p => ({ ...p, dateEnterrement: v }))} label="Ceremonie" />
-        <LieuRow value={card.lieuDeces} onChange={v => setCard(p => ({ ...p, lieuDeces: v }))} placeholder="Lieu de la commemoration" />
+        <DateRow value={card.dateEnterrement} onChange={v => setCard(p => ({ ...p, dateEnterrement: v }))} label="Cérémonie" />
+        <LieuRow value={card.lieuDeces} onChange={v => setCard(p => ({ ...p, lieuDeces: v }))} placeholder={tr("Lieu de la commémoration")} />
       </div>
     </div>
   );
 }
 
 function CarreauConference({ card, setCard }: { card: CardState; setCard: React.Dispatch<React.SetStateAction<CardState>> }) {
+  const { tr } = useTraduction()
   return (
     <div className="rounded-xl overflow-hidden shadow-2xl" style={{ background: "linear-gradient(135deg,#093809,#156315,#0f4b0f)" }}>
-      <CardHeader title="Conference" emoji="🎙️" subtitle="Invitation a une conference" />
+      <CardHeader title={tr("Conférence")} emoji="🎙️" subtitle={tr("Invitation à une conférence")} />
       <div className="px-4 py-3 border-b border-white/15">
-        <Section icon="📌" label="Titre de la conference" />
+        <Section icon="📌" label="Titre de la conférence" />
         <input type="text" value={card.titre} onChange={e => setCard(p => ({ ...p, titre: e.target.value }))}
-          placeholder="Titre de la conference"
+          placeholder={tr("Titre de la conférence")}
           className="bg-transparent border-b border-white/30 focus:border-white/70 outline-none text-white placeholder-white/30 text-base font-bold w-full text-center py-1" />
       </div>
       <div className="px-4 py-3 flex gap-3 items-center border-b border-white/15">
         <div className="flex flex-col items-center gap-1">
           <Photo value={card.photoIntervenant} onChange={v => setCard(p => ({ ...p, photoIntervenant: v }))} label="Intervenant" />
-          <span className="text-white/40 text-[10px] text-center">Orateur</span>
+          <span className="text-white/40 text-[10px] text-center">{tr("Orateur")}</span>
         </div>
         <div className="flex-1 min-w-0 space-y-2">
-          <Field value={card.nomIntervenant} onChange={v => setCard(p => ({ ...p, nomIntervenant: v }))} placeholder="Nom de l'orateur" className="font-semibold" />
-          <Field value={card.but} onChange={v => setCard(p => ({ ...p, but: v }))} placeholder="Theme / Sujet" />
+          <Field value={card.nomIntervenant} onChange={v => setCard(p => ({ ...p, nomIntervenant: v }))} placeholder={tr("Nom de l'orateur")} className="font-semibold" />
+          <Field value={card.but} onChange={v => setCard(p => ({ ...p, but: v }))} placeholder={tr("Thème / Sujet")} />
           <div className="flex items-center gap-2 px-2 py-1.5 rounded-lg bg-white/15 border border-white/20">
             <span className="text-sm">🪑</span>
             <input type="text" value={card.message} onChange={e => setCard(p => ({ ...p, message: e.target.value }))}
-              placeholder="Entree libre / Capacite" className="bg-transparent outline-none text-white placeholder-white/30 text-xs flex-1 min-w-0" />
+              placeholder={tr("Entrée libre / Capacité")} className="bg-transparent outline-none text-white placeholder-white/30 text-xs flex-1 min-w-0" />
           </div>
         </div>
       </div>
       <div className="px-4 py-3 space-y-2">
         <Section icon="📅" label="Date et lieu" />
         <DateTimeRow value={card.dateReunion} onChange={v => setCard(p => ({ ...p, dateReunion: v }))} label="Date et heure" />
-        <LieuRow value={card.lieuReunion} onChange={v => setCard(p => ({ ...p, lieuReunion: v }))} placeholder="Salle / Lieu" />
+        <LieuRow value={card.lieuReunion} onChange={v => setCard(p => ({ ...p, lieuReunion: v }))} placeholder={tr("Salle / Lieu")} />
       </div>
     </div>
   );
 }
 
 function CarreauWebinaire({ card, setCard }: { card: CardState; setCard: React.Dispatch<React.SetStateAction<CardState>> }) {
+  const { tr } = useTraduction()
   return (
     <div className="rounded-xl overflow-hidden shadow-2xl" style={{ background: "linear-gradient(135deg,#1e1b4b,#4338ca,#312e81)" }}>
-      <CardHeader title="Webinaire" emoji="📡" subtitle="Evenement en ligne" />
+      <CardHeader title={tr("Webinaire")} emoji="📡" subtitle={tr("Événement en ligne")} />
       <div className="px-4 py-3 border-b border-white/15">
         <Section icon="📌" label="Titre" />
         <input type="text" value={card.titre} onChange={e => setCard(p => ({ ...p, titre: e.target.value }))}
-          placeholder="Titre du webinaire"
+          placeholder={tr("Titre du webinaire")}
           className="bg-transparent border-b border-white/30 focus:border-white/70 outline-none text-white placeholder-white/30 text-base font-bold w-full text-center py-1" />
       </div>
       <div className="px-4 py-3 flex gap-3 items-center border-b border-white/15">
         <div className="flex flex-col items-center gap-1">
           <Photo value={card.photoIntervenant} onChange={v => setCard(p => ({ ...p, photoIntervenant: v }))} label="Orateur" />
-          <span className="text-white/40 text-[10px]">Orateur</span>
+          <span className="text-white/40 text-[10px]">{tr("Orateur")}</span>
         </div>
         <div className="flex-1 min-w-0 space-y-2">
-          <Field value={card.nomIntervenant} onChange={v => setCard(p => ({ ...p, nomIntervenant: v }))} placeholder="Nom de l'orateur" className="font-semibold" />
-          <Field value={card.but} onChange={v => setCard(p => ({ ...p, but: v }))} placeholder="Sujet aborde" />
+          <Field value={card.nomIntervenant} onChange={v => setCard(p => ({ ...p, nomIntervenant: v }))} placeholder={tr("Nom de l'orateur")} className="font-semibold" />
+          <Field value={card.but} onChange={v => setCard(p => ({ ...p, but: v }))} placeholder={tr("Sujet abordé")} />
         </div>
       </div>
       <div className="px-4 py-3 border-b border-white/15 space-y-2">
-        <Section icon="📡" label="Acces en ligne" />
+        <Section icon="📡" label="Accès en ligne" />
         <div className="flex items-center gap-2 px-3 py-2 rounded-lg bg-white/15 border border-white/20">
           <span className="text-sm">📡</span>
           <input type="text" value={card.plateforme} onChange={e => setCard(p => ({ ...p, plateforme: e.target.value }))}
-            placeholder="Lieu ou lien de la diffusion..." className="bg-transparent outline-none text-white placeholder-white/30 text-sm flex-1 min-w-0" />
+            placeholder={tr("Lieu ou lien de la diffusion...")} className="bg-transparent outline-none text-white placeholder-white/30 text-sm flex-1 min-w-0" />
         </div>
         <div className="flex items-center gap-2 px-3 py-2 rounded-lg bg-white/15 border border-white/20">
           <span className="text-sm">🔗</span>
           <input type="text" value={card.lienReunion} onChange={e => setCard(p => ({ ...p, lienReunion: e.target.value }))}
-            placeholder="Lien d'inscription" className="bg-transparent outline-none text-white placeholder-white/30 text-sm flex-1 min-w-0" />
+            placeholder={tr("Lien d'inscription")} className="bg-transparent outline-none text-white placeholder-white/30 text-sm flex-1 min-w-0" />
         </div>
       </div>
       <div className="px-4 py-3">
@@ -709,10 +730,11 @@ function CarreauWebinaire({ card, setCard }: { card: CardState; setCard: React.D
 }
 
 function CarreauUrgence({ card, setCard }: { card: CardState; setCard: React.Dispatch<React.SetStateAction<CardState>> }) {
-  const types = ["Accident", "Epidemie", "Incendie", "Inondation", "Blessure grave", "Malaise", "Autre urgence"];
+  const { tr } = useTraduction()
+  const types = ["Accident", "Épidémie", "Incendie", "Inondation", "Blessure grave", "Malaise", "Autre urgence"].map(x => tr(x));
   return (
     <div className="rounded-xl overflow-hidden shadow-2xl" style={{ background: "linear-gradient(135deg,#450a0a,#b91c1c,#7f1d1d)" }}>
-      <CardHeader title="Urgence Medicale" emoji="🚨" subtitle="Alerte — Agir vite" />
+      <CardHeader title={tr("Urgence médicale")} emoji="🚨" subtitle={tr("Alerte — Agir vite")} />
       <div className="px-4 py-3 border-b border-white/15">
         <Section icon="🆘" label="Type d'urgence" />
         <div className="flex flex-wrap gap-1.5 mb-2">
@@ -723,21 +745,21 @@ function CarreauUrgence({ card, setCard }: { card: CardState; setCard: React.Dis
             </button>
           ))}
         </div>
-        <Field value={card.typeUrgence} onChange={v => setCard(p => ({ ...p, typeUrgence: v }))} placeholder="Ou precisez le type d'urgence..." className="font-bold text-sm" />
+        <Field value={card.typeUrgence} onChange={v => setCard(p => ({ ...p, typeUrgence: v }))} placeholder={tr("Ou précisez le type d'urgence...")} className="font-bold text-sm" />
       </div>
       <div className="px-4 py-3 border-b border-white/15 space-y-2">
-        <Section icon="🏥" label="Etablissement et lieu" />
+        <Section icon="🏥" label="Établissement et lieu" />
         <div className="flex items-center gap-2 px-3 py-2 rounded-lg bg-white/15 border border-white/20">
           <span className="text-sm">🏥</span>
           <input type="text" value={card.etablissement} onChange={e => setCard(p => ({ ...p, etablissement: e.target.value }))}
-            placeholder="Hopital / Clinique / Contact" className="bg-transparent outline-none text-white placeholder-white/30 text-sm flex-1 min-w-0" />
+            placeholder={tr("Hôpital / Clinique / Contact")} className="bg-transparent outline-none text-white placeholder-white/30 text-sm flex-1 min-w-0" />
         </div>
-        <LieuRow value={card.lieuDeces} onChange={v => setCard(p => ({ ...p, lieuDeces: v }))} placeholder="Lieu de l'urgence" />
+        <LieuRow value={card.lieuDeces} onChange={v => setCard(p => ({ ...p, lieuDeces: v }))} placeholder={tr("Lieu de l'urgence")} />
       </div>
       <div className="px-4 py-3 border-b border-white/15">
-        <Section icon="📝" label="Instructions a suivre" />
+        <Section icon="📝" label="Instructions à suivre" />
         <textarea value={card.message} onChange={e => setCard(p => ({ ...p, message: e.target.value }))}
-          placeholder="Consignes importantes..."
+          placeholder={tr("Consignes importantes...")}
           rows={2}
           className="w-full bg-white/10 border border-white/20 rounded-lg px-3 py-2 outline-none text-white placeholder-white/30 text-sm resize-none" />
       </div>
@@ -756,11 +778,12 @@ function CarreauUrgence({ card, setCard }: { card: CardState; setCard: React.Dis
 // ═══════════════════════════════════════════════════════════════════════════════
 
 function CarreauAnniversaire({ card, setCard }: { card: CardState; setCard: React.Dispatch<React.SetStateAction<CardState>> }) {
-  const msgs = ["🎂 Joyeux Anniversaire !", "Que Dieu te benisse encore longtemps", "Belle sante et longue vie !", "Beaucoup de bonheur et de reussite", "Nous t'aimons fort", "Que cette annee soit benie"];
+  const { tr } = useTraduction()
+  const msgs = ["🎂 Joyeux anniversaire !", "Que Dieu te bénisse encore longtemps", "Belle santé et longue vie !", "Beaucoup de bonheur et de réussite", "Nous t'aimons fort", "Que cette année soit bénie"].map(x => tr(x));
   const isFille = card.but === "fille"; const isGarcon = card.but === "garcon";
   return (
     <div className="rounded-xl overflow-hidden shadow-2xl" style={{ background: "linear-gradient(135deg,#4c1d95,#7c3aed,#5b21b6)" }}>
-      <CardHeader title="Anniversaire" emoji="🎂" subtitle="Celebration d'anniversaire" />
+      <CardHeader title={tr("Anniversaire")} emoji="🎂" subtitle={tr("Célébration d'anniversaire")} />
 
       <div className="px-4 py-3 border-b border-white/15">
         <Section icon="🎉" label="La personne" />
@@ -769,22 +792,22 @@ function CarreauAnniversaire({ card, setCard }: { card: CardState; setCard: Reac
             <Photo value={card.photoBebe} onChange={v => setCard(p => ({ ...p, photoBebe: v }))} label="Photo" />
           </div>
           <div className="flex-1 min-w-0 space-y-2">
-            <Field value={card.prenomBebe} onChange={v => setCard(p => ({ ...p, prenomBebe: v }))} placeholder="Prenom / Nom" className="text-lg font-bold" />
+            <Field value={card.prenomBebe} onChange={v => setCard(p => ({ ...p, prenomBebe: v }))} placeholder={tr("Prénom / Nom")} className="text-lg font-bold" />
             <div className="flex items-center gap-2 px-3 py-2 rounded-lg bg-white/15 border border-white/20">
               <span className="text-sm">🎂</span>
               <input type="number" value={card.age} onChange={e => setCard(p => ({ ...p, age: e.target.value }))}
-                placeholder="Age" min="1" max="120"
+                placeholder={tr("Âge")} min="1" max="120"
                 className="bg-transparent outline-none text-white placeholder-white/30 text-sm flex-1 w-12" />
-              <span className="text-white/50 text-xs">ans</span>
+              <span className="text-white/50 text-xs">{tr("ans")}</span>
             </div>
             <div className="flex flex-wrap gap-2">
               <button onClick={() => setCard(p => ({ ...p, but: p.but === "fille" ? "" : "fille" }))}
                 className={`flex-1 whitespace-nowrap px-2 py-1.5 rounded-lg text-xs font-semibold border transition-all ${isFille ? "bg-pink-400 border-pink-300 text-white" : "bg-white/10 border-white/20 text-white/60"}`}>
-                🎀 Fille
+                {tr("🎀 Fille")}
               </button>
               <button onClick={() => setCard(p => ({ ...p, but: p.but === "garcon" ? "" : "garcon" }))}
                 className={`flex-1 whitespace-nowrap px-2 py-1.5 rounded-lg text-xs font-semibold border transition-all ${isGarcon ? "bg-blue-400 border-blue-300 text-white" : "bg-white/10 border-white/20 text-white/60"}`}>
-                👦 Garcon
+                {tr("👦 Garçon")}
               </button>
             </div>
           </div>
@@ -792,7 +815,7 @@ function CarreauAnniversaire({ card, setCard }: { card: CardState; setCard: Reac
       </div>
 
       <div className="px-4 py-3 border-b border-white/15">
-        <Section icon="💬" label="Message de voeux" />
+        <Section icon="💬" label="Message de vœux" />
         <MessagePicker suggestions={msgs} value={card.message} onChange={v => setCard(p => ({ ...p, message: v }))} />
       </div>
 
@@ -803,21 +826,22 @@ function CarreauAnniversaire({ card, setCard }: { card: CardState; setCard: Reac
       <div className="px-4 py-3 space-y-2">
         <Section icon="📅" label="Date et lieu" />
         <DateRow value={card.dateAnniversaire} onChange={v => setCard(p => ({ ...p, dateAnniversaire: v }))} label="Le" />
-        <LieuRow value={card.lieuMarriage} onChange={v => setCard(p => ({ ...p, lieuMarriage: v }))} placeholder="Lieu de la fete" />
+        <LieuRow value={card.lieuMarriage} onChange={v => setCard(p => ({ ...p, lieuMarriage: v }))} placeholder={tr("Lieu de la fête")} />
       </div>
     </div>
   );
 }
 
 function CarreauFete({ card, setCard }: { card: CardState; setCard: React.Dispatch<React.SetStateAction<CardState>> }) {
-  const types = ["🎉 Soiree", "🏆 Victoire sportive", "🎓 Diplome", "🏠 Inauguration maison", "✈️ Depart voyage", "🎊 Succes professionnel", "👔 Promotion", "🙏 Action de grace", "💼 Creation d'entreprise", "🎁 Occasion speciale"];
-  const msgs = ["Venez nombreux feter avec nous !", "Soyez les bienvenus", "C'est la fete, rejoignez-nous", "Ensemble pour celebrer ce beau moment", "Votre presence nous ferait honneur"];
+  const { tr } = useTraduction()
+  const types = ["🎉 Soirée", "🏆 Victoire sportive", "🎓 Diplôme", "🏠 Inauguration de maison", "✈️ Départ en voyage", "🎊 Succès professionnel", "👔 Promotion", "🙏 Action de grâce", "💼 Création d'entreprise", "🎁 Occasion spéciale"].map(x => tr(x));
+  const msgs = ["Venez nombreux fêter avec nous !", "Soyez les bienvenus", "C'est la fête, rejoignez-nous", "Ensemble pour célébrer ce beau moment", "Votre présence nous ferait honneur"].map(x => tr(x));
   return (
     <div className="rounded-xl overflow-hidden shadow-2xl" style={{ background: "linear-gradient(135deg,#093809,#1a8f1a,#0f4b0f)" }}>
-      <CardHeader title="Fete & Celebration" emoji="🎉" subtitle="Invitation a la fete" />
+      <CardHeader title={tr("Fête et célébration")} emoji="🎉" subtitle={tr("Invitation à la fête")} />
 
       <div className="px-4 py-3 border-b border-white/15">
-        <Section icon="✨" label="Quel type d'evenement ?" />
+        <Section icon="✨" label="Quel type d'événement ?" />
         <div className="flex flex-wrap gap-1.5">
           {types.map(t => (
             <button key={t} onClick={() => setCard(p => ({ ...p, typeEvenement: p.typeEvenement === t ? "" : t }))}
@@ -833,8 +857,8 @@ function CarreauFete({ card, setCard }: { card: CardState; setCard: React.Dispat
           <Photo value={card.photoBebe} onChange={v => setCard(p => ({ ...p, photoBebe: v }))} label="Photo" />
         </div>
         <div className="flex-1 min-w-0 space-y-2">
-          <Field value={card.prenomBebe} onChange={v => setCard(p => ({ ...p, prenomBebe: v }))} placeholder="Nom / Personne concernee" className="font-bold text-base" />
-          <Field value={card.parents} onChange={v => setCard(p => ({ ...p, parents: v }))} placeholder="Organise par..." />
+          <Field value={card.prenomBebe} onChange={v => setCard(p => ({ ...p, prenomBebe: v }))} placeholder={tr("Nom / Personne concernée")} className="font-bold text-base" />
+          <Field value={card.parents} onChange={v => setCard(p => ({ ...p, parents: v }))} placeholder={tr("Organisé par...")} />
         </div>
       </div>
 
@@ -850,18 +874,19 @@ function CarreauFete({ card, setCard }: { card: CardState; setCard: React.Dispat
       <div className="px-4 py-3 space-y-2">
         <Section icon="📅" label="Date et lieu" />
         <DateTimeRow value={card.dateReunion} onChange={v => setCard(p => ({ ...p, dateReunion: v }))} label="Quand" />
-        <LieuRow value={card.lieuReunion} onChange={v => setCard(p => ({ ...p, lieuReunion: v }))} placeholder="Adresse / Maison / Salle" />
+        <LieuRow value={card.lieuReunion} onChange={v => setCard(p => ({ ...p, lieuReunion: v }))} placeholder={tr("Adresse / Maison / Salle")} />
       </div>
     </div>
   );
 }
 
 function CarreauPriere({ card, setCard }: { card: CardState; setCard: React.Dispatch<React.SetStateAction<CardState>> }) {
-  const types = ["🙏 Priere generale", "⚡ Intercession urgente", "🕯️ Veille de nuit", "🍞 Jeune et priere", "🙌 Action de grace", "📖 Etude biblique / Cours coranique", "🎶 Louange et adoration", "👶 Dedicace d'enfant"];
-  const msgs = ["Venez nombreux prier 🙏", "Tous sont les bienvenus", "Entree libre, soyez presents", "La priere change tout", "Priez pour nous et nos familles", "Que Dieu nous rassemble"];
+  const { tr } = useTraduction()
+  const types = ["🙏 Prière générale", "⚡ Intercession urgente", "🕯️ Veillée de nuit", "🍞 Jeûne et prière", "🙌 Action de grâce", "📖 Étude biblique / Cours coranique", "🎶 Louange et adoration", "👶 Présentation d'enfant"].map(x => tr(x));
+  const msgs = ["Venez nombreux prier 🙏", "Tous sont les bienvenus", "Entrée libre, soyez présents", "La prière change tout", "Priez pour nous et nos familles", "Que Dieu nous rassemble"].map(x => tr(x));
   return (
     <div className="rounded-xl overflow-hidden shadow-2xl" style={{ background: "linear-gradient(135deg,#1e3a5f,#1d4ed8,#1e3a5f)" }}>
-      <CardHeader title="Priere / Culte" emoji="🙏" subtitle="Invitation spirituelle" />
+      <CardHeader title={tr("Prière / Culte")} emoji="🙏" subtitle={tr("Invitation spirituelle")} />
 
       <div className="px-4 py-3 border-b border-white/15">
         <Section icon="✨" label="Type de rassemblement" />
@@ -876,8 +901,8 @@ function CarreauPriere({ card, setCard }: { card: CardState; setCard: React.Disp
       </div>
 
       <div className="px-4 py-3 border-b border-white/15">
-        <Section icon="📖" label="Theme ou message spirituel" />
-        <Field value={card.titre} onChange={v => setCard(p => ({ ...p, titre: v }))} placeholder="Theme de la priere / Sujet..." className="text-sm font-semibold mb-3" />
+        <Section icon="📖" label="Thème ou message spirituel" />
+        <Field value={card.titre} onChange={v => setCard(p => ({ ...p, titre: v }))} placeholder={tr("Thème de la prière / Sujet...")} className="text-sm font-semibold mb-3" />
         <MessagePicker suggestions={msgs} value={card.message} onChange={v => setCard(p => ({ ...p, message: v }))} />
       </div>
 
@@ -888,18 +913,19 @@ function CarreauPriere({ card, setCard }: { card: CardState; setCard: React.Disp
       <div className="px-4 py-3 space-y-2">
         <Section icon="📅" label="Date et lieu" />
         <DateTimeRow value={card.dateReunion} onChange={v => setCard(p => ({ ...p, dateReunion: v }))} label="Date et heure" />
-        <LieuRow value={card.lieuReunion} onChange={v => setCard(p => ({ ...p, lieuReunion: v }))} placeholder="Eglise / Mosquee / Maison" />
+        <LieuRow value={card.lieuReunion} onChange={v => setCard(p => ({ ...p, lieuReunion: v }))} placeholder={tr("Église / Mosquée / Maison")} />
       </div>
     </div>
   );
 }
 
 function CarreauAide({ card, setCard }: { card: CardState; setCard: React.Dispatch<React.SetStateAction<CardState>> }) {
-  const types = ["🩸 Don de sang", "💊 Medicaments", "🍞 Nourriture", "💰 Collecte de fonds", "🏥 Transport medical", "📦 Vetements", "🏠 Hebergement", "📚 Fournitures scolaires", "💧 Eau potable", "🔧 Ouvriers / Aide physique"];
-  const niveaux = ["⚡ Tres urgent", "📌 Important", "ℹ️ Normal"];
+  const { tr } = useTraduction()
+  const types = ["🩸 Don de sang", "💊 Médicaments", "🍞 Nourriture", "💰 Collecte de fonds", "🏥 Transport médical", "📦 Vêtements", "🏠 Hébergement", "📚 Fournitures scolaires", "💧 Eau potable", "🔧 Ouvriers / Aide physique"].map(x => tr(x));
+  const niveaux = ["⚡ Très urgent", "📌 Important", "ℹ️ Normal"].map(x => tr(x));
   return (
     <div className="rounded-xl overflow-hidden shadow-2xl" style={{ background: "linear-gradient(135deg,#7c2d12,#ea580c,#9a3412)" }}>
-      <CardHeader title="Aide Communautaire" emoji="🤲" subtitle="Appel a l'aide" />
+      <CardHeader title={tr("Aide communautaire")} emoji="🤲" subtitle={tr("Appel à l'aide")} />
 
       <div className="px-4 py-3 border-b border-white/15">
         <Section icon="🆘" label="De quoi avez-vous besoin ?" />
@@ -928,7 +954,7 @@ function CarreauAide({ card, setCard }: { card: CardState; setCard: React.Dispat
       <div className="px-4 py-3 border-b border-white/15">
         <Section icon="📝" label="Description de la situation" />
         <textarea value={card.message} onChange={e => setCard(p => ({ ...p, message: e.target.value }))}
-          placeholder="Expliquez brievement la situation..."
+          placeholder={tr("Expliquez brièvement la situation...")}
           rows={3}
           className="w-full bg-white/10 border border-white/20 rounded-lg px-3 py-2 outline-none text-white placeholder-white/30 text-sm resize-none" />
       </div>
@@ -942,25 +968,26 @@ function CarreauAide({ card, setCard }: { card: CardState; setCard: React.Dispat
         <div className="flex items-center gap-2 px-3 py-2 rounded-lg bg-white/15 border border-white/20">
           <span className="text-sm">📞</span>
           <input type="tel" value={card.contact} onChange={e => setCard(p => ({ ...p, contact: e.target.value }))}
-            placeholder="Numero a appeler" className="bg-transparent outline-none text-white placeholder-white/30 text-sm flex-1 min-w-0" />
+            placeholder={tr("Numéro à appeler")} className="bg-transparent outline-none text-white placeholder-white/30 text-sm flex-1 min-w-0" />
         </div>
-        <LieuRow value={card.lieuDeces} onChange={v => setCard(p => ({ ...p, lieuDeces: v }))} placeholder="Ou se rendre / Adresse" />
+        <LieuRow value={card.lieuDeces} onChange={v => setCard(p => ({ ...p, lieuDeces: v }))} placeholder={tr("Où se rendre / Adresse")} />
       </div>
     </div>
   );
 }
 
 function CarreauEmploi({ card, setCard }: { card: CardState; setCard: React.Dispatch<React.SetStateAction<CardState>> }) {
-  const contrats = ["CDI", "CDD", "Stage", "Apprentissage", "Benevolat", "Mission ponctuelle", "Temps partiel"];
-  const msgs = ["Envoyez votre CV", "Presentez-vous directement", "Contactez-nous par telephone", "Experience non necessaire", "Formation assures sur place"];
+  const { tr } = useTraduction()
+  const contrats = ["CDI", "CDD", "Stage", "Apprentissage", "Bénévolat", "Mission ponctuelle", "Temps partiel"].map(x => tr(x));
+  const msgs = ["Envoyez votre CV", "Présentez-vous directement", "Contactez-nous par téléphone", "Expérience non nécessaire", "Formation assurée sur place"].map(x => tr(x));
   return (
     <div className="rounded-xl overflow-hidden shadow-2xl" style={{ background: "linear-gradient(135deg,#0c4a6e,#0284c7,#075985)" }}>
-      <CardHeader title="Offre d'emploi" emoji="💼" subtitle="Annonce professionnelle" />
+      <CardHeader title={tr("Offre d'emploi")} emoji="💼" subtitle={tr("Annonce professionnelle")} />
 
       <div className="px-4 py-3 border-b border-white/15">
-        <Section icon="💼" label="Poste recherche" />
-        <Field value={card.posteEmploi} onChange={v => setCard(p => ({ ...p, posteEmploi: v }))} placeholder="Ex: Infirmier, Maçon, Secretaire, Comptable..." className="text-lg font-bold mb-2" />
-        <Field value={card.entreprise} onChange={v => setCard(p => ({ ...p, entreprise: v }))} placeholder="Nom de l'entreprise / Organisation" />
+        <Section icon="💼" label="Poste recherché" />
+        <Field value={card.posteEmploi} onChange={v => setCard(p => ({ ...p, posteEmploi: v }))} placeholder={tr("Ex. : infirmier, maçon, secrétaire, comptable...")} className="text-lg font-bold mb-2" />
+        <Field value={card.entreprise} onChange={v => setCard(p => ({ ...p, entreprise: v }))} placeholder={tr("Nom de l'entreprise / Organisation")} />
       </div>
 
       <div className="px-4 py-2 border-b border-white/15">
@@ -978,7 +1005,7 @@ function CarreauEmploi({ card, setCard }: { card: CardState; setCard: React.Disp
       <div className="px-4 py-3 border-b border-white/15">
         <Section icon="📝" label="Description / Conditions" />
         <textarea value={card.message} onChange={e => setCard(p => ({ ...p, message: e.target.value }))}
-          placeholder="Salaire, horaires, conditions, profil recherche..."
+          placeholder={tr("Salaire, horaires, conditions, profil recherché...")}
           rows={3}
           className="w-full bg-white/10 border border-white/20 rounded-lg px-3 py-2 outline-none text-white placeholder-white/30 text-sm resize-none mb-2" />
         <MessagePicker suggestions={msgs} value={card.but} onChange={v => setCard(p => ({ ...p, but: v }))} />
@@ -993,9 +1020,9 @@ function CarreauEmploi({ card, setCard }: { card: CardState; setCard: React.Disp
         <div className="flex items-center gap-2 px-3 py-2 rounded-lg bg-white/15 border border-white/20">
           <span className="text-sm">📞</span>
           <input type="tel" value={card.contact} onChange={e => setCard(p => ({ ...p, contact: e.target.value }))}
-            placeholder="Telephone / Email de contact" className="bg-transparent outline-none text-white placeholder-white/30 text-sm flex-1 min-w-0" />
+            placeholder={tr("Téléphone / E-mail de contact")} className="bg-transparent outline-none text-white placeholder-white/30 text-sm flex-1 min-w-0" />
         </div>
-        <LieuRow value={card.lieuReunion} onChange={v => setCard(p => ({ ...p, lieuReunion: v }))} placeholder="Lieu de travail / Quartier" />
+        <LieuRow value={card.lieuReunion} onChange={v => setCard(p => ({ ...p, lieuReunion: v }))} placeholder={tr("Lieu de travail / Quartier")} />
         <DateRow value={card.dateMarriage} onChange={v => setCard(p => ({ ...p, dateMarriage: v }))} label="Date limite" />
       </div>
     </div>
@@ -1004,15 +1031,16 @@ function CarreauEmploi({ card, setCard }: { card: CardState; setCard: React.Disp
 
 // ─── Condoléances ────────────────────────────────────────────────────────────
 function CarreauCondoleances({ card, setCard }: { card: CardState; setCard: React.Dispatch<React.SetStateAction<CardState>> }) {
-  const msgs = ["Nos pensées accompagnent votre famille 🙏", "Que son âme repose en paix", "Soyez forts, vous n'êtes pas seuls", "Toutes nos condoléances à toute la famille", "Que Dieu vous accorde patience et réconfort"];
+  const { tr } = useTraduction()
+  const msgs = ["Nos pensées accompagnent votre famille 🙏", "Que son âme repose en paix", "Soyez forts, vous n'êtes pas seuls", "Toutes nos condoléances à toute la famille", "Que Dieu vous accorde patience et réconfort"].map(x => tr(x));
   return (
     <div className="rounded-xl overflow-hidden shadow-2xl" style={{ background: "linear-gradient(135deg,#1e293b,#334155,#1e293b)" }}>
-      <CardHeader title="Condoléances" emoji="💙" subtitle="Message de soutien et compassion" />
+      <CardHeader title={tr("Condoléances")} emoji="💙" subtitle={tr("Message de soutien et compassion")} />
       <div className="px-4 py-3 flex items-center gap-4 border-b border-white/15">
         <Photo value={card.photoDefunt} onChange={v => setCard(p => ({ ...p, photoDefunt: v }))} label="Photo" />
         <div className="flex-1 min-w-0 space-y-2">
-          <Field value={card.nomDefunt} onChange={v => setCard(p => ({ ...p, nomDefunt: v }))} placeholder="Nom du défunt / de la personne endeuillée" className="font-bold text-base" />
-          <Field value={card.prenomBebe} onChange={v => setCard(p => ({ ...p, prenomBebe: v }))} placeholder="De la part de (nom, famille...)" />
+          <Field value={card.nomDefunt} onChange={v => setCard(p => ({ ...p, nomDefunt: v }))} placeholder={tr("Nom du défunt / de la personne endeuillée")} className="font-bold text-base" />
+          <Field value={card.prenomBebe} onChange={v => setCard(p => ({ ...p, prenomBebe: v }))} placeholder={tr("De la part de (nom, famille...)")} />
         </div>
       </div>
       <div className="px-4 py-3 border-b border-white/15">
@@ -1028,11 +1056,12 @@ function CarreauCondoleances({ card, setCard }: { card: CardState; setCard: Reac
 
 // ─── Félicitations ────────────────────────────────────────────────────────────
 function CarreauFelicitations({ card, setCard }: { card: CardState; setCard: React.Dispatch<React.SetStateAction<CardState>> }) {
-  const occasions = ["🎓 Diplôme / Réussite scolaire", "💍 Mariage", "👶 Naissance", "📈 Promotion professionnelle", "🏆 Victoire / Prix", "🏠 Nouvelle maison", "✈️ Nouveau départ", "💼 Création d'entreprise", "🎂 Anniversaire important", "🌟 Autre bonne nouvelle"];
-  const msgs = ["Toutes nos félicitations ! 🎉", "Nous sommes si fiers de toi !", "Que ce succès soit le premier d'une longue série", "Bravo, tu le mérites vraiment !", "Que Dieu bénisse ce nouveau chapitre"];
+  const { tr } = useTraduction()
+  const occasions = ["🎓 Diplôme / Réussite scolaire", "💍 Mariage", "👶 Naissance", "📈 Promotion professionnelle", "🏆 Victoire / Prix", "🏠 Nouvelle maison", "✈️ Nouveau départ", "💼 Création d'entreprise", "🎂 Anniversaire important", "🌟 Autre bonne nouvelle"].map(x => tr(x));
+  const msgs = ["Toutes nos félicitations ! 🎉", "Nous sommes si fiers de toi !", "Que ce succès soit le premier d'une longue série", "Bravo, tu le mérites vraiment !", "Que Dieu bénisse ce nouveau chapitre"].map(x => tr(x));
   return (
     <div className="rounded-xl overflow-hidden shadow-2xl" style={{ background: "linear-gradient(135deg,#78350f,#d97706,#92400e)" }}>
-      <CardHeader title="Félicitations" emoji="🏆" subtitle="Partager une bonne nouvelle" />
+      <CardHeader title={tr("Félicitations")} emoji="🏆" subtitle={tr("Partager une bonne nouvelle")} />
       <div className="px-4 py-3 border-b border-white/15">
         <Section icon="🌟" label="Pour quelle occasion ?" />
         <div className="flex flex-wrap gap-1.5">
@@ -1047,7 +1076,7 @@ function CarreauFelicitations({ card, setCard }: { card: CardState; setCard: Rea
       <div className="px-4 py-3 flex items-center gap-4 border-b border-white/15">
         <Photo value={card.photoBebe} onChange={v => setCard(p => ({ ...p, photoBebe: v }))} label="Photo" />
         <div className="flex-1 min-w-0 space-y-2">
-          <Field value={card.prenomBebe} onChange={v => setCard(p => ({ ...p, prenomBebe: v }))} placeholder="Nom de la personne / famille félicitée" className="font-bold text-base" />
+          <Field value={card.prenomBebe} onChange={v => setCard(p => ({ ...p, prenomBebe: v }))} placeholder={tr("Nom de la personne / famille félicitée")} className="font-bold text-base" />
         </div>
       </div>
       <div className="px-4 py-3 border-b border-white/15">
@@ -1063,15 +1092,16 @@ function CarreauFelicitations({ card, setCard }: { card: CardState; setCard: Rea
 
 // ─── Remerciement ────────────────────────────────────────────────────────────
 function CarreauRemerciement({ card, setCard }: { card: CardState; setCard: React.Dispatch<React.SetStateAction<CardState>> }) {
-  const msgs = ["Merci du fond du cœur 🙏", "Votre soutien a tout changé pour nous", "Nous n'oublierons jamais ce que vous avez fait", "Que Dieu vous récompense au centuple", "Votre générosité est un exemple pour tous"];
+  const { tr } = useTraduction()
+  const msgs = ["Merci du fond du cœur 🙏", "Votre soutien a tout changé pour nous", "Nous n'oublierons jamais ce que vous avez fait", "Que Dieu vous récompense au centuple", "Votre générosité est un exemple pour tous"].map(x => tr(x));
   return (
     <div className="rounded-xl overflow-hidden shadow-2xl" style={{ background: "linear-gradient(135deg,#064e3b,#059669,#065f46)" }}>
-      <CardHeader title="Remerciement" emoji="🙌" subtitle="Exprimer votre gratitude" />
+      <CardHeader title={tr("Remerciement")} emoji="🙌" subtitle={tr("Exprimer votre gratitude")} />
       <div className="px-4 py-3 flex items-center gap-4 border-b border-white/15">
         <Photo value={card.photoFF} onChange={v => setCard(p => ({ ...p, photoFF: v }))} label="Photo" />
         <div className="flex-1 min-w-0 space-y-2">
-          <Field value={card.prenomBebe} onChange={v => setCard(p => ({ ...p, prenomBebe: v }))} placeholder="À qui ? (nom, famille, organisation...)" className="font-bold text-base" />
-          <Field value={card.titre} onChange={v => setCard(p => ({ ...p, titre: v }))} placeholder="Pour quoi ? (aide, soutien, service...)" />
+          <Field value={card.prenomBebe} onChange={v => setCard(p => ({ ...p, prenomBebe: v }))} placeholder={tr("À qui ? (nom, famille, organisation...)")} className="font-bold text-base" />
+          <Field value={card.titre} onChange={v => setCard(p => ({ ...p, titre: v }))} placeholder={tr("Pour quoi ? (aide, soutien, service...)")} />
         </div>
       </div>
       <div className="px-4 py-3 border-b border-white/15">
@@ -1087,11 +1117,12 @@ function CarreauRemerciement({ card, setCard }: { card: CardState; setCard: Reac
 
 // ─── Appel à la communauté ───────────────────────────────────────────────────
 function CarreauAppelCommunaute({ card, setCard }: { card: CardState; setCard: React.Dispatch<React.SetStateAction<CardState>> }) {
-  const types = ["📢 Sensibilisation", "🤝 Mobilisation solidaire", "🏗️ Projet communautaire", "🗳️ Prise de décision collective", "📚 Initiative éducative", "🌿 Environnement", "🏥 Santé publique", "💰 Collecte de fonds"];
-  const msgs = ["Soyons solidaires, agissons ensemble !", "Votre participation compte énormément", "Ensemble, nous pouvons changer les choses", "Ne restez pas indifférents, rejoignez-nous", "Chaque geste compte pour notre communauté"];
+  const { tr } = useTraduction()
+  const types = ["📢 Sensibilisation", "🤝 Mobilisation solidaire", "🏗️ Projet communautaire", "🗳️ Prise de décision collective", "📚 Initiative éducative", "🌿 Environnement", "🏥 Santé publique", "💰 Collecte de fonds"].map(x => tr(x));
+  const msgs = ["Soyons solidaires, agissons ensemble !", "Votre participation compte énormément", "Ensemble, nous pouvons changer les choses", "Ne restez pas indifférents, rejoignez-nous", "Chaque geste compte pour notre communauté"].map(x => tr(x));
   return (
     <div className="rounded-xl overflow-hidden shadow-2xl" style={{ background: "linear-gradient(135deg,#7c2d12,#ea580c,#9a3412)" }}>
-      <CardHeader title="Appel à la Communauté" emoji="📣" subtitle="Mobiliser et sensibiliser" />
+      <CardHeader title={tr("Appel à la communauté")} emoji="📣" subtitle={tr("Mobiliser et sensibiliser")} />
       <div className="px-4 py-3 border-b border-white/15">
         <Section icon="🎯" label="Type d'appel" />
         <div className="flex flex-wrap gap-1.5">
@@ -1105,7 +1136,7 @@ function CarreauAppelCommunaute({ card, setCard }: { card: CardState; setCard: R
       </div>
       <div className="px-4 py-3 border-b border-white/15">
         <Section icon="📌" label="Titre de l'appel" />
-        <Field value={card.titre} onChange={v => setCard(p => ({ ...p, titre: v }))} placeholder="Ex: Collecte pour les sinistrés de Conakry" className="font-bold text-base mb-2" />
+        <Field value={card.titre} onChange={v => setCard(p => ({ ...p, titre: v }))} placeholder={tr("Ex. : collecte pour les sinistrés de Conakry")} className="font-bold text-base mb-2" />
       </div>
       <div className="px-4 py-3 border-b border-white/15">
         <Section icon="💬" label="Message" />
@@ -1117,11 +1148,11 @@ function CarreauAppelCommunaute({ card, setCard }: { card: CardState; setCard: R
       <div className="px-4 py-3 space-y-2">
         <Section icon="📍" label="Rendez-vous / Contact" />
         <DateTimeRow value={card.dateReunion} onChange={v => setCard(p => ({ ...p, dateReunion: v }))} label="Date" />
-        <LieuRow value={card.lieuReunion} onChange={v => setCard(p => ({ ...p, lieuReunion: v }))} placeholder="Lieu de rassemblement" />
+        <LieuRow value={card.lieuReunion} onChange={v => setCard(p => ({ ...p, lieuReunion: v }))} placeholder={tr("Lieu de rassemblement")} />
         <div className="flex items-center gap-2 px-3 py-2 rounded-lg bg-white/15 border border-white/20">
           <span className="text-sm">📞</span>
           <input type="tel" value={card.contact} onChange={e => setCard(p => ({ ...p, contact: e.target.value }))}
-            placeholder="Contact" className="bg-transparent outline-none text-white placeholder-white/30 text-sm flex-1 min-w-0" />
+            placeholder={tr("Contact")} className="bg-transparent outline-none text-white placeholder-white/30 text-sm flex-1 min-w-0" />
         </div>
       </div>
     </div>
@@ -1130,10 +1161,11 @@ function CarreauAppelCommunaute({ card, setCard }: { card: CardState; setCard: R
 
 // ─── Témoignage ──────────────────────────────────────────────────────────────
 function CarreauTemoignage({ card, setCard }: { card: CardState; setCard: React.Dispatch<React.SetStateAction<CardState>> }) {
-  const themes = ["🏥 Guérison / Santé", "💼 Réussite professionnelle", "🎓 Succès scolaire", "🤲 Foi et spiritualité", "💪 Résilience et courage", "🏠 Nouveau logement", "💑 Famille / Mariage", "🌍 Migration / Voyage"];
+  const { tr } = useTraduction()
+  const themes = ["🏥 Guérison / Santé", "💼 Réussite professionnelle", "🎓 Succès scolaire", "🤲 Foi et spiritualité", "💪 Résilience et courage", "🏠 Nouveau logement", "💑 Famille / Mariage", "🌍 Migration / Voyage"].map(x => tr(x));
   return (
     <div className="rounded-xl overflow-hidden shadow-2xl" style={{ background: "linear-gradient(135deg,#3b0764,#7c3aed,#4c1d95)" }}>
-      <CardHeader title="Témoignage" emoji="💬" subtitle="Partagez votre expérience" />
+      <CardHeader title={tr("Témoignage")} emoji="💬" subtitle={tr("Partagez votre expérience")} />
       <div className="px-4 py-3 border-b border-white/15">
         <Section icon="🌟" label="Thème du témoignage" />
         <div className="flex flex-wrap gap-1.5">
@@ -1148,14 +1180,14 @@ function CarreauTemoignage({ card, setCard }: { card: CardState; setCard: React.
       <div className="px-4 py-3 flex items-center gap-4 border-b border-white/15">
         <Photo value={card.photoFF} onChange={v => setCard(p => ({ ...p, photoFF: v }))} label="Photo" />
         <div className="flex-1 min-w-0 space-y-2">
-          <Field value={card.prenomBebe} onChange={v => setCard(p => ({ ...p, prenomBebe: v }))} placeholder="Votre nom (ou rester anonyme)" className="font-bold text-base" />
-          <Field value={card.titre} onChange={v => setCard(p => ({ ...p, titre: v }))} placeholder="Titre de votre témoignage" />
+          <Field value={card.prenomBebe} onChange={v => setCard(p => ({ ...p, prenomBebe: v }))} placeholder={tr("Votre nom (ou rester anonyme)")} className="font-bold text-base" />
+          <Field value={card.titre} onChange={v => setCard(p => ({ ...p, titre: v }))} placeholder={tr("Titre de votre témoignage")} />
         </div>
       </div>
       <div className="px-4 py-3 border-b border-white/15">
         <Section icon="📝" label="Votre témoignage" />
         <textarea value={card.message} onChange={e => setCard(p => ({ ...p, message: e.target.value }))}
-          placeholder="Racontez votre expérience, ce que vous avez vécu, ce que ça vous a appris..."
+          placeholder={tr("Racontez votre expérience, ce que vous avez vécu, ce que ça vous a appris...")}
           rows={4}
           className="w-full bg-white/10 border border-white/20 rounded-lg px-3 py-2 outline-none text-white placeholder-white/30 text-sm resize-none" />
       </div>
@@ -1163,8 +1195,8 @@ function CarreauTemoignage({ card, setCard }: { card: CardState; setCard: React.
         <Mic card={card} setCard={setCard} />
       </div>
       <div className="px-4 py-3">
-        <Section icon="🎬" label="Vidéo témoignage (optionnel)" />
-        <VideoSlot value={card.videoSante} onChange={v => setCard(p => ({ ...p, videoSante: v }))} label="Ajouter une vidéo (max 30s)" />
+        <Section icon="🎬" label="Vidéo du témoignage (facultatif)" />
+        <VideoSlot value={card.videoSante} onChange={v => setCard(p => ({ ...p, videoSante: v }))} label="Ajouter une vidéo (30 s max)" />
       </div>
     </div>
   );
@@ -1172,10 +1204,11 @@ function CarreauTemoignage({ card, setCard }: { card: CardState; setCard: React.
 
 // ─── Communiqué officiel ──────────────────────────────────────────────────────
 function CarreauCommunique({ card, setCard }: { card: CardState; setCard: React.Dispatch<React.SetStateAction<CardState>> }) {
-  const types = ["📜 Décision officielle", "📢 Annonce importante", "🔔 Information urgente", "📋 Compte-rendu", "🏛️ Communiqué politique", "🕌 Communiqué religieux", "🏥 Communiqué santé", "🎓 Communiqué éducatif"];
+  const { tr } = useTraduction()
+  const types = ["📜 Décision officielle", "📢 Annonce importante", "🔔 Information urgente", "📋 Compte-rendu", "🏛️ Communiqué politique", "🕌 Communiqué religieux", "🏥 Communiqué santé", "🎓 Communiqué éducatif"].map(x => tr(x));
   return (
     <div className="rounded-xl overflow-hidden shadow-2xl" style={{ background: "linear-gradient(135deg,#0c1445,#1d4ed8,#1e3a8a)" }}>
-      <CardHeader title="Communiqué Officiel" emoji="📋" subtitle="Annonce formelle et institutionnelle" />
+      <CardHeader title={tr("Communiqué officiel")} emoji="📋" subtitle={tr("Annonce formelle et institutionnelle")} />
       <div className="px-4 py-3 border-b border-white/15">
         <Section icon="🏛️" label="Type de communiqué" />
         <div className="flex flex-wrap gap-1.5">
@@ -1190,14 +1223,14 @@ function CarreauCommunique({ card, setCard }: { card: CardState; setCard: React.
       <div className="px-4 py-3 flex items-center gap-4 border-b border-white/15">
         <Photo value={card.photoIntervenant} onChange={v => setCard(p => ({ ...p, photoIntervenant: v }))} label="Logo / Photo" />
         <div className="flex-1 min-w-0 space-y-2">
-          <Field value={card.parents} onChange={v => setCard(p => ({ ...p, parents: v }))} placeholder="Organisation / Autorité émettrice" className="font-bold text-base" />
-          <Field value={card.titre} onChange={v => setCard(p => ({ ...p, titre: v }))} placeholder="Objet du communiqué" />
+          <Field value={card.parents} onChange={v => setCard(p => ({ ...p, parents: v }))} placeholder={tr("Organisation / Autorité émettrice")} className="font-bold text-base" />
+          <Field value={card.titre} onChange={v => setCard(p => ({ ...p, titre: v }))} placeholder={tr("Objet du communiqué")} />
         </div>
       </div>
       <div className="px-4 py-3 border-b border-white/15">
         <Section icon="📝" label="Contenu du communiqué" />
         <textarea value={card.message} onChange={e => setCard(p => ({ ...p, message: e.target.value }))}
-          placeholder="Rédigez ici le texte officiel du communiqué..."
+          placeholder={tr("Rédigez ici le texte officiel du communiqué...")}
           rows={5}
           className="w-full bg-white/10 border border-white/20 rounded-lg px-3 py-2 outline-none text-white placeholder-white/30 text-sm resize-none" />
       </div>
@@ -1207,7 +1240,7 @@ function CarreauCommunique({ card, setCard }: { card: CardState; setCard: React.
         <div className="flex items-center gap-2 px-3 py-2 rounded-lg bg-white/15 border border-white/20">
           <span className="text-sm">📞</span>
           <input type="text" value={card.contact} onChange={e => setCard(p => ({ ...p, contact: e.target.value }))}
-            placeholder="Contact / Email officiel" className="bg-transparent outline-none text-white placeholder-white/30 text-sm flex-1 min-w-0" />
+            placeholder={tr("Contact / E-mail officiel")} className="bg-transparent outline-none text-white placeholder-white/30 text-sm flex-1 min-w-0" />
         </div>
       </div>
     </div>
@@ -1216,15 +1249,16 @@ function CarreauCommunique({ card, setCard }: { card: CardState; setCard: React.
 
 // ─── Demande de pardon ────────────────────────────────────────────────────────
 function CarreauDemandePardon({ card, setCard }: { card: CardState; setCard: React.Dispatch<React.SetStateAction<CardState>> }) {
-  const msgs = ["Je vous demande sincèrement pardon 🙏", "Je regrette profondément mes actes", "Je reconnais mes torts et vous demande de me pardonner", "Que Dieu nous aide à nous réconcilier", "Je tends la main en signe de paix et de réconciliation", "Mon cœur est sincère, je désire réparer"];
+  const { tr } = useTraduction()
+  const msgs = ["Je vous demande sincèrement pardon 🙏", "Je regrette profondément mes actes", "Je reconnais mes torts et vous demande de me pardonner", "Que Dieu nous aide à nous réconcilier", "Je tends la main en signe de paix et de réconciliation", "Mon cœur est sincère, je désire réparer"].map(x => tr(x));
   return (
     <div className="rounded-xl overflow-hidden shadow-2xl" style={{ background: "linear-gradient(135deg,#134e4a,#0f766e,#115e59)" }}>
-      <CardHeader title="Demande de Pardon" emoji="🤝" subtitle="Réconciliation et paix" />
+      <CardHeader title={tr("Demande de pardon")} emoji="🤝" subtitle={tr("Réconciliation et paix")} />
       <div className="px-4 py-3 flex items-center gap-4 border-b border-white/15">
         <Photo value={card.photoFF} onChange={v => setCard(p => ({ ...p, photoFF: v }))} label="Photo" />
         <div className="flex-1 min-w-0 space-y-2">
-          <Field value={card.prenomBebe} onChange={v => setCard(p => ({ ...p, prenomBebe: v }))} placeholder="De qui ? (votre nom)" className="font-bold text-base" />
-          <Field value={card.epoux} onChange={v => setCard(p => ({ ...p, epoux: v }))} placeholder="À qui ? (nom de la personne, famille, communauté...)" />
+          <Field value={card.prenomBebe} onChange={v => setCard(p => ({ ...p, prenomBebe: v }))} placeholder={tr("De qui ? (votre nom)")} className="font-bold text-base" />
+          <Field value={card.epoux} onChange={v => setCard(p => ({ ...p, epoux: v }))} placeholder={tr("À qui ? (nom de la personne, famille, communauté...)")} />
         </div>
       </div>
       <div className="px-4 py-3 border-b border-white/15">
@@ -1251,30 +1285,30 @@ function generateShareText(card: CardState, type: CardType): string {
   };
   const lines: string[] = [];
   switch (type) {
-    case 'mariage':     lines.push('💍 *MARIAGE*'); if (card.epouse && card.epoux) lines.push(`${card.epouse} & ${card.epoux}`); break;
-    case 'fiancailles': lines.push('💛 *FIANÇAILLES*'); if (card.epouse && card.epoux) lines.push(`${card.epouse} & ${card.epoux}`); break;
-    case 'bapteme':     lines.push('👶 *BAPTÊME*'); if (card.prenomBebe) lines.push(`Enfant : ${card.prenomBebe}`); if (card.parents) lines.push(`Parents : ${card.parents}`); if (card.dateBapteme) lines.push(`📅 ${fmtDate(card.dateBapteme)}`); if (card.lieuBapteme) lines.push(`📍 ${card.lieuBapteme}`); break;
-    case 'naissance':   lines.push('🌟 *NAISSANCE*'); if (card.prenomBebe) lines.push(`${card.prenomBebe}`); if (card.parents) lines.push(`Parents : ${card.parents}`); break;
-    case 'deces':       lines.push('🕯️ *DÉCÈS*'); if (card.nomDefunt) lines.push(card.nomDefunt); if (card.dateDeces) lines.push(`📅 Le ${fmtDate(card.dateDeces)}`); if (card.lieuDeces) lines.push(`📍 ${card.lieuDeces}`); if (card.dateEnterrement) lines.push(`⚰️ Enterrement : ${fmtDate(card.dateEnterrement)}`); if (card.lieuEnterrement) lines.push(`📍 ${card.lieuEnterrement}`); break;
-    case 'commemoration': lines.push('🕊️ *COMMÉMORATION*'); if (card.nomDefunt) lines.push(card.nomDefunt); if (card.dateReunion) lines.push(`📅 ${fmtDate(card.dateReunion)}`); if (card.lieuReunion) lines.push(`📍 ${card.lieuReunion}`); break;
-    case 'anniversaire': lines.push('🎂 *ANNIVERSAIRE*'); if (card.prenomBebe) lines.push(card.prenomBebe); if (card.age) lines.push(`${card.age} ans`); if (card.dateAnniversaire) lines.push(`📅 ${fmtDate(card.dateAnniversaire)}`); if (card.lieuReunion) lines.push(`📍 ${card.lieuReunion}`); break;
-    case 'fete':        lines.push('🎉 *FÊTE & CÉLÉBRATION*'); if (card.typeEvenement) lines.push(card.typeEvenement); if (card.prenomBebe) lines.push(card.prenomBebe); if (card.dateReunion) lines.push(`📅 ${fmtDate(card.dateReunion)}`); if (card.lieuReunion) lines.push(`📍 ${card.lieuReunion}`); break;
-    case 'priere':      lines.push('🙏 *PRIÈRE / CULTE*'); if (card.typeEvenement) lines.push(card.typeEvenement); if (card.titre) lines.push(card.titre); if (card.dateReunion) lines.push(`📅 ${fmtDate(card.dateReunion)}`); if (card.lieuReunion) lines.push(`📍 ${card.lieuReunion}`); break;
-    case 'reunion_physique': lines.push('🤝 *RÉUNION*'); if (card.but) lines.push(card.but); if (card.dateReunion) lines.push(`📅 ${fmtDate(card.dateReunion)}`); if (card.lieuReunion) lines.push(`📍 ${card.lieuReunion}`); break;
-    case 'conference':  lines.push('🎙️ *CONFÉRENCE*'); if (card.titre) lines.push(card.titre); if (card.dateReunion) lines.push(`📅 ${fmtDate(card.dateReunion)}`); if (card.lieuReunion) lines.push(`📍 ${card.lieuReunion}`); break;
-    case 'reunion_ligne': lines.push('💻 *RÉUNION EN LIGNE*'); if (card.but) lines.push(card.but); if (card.dateReunion) lines.push(`📅 ${fmtDate(card.dateReunion)}`); if (card.lienReunion) lines.push(`🔗 ${card.lienReunion}`); break;
-    case 'webinaire':   lines.push('📡 *WEBINAIRE*'); if (card.titre) lines.push(card.titre); if (card.dateReunion) lines.push(`📅 ${fmtDate(card.dateReunion)}`); if (card.lienReunion) lines.push(`🔗 ${card.lienReunion}`); break;
-    case 'sante':       lines.push('🏥 *INFORMATION SANTÉ*'); if (card.titre) lines.push(card.titre); break;
-    case 'urgence':     lines.push('🚨 *URGENCE MÉDICALE*'); if (card.typeUrgence) lines.push(card.typeUrgence); if (card.etablissement) lines.push(`🏥 ${card.etablissement}`); if (card.contact) lines.push(`📞 ${card.contact}`); break;
-    case 'aide':        lines.push('🤲 *AIDE COMMUNAUTAIRE*'); if (card.typeAide) lines.push(card.typeAide); if (card.typeEvenement) lines.push(card.typeEvenement); if (card.lieuDeces) lines.push(`📍 ${card.lieuDeces}`); if (card.contact) lines.push(`📞 ${card.contact}`); break;
-    case 'emploi':      lines.push('💼 *OFFRE D\'EMPLOI*'); if (card.posteEmploi) lines.push(card.posteEmploi); if (card.entreprise) lines.push(`🏢 ${card.entreprise}`); if (card.typeEvenement) lines.push(card.typeEvenement); if (card.contact) lines.push(`📞 ${card.contact}`); break;
-    case 'condoleances':   lines.push('💙 *CONDOLÉANCES*'); if (card.nomDefunt) lines.push(`Pour le décès de : ${card.nomDefunt}`); if (card.prenomBebe) lines.push(`De la part de : ${card.prenomBebe}`); break;
-    case 'felicitations':  lines.push('🏆 *FÉLICITATIONS*'); if (card.prenomBebe) lines.push(`À : ${card.prenomBebe}`); if (card.typeEvenement) lines.push(`Pour : ${card.typeEvenement}`); break;
-    case 'remerciement':   lines.push('🙌 *REMERCIEMENT*'); if (card.prenomBebe) lines.push(`À : ${card.prenomBebe}`); if (card.titre) lines.push(`Pour : ${card.titre}`); break;
-    case 'appel_communaute': lines.push('📣 *APPEL À LA COMMUNAUTÉ*'); if (card.titre) lines.push(card.titre); if (card.dateReunion) lines.push(`📅 ${fmtDate(card.dateReunion)}`); if (card.lieuReunion) lines.push(`📍 ${card.lieuReunion}`); if (card.contact) lines.push(`📞 ${card.contact}`); break;
-    case 'temoignage':     lines.push('💬 *TÉMOIGNAGE*'); if (card.prenomBebe) lines.push(`Par : ${card.prenomBebe}`); if (card.titre) lines.push(`Sujet : ${card.titre}`); break;
-    case 'communique':     lines.push('📋 *COMMUNIQUÉ OFFICIEL*'); if (card.parents) lines.push(`Émis par : ${card.parents}`); if (card.titre) lines.push(card.titre); if (card.contact) lines.push(`📞 ${card.contact}`); break;
-    case 'demande_pardon': lines.push('🤝 *DEMANDE DE PARDON*'); if (card.prenomBebe) lines.push(`De : ${card.prenomBebe}`); if (card.epoux) lines.push(`À : ${card.epoux}`); break;
+    case 'mariage':     lines.push(`💍 *${trHors("Mariage").toUpperCase()}*`); if (card.epouse && card.epoux) lines.push(`${card.epouse} & ${card.epoux}`); break;
+    case 'fiancailles': lines.push(`💛 *${trHors("Fiançailles").toUpperCase()}*`); if (card.epouse && card.epoux) lines.push(`${card.epouse} & ${card.epoux}`); break;
+    case 'bapteme':     lines.push(`👶 *${trHors("Baptême").toUpperCase()}*`); if (card.prenomBebe) lines.push(`${trHors("Enfant :")} ${card.prenomBebe}`); if (card.parents) lines.push(`${trHors("Parents :")} ${card.parents}`); if (card.dateBapteme) lines.push(`📅 ${fmtDate(card.dateBapteme)}`); if (card.lieuBapteme) lines.push(`📍 ${card.lieuBapteme}`); break;
+    case 'naissance':   lines.push(`🌟 *${trHors("Naissance").toUpperCase()}*`); if (card.prenomBebe) lines.push(`${card.prenomBebe}`); if (card.parents) lines.push(`${trHors("Parents :")} ${card.parents}`); break;
+    case 'deces':       lines.push(`🕯️ *${trHors("Décès").toUpperCase()}*`); if (card.nomDefunt) lines.push(card.nomDefunt); if (card.dateDeces) lines.push(`📅 ${fmtDate(card.dateDeces)}`); if (card.lieuDeces) lines.push(`📍 ${card.lieuDeces}`); if (card.dateEnterrement) lines.push(`⚰️ ${trHors("Enterrement :")} ${fmtDate(card.dateEnterrement)}`); if (card.lieuEnterrement) lines.push(`📍 ${card.lieuEnterrement}`); break;
+    case 'commemoration': lines.push(`🕊️ *${trHors("Commémoration").toUpperCase()}*`); if (card.nomDefunt) lines.push(card.nomDefunt); if (card.dateReunion) lines.push(`📅 ${fmtDate(card.dateReunion)}`); if (card.lieuReunion) lines.push(`📍 ${card.lieuReunion}`); break;
+    case 'anniversaire': lines.push(`🎂 *${trHors("Anniversaire").toUpperCase()}*`); if (card.prenomBebe) lines.push(card.prenomBebe); if (card.age) lines.push(trHors("{n} ans", { n: card.age })); if (card.dateAnniversaire) lines.push(`📅 ${fmtDate(card.dateAnniversaire)}`); if (card.lieuReunion) lines.push(`📍 ${card.lieuReunion}`); break;
+    case 'fete':        lines.push(`🎉 *${trHors("Fête et célébration").toUpperCase()}*`); if (card.typeEvenement) lines.push(card.typeEvenement); if (card.prenomBebe) lines.push(card.prenomBebe); if (card.dateReunion) lines.push(`📅 ${fmtDate(card.dateReunion)}`); if (card.lieuReunion) lines.push(`📍 ${card.lieuReunion}`); break;
+    case 'priere':      lines.push(`🙏 *${trHors("Prière / Culte").toUpperCase()}*`); if (card.typeEvenement) lines.push(card.typeEvenement); if (card.titre) lines.push(card.titre); if (card.dateReunion) lines.push(`📅 ${fmtDate(card.dateReunion)}`); if (card.lieuReunion) lines.push(`📍 ${card.lieuReunion}`); break;
+    case 'reunion_physique': lines.push(`🤝 *${trHors("Réunion physique").toUpperCase()}*`); if (card.but) lines.push(card.but); if (card.dateReunion) lines.push(`📅 ${fmtDate(card.dateReunion)}`); if (card.lieuReunion) lines.push(`📍 ${card.lieuReunion}`); break;
+    case 'conference':  lines.push(`🎙️ *${trHors("Conférence").toUpperCase()}*`); if (card.titre) lines.push(card.titre); if (card.dateReunion) lines.push(`📅 ${fmtDate(card.dateReunion)}`); if (card.lieuReunion) lines.push(`📍 ${card.lieuReunion}`); break;
+    case 'reunion_ligne': lines.push(`💻 *${trHors("Réunion en ligne").toUpperCase()}*`); if (card.but) lines.push(card.but); if (card.dateReunion) lines.push(`📅 ${fmtDate(card.dateReunion)}`); if (card.lienReunion) lines.push(`🔗 ${card.lienReunion}`); break;
+    case 'webinaire':   lines.push(`📡 *${trHors("Webinaire").toUpperCase()}*`); if (card.titre) lines.push(card.titre); if (card.dateReunion) lines.push(`📅 ${fmtDate(card.dateReunion)}`); if (card.lienReunion) lines.push(`🔗 ${card.lienReunion}`); break;
+    case 'sante':       lines.push(`🏥 *${trHors("Information de santé").toUpperCase()}*`); if (card.titre) lines.push(card.titre); break;
+    case 'urgence':     lines.push(`🚨 *${trHors("Urgence médicale").toUpperCase()}*`); if (card.typeUrgence) lines.push(card.typeUrgence); if (card.etablissement) lines.push(`🏥 ${card.etablissement}`); if (card.contact) lines.push(`📞 ${card.contact}`); break;
+    case 'aide':        lines.push(`🤲 *${trHors("Aide communautaire").toUpperCase()}*`); if (card.typeAide) lines.push(card.typeAide); if (card.typeEvenement) lines.push(card.typeEvenement); if (card.lieuDeces) lines.push(`📍 ${card.lieuDeces}`); if (card.contact) lines.push(`📞 ${card.contact}`); break;
+    case 'emploi':      lines.push(`💼 *${trHors("Offre d'emploi").toUpperCase()}*`); if (card.posteEmploi) lines.push(card.posteEmploi); if (card.entreprise) lines.push(`🏢 ${card.entreprise}`); if (card.typeEvenement) lines.push(card.typeEvenement); if (card.contact) lines.push(`📞 ${card.contact}`); break;
+    case 'condoleances':   lines.push(`💙 *${trHors("Condoléances").toUpperCase()}*`); if (card.nomDefunt) lines.push(`${trHors("Pour le décès de :")} ${card.nomDefunt}`); if (card.prenomBebe) lines.push(`${trHors("De la part de :")} ${card.prenomBebe}`); break;
+    case 'felicitations':  lines.push(`🏆 *${trHors("Félicitations").toUpperCase()}*`); if (card.prenomBebe) lines.push(`${trHors("À :")} ${card.prenomBebe}`); if (card.typeEvenement) lines.push(`${trHors("Pour :")} ${card.typeEvenement}`); break;
+    case 'remerciement':   lines.push(`🙌 *${trHors("Remerciement").toUpperCase()}*`); if (card.prenomBebe) lines.push(`${trHors("À :")} ${card.prenomBebe}`); if (card.titre) lines.push(`${trHors("Pour :")} ${card.titre}`); break;
+    case 'appel_communaute': lines.push(`📣 *${trHors("Appel à la communauté").toUpperCase()}*`); if (card.titre) lines.push(card.titre); if (card.dateReunion) lines.push(`📅 ${fmtDate(card.dateReunion)}`); if (card.lieuReunion) lines.push(`📍 ${card.lieuReunion}`); if (card.contact) lines.push(`📞 ${card.contact}`); break;
+    case 'temoignage':     lines.push(`💬 *${trHors("Témoignage").toUpperCase()}*`); if (card.prenomBebe) lines.push(`${trHors("Par :")} ${card.prenomBebe}`); if (card.titre) lines.push(`${trHors("Sujet :")} ${card.titre}`); break;
+    case 'communique':     lines.push(`📋 *${trHors("Communiqué officiel").toUpperCase()}*`); if (card.parents) lines.push(`${trHors("Émis par :")} ${card.parents}`); if (card.titre) lines.push(card.titre); if (card.contact) lines.push(`📞 ${card.contact}`); break;
+    case 'demande_pardon': lines.push(`🤝 *${trHors("Demande de pardon").toUpperCase()}*`); if (card.prenomBebe) lines.push(`${trHors("De :")} ${card.prenomBebe}`); if (card.epoux) lines.push(`${trHors("À :")} ${card.epoux}`); break;
   }
   if (card.message) lines.push(`\n${card.message}`);
   lines.push(`\n_Moftal Info · ${new Date().toLocaleDateString('fr-FR')}_`);
@@ -1284,66 +1318,66 @@ function generateShareText(card: CardState, type: CardType): string {
 const TEMPLATE_GROUPS: TemplateGroup[] = [
   {
     group: "Famille",
-    desc: "Mariages et fiancailles",
+    desc: "Mariages et fiançailles",
     items: [
       { type: "mariage",     label: "Mariage",     emoji: "💍", bg: "from-rose-900 to-pink-700" },
-      { type: "fiancailles", label: "Fiancailles", emoji: "💛", bg: "from-amber-900 to-yellow-700" },
+      { type: "fiancailles", label: "Fiançailles", emoji: "💛", bg: "from-amber-900 to-yellow-700" },
     ],
   },
   {
-    group: "Naissance & Grandir",
-    desc: "Bebes et anniversaires",
+    group: "Naissance et enfance",
+    desc: "Bébés et anniversaires",
     items: [
-      { type: "bapteme",      label: "Bapteme",      emoji: "👶", bg: "from-sky-900 to-blue-600" },
+      { type: "bapteme",      label: "Baptême",      emoji: "👶", bg: "from-sky-900 to-blue-600" },
       { type: "naissance",    label: "Naissance",    emoji: "🌟", bg: "from-yellow-900 to-amber-600" },
       { type: "anniversaire", label: "Anniversaire", emoji: "🎂", bg: "from-violet-900 to-purple-700" },
     ],
   },
   {
-    group: "Joie & Celebration",
-    desc: "Fetes et bonnes nouvelles",
+    group: "Joie et célébration",
+    desc: "Fêtes et bonnes nouvelles",
     items: [
-      { type: "fete", label: "Fete & Celebration", emoji: "🎉", bg: "from-emerald-900 to-green-700" },
+      { type: "fete", label: "Fête et célébration", emoji: "🎉", bg: "from-emerald-900 to-green-700" },
     ],
   },
   {
-    group: "Foi & Priere",
-    desc: "Reunions spirituelles",
+    group: "Foi et prière",
+    desc: "Réunions spirituelles",
     items: [
-      { type: "priere", label: "Priere / Culte", emoji: "🙏", bg: "from-blue-950 to-blue-800" },
+      { type: "priere", label: "Prière / Culte", emoji: "🙏", bg: "from-blue-950 to-blue-800" },
     ],
   },
   {
-    group: "Deces & Memoire",
+    group: "Décès et mémoire",
     desc: "Accompagner et honorer",
     items: [
-      { type: "deces",         label: "Deces",         emoji: "🕯️", bg: "from-stone-800 to-stone-600" },
-      { type: "commemoration", label: "Commemoration", emoji: "🕊️", bg: "from-indigo-950 to-indigo-800" },
+      { type: "deces",         label: "Décès",         emoji: "🕯️", bg: "from-stone-800 to-stone-600" },
+      { type: "commemoration", label: "Commémoration", emoji: "🕊️", bg: "from-indigo-950 to-indigo-800" },
     ],
   },
   {
     group: "Reunions",
     desc: "Rencontres en personne ou en ligne",
     items: [
-      { type: "reunion_physique", label: "Reunion Physique", emoji: "🤝", bg: "from-amber-900 to-orange-700" },
-      { type: "conference",       label: "Conference",       emoji: "🎙️", bg: "from-teal-900 to-teal-700" },
-      { type: "reunion_ligne",    label: "Reunion en Ligne", emoji: "💻", bg: "from-violet-900 to-purple-700" },
+      { type: "reunion_physique", label: "Réunion physique", emoji: "🤝", bg: "from-amber-900 to-orange-700" },
+      { type: "conference",       label: "Conférence",       emoji: "🎙️", bg: "from-teal-900 to-teal-700" },
+      { type: "reunion_ligne",    label: "Réunion en ligne", emoji: "💻", bg: "from-violet-900 to-purple-700" },
       { type: "webinaire",        label: "Webinaire",        emoji: "📡", bg: "from-indigo-900 to-blue-800" },
     ],
   },
   {
-    group: "Sante & Urgence",
-    desc: "Informations medicales",
+    group: "Santé et urgence",
+    desc: "Informations médicales",
     items: [
-      { type: "sante",   label: "Sante",           emoji: "🏥", bg: "from-emerald-900 to-green-700" },
-      { type: "urgence", label: "Urgence Medicale", emoji: "🚨", bg: "from-red-950 to-red-800" },
+      { type: "sante",   label: "Santé",           emoji: "🏥", bg: "from-emerald-900 to-green-700" },
+      { type: "urgence", label: "Urgence médicale", emoji: "🚨", bg: "from-red-950 to-red-800" },
     ],
   },
   {
     group: "Communaute",
     desc: "Entraide et travail",
     items: [
-      { type: "aide",   label: "Aide Communautaire", emoji: "🤲", bg: "from-orange-900 to-red-700" },
+      { type: "aide",   label: "Aide communautaire", emoji: "🤲", bg: "from-orange-900 to-red-700" },
       { type: "emploi", label: "Offre d'emploi",     emoji: "💼", bg: "from-cyan-900 to-sky-700" },
     ],
   },
@@ -1354,10 +1388,10 @@ const TEMPLATE_GROUPS: TemplateGroup[] = [
       { type: "condoleances",      label: "Condoléances",          emoji: "💙", bg: "from-slate-900 to-slate-700" },
       { type: "felicitations",     label: "Félicitations",         emoji: "🏆", bg: "from-amber-900 to-yellow-700" },
       { type: "remerciement",      label: "Remerciement",          emoji: "🙌", bg: "from-emerald-900 to-teal-700" },
-      { type: "appel_communaute",  label: "Appel Communauté",      emoji: "📣", bg: "from-orange-900 to-red-800" },
+      { type: "appel_communaute",  label: "Appel communauté",      emoji: "📣", bg: "from-orange-900 to-red-800" },
       { type: "temoignage",        label: "Témoignage",            emoji: "💬", bg: "from-violet-900 to-purple-800" },
-      { type: "communique",        label: "Communiqué Officiel",   emoji: "📋", bg: "from-blue-950 to-blue-800" },
-      { type: "demande_pardon",    label: "Demande de Pardon",     emoji: "🤝", bg: "from-teal-900 to-teal-700" },
+      { type: "communique",        label: "Communiqué officiel",   emoji: "📋", bg: "from-blue-950 to-blue-800" },
+      { type: "demande_pardon",    label: "Demande de pardon",     emoji: "🤝", bg: "from-teal-900 to-teal-700" },
     ],
   },
 ];
@@ -1404,10 +1438,10 @@ function getCardTitle(type: CardType): string {
     reunion_ligne: "Réunion en ligne", webinaire: "Webinaire",
     sante: "Santé", urgence: "Urgence", aide: "Aide", emploi: "Emploi",
     condoleances: "Condoléances", felicitations: "Félicitations",
-    remerciement: "Remerciement", appel_communaute: "Appel Communauté",
-    temoignage: "Témoignage", communique: "Communiqué", demande_pardon: "Demande de Pardon",
+    remerciement: "Remerciement", appel_communaute: "Appel communauté",
+    temoignage: "Témoignage", communique: "Communiqué", demande_pardon: "Demande de pardon",
   };
-  return titles[type] || type;
+  return trHors(titles[type] || type);
 }
 function getCardEmoji(type: CardType): string {
   const emojis: Record<CardType, string> = {
@@ -1444,6 +1478,7 @@ function getCardDate(type: CardType, card: CardState): string {
 
 // Composant MiniCard : carte compacte style photo professionnelle
 function MiniCard({ saved, onView, onEdit, onDelete }: { saved: SavedCard; onView: () => void; onEdit: () => void; onDelete: () => void }) {
+  const { tr } = useTraduction()
   const photo = getMainPhoto(saved.card);
   const title = getCardTitle(saved.type);
   const emoji = getCardEmoji(saved.type);
@@ -1507,8 +1542,8 @@ function MiniCard({ saved, onView, onEdit, onDelete }: { saved: SavedCard; onVie
         {/* Badges media petits */}
         {(hasVideo || hasAudio) && (
           <div className="flex gap-1 mt-2">
-            {hasVideo && <span className="px-1.5 py-0.5 bg-white/15 backdrop-blur-sm rounded-full text-[10px] text-white/75 font-semibold border border-white/10">▶ Vidéo</span>}
-            {hasAudio && <span className="px-1.5 py-0.5 bg-white/15 backdrop-blur-sm rounded-full text-[10px] text-white/75 font-semibold border border-white/10">♫ Audio</span>}
+            {hasVideo && <span className="px-1.5 py-0.5 bg-white/15 backdrop-blur-sm rounded-full text-[10px] text-white/75 font-semibold border border-white/10">{tr("▶ Vidéo")}</span>}
+            {hasAudio && <span className="px-1.5 py-0.5 bg-white/15 backdrop-blur-sm rounded-full text-[10px] text-white/75 font-semibold border border-white/10">{tr("♫ Audio")}</span>}
           </div>
         )}
       </div>
@@ -1523,6 +1558,7 @@ function MiniCard({ saved, onView, onEdit, onDelete }: { saved: SavedCard; onVie
 
 // Modal de visualisation complète — design premium
 function CardViewModal({ saved, onClose }: { saved: SavedCard; onClose: () => void }) {
+  const { tr } = useTraduction()
   const [lightbox, setLightbox] = useState<string | null>(null);
   const photos = [saved.card.photoCouple, saved.card.photoFF, saved.card.photoFB, saved.card.photoBebe, saved.card.photoDefunt, saved.card.photoIntervenant].filter(Boolean) as string[];
   const mainPhoto = photos[0] || null;
@@ -1573,7 +1609,7 @@ function CardViewModal({ saved, onClose }: { saved: SavedCard; onClose: () => vo
           </button>
           {/* Branding */}
           <div className="absolute top-4 left-4 z-20">
-            <span className="text-[9px] font-bold uppercase tracking-[3px] text-white/40">Moftal Info</span>
+            <span className="text-[9px] font-bold uppercase tracking-[3px] text-white/40">{tr("Moftal Info")}</span>
           </div>
           {/* Info hero */}
           <div className="relative z-10 px-5 pt-14 pb-5">
@@ -1598,7 +1634,7 @@ function CardViewModal({ saved, onClose }: { saved: SavedCard; onClose: () => vo
           {/* Galerie photos */}
           {photos.length > 1 && (
             <div>
-              <p className="text-gray-500 text-[10px] uppercase font-bold tracking-wider mb-2">Photos</p>
+              <p className="text-gray-500 text-[10px] uppercase font-bold tracking-wider mb-2">{tr("Photos")}</p>
               <div className="grid grid-cols-3 gap-3">
                 {photos.map((p, i) => (
                   <div key={i} className="aspect-square rounded-xl overflow-hidden cursor-pointer group relative border-2 border-white/10" onClick={() => setLightbox(p)}>
@@ -1617,7 +1653,7 @@ function CardViewModal({ saved, onClose }: { saved: SavedCard; onClose: () => vo
                 <div key={i} className={`flex items-start gap-3 px-4 py-3 ${i < infoLines.length - 1 ? "border-b border-white/6" : ""}`}>
                   <span className="text-base flex-shrink-0 mt-0.5">{line.icon}</span>
                   <div className="min-w-0">
-                    <p className="text-gray-500 text-[10px] uppercase font-bold tracking-wider leading-none mb-0.5">{line.label}</p>
+                    <p className="text-gray-500 text-[10px] uppercase font-bold tracking-wider leading-none mb-0.5">{tr(line.label)}</p>
                     <p className="text-white/85 text-sm font-medium leading-snug break-words">{line.value}</p>
                   </div>
                 </div>
@@ -1628,7 +1664,7 @@ function CardViewModal({ saved, onClose }: { saved: SavedCard; onClose: () => vo
           {/* Message */}
           {saved.card.message && saved.card.message.length > 2 && (
             <div className="rounded-2xl px-4 py-3 border border-white/6" style={{ background: "rgba(255,255,255,0.04)" }}>
-              <p className="text-gray-500 text-[10px] uppercase font-bold tracking-wider mb-2">💬 Message</p>
+              <p className="text-gray-500 text-[10px] uppercase font-bold tracking-wider mb-2">{tr("💬 Message")}</p>
               <p className="text-white/80 text-sm leading-relaxed italic">"{saved.card.message}"</p>
             </div>
           )}
@@ -1637,7 +1673,7 @@ function CardViewModal({ saved, onClose }: { saved: SavedCard; onClose: () => vo
           {saved.card.agenda.some(Boolean) && (
             <div className="rounded-2xl overflow-hidden border border-white/6" style={{ background: "rgba(255,255,255,0.04)" }}>
               <div className="px-4 py-3 border-b border-white/6">
-                <p className="text-gray-500 text-[10px] uppercase font-bold tracking-wider">📋 Programme</p>
+                <p className="text-gray-500 text-[10px] uppercase font-bold tracking-wider">{tr("📋 Programme")}</p>
               </div>
               <div className="px-4 py-2">
                 {saved.card.agenda.filter(Boolean).map((a, i) => (
@@ -1653,7 +1689,7 @@ function CardViewModal({ saved, onClose }: { saved: SavedCard; onClose: () => vo
           {/* Vidéo */}
           {(saved.card.rencontreVideo || saved.card.videoSante) && (
             <div>
-              <p className="text-gray-500 text-[10px] uppercase font-bold tracking-wider mb-2">▶ Vidéo</p>
+              <p className="text-gray-500 text-[10px] uppercase font-bold tracking-wider mb-2">{tr("▶ Vidéo")}</p>
               <video src={(saved.card.rencontreVideo || saved.card.videoSante)!} controls
                 className="w-full rounded-2xl" style={{ background: "#000" }} />
             </div>
@@ -1662,13 +1698,13 @@ function CardViewModal({ saved, onClose }: { saved: SavedCard; onClose: () => vo
           {/* Audio */}
           {saved.card.audioUrl && (
             <div className="rounded-2xl px-4 py-3 border border-white/6" style={{ background: "rgba(255,255,255,0.04)" }}>
-              <p className="text-gray-500 text-[10px] uppercase font-bold tracking-wider mb-2">🎤 Message vocal</p>
+              <p className="text-gray-500 text-[10px] uppercase font-bold tracking-wider mb-2">{tr("🎤 Message vocal")}</p>
               <audio src={saved.card.audioUrl} controls className="w-full" style={{ height: 36 }} />
             </div>
           )}
 
           {/* Footer */}
-          <p className="text-center text-[9px] text-gray-700 uppercase tracking-widest pb-2">Moftal · Moftal Info</p>
+          <p className="text-center text-[9px] text-gray-700 uppercase tracking-widest pb-2">{tr("Moftal · Moftal Info")}</p>
         </div>
       </div>
 
@@ -1688,6 +1724,7 @@ function CardViewModal({ saved, onClose }: { saved: SavedCard; onClose: () => vo
 const API_BASE = (import.meta.env.VITE_API_URL || 'http://localhost:5002').replace(/\/api\/?$/, '');
 
 export default function InfoWallou() {
+  const { tr } = useTraduction()
   const navigate = useNavigate();
   const [selected, setSelected] = useState<CardType | null>(null);
   const [card, setCard] = useState<CardState>(defaultCard("mariage"));
@@ -1800,7 +1837,7 @@ export default function InfoWallou() {
     if (!selected || enregistrementCarte) return;
     const token = localStorage.getItem("token");
     if (!token) {
-      alert("Connectez-vous pour enregistrer une carte.");
+      alert(tr("Connectez-vous pour enregistrer une carte."));
       return;
     }
     setEnregistrementCarte(true);
@@ -1815,7 +1852,7 @@ export default function InfoWallou() {
       // Nouvelle carte sans assez de points : proposer d'en acheter
       if (res.status === 402) { setShowAcheterPoints(true); return; }
       if (!res.ok || !data.success) {
-        alert(data.message || "La carte n'a pas été enregistrée. Réessayez.");
+        alert(data.message || tr("La carte n'a pas été enregistrée. Réessayez."));
         return;
       }
       if (editingId) {
@@ -1828,7 +1865,7 @@ export default function InfoWallou() {
       }
       setSelected(null);
     } catch {
-      alert("Erreur réseau. Vérifiez votre connexion et réessayez.");
+      alert(tr("Erreur réseau. Vérifiez votre connexion et réessayez."));
     } finally {
       setEnregistrementCarte(false);
     }
@@ -1845,10 +1882,10 @@ export default function InfoWallou() {
     try {
       const res = await fetch(`${API_BASE}/api/info-cards/${id}`, { method: "DELETE", headers: { Authorization: `Bearer ${token}` } });
       const data = await res.json().catch(() => ({}));
-      if (!res.ok || !data.success) { alert(data.message || "La carte n'a pas été supprimée. Réessayez."); return; }
+      if (!res.ok || !data.success) { alert(data.message || tr("La carte n'a pas été supprimée. Réessayez.")); return; }
       setSavedCards(prev => prev.filter(s => s.id !== id));
     } catch {
-      alert("Erreur réseau. Vérifiez votre connexion et réessayez.");
+      alert(tr("Erreur réseau. Vérifiez votre connexion et réessayez."));
     }
   };
 
@@ -1874,6 +1911,8 @@ export default function InfoWallou() {
     } catch { setSendStatus('error'); setSendError('Erreur réseau.'); }
   };
 
+  // Une carte ouverte s'affiche toujours depuis le début
+  useEffect(() => { if (selected) window.scrollTo(0, 0); }, [selected]);
   const handleSelect = (type: CardType) => { setSelected(type); setCard(defaultCard(type)); setSendStatus('idle'); setSendToNumeroH(''); };
 
   const downloadCard = () => {
@@ -1938,17 +1977,17 @@ export default function InfoWallou() {
             </div>
             <div>
               <p className="text-[9px] uppercase tracking-[3px] text-gray-500 font-bold">Moftal</p>
-              <h1 className="text-2xl font-black text-white leading-tight">Moftal Info</h1>
+              <h1 className="text-2xl font-black text-white leading-tight">{tr("Moftal Info")}</h1>
             </div>
           </div>
           <p className="text-gray-400 text-sm leading-relaxed max-w-xs">
-            Créez et partagez vos annonces familiales et communautaires en quelques secondes.
+            {tr("Créez et partagez vos annonces familiales et communautaires en quelques secondes.")}
           </p>
           <div className="mt-4 flex gap-2 flex-wrap">
             {[["📷", "Photos"], ["🎤", "Vocal"], ["🎬", "Vidéo"], ["📅", "Dates"]].map(([icon, label]) => (
               <span key={label} className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-medium text-gray-400 border border-white/8"
                 style={{ background: "rgba(255,255,255,0.04)" }}>
-                {icon} {label}
+                {icon} {tr(label)}
               </span>
             ))}
           </div>
@@ -1958,15 +1997,15 @@ export default function InfoWallou() {
             <button onClick={handleInstallPwa}
               className="mt-4 inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold text-white transition-all active:scale-95"
               style={{ background: "linear-gradient(135deg, #4f46e5, #7c3aed)", boxShadow: "0 4px 16px rgba(79,70,229,0.4)" }}>
-              <img src="/icon-info-moftal.svg" alt="Info Moftal" width="22" height="22" style={{ borderRadius: 5, background: "#fff" }} />
-              Installer Info Moftal
+              <img src="/icon-info-moftal.svg" alt={tr("Info Moftal")} width="22" height="22" style={{ borderRadius: 5, background: "#fff" }} />
+              {tr("Installer Info Moftal")}
             </button>
           )}
           {pwaInstalled && (
             <span className="mt-4 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[11px] font-bold text-emerald-300 border border-emerald-500/30"
               style={{ background: "rgba(16,185,129,0.08)" }}>
               <img src="/icon-info-moftal.svg" alt="" width="16" height="16" style={{ borderRadius: 3 }} />
-              Application installée
+              {tr("Application installée")}
             </span>
           )}
           <div className="mt-3">
@@ -1978,7 +2017,7 @@ export default function InfoWallou() {
             {!freeCardUsed ? (
               <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold text-emerald-300 border border-emerald-500/30"
                 style={{ background: "rgba(16,185,129,0.1)" }}>
-                🎁 1ère carte GRATUITE disponible
+                {tr("🎁 1re carte gratuite disponible")}
               </span>
             ) : (
               <button onClick={() => setShowAcheterPoints(true)}
@@ -1988,7 +2027,7 @@ export default function InfoWallou() {
                   borderColor: (pointsDisponibles ?? 0) > 0 ? "rgba(99,102,241,0.4)" : "rgba(239,68,68,0.4)",
                   color: (pointsDisponibles ?? 0) > 0 ? "#a5b4fc" : "#fca5a5"
                 }}>
-                🪙 {pointsDisponibles ?? "—"} pts · {(pointsDisponibles ?? 0) > 0 ? `${Math.floor((pointsDisponibles ?? 0) / 2)} cartes restantes` : "Acheter des points →"}
+                🪙 {pointsDisponibles ?? "—"}{" "}{tr("pts ·")}{" "}{(pointsDisponibles ?? 0) > 0 ? tr("{n} cartes restantes", { n: Math.floor((pointsDisponibles ?? 0) / 2) }) : tr("Acheter des points →")}
               </button>
             )}
           </div>
@@ -2003,10 +2042,10 @@ export default function InfoWallou() {
           <div className="pt-6 pb-2">
             <div className="flex items-center justify-between mb-4">
               <div>
-                <p className="text-white font-bold text-sm">Mes annonces</p>
-                <p className="text-gray-600 text-[11px]">{savedCards.length} carte{savedCards.length > 1 ? "s" : ""} sauvegardée{savedCards.length > 1 ? "s" : ""}</p>
+                <p className="text-white font-bold text-sm">{tr("Mes annonces")}</p>
+                <p className="text-gray-600 text-[11px]">{tr(savedCards.length > 1 ? "{n} cartes" : "{n} carte", { n: savedCards.length })}{" "}{tr("sauvegardée(s)")}</p>
               </div>
-              <span className="text-gray-700 text-[11px]">Glisser →</span>
+              <span className="text-gray-700 text-[11px]">{tr("Glisser →")}</span>
             </div>
             <div
               ref={carouselRef}
@@ -2026,7 +2065,7 @@ export default function InfoWallou() {
             {/* Séparateur */}
             <div className="mt-6 flex items-center gap-3">
               <div className="flex-1 h-px" style={{ background: "rgba(255,255,255,0.06)" }} />
-              <p className="text-gray-600 text-[11px] uppercase tracking-widest font-bold">Nouveau</p>
+              <p className="text-gray-600 text-[11px] uppercase tracking-widest font-bold">{tr("Nouveau")}</p>
               <div className="flex-1 h-px" style={{ background: "rgba(255,255,255,0.06)" }} />
             </div>
           </div>
@@ -2038,8 +2077,8 @@ export default function InfoWallou() {
             <div key={g.group}>
               <div className="mb-3 flex items-center gap-2">
                 <div className="flex-1 min-w-0">
-                  <p className="text-gray-300 font-bold text-sm">{g.group}</p>
-                  <p className="text-gray-600 text-[11px]">{g.desc}</p>
+                  <p className="text-gray-300 font-bold text-sm">{tr(g.group)}</p>
+                  <p className="text-gray-600 text-[11px]">{tr(g.desc)}</p>
                 </div>
               </div>
               <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-2.5">
@@ -2049,11 +2088,11 @@ export default function InfoWallou() {
                     style={{ boxShadow: "0 4px 20px rgba(0,0,0,0.4)" }}>
                     <div className="px-3 sm:px-4 py-5 flex flex-col items-start gap-2">
                       <span className="text-4xl group-hover:scale-110 transition-transform duration-200">{t.emoji}</span>
-                      <span className="text-white font-bold text-[11px] min-[375px]:text-sm leading-tight text-left">{t.label}</span>
+                      <span className="text-white font-bold text-[11px] min-[375px]:text-sm leading-tight text-left">{tr(t.label)}</span>
                     </div>
                     <div className="px-4 pb-3">
                       <div className="h-px w-full bg-white/10 mb-2" />
-                      <p className="text-white/40 text-[10px] font-medium">Créer →</p>
+                      <p className="text-white/40 text-[10px] font-medium">{tr("Créer →")}</p>
                     </div>
                   </button>
                 ))}
@@ -2062,7 +2101,7 @@ export default function InfoWallou() {
           ))}
         </div>
 
-        <p className="text-center text-[10px] text-gray-800 uppercase tracking-widest pb-8">Moftal · Moftal Info</p>
+        <p className="text-center text-[10px] text-gray-800 uppercase tracking-widest pb-8">{tr("Moftal · Moftal Info")}</p>
       </div>
 
       {viewingCard && <CardViewModal saved={viewingCard} onClose={() => setViewingCard(null)} />}
@@ -2074,17 +2113,17 @@ export default function InfoWallou() {
           <div className="rounded-2xl w-full max-w-sm overflow-hidden" style={{ background: "#111827", border: "1px solid rgba(255,255,255,0.1)" }}>
             <div className="p-6 text-center">
               <div className="text-4xl mb-3">🪙</div>
-              <h3 className="text-white font-black text-lg mb-1">Points insuffisants</h3>
+              <h3 className="text-white font-black text-lg mb-1">{tr("Points insuffisants")}</h3>
               <p className="text-gray-400 text-sm mb-4">
-                Chaque carte coûte <strong className="text-white">1 000 FG</strong> (2 points).<br/>
-                Achetez des points pour continuer à créer des annonces.
+                {tr("Chaque carte coûte")}{" "}<strong className="text-white">1 000 FG</strong>{" "}{tr("(2 points).")}<br/>
+                {tr("Achetez des points pour continuer à créer des annonces.")}
               </p>
               <div className="rounded-xl p-4 mb-4 text-left" style={{ background: "rgba(99,102,241,0.1)", border: "1px solid rgba(99,102,241,0.2)" }}>
-                <p className="text-indigo-300 text-xs font-bold mb-2">Offre disponible</p>
+                <p className="text-indigo-300 text-xs font-bold mb-2">{tr("Offre disponible")}</p>
                 <div className="flex justify-between items-center">
                   <div>
-                    <p className="text-white font-bold text-sm">Pack mensuel</p>
-                    <p className="text-gray-400 text-xs">Cartes illimitées pendant 1 mois</p>
+                    <p className="text-white font-bold text-sm">{tr("Pack mensuel")}</p>
+                    <p className="text-gray-400 text-xs">{tr("Cartes illimitées pendant 1 mois")}</p>
                   </div>
                   <span className="text-indigo-300 font-black text-base">10 000 FG</span>
                 </div>
@@ -2093,12 +2132,12 @@ export default function InfoWallou() {
                 <button onClick={() => setShowAcheterPoints(false)}
                   className="flex-1 py-2.5 rounded-xl text-sm font-semibold text-gray-400 hover:text-white transition-colors"
                   style={{ background: "rgba(255,255,255,0.06)" }}>
-                  Annuler
+                  {tr("Annuler")}
                 </button>
                 <button onClick={() => { setShowAcheterPoints(false); navigate('/acheter-points'); }}
                   className="flex-1 py-2.5 rounded-xl text-sm font-bold text-white transition-all"
                   style={{ background: "linear-gradient(135deg, #6366f1, #8b5cf6)" }}>
-                  Acheter des points
+                  {tr("Acheter des points")}
                 </button>
               </div>
             </div>
@@ -2121,11 +2160,11 @@ export default function InfoWallou() {
         <button onClick={() => setSelected(null)}
           className="flex items-center gap-2 text-gray-400 hover:text-white transition-colors">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
-          <span className="text-sm font-medium">Retour</span>
+          <span className="text-sm font-medium">{tr("Retour")}</span>
         </button>
         <div className="text-center">
           <p className="text-white font-bold text-sm">{getCardTitle(selected!)}</p>
-          <p className="text-gray-600 text-[10px]">Moftal Info</p>
+          <p className="text-gray-600 text-[10px]">{tr("Moftal Info")}</p>
         </div>
         <button onClick={handleSaveCard}
           className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold text-white transition-all"
@@ -2133,7 +2172,7 @@ export default function InfoWallou() {
           <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
             <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/>
           </svg>
-          {editingId ? "Mettre à jour" : "Sauvegarder"}
+          {editingId ? tr("Mettre à jour") : tr("Sauvegarder")}
         </button>
       </div>
 
@@ -2141,7 +2180,7 @@ export default function InfoWallou() {
         <div id="iw-card">{renderCard()}</div>
 
         <p className="text-center text-[9px] text-gray-800 mt-2 uppercase tracking-widest">
-          Moftal · Moftal Info · {new Date().toLocaleDateString("fr-FR")}
+          {tr("Moftal · Moftal Info ·")}{" "}{new Date().toLocaleDateString("fr-FR")}
         </p>
 
         {/* Actions */}
@@ -2153,7 +2192,7 @@ export default function InfoWallou() {
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
               <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/>
             </svg>
-            {editingId ? "Mettre à jour la carte" : "Sauvegarder dans ma galerie"}
+            {editingId ? tr("Mettre à jour la carte") : tr("Sauvegarder dans ma galerie")}
           </button>
 
           <div className="grid grid-cols-2 gap-2">
@@ -2163,7 +2202,7 @@ export default function InfoWallou() {
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                 <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>
               </svg>
-              Télécharger
+              {tr("Télécharger")}
             </button>
             <button onClick={() => setShowPublish(true)}
               className="flex items-center justify-center gap-2 py-3 rounded-2xl text-sm font-semibold text-white transition-all"
@@ -2171,7 +2210,7 @@ export default function InfoWallou() {
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                 <line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/>
               </svg>
-              Publier
+              {tr("Publier")}
             </button>
           </div>
 
@@ -2181,20 +2220,20 @@ export default function InfoWallou() {
               <button onClick={() => copyToClipboard(generateShareText(card, selected!), 'message')}
                 className="w-full py-3 rounded-xl text-sm font-semibold transition-all"
                 style={{ background: copiedFormat === 'message' ? "rgba(37,211,102,0.25)" : "rgba(37,211,102,0.1)", border: "1px solid rgba(37,211,102,0.25)", color: copiedFormat === 'message' ? "#4ade80" : "#22c55e" }}>
-                {copiedFormat === 'message' ? '✅ Texte copié !' : '📋 Copier le texte de la carte'}
+                {copiedFormat === 'message' ? tr("✅ Texte copié !") : tr("📋 Copier le texte de la carte")}
               </button>
             </div>
 
             {/* ── Envoyer à un membre Moftal ── */}
             <div className="px-4 pt-3 pb-4 border-t border-white/8 mt-3">
-              <p className="text-white font-bold text-sm mb-1">🔔 Envoyer à un membre Moftal</p>
-              <p className="text-gray-500 text-[11px] mb-3">Le destinataire recevra ce message dans ses notifications</p>
+              <p className="text-white font-bold text-sm mb-1">{tr("🔔 Envoyer à un membre Moftal")}</p>
+              <p className="text-gray-500 text-[11px] mb-3">{tr("Le destinataire recevra ce message dans ses notifications")}</p>
               <div className="flex gap-2">
                 <input
                   type="text"
                   value={sendToNumeroH}
                   onChange={e => { setSendToNumeroH(e.target.value); setSendStatus('idle'); }}
-                  placeholder="NuméroH du destinataire..."
+                  placeholder={tr("NuméroH du destinataire...")}
                   className="flex-1 rounded-xl px-3 py-2.5 text-sm outline-none text-white placeholder-gray-600"
                   style={{ background: "rgba(255,255,255,0.07)", border: "1px solid rgba(255,255,255,0.12)" }}
                 />
@@ -2204,7 +2243,7 @@ export default function InfoWallou() {
                   {sendStatus === 'loading' ? '⏳' : sendStatus === 'success' ? '✅' : '→'}
                 </button>
               </div>
-              {sendStatus === 'success' && <p className="mt-2 text-xs text-emerald-400">✅ Message envoyé avec succès !</p>}
+              {sendStatus === 'success' && <p className="mt-2 text-xs text-emerald-400">{tr("✅ Message envoyé avec succès !")}</p>}
               {sendStatus === 'error' && <p className="mt-2 text-xs text-red-400">❌ {sendError}</p>}
             </div>
           </div>
@@ -2214,17 +2253,17 @@ export default function InfoWallou() {
       {showPublish && (
         <div className="fixed inset-0 bg-black/60 z-50 flex items-end sm:items-center justify-center p-4">
           <div className="bg-gray-900 border border-gray-700 rounded-2xl w-full max-w-xs p-5">
-            <h3 className="text-base font-bold text-white mb-1">Publier l'information</h3>
-            <p className="text-xs text-gray-500 mb-4">Choisissez la page de destination</p>
+            <h3 className="text-base font-bold text-white mb-1">{tr("Publier l'information")}</h3>
+            <p className="text-xs text-gray-500 mb-4">{tr("Choisissez la page de destination")}</p>
             <div className="space-y-2">
-              {[["Ma page Famille", "/famille"], ["Page Sante", "/sante"], ["Page Activites", "/activite"], ["Page Solidarite", "/solidarite"]].map(([label, path]) => (
-                <button key={path} onClick={() => { setShowPublish(false); alert(`Pret pour "${label}". Publication en deploiement.`); }}
+              {[["Ma page Famille", "/famille"], ["Page Santé", "/sante"], ["Page Activités", "/activite"], ["Page Solidarité", "/solidarite"]].map(([label, path]) => (
+                <button key={path} onClick={() => { setShowPublish(false); alert(tr("La publication directe arrive bientôt. En attendant, copiez le texte de la carte et collez-le dans votre publication.")); }}
                   className="w-full text-left px-4 py-3 border border-gray-700 rounded-xl hover:bg-white/10 text-sm text-gray-200 transition-colors">
-                  {label}
+                  {tr(label)}
                 </button>
               ))}
             </div>
-            <button onClick={() => setShowPublish(false)} className="mt-3 w-full py-2 text-xs text-gray-600 hover:text-gray-400">Annuler</button>
+            <button onClick={() => setShowPublish(false)} className="mt-3 w-full py-2 text-xs text-gray-600 hover:text-gray-400">{tr("Annuler")}</button>
           </div>
         </div>
       )}
@@ -2238,34 +2277,34 @@ export default function InfoWallou() {
           <div className="rounded-2xl w-full max-w-sm overflow-hidden" style={{ background: "#111827", border: "1px solid rgba(255,255,255,0.1)" }}>
             <div className="p-6 text-center">
               <div className="text-4xl mb-3">🪙</div>
-              <h3 className="text-white font-black text-lg mb-1">Points insuffisants</h3>
+              <h3 className="text-white font-black text-lg mb-1">{tr("Points insuffisants")}</h3>
               <p className="text-gray-400 text-sm mb-4">
-                Chaque carte coûte <strong className="text-white">1 000 FG</strong> (2 points).<br/>
-                Achetez des points pour continuer à créer des annonces.
+                {tr("Chaque carte coûte")}{" "}<strong className="text-white">1 000 FG</strong>{" "}{tr("(2 points).")}<br/>
+                {tr("Achetez des points pour continuer à créer des annonces.")}
               </p>
               <div className="rounded-xl p-4 mb-4 text-left" style={{ background: "rgba(99,102,241,0.1)", border: "1px solid rgba(99,102,241,0.2)" }}>
-                <p className="text-indigo-300 text-xs font-bold mb-2">Offre disponible</p>
+                <p className="text-indigo-300 text-xs font-bold mb-2">{tr("Offre disponible")}</p>
                 <div className="flex justify-between items-center">
                   <div>
-                    <p className="text-white font-bold text-sm">Pack mensuel</p>
-                    <p className="text-gray-400 text-xs">Cartes illimitées pendant 1 mois</p>
+                    <p className="text-white font-bold text-sm">{tr("Pack mensuel")}</p>
+                    <p className="text-gray-400 text-xs">{tr("Cartes illimitées pendant 1 mois")}</p>
                   </div>
                   <span className="text-indigo-300 font-black text-base">10 000 FG</span>
                 </div>
               </div>
               <p className="text-gray-600 text-xs mb-4">
-                Contactez l'administrateur par message pour acheter vos points.
+                {tr("Contactez l'administrateur par message pour acheter vos points.")}
               </p>
               <div className="flex flex-wrap gap-3">
                 <button onClick={() => setShowAcheterPoints(false)}
                   className="flex-1 py-2.5 rounded-xl text-sm font-semibold text-gray-400 hover:text-white transition-colors"
                   style={{ background: "rgba(255,255,255,0.06)" }}>
-                  Annuler
+                  {tr("Annuler")}
                 </button>
                 <button onClick={() => { setShowAcheterPoints(false); navigate('/acheter-points'); }}
                   className="flex-1 py-2.5 rounded-xl text-sm font-bold text-white transition-all"
                   style={{ background: "linear-gradient(135deg, #6366f1, #8b5cf6)" }}>
-                  Acheter des points
+                  {tr("Acheter des points")}
                 </button>
               </div>
             </div>
