@@ -513,8 +513,6 @@ const ar: Record<string, string> = {
   'sante.years_experience': 'سنوات خبرة',
   'sante.specialties_label': 'التخصصات:',
   'sante.qualifications_label': 'المؤهلات:',
-  'sante.appointment_msg': 'مرحبًا، أرغب في تحديد موعد.',
-  'sante.book_appointment_btn': 'حجز موعد',
   'sante.contact_btn': 'تواصل',
   'sante.clinics_hospitals_title': 'عيادات ومستشفيات',
   'science.loading': 'جارٍ تحميل العلوم...',
