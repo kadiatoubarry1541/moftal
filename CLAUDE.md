@@ -96,3 +96,12 @@ On montre uniquement ce que le modèle montre, rien de plus.
 - **Le code ne bloque jamais un compte.** Après 3 mois d'impayé, l'admin est prévenu ;
   lui seul bloque ou débloque, à la main.
 - Le prix dû suit la formule choisie à l'inscription (`planType`).
+
+## 7. Zakat et Solidarité : les personnes à aider
+
+- La liste est alimentée par ceux qui connaissent les gens : chefs de famille (Patriarche,
+  Porte-parole, Délégué, seulement pour leur famille), imams d'une mosquée approuvée, chefs de
+  quartier (`groupesDuResponsable`, `backend/src/utils/responsablesAide.js`). L'admin peut aussi
+  ajouter, et retirer une fiche.
+- Le donateur choisit lui-même une personne et lui donne **directement** : l'argent ne passe ni
+  par l'admin ni par Moftal.

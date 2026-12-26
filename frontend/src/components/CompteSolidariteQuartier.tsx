@@ -1,3 +1,4 @@
+import PresenterPersonne from "./PresenterPersonne";
 import { useState, useEffect, useCallback, forwardRef, useImperativeHandle } from 'react';
 import PaymentModal from './PaymentModal';
 
@@ -317,6 +318,8 @@ const CompteSolidariteQuartier = forwardRef<CompteSolidariteQuartierHandle, Prop
                       ))}
                     </div>
                   </div>
+
+                  {compte.estChef && <PresenterPersonne />}
 
                   {/* Dépôt */}
                   <div className="bg-gray-50 rounded-xl p-3 space-y-2">

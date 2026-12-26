@@ -1,3 +1,4 @@
+import PresenterPersonne from "../components/PresenterPersonne";
 import LectureCours, { type ContenuCours } from "../components/LectureCours";
 import { imprimerCertificat, type Certificat } from "../utils/certificat";
 import { useState, useEffect } from 'react';
@@ -6,6 +7,7 @@ import { useNavigate } from 'react-router-dom';
 import { isAdmin } from '../utils/auth';
 import DonDirect from '../components/DonDirect';
 import { useI18n } from '../i18n/useI18n';
+import { useTraduction } from '../i18n/traduction';
 
 const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:5002';
 
@@ -32,7 +34,7 @@ interface PoorPerson {
     email?: string;
     address: string;
   };
-  verifiedBy: string;
+  presentePar: string | null;
   verifiedAt: string;
   isActive: boolean;
   donations: unknown[];
@@ -151,6 +153,7 @@ interface Progress {
 
 export default function Zaka() {
   const { t } = useI18n();
+  const { tr } = useTraduction();
   const [userData, setUserData] = useState<UserData | null>(null);
   const [selectedCourse, setSelectedCourse] = useState<Course | null>(null);
   const [activeTab, setActiveTab] = useState<'pauvres' | 'mon-compte' | 'dons' | 'zakat' | 'communaute' | 'formation-religieux'>('pauvres');
@@ -764,6 +767,7 @@ export default function Zaka() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         {activeTab === 'pauvres' && (
           <div className="space-y-6">
+            <PresenterPersonne />
             {/* Search and Filters */}
             <div className="bg-white rounded-lg shadow-sm p-6">
               <div className="flex flex-col md:flex-row gap-4">
@@ -860,6 +864,7 @@ export default function Zaka() {
                         <span className="mr-2">👥</span>
                         <span>{person.familySize} {t('zaka.family_size_suffix')}</span>
                       </div>
+                      {person.presentePar && <p className="text-sm text-gray-600">🤝 {tr("Présentée par : {nom}", { nom: person.presentePar })}</p>}
                       {person.occupation && (
                         <div className="flex items-center text-sm text-gray-600">
                           <span className="mr-2">💼</span>

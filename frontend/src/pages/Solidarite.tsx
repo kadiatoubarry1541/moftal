@@ -1,3 +1,4 @@
+import PresenterPersonne from "../components/PresenterPersonne";
 import BoutonRetour from '../components/BoutonRetour';
 import { useState, useEffect, useMemo } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
@@ -6,6 +7,7 @@ import DonDirect from '../components/DonDirect';
 import ProSection from '../components/ProSection';
 import { sortAnyByProximity, getUserGeoContext, requestGPS, type UserGeoContext } from '../utils/proximity';
 import { useI18n } from '../i18n/useI18n';
+import { useTraduction } from '../i18n/traduction';
 import type { DonServeur } from '../types/compteFamille';
 
 // Récit et Ma tribu (ex-Racines) sont dans Terre ADAM, après le Monde.
@@ -32,7 +34,7 @@ interface PoorPerson {
     email?: string;
     address: string;
   };
-  verifiedBy: string;
+  presentePar: string | null;
   verifiedAt: string;
   isActive: boolean;
   donations: unknown[];
@@ -61,6 +63,7 @@ interface Donation {
 
 export default function Solidarite({ embedded = false }: { embedded?: boolean } = {}) {
   const { t } = useI18n();
+  const { tr } = useTraduction();
   const [userData, setUserData] = useState<UserData | null>(null);
   const [activeTab, setActiveTab] = useState<'dons' | 'zaka' | 'ong'>('dons');
   const [donsSubTab, setDonsSubTab] = useState<'pauvres' | 'mes-dons'>('pauvres');
@@ -317,6 +320,7 @@ export default function Solidarite({ embedded = false }: { embedded?: boolean } 
 
             {donsSubTab === 'pauvres' && (
               <div className="space-y-6">
+                <PresenterPersonne />
                 {/* Search and Filters */}
                 <div className="bg-white rounded-lg shadow-sm p-6">
                   <div className="flex flex-col md:flex-row gap-4">
@@ -359,7 +363,7 @@ export default function Solidarite({ embedded = false }: { embedded?: boolean } 
                       <strong>Note importante :</strong> Cette page est destinée aux <strong>dons généraux (Sadaqah)</strong> qui peuvent être donnés à tous les pauvres, quelle que soit leur religion. Pour les dons spécifiques aux musulmans (Zakat), veuillez utiliser la page <strong>Zaka (Musulman)</strong>.
                     </p>
                     <p className="text-sm text-gray-600 mt-2">
-                      <strong>Comment cette liste est alimentée :</strong> Lorsqu'une famille rencontre un problème qu'elle ne peut pas gérer seule, elle le signale à l'administration de Moftal, qui vérifie puis l'ajoute ici. Deux types de problèmes sont reconnus :<br/>
+                      <strong>Comment cette liste est alimentée :</strong> les chefs de famille, les imams et les chefs de quartier présentent les personnes qu'ils connaissent et qui ont vraiment besoin d'aide. Deux types de problèmes sont reconnus :<br/>
                       <span className="inline-block mt-1">🏥 <strong>Problème de santé</strong> — maladie, blessure, handicap, frais médicaux</span><br/>
                       <span className="inline-block mt-1">🍽️ <strong>Problème de nourriture</strong> — manque de repas, famille sans ressources alimentaires</span>
                     </p>
@@ -401,6 +405,7 @@ export default function Solidarite({ embedded = false }: { embedded?: boolean } 
                             <span className="mr-2">📍</span>
                             <span>{person.location}</span>
                           </div>
+                          {person.presentePar && <p className="text-sm text-gray-600">🤝 {tr("Présentée par : {nom}", { nom: person.presentePar })}</p>}
                           {person.familySize && (
                             <div className="flex items-center text-sm text-gray-600">
                               <span className="mr-2">👥</span>
