@@ -1,4 +1,5 @@
 import { useI18n } from '../i18n/useI18n';
+import { useTraduction } from '../i18n/traduction';
 
 // Le lien unique avec une personne, le même partout sur Moftal :
 // famille, voisin, ami (connaissance ou 💎 précieux), même activité.
@@ -12,13 +13,14 @@ const LIENS: Record<Lien, { emoji: string; cle: string; couleurs: string }> = {
   activite: { emoji: '💼', cle: 'lien.activite', couleurs: 'bg-violet-100 text-violet-800' },
 };
 
-export default function LienBadge({ lien, className = '' }: { lien?: string | null; className?: string }) {
+export default function LienBadge({ lien, relation, className = '' }: { lien?: string | null; /** Lien exact : « Père », « Tante »… */ relation?: string | null; className?: string }) {
   const { t } = useI18n();
+  const { tr } = useTraduction();
   const info = lien ? LIENS[lien as Lien] : null;
   if (!info) return null;
   return (
     <span className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-semibold leading-none ${info.couleurs} ${className}`}>
-      <span aria-hidden>{info.emoji}</span>{t(info.cle)}
+      <span aria-hidden>{info.emoji}</span>{relation ? tr(relation) : t(info.cle)}
     </span>
   );
 }

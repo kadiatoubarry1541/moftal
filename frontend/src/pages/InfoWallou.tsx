@@ -1,5 +1,6 @@
 ﻿import { useState, useRef, useCallback, useEffect } from "react";
 import { trHors, useTraduction } from "../i18n/traduction";
+import PartagerInfo from "../components/PartagerInfo";
 import { apercuFichier } from "../utils/apercuFichier";
 import { useNavigate } from "react-router-dom";
 import { BackToMoftalBadge } from "../components/InstallAppButton";
@@ -2252,21 +2253,9 @@ export default function InfoWallou() {
       </div>
 
       {showPublish && (
-        <div className="fixed inset-0 bg-black/60 z-50 flex items-end sm:items-center justify-center p-4">
-          <div className="bg-gray-900 border border-gray-700 rounded-2xl w-full max-w-xs p-5">
-            <h3 className="text-base font-bold text-white mb-1">{tr("Publier l'information")}</h3>
-            <p className="text-xs text-gray-500 mb-4">{tr("Choisissez la page de destination")}</p>
-            <div className="space-y-2">
-              {[["Ma page Famille", "/famille"], ["Page Santé", "/sante"], ["Page Activités", "/activite"], ["Page Solidarité", "/solidarite"]].map(([label, path]) => (
-                <button key={path} onClick={() => { setShowPublish(false); alert(tr("La publication directe arrive bientôt. En attendant, copiez le texte de la carte et collez-le dans votre publication.")); }}
-                  className="w-full text-left px-4 py-3 border border-gray-700 rounded-xl hover:bg-white/10 text-sm text-gray-200 transition-colors">
-                  {tr(label)}
-                </button>
-              ))}
-            </div>
-            <button onClick={() => setShowPublish(false)} className="mt-3 w-full py-2 text-xs text-gray-600 hover:text-gray-400">{tr("Annuler")}</button>
-          </div>
-        </div>
+        <PartagerInfo type={selected} card={card} onFermer={() => setShowPublish(false)}
+          // Dans la messagerie, le texte s'affiche simplement : sans les étoiles de mise en forme
+          texte={generateShareText(card, selected).replace(/\*([^*\n]+)\*/g, '$1').replace(/_([^_\n]+)_/g, '$1')} />
       )}
 
       {viewingCard && <CardViewModal saved={viewingCard} onClose={() => setViewingCard(null)} />}

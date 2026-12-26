@@ -1,3 +1,5 @@
+import AvatarPersonne, { NomPersonne } from './AvatarPersonne'
+import { legendeMedia } from '../utils/ecrire'
 import { useTraduction } from "../i18n/traduction";
 import { voirDernierMessage } from "../utils/dernierMessage";
 import { useState, useEffect, useRef, useCallback } from 'react'
@@ -63,11 +65,14 @@ const FAMILLE_COLORS: Record<string, { header: string }> = {
   indigo: { header: 'bg-indigo-600' },
 }
 
+const toMediaUrl = (url: string) => (/^(https?:|data:|blob:)/.test(url) ? url : `${API_BASE}${url.startsWith('/') ? url : '/' + url}`)
+
 export function FamilyGroupChat({ myNumeroH, prenom, nomFamille }: Props) {
   const { tr } = useTraduction()
   const { t } = useI18n()
 
   const [familyMessages, setFamilyMessages] = useState<FamilyMessage[]>([])
+  const [photos, setPhotos] = useState<Record<string, string | null>>({})
   useConversationLue('family:', familyMessages.length)
   const [newMessage, setNewMessage] = useState('')
   const [newMessageCategory, setNewMessageCategory] = useState('information')
@@ -104,6 +109,7 @@ export function FamilyGroupChat({ myNumeroH, prenom, nomFamille }: Props) {
       if (conjoint !== groupeRef.current) return // un autre groupe a été choisi entre-temps
       if (response.ok && data.success) {
         const messages: FamilyMessage[] = (data.messages || []).slice().reverse()
+        setPhotos(data.photos || {})
         setFamilyMessages(messages)
         setTimeout(scrollToBottom, 150)
       } else {
@@ -360,28 +366,30 @@ export function FamilyGroupChat({ myNumeroH, prenom, nomFamille }: Props) {
                 const colors = FAMILLE_COLORS[cat?.color || 'blue']
 
                 return (
-                  <div key={msg.id} className={`flex ${isMe ? 'justify-end' : 'justify-start'}`}>
-                    <div className={`max-w-[82%] rounded-2xl shadow-sm overflow-hidden border-2 bg-white ${isMe ? 'border-green-300' : 'border-gray-100'}`}>
+                  <div key={msg.id} className={`flex gap-2 ${isMe ? 'justify-end' : 'justify-start'}`}>
+                    {!isMe && <AvatarPersonne nom={msg.authorName || ''} photo={photos[msg.numeroH]} numeroH={msg.numeroH} />}
+                    <div className={`min-w-0 max-w-[82%] rounded-2xl shadow-sm overflow-hidden border-2 bg-white ${isMe ? 'border-green-300' : 'border-gray-100'}`}>
                       <div className={`${colors.header} px-4 py-2.5 flex items-center gap-3`}>
                         <span className="text-3xl leading-none">{cat?.icon || '📰'}</span>
-                        <span className="text-white font-bold text-sm tracking-wide uppercase">{cat?.label || 'Information'}</span>
+                        <span className="text-white font-bold text-sm tracking-wide uppercase">{tr(cat?.label || 'Information')}</span>
                       </div>
                       <div className="px-4 py-3">
                         <p className={`text-[11px] font-bold mb-1.5 ${isMe ? 'text-right text-green-600' : 'text-green-600'}`}>
-                          {isMe ? tr("Moi") : (msg.authorName || 'Membre de la famille')}
+                          {isMe ? tr("Moi") : <NomPersonne nom={msg.authorName || tr("Membre de la famille")} numeroH={msg.numeroH} />}
                         </p>
                         {(msg.messageType === 'text' || !msg.messageType) && msg.content && (
-                          <p className="text-sm leading-relaxed text-gray-800 whitespace-pre-line">{msg.content}</p>
+                          <p className="text-sm leading-relaxed text-gray-800 whitespace-pre-line break-words">{msg.content}</p>
                         )}
                         {msg.mediaUrl && msg.messageType === 'image' && (
-                          <img src={msg.mediaUrl} alt={tr("Pièce jointe")} className="rounded-lg max-h-60 object-cover w-full" />
+                          <img src={toMediaUrl(msg.mediaUrl)} alt={tr("Pièce jointe")} className="rounded-lg max-h-60 object-cover w-full" />
                         )}
                         {msg.mediaUrl && msg.messageType === 'video' && (
-                          <video src={msg.mediaUrl} controls className="rounded-lg max-h-60 w-full" />
+                          <video src={toMediaUrl(msg.mediaUrl)} controls className="rounded-lg max-h-60 w-full" />
                         )}
                         {msg.mediaUrl && msg.messageType === 'audio' && (
-                          <LecteurVocal src={msg.mediaUrl} couleur="#16a34a" moi={isMe} />
+                          <LecteurVocal src={toMediaUrl(msg.mediaUrl)} couleur="#16a34a" moi={isMe} />
                         )}
+                        {legendeMedia(msg) && <p className="mt-2 text-sm leading-relaxed text-gray-800 whitespace-pre-line break-words">{legendeMedia(msg)}</p>}
                         <p className="text-[10px] text-gray-400 mt-2 text-right">
                           {new Date(createdAt).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}
                         </p>

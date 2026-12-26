@@ -1,3 +1,4 @@
+import { legendeMedia } from '../utils/ecrire'
 import { useTraduction } from "../i18n/traduction";
 import { voirDernierMessage } from "../utils/dernierMessage";
 import { useState, useEffect, useRef, useCallback } from 'react'
@@ -207,7 +208,7 @@ export function FriendChat({ linkId, myNumeroH, partnerLabel }: Props) {
                   <div key={msg.id} className={`flex ${isMe ? 'justify-end' : 'justify-start'}`}>
                     <div className={`max-w-xs sm:max-w-md px-3 py-2 rounded-2xl shadow-sm ${isMe ? 'bg-violet-500 text-white rounded-br-sm' : 'bg-white text-gray-900 rounded-bl-sm'}`}>
                       {(msg.messageType === 'text' || !msg.messageType) && (
-                        <p className="text-sm whitespace-pre-line">
+                        <p className="text-sm whitespace-pre-line break-words">
                           {msg.category && msg.category !== 'information' && (
                             <span className="mr-1">{FRIEND_CATEGORIES.find(c => c.id === msg.category)?.icon}</span>
                           )}
@@ -217,6 +218,7 @@ export function FriendChat({ linkId, myNumeroH, partnerLabel }: Props) {
                       {msg.mediaUrl && msg.messageType === 'image' && (
                         <img src={toMediaUrl(msg.mediaUrl)} alt={tr("Pièce jointe")} className="mt-1 rounded-lg max-h-60 object-cover" />
                       )}
+                      {legendeMedia(msg) && <p className="mt-1 text-sm whitespace-pre-line break-words">{legendeMedia(msg)}</p>}
                       {msg.mediaUrl && msg.messageType === 'video' && (
                         <video src={toMediaUrl(msg.mediaUrl)} controls className="mt-1 rounded-lg max-h-60 w-full" />
                       )}
@@ -265,7 +267,7 @@ export function FriendChat({ linkId, myNumeroH, partnerLabel }: Props) {
               value={newMessage}
               onChange={(e) => setNewMessage(e.target.value)}
               onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMessage() } }}
-              placeholder={`Écrivez à ${partnerLabel}...`}
+              placeholder={`${tr("Écrivez à")} ${partnerLabel}...`}
               className="w-full min-w-0 pl-10 pr-4 py-2 rounded-full border border-gray-300 focus:outline-none focus:ring-2 focus:ring-violet-500 bg-white text-sm"
             />
             {showCategoryGrid && (

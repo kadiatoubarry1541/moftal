@@ -58,7 +58,7 @@ async function ensureCoupleActivityTable() {
 }
 
 // Crée la table couple_messages si elle n'existe pas (dev ET production)
-async function ensureCoupleMessagesTable() {
+export async function ensureCoupleMessagesTable() {
   return uneSeuleFois('couple:ensureCoupleMessagesTable', async () => {
   try {
     await sequelize.query(`
