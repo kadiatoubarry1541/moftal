@@ -61,7 +61,7 @@ export default function DemandesFamilleElargie({ onChange }: { onChange?: () => 
                 <p className="font-semibold text-slate-800">{nom}</p>
                 <p className="text-sm text-slate-600">
                   {tr("Vous ajoute comme")}{" "}{FEMININ.includes(d.relation) ? 'sa' : tr("son")} <strong>{d.vousEtes}</strong>
-                  {d.cote ? ` (côté ${d.cote === 'pere' ? 'de son père' : 'de sa mère'})` : ''}{" "}{tr("— pour vous : votre")}{" "}{d.pourVous}
+                  {d.cote ? ` (${d.cote === 'pere' ? tr("côté de son père") : tr("côté de sa mère")})` : ''}{" "}{tr("— pour vous : votre")}{" "}{d.pourVous}
                 </p>
                 {d.demandeur && <p className="text-xs text-slate-400">{getNumeroHForDisplay(d.demandeur.numeroH, false)}</p>}
               </div>

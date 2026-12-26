@@ -1,4 +1,5 @@
 ﻿import { useState, useEffect } from "react";
+import { useTraduction } from "../i18n/traduction";
 import AccesRefuseGestion from "../components/AccesRefuseGestion";
 import { useParams, useNavigate } from "react-router-dom";
 import { getSessionUser } from "../utils/auth";
@@ -36,6 +37,7 @@ const STATUT_COLORS: Record<string, { bg: string; color: string; label: string }
 };
 
 export default function GestionSecurite() {
+  const { tr } = useTraduction()
   const [recherche, setRecherche] = useState("");
   const [edition, setEdition] = useState<EditionFiche | null>(null);
   const { tenantCode } = useParams<{ tenantCode: string }>();
@@ -78,7 +80,7 @@ export default function GestionSecurite() {
       setTenant(info.tenant);
       if (d?.success) setDash(d);
       else setDashError(d?.message || "Impossible de charger le tableau de bord.");
-    }).catch(() => setError("Erreur de connexion.")).finally(() => setLoading(false));
+    }).catch(() => setError(tr("Erreur de connexion."))).finally(() => setLoading(false));
   // eslint-disable-next-line react-hooks/exhaustive-deps -- relancé seulement quand ces valeurs changent (voulu)
   }, [tenantCode]);
 
@@ -172,12 +174,12 @@ export default function GestionSecurite() {
         <TenantLogo tenantCode={tenantCode} logoUrl={tenant?.logo_url} fallback="🛡️" size={52} radius={12} style={{ background: "rgba(255,255,255,0.15)" }} />
         <div style={{ flex: 1, minWidth: 0, overflow: "hidden" }}>
           <div style={{ fontWeight: 800, color: "white", fontSize: 20, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{tenant?.name || "Agence de Sécurité"}</div>
-          <div style={{ fontSize: 12, color: "rgba(255,255,255,0.8)", marginTop: 4 }}>Gestion Interne</div>
+          <div style={{ fontSize: 12, color: "rgba(255,255,255,0.8)", marginTop: 4 }}>{tr("Gestion Interne")}</div>
         </div>
         <div className="gestion-entete-actions" style={{ display: "flex", gap: 8, flexShrink: 0 }}>
           <InstallAppButton name={tenant?.name} logoUrl={tenant?.logo_url} themeColor={SLATE} />
-          <button className="gestion-btn-secondary" onClick={() => navigate(`/securite/${tenantCode}`)} style={{ background: "rgba(255,255,255,0.15)", color: "white", border: "1px solid rgba(255,255,255,0.3)", borderRadius: 8, padding: "8px 14px", cursor: "pointer", fontSize: 12, fontWeight: 600 }}>🌐 Vitrine</button>
-          <button onClick={() => goToMoftal(navigate)} title="Retour sur Moftal" style={{ display: "inline-flex", alignItems: "center", gap: 6, whiteSpace: "nowrap", background: "rgba(255,255,255,0.2)", color: "white", border: "none", borderRadius: 8, padding: "8px 14px", cursor: "pointer", fontSize: 12, fontWeight: 600 }}><MoftalMark /> Moftal</button>
+          <button className="gestion-btn-secondary" onClick={() => navigate(`/securite/${tenantCode}`)} style={{ background: "rgba(255,255,255,0.15)", color: "white", border: "1px solid rgba(255,255,255,0.3)", borderRadius: 8, padding: "8px 14px", cursor: "pointer", fontSize: 12, fontWeight: 600 }}>{tr("🌐 Vitrine")}</button>
+          <button onClick={() => goToMoftal(navigate)} title={tr("Retour sur Moftal")} style={{ display: "inline-flex", alignItems: "center", gap: 6, whiteSpace: "nowrap", background: "rgba(255,255,255,0.2)", color: "white", border: "none", borderRadius: 8, padding: "8px 14px", cursor: "pointer", fontSize: 12, fontWeight: 600 }}><MoftalMark /> Moftal</button>
         </div>
       </div>
 
@@ -186,7 +188,7 @@ export default function GestionSecurite() {
         {TABS.map(t => (
           <button key={t.id} onClick={() => setTab(t.id)}
             style={{ padding: "9px 16px", borderRadius: 10, border: "none", cursor: "pointer", fontWeight: 600, fontSize: 13, whiteSpace: "nowrap", background: tab === t.id ? SLATE : "#f1f5f9", color: tab === t.id ? "white" : "#64748b", transition: "all 0.15s" }}>
-            {t.emoji} {t.label}
+            {t.emoji} {tr(t.label)}
           </button>
         ))}
       </div>
@@ -214,7 +216,7 @@ export default function GestionSecurite() {
                 <div style={{ width: 44, height: 44, borderRadius: 10, background: s.bg, color: s.color, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>{s.icon}</div>
                 <div>
                   <div style={{ fontSize: 26, fontWeight: 800, color: s.color, lineHeight: 1 }}>{s.value}</div>
-                  <div style={{ fontSize: 12, color: "#64748b", marginTop: 4 }}>{s.label}</div>
+                  <div style={{ fontSize: 12, color: "#64748b", marginTop: 4 }}>{tr(s.label)}</div>
                 </div>
               </div>
             ))}
@@ -225,9 +227,9 @@ export default function GestionSecurite() {
               <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
             </div>
             <div style={{ flex: 1 }}>
-              <div style={{ fontSize: 13, opacity: 0.75, marginBottom: 4 }}>État opérationnel</div>
-              <div style={{ fontSize: 22, fontWeight: 800 }}>{dash.missionsEnCours ?? 0} mission{(dash.missionsEnCours ?? 0) !== 1 ? "s" : ""} en cours</div>
-              <div style={{ fontSize: 12, opacity: 0.7, marginTop: 4 }}>{dash.totalAgents ?? 0} agent{(dash.totalAgents ?? 0) !== 1 ? "s" : ""} déployés · {dash.totalClients ?? 0} client{(dash.totalClients ?? 0) !== 1 ? "s" : ""} protégés</div>
+              <div style={{ fontSize: 13, opacity: 0.75, marginBottom: 4 }}>{tr("État opérationnel")}</div>
+              <div style={{ fontSize: 22, fontWeight: 800 }}>{dash.missionsEnCours ?? 0}{" "}{tr("mission")}{(dash.missionsEnCours ?? 0) !== 1 ? "s" : ""}{" "}{tr("en cours")}</div>
+              <div style={{ fontSize: 12, opacity: 0.7, marginTop: 4 }}>{tr("{a} agent(s) déployé(s) · {c} client(s) protégé(s)", { a: dash.totalAgents ?? 0, c: dash.totalClients ?? 0 })}</div>
             </div>
           </div>
           {/* Quick Actions */}
@@ -243,18 +245,18 @@ export default function GestionSecurite() {
                 onMouseOver={e => (e.currentTarget.style.borderColor = SLATE)}
                 onMouseOut={e => (e.currentTarget.style.borderColor = SLATE_BORDER)}>
                 <div style={{ fontSize: 22, marginBottom: 4 }}>{a.icon}</div>
-                <div style={{ fontSize: 11, fontWeight: 600, color: "#475569" }}>{a.label}</div>
+                <div style={{ fontSize: 11, fontWeight: 600, color: "#475569" }}>{tr(a.label)}</div>
               </button>
             ))}
           </div>
           {/* Recent Missions */}
           <div style={{ background: "white", borderRadius: 14, padding: "18px 20px", boxShadow: "0 2px 8px rgba(0,0,0,0.06)" }}>
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 14 }}>
-              <h3 style={{ margin: 0, fontSize: 15, fontWeight: 700, color: "#0f172a" }}>Missions récentes</h3>
-              <button onClick={() => setTab("missions")} style={{ fontSize: 12, color: SLATE, background: "none", border: "none", cursor: "pointer", fontWeight: 600 }}>Voir toutes →</button>
+              <h3 style={{ margin: 0, fontSize: 15, fontWeight: 700, color: "#0f172a" }}>{tr("Missions récentes")}</h3>
+              <button onClick={() => setTab("missions")} style={{ fontSize: 12, color: SLATE, background: "none", border: "none", cursor: "pointer", fontWeight: 600 }}>{tr("Voir toutes →")}</button>
             </div>
             {(dash.recentMissions?.length ?? 0) === 0 ? (
-              <div style={{ textAlign: "center", padding: "24px 0", color: "#94a3b8", fontSize: 14 }}>Aucune mission récente</div>
+              <div style={{ textAlign: "center", padding: "24px 0", color: "#94a3b8", fontSize: 14 }}>{tr("Aucune mission récente")}</div>
             ) : dash.recentMissions.map((m) => {
               const sc = STATUT_COLORS[m.statut] || { bg: "#f1f5f9", color: "#64748b", label: m.statut };
               return (
@@ -266,7 +268,7 @@ export default function GestionSecurite() {
                       <div style={{ fontSize: 11, color: "#94a3b8" }}>{m.client_nom || "—"} · {fmtDate(m.date_debut)}</div>
                     </div>
                   </div>
-                  <span style={{ fontSize: 10, fontWeight: 600, background: sc.bg, color: sc.color, padding: "2px 8px", borderRadius: 6, whiteSpace: "nowrap" }}>{sc.label}</span>
+                  <span style={{ fontSize: 10, fontWeight: 600, background: sc.bg, color: sc.color, padding: "2px 8px", borderRadius: 6, whiteSpace: "nowrap" }}>{tr(sc.label)}</span>
                 </div>
               );
             })}
@@ -279,44 +281,44 @@ export default function GestionSecurite() {
         <div style={{ animation: "fadeIn 0.2s ease" }}>
           <BarreRecherche valeur={recherche} onChange={setRecherche} />
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 16 }}>
-            <h2 style={{ margin: 0, fontSize: 17, fontWeight: 700, color: "#0f172a" }}>👮 Agents ({agents.length})</h2>
-            <button onClick={() => setShowAddAgent(!showAddAgent)} style={btn(SLATE)}>{showAddAgent ? "✕ Annuler" : "+ Ajouter"}</button>
+            <h2 style={{ margin: 0, fontSize: 17, fontWeight: 700, color: "#0f172a" }}>{tr("👮 Agents (")}{agents.length})</h2>
+            <button onClick={() => setShowAddAgent(!showAddAgent)} style={btn(SLATE)}>{showAddAgent ? tr("✕ Annuler") : tr("+ Ajouter")}</button>
           </div>
           {showAddAgent && (
             <div style={{ background: SLATE_BG, border: `1px solid ${SLATE_BORDER}`, borderRadius: 12, padding: 18, marginBottom: 18 }}>
               <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10, marginBottom: 10 }}>
-                <input style={inp} placeholder="Nom *" value={agForm.nom} onChange={e => setAgForm(p => ({ ...p, nom: e.target.value }))} />
-                <input style={inp} placeholder="Prénom" value={agForm.prenom} onChange={e => setAgForm(p => ({ ...p, prenom: e.target.value }))} />
-                <input style={inp} placeholder="Téléphone" value={agForm.telephone} onChange={e => setAgForm(p => ({ ...p, telephone: e.target.value }))} />
-                <input style={inp} placeholder="Numéro H" value={agForm.numero_h} onChange={e => setAgForm(p => ({ ...p, numero_h: e.target.value }))} />
+                <input style={inp} placeholder={tr("Nom *")} value={agForm.nom} onChange={e => setAgForm(p => ({ ...p, nom: e.target.value }))} />
+                <input style={inp} placeholder={tr("Prénom")} value={agForm.prenom} onChange={e => setAgForm(p => ({ ...p, prenom: e.target.value }))} />
+                <input style={inp} placeholder={tr("Téléphone")} value={agForm.telephone} onChange={e => setAgForm(p => ({ ...p, telephone: e.target.value }))} />
+                <input style={inp} placeholder={tr("Numéro H")} value={agForm.numero_h} onChange={e => setAgForm(p => ({ ...p, numero_h: e.target.value }))} />
                 <select style={inp} value={agForm.grade} onChange={e => setAgForm(p => ({ ...p, grade: e.target.value }))}>
-                  <option value="Agent">Agent</option>
-                  <option value="Chef d'équipe">Chef d'équipe</option>
-                  <option value="Superviseur">Superviseur</option>
-                  <option value="Responsable">Responsable</option>
-                  <option value="Directeur">Directeur</option>
+                  <option value="Agent">{tr("Agent")}</option>
+                  <option value="Chef d'équipe">{tr("Chef d'équipe")}</option>
+                  <option value="Superviseur">{tr("Superviseur")}</option>
+                  <option value="Responsable">{tr("Responsable")}</option>
+                  <option value="Directeur">{tr("Directeur")}</option>
                 </select>
-                <input style={inp} placeholder="Zone / Secteur" value={agForm.zone} onChange={e => setAgForm(p => ({ ...p, zone: e.target.value }))} />
+                <input style={inp} placeholder={tr("Zone / Secteur")} value={agForm.zone} onChange={e => setAgForm(p => ({ ...p, zone: e.target.value }))} />
               </div>
-              <button onClick={handleAddAgent} disabled={saving} style={btn(SLATE)}>{saving ? "Enregistrement…" : "Enregistrer"}</button>
+              <button onClick={handleAddAgent} disabled={saving} style={btn(SLATE)}>{saving ? tr("Enregistrement…") : tr("Enregistrer")}</button>
             </div>
           )}
           {agents.length === 0 ? (
-            <div style={{ textAlign: "center", padding: "40px 0", color: "#94a3b8" }}>Aucun agent enregistré</div>
+            <div style={{ textAlign: "center", padding: "40px 0", color: "#94a3b8" }}>{tr("Aucun agent enregistré")}</div>
           ) : filtrer(agents, recherche).map(a => (
             <div key={a.id} style={card}>
               <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "flex-start" }}>
                 <div>
                   <div style={{ fontWeight: 700, fontSize: 15, color: "#0f172a" }}>{a.nom} {a.prenom}</div>
                   {a.telephone && <div style={{ fontSize: 12, color: "#64748b", marginTop: 3 }}>📞 {a.telephone}</div>}
-                  {a.zone && <div style={{ fontSize: 12, color: "#64748b" }}>📍 Zone : {a.zone}</div>}
+                  {a.zone && <div style={{ fontSize: 12, color: "#64748b" }}>{tr("📍 Zone :")}{" "}{a.zone}</div>}
                 </div>
                 <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 8 }}>
                   <span style={{ fontSize: 11, fontWeight: 700, background: SLATE_BG, color: SLATE, padding: "3px 10px", borderRadius: 6, border: `1px solid ${SLATE_BORDER}` }}>{a.grade}</span>
-                  <button onClick={() => setEdition({ titre: "Modifier", url: `${BASE(tenantCode!)}/agents/${a.id}`, item: a, colonnes: ["nom", "prenom", "telephone", "numero_h", "grade", "zone"], onSaved: (it) => setAgents((xs) => xs.map(x => x.id === it.id ? { ...x, ...it } : x)) })} style={{ background: "none", border: "1px solid #e2e8f0", borderRadius: 6, padding: "3px 8px", cursor: "pointer", fontSize: 12, color: "#475569", marginRight: 6 }}>✏️ Modifier</button>
+                  <button onClick={() => setEdition({ titre: "Modifier", url: `${BASE(tenantCode!)}/agents/${a.id}`, item: a, colonnes: ["nom", "prenom", "telephone", "numero_h", "grade", "zone"], onSaved: (it) => setAgents((xs) => xs.map(x => x.id === it.id ? { ...x, ...it } : x)) })} style={{ background: "none", border: "1px solid #e2e8f0", borderRadius: 6, padding: "3px 8px", cursor: "pointer", fontSize: 12, color: "#475569", marginRight: 6 }}>{tr("✏️ Modifier")}</button>
                   <button onClick={async () => { if (!(await del(`${BASE(tenantCode!)}/agents/${a.id}`))) return; setAgents(as => as.filter(x => x.id !== a.id)); }}
                     style={{ padding: "5px 12px", background: "#fff1f2", color: "#be123c", border: "1px solid #fecdd3", borderRadius: 6, cursor: "pointer", fontSize: 12, fontWeight: 600 }}>
-                    Retirer
+                    {tr("Retirer")}
                   </button>
                 </div>
               </div>
@@ -330,37 +332,37 @@ export default function GestionSecurite() {
         <div style={{ animation: "fadeIn 0.2s ease" }}>
           <BarreRecherche valeur={recherche} onChange={setRecherche} />
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 16 }}>
-            <h2 style={{ margin: 0, fontSize: 17, fontWeight: 700, color: "#0f172a" }}>🎯 Missions ({missions.length})</h2>
-            <button onClick={() => setShowAddMission(!showAddMission)} style={btn(SLATE)}>{showAddMission ? "✕ Annuler" : "+ Nouvelle mission"}</button>
+            <h2 style={{ margin: 0, fontSize: 17, fontWeight: 700, color: "#0f172a" }}>{tr("🎯 Missions (")}{missions.length})</h2>
+            <button onClick={() => setShowAddMission(!showAddMission)} style={btn(SLATE)}>{showAddMission ? tr("✕ Annuler") : tr("+ Nouvelle mission")}</button>
           </div>
           {showAddMission && (
             <div style={{ background: SLATE_BG, border: `1px solid ${SLATE_BORDER}`, borderRadius: 12, padding: 18, marginBottom: 18 }}>
               <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10, marginBottom: 10 }}>
-                <input style={inp} placeholder="Titre de la mission *" value={msForm.titre} onChange={e => setMsForm(p => ({ ...p, titre: e.target.value }))} />
-                <input style={inp} placeholder="Nom agent" value={msForm.agent_nom} onChange={e => setMsForm(p => ({ ...p, agent_nom: e.target.value }))} />
-                <input style={inp} placeholder="Client / Entreprise" value={msForm.client_nom} onChange={e => setMsForm(p => ({ ...p, client_nom: e.target.value }))} />
-                <input style={inp} placeholder="Lieu" value={msForm.lieu} onChange={e => setMsForm(p => ({ ...p, lieu: e.target.value }))} />
+                <input style={inp} placeholder={tr("Titre de la mission *")} value={msForm.titre} onChange={e => setMsForm(p => ({ ...p, titre: e.target.value }))} />
+                <input style={inp} placeholder={tr("Nom agent")} value={msForm.agent_nom} onChange={e => setMsForm(p => ({ ...p, agent_nom: e.target.value }))} />
+                <input style={inp} placeholder={tr("Client / Entreprise")} value={msForm.client_nom} onChange={e => setMsForm(p => ({ ...p, client_nom: e.target.value }))} />
+                <input style={inp} placeholder={tr("Lieu")} value={msForm.lieu} onChange={e => setMsForm(p => ({ ...p, lieu: e.target.value }))} />
                 <div>
-                  <label style={{ fontSize: 11, color: "#64748b", fontWeight: 600 }}>Début</label>
+                  <label style={{ fontSize: 11, color: "#64748b", fontWeight: 600 }}>{tr("Début")}</label>
                   <input style={inp} type="date" value={msForm.date_debut} onChange={e => setMsForm(p => ({ ...p, date_debut: e.target.value }))} />
                 </div>
                 <div>
-                  <label style={{ fontSize: 11, color: "#64748b", fontWeight: 600 }}>Fin (optionnel)</label>
+                  <label style={{ fontSize: 11, color: "#64748b", fontWeight: 600 }}>{tr("Fin (optionnel)")}</label>
                   <input style={inp} type="date" value={msForm.date_fin} onChange={e => setMsForm(p => ({ ...p, date_fin: e.target.value }))} />
                 </div>
                 <select style={inp} value={msForm.statut} onChange={e => setMsForm(p => ({ ...p, statut: e.target.value }))}>
-                  <option value="planifiee">Planifiée</option>
-                  <option value="en_cours">En cours</option>
-                  <option value="terminee">Terminée</option>
-                  <option value="annulee">Annulée</option>
+                  <option value="planifiee">{tr("Planifiée")}</option>
+                  <option value="en_cours">{tr("En cours")}</option>
+                  <option value="terminee">{tr("Terminée")}</option>
+                  <option value="annulee">{tr("Annulée")}</option>
                 </select>
               </div>
-              <textarea style={{ ...inp, resize: "vertical", minHeight: 64, marginBottom: 10 }} placeholder="Notes…" value={msForm.notes} onChange={e => setMsForm(p => ({ ...p, notes: e.target.value }))} />
-              <button onClick={handleAddMission} disabled={saving} style={btn(SLATE)}>{saving ? "Enregistrement…" : "Enregistrer"}</button>
+              <textarea style={{ ...inp, resize: "vertical", minHeight: 64, marginBottom: 10 }} placeholder={tr("Notes…")} value={msForm.notes} onChange={e => setMsForm(p => ({ ...p, notes: e.target.value }))} />
+              <button onClick={handleAddMission} disabled={saving} style={btn(SLATE)}>{saving ? tr("Enregistrement…") : tr("Enregistrer")}</button>
             </div>
           )}
           {missions.length === 0 ? (
-            <div style={{ textAlign: "center", padding: "40px 0", color: "#94a3b8" }}>Aucune mission enregistrée</div>
+            <div style={{ textAlign: "center", padding: "40px 0", color: "#94a3b8" }}>{tr("Aucune mission enregistrée")}</div>
           ) : filtrer(missions, recherche).map(m => {
             const sc = STATUT_COLORS[m.statut] || { bg: "#f1f5f9", color: "#64748b", label: m.statut };
             return (
@@ -369,10 +371,10 @@ export default function GestionSecurite() {
                   <div style={{ flex: "1 1 150px" }}>
                     <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 4 }}>
                       <span style={{ fontWeight: 700, fontSize: 15, color: "#0f172a" }}>{m.titre}</span>
-                      <span style={{ fontSize: 11, fontWeight: 700, background: sc.bg, color: sc.color, padding: "2px 8px", borderRadius: 6 }}>{sc.label}</span>
+                      <span style={{ fontSize: 11, fontWeight: 700, background: sc.bg, color: sc.color, padding: "2px 8px", borderRadius: 6 }}>{tr(sc.label)}</span>
                     </div>
-                    {m.agent_nom && <div style={{ fontSize: 12, color: "#64748b" }}>👮 Agent : {m.agent_nom}</div>}
-                    {m.client_nom && <div style={{ fontSize: 12, color: "#64748b" }}>🏢 Client : {m.client_nom}</div>}
+                    {m.agent_nom && <div style={{ fontSize: 12, color: "#64748b" }}>{tr("👮 Agent :")}{" "}{m.agent_nom}</div>}
+                    {m.client_nom && <div style={{ fontSize: 12, color: "#64748b" }}>{tr("🏢 Client :")}{" "}{m.client_nom}</div>}
                     {m.lieu && <div style={{ fontSize: 12, color: "#64748b" }}>📍 {m.lieu}</div>}
                     <div style={{ fontSize: 12, color: "#64748b", marginTop: 2 }}>{fmtDate(m.date_debut)}{m.date_fin ? ` → ${fmtDate(m.date_fin)}` : ""}</div>
                     {m.notes && <div style={{ fontSize: 12, color: "#64748b", marginTop: 4, fontStyle: "italic" }}>{m.notes}</div>}
@@ -382,15 +384,15 @@ export default function GestionSecurite() {
                       value={m.statut}
                       onChange={async e => { if (!(await patchStatut(`${BASE(tenantCode!)}/missions/${m.id}/statut`, e.target.value))) return; setMissions(ms => ms.map(x => x.id === m.id ? { ...x, statut: e.target.value } : x)); }}
                       style={{ padding: "4px 8px", borderRadius: 6, border: "1px solid #e2e8f0", fontSize: 12, cursor: "pointer" }}>
-                      <option value="planifiee">Planifiée</option>
-                      <option value="en_cours">En cours</option>
-                      <option value="terminee">Terminée</option>
-                      <option value="annulee">Annulée</option>
+                      <option value="planifiee">{tr("Planifiée")}</option>
+                      <option value="en_cours">{tr("En cours")}</option>
+                      <option value="terminee">{tr("Terminée")}</option>
+                      <option value="annulee">{tr("Annulée")}</option>
                     </select>
-                    <button onClick={() => setEdition({ titre: "Modifier", url: `${BASE(tenantCode!)}/missions/${m.id}`, item: m, colonnes: ["agent_id", "agent_nom", "titre", "client_nom", "lieu", "date_debut", "date_fin", "statut", "notes"], onSaved: (it) => setMissions((xs) => xs.map(x => x.id === it.id ? { ...x, ...it } : x)) })} style={{ background: "none", border: "1px solid #e2e8f0", borderRadius: 6, padding: "3px 8px", cursor: "pointer", fontSize: 12, color: "#475569", marginRight: 6 }}>✏️ Modifier</button>
+                    <button onClick={() => setEdition({ titre: "Modifier", url: `${BASE(tenantCode!)}/missions/${m.id}`, item: m, colonnes: ["agent_id", "agent_nom", "titre", "client_nom", "lieu", "date_debut", "date_fin", "statut", "notes"], onSaved: (it) => setMissions((xs) => xs.map(x => x.id === it.id ? { ...x, ...it } : x)) })} style={{ background: "none", border: "1px solid #e2e8f0", borderRadius: 6, padding: "3px 8px", cursor: "pointer", fontSize: 12, color: "#475569", marginRight: 6 }}>{tr("✏️ Modifier")}</button>
                     <button onClick={async () => { if (!(await del(`${BASE(tenantCode!)}/missions/${m.id}`))) return; setMissions(ms => ms.filter(x => x.id !== m.id)); }}
                       style={{ padding: "4px 10px", background: "#fff1f2", color: "#be123c", border: "1px solid #fecdd3", borderRadius: 6, cursor: "pointer", fontSize: 11, fontWeight: 600 }}>
-                      Supprimer
+                      {tr("Supprimer")}
                     </button>
                   </div>
                 </div>
@@ -405,27 +407,27 @@ export default function GestionSecurite() {
         <div style={{ animation: "fadeIn 0.2s ease" }}>
           <BarreRecherche valeur={recherche} onChange={setRecherche} />
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 16 }}>
-            <h2 style={{ margin: 0, fontSize: 17, fontWeight: 700, color: "#0f172a" }}>🏢 Clients ({clients.length})</h2>
-            <button onClick={() => setShowAddClient(!showAddClient)} style={btn(SLATE)}>{showAddClient ? "✕ Annuler" : "+ Ajouter"}</button>
+            <h2 style={{ margin: 0, fontSize: 17, fontWeight: 700, color: "#0f172a" }}>{tr("🏢 Clients (")}{clients.length})</h2>
+            <button onClick={() => setShowAddClient(!showAddClient)} style={btn(SLATE)}>{showAddClient ? tr("✕ Annuler") : tr("+ Ajouter")}</button>
           </div>
           {showAddClient && (
             <div style={{ background: SLATE_BG, border: `1px solid ${SLATE_BORDER}`, borderRadius: 12, padding: 18, marginBottom: 18 }}>
               <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10, marginBottom: 10 }}>
-                <input style={inp} placeholder="Nom *" value={clForm.nom} onChange={e => setClForm(p => ({ ...p, nom: e.target.value }))} />
-                <input style={inp} placeholder="Téléphone" value={clForm.telephone} onChange={e => setClForm(p => ({ ...p, telephone: e.target.value }))} />
-                <input style={inp} placeholder="Adresse" value={clForm.adresse} onChange={e => setClForm(p => ({ ...p, adresse: e.target.value }))} />
+                <input style={inp} placeholder={tr("Nom *")} value={clForm.nom} onChange={e => setClForm(p => ({ ...p, nom: e.target.value }))} />
+                <input style={inp} placeholder={tr("Téléphone")} value={clForm.telephone} onChange={e => setClForm(p => ({ ...p, telephone: e.target.value }))} />
+                <input style={inp} placeholder={tr("Adresse")} value={clForm.adresse} onChange={e => setClForm(p => ({ ...p, adresse: e.target.value }))} />
                 <select style={inp} value={clForm.type_contrat} onChange={e => setClForm(p => ({ ...p, type_contrat: e.target.value }))}>
-                  <option value="ponctuel">Ponctuel</option>
-                  <option value="mensuel">Mensuel</option>
-                  <option value="annuel">Annuel</option>
-                  <option value="permanent">Permanent</option>
+                  <option value="ponctuel">{tr("Ponctuel")}</option>
+                  <option value="mensuel">{tr("Mensuel")}</option>
+                  <option value="annuel">{tr("Annuel")}</option>
+                  <option value="permanent">{tr("Permanent")}</option>
                 </select>
               </div>
-              <button onClick={handleAddClient} disabled={saving} style={btn(SLATE)}>{saving ? "Enregistrement…" : "Enregistrer"}</button>
+              <button onClick={handleAddClient} disabled={saving} style={btn(SLATE)}>{saving ? tr("Enregistrement…") : tr("Enregistrer")}</button>
             </div>
           )}
           {clients.length === 0 ? (
-            <div style={{ textAlign: "center", padding: "40px 0", color: "#94a3b8" }}>Aucun client enregistré</div>
+            <div style={{ textAlign: "center", padding: "40px 0", color: "#94a3b8" }}>{tr("Aucun client enregistré")}</div>
           ) : filtrer(clients, recherche).map(c => (
             <div key={c.id} style={card}>
               <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "flex-start" }}>
@@ -436,10 +438,10 @@ export default function GestionSecurite() {
                 </div>
                 <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 8 }}>
                   <span style={{ fontSize: 11, fontWeight: 700, background: SLATE_BG, color: SLATE, padding: "3px 10px", borderRadius: 6, border: `1px solid ${SLATE_BORDER}` }}>{c.type_contrat}</span>
-                  <button onClick={() => setEdition({ titre: "Modifier", url: `${BASE(tenantCode!)}/clients/${c.id}`, item: c, colonnes: ["nom", "telephone", "adresse", "type_contrat"], onSaved: (it) => setClients((xs) => xs.map(x => x.id === it.id ? { ...x, ...it } : x)) })} style={{ background: "none", border: "1px solid #e2e8f0", borderRadius: 6, padding: "3px 8px", cursor: "pointer", fontSize: 12, color: "#475569", marginRight: 6 }}>✏️ Modifier</button>
+                  <button onClick={() => setEdition({ titre: "Modifier", url: `${BASE(tenantCode!)}/clients/${c.id}`, item: c, colonnes: ["nom", "telephone", "adresse", "type_contrat"], onSaved: (it) => setClients((xs) => xs.map(x => x.id === it.id ? { ...x, ...it } : x)) })} style={{ background: "none", border: "1px solid #e2e8f0", borderRadius: 6, padding: "3px 8px", cursor: "pointer", fontSize: 12, color: "#475569", marginRight: 6 }}>{tr("✏️ Modifier")}</button>
                   <button onClick={async () => { if (!(await del(`${BASE(tenantCode!)}/clients/${c.id}`))) return; setClients(cs => cs.filter(x => x.id !== c.id)); }}
                     style={{ padding: "5px 12px", background: "#fff1f2", color: "#be123c", border: "1px solid #fecdd3", borderRadius: 6, cursor: "pointer", fontSize: 12, fontWeight: 600 }}>
-                    Retirer
+                    {tr("Retirer")}
                   </button>
                 </div>
               </div>
@@ -453,25 +455,25 @@ export default function GestionSecurite() {
         <div style={{ animation: "fadeIn 0.2s ease" }}>
           <BarreRecherche valeur={recherche} onChange={setRecherche} />
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 16 }}>
-            <h2 style={{ margin: 0, fontSize: 17, fontWeight: 700, color: "#0f172a" }}>📢 Annonces ({announcements.length})</h2>
-            <button onClick={() => setShowAddAnn(!showAddAnn)} style={btn(SLATE)}>{showAddAnn ? "✕ Annuler" : "+ Publier"}</button>
+            <h2 style={{ margin: 0, fontSize: 17, fontWeight: 700, color: "#0f172a" }}>{tr("📢 Annonces (")}{announcements.length})</h2>
+            <button onClick={() => setShowAddAnn(!showAddAnn)} style={btn(SLATE)}>{showAddAnn ? tr("✕ Annuler") : tr("+ Publier")}</button>
           </div>
           {showAddAnn && (
             <div style={{ background: SLATE_BG, border: `1px solid ${SLATE_BORDER}`, borderRadius: 12, padding: 18, marginBottom: 18 }}>
-              <input style={{ ...inp, marginBottom: 10 }} placeholder="Titre *" value={anForm.titre} onChange={e => setAnForm(p => ({ ...p, titre: e.target.value }))} />
-              <textarea style={{ ...inp, resize: "vertical", minHeight: 80, marginBottom: 10 }} placeholder="Contenu *" value={anForm.contenu} onChange={e => setAnForm(p => ({ ...p, contenu: e.target.value }))} />
+              <input style={{ ...inp, marginBottom: 10 }} placeholder={tr("Titre *")} value={anForm.titre} onChange={e => setAnForm(p => ({ ...p, titre: e.target.value }))} />
+              <textarea style={{ ...inp, resize: "vertical", minHeight: 80, marginBottom: 10 }} placeholder={tr("Contenu *")} value={anForm.contenu} onChange={e => setAnForm(p => ({ ...p, contenu: e.target.value }))} />
               <select style={{ ...inp, marginBottom: 10 }} value={anForm.type} onChange={e => setAnForm(p => ({ ...p, type: e.target.value }))}>
-                <option value="general">Général</option>
-                <option value="alerte">Alerte sécurité</option>
-                <option value="consigne">Consigne</option>
-                <option value="recrutement">Recrutement</option>
-                <option value="urgent">Urgent</option>
+                <option value="general">{tr("Général")}</option>
+                <option value="alerte">{tr("Alerte sécurité")}</option>
+                <option value="consigne">{tr("Consigne")}</option>
+                <option value="recrutement">{tr("Recrutement")}</option>
+                <option value="urgent">{tr("Urgent")}</option>
               </select>
-              <button onClick={handleAddAnn} disabled={saving} style={btn(SLATE)}>{saving ? "Publication…" : "Publier"}</button>
+              <button onClick={handleAddAnn} disabled={saving} style={btn(SLATE)}>{saving ? tr("Publication…") : tr("Publier")}</button>
             </div>
           )}
           {announcements.length === 0 ? (
-            <div style={{ textAlign: "center", padding: "40px 0", color: "#94a3b8" }}>Aucune annonce publiée</div>
+            <div style={{ textAlign: "center", padding: "40px 0", color: "#94a3b8" }}>{tr("Aucune annonce publiée")}</div>
           ) : filtrer(announcements, recherche).map(a => (
             <div key={a.id} style={{ ...card, borderLeft: `4px solid ${SLATE}` }}>
               <div style={{ display: "flex", flexWrap: "wrap", gap: 8, justifyContent: "space-between", alignItems: "flex-start" }}>
@@ -483,10 +485,10 @@ export default function GestionSecurite() {
                     <span>{fmtDate(a.created_at)}</span>
                   </div>
                 </div>
-                <button onClick={() => setEdition({ titre: "Modifier", url: `${BASE(tenantCode!)}/announcements/${a.id}`, item: a, colonnes: ["titre", "contenu", "type"], onSaved: (it) => setAnnouncements((xs) => xs.map(x => x.id === it.id ? { ...x, ...it } : x)) })} style={{ background: "none", border: "1px solid #e2e8f0", borderRadius: 6, padding: "3px 8px", cursor: "pointer", fontSize: 12, color: "#475569", marginRight: 6 }}>✏️ Modifier</button>
+                <button onClick={() => setEdition({ titre: "Modifier", url: `${BASE(tenantCode!)}/announcements/${a.id}`, item: a, colonnes: ["titre", "contenu", "type"], onSaved: (it) => setAnnouncements((xs) => xs.map(x => x.id === it.id ? { ...x, ...it } : x)) })} style={{ background: "none", border: "1px solid #e2e8f0", borderRadius: 6, padding: "3px 8px", cursor: "pointer", fontSize: 12, color: "#475569", marginRight: 6 }}>{tr("✏️ Modifier")}</button>
                 <button onClick={async () => { if (!(await del(`${BASE(tenantCode!)}/announcements/${a.id}`))) return; setAnnouncements(as => as.filter(x => x.id !== a.id)); }}
                   style={{ marginLeft: 12, padding: "5px 12px", background: "#fff1f2", color: "#be123c", border: "1px solid #fecdd3", borderRadius: 6, cursor: "pointer", fontSize: 12, fontWeight: 600 }}>
-                  Archiver
+                  {tr("Archiver")}
                 </button>
               </div>
             </div>

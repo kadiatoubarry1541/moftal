@@ -470,7 +470,7 @@ export default function Parents({ inline, focusNumeroH }: { inline?: boolean; fo
                     </p>
                     <p className="text-sm text-slate-500">
                       {inv.demandeDeLEnfant
-                        ? `Dit être votre enfant · ${getNumeroHForDisplay(inv.childNumeroH || '', false)}`
+                        ? `${tr("Dit être votre enfant")} · ${getNumeroHForDisplay(inv.childNumeroH || '', false)}`
                         : getNumeroHForDisplay(inv.parentNumeroH, false)}
                     </p>
                   </div>

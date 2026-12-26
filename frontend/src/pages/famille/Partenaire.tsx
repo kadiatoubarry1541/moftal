@@ -646,7 +646,7 @@ export default function Partenaire({ inline, focusNumeroH }: { inline?: boolean;
               <p className="font-semibold text-rose-800 text-sm">
                 {brokenByOther.length === 1
                   ? `${brokenByOther[0].partner ? `${brokenByOther[0].partner.prenom} ${brokenByOther[0].partner.nomFamille}` : 'Votre partenaire'} a rompu le lien.`
-                  : `${brokenByOther.length} de vos partenaires ont rompu le lien.`}
+                  : tr("{n} de vos partenaires ont rompu le lien.", { n: brokenByOther.length })}
               </p>
               <p className="text-xs text-rose-600 mt-1">{tr("Ce lien est définitivement rompu. Vous pouvez supprimer cet historique de votre côté.")}</p>
               <div className="mt-3 flex flex-wrap gap-2">
@@ -693,7 +693,7 @@ export default function Partenaire({ inline, focusNumeroH }: { inline?: boolean;
                 onClick={() => setShowLinkForm(!showLinkForm)}
                 className="px-5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-medium rounded-lg transition-colors text-sm"
               >
-                {showLinkForm ? tr("✕ Annuler") : `💍 Ajouter une épouse (${wives.length}/4)`}
+                {showLinkForm ? tr("✕ Annuler") : `${tr("💍 Ajouter une épouse")} (${wives.length}/4)`}
               </button>
             )}
             {isHomme && wives.length >= 4 && (
@@ -707,7 +707,7 @@ export default function Partenaire({ inline, focusNumeroH }: { inline?: boolean;
                 onClick={() => setShowLinkForm(!showLinkForm)}
                 className="px-5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-medium rounded-lg transition-colors text-sm"
               >
-                {showLinkForm ? tr("✕ Annuler") : `💍 Ajouter un époux (${husbands.length}/1)`}
+                {showLinkForm ? tr("✕ Annuler") : `${tr("💍 Ajouter un époux")} (${husbands.length}/1)`}
               </button>
             )}
             {!isHomme && husbands.length >= 1 && (
@@ -746,7 +746,7 @@ export default function Partenaire({ inline, focusNumeroH }: { inline?: boolean;
                 }`}
               >
                 <span>🤵</span>
-                <span>{h.husband ? `${h.husband.prenom} ${h.husband.nomFamille}` : `Époux ${i + 1}`}</span>
+                <span>{h.husband ? `${h.husband.prenom} ${h.husband.nomFamille}` : `${tr("Époux")} ${i + 1}`}</span>
                 {h.link.status === 'pending' && (
                   <span className="ml-1 px-1.5 py-0.5 bg-amber-100 text-amber-700 text-xs rounded-full">{tr("En attente")}</span>
                 )}
@@ -755,7 +755,7 @@ export default function Partenaire({ inline, focusNumeroH }: { inline?: boolean;
                 <button
                   onClick={() => handleBreakLink(h.link.id)}
                   disabled={submitting}
-                  title={`Rompre avec ${h.husband?.prenom || 'cet époux'}`}
+                  title={tr("Rompre avec {nom}", { nom: h.husband?.prenom || tr("cet époux") })}
                   className="px-2 py-2 bg-red-100 hover:bg-red-200 text-red-600 text-xs font-semibold rounded-xl border border-red-200 transition-colors"
                 >
                   💔
@@ -784,7 +784,7 @@ export default function Partenaire({ inline, focusNumeroH }: { inline?: boolean;
                 }`}
               >
                 <span>👰</span>
-                <span>{w.wife ? `${w.wife.prenom} ${w.wife.nomFamille}` : `Épouse ${i + 1}`}</span>
+                <span>{w.wife ? `${w.wife.prenom} ${w.wife.nomFamille}` : `${tr("Épouse")} ${i + 1}`}</span>
                 {w.link.status === 'pending' && (
                   <span className="ml-1 px-1.5 py-0.5 bg-amber-100 text-amber-700 text-xs rounded-full">{tr("En attente")}</span>
                 )}
@@ -793,7 +793,7 @@ export default function Partenaire({ inline, focusNumeroH }: { inline?: boolean;
                 <button
                   onClick={() => handleBreakLink(w.link.id)}
                   disabled={submitting}
-                  title={`Rompre avec ${w.wife?.prenom || 'cette épouse'}`}
+                  title={tr("Rompre avec {nom}", { nom: w.wife?.prenom || tr("cette épouse") })}
                   className="px-2 py-2 bg-red-100 hover:bg-red-200 text-red-600 text-xs font-semibold rounded-xl border border-red-200 transition-colors"
                 >
                   💔
@@ -818,9 +818,9 @@ export default function Partenaire({ inline, focusNumeroH }: { inline?: boolean;
                   </p>
                   <p className="text-xs text-gray-500 mt-0.5">
                     {link.brokenAt
-                      ? `Rompu le ${new Date(link.brokenAt).toLocaleDateString('fr-FR')}`
+                      ? tr("Rompu le {date}", { date: new Date(link.brokenAt).toLocaleDateString('fr-FR') })
                       : link.archivedAt
-                      ? `Archivé le ${new Date(link.archivedAt).toLocaleDateString('fr-FR')}`
+                      ? tr("Archivé le {date}", { date: new Date(link.archivedAt).toLocaleDateString('fr-FR') })
                       : '—'}
                     {link.brokenByNumeroH && link.brokenByNumeroH !== user?.numeroH && " — par l'autre"}
                   </p>
@@ -1158,7 +1158,7 @@ export default function Partenaire({ inline, focusNumeroH }: { inline?: boolean;
                                           type="button"
                                           className={`text-2xl transition-colors ${noteRating >= star ? 'text-amber-400' : 'text-slate-300 hover:text-slate-400'}`}
                                           onClick={() => setNoteRating(star)}
-                                          aria-label={`${star} étoile${star > 1 ? 's' : ''}`}
+                                          aria-label={tr("{n} étoile(s)", { n: star })}
                                         >
                                           ★
                                         </button>

@@ -1,4 +1,5 @@
 ﻿import { useState, useEffect } from "react";
+import { useTraduction } from "../i18n/traduction";
 import AccesRefuseGestion from "../components/AccesRefuseGestion";
 import { useParams, useNavigate } from "react-router-dom";
 import { getSessionUser } from "../utils/auth";
@@ -42,6 +43,7 @@ const BOOKING_STATUS: Record<string, { bg: string; color: string; label: string 
 };
 
 export default function GestionBeauty() {
+  const { tr } = useTraduction()
   const [recherche, setRecherche] = useState("");
   const { tenantCode } = useParams<{ tenantCode: string }>();
   const navigate = useNavigate();
@@ -103,7 +105,7 @@ export default function GestionBeauty() {
       setTenant(info.tenant);
       const d = await dashRes.json();
       if (d.success) setDash(d);
-    } catch { setError("Erreur de connexion"); }
+    } catch { setError(tr("Erreur de connexion")); }
     setLoading(false);
   }
 
@@ -131,20 +133,20 @@ export default function GestionBeauty() {
   }
 
   async function saveService() {
-    if (!svcForm.nom || !svcForm.prix) return alert("Nom et prix requis");
+    if (!svcForm.nom || !svcForm.prix) return alert(tr("Nom et prix requis"));
     const d = await poster(`${b(tenantCode!)}/services`, svcForm);
     if (d.success) { setShowAddService(false); setSvcForm({ nom: "", categorie: "Coiffure", prix: "", duree_min: "30", description: "" }); loadServices(); loadAll(); }
     else alert(d.message || "Erreur : rien n'a été enregistré.");
   }
 
   async function deleteService(id: number) {
-    if (!confirm("Supprimer ce service ?")) return;
+    if (!confirm(tr("Supprimer ce service ?"))) return;
     if (!(await envoyerGestion(`${b(tenantCode!)}/services/${id}`, { method: "DELETE", headers: auth() }))) { return; }
     loadServices();
   }
 
   async function saveBooking() {
-    if (!bkForm.client_nom || !bkForm.date_rdv) return alert("Nom client et date requis");
+    if (!bkForm.client_nom || !bkForm.date_rdv) return alert(tr("Nom client et date requis"));
     const d = await poster(`${b(tenantCode!)}/bookings`, bkForm);
     if (d.success) { setShowAddBooking(false); setBkForm({ client_nom: "", client_telephone: "", service_id: "", staff_id: "", date_rdv: "", heure_rdv: "", notes: "" }); loadBookings(); loadAll(); }
     else alert(d.message || "Erreur : rien n'a été enregistré.");
@@ -156,27 +158,27 @@ export default function GestionBeauty() {
   }
 
   async function saveStaff() {
-    if (!stForm.nom) return alert("Nom requis");
+    if (!stForm.nom) return alert(tr("Nom requis"));
     const d = await poster(`${b(tenantCode!)}/staff`, stForm);
     if (d.success) { setShowAddStaff(false); setStForm({ nom: "", prenom: "", poste: "Coiffeur/se", telephone: "", specialite: "", salaire: "" }); loadStaff(); loadAll(); }
     else alert(d.message || "Erreur : rien n'a été enregistré.");
   }
 
   async function deleteStaff(id: number) {
-    if (!confirm("Retirer ce membre du personnel ?")) return;
+    if (!confirm(tr("Retirer ce membre du personnel ?"))) return;
     if (!(await envoyerGestion(`${b(tenantCode!)}/staff/${id}`, { method: "DELETE", headers: auth() }))) { return; }
     loadStaff(); loadAll();
   }
 
   async function saveClient() {
-    if (!cliForm.nom) return alert("Nom requis");
+    if (!cliForm.nom) return alert(tr("Nom requis"));
     const d = await poster(`${b(tenantCode!)}/clients`, cliForm);
     if (d.success) { setShowAddClient(false); setCliForm({ nom: "", telephone: "", email: "", notes: "" }); loadClients(); }
     else alert(d.message || "Erreur : rien n'a été enregistré.");
   }
 
   async function saveAnn() {
-    if (!annForm.titre || !annForm.contenu) return alert("Titre et contenu requis");
+    if (!annForm.titre || !annForm.contenu) return alert(tr("Titre et contenu requis"));
     const d = await poster(`${b(tenantCode!)}/announcements`, annForm);
     if (d.success) { setShowAddAnn(false); setAnnForm({ titre: "", contenu: "", type: "general" }); loadAnnouncements(); }
     else alert(d.message || "Erreur : rien n'a été enregistré.");
@@ -219,11 +221,11 @@ export default function GestionBeauty() {
           <TenantLogo tenantCode={tenantCode} logoUrl={tenant?.logo_url} fallback="💈" size={48} radius={12} style={{ background: "rgba(255,255,255,0.15)" }} />
           <div style={{ flex: 1, minWidth: 0, overflow: "hidden" }}>
             <h1 style={{ margin: 0, fontSize: 22, fontWeight: 700, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{tenant?.name || "Beauté & Bien-être"}</h1>
-            <p style={{ margin: 0, opacity: 0.85, fontSize: 14 }}>Gestion Interne — Salon / Institut</p>
+            <p style={{ margin: 0, opacity: 0.85, fontSize: 14 }}>{tr("Gestion Interne — Salon / Institut")}</p>
           </div>
           <div className="gestion-entete-actions" style={{ display: "flex", gap: 8, marginLeft: "auto", flexShrink: 0 }}>
             <InstallAppButton name={tenant?.name} logoUrl={tenant?.logo_url} themeColor={COLOR} />
-            <button onClick={() => goToMoftal(navigate)} title="Retour sur Moftal" style={{ display: "inline-flex", alignItems: "center", gap: 6, whiteSpace: "nowrap", ...btn("rgba(255,255,255,0.2)"), fontSize: 13 }}><MoftalMark /> Moftal</button>
+            <button onClick={() => goToMoftal(navigate)} title={tr("Retour sur Moftal")} style={{ display: "inline-flex", alignItems: "center", gap: 6, whiteSpace: "nowrap", ...btn("rgba(255,255,255,0.2)"), fontSize: 13 }}><MoftalMark /> Moftal</button>
           </div>
         </div>
       </div>
@@ -232,7 +234,7 @@ export default function GestionBeauty() {
       <div style={{ display: "flex", gap: 8, marginBottom: 20, flexWrap: "wrap" }}>
         {TABS.map(t => (
           <button key={t.id} onClick={() => setTab(t.id)} style={{ padding: "8px 16px", borderRadius: 8, border: "none", cursor: "pointer", fontWeight: 600, fontSize: 14, background: tab === t.id ? COLOR : COLOR_BG, color: tab === t.id ? "white" : COLOR }}>
-            {t.emoji} {t.label}
+            {t.emoji} {tr(t.label)}
           </button>
         ))}
       </div>
@@ -253,18 +255,18 @@ export default function GestionBeauty() {
               <div key={s.label} style={{ background: s.warn ? "#fff7ed" : COLOR_BG, border: `1px solid ${s.warn ? "#fed7aa" : COLOR_BDR}`, borderRadius: 10, padding: "14px 16px" }}>
                 <div style={{ fontSize: 22, marginBottom: 4 }}>{s.emoji}</div>
                 <div style={{ fontWeight: 700, fontSize: 20, color: s.warn ? "#ea580c" : COLOR }}>{s.val}</div>
-                <div style={{ fontSize: 12, color: "#64748b" }}>{s.label}</div>
+                <div style={{ fontSize: 12, color: "#64748b" }}>{tr(s.label)}</div>
               </div>
             ))}
           </div>
           {(dash?.recentBookings?.length > 0) && (
             <div style={{ background: "white", border: "1px solid #e2e8f0", borderRadius: 10, padding: 16 }}>
-              <h3 style={{ margin: "0 0 12px", fontSize: 15 }}>Derniers rendez-vous</h3>
+              <h3 style={{ margin: "0 0 12px", fontSize: 15 }}>{tr("Derniers rendez-vous")}</h3>
               {dash.recentBookings.map((b) => (
                 <div key={b.id} style={{ display: "flex", justifyContent: "space-between", padding: "8px 0", borderBottom: "1px solid #f1f5f9", fontSize: 14 }}>
                   <span style={{ fontWeight: 600 }}>{b.client_nom}</span>
                   <span style={{ color: "#64748b" }}>{b.service_nom || "Service"} · {fmtDate(b.date_rdv)} {b.heure_rdv}</span>
-                  <span style={{ ...BOOKING_STATUS[b.statut], padding: "2px 8px", borderRadius: 12, fontSize: 12, fontWeight: 600 }}>{BOOKING_STATUS[b.statut]?.label || b.statut}</span>
+                  <span style={{ ...BOOKING_STATUS[b.statut], padding: "2px 8px", borderRadius: 12, fontSize: 12, fontWeight: 600 }}>{tr(BOOKING_STATUS[b.statut]?.label || b.statut)}</span>
                 </div>
               ))}
             </div>
@@ -277,30 +279,30 @@ export default function GestionBeauty() {
         <div>
           <BarreRecherche valeur={recherche} onChange={setRecherche} />
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 16 }}>
-            <h2 style={{ margin: 0, fontSize: 18 }}>✂️ Services proposés</h2>
-            <button onClick={() => setShowAddService(true)} style={btn(COLOR)}>+ Ajouter</button>
+            <h2 style={{ margin: 0, fontSize: 18 }}>{tr("✂️ Services proposés")}</h2>
+            <button onClick={() => setShowAddService(true)} style={btn(COLOR)}>{tr("+ Ajouter")}</button>
           </div>
           {showAddService && (
             <div style={{ background: COLOR_BG, border: `1px solid ${COLOR_BDR}`, borderRadius: 10, padding: 16, marginBottom: 16 }}>
               <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>
-                <div><label style={{ fontSize: 12, color: "#64748b" }}>Nom *</label><input style={inp} value={svcForm.nom} onChange={e => setSvcForm(f => ({ ...f, nom: e.target.value }))} placeholder="Ex: Coupe femme" /></div>
-                <div><label style={{ fontSize: 12, color: "#64748b" }}>Catégorie</label>
+                <div><label style={{ fontSize: 12, color: "#64748b" }}>{tr("Nom *")}</label><input style={inp} value={svcForm.nom} onChange={e => setSvcForm(f => ({ ...f, nom: e.target.value }))} placeholder={tr("Ex: Coupe femme")} /></div>
+                <div><label style={{ fontSize: 12, color: "#64748b" }}>{tr("Catégorie")}</label>
                   <select style={inp} value={svcForm.categorie} onChange={e => setSvcForm(f => ({ ...f, categorie: e.target.value }))}>
                     {["Coiffure", "Soins visage", "Soins corps", "Manucure", "Maquillage", "Massage", "Autre"].map(c => <option key={c}>{c}</option>)}
                   </select>
                 </div>
-                <div><label style={{ fontSize: 12, color: "#64748b" }}>Prix (GNF) *</label><input style={inp} type="number" value={svcForm.prix} onChange={e => setSvcForm(f => ({ ...f, prix: e.target.value }))} /></div>
-                <div><label style={{ fontSize: 12, color: "#64748b" }}>Durée (minutes)</label><input style={inp} type="number" value={svcForm.duree_min} onChange={e => setSvcForm(f => ({ ...f, duree_min: e.target.value }))} /></div>
-                <div style={{ gridColumn: "1/-1" }}><label style={{ fontSize: 12, color: "#64748b" }}>Description</label><input style={inp} value={svcForm.description} onChange={e => setSvcForm(f => ({ ...f, description: e.target.value }))} /></div>
+                <div><label style={{ fontSize: 12, color: "#64748b" }}>{tr("Prix (GNF) *")}</label><input style={inp} type="number" value={svcForm.prix} onChange={e => setSvcForm(f => ({ ...f, prix: e.target.value }))} /></div>
+                <div><label style={{ fontSize: 12, color: "#64748b" }}>{tr("Durée (minutes)")}</label><input style={inp} type="number" value={svcForm.duree_min} onChange={e => setSvcForm(f => ({ ...f, duree_min: e.target.value }))} /></div>
+                <div style={{ gridColumn: "1/-1" }}><label style={{ fontSize: 12, color: "#64748b" }}>{tr("Description")}</label><input style={inp} value={svcForm.description} onChange={e => setSvcForm(f => ({ ...f, description: e.target.value }))} /></div>
               </div>
               <div style={{ display: "flex", gap: 8, marginTop: 12 }}>
-                <button onClick={saveService} disabled={saving} style={btn(COLOR)}>{saving ? "..." : "Ajouter"}</button>
-                <button onClick={() => setShowAddService(false)} style={btn("#e2e8f0", "#374151")}>Annuler</button>
+                <button onClick={saveService} disabled={saving} style={btn(COLOR)}>{saving ? "..." : tr("Ajouter")}</button>
+                <button onClick={() => setShowAddService(false)} style={btn("#e2e8f0", "#374151")}>{tr("Annuler")}</button>
               </div>
             </div>
           )}
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill,minmax(240px,1fr))", gap: 12 }}>
-            {services.length === 0 && <p style={{ color: "#94a3b8", fontStyle: "italic" }}>Aucun service encore.</p>}
+            {services.length === 0 && <p style={{ color: "#94a3b8", fontStyle: "italic" }}>{tr("Aucun service encore.")}</p>}
             {filtrer(services, recherche).map(s => (
               <div key={s.id} style={{ background: "white", border: "1px solid #e2e8f0", borderRadius: 10, padding: 14 }}>
                 {/* Case photo : la photo apparaît sur le site */}
@@ -310,7 +312,7 @@ export default function GestionBeauty() {
                 <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between" }}>
                   <div>
                     <div style={{ fontWeight: 600 }}>{s.nom}</div>
-                    <div style={{ fontSize: 12, color: "#64748b" }}>{s.categorie} · {s.duree_min} min</div>
+                    <div style={{ fontSize: 12, color: "#64748b" }}>{s.categorie} · {s.duree_min}{" "}{tr("min")}</div>
                   </div>
                   <button onClick={() => deleteService(s.id)} style={{ background: "none", border: "none", cursor: "pointer", color: "#dc2626", fontSize: 18 }}>🗑</button>
                 </div>
@@ -331,38 +333,38 @@ export default function GestionBeauty() {
         <div>
           <BarreRecherche valeur={recherche} onChange={setRecherche} />
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 16 }}>
-            <h2 style={{ margin: 0, fontSize: 18 }}>📅 Rendez-vous</h2>
-            <button onClick={() => setShowAddBooking(true)} style={btn(COLOR)}>+ Nouveau RDV</button>
+            <h2 style={{ margin: 0, fontSize: 18 }}>{tr("📅 Rendez-vous")}</h2>
+            <button onClick={() => setShowAddBooking(true)} style={btn(COLOR)}>{tr("+ Nouveau RDV")}</button>
           </div>
           {showAddBooking && (
             <div style={{ background: COLOR_BG, border: `1px solid ${COLOR_BDR}`, borderRadius: 10, padding: 16, marginBottom: 16 }}>
               <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>
-                <div><label style={{ fontSize: 12, color: "#64748b" }}>Client *</label><input style={inp} value={bkForm.client_nom} onChange={e => setBkForm(f => ({ ...f, client_nom: e.target.value }))} /></div>
-                <div><label style={{ fontSize: 12, color: "#64748b" }}>Téléphone</label><input style={inp} value={bkForm.client_telephone} onChange={e => setBkForm(f => ({ ...f, client_telephone: e.target.value }))} /></div>
-                <div><label style={{ fontSize: 12, color: "#64748b" }}>Service</label>
+                <div><label style={{ fontSize: 12, color: "#64748b" }}>{tr("Client *")}</label><input style={inp} value={bkForm.client_nom} onChange={e => setBkForm(f => ({ ...f, client_nom: e.target.value }))} /></div>
+                <div><label style={{ fontSize: 12, color: "#64748b" }}>{tr("Téléphone")}</label><input style={inp} value={bkForm.client_telephone} onChange={e => setBkForm(f => ({ ...f, client_telephone: e.target.value }))} /></div>
+                <div><label style={{ fontSize: 12, color: "#64748b" }}>{tr("Service")}</label>
                   <select style={inp} value={bkForm.service_id} onChange={e => setBkForm(f => ({ ...f, service_id: e.target.value }))}>
-                    <option value="">Choisir un service</option>
+                    <option value="">{tr("Choisir un service")}</option>
                     {services.map(s => <option key={s.id} value={s.id}>{s.nom} — {fmtMoney(s.prix)}</option>)}
                   </select>
                 </div>
-                <div><label style={{ fontSize: 12, color: "#64748b" }}>Styliste</label>
+                <div><label style={{ fontSize: 12, color: "#64748b" }}>{tr("Styliste")}</label>
                   <select style={inp} value={bkForm.staff_id} onChange={e => setBkForm(f => ({ ...f, staff_id: e.target.value }))}>
-                    <option value="">Choisir (optionnel)</option>
+                    <option value="">{tr("Choisir (optionnel)")}</option>
                     {staff.map(s => <option key={s.id} value={s.id}>{s.nom} {s.prenom}</option>)}
                   </select>
                 </div>
-                <div><label style={{ fontSize: 12, color: "#64748b" }}>Date *</label><input style={inp} type="date" value={bkForm.date_rdv} onChange={e => setBkForm(f => ({ ...f, date_rdv: e.target.value }))} /></div>
-                <div><label style={{ fontSize: 12, color: "#64748b" }}>Heure</label><input style={inp} type="time" value={bkForm.heure_rdv} onChange={e => setBkForm(f => ({ ...f, heure_rdv: e.target.value }))} /></div>
-                <div style={{ gridColumn: "1/-1" }}><label style={{ fontSize: 12, color: "#64748b" }}>Notes</label><input style={inp} value={bkForm.notes} onChange={e => setBkForm(f => ({ ...f, notes: e.target.value }))} /></div>
+                <div><label style={{ fontSize: 12, color: "#64748b" }}>{tr("Date *")}</label><input style={inp} type="date" value={bkForm.date_rdv} onChange={e => setBkForm(f => ({ ...f, date_rdv: e.target.value }))} /></div>
+                <div><label style={{ fontSize: 12, color: "#64748b" }}>{tr("Heure")}</label><input style={inp} type="time" value={bkForm.heure_rdv} onChange={e => setBkForm(f => ({ ...f, heure_rdv: e.target.value }))} /></div>
+                <div style={{ gridColumn: "1/-1" }}><label style={{ fontSize: 12, color: "#64748b" }}>{tr("Notes")}</label><input style={inp} value={bkForm.notes} onChange={e => setBkForm(f => ({ ...f, notes: e.target.value }))} /></div>
               </div>
               <div style={{ display: "flex", gap: 8, marginTop: 12 }}>
-                <button onClick={saveBooking} disabled={saving} style={btn(COLOR)}>{saving ? "..." : "Enregistrer"}</button>
-                <button onClick={() => setShowAddBooking(false)} style={btn("#e2e8f0", "#374151")}>Annuler</button>
+                <button onClick={saveBooking} disabled={saving} style={btn(COLOR)}>{saving ? "..." : tr("Enregistrer")}</button>
+                <button onClick={() => setShowAddBooking(false)} style={btn("#e2e8f0", "#374151")}>{tr("Annuler")}</button>
               </div>
             </div>
           )}
           <div style={{ background: "white", border: "1px solid #e2e8f0", borderRadius: 10, overflow: "hidden" }}>
-            {bookings.length === 0 && <p style={{ padding: 16, color: "#94a3b8", fontStyle: "italic" }}>Aucun rendez-vous.</p>}
+            {bookings.length === 0 && <p style={{ padding: 16, color: "#94a3b8", fontStyle: "italic" }}>{tr("Aucun rendez-vous.")}</p>}
             {filtrer(bookings, recherche).map(bk => {
               const st = BOOKING_STATUS[bk.statut] || BOOKING_STATUS.en_attente;
               return (
@@ -374,33 +376,33 @@ export default function GestionBeauty() {
                       {bk.staff_nom && <div style={{ fontSize: 12, color: "#64748b" }}>👩‍🦱 {bk.staff_nom}</div>}
                     </div>
                     <div style={{ display: "flex", gap: 6, alignItems: "center" }}>
-                      <span style={{ background: st.bg, color: st.color, padding: "3px 10px", borderRadius: 12, fontSize: 12, fontWeight: 600 }}>{st.label}</span>
-                      {(bk.statut === "en_attente" || bk.statut === "confirme") && <button onClick={() => envoyerRappel(tenantCode, bk.client_telephone, `Bonjour ${bk.client_nom || ""}, ${tenant?.name || "le salon"} vous rappelle votre rendez-vous ${bk.service_nom ? `(${bk.service_nom}) ` : ""}le ${dateTexte(bk.date_rdv)}${bk.heure_rdv ? ` à ${bk.heure_rdv}` : ""}. À bientôt !`)} style={{ fontSize: 11, border: "1px solid #bbf7d0", background: "#f0fdf4", color: "#15803d", borderRadius: 6, padding: "3px 8px", cursor: "pointer", fontWeight: 600 }}>📲 Rappel</button>}
+                      <span style={{ background: st.bg, color: st.color, padding: "3px 10px", borderRadius: 12, fontSize: 12, fontWeight: 600 }}>{tr(st.label)}</span>
+                      {(bk.statut === "en_attente" || bk.statut === "confirme") && <button onClick={() => envoyerRappel(tenantCode, bk.client_telephone, `Bonjour ${bk.client_nom || ""}, ${tenant?.name || "le salon"} vous rappelle votre rendez-vous ${bk.service_nom ? `(${bk.service_nom}) ` : ""}le ${dateTexte(bk.date_rdv)}${bk.heure_rdv ? ` à ${bk.heure_rdv}` : ""}. À bientôt !`)} style={{ fontSize: 11, border: "1px solid #bbf7d0", background: "#f0fdf4", color: "#15803d", borderRadius: 6, padding: "3px 8px", cursor: "pointer", fontWeight: 600 }}>{tr("📲 Rappel")}</button>}
                       <button onClick={() => imprimerRecu({
                         titre: "Reçu de prestation", numero: bk.id, date: bk.date_rdv, etablissement: tenant || {}, couleur: COLOR,
                         client: bk.client_nom, clientTelephone: bk.client_telephone,
                         details: [{ label: "Rendez-vous", valeur: `${fmtDate(bk.date_rdv)} ${bk.heure_rdv || ""}`.trim() }, ...(bk.staff_nom ? [{ label: "Réalisé par", valeur: bk.staff_nom }] : [])],
                         lignes: [{ libelle: bk.service_nom || "Prestation", montant: bk.service_prix || 0 }],
                         total: bk.service_prix || 0, note: bk.notes,
-                      })} style={{ fontSize: 11, border: "1px solid #e2e8f0", background: "#f8fafc", borderRadius: 6, padding: "3px 8px", cursor: "pointer", fontWeight: 600 }}>🖨 Reçu</button>
+                      })} style={{ fontSize: 11, border: "1px solid #e2e8f0", background: "#f8fafc", borderRadius: 6, padding: "3px 8px", cursor: "pointer", fontWeight: 600 }}>{tr("🖨 Reçu")}</button>
                     </div>
                   </div>
                   {bk.statut === "en_attente" && (
                     <div style={{ display: "flex", flexWrap: "wrap", gap: 6, marginTop: 8 }}>
-                      <button onClick={() => patchBooking(bk.id, "confirme")}  style={btn("#eff6ff", "#2563eb")}>Confirmer</button>
-                      <button onClick={() => patchBooking(bk.id, "en_cours")}  style={btn("#f0fdf0", "#1a8f1a")}>Démarrer</button>
-                      <button onClick={() => patchBooking(bk.id, "annule")}    style={btn("#fef2f2", "#dc2626")}>Annuler</button>
+                      <button onClick={() => patchBooking(bk.id, "confirme")}  style={btn("#eff6ff", "#2563eb")}>{tr("Confirmer")}</button>
+                      <button onClick={() => patchBooking(bk.id, "en_cours")}  style={btn("#f0fdf0", "#1a8f1a")}>{tr("Démarrer")}</button>
+                      <button onClick={() => patchBooking(bk.id, "annule")}    style={btn("#fef2f2", "#dc2626")}>{tr("Annuler")}</button>
                     </div>
                   )}
                   {bk.statut === "confirme" && (
                     <div style={{ display: "flex", flexWrap: "wrap", gap: 6, marginTop: 8 }}>
-                      <button onClick={() => patchBooking(bk.id, "en_cours")}  style={btn("#f0fdf0", "#1a8f1a")}>Démarrer</button>
-                      <button onClick={() => patchBooking(bk.id, "annule")}    style={btn("#fef2f2", "#dc2626")}>Annuler</button>
+                      <button onClick={() => patchBooking(bk.id, "en_cours")}  style={btn("#f0fdf0", "#1a8f1a")}>{tr("Démarrer")}</button>
+                      <button onClick={() => patchBooking(bk.id, "annule")}    style={btn("#fef2f2", "#dc2626")}>{tr("Annuler")}</button>
                     </div>
                   )}
                   {bk.statut === "en_cours" && (
                     <div style={{ display: "flex", flexWrap: "wrap", gap: 6, marginTop: 8 }}>
-                      <button onClick={() => patchBooking(bk.id, "termine")}   style={btn(COLOR)}>Terminé ✓</button>
+                      <button onClick={() => patchBooking(bk.id, "termine")}   style={btn(COLOR)}>{tr("Terminé ✓")}</button>
                     </div>
                   )}
                 </div>
@@ -415,31 +417,31 @@ export default function GestionBeauty() {
         <div>
           <BarreRecherche valeur={recherche} onChange={setRecherche} />
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 16 }}>
-            <h2 style={{ margin: 0, fontSize: 18 }}>👩‍🦱 Personnel</h2>
-            <button onClick={() => setShowAddStaff(true)} style={btn(COLOR)}>+ Ajouter</button>
+            <h2 style={{ margin: 0, fontSize: 18 }}>{tr("👩‍🦱 Personnel")}</h2>
+            <button onClick={() => setShowAddStaff(true)} style={btn(COLOR)}>{tr("+ Ajouter")}</button>
           </div>
           {showAddStaff && (
             <div style={{ background: COLOR_BG, border: `1px solid ${COLOR_BDR}`, borderRadius: 10, padding: 16, marginBottom: 16 }}>
               <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>
-                <div><label style={{ fontSize: 12, color: "#64748b" }}>Nom *</label><input style={inp} value={stForm.nom} onChange={e => setStForm(f => ({ ...f, nom: e.target.value }))} /></div>
-                <div><label style={{ fontSize: 12, color: "#64748b" }}>Prénom</label><input style={inp} value={stForm.prenom} onChange={e => setStForm(f => ({ ...f, prenom: e.target.value }))} /></div>
-                <div><label style={{ fontSize: 12, color: "#64748b" }}>Poste</label>
+                <div><label style={{ fontSize: 12, color: "#64748b" }}>{tr("Nom *")}</label><input style={inp} value={stForm.nom} onChange={e => setStForm(f => ({ ...f, nom: e.target.value }))} /></div>
+                <div><label style={{ fontSize: 12, color: "#64748b" }}>{tr("Prénom")}</label><input style={inp} value={stForm.prenom} onChange={e => setStForm(f => ({ ...f, prenom: e.target.value }))} /></div>
+                <div><label style={{ fontSize: 12, color: "#64748b" }}>{tr("Poste")}</label>
                   <select style={inp} value={stForm.poste} onChange={e => setStForm(f => ({ ...f, poste: e.target.value }))}>
                     {["Coiffeur/se", "Esthéticienne", "Maquilleur/se", "Masseur/se", "Manucure", "Responsable"].map(p => <option key={p}>{p}</option>)}
                   </select>
                 </div>
-                <div><label style={{ fontSize: 12, color: "#64748b" }}>Téléphone</label><input style={inp} value={stForm.telephone} onChange={e => setStForm(f => ({ ...f, telephone: e.target.value }))} /></div>
-                <div><label style={{ fontSize: 12, color: "#64748b" }}>Spécialité</label><input style={inp} value={stForm.specialite} onChange={e => setStForm(f => ({ ...f, specialite: e.target.value }))} placeholder="Ex: Tresses, colorations..." /></div>
-                <div><label style={{ fontSize: 12, color: "#64748b" }}>Salaire (GNF)</label><input style={inp} type="number" value={stForm.salaire} onChange={e => setStForm(f => ({ ...f, salaire: e.target.value }))} /></div>
+                <div><label style={{ fontSize: 12, color: "#64748b" }}>{tr("Téléphone")}</label><input style={inp} value={stForm.telephone} onChange={e => setStForm(f => ({ ...f, telephone: e.target.value }))} /></div>
+                <div><label style={{ fontSize: 12, color: "#64748b" }}>{tr("Spécialité")}</label><input style={inp} value={stForm.specialite} onChange={e => setStForm(f => ({ ...f, specialite: e.target.value }))} placeholder={tr("Ex: Tresses, colorations...")} /></div>
+                <div><label style={{ fontSize: 12, color: "#64748b" }}>{tr("Salaire (GNF)")}</label><input style={inp} type="number" value={stForm.salaire} onChange={e => setStForm(f => ({ ...f, salaire: e.target.value }))} /></div>
               </div>
               <div style={{ display: "flex", gap: 8, marginTop: 12 }}>
-                <button onClick={saveStaff} disabled={saving} style={btn(COLOR)}>{saving ? "..." : "Ajouter"}</button>
-                <button onClick={() => setShowAddStaff(false)} style={btn("#e2e8f0", "#374151")}>Annuler</button>
+                <button onClick={saveStaff} disabled={saving} style={btn(COLOR)}>{saving ? "..." : tr("Ajouter")}</button>
+                <button onClick={() => setShowAddStaff(false)} style={btn("#e2e8f0", "#374151")}>{tr("Annuler")}</button>
               </div>
             </div>
           )}
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill,minmax(240px,1fr))", gap: 12 }}>
-            {staff.length === 0 && <p style={{ color: "#94a3b8", fontStyle: "italic" }}>Aucun personnel encore.</p>}
+            {staff.length === 0 && <p style={{ color: "#94a3b8", fontStyle: "italic" }}>{tr("Aucun personnel encore.")}</p>}
             {filtrer(staff, recherche).map(s => (
               <div key={s.id} style={{ background: "white", border: "1px solid #e2e8f0", borderRadius: 10, padding: 14 }}>
                 <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between" }}>
@@ -448,7 +450,7 @@ export default function GestionBeauty() {
                     <div style={{ fontSize: 13, color: COLOR }}>{s.poste}</div>
                     {s.specialite && <div style={{ fontSize: 12, color: "#64748b" }}>{s.specialite}</div>}
                     {s.telephone && <div style={{ fontSize: 12, color: "#64748b" }}>📞 {s.telephone}</div>}
-                    {s.salaire > 0 && <div style={{ fontSize: 12, color: "#64748b", marginTop: 4 }}>Salaire: {fmtMoney(s.salaire)}</div>}
+                    {s.salaire > 0 && <div style={{ fontSize: 12, color: "#64748b", marginTop: 4 }}>{tr("Salaire:")}{" "}{fmtMoney(s.salaire)}</div>}
                   </div>
                   <button onClick={() => deleteStaff(s.id)} style={{ background: "none", border: "none", cursor: "pointer", color: "#dc2626", fontSize: 18 }}>🗑</button>
                 </div>
@@ -463,25 +465,25 @@ export default function GestionBeauty() {
         <div>
           <BarreRecherche valeur={recherche} onChange={setRecherche} />
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 16 }}>
-            <h2 style={{ margin: 0, fontSize: 18 }}>👤 Clients fidèles</h2>
-            <button onClick={() => setShowAddClient(true)} style={btn(COLOR)}>+ Ajouter</button>
+            <h2 style={{ margin: 0, fontSize: 18 }}>{tr("👤 Clients fidèles")}</h2>
+            <button onClick={() => setShowAddClient(true)} style={btn(COLOR)}>{tr("+ Ajouter")}</button>
           </div>
           {showAddClient && (
             <div style={{ background: COLOR_BG, border: `1px solid ${COLOR_BDR}`, borderRadius: 10, padding: 16, marginBottom: 16 }}>
               <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 10 }}>
-                <div><label style={{ fontSize: 12, color: "#64748b" }}>Nom *</label><input style={inp} value={cliForm.nom} onChange={e => setCliForm(f => ({ ...f, nom: e.target.value }))} /></div>
-                <div><label style={{ fontSize: 12, color: "#64748b" }}>Téléphone</label><input style={inp} value={cliForm.telephone} onChange={e => setCliForm(f => ({ ...f, telephone: e.target.value }))} /></div>
-                <div><label style={{ fontSize: 12, color: "#64748b" }}>Email</label><input style={inp} value={cliForm.email} onChange={e => setCliForm(f => ({ ...f, email: e.target.value }))} /></div>
-                <div style={{ gridColumn: "1/-1" }}><label style={{ fontSize: 12, color: "#64748b" }}>Notes (allergies, préférences…)</label><input style={inp} value={cliForm.notes} onChange={e => setCliForm(f => ({ ...f, notes: e.target.value }))} /></div>
+                <div><label style={{ fontSize: 12, color: "#64748b" }}>{tr("Nom *")}</label><input style={inp} value={cliForm.nom} onChange={e => setCliForm(f => ({ ...f, nom: e.target.value }))} /></div>
+                <div><label style={{ fontSize: 12, color: "#64748b" }}>{tr("Téléphone")}</label><input style={inp} value={cliForm.telephone} onChange={e => setCliForm(f => ({ ...f, telephone: e.target.value }))} /></div>
+                <div><label style={{ fontSize: 12, color: "#64748b" }}>{tr("Email")}</label><input style={inp} value={cliForm.email} onChange={e => setCliForm(f => ({ ...f, email: e.target.value }))} /></div>
+                <div style={{ gridColumn: "1/-1" }}><label style={{ fontSize: 12, color: "#64748b" }}>{tr("Notes (allergies, préférences…)")}</label><input style={inp} value={cliForm.notes} onChange={e => setCliForm(f => ({ ...f, notes: e.target.value }))} /></div>
               </div>
               <div style={{ display: "flex", gap: 8, marginTop: 12 }}>
-                <button onClick={saveClient} disabled={saving} style={btn(COLOR)}>{saving ? "..." : "Ajouter"}</button>
-                <button onClick={() => setShowAddClient(false)} style={btn("#e2e8f0", "#374151")}>Annuler</button>
+                <button onClick={saveClient} disabled={saving} style={btn(COLOR)}>{saving ? "..." : tr("Ajouter")}</button>
+                <button onClick={() => setShowAddClient(false)} style={btn("#e2e8f0", "#374151")}>{tr("Annuler")}</button>
               </div>
             </div>
           )}
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill,minmax(240px,1fr))", gap: 12 }}>
-            {clients.length === 0 && <p style={{ color: "#94a3b8", fontStyle: "italic" }}>Aucun client enregistré.</p>}
+            {clients.length === 0 && <p style={{ color: "#94a3b8", fontStyle: "italic" }}>{tr("Aucun client enregistré.")}</p>}
             {filtrer(clients, recherche).map(c => (
               <div key={c.id} style={{ background: "white", border: "1px solid #e2e8f0", borderRadius: 10, padding: 14 }}>
                 <div style={{ fontWeight: 600 }}>{c.nom}</div>
@@ -499,27 +501,27 @@ export default function GestionBeauty() {
         <div>
           <BarreRecherche valeur={recherche} onChange={setRecherche} />
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 16 }}>
-            <h2 style={{ margin: 0, fontSize: 18 }}>📣 Annonces</h2>
-            <button onClick={() => setShowAddAnn(true)} style={btn(COLOR)}>+ Publier</button>
+            <h2 style={{ margin: 0, fontSize: 18 }}>{tr("📣 Annonces")}</h2>
+            <button onClick={() => setShowAddAnn(true)} style={btn(COLOR)}>{tr("+ Publier")}</button>
           </div>
           {showAddAnn && (
             <div style={{ background: COLOR_BG, border: `1px solid ${COLOR_BDR}`, borderRadius: 10, padding: 16, marginBottom: 16 }}>
               <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
-                <div><label style={{ fontSize: 12, color: "#64748b" }}>Titre *</label><input style={inp} value={annForm.titre} onChange={e => setAnnForm(f => ({ ...f, titre: e.target.value }))} /></div>
-                <div><label style={{ fontSize: 12, color: "#64748b" }}>Contenu *</label><textarea style={{ ...inp, minHeight: 80, resize: "vertical" }} value={annForm.contenu} onChange={e => setAnnForm(f => ({ ...f, contenu: e.target.value }))} /></div>
-                <div><label style={{ fontSize: 12, color: "#64748b" }}>Type</label>
+                <div><label style={{ fontSize: 12, color: "#64748b" }}>{tr("Titre *")}</label><input style={inp} value={annForm.titre} onChange={e => setAnnForm(f => ({ ...f, titre: e.target.value }))} /></div>
+                <div><label style={{ fontSize: 12, color: "#64748b" }}>{tr("Contenu *")}</label><textarea style={{ ...inp, minHeight: 80, resize: "vertical" }} value={annForm.contenu} onChange={e => setAnnForm(f => ({ ...f, contenu: e.target.value }))} /></div>
+                <div><label style={{ fontSize: 12, color: "#64748b" }}>{tr("Type")}</label>
                   <select style={inp} value={annForm.type} onChange={e => setAnnForm(f => ({ ...f, type: e.target.value }))}>
                     {["general", "promotion", "fermeture", "evenement"].map(t => <option key={t}>{t}</option>)}
                   </select>
                 </div>
               </div>
               <div style={{ display: "flex", gap: 8, marginTop: 12 }}>
-                <button onClick={saveAnn} disabled={saving} style={btn(COLOR)}>{saving ? "..." : "Publier"}</button>
-                <button onClick={() => setShowAddAnn(false)} style={btn("#e2e8f0", "#374151")}>Annuler</button>
+                <button onClick={saveAnn} disabled={saving} style={btn(COLOR)}>{saving ? "..." : tr("Publier")}</button>
+                <button onClick={() => setShowAddAnn(false)} style={btn("#e2e8f0", "#374151")}>{tr("Annuler")}</button>
               </div>
             </div>
           )}
-          {announcements.length === 0 && <p style={{ color: "#94a3b8", fontStyle: "italic" }}>Aucune annonce.</p>}
+          {announcements.length === 0 && <p style={{ color: "#94a3b8", fontStyle: "italic" }}>{tr("Aucune annonce.")}</p>}
           {filtrer(announcements, recherche).map(a => (
             <div key={a.id} style={{ background: "white", border: "1px solid #e2e8f0", borderRadius: 10, padding: 14, marginBottom: 10 }}>
               <div style={{ fontWeight: 600 }}>{a.titre}</div>

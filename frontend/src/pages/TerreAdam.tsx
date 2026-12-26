@@ -553,7 +553,7 @@ export default function TerreAdam() {
         id: `quartier-${i + 1}`,
         icone: '🏠',
         logo: code ? urlLogo(quartierTabLogos[code]) : null,
-        nom: loc?.name || (isRealLieu(code) ? String(code).trim() : `Résidence ${i + 1}`),
+        nom: loc?.name || (isRealLieu(code) ? String(code).trim() : `${tr("Résidence")} ${i + 1}`),
         niveau: t('terre_adam.default_quartier'),
         visible: isAdmin || isRealLieu(code),
       };
@@ -584,7 +584,7 @@ export default function TerreAdam() {
       niveaux.push({
         scope: 'quartier',
         location: code || `quartier-${i + 1}`,
-        locationName: (code && findLocationByCode(code)?.name) || code || `Résidence ${i + 1}`,
+        locationName: (code && findLocationByCode(code)?.name) || code || `${tr("Résidence")} ${i + 1}`,
       });
     });
     const nomSp = userSousPrefecture?.name || userData?.sousPrefecture || (userData?.pays ? getCountryGeoLabels(userData.pays).level3.label : t('terre_adam.default_commune'));
@@ -622,7 +622,7 @@ export default function TerreAdam() {
       });
       const d = await res.json().catch(() => ({}));
       if (!res.ok || !d.success) {
-        setExemplesMsg(`❌ ${d.message || 'Erreur du serveur'}`);
+        setExemplesMsg(`❌ ${d.message || tr("Erreur du serveur")}`);
         return;
       }
       setExemplesMsg(action === 'publier'

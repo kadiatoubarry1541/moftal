@@ -181,7 +181,7 @@ export default function EspacePatientClinique() {
           <div style={{ fontSize: 64, marginBottom: 20 }}>🏥</div>
           <h2 style={{ fontSize: 22, fontWeight: 800, color: "#0f172a", marginBottom: 12 }}>{tr("Non enregistré")}</h2>
           <p style={{ color: "#64748b", lineHeight: 1.7, marginBottom: 24, fontSize: 14 }}>
-            {error || `Vous n'êtes pas encore enregistré comme patient de ${clinic?.name || "cette clinique"}.`}
+            {error || tr("Vous n'êtes pas encore enregistré comme patient de {nom}.", { nom: clinic?.name || tr("cette clinique") })}
           </p>
           <div style={{ background: "#f0fdfa", border: "1px solid #99f6e4", borderRadius: 12, padding: "16px 20px", marginBottom: 24, textAlign: "left" }}>
             <div style={{ fontWeight: 700, color: TEAL_DARK, marginBottom: 6, fontSize: 13 }}>{tr("Comment s'inscrire ?")}</div>
@@ -280,7 +280,7 @@ export default function EspacePatientClinique() {
               <div style={{ fontWeight: 700, fontSize: 18, color: "#0f172a" }}>{patient?.prenom} {patient?.nom}</div>
               <div style={{ fontSize: 12, color: "#64748b", marginTop: 2 }}>
                 {patient?.sexe && `${patient.sexe} · `}
-                {patient?.date_naissance && `Né(e) le ${fmtDate(patient.date_naissance)} · `}
+                {patient?.date_naissance && `${tr("Né(e) le {date}", { date: fmtDate(patient.date_naissance) })} · `}
                 {patient?.groupe_sanguin && <span style={{ background: "#fef2f2", color: "#ef4444", padding: "1px 7px", borderRadius: 12, fontWeight: 700 }}>{patient.groupe_sanguin}</span>}
               </div>
             </div>

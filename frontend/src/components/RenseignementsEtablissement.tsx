@@ -47,11 +47,11 @@ export default function RenseignementsEtablissement({ base, tenantCode, tenant, 
     normaliserLogo(file).then(logo => setForm((f) => ({ ...f, logo_url: logo }))).catch(err => alert(err.message));
   };
   const enregistrer = async () => {
-    if (!(form.name || "").trim()) { alert(`${nomLabel.replace(/ \*$/, "")} : ce champ est obligatoire.`); return; }
+    if (!(form.name || "").trim()) { alert(`${tr(nomLabel.replace(/ \*$/, ""))} : ${tr("ce champ est obligatoire.")}`); return; }
     setEnvoi(true);
     try {
       const r = await fetch(`${base}/settings`, { method: "PUT", headers: { Authorization: `Bearer ${localStorage.getItem("token")}`, "Content-Type": "application/json" }, body: JSON.stringify(form) });
-      const d = await r.json().catch(() => ({ success: false, message: `Erreur du serveur (${r.status}) : rien n'a été enregistré.` }));
+      const d = await r.json().catch(() => ({ success: false, message: tr("Erreur du serveur ({code}) : rien n'a été enregistré.", { code: r.status }) }));
       if (d.success && d.tenant) { onSaved(d.tenant); alert(tr("Renseignements enregistrés. Ils apparaissent sur votre site.")); }
       else alert(d.message || "Erreur : rien n'a été enregistré.");
     } catch {

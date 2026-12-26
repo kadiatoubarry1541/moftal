@@ -457,7 +457,7 @@ function SubscriptionPaymentWall({
           <div className="bg-red-50 dark:bg-red-900/20 border border-red-100 dark:border-red-800 rounded-xl p-4 mb-4">
             {regul ? (
               <p className="text-lg font-bold text-red-700 dark:text-red-300">
-                {regul.moisDus ? `${regul.moisDus} mois impayé${regul.moisDus > 1 ? "s" : ""} — ${regul.montant.toLocaleString("fr-GN")} GNF` : tr("Rien à payer")}
+                {regul.moisDus ? tr("{n} mois impayé(s) — {montant} GNF", { n: regul.moisDus, montant: regul.montant.toLocaleString("fr-GN") }) : tr("Rien à payer")}
               </p>
             ) : (
               <p className="text-sm text-gray-400 animate-pulse">{tr("Calcul du montant à régler...")}</p>
@@ -1371,7 +1371,7 @@ export default function EspacePro() {
       {impaye && !isAdminViewing && (
         <div className="bg-amber-100 border-b border-amber-300 text-amber-900 px-4 py-2.5 text-sm flex flex-wrap items-center justify-between gap-2">
           <span>🔒 {demandesVerrouillees > 0
-            ? `${demandesVerrouillees} demande${demandesVerrouillees > 1 ? "s" : ""} de client${demandesVerrouillees > 1 ? "s" : ""} en attente. Réglez votre abonnement pour ${demandesVerrouillees > 1 ? "les" : "la"} voir et répondre.`
+            ? tr("{n} demande(s) de clients en attente. Réglez votre abonnement pour les voir et répondre.", { n: demandesVerrouillees })
             : tr("Votre abonnement est terminé. Réglez-le pour voir vos prochaines demandes et y répondre.")}{" "}{tr("Votre compte reste visible et tout est gardé.")}</span>
           <button onClick={() => setVoirPaiementAbonnement(true)} className="px-3 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-700 text-white font-semibold">
             {tr("Régler maintenant")}
@@ -1563,7 +1563,7 @@ export default function EspacePro() {
               <div className="text-center py-20">
                 <div className="text-6xl mb-4">📭</div>
                 <h3 className="text-lg font-semibold text-gray-700 dark:text-gray-300">
-                  {demandesVerrouillees > 0 ? `🔒 ${demandesVerrouillees} demande${demandesVerrouillees > 1 ? "s" : ""} à voir après paiement` : tr("Aucune demande en attente")}
+                  {demandesVerrouillees > 0 ? tr("🔒 {n} demande(s) à voir après paiement", { n: demandesVerrouillees }) : tr("Aucune demande en attente")}
                 </h3>
                 <p className="text-gray-500 dark:text-gray-400 mt-1 text-sm">
                   {demandesVerrouillees > 0 ? tr("Elles s'ouvriront ici dès que votre abonnement sera réglé.") : tr("Les nouvelles demandes de rendez-vous apparaîtront ici")}
@@ -2656,14 +2656,14 @@ export default function EspacePro() {
                   <span className="text-xl flex-shrink-0">{isUrgent ? "⚠️" : "🎁"}</span>
                   <div className="flex-1 min-w-0">
                     <span className={`font-bold text-sm ${isUrgent ? "text-orange-800" : "text-amber-800"}`}>
-                      {isUrgent ? `Essai gratuit — plus que ${daysLeft} jour${daysLeft > 1 ? "s" : ""} !` : `Essai gratuit — ${daysLeft} jours restants`}
+                      {isUrgent ? tr("Essai gratuit — plus que {n} jour(s) !", { n: daysLeft }) : tr("Essai gratuit — {n} jours restants", { n: daysLeft })}
                     </span>
                     <span className={`ml-2 text-xs ${isUrgent ? "text-orange-600" : "text-amber-600"}`}>
                       {isUrgent
                         ? tr("Contactez l'administrateur pour continuer sans interruption.")
                         : hasGestionInterne
-                        ? `Visibilité, rendez-vous et gestion interne inclus jusqu'au ${expiry.toLocaleDateString("fr-FR")}.`
-                        : `Visibilité et rendez-vous inclus jusqu'au ${expiry.toLocaleDateString("fr-FR")}.`}
+                        ? tr("Visibilité, rendez-vous et gestion interne inclus jusqu'au {date}.", { date: expiry.toLocaleDateString("fr-FR") })
+                        : tr("Visibilité et rendez-vous inclus jusqu'au {date}.", { date: expiry.toLocaleDateString("fr-FR") })}
                     </span>
                   </div>
                 </div>

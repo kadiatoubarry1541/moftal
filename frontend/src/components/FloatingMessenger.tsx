@@ -615,7 +615,7 @@ export function FloatingMessenger() {
         <IconeMessage taille={32} />
         {nonLus.total > 0 && (
           <span
-            aria-label={`${nonLus.total} message${nonLus.total > 1 ? 's' : ''} non lu${nonLus.total > 1 ? 's' : ''}`}
+            aria-label={tr("{n} message(s) non lu(s)", { n: nonLus.total })}
             className="absolute -top-1 -right-1 min-w-[22px] h-[22px] px-1.5 rounded-full bg-red-600 text-white text-xs font-bold flex items-center justify-center ring-2 ring-white"
           >
             {texteCompteur(nonLus.total)}
