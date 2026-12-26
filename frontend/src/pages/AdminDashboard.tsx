@@ -2669,6 +2669,11 @@ export default function AdminDashboard() {
                   <div className="font-semibold text-purple-900">Professeurs</div>
                   <div className="text-xs text-purple-700">Approuver ou refuser les professeurs indépendants</div>
                 </button>
+                <button onClick={() => navigate("/admin/reseaux")} className="bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 rounded-xl p-5 text-left transition-colors">
+                  <div className="text-2xl mb-2">🕌</div>
+                  <div className="font-semibold text-indigo-900">Réseaux : imams et pros</div>
+                  <div className="text-xs text-indigo-700">Valider, refuser ou retirer (3 imams maximum par mosquée)</div>
+                </button>
                 <button onClick={() => navigate("/admin/zakat")} className="bg-green-50 hover:bg-green-100 border border-green-200 rounded-xl p-5 text-left transition-colors">
                   <div className="text-2xl mb-2">🤲</div>
                   <div className="font-semibold text-green-900">Zakat</div>

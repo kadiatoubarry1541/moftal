@@ -2,6 +2,7 @@
 import BoutonRetour from "../components/BoutonRetour";
 import { useNavigate, useParams } from "react-router-dom";
 import { config } from "../config/api";
+import { trHors as tr } from "../i18n/traduction";
 import { getSessionUser } from "../utils/auth";
 
 const API = (config.API_BASE_URL || "").replace(/\/api\/?$/, "") || "http://localhost:5002";
@@ -159,6 +160,8 @@ interface ProfilReseauPro {
   photo?: string | null;
   prenom?: string | null;
   quartier?: string | null;
+  statut?: string | null;
+  motif?: string | null;
   ville?: string | null;
 }
 
@@ -263,7 +266,7 @@ export default function ReseauPro() {
   }
 
   async function saveProfile() {
-    if (!pForm.nom_structure || !pForm.ville) return;
+    if (!pForm.nom_structure || !pForm.ville) { alert(tr("Indiquez le nom et la ville.")); return; }
     setSaving(true);
     try {
       const r = await fetch(`${BASE}/${type}/register`, { method: "POST", headers: auth(), body: JSON.stringify(pForm) });
@@ -353,6 +356,13 @@ export default function ReseauPro() {
       {/* ── Profil ── */}
       {tab === "profile" && (
         <div style={{ animation: "fi .2s ease" }}>
+          {profile?.statut && profile.statut !== "approved" && !editMode && (
+            <div role="status" style={{ background: profile.statut === "rejected" ? "#fef2f2" : "#fffbeb", border: `1px solid ${profile.statut === "rejected" ? "#fecaca" : "#fde68a"}`, color: profile.statut === "rejected" ? "#b91c1c" : "#92400e", borderRadius: 10, padding: 12, marginBottom: 12, fontSize: 13 }}>
+              {profile.statut === "rejected"
+                ? <>{tr("Votre inscription n'a pas été validée. Corrigez-la puis enregistrez pour refaire la demande.")}{profile.motif ? <div>{tr("Motif :")} {profile.motif}</div> : null}</>
+                : tr("⏳ Votre inscription attend la validation de l'administrateur de Moftal. Vous serez prévenu ici, et personne ne vous voit avant.")}
+            </div>
+          )}
           {!profile && !editMode && (
             <div style={{ textAlign: "center", padding: "60px 20px" }}>
               <div style={{ fontSize: 64, marginBottom: 16 }}>{cfg.emoji}</div>
