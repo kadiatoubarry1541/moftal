@@ -1301,7 +1301,7 @@ export default function GestionClinique() {
                         <td style={{ padding: "11px 16px", fontWeight: 700, color: TEAL_DARK, fontSize: 14 }}>{fmtMoney(p.montant)}</td>
                         <td style={{ padding: "11px 16px", color: "#475569" }}>{p.motif || "—"}</td>
                         <td style={{ padding: "11px 16px" }}>
-                          <span style={{ padding: "2px 8px", background: "#f1f5f9", color: "#475569", borderRadius: 20, fontSize: 11, fontWeight: 500 }}>{PAYMENT_LABELS[p.mode_paiement] || p.mode_paiement}</span>
+                          <span style={{ padding: "2px 8px", background: "#f1f5f9", color: "#475569", borderRadius: 20, fontSize: 11, fontWeight: 500 }}>{tr(PAYMENT_LABELS[p.mode_paiement] || p.mode_paiement)}</span>
                         </td>
                         <td style={{ padding: "11px 16px", color: "#64748b" }}>{fmtDate(p.date_paiement)}</td>
                         <td style={{ padding: "11px 16px" }}>

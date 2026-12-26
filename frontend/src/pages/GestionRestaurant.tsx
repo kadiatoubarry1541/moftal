@@ -570,7 +570,7 @@ export default function GestionRestaurant() {
                           titre: "Reçu de commande", numero: o.id, date: o.created_at, etablissement: tenant || {}, couleur: ORANGE,
                           details: [
                             o.source === "site" ? { label: "Client", valeur: `${o.client_nom || "—"} · ${o.client_telephone || ""}` } : { label: "Table", valeur: String(o.table_num || "—") },
-                            { label: "Service", valeur: SERVICES[o.type_service] || o.type_service },
+                            { label: "Service", valeur: tr(SERVICES[o.type_service] || o.type_service) },
                           ],
                           lignes: items.map((i) => ({ libelle: i.nom, quantite: i.quantite || 1, prixUnitaire: i.prix, montant: (+i.prix || 0) * (+i.quantite || 1) })),
                           total: o.total, modePaiement: o.type_paiement,

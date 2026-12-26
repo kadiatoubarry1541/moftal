@@ -266,7 +266,7 @@ export default function GestionBeauty() {
                 <div key={b.id} style={{ display: "flex", justifyContent: "space-between", padding: "8px 0", borderBottom: "1px solid #f1f5f9", fontSize: 14 }}>
                   <span style={{ fontWeight: 600 }}>{b.client_nom}</span>
                   <span style={{ color: "#64748b" }}>{b.service_nom || "Service"} · {fmtDate(b.date_rdv)} {b.heure_rdv}</span>
-                  <span style={{ ...BOOKING_STATUS[b.statut], padding: "2px 8px", borderRadius: 12, fontSize: 12, fontWeight: 600 }}>{BOOKING_STATUS[b.statut]?.label || b.statut}</span>
+                  <span style={{ ...BOOKING_STATUS[b.statut], padding: "2px 8px", borderRadius: 12, fontSize: 12, fontWeight: 600 }}>{tr(BOOKING_STATUS[b.statut]?.label || b.statut)}</span>
                 </div>
               ))}
             </div>
