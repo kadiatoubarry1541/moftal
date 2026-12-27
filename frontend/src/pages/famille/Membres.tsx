@@ -1,3 +1,4 @@
+import { trHors } from "../../i18n/traduction";
 import { Navigate, Link } from 'react-router-dom'
 import { useEffect, useState } from 'react'
 import { hideIncrement } from '../../utils/formatNumeroH'
@@ -66,7 +67,7 @@ export default function Membres() {
           }))
         setMembres([...envoyees, ...recuesAcceptees])
       })
-      .catch((e: Error) => setErreur(e.message || 'Impossible de charger les membres.'))
+      .catch((e: Error) => setErreur(trHors(e.message || 'Impossible de charger les membres.')))
       .finally(() => setChargement(false))
   }, [user])
 

@@ -1,3 +1,4 @@
+import { trHors } from "../i18n/traduction";
 import { useTraduction } from "../i18n/traduction";
 import { lazy, Suspense, useCallback, useMemo, useRef, useState } from 'react';
 
@@ -57,7 +58,7 @@ export default function WorldMap({
     setErreur(null);
     onLocationSelect?.(lat, lng);
     const numero = ++dernierChoix.current;
-    setAdresse(adresseConnue || 'Recherche de l\'adresse…');
+    setAdresse(trHors(adresseConnue || 'Recherche de l\'adresse…'));
     if (adresseConnue) return;
     const trouvee = await adresseDuPoint(lat, lng);
     if (numero === dernierChoix.current) setAdresse(trouvee);
@@ -78,8 +79,8 @@ export default function WorldMap({
       (e) => {
         setGeoLoading(false);
         setErreur(e.code === 1
-          ? '📍 Localisation refusée. Autorisez la position pour Moftal dans les réglages du téléphone, ou touchez la carte.'
-          : 'Position introuvable pour le moment. Réessayez, ou touchez la carte.');
+          ? trHors('📍 Localisation refusée. Autorisez la position pour Moftal dans les réglages du téléphone, ou touchez la carte.')
+          : trHors('Position introuvable pour le moment. Réessayez, ou touchez la carte.'));
       },
       { enableHighAccuracy: true, timeout: 15000, maximumAge: 60000 },
     );
@@ -96,11 +97,11 @@ export default function WorldMap({
     try {
       const r = await fetch(`${API_BASE}/api/geo/recherche?q=${encodeURIComponent(q)}`, { headers: entetes() });
       const d = await r.json().catch(() => ({}));
-      if (!r.ok || !d.success) throw new Error(d.message || 'Lieu introuvable. Essayez une autre recherche (ville, quartier).');
+      if (!r.ok || !d.success) throw new Error(trHors(d.message || 'Lieu introuvable. Essayez une autre recherche (ville, quartier).'));
       const nom = d.lieu.quartier ? `${d.lieu.quartier} — ${d.lieu.nom}` : d.lieu.nom;
       await choisir(d.lieu.latitude, d.lieu.longitude, nom);
     } catch (e) {
-      setErreur(e instanceof TypeError ? 'Recherche impossible. Vérifiez votre connexion.' : (e as Error).message);
+      setErreur(e instanceof TypeError ? trHors('Recherche impossible. Vérifiez votre connexion.') : (e as Error).message);
     } finally {
       setSearchLoading(false);
     }

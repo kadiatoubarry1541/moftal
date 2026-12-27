@@ -1,3 +1,4 @@
+import { trHors } from "../../i18n/traduction";
 import { useMemo, useState } from 'react'
 import { Navigate, Route, Routes, useNavigate } from 'react-router-dom'
 import { FAMILLES, ETHNIES, REGIONS, PAYS, ETHNIE_CODES, FAMILLE_CODES } from '../../utils/constants'
@@ -172,7 +173,7 @@ export function DeceasedWizard() {
     // et on affiche l'erreur (jamais de faux « succès » gardé dans le téléphone).
     const result = await api.registerDeceased(complet)
     if (!result.success) {
-      alert(`Le défunt n'a pas été enregistré : ${result.message || 'erreur du serveur'}.\n\nVérifiez votre connexion et réessayez.`)
+      alert(`${trHors("Le défunt n'a pas été enregistré.")} ${trHors(result.message || '')}\n\n${trHors("Vérifiez votre connexion et réessayez.")}`)
       return
     }
     // NuméroHD attribué par le serveur (DM0001, DM0002…)
@@ -190,7 +191,7 @@ export function DeceasedWizard() {
     // Les défunts existent uniquement dans l'arbre généalogique pour consultation
     
     // Afficher le numeroHD généré
-    alert(`✅ Défunt enregistré avec succès !\n\nNumeroHD : ${numero}\n\nIl apparaîtra dans votre arbre généalogique. Vous allez être redirigé vers votre arbre.`)
+    alert(trHors("✅ Défunt enregistré avec succès !\n\nNumeroHD : {numero}\n\nIl apparaîtra dans votre arbre généalogique. Vous allez être redirigé vers votre arbre.", { numero }))
     
     // Rediriger vers l'arbre généalogique
     setTimeout(() => {

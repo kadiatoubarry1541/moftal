@@ -1,4 +1,5 @@
-﻿import { useState, useEffect } from "react";
+﻿import { trHors } from "../i18n/traduction";
+import { useState, useEffect } from "react";
 import { useTraduction } from "../i18n/traduction";
 import AccesRefuseGestion from "../components/AccesRefuseGestion";
 import { useParams, useNavigate } from "react-router-dom";
@@ -134,7 +135,7 @@ export default function GestionImmobilier() {
       fetch(`${BASE(tenantCode)}/info`, { headers: h }).then(r => r.json()),
       fetch(`${BASE(tenantCode)}/dashboard`, { headers: h }).then(r => r.json()),
     ]).then(([info, d]) => {
-      if (!info.success) { setError(info.message || "Accès refusé."); return; }
+      if (!info.success) { setError(trHors(info.message || "Accès refusé.")); return; }
       setTenant(info.tenant);
       setDash(d);
     }).catch(() => setError(tr("Erreur de connexion."))).finally(() => setLoading(false));
@@ -168,8 +169,8 @@ export default function GestionImmobilier() {
       setSaving(false);
     }
   };
-  const del = (url: string) => fetch(url, { method: "DELETE", headers: auth() }).then(r => { if (!r.ok) r.clone().json().catch(() => ({})).then((d) => alert(d.message || "Erreur : rien n'a été enregistré")); return r; }, e => { alert(tr("Connexion coupée : rien n'a été enregistré")); throw e; });
-  const patch = (url: string, body: object) => fetch(url, { method: "PATCH", headers: auth(), body: JSON.stringify(body) }).then(r => { if (!r.ok) r.clone().json().catch(() => ({})).then((d) => alert(d.message || "Erreur : rien n'a été enregistré")); return r; }, e => { alert(tr("Connexion coupée : rien n'a été enregistré")); throw e; });
+  const del = (url: string) => fetch(url, { method: "DELETE", headers: auth() }).then(r => { if (!r.ok) r.clone().json().catch(() => ({})).then((d) => alert(trHors(d.message || "Erreur : rien n'a été enregistré"))); return r; }, e => { alert(tr("Connexion coupée : rien n'a été enregistré")); throw e; });
+  const patch = (url: string, body: object) => fetch(url, { method: "PATCH", headers: auth(), body: JSON.stringify(body) }).then(r => { if (!r.ok) r.clone().json().catch(() => ({})).then((d) => alert(trHors(d.message || "Erreur : rien n'a été enregistré"))); return r; }, e => { alert(tr("Connexion coupée : rien n'a été enregistré")); throw e; });
 
   const reloadTab = (t: Tab) => {
     const h = { Authorization: `Bearer ${localStorage.getItem("token")}` };
@@ -218,7 +219,7 @@ export default function GestionImmobilier() {
       <div className="gestion-entete" style={{ background: "linear-gradient(135deg,#92400e,#b45309)", borderRadius: 16, padding: "20px 24px", marginBottom: 24, display: "flex", alignItems: "center", gap: 16 }}>
         <TenantLogo tenantCode={tenantCode} logoUrl={tenant?.logo_url} fallback="🏠" size={52} radius={12} style={{ background: "rgba(255,255,255,0.15)" }} />
         <div style={{ flex: 1, minWidth: 0, overflow: "hidden" }}>
-          <div style={{ fontWeight: 800, color: "white", fontSize: 20, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{tenant?.name || "Gestion Immobilière"}</div>
+          <div style={{ fontWeight: 800, color: "white", fontSize: 20, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{tenant?.name || trHors("Gestion Immobilière")}</div>
           <div style={{ fontSize: 12, color: "rgba(255,255,255,0.8)", marginTop: 4 }}>{tr("Gestion Interne")}</div>
         </div>
         <div className="gestion-entete-actions" style={{ display: "flex", gap: 8, flexShrink: 0 }}>
@@ -368,7 +369,7 @@ export default function GestionImmobilier() {
                 if (media.envoi) { alert(tr("Attendez la fin de l'envoi de la vidéo.")); return; }
                 if (!media.images.length && !media.video_url) { alert(tr("Ajoutez au moins une photo (ou une vidéo) du bien.")); return; }
                 const d = await post(`${BASE(tenantCode!)}/properties`, { ...prForm, loyer_mensuel: +prForm.loyer_mensuel || 0, images: media.images, video_url: media.video_url || undefined });
-                if (d.success) { setShowAddProp(false); setPrForm(BIEN_VIDE); setMedia(MEDIA_VIDE); reloadTab("properties"); } else alert(d.message || "Erreur : rien n'a été enregistré");
+                if (d.success) { setShowAddProp(false); setPrForm(BIEN_VIDE); setMedia(MEDIA_VIDE); reloadTab("properties"); } else alert(trHors(d.message || "Erreur : rien n'a été enregistré"));
               }} disabled={saving || media.envoi} style={{ ...btn(AMBER), marginTop: 10, width: "100%" }}>{saving ? tr("Enregistrement…") : tr("Enregistrer le bien")}</button>
             </div>
           )}
@@ -485,7 +486,7 @@ export default function GestionImmobilier() {
               <button onClick={async () => {
                 if (!ltForm.nom) return;
                 const d = await post(`${BASE(tenantCode!)}/tenants`, { ...ltForm, loyer: +ltForm.loyer || 0, caution: +ltForm.caution || 0, property_id: ltForm.property_id || null });
-                if (d.success) { setShowAddTenant(false); setLtForm({ nom: "", prenom: "", telephone: "", email: "", cni: "", property_id: "", date_entree: new Date().toISOString().split("T")[0], loyer: "", caution: "" }); reloadTab("tenants"); } else alert(d.message || "Erreur : rien n'a été enregistré");
+                if (d.success) { setShowAddTenant(false); setLtForm({ nom: "", prenom: "", telephone: "", email: "", cni: "", property_id: "", date_entree: new Date().toISOString().split("T")[0], loyer: "", caution: "" }); reloadTab("tenants"); } else alert(trHors(d.message || "Erreur : rien n'a été enregistré"));
               }} disabled={saving} style={btn(AMBER)}>{saving ? tr("Enregistrement…") : tr("Enregistrer")}</button>
             </div>
           )}
@@ -542,7 +543,7 @@ export default function GestionImmobilier() {
               <button onClick={async () => {
                 if (!pyForm.montant) return;
                 const d = await post(`${BASE(tenantCode!)}/payments`, { ...pyForm, montant: +pyForm.montant, tenant_id: pyForm.tenant_id || null, property_id: pyForm.property_id || null });
-                if (d.success) { setShowAddPayment(false); setPyForm({ tenant_id: "", property_id: "", montant: "", mois_concerne: new Date().toISOString().slice(0, 7), type_paiement: "especes", statut: "paye", notes: "" }); reloadTab("payments"); } else alert(d.message || "Erreur : rien n'a été enregistré");
+                if (d.success) { setShowAddPayment(false); setPyForm({ tenant_id: "", property_id: "", montant: "", mois_concerne: new Date().toISOString().slice(0, 7), type_paiement: "especes", statut: "paye", notes: "" }); reloadTab("payments"); } else alert(trHors(d.message || "Erreur : rien n'a été enregistré"));
               }} disabled={saving} style={btn(AMBER)}>{saving ? tr("Enregistrement…") : tr("Enregistrer")}</button>
             </div>
           )}
@@ -603,7 +604,7 @@ export default function GestionImmobilier() {
               <button onClick={async () => {
                 if (!mtForm.titre) return;
                 const d = await post(`${BASE(tenantCode!)}/maintenance`, { ...mtForm, property_id: mtForm.property_id || null, cout_estime: +mtForm.cout_estime || 0 });
-                if (d.success) { setShowAddMaint(false); setMtForm({ property_id: "", titre: "", description: "", type_intervention: "reparation", priorite: "normale", cout_estime: "" }); reloadTab("maintenance"); } else alert(d.message || "Erreur : rien n'a été enregistré");
+                if (d.success) { setShowAddMaint(false); setMtForm({ property_id: "", titre: "", description: "", type_intervention: "reparation", priorite: "normale", cout_estime: "" }); reloadTab("maintenance"); } else alert(trHors(d.message || "Erreur : rien n'a été enregistré"));
               }} disabled={saving} style={{ ...btn(AMBER), marginTop: 10 }}>{saving ? tr("Enregistrement…") : tr("Enregistrer")}</button>
             </div>
           )}
@@ -659,7 +660,7 @@ export default function GestionImmobilier() {
               <button onClick={async () => {
                 if (!anForm.titre || !anForm.contenu) return;
                 const d = await post(`${BASE(tenantCode!)}/announcements`, anForm);
-                if (d.success) { setShowAddAnn(false); setAnForm({ titre: "", contenu: "", type: "general" }); reloadTab("announcements"); } else alert(d.message || "Erreur : rien n'a été enregistré");
+                if (d.success) { setShowAddAnn(false); setAnForm({ titre: "", contenu: "", type: "general" }); reloadTab("announcements"); } else alert(trHors(d.message || "Erreur : rien n'a été enregistré"));
               }} disabled={saving} style={{ ...btn(AMBER), marginTop: 10 }}>{saving ? tr("Publication…") : tr("Publier")}</button>
             </div>
           )}

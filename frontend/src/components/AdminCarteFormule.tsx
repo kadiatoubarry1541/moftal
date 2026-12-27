@@ -1,3 +1,4 @@
+import { trHors } from "../i18n/traduction";
 import { useTraduction } from "../i18n/traduction";
 import { useState } from "react";
 import { config } from "../config/api";
@@ -27,7 +28,7 @@ export default function AdminCarteFormule({ account }: {
         method: "PUT", headers: { ...auth, "Content-Type": "application/json" }, body: JSON.stringify({ planType: cible }),
       });
       const d = await r.json().catch(() => ({}));
-      if (!r.ok || !d.success) { alert(d.message || "La formule n'a pas pu être changée."); return; }
+      if (!r.ok || !d.success) { alert(trHors(d.message || "La formule n'a pas pu être changée.")); return; }
       setPlanType(cible);
       // Gestion complète : la gestion interne est créée tout de suite
       if (cible === "full" && !tenantCode && account.status === "approved") {

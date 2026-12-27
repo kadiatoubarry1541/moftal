@@ -1,3 +1,4 @@
+import { trHors } from "../i18n/traduction";
 import { useState, useEffect } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { config } from "../config/api";
@@ -35,9 +36,9 @@ export default function EntrepriseVitrine() {
       fetch(`${API}/api/pro-public/enterprise/${code}/data`).then(r => r.json()),
     ]).then(([t, d]) => {
       if (t.success) setEnt(t.tenant);
-      else setError((t.message || "Entreprise introuvable"));
+      else setError(trHors((t.message || "Entreprise introuvable")));
       if (d.success) setData(d);
-    }).catch(() => setError(("Impossible de charger l'entreprise.")))
+    }).catch(() => setError(trHors("Impossible de charger l'entreprise.")))
       .finally(() => setLoading(false));
   }, [tenantCode]);
 

@@ -1,3 +1,4 @@
+import { trHors } from "../i18n/traduction";
 import { useState, useEffect } from 'react';
 import { useTraduction } from '../i18n/traduction';
 import type { CompteFamilleAdmin, TotauxFamilles, TransactionFamille } from "../types/compteFamille";
@@ -50,7 +51,7 @@ export function AdminCompteFamille({ token, apiBase }: Props) {
         body: JSON.stringify({ fundId, montant: parseInt(testMontant) })
       });
       const d = await r.json();
-      setTestMsg(d.message || (d.success ? 'OK' : 'Erreur'));
+      setTestMsg(trHors(d.message || (d.success ? 'OK' : 'Erreur')));
       if (d.success) { setTestFundId(null); charger(); }
     } finally { setTestLoading(false); }
   }

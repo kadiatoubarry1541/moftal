@@ -1,3 +1,4 @@
+import { trHors } from "../i18n/traduction";
 import { useTraduction } from "../i18n/traduction";
 import { useState } from 'react'
 import { DESTINATIONS_PUBLICITE, devinerDestination, labelDestination } from '../utils/destinationsPublicite'
@@ -72,7 +73,7 @@ export function ModifierLienPublicite({ pub, enregistrer }: {
     setBusy(false)
     if (erreur) { setMessage({ ok: false, texte: erreur }); return }
     setEnregistre(lien.trim())
-    setMessage({ ok: true, texte: 'Lien enregistré.' })
+    setMessage({ ok: true, texte: trHors('Lien enregistré.') })
   }
 
   return (
@@ -133,7 +134,7 @@ export function ModifierAnnonce({ pub, enregistrer }: {
     setBusy(false)
     if (erreur) { setMessage({ ok: false, texte: erreur }); return }
     setEnregistre(textes)
-    setMessage({ ok: true, texte: 'Annonce enregistrée.' })
+    setMessage({ ok: true, texte: trHors('Annonce enregistrée.') })
   }
 
   const champ = 'w-full border border-gray-300 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-400'

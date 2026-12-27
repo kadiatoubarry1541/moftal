@@ -1,4 +1,5 @@
-﻿import { useState, useEffect } from "react";
+﻿import { trHors } from "../i18n/traduction";
+import { useState, useEffect } from "react";
 import { useTraduction } from "../i18n/traduction";
 import AccesRefuseGestion from "../components/AccesRefuseGestion";
 import { useParams, useNavigate } from "react-router-dom";
@@ -94,7 +95,7 @@ export default function GestionJournaliste() {
         fetch(`${BASE(tenantCode!)}/dashboard`, { headers: auth() })
       ]);
       const tData = await tRes.json();
-      if (!tData.success) { setError(tData.message || "Accès refusé"); setLoading(false); return; }
+      if (!tData.success) { setError(trHors(tData.message || "Accès refusé")); setLoading(false); return; }
       setTenant(tData.tenant);
       const dData = await dRes.json();
       if (dData.success) setDash(dData);
@@ -432,7 +433,7 @@ export default function GestionJournaliste() {
                     </div>
                     <div style={{ fontSize: 12, color: "#64748b", marginBottom: 6 }}>
                       <span style={{ padding: "1px 8px", background: RED_BG, color: RED, borderRadius: 12, fontSize: 11, fontWeight: 600, marginRight: 6 }}>{tr(a.categorie || "")}</span>
-                      {a.reporter_nom || "Journaliste non précisé"} · {fmtDate(a.date_pub)}
+                      {a.reporter_nom || trHors("Journaliste non précisé")} · {fmtDate(a.date_pub)}
                     </div>
                     {a.contenu && <div style={{ fontSize: 13, color: "#374151", lineHeight: 1.5, maxHeight: 60, overflow: "hidden" }}>{a.contenu}</div>}
                   </div>

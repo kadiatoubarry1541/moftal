@@ -1,3 +1,4 @@
+import { trHors } from "../i18n/traduction";
 import { useTraduction } from "../i18n/traduction";
 import { useState, useEffect, useMemo } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
@@ -35,12 +36,12 @@ type EtatAutour =
 /** Position du visiteur, demandée seulement quand il touche « Autour de moi ». */
 function maPosition(): Promise<{ lat: number; lng: number }> {
   return new Promise((resolve, reject) => {
-    if (!navigator.geolocation) { reject(new Error("Votre appareil ne donne pas sa position.")); return; }
+    if (!navigator.geolocation) { reject(new Error(trHors("Votre appareil ne donne pas sa position."))); return; }
     navigator.geolocation.getCurrentPosition(
       (p) => resolve({ lat: p.coords.latitude, lng: p.coords.longitude }),
       (e) => reject(new Error(e.code === 1
-        ? "Localisation refusée. Autorisez-la dans les réglages du navigateur pour voir ce qui est autour de vous."
-        : "Position introuvable pour le moment. Sortez à découvert ou réessayez.")),
+        ? trHors("Localisation refusée. Autorisez-la dans les réglages du navigateur pour voir ce qui est autour de vous.")
+        : trHors("Position introuvable pour le moment. Sortez à découvert ou réessayez."))),
       { enableHighAccuracy: true, timeout: 15000, maximumAge: 60000 }
     );
   });
@@ -139,10 +140,10 @@ export default function ListeProfessionnels() {
       if (filterType) params.set("type", filterType);
       const res = await fetch(`${API_BASE}/api/professionals/autour?${params}`);
       const data = await res.json().catch(() => ({}));
-      if (!res.ok || !data.success) throw new Error(data.message || "Recherche impossible pour le moment. Réessayez.");
+      if (!res.ok || !data.success) throw new Error(trHors(data.message || "Recherche impossible pour le moment. Réessayez."));
       setAutour({ etape: "ok", lat, lng, rayonKm: data.rayonKm, accounts: (data.accounts || []).map(avecLibellesServices) });
     } catch (e) {
-      setAutour({ etape: "erreur", message: e instanceof Error && e.message !== "Failed to fetch" ? e.message : "Connexion impossible. Vérifiez votre internet et réessayez." });
+      setAutour({ etape: "erreur", message: e instanceof Error && e.message !== "Failed to fetch" ? e.message : trHors("Connexion impossible. Vérifiez votre internet et réessayez.") });
     }
   };
 

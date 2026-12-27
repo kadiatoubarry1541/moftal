@@ -1,3 +1,4 @@
+import { trHors } from "../i18n/traduction";
 import { useEffect, useState } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 import { getSessionUser } from "../utils/auth";
@@ -29,11 +30,11 @@ function MessagesDuSite({ tenantCode, onRetour, onNombre }: { tenantCode: string
   const charger = () => fetch(`${API}/api/site-mgmt/${encodeURIComponent(tenantCode)}/demandes`, { headers: auth })
     .then(r => r.json())
     .then(d => {
-      if (!d.success) { setErreur(d.message || "Messages indisponibles."); return; }
+      if (!d.success) { setErreur(trHors(d.message || "Messages indisponibles.")); return; }
       setDemandes(d.demandes || []);
       onNombre((d.demandes || []).filter((x: MessageDuSite) => x.statut === "nouveau").length);
     })
-    .catch(() => setErreur("Connexion impossible : les messages n'ont pas pu être chargés."));
+    .catch(() => setErreur(trHors("Connexion impossible : les messages n'ont pas pu être chargés.")));
   useEffect(() => { charger(); }, [tenantCode]); // eslint-disable-line react-hooks/exhaustive-deps
   const changerStatut = async (id: number, statut: string) => {
     try {
@@ -106,8 +107,8 @@ export default function PanneauEspacePro({ tenantCode, onClose, vueInitiale }: {
   useEffect(() => {
     fetch(`${API}/api/pro-vitrine/by-tenant/${tenantCode}/account`, { headers: auth })
       .then(r => r.json())
-      .then(d => { if (d.success && d.account) setAccount(d.account); else setErreur(d.message || "Compte introuvable."); })
-      .catch(() => setErreur("Erreur de connexion au serveur."));
+      .then(d => { if (d.success && d.account) setAccount(d.account); else setErreur(trHors(d.message || "Compte introuvable.")); })
+      .catch(() => setErreur(trHors("Erreur de connexion au serveur.")));
   // eslint-disable-next-line react-hooks/exhaustive-deps -- relancé seulement quand ces valeurs changent (voulu)
   }, [tenantCode]);
 

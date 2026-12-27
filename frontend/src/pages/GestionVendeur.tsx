@@ -1,4 +1,5 @@
-﻿import { useState, useEffect } from "react";
+﻿import { trHors } from "../i18n/traduction";
+import { useState, useEffect } from "react";
 import { useTraduction } from "../i18n/traduction";
 import AccesRefuseGestion from "../components/AccesRefuseGestion";
 import { useParams, useNavigate } from "react-router-dom";
@@ -90,7 +91,7 @@ export default function GestionVendeur() {
         fetch(`${b(tenantCode!)}/dashboard`, { headers: auth() }),
       ]);
       const tData = await tenantRes.json();
-      if (!tData.success) { setError(tData.message || "Accès refusé"); setLoading(false); return; }
+      if (!tData.success) { setError(trHors(tData.message || "Accès refusé")); setLoading(false); return; }
       setTenant(tData.tenant);
       const dData = await dashRes.json();
       if (dData.success) setDash(dData);
@@ -137,7 +138,7 @@ export default function GestionVendeur() {
     const url = isEdit ? `${b(tenantCode!)}/products/${editProduct.id}` : `${b(tenantCode!)}/products`;
     const d = await envoyer(url, isEdit ? "PUT" : "POST", pForm);
     if (d.success) { setShowAddProduct(false); setEditProduct(null); setPForm({ nom: "", categorie: "", prix_vente: "", prix_achat: "", stock: "", stock_min: "5", unite: "pièce" }); loadProducts(); loadAll(); }
-    else alert(d.message || "Erreur : rien n'a été enregistré.");
+    else alert(trHors(d.message || "Erreur : rien n'a été enregistré."));
   }
 
   async function saveSale() {
@@ -147,25 +148,25 @@ export default function GestionVendeur() {
     if (sForm.est_credit && !sForm.client_nom.trim()) return alert(tr("Nom du client obligatoire pour une vente à crédit."));
     const d = await envoyer(`${b(tenantCode!)}/sales`, "POST", { ...sForm, items: valid });
     if (d.success) { setShowNewSale(false); setSForm({ client_nom: "", type_paiement: "especes", montant_recu: "", est_credit: false, notes: "", items: [{ nom: "", product_id: "", prix_unitaire: "", quantite: "1" }] }); loadAll(); loadSales(); }
-    else alert(d.message || "Erreur : rien n'a été enregistré.");
+    else alert(trHors(d.message || "Erreur : rien n'a été enregistré."));
   }
 
   async function saveClient() {
     if (!cForm.nom) return alert(tr("Nom requis"));
     const d = await envoyer(`${b(tenantCode!)}/clients`, "POST", cForm);
     if (d.success) { setShowAddClient(false); setCForm({ nom: "", telephone: "", adresse: "" }); loadClients(); }
-    else alert(d.message || "Erreur : rien n'a été enregistré.");
+    else alert(trHors(d.message || "Erreur : rien n'a été enregistré."));
   }
 
   async function saveExpense() {
     if (!eForm.description || !eForm.montant) return alert(tr("Description et montant requis"));
     const d = await envoyer(`${b(tenantCode!)}/expenses`, "POST", eForm);
     if (d.success) { setShowAddExpense(false); setEForm({ description: "", montant: "", categorie: "Transport" }); loadExpenses(); loadAll(); }
-    else alert(d.message || "Erreur : rien n'a été enregistré.");
+    else alert(trHors(d.message || "Erreur : rien n'a été enregistré."));
   }
 
   async function payCredit(clientId: number, montant: number) {
-    const m = prompt("Montant à encaisser (GNF) :", String(montant));
+    const m = prompt(trHors("Montant à encaisser (GNF) :"), String(montant));
     if (!m) return;
     if (!(await envoyerGestion(`${b(tenantCode!)}/clients/${clientId}/pay-credit`, { method: "PUT", headers: auth(), body: JSON.stringify({ montant: +m }) }))) { return; }
     loadClients();
@@ -213,7 +214,7 @@ export default function GestionVendeur() {
         <div className="gestion-entete" style={{ display: "flex", alignItems: "center", gap: 12 }}>
           <TenantLogo tenantCode={tenantCode} logoUrl={tenant?.logo_url} fallback="🛒" size={48} radius={12} style={{ background: "rgba(255,255,255,0.15)" }} />
           <div style={{ flex: 1, minWidth: 0, overflow: "hidden" }}>
-            <h1 style={{ margin: 0, fontSize: 22, fontWeight: 700, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{tenant?.name || "Vente au Détail"}</h1>
+            <h1 style={{ margin: 0, fontSize: 22, fontWeight: 700, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{tenant?.name || trHors("Vente au Détail")}</h1>
             <p style={{ margin: 0, opacity: 0.85, fontSize: 14 }}>{tr("Gestion Interne — Vendeur")}</p>
           </div>
           <div className="gestion-entete-actions" style={{ display: "flex", gap: 8, marginLeft: "auto", flexShrink: 0 }}>
@@ -320,7 +321,7 @@ export default function GestionVendeur() {
                 <div style={{ display: "flex", gap: 6, marginTop: 10 }}>
                   <button onClick={() => adjustStock(p.id, -1)} style={btn("#fef2f2", "#dc2626")}>−1</button>
                   <button onClick={() => adjustStock(p.id, 1)} style={btn("#f0fdf0", "#1a8f1a")}>+1</button>
-                  <button onClick={() => { const n = prompt("Ajouter au stock :", "10"); if (n) adjustStock(p.id, +n); }} style={btn(COLOR_BG, COLOR)}>+N</button>
+                  <button onClick={() => { const n = prompt(trHors("Ajouter au stock :"), "10"); if (n) adjustStock(p.id, +n); }} style={btn(COLOR_BG, COLOR)}>+N</button>
                 </div>
                 {/* Vidéo et message vocal : montrés sur le site avec la photo */}
                 <div style={{ clear: "both", paddingTop: 10 }}>

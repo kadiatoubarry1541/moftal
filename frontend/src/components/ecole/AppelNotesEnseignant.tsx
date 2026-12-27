@@ -1,3 +1,4 @@
+import { trHors } from "../../i18n/traduction";
 import { useCallback, useEffect, useState } from "react";
 import { useTraduction } from "../../i18n/traduction";
 
@@ -37,7 +38,7 @@ export function AppelClasse({ base, classroomId, couleur }: { base: string; clas
     setEtat("chargement"); setMessage("");
     const d = await lire<{ eleves?: Eleve[]; presences?: { student_id: number; statut: Statut | null }[] }>(
       `${base}/enseignant/appel?classroom_id=${classroomId}&date=${date}`);
-    if (!d.success) { setEtat("erreur"); setMessage(d.message || "Erreur."); return; }
+    if (!d.success) { setEtat("erreur"); setMessage(trHors(d.message || "Erreur.")); return; }
     const liste = d.eleves || [];
     const deja = new Map((d.presences || []).map((p) => [String(p.student_id), p.statut || "present"]));
     setEleves(liste);
@@ -116,7 +117,7 @@ export function NotesClasse({ base, classroomId, couleur, matieresClasse = [] }:
 
   const charger = useCallback(async () => {
     const d = await lire<{ eleves?: Eleve[]; notes?: NoteSaisie[]; annee?: string }>(`${base}/enseignant/notes?classroom_id=${classroomId}`);
-    if (!d.success) { setEtat("erreur"); setMessage(d.message || "Erreur."); return; }
+    if (!d.success) { setEtat("erreur"); setMessage(trHors(d.message || "Erreur.")); return; }
     setEleves(d.eleves || []); setNotes(d.notes || []); setAnnee(d.annee || "");
     setEtat("pret");
   }, [base, classroomId]);

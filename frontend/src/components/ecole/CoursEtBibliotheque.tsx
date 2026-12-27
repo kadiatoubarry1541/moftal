@@ -1,3 +1,4 @@
+import { trHors } from "../../i18n/traduction";
 import { useCallback, useEffect, useState } from "react";
 import { config } from "../../config/api";
 import { getPhotoUrl } from "../../utils/auth";
@@ -38,8 +39,8 @@ export function PointageCours({ tenantCode, apiName = "school-mgmt", couleur }: 
     setChargement(true);
     fetch(api(apiName, tenantCode, `/pointages?jour=${jour}`), { headers: jeton() })
       .then((r) => r.json())
-      .then((d) => { if (d.success) { setListe(d.pointages); setErreur(""); } else setErreur(d.message || "Erreur"); })
-      .catch(() => setErreur("Erreur de connexion."))
+      .then((d) => { if (d.success) { setListe(d.pointages); setErreur(""); } else setErreur(trHors(d.message || "Erreur")); })
+      .catch(() => setErreur(trHors("Erreur de connexion.")))
       .finally(() => setChargement(false));
   }, [apiName, tenantCode, jour]);
 

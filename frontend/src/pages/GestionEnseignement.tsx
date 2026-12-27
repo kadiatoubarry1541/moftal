@@ -1074,7 +1074,7 @@ export default function GestionEnseignement({ mode }: Props) {
       {!isAdminViewing && <ProposerSauvegarde s={sauvegarde} couleur={V.color} />}
       {toast && (
         <div style={{ position: "fixed", top: 20, insetInlineEnd: 20, maxWidth: "calc(100vw - 40px)", boxSizing: "border-box", zIndex: 9999, padding: "12px 20px", borderRadius: 10, background: toast.ok ? V.color : "#ef4444", color: "white", fontSize: 13, fontWeight: 600, boxShadow: "0 4px 20px rgba(0,0,0,0.18)", animation: "fadeIn 0.2s ease" }}>
-          {toast.ok ? "✓ " : "⚠ "}{toast.msg}
+          {toast.ok ? "✓ " : "⚠ "}{tr(toast.msg)}
         </div>
       )}
 
@@ -1310,7 +1310,7 @@ export default function GestionEnseignement({ mode }: Props) {
                     </div>
                     {m.telephone_compte && <button onClick={()=>setLienPour({ prenom: (String(m.numero_h || "").startsWith("TMP-") ? (m.nom_display || "") : (m.prenom || "")).split(" ")[0], telephone: m.telephone_compte, role: tr("parent") })}
                       style={{ color:"#0369a1",background:"none",border:"none",cursor:"pointer",fontSize:12,fontWeight:700 }}>📲 {tr("Lien")}</button>}
-                    <button onClick={async()=>{ if(confirm(tr("Retirer ce parent de l'établissement ?"))){ const d=await del(`/members/${m.id}`); if(d.success){ setMembres(ms=>ms.filter(x=>x.id!==m.id)); showToast(tr("Retiré(e)")); } else showToast(d.message||"Erreur",false); } }}
+                    <button onClick={async()=>{ if(confirm(tr("Retirer ce parent de l'établissement ?"))){ const d=await del(`/members/${m.id}`); if(d.success){ setMembres(ms=>ms.filter(x=>x.id!==m.id)); showToast(tr("Retiré(e)")); } else showToast(trHors(d.message||"Erreur"),false); } }}
                       style={{ color:"#ef4444",background:"none",border:"none",cursor:"pointer",fontSize:12,fontWeight:600 }}>{tr("Retirer")}</button>
                   </div>
                   <div style={{ display:"flex",flexWrap:"wrap",gap:8,marginTop:12 }}>
@@ -1369,7 +1369,7 @@ export default function GestionEnseignement({ mode }: Props) {
                       <div style={{ display:"flex", gap:12, marginTop:12 }}>
                         <button onClick={()=>{ setForm({ ...s }); setModal("add-staff"); }} style={{ color:V.color,background:"none",border:"none",cursor:"pointer",fontSize:12,fontWeight:600 }}>{tr("Modifier")}</button>
                         {(s.telephone || s.email) && <button onClick={()=>setLienPour({ prenom: s.prenom, telephone: s.telephone, email: s.email, role: tr(s.role || "Enseignant") })} style={{ color:"#0369a1",background:"none",border:"none",cursor:"pointer",fontSize:12,fontWeight:700 }}>📲 {tr("Envoyer le lien")}</button>}
-                        <button onClick={async()=>{ if(confirm(tr("Retirer {nom} ?", { nom: `${s.prenom} ${s.nom}` }))){const d=await del(`/staff/${s.id}`); if(d.success){setStaff(ss=>ss.filter(x=>x.id!==s.id));showToast(tr("Retiré(e)"));} else showToast(d.message||"Erreur",false); }}} style={{ color:"#ef4444",background:"none",border:"none",cursor:"pointer",fontSize:12,fontWeight:600 }}>{tr("Retirer")}</button>
+                        <button onClick={async()=>{ if(confirm(tr("Retirer {nom} ?", { nom: `${s.prenom} ${s.nom}` }))){const d=await del(`/staff/${s.id}`); if(d.success){setStaff(ss=>ss.filter(x=>x.id!==s.id));showToast(tr("Retiré(e)"));} else showToast(trHors(d.message||"Erreur"),false); }}} style={{ color:"#ef4444",background:"none",border:"none",cursor:"pointer",fontSize:12,fontWeight:600 }}>{tr("Retirer")}</button>
                       </div>
                     </div>
                   ))}

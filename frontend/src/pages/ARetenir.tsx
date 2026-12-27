@@ -1,3 +1,4 @@
+import { trHors } from "../i18n/traduction";
 import { useTraduction } from "../i18n/traduction";
 import { useState, useEffect } from 'react';
 import { jetonSession } from '../utils/auth';
@@ -248,7 +249,7 @@ export default function ARetenir() {
         setTimeout(() => navigate('/login'), 1500);
         throw new Error('session_expired');
       } else {
-        throw new Error('Erreur lors de la sauvegarde');
+        throw new Error(trHors('Erreur lors de la sauvegarde'));
       }
     } catch (error) {
       if ((error as Error).message !== 'session_expired') {
@@ -298,13 +299,13 @@ export default function ARetenir() {
         setTimeout(() => navigate('/login'), 1500);
       } else {
         const errorData = await response.json();
-        throw new Error(errorData.message || 'Erreur lors de la publication');
+        throw new Error(trHors(errorData.message || 'Erreur lors de la publication'));
       }
     } catch (error) {
       if ((error as Error).message?.includes('fetch') || (error as Error).name === 'TypeError') {
         toast.error(tr("Connexion impossible. Vérifiez votre connexion internet, puis réessayez."));
       } else {
-        toast.error((error as Error).message || 'Erreur lors de la publication');
+        toast.error(trHors((error as Error).message || 'Erreur lors de la publication'));
       }
     } finally {
       setSaving(false);
@@ -329,7 +330,7 @@ export default function ARetenir() {
         setPublishedSections(prev => prev.filter(p => p.sectionId !== sectionId));
       } else {
         const d = await response.json();
-        toast.error(d.message || 'Erreur lors de la suppression');
+        toast.error(trHors(d.message || 'Erreur lors de la suppression'));
       }
     } catch {
       toast.error(tr("Erreur de connexion"));
@@ -381,11 +382,11 @@ export default function ARetenir() {
         }
       } else {
         const errorData = await response.json();
-        throw new Error(errorData.message || 'Erreur lors de l\'upload');
+        throw new Error(trHors(errorData.message || 'Erreur lors de l\'upload'));
       }
     } catch (error) {
       console.error('Erreur lors de l\'upload:', error);
-      toast.error((error as Error).message || 'Erreur lors de l\'upload');
+      toast.error(trHors((error as Error).message || 'Erreur lors de l\'upload'));
     } finally {
       setUploading({ ...uploading, [`${sectionId}-${type}`]: false });
     }
@@ -434,7 +435,7 @@ export default function ARetenir() {
       if (response.ok) {
         toast.success(tr("Toutes vos histoires ont été sauvegardées"));
       } else {
-        throw new Error('Erreur lors de la sauvegarde');
+        throw new Error(trHors('Erreur lors de la sauvegarde'));
       }
     } catch (error) {
       console.error('Erreur lors de la sauvegarde:', error);
@@ -520,7 +521,7 @@ export default function ARetenir() {
                         <span className="text-white text-sm font-semibold bg-white/20 px-3 py-1 rounded-full">
                           {tr("Étape")}{" "}{index + 1}
                         </span>
-                        <h3 className="text-2xl font-bold text-white">{section.title}</h3>
+                        <h3 className="text-2xl font-bold text-white">{tr(section.title)}</h3>
                         {/* Badge publication */}
                         <span className="text-xs font-bold px-2 py-1 rounded-full bg-green-400 text-green-900">
                           {tr("✓ Publication disponible")}
@@ -530,7 +531,7 @@ export default function ARetenir() {
                           <span className="text-xs font-bold px-2 py-1 rounded-full bg-emerald-400 text-emerald-900">{tr("✅ Publié")}</span>
                         )}
                       </div>
-                      <p className="text-blue-100 mt-1">{section.subtitle}</p>
+                      <p className="text-blue-100 mt-1">{tr(section.subtitle)}</p>
                     </div>
                   </div>
                   <div className="text-white text-2xl">
@@ -545,7 +546,7 @@ export default function ARetenir() {
                   {/* Description */}
                   <div className="bg-amber-50 rounded-lg p-4 border-l-4 border-amber-500">
                     <h4 className="font-semibold text-amber-900 mb-2">{tr("📝 Description de la section")}</h4>
-                    <p className="text-amber-800">{section.description}</p>
+                    <p className="text-amber-800">{tr(section.description)}</p>
                   </div>
 
                   {/* Reference */}
@@ -557,7 +558,7 @@ export default function ARetenir() {
                   {/* Text Editor */}
                   <div>
                     <label className="block text-sm font-semibold text-gray-700 mb-2">
-                      {tr("Votre histoire -")}{" "}{section.title}
+                      {tr("Votre histoire -")}{" "}{tr(section.title)}
                     </label>
                     <textarea
                       value={section.content}

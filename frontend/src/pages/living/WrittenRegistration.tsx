@@ -1,4 +1,5 @@
-﻿import { useState, useMemo } from 'react'
+﻿import { trHors } from "../../i18n/traduction";
+import { useState, useMemo } from 'react'
 import { useTraduction } from "../../i18n/traduction";
 import RecadrerPhoto from '../../components/RecadrerPhoto'
 import { useNavigate } from 'react-router-dom'
@@ -223,9 +224,9 @@ export function WrittenRegistration() {
     if (!numeroH || !password || hasShownReminder) return
     setHasShownReminder(true)
     alert(
-      "Retenez bien votre NumeroH et votre mot de passe afin d'avoir toujours accès à votre compte.\n\n" +
+      trHors("Retenez bien votre NumeroH et votre mot de passe afin d'avoir toujours accès à votre compte.") + "\n\n" +
         `NumeroH : ${numeroH}\n` +
-        `Mot de passe : ${password}`
+        `${trHors("Mot de passe")} : ${password}`
     )
   }
 
@@ -346,7 +347,7 @@ export function WrittenRegistration() {
         showCredentialsReminder(loginResult.user?.numeroH || numeroH, data.password)
         navigate('/compte')
       } else {
-        alert(result.message || "L'inscription n'a pas pu être enregistrée. Réessayez.")
+        alert(trHors(result.message || "L'inscription n'a pas pu être enregistrée. Réessayez."))
       }
     } catch (error) {
       console.error('Erreur enregistrement (écrit):', error)
@@ -386,13 +387,13 @@ export function WrittenRegistration() {
   if (!data.email) missingFields.push('E-mail')
   if (!data.religion) missingFields.push('Religion')
   if (!data.password) missingFields.push('Mot de passe')
-  if (!data.confirmPassword) missingFields.push('Confirmation du mot de passe')
+  if (!data.confirmPassword) missingFields.push(trHors('Confirmation du mot de passe'))
   if (!data.photo && !data.photoPreview) missingFields.push('Photo de profil')
   if (data.password && data.confirmPassword && data.password !== data.confirmPassword) {
     missingFields.push('Les mots de passe ne correspondent pas')
   }
   if (data.password && data.password.length < 6) {
-    missingFields.push('Le mot de passe doit contenir au moins 6 caractères')
+    missingFields.push(trHors('Le mot de passe doit contenir au moins 6 caractères'))
   }
   const isDisabled = missingFields.length > 0
 

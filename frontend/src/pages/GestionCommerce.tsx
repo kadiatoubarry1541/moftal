@@ -1,4 +1,5 @@
-﻿import { envoyerRappel } from "../utils/rappelMessage";
+﻿import { trHors } from "../i18n/traduction";
+import { envoyerRappel } from "../utils/rappelMessage";
 import { useTraduction } from "../i18n/traduction";
 import MediasArticle from "../components/MediasArticle";
 import { useState, useEffect } from "react";
@@ -153,7 +154,7 @@ export default function GestionCommerce() {
         fetch(`${b(tenantCode!)}/dashboard`, { headers: auth() })
       ]);
       const tData = await tenantRes.json();
-      if (!tData.success) { setError(tData.message || "Accès refusé"); setLoading(false); return; }
+      if (!tData.success) { setError(trHors(tData.message || "Accès refusé")); setLoading(false); return; }
       setTenant(tData.tenant);
       setMyRole(tData.myRole || "Propriétaire");
       setSettingsForm({ name: tData.tenant.name || "", address: tData.tenant.address || "", phone: tData.tenant.phone || "", email: tData.tenant.email || "", description: tData.tenant.description || "", horaires: tData.tenant.horaires || "", phone_urgence: tData.tenant.phone_urgence || "" });
@@ -197,7 +198,7 @@ export default function GestionCommerce() {
       return { success: false, message: "Connexion coupée : rien n'a été enregistré. Réessayez." };
     }
   }
-  function echec(d: ReponseCommerce) { alert(d?.message || "Erreur : rien n'a été enregistré."); }
+  function echec(d: ReponseCommerce) { alert(trHors(d?.message || "Erreur : rien n'a été enregistré.")); }
 
   async function saveSupplier() {
     if (!supForm.nom) return;
@@ -317,7 +318,7 @@ export default function GestionCommerce() {
     loadClients();
   }
   async function payCredit(id: number) {
-    const m = prompt("Montant à rembourser (GNF) :");
+    const m = prompt(trHors("Montant à rembourser (GNF) :"));
     if (!m) return;
     if (!(+m > 0)) { alert(tr("Montant invalide.")); return; }
     const d = await envoyer(`/clients/${id}/pay-credit`, "PUT", { montant: +m });
@@ -353,7 +354,7 @@ export default function GestionCommerce() {
     })).filter(p => p.nom);
     const d = await envoyer("/products/import", "POST", { products });
     if (d.success) { alert(tr("{n} article(s) importé(s) avec succès.", { n: d.count })); loadProducts(); }
-    else alert(d.message || "Erreur lors de l'import.");
+    else alert(trHors(d.message || "Erreur lors de l'import."));
   }
   async function deleteProduct(id: number) {
     if (!confirm(tr("Supprimer cet article ? Il disparaîtra de votre catalogue et de la vitrine."))) return;

@@ -1,3 +1,4 @@
+import { trHors } from "../i18n/traduction";
 import { useTraduction } from "../i18n/traduction";
 import { useEffect, useState } from "react";
 
@@ -19,7 +20,7 @@ function installFetchGuard() {
       try {
         const data = await response.clone().json();
         if (data?.code === "PAYMENT_REQUIRED") {
-          const message = data.message || "Abonnement Gestion Interne expiré ou non payé.";
+          const message = trHors(data.message || "Abonnement Gestion Interne expiré ou non payé.");
           listeners.forEach((listener) => listener(message));
         }
       } catch {

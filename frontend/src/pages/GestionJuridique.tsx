@@ -1,3 +1,4 @@
+import { trHors } from "../i18n/traduction";
 import { useTraduction } from "../i18n/traduction";
 import { useState, useEffect } from "react";
 import AccesRefuseGestion from "../components/AccesRefuseGestion";
@@ -113,7 +114,7 @@ export default function GestionJuridique() {
         fetch(`${b(tenantCode!)}/dashboard`, { headers: auth() }),
       ]);
       const info = await infoRes.json();
-      if (!info.success) { setError(info.message || "Accès refusé"); setLoading(false); return; }
+      if (!info.success) { setError(trHors(info.message || "Accès refusé")); setLoading(false); return; }
       setTenant(info.tenant);
       const d = await dashRes.json();
       if (d.success) setDash(d);
@@ -149,7 +150,7 @@ export default function GestionJuridique() {
     if (!svcForm.nom) return alert(tr("Nom de la prestation requis"));
     const d = await poster(`${b(tenantCode!)}/services`, svcForm);
     if (d.success) { setShowAddService(false); setSvcForm({ nom: "", categorie: "Conseil", prix: "", duree_min: "60", description: "" }); loadServices(); loadAll(); }
-    else alert(d.message || "Erreur : rien n'a été enregistré.");
+    else alert(trHors(d.message || "Erreur : rien n'a été enregistré."));
   }
 
   async function deleteService(id: number) {
@@ -162,7 +163,7 @@ export default function GestionJuridique() {
     if (!bkForm.client_nom || !bkForm.date_rdv) return alert(tr("Nom client et date requis"));
     const d = await poster(`${b(tenantCode!)}/bookings`, bkForm);
     if (d.success) { setShowAddBooking(false); setBkForm({ client_nom: "", client_telephone: "", service_id: "", staff_id: "", date_rdv: "", heure_rdv: "", notes: "" }); loadBookings(); loadAll(); }
-    else alert(d.message || "Erreur : rien n'a été enregistré.");
+    else alert(trHors(d.message || "Erreur : rien n'a été enregistré."));
   }
 
   async function patchBooking(id: number, statut: string) {
@@ -174,7 +175,7 @@ export default function GestionJuridique() {
     if (!stForm.nom) return alert(tr("Nom requis"));
     const d = await poster(`${b(tenantCode!)}/staff`, stForm);
     if (d.success) { setShowAddStaff(false); setStForm({ nom: "", prenom: "", poste: "Avocat", telephone: "", specialite: "", salaire: "" }); loadStaff(); loadAll(); }
-    else alert(d.message || "Erreur : rien n'a été enregistré.");
+    else alert(trHors(d.message || "Erreur : rien n'a été enregistré."));
   }
 
   async function deleteStaff(id: number) {
@@ -187,14 +188,14 @@ export default function GestionJuridique() {
     if (!cliForm.nom) return alert(tr("Nom requis"));
     const d = await poster(`${b(tenantCode!)}/clients`, cliForm);
     if (d.success) { setShowAddClient(false); setCliForm({ nom: "", telephone: "", email: "", notes: "" }); loadClients(); }
-    else alert(d.message || "Erreur : rien n'a été enregistré.");
+    else alert(trHors(d.message || "Erreur : rien n'a été enregistré."));
   }
 
   async function saveDossier() {
     if (!dosForm.titre) return alert(tr("Intitulé du dossier requis"));
     const d = await poster(`${b(tenantCode!)}/dossiers`, dosForm);
     if (d.success) { setShowAddDossier(false); setDosForm({ ...DOSSIER_VIDE }); loadDossiers(); loadAll(); }
-    else alert(d.message || "Erreur : rien n'a été enregistré.");
+    else alert(trHors(d.message || "Erreur : rien n'a été enregistré."));
   }
 
   async function patchDossier(id: number, champs: Record<string, unknown>) {
@@ -206,7 +207,7 @@ export default function GestionJuridique() {
     if (!annForm.titre || !annForm.contenu) return alert(tr("Titre et contenu requis"));
     const d = await poster(`${b(tenantCode!)}/announcements`, annForm);
     if (d.success) { setShowAddAnn(false); setAnnForm({ titre: "", contenu: "", type: "general" }); loadAnnouncements(); }
-    else alert(d.message || "Erreur : rien n'a été enregistré.");
+    else alert(trHors(d.message || "Erreur : rien n'a été enregistré."));
   }
 
   if (loading) return (
@@ -363,14 +364,14 @@ export default function GestionJuridique() {
                   <div style={{ display: "flex", gap: 6, marginTop: 10, flexWrap: "wrap" }}>
                     {d.statut === "ouvert" && <button onClick={() => patchDossier(d.id, { statut: "en_cours" })} style={btn("#fffbeb", "#b45309")}>{tr("En cours")}</button>}
                     {d.statut !== "clos" && <button onClick={() => {
-                      const etape = prompt("Prochaine étape :", d.prochaine_etape || "");
+                      const etape = prompt(trHors("Prochaine étape :"), d.prochaine_etape || "");
                       if (etape === null) return;
-                      const date = prompt("Date de l'échéance (AAAA-MM-JJ), vide = aucune :", d.date_echeance ? String(d.date_echeance).slice(0, 10) : "");
+                      const date = prompt(trHors("Date de l'échéance (AAAA-MM-JJ), vide = aucune :"), d.date_echeance ? String(d.date_echeance).slice(0, 10) : "");
                       if (date === null) return;
                       patchDossier(d.id, { prochaine_etape: etape, date_echeance: date });
                     }} style={btn("#eff6ff", "#2563eb")}>{tr("⏰ Échéance")}</button>}
                     {Number(d.honoraires) > 0 && d.statut !== "clos" && <button onClick={() => {
-                      const v = prompt("Montant total déjà payé (GNF) :", String(Number(d.montant_paye) || 0));
+                      const v = prompt(trHors("Montant total déjà payé (GNF) :"), String(Number(d.montant_paye) || 0));
                       if (v === null || v.trim() === "" || isNaN(Number(v))) return;
                       patchDossier(d.id, { montant_paye: Number(v) });
                     }} style={btn("#f0fdf0", "#156315")}>{tr("💰 Paiement")}</button>}

@@ -1,3 +1,4 @@
+import { trHors } from "../i18n/traduction";
 import { useTraduction } from "../i18n/traduction";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import BudgetPersonnel from "./BudgetPersonnel";
@@ -68,7 +69,7 @@ export default function NotesPersonnelles({ onClose, genre }: { onClose: () => v
       const res = await fetch(`${API_BASE}/api/notes-personnelles`, { headers: entetes() });
       const data = await res.json().catch(() => ({}));
       if (res.ok && data.success) setNotes(data.notes || []);
-      else setErreur(data.message || "Impossible de charger vos notes.");
+      else setErreur(trHors(data.message || "Impossible de charger vos notes."));
     } catch {
       setErreur(tr("Impossible de charger vos notes : vérifiez votre connexion."));
     } finally {
@@ -95,7 +96,7 @@ export default function NotesPersonnelles({ onClose, genre }: { onClose: () => v
       if (res.ok && data.success) {
         setNotes((l) => [...l, data.note]);
         setBrouillons((b) => ({ ...b, [bloc]: "" }));
-      } else alert(data.message || "La note n'a pas été enregistrée. Réessayez.");
+      } else alert(trHors(data.message || "La note n'a pas été enregistrée. Réessayez."));
     } catch {
       alert(tr("La note n'a pas été enregistrée : vérifiez votre connexion."));
     } finally {
@@ -114,7 +115,7 @@ export default function NotesPersonnelles({ onClose, genre }: { onClose: () => v
         setNotes((l) => l.map((n) => (n.id === id ? data.note : n)));
         return true;
       }
-      alert(data.message || "La modification n'a pas été enregistrée. Réessayez.");
+      alert(trHors(data.message || "La modification n'a pas été enregistrée. Réessayez."));
     } catch {
       alert(tr("La modification n'a pas été enregistrée : vérifiez votre connexion."));
     } finally {
@@ -130,7 +131,7 @@ export default function NotesPersonnelles({ onClose, genre }: { onClose: () => v
       const res = await fetch(`${API_BASE}/api/notes-personnelles/${id}`, { method: "DELETE", headers: entetes() });
       const data = await res.json().catch(() => ({}));
       if (res.ok && data.success) setNotes((l) => l.filter((n) => n.id !== id));
-      else alert(data.message || "La note n'a pas été supprimée. Réessayez.");
+      else alert(trHors(data.message || "La note n'a pas été supprimée. Réessayez."));
     } catch {
       alert(tr("La note n'a pas été supprimée : vérifiez votre connexion."));
     } finally {
@@ -185,7 +186,7 @@ export default function NotesPersonnelles({ onClose, genre }: { onClose: () => v
                 active ? "bg-emerald-600 text-white border-emerald-600 shadow-sm"
                   : "bg-white text-gray-700 border-gray-200 dark:bg-gray-800 dark:text-gray-200 dark:border-gray-700 active:bg-gray-50"}`}>
               <span>{r.icone}</span>
-              <span className="whitespace-nowrap">{r.titre}</span>
+              <span className="whitespace-nowrap">{tr(r.titre)}</span>
               {n > 0 && (
                 <span className={`min-w-[20px] h-5 px-1 rounded-full text-[11px] flex items-center justify-center ${
                   active ? "bg-white/25" : "bg-emerald-100 text-emerald-700"}`}>{n}</span>
@@ -208,8 +209,8 @@ export default function NotesPersonnelles({ onClose, genre }: { onClose: () => v
             <div className="flex items-center gap-3 px-1">
               <span className="text-4xl">{rubrique.icone}</span>
               <div>
-                <p className="font-bold text-lg text-gray-900 dark:text-white">{rubrique.titre}</p>
-                <p className="text-xs text-gray-500 dark:text-gray-400">{rubrique.sousTitre}</p>
+                <p className="font-bold text-lg text-gray-900 dark:text-white">{tr(rubrique.titre)}</p>
+                <p className="text-xs text-gray-500 dark:text-gray-400">{tr(rubrique.sousTitre)}</p>
               </div>
             </div>
 
@@ -219,12 +220,12 @@ export default function NotesPersonnelles({ onClose, genre }: { onClose: () => v
                 <section key={b.id} className={`rounded-2xl border bg-white dark:bg-gray-800 shadow-sm overflow-hidden ${b.cadre}`}>
                   <div className={`flex items-center gap-2 px-4 py-2.5 font-bold ${b.entete}`}>
                     <span>{b.icone}</span>
-                    <span className="flex-1">{b.titre}</span>
+                    <span className="flex-1">{tr(b.titre)}</span>
                     <span className="text-xs font-semibold opacity-70">{liste.length}</span>
                   </div>
 
                   {liste.length === 0 ? (
-                    <p className="px-4 py-4 text-sm text-gray-400">{b.vide}</p>
+                    <p className="px-4 py-4 text-sm text-gray-400">{tr(b.vide)}</p>
                   ) : (
                     <ul className="divide-y divide-gray-100 dark:divide-gray-700">
                       {liste.map((n) => (

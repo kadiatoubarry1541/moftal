@@ -1,4 +1,5 @@
-﻿import { useState, useEffect } from "react";
+﻿import { trHors } from "../i18n/traduction";
+import { useState, useEffect } from "react";
 import { useTraduction } from "../i18n/traduction";
 import { useNavigate } from "react-router-dom";
 import { getSessionUser, isAdmin } from "../utils/auth";
@@ -70,7 +71,7 @@ export default function Quartier() {
         alert(tr("Responsables du quartier mis à jour avec succès !"));
       } else {
         const err = await res.json();
-        alert(err.message || "Erreur lors de la mise à jour.");
+        alert(trHors(err.message || "Erreur lors de la mise à jour."));
       }
     } catch {
       alert(tr("Erreur réseau. Veuillez réessayer."));
@@ -109,7 +110,7 @@ export default function Quartier() {
         </p>
         <div className="mt-4 inline-flex items-center gap-2 bg-white/20 rounded-full px-4 py-1.5 text-sm font-medium">
           <span>📍</span>
-          <span>{quartierNom || "Quartier non défini"}</span>
+          <span>{quartierNom || trHors("Quartier non défini")}</span>
         </div>
       </div>
 

@@ -1,3 +1,4 @@
+import { trHors } from "../../i18n/traduction";
 import { useTraduction } from "../../i18n/traduction";
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
@@ -136,10 +137,10 @@ export function DeceasedWrittenForm() {
       const result = await res.json()
 
       if (result.success) {
-        alert(`✅ Défunt enregistré avec succès !\n\nNuméroHD attribué automatiquement : ${result.numeroHD}\n\nIl apparaîtra dans l'arbre généalogique familial.`)
+        alert(trHors("✅ Défunt enregistré avec succès !\n\nNuméroHD attribué automatiquement : {numero}\n\nIl apparaîtra dans l'arbre généalogique familial.", { numero: result.numeroHD }))
         navigate('/famille/moi/arbre')
       } else {
-        alert(`Erreur : ${result.message || 'Impossible d\'enregistrer le défunt.'}`)
+        alert(trHors(result.message || "Impossible d'enregistrer le défunt."))
       }
     } catch {
       alert(tr("Erreur de connexion au serveur. Vérifiez votre connexion."))

@@ -1,3 +1,4 @@
+import { trHors } from "../i18n/traduction";
 import { useTraduction } from "../i18n/traduction";
 import BoutonRetour from '../components/BoutonRetour';
 import { useState, useEffect } from 'react';
@@ -182,7 +183,7 @@ export default function Science() {
         });
       } else {
         const data = await response.json();
-        alert(data.message || 'Erreur lors de l\'octroi de permission');
+        alert(trHors(data.message || 'Erreur lors de l\'octroi de permission'));
       }
     } catch (error) {
       console.error('Erreur:', error);
@@ -265,7 +266,7 @@ export default function Science() {
     }
     
     if ((newPost.type === 'image' || newPost.type === 'video' || newPost.type === 'audio') && !fileToUse) {
-      alert(`Veuillez sélectionner ou capturer un fichier ${newPost.type === 'image' ? 'photo' : newPost.type === 'video' ? 'vidéo' : 'audio'}`);
+      alert(trHors('Veuillez choisir ou prendre une photo, une vidéo ou un audio.'));
       return;
     }
 
@@ -317,11 +318,11 @@ export default function Science() {
         loadPosts();
       } else {
         console.error('Erreur réponse:', responseData);
-        alert(responseData.message || 'Erreur lors de la création du post');
+        alert(trHors(responseData.message || 'Erreur lors de la création du post'));
       }
     } catch (error) {
       console.error('Erreur lors de la création:', error);
-      alert(`Erreur lors de la création du post: ${error instanceof Error ? error.message : 'Erreur inconnue'}`);
+      alert(error instanceof Error && error.message ? trHors(error.message) : trHors('Erreur lors de la création du post'));
     }
   };
 

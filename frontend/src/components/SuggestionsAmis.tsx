@@ -1,3 +1,4 @@
+import { trHors } from "../i18n/traduction";
 import { useCallback, useEffect, useState } from "react";
 import { getPhotoUrl } from "../utils/auth";
 import { useTraduction } from "../i18n/traduction";
@@ -35,11 +36,11 @@ export default function SuggestionsAmis() {
         headers: { Authorization: `Bearer ${token}` },
       });
       const data = await res.json().catch(() => ({}));
-      if (!res.ok || !data.success) throw new Error(data.message || "Erreur");
+      if (!res.ok || !data.success) throw new Error(trHors(data.message || "Erreur"));
       setSuggestions((prev) => (offset === 0 ? data.suggestions : [...prev, ...data.suggestions]));
       setHasMore(Boolean(data.hasMore));
     } catch {
-      setErreur("Impossible de charger les membres. Vérifiez votre connexion.");
+      setErreur(trHors("Impossible de charger les membres. Vérifiez votre connexion."));
     } finally {
       setChargement(false);
     }

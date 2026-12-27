@@ -1,3 +1,4 @@
+import { trHors } from "../i18n/traduction";
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { useNavigate } from "react-router-dom";
 import { config } from "../config/api";
@@ -30,7 +31,7 @@ export default function PersonnesAAider({ admin = false }: { admin?: boolean }) 
       method, headers: { Authorization: `Bearer ${localStorage.getItem("token")}`, "Content-Type": "application/json" }, body: corps ? JSON.stringify(corps) : undefined,
     });
     const d = await r.json().catch(() => ({}));
-    if (!r.ok || !d.success) throw new Error(d.message || "Erreur de connexion. Réessayez.");
+    if (!r.ok || !d.success) throw new Error(trHors(d.message || "Erreur de connexion. Réessayez."));
     return d;
   }, [admin]);
   const charger = useCallback(() => appeler("pauvres").then((d) => { setListe(d.personnes); setGroupes(d.groupes || []); }).catch((e) => setMessage({ ok: false, texte: e.message })), [appeler]);

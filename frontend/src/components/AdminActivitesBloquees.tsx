@@ -1,3 +1,4 @@
+import { trHors } from "../i18n/traduction";
 import { useTraduction } from "../i18n/traduction";
 import { useCallback, useEffect, useState } from "react";
 import { config } from "../config/api";
@@ -43,7 +44,7 @@ export default function AdminActivitesBloquees() {
       if (d.success) { setPersonne(d.personne); setSesBloquees(d.bloquees || []); }
       else { setPersonne(null); setMessage(d.message || "Introuvable."); }
     } catch {
-      setMessage("Le serveur ne répond pas.");
+      setMessage(trHors("Le serveur ne répond pas."));
     } finally { setEnCours(false); }
   };
 
@@ -60,13 +61,13 @@ export default function AdminActivitesBloquees() {
         method: "POST", headers: entetes(), body: JSON.stringify({ numeroH: nh, activite, raison }),
       });
       const d = await r.json().catch((): null => null);
-      setMessage(d?.message || (r.ok ? "Fait." : "Erreur."));
+      setMessage(trHors(d?.message || (r.ok ? "Fait." : "Erreur.")));
       if (d?.success) {
         await chargerToutes();
         if (personne && personne.numeroH === nh) await chercher(nh);
       }
     } catch {
-      setMessage("Connexion coupée : rien n'a été enregistré.");
+      setMessage(trHors("Connexion coupée : rien n'a été enregistré."));
     } finally { setEnCours(false); }
   };
 

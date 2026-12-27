@@ -1,3 +1,4 @@
+import { trHors } from "../i18n/traduction";
 import MediasPublics from "./MediasPublics";
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
@@ -59,7 +60,7 @@ export default function VitrineSimple({ tenantCode, modele: m }: { tenantCode: s
     ]).then(([t, d]) => {
       if (t.success) setPro(t.tenant); else setErreur((t.message || m.introuvable));
       if (d.success) setData(d);
-    }).catch(() => setErreur(("Impossible de charger cette page. Vérifiez votre connexion.")))
+    }).catch(() => setErreur(trHors("Impossible de charger cette page. Vérifiez votre connexion.")))
       .finally(() => setChargement(false));
   }, [tenantCode, m.type, m.introuvable]);
 

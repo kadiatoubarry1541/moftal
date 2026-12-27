@@ -1,3 +1,4 @@
+import { trHors } from "../i18n/traduction";
 import { legendeMedia } from '../utils/ecrire'
 import { useTraduction } from "../i18n/traduction";
 import { voirDernierMessage } from "../utils/dernierMessage";
@@ -101,7 +102,7 @@ export function FriendChat({ linkId, myNumeroH, partnerLabel }: Props) {
         setNewMessage('')
         setTimeout(scrollToBottom, 100)
       } else {
-        alert(data.message || 'Erreur lors de l\'envoi du message')
+        alert(trHors(data.message || 'Erreur lors de l\'envoi du message'))
       }
     } catch {
       alert(tr("Erreur de connexion au serveur"))
@@ -123,7 +124,7 @@ export function FriendChat({ linkId, myNumeroH, partnerLabel }: Props) {
         // Un vocal enregistré sur Android (webm) n'annonce pas sa durée (Infinity) :
         // le micro l'a déjà limité à 30 s, on l'accepte. Petite marge pour l'envoi automatique à 30 s.
         if (Number.isFinite(el.duration) && el.duration > 31) {
-          alert(`⏱️ Durée maximale : 30 secondes.\nVotre fichier dure ${Math.round(el.duration)}s.`)
+          alert(trHors("⏱️ Durée maximale : 30 secondes.\nVotre fichier dure {n}s.", { n: Math.round(el.duration) }))
           resolve(false)
         } else {
           resolve(true)
@@ -152,7 +153,7 @@ export function FriendChat({ linkId, myNumeroH, partnerLabel }: Props) {
         setMessages(prev => prev.find(m => m.id === data.message.id) ? prev : [...prev, data.message])
         setTimeout(scrollToBottom, 100)
       } else {
-        alert(data.message || 'Erreur envoi média')
+        alert(trHors(data.message || 'Erreur envoi média'))
       }
     } catch {
       alert(tr("Erreur de connexion au serveur"))

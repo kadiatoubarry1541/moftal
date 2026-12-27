@@ -1,4 +1,5 @@
-﻿import { useState, useEffect } from "react";
+﻿import { trHors } from "../i18n/traduction";
+import { useState, useEffect } from "react";
 import BoutonRetour from "../components/BoutonRetour";
 import { useNavigate, useParams } from "react-router-dom";
 import { config } from "../config/api";
@@ -273,7 +274,7 @@ export default function ReseauPro() {
       const r = await fetch(`${BASE}/${type}/register`, { method: "POST", headers: auth(), body: JSON.stringify(pForm) });
       const d = await r.json().catch(() => ({}));
       if (r.ok && d.success) { setProfile(d.profile); setEditMode(false); }
-      else alert(d.message || "Le profil n'a pas été enregistré. Réessayez.");
+      else alert(trHors(d.message || "Le profil n'a pas été enregistré. Réessayez."));
     } catch {
       alert(tr("Le profil n'a pas été enregistré : vérifiez votre connexion."));
     } finally {
@@ -285,7 +286,7 @@ export default function ReseauPro() {
     try {
       const r = await fetch(`${BASE}/${type}/connect/${fromNh}/accept`, { method: "PUT", headers: auth() });
       const d = await r.json().catch(() => ({}));
-      if (!r.ok || d.success === false) alert(d.message || "La connexion n'a pas été acceptée. Réessayez.");
+      if (!r.ok || d.success === false) alert(trHors(d.message || "La connexion n'a pas été acceptée. Réessayez."));
     } catch {
       alert(tr("La connexion n'a pas été acceptée : vérifiez votre connexion."));
     }
@@ -298,9 +299,9 @@ export default function ReseauPro() {
     try {
       const r = await fetch(`${BASE}/${type}/announcement`, { method: "POST", headers: auth(), body: JSON.stringify(aForm) });
       const d = await r.json();
-      if (!d.success) { alert(d.message || "L'annonce n'a pas été enregistrée. Réessayez."); return; }
+      if (!d.success) { alert(trHors(d.message || "L'annonce n'a pas été enregistrée. Réessayez.")); return; }
       const s = await (await fetch(`${BASE}/${type}/announcement/${d.announcement.id}/send`, { method: "POST", headers: auth() })).json();
-      if (s.success === false) { alert(s.message || "L'annonce est enregistrée, mais elle n'a pas pu être envoyée."); return; }
+      if (s.success === false) { alert(trHors(s.message || "L'annonce est enregistrée, mais elle n'a pas pu être envoyée.")); return; }
       setShowForm(false);
       setAForm({ titre: "", contenu: "", date_annonce: new Date().toISOString().slice(0, 10) });
       alert(tr("Envoyé à {n} membre(s).", { n: s.nb_notifies || 0 }));

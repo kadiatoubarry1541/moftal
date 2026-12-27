@@ -1,3 +1,4 @@
+import { trHors } from "../i18n/traduction";
 import PresenterPersonne from "../components/PresenterPersonne";
 import { useState, useEffect } from 'react';
 import { useTraduction } from "../i18n/traduction";
@@ -90,7 +91,7 @@ export default function CompteFamille() {
       });
       const d = await r.json();
       if (!d.success) {
-        setMsgErreur(d.message || 'Erreur lors du chargement.');
+        setMsgErreur(trHors(d.message || 'Erreur lors du chargement.'));
         return d;
       }
       setNbMembres(d.nbMembres || 0);
@@ -106,7 +107,7 @@ export default function CompteFamille() {
       }
       return d;
     } catch {
-      setMsgErreur('Impossible de contacter le serveur.');
+      setMsgErreur(trHors('Impossible de contacter le serveur.'));
     } finally {
       setLoading(false);
     }
@@ -689,7 +690,7 @@ export default function CompteFamille() {
                       <div className="text-2xl">{t.type === 'depot' ? '⬆️' : '⬇️'}</div>
                       <div className="flex-1">
                         <div className="flex items-center justify-between">
-                          <span className="font-semibold text-gray-900 text-sm">{TYPE_MAP[t.type] || t.type}</span>
+                          <span className="font-semibold text-gray-900 text-sm">{tr(TYPE_MAP[t.type] || t.type)}</span>
                           <span className={`font-black text-sm ${t.type === 'depot' ? 'text-green-600' : 'text-red-500'}`}>
                             {t.type === 'depot' ? '+' : '-'}{formaterMontant(t.montant, devise)}
                           </span>

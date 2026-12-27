@@ -1,4 +1,5 @@
-﻿import { apercuFichier, apercuPhoto } from "../utils/apercuFichier";
+﻿import { trHors } from "../i18n/traduction";
+import { apercuFichier, apercuPhoto } from "../utils/apercuFichier";
 import { TYPE_LABELS, nomSecteur } from "../utils/typesPro";
 import { useTraduction } from "../i18n/traduction";
 import { useState, useEffect, useRef, useCallback } from "react";
@@ -550,7 +551,7 @@ function SubscriptionPaymentWall({
                 : FEATURES_VISIBILITE).map(f => (
                 <div key={f} className="flex items-start gap-2 text-xs text-gray-700 dark:text-gray-300">
                   <span className="text-blue-500 mt-0.5 flex-shrink-0">✓</span>
-                  <span>{f}</span>
+                  <span>{tr(f)}</span>
                 </div>
               ))}
             </div>
@@ -571,7 +572,7 @@ function SubscriptionPaymentWall({
                 >
                   <div>
                     <span className="font-bold text-sm text-gray-900 dark:text-gray-100">{tr(opt.label)}</span>
-                    <span className="ml-2 text-xs text-gray-500 dark:text-gray-400">{opt.sub}</span>
+                    <span className="ml-2 text-xs text-gray-500 dark:text-gray-400">{tr(opt.sub)}</span>
                   </div>
                   <div className="flex items-center gap-2 flex-shrink-0">
                     {opt.badge && (
@@ -861,10 +862,10 @@ export default function EspacePro() {
         setShowAddMember(false);
         loadMembers();
       } else {
-        setMemberMsg(data.message || "Impossible d'ajouter cette personne.");
+        setMemberMsg(trHors(data.message || "Impossible d'ajouter cette personne."));
       }
     } catch {
-      setMemberMsg('Erreur réseau. Vérifiez votre connexion.');
+      setMemberMsg(trHors('Erreur réseau. Vérifiez votre connexion.'));
     }
   };
 
@@ -880,7 +881,7 @@ export default function EspacePro() {
       if (res.ok && data.success) {
         loadMembers();
       } else {
-        alert(data.message || "Cette personne n'a pas pu être retirée. Réessayez.");
+        alert(trHors(data.message || "Cette personne n'a pas pu être retirée. Réessayez."));
       }
     } catch { alert(tr("Erreur de connexion : rien n'a été modifié. Réessayez.")); }
   };
@@ -909,10 +910,10 @@ export default function EspacePro() {
       const data = await res.json();
       if (data.success) {
         setAccount(prev => prev ? { ...prev, ...vitrineInfo } : prev);
-        setVitrineSuccess('✅ Informations publiées sur votre vitrine !');
+        setVitrineSuccess(trHors('✅ Informations publiées sur votre vitrine !'));
         setTimeout(() => setVitrineSuccess(''), 4000);
       } else {
-        alert(data.message || "Les informations n'ont pas pu être enregistrées.");
+        alert(trHors(data.message || "Les informations n'ont pas pu être enregistrées."));
       }
     } catch { alert(tr("Erreur de connexion : rien n'a été enregistré. Réessayez.")); } finally { setVitrineSaving(false); }
   };
@@ -932,7 +933,7 @@ export default function EspacePro() {
         setServicesSuccess(true);
         setTimeout(() => setServicesSuccess(false), 3500);
       } else {
-        alert(data.message || "Les services n'ont pas pu être enregistrés.");
+        alert(trHors(data.message || "Les services n'ont pas pu être enregistrés."));
       }
     } catch { alert(tr("Erreur de connexion : rien n'a été enregistré. Réessayez.")); } finally { setServicesSaving(false); }
   };
@@ -954,7 +955,7 @@ export default function EspacePro() {
         setPubSuccess(true);
         setTimeout(() => setPubSuccess(false), 3000);
       } else {
-        alert(data.message || "La publication n'a pas pu être enregistrée.");
+        alert(trHors(data.message || "La publication n'a pas pu être enregistrée."));
       }
     } catch { alert(tr("Erreur de connexion : rien n'a été publié. Réessayez.")); } finally { setPubSaving(false); }
   };
@@ -971,7 +972,7 @@ export default function EspacePro() {
       if (res.ok && data.success) {
         setPublications(prev => prev.filter(p => p.id !== pubId));
       } else {
-        alert(data.message || "La publication n'a pas pu être supprimée.");
+        alert(trHors(data.message || "La publication n'a pas pu être supprimée."));
       }
     } catch { alert(tr("Erreur de connexion : rien n'a été supprimé. Réessayez.")); }
   };
@@ -1037,8 +1038,8 @@ export default function EspacePro() {
   const soumettreRetrait = async () => {
     if (!account) return;
     const montant = parseInt(retraitMontant);
-    if (!montant || montant < 1_000_000) return setRetraitMsg('Montant minimum : 1 000 000 GNF');
-    if (!retraitCoord) return setRetraitMsg('Indiquez vos coordonnées de paiement (Orange Money...)');
+    if (!montant || montant < 1_000_000) return setRetraitMsg(trHors('Montant minimum : 1 000 000 GNF'));
+    if (!retraitCoord) return setRetraitMsg(trHors('Indiquez vos coordonnées de paiement (Orange Money...)'));
     setRetraitLoading(true);
     setRetraitMsg('');
     try {
@@ -1098,7 +1099,7 @@ export default function EspacePro() {
         }
         return true;
       }
-      alert(data.message || "Le rendez-vous n'a pas pu être accepté. Réessayez.");
+      alert(trHors(data.message || "Le rendez-vous n'a pas pu être accepté. Réessayez."));
       return false;
     } catch (err) {
       console.error(err);
@@ -1125,7 +1126,7 @@ export default function EspacePro() {
         setRejectId(null);
         setRejectReason("");
       } else {
-        alert(data.message || "Le refus n'a pas pu être enregistré.");
+        alert(trHors(data.message || "Le refus n'a pas pu être enregistré."));
       }
     } catch (err) {
       console.error(err);
@@ -1195,7 +1196,7 @@ export default function EspacePro() {
         setLogoSuccess(true);
         setTimeout(() => setLogoSuccess(false), 3500);
       } else {
-        alert(data.message || "Le logo n'a pas pu être enregistré.");
+        alert(trHors(data.message || "Le logo n'a pas pu être enregistré."));
       }
     } catch {
       alert(tr("Erreur de connexion : le logo n'a pas été enregistré."));
@@ -1228,7 +1229,7 @@ export default function EspacePro() {
         setAccount(prev => prev ? { ...prev, services: updatedItems } : prev);
         return true;
       }
-      alert(data.message || "Le menu n'a pas pu être enregistré.");
+      alert(trHors(data.message || "Le menu n'a pas pu être enregistré."));
       return false;
     } catch (err) {
       console.error(err);
@@ -1275,7 +1276,7 @@ export default function EspacePro() {
         setShowPublishCourse(false);
         setNewCourseData({ title: '', description: '', type: 'audio', category: '', mediaFile: null });
       } else {
-        alert((await res.json().catch((): null => null))?.message || "Erreur lors de la publication");
+        alert(trHors((await res.json().catch((): null => null))?.message || "Erreur lors de la publication"));
       }
     } catch (err) { console.error(err); alert(tr("Connexion impossible : rien n'a été enregistré. Réessayez.")); }
     finally { setCourseSaving(false); }
@@ -1420,7 +1421,7 @@ export default function EspacePro() {
             <div className="flex-1 min-w-0">
               <h1 className="text-xl sm:text-2xl font-bold leading-tight">{account.name}</h1>
               <p className="text-white/75 text-sm mt-1">{tr(typeInfo.label)} · {account.city}{account.country ? `, ${account.country}` : ""}</p>
-              <p className="text-white/60 text-xs mt-1">{svc.welcomeMsg}</p>
+              <p className="text-white/60 text-xs mt-1">{tr(svc.welcomeMsg)}</p>
               {account.status === "approved" && (
                 <span className="inline-flex items-center gap-1 mt-2 text-xs bg-white/20 px-2.5 py-0.5 rounded-full font-medium">
                   {tr("✓ Compte vérifié")}
@@ -2156,7 +2157,7 @@ export default function EspacePro() {
           <div className="space-y-4">
             <div className="flex items-center justify-between flex-wrap gap-3">
               <div>
-                <h2 className="font-bold text-gray-900 dark:text-gray-100">{memberLabel.tab}</h2>
+                <h2 className="font-bold text-gray-900 dark:text-gray-100">{tr(memberLabel.tab)}</h2>
                 <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">
                   {tr("Ajoutez les personnes qui ont accès à votre espace — par NuméroH, téléphone ou QR Code.")}
                 </p>
@@ -2193,7 +2194,7 @@ export default function EspacePro() {
             ) : members.length === 0 ? (
               <div className="text-center py-16">
                 <div className="text-5xl mb-3">👥</div>
-                <p className="text-gray-500 dark:text-gray-400">{memberLabel.empty}</p>
+                <p className="text-gray-500 dark:text-gray-400">{tr(memberLabel.empty)}</p>
               </div>
             ) : (
               <div className="space-y-2">
@@ -2251,7 +2252,7 @@ export default function EspacePro() {
                     { key: 'email' as const, label: 'Email', placeholder: 'Ex : contact@etablissement.com' },
                     { key: 'address' as const, label: 'Adresse (quartier)', placeholder: 'Ex : quartier Almamya' },
                     { key: 'city' as const, label: 'Ville', placeholder: 'Ex : Conakry' },
-                    { key: 'country' as const, label: 'Pays', placeholder: 'Ex : Guinée' },
+                    { key: 'country' as const, label: 'Pays', placeholder: tr('Ex : Guinée') },
                   ].map(f => (
                     <div key={f.key}>
                       <label className="block text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-1">{tr(f.label)}</label>
@@ -2711,7 +2712,7 @@ export default function EspacePro() {
                     {
                       label: "Statut",
                       value: account.status === "approved"
-                        ? "✅ Vérifié et actif"
+                        ? tr("✅ Vérifié et actif")
                         : account.status === "pending"
                         ? "⏳ En attente de vérification"
                         : "❌ " + account.status,

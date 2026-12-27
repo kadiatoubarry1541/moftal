@@ -1,4 +1,5 @@
-﻿import { useState, useEffect, useMemo } from 'react';
+﻿import { trHors } from "../i18n/traduction";
+import { useState, useEffect, useMemo } from 'react';
 import BoutonRetour from '../components/BoutonRetour';
 import { useNavigate } from 'react-router-dom';
 import { config } from '../config/api';
@@ -287,9 +288,9 @@ export default function EchangeSecondaire() {
       } else {
         const errData = await response.json().catch(() => ({}));
         if (response.status === 403) {
-          alert("⛔ " + (errData.message || "Votre compte vendeur Moftal (secteur Mode & Beauté) doit être approuvé par un administrateur avant de pouvoir publier."));
+          alert("⛔ " + (trHors(errData.message || "Votre compte vendeur Moftal (secteur Mode & Beauté) doit être approuvé par un administrateur avant de pouvoir publier.")));
         } else {
-          alert("Erreur lors de la création du produit : " + (errData.message || response.status));
+          alert(trHors("Erreur lors de la création du produit :") + " " + trHors(String(errData.message || response.status)));
         }
       }
     } catch (error) {

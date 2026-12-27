@@ -1,3 +1,4 @@
+import { trHors } from "../i18n/traduction";
 import { useEffect, useMemo, useState } from 'react'
 import AvatarPersonne from './AvatarPersonne'
 import LienBadge from './LienBadge'
@@ -37,11 +38,11 @@ export default function PartagerInfo({ type, card, texte, onFermer }: { type: st
 
   useEffect(() => {
     const token = localStorage.getItem('token')
-    if (!token) { setErreur('Connectez-vous pour envoyer.'); return }
+    if (!token) { setErreur(trHors('Connectez-vous pour envoyer.')); return }
     fetch(`${API_BASE}/api/partages/destinations`, { headers: { Authorization: `Bearer ${token}` } })
       .then(r => r.json())
-      .then(d => { if (d.success) setDest(d); else setErreur(d.message || 'Erreur serveur') })
-      .catch(() => setErreur('Erreur réseau. Vérifiez votre connexion et réessayez.'))
+      .then(d => { if (d.success) setDest(d); else setErreur(trHors(d.message || 'Erreur serveur')) })
+      .catch(() => setErreur(trHors('Erreur réseau. Vérifiez votre connexion et réessayez.')))
   }, [])
 
   const basculer = (cle: string) => setChoix(prev => {
@@ -68,9 +69,9 @@ export default function PartagerInfo({ type, card, texte, onFermer }: { type: st
       })
       const d = await res.json().catch(() => ({}))
       if (res.ok && d.success) setResultat({ envoyes: d.envoyes, echecs: d.echecs || [] })
-      else setErreur(d.message || "L'information n'a pas été envoyée. Réessayez.")
+      else setErreur(trHors(d.message || "L'information n'a pas été envoyée. Réessayez."))
     } catch {
-      setErreur('Erreur réseau. Vérifiez votre connexion et réessayez.')
+      setErreur(trHors('Erreur réseau. Vérifiez votre connexion et réessayez.'))
     } finally {
       setEnvoi(false)
     }

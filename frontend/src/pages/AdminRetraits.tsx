@@ -1,3 +1,4 @@
+import { trHors } from "../i18n/traduction";
 import { useTraduction } from "../i18n/traduction";
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
@@ -72,10 +73,10 @@ export default function AdminRetraits() {
         setMessage({ type: "ok", texte: data.message });
         charger();
       } else {
-        setMessage({ type: "err", texte: data.message || "Erreur lors de la validation." });
+        setMessage({ type: "err", texte: trHors(data.message || "Erreur lors de la validation.") });
       }
     } catch {
-      setMessage({ type: "err", texte: "Erreur réseau." });
+      setMessage({ type: "err", texte: trHors("Erreur réseau.") });
     }
     setActionLoading(null);
   }
@@ -96,10 +97,10 @@ export default function AdminRetraits() {
         setRaisonRejet("");
         charger();
       } else {
-        setMessage({ type: "err", texte: data.message || "Erreur." });
+        setMessage({ type: "err", texte: trHors(data.message || "Erreur.") });
       }
     } catch {
-      setMessage({ type: "err", texte: "Erreur réseau." });
+      setMessage({ type: "err", texte: trHors("Erreur réseau.") });
     }
     setActionLoading(null);
   }

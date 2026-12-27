@@ -48,7 +48,7 @@ export default function EspaceParentEcole({ mode }: Props) {
     fetch(`${config.API_BASE_URL}/${apiName}/${tenantCode}/my-access${qs}`, { headers: auth() })
       .then(async r => {
         const d = await r.json().catch(() => ({}));
-        if (!r.ok || d.success === false) { setError(d.message || "Accès refusé."); return; }
+        if (!r.ok || d.success === false) { setError(trHors(d.message || "Accès refusé.")); return; }
         setData(d);
       })
       .catch(e => setError(trHors("Impossible de joindre le serveur : {erreur}", { erreur: String(e?.message || e) })))
@@ -146,7 +146,7 @@ export default function EspaceParentEcole({ mode }: Props) {
       <style>{`@keyframes fadeIn{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:translateY(0)}}`}</style>
       {toast && (
         <div style={{ position: "fixed", top: 20, insetInlineEnd: 20, zIndex: 9999, padding: "12px 20px", borderRadius: 10, background: toast.ok ? color : "#ef4444", color: "white", fontSize: 13, fontWeight: 600, boxShadow: "0 4px 20px rgba(0,0,0,0.15)", animation: "fadeIn 0.2s ease" }}>
-          {toast.ok ? "✓ " : "⚠ "}{toast.msg}
+          {toast.ok ? "✓ " : "⚠ "}{tr(toast.msg)}
         </div>
       )}
       <BarreAppMembre mode={mode} tenantCode={tenantCode || ""} nom={data.tenant?.name} logoUrl={data.tenant?.logo_url} actif="parent" />

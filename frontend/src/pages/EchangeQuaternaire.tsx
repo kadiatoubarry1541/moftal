@@ -1,3 +1,4 @@
+import { trHors } from "../i18n/traduction";
 import BoutonRetour from '../components/BoutonRetour';
 import { useState, useEffect, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
@@ -195,9 +196,9 @@ export default function EchangeQuaternaire() {
       } else {
         const errData = await res.json().catch(() => ({}));
         if (res.status === 403) {
-          alert("⛔ " + (errData.message || "Votre compte vendeur Moftal (secteur Technologie & Véhicules) doit être approuvé par un administrateur avant de pouvoir publier."));
+          alert("⛔ " + (trHors(errData.message || "Votre compte vendeur Moftal (secteur Technologie & Véhicules) doit être approuvé par un administrateur avant de pouvoir publier.")));
         } else {
-          alert("Erreur lors de la publication de l'annonce : " + (errData.message || res.status));
+          alert(trHors("Erreur lors de la publication de l'annonce :") + " " + trHors(String(errData.message || res.status)));
         }
       }
     } catch {

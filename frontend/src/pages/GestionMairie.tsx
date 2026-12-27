@@ -165,15 +165,15 @@ export default function GestionMairie() {
 
   const fetchTenant = useCallback(async () => {
     const { status, d } = await appeler(`${BASE(tenantCode!)}/info`, { headers: auth() });
-    if (status === 403 || status === 402) { setAccesRefuse(d.message || "Accès refusé à cet espace mairie."); return; }
-    if (d.success) { setTenant(d.tenant); setSettingsForm({ name: d.tenant.name, address: d.tenant.address || "", phone: d.tenant.phone || "", email: d.tenant.email || "", description: d.tenant.description || "", logo_url: d.tenant.logo_url || "" }); } else showToast(d.message || "Impossible de charger les informations de la mairie.", false);
+    if (status === 403 || status === 402) { setAccesRefuse(trHors(d.message || "Accès refusé à cet espace mairie.")); return; }
+    if (d.success) { setTenant(d.tenant); setSettingsForm({ name: d.tenant.name, address: d.tenant.address || "", phone: d.tenant.phone || "", email: d.tenant.email || "", description: d.tenant.description || "", logo_url: d.tenant.logo_url || "" }); } else showToast(trHors(d.message || "Impossible de charger les informations de la mairie."), false);
   }, [tenantCode]);
 
   const fetchDashboard = useCallback(async () => {
     try {
       const { status, d } = await appeler(`${BASE(tenantCode!)}/dashboard`, { headers: auth() });
-      if (status === 403 || status === 402) { setAccesRefuse(d.message || "Accès refusé à cet espace mairie."); return; }
-      if (d.success) { setStats(d.stats); setRecentMariages(d.recentMariages || []); } else showToast(d.message || "Impossible de charger le tableau de bord.", false);
+      if (status === 403 || status === 402) { setAccesRefuse(trHors(d.message || "Accès refusé à cet espace mairie.")); return; }
+      if (d.success) { setStats(d.stats); setRecentMariages(d.recentMariages || []); } else showToast(trHors(d.message || "Impossible de charger le tableau de bord."), false);
     } finally {
       setLoading(false);
     }
@@ -184,7 +184,7 @@ export default function GestionMairie() {
     if (mariageSearch) params.set("search", mariageSearch);
     if (mariageStatut) params.set("statut", mariageStatut);
     const { d } = await appeler(`${BASE(tenantCode!)}/mariages?${params}`, { headers: auth() });
-    if (d.success) setMariages(d.mariages); else showToast(d.message || "Impossible de charger la liste.", false);
+    if (d.success) setMariages(d.mariages); else showToast(trHors(d.message || "Impossible de charger la liste."), false);
   }, [tenantCode, mariageSearch, mariageStatut]);
 
   const fetchNaissances = useCallback(async () => {
@@ -192,7 +192,7 @@ export default function GestionMairie() {
     if (naissanceSearch) params.set("search", naissanceSearch);
     if (naissanceStatut) params.set("statut", naissanceStatut);
     const { d } = await appeler(`${BASE(tenantCode!)}/naissances?${params}`, { headers: auth() });
-    if (d.success) setNaissances(d.naissances); else showToast(d.message || "Impossible de charger la liste.", false);
+    if (d.success) setNaissances(d.naissances); else showToast(trHors(d.message || "Impossible de charger la liste."), false);
   }, [tenantCode, naissanceSearch, naissanceStatut]);
 
   const fetchDeces = useCallback(async () => {
@@ -200,7 +200,7 @@ export default function GestionMairie() {
     if (decesSearch) params.set("search", decesSearch);
     if (decesStatut) params.set("statut", decesStatut);
     const { d } = await appeler(`${BASE(tenantCode!)}/deces?${params}`, { headers: auth() });
-    if (d.success) setDeces(d.deces); else showToast(d.message || "Impossible de charger la liste.", false);
+    if (d.success) setDeces(d.deces); else showToast(trHors(d.message || "Impossible de charger la liste."), false);
   }, [tenantCode, decesSearch, decesStatut]);
 
   const fetchResidences = useCallback(async () => {
@@ -208,17 +208,17 @@ export default function GestionMairie() {
     if (residenceSearch) params.set("search", residenceSearch);
     if (residenceStatut) params.set("statut", residenceStatut);
     const { d } = await appeler(`${BASE(tenantCode!)}/residences?${params}`, { headers: auth() });
-    if (d.success) setResidences(d.residences); else showToast(d.message || "Impossible de charger la liste.", false);
+    if (d.success) setResidences(d.residences); else showToast(trHors(d.message || "Impossible de charger la liste."), false);
   }, [tenantCode, residenceSearch, residenceStatut]);
 
   const fetchChefsQuartier = useCallback(async () => {
     const { d } = await appeler(`${BASE(tenantCode!)}/chefs-quartier`, { headers: auth() });
-    if (d.success) setChefsQuartier(d.chefs); else showToast(d.message || "Impossible de charger la liste.", false);
+    if (d.success) setChefsQuartier(d.chefs); else showToast(trHors(d.message || "Impossible de charger la liste."), false);
   }, [tenantCode]);
 
   const fetchAgents = useCallback(async () => {
     const { d } = await appeler(`${BASE(tenantCode!)}/agents`, { headers: auth() });
-    if (d.success) setAgents(d.agents); else showToast(d.message || "Impossible de charger la liste.", false);
+    if (d.success) setAgents(d.agents); else showToast(trHors(d.message || "Impossible de charger la liste."), false);
   }, [tenantCode]);
 
   useEffect(() => {
@@ -256,8 +256,8 @@ export default function GestionMairie() {
     const url = editingMariage ? `${BASE(tenantCode!)}/mariages/${editingMariage.id}` : `${BASE(tenantCode!)}/mariages`;
     const method = editingMariage ? "PUT" : "POST";
     const { d } = await appeler(url, { method, headers: auth(), body: JSON.stringify(mariageForm) });
-    if (d.success) { showToast(editingMariage ? "Dossier mis à jour" : "Dossier créé"); setShowMariageForm(false); fetchMariages(); fetchDashboard(); }
-    else showToast(d.message || "Erreur", false);
+    if (d.success) { showToast(editingMariage ? trHors("Dossier mis à jour") : trHors("Dossier créé")); setShowMariageForm(false); fetchMariages(); fetchDashboard(); }
+    else showToast(trHors(d.message || "Erreur"), false);
   };
 
   const changeStatutMariage = async (id: number, statut: string) => {
@@ -282,8 +282,8 @@ export default function GestionMairie() {
     const url = editingNaissance ? `${BASE(tenantCode!)}/naissances/${editingNaissance.id}` : `${BASE(tenantCode!)}/naissances`;
     const method = editingNaissance ? "PUT" : "POST";
     const { d } = await appeler(url, { method, headers: auth(), body: JSON.stringify(naissanceForm) });
-    if (d.success) { showToast(editingNaissance ? "Déclaration mise à jour" : "Déclaration enregistrée"); setShowNaissanceForm(false); fetchNaissances(); fetchDashboard(); }
-    else showToast(d.message || "Erreur", false);
+    if (d.success) { showToast(editingNaissance ? trHors("Déclaration mise à jour") : trHors("Déclaration enregistrée")); setShowNaissanceForm(false); fetchNaissances(); fetchDashboard(); }
+    else showToast(trHors(d.message || "Erreur"), false);
   };
 
   const changeStatutNaissance = async (id: number, statut: string) => {
@@ -308,8 +308,8 @@ export default function GestionMairie() {
     const url = editingDeces ? `${BASE(tenantCode!)}/deces/${editingDeces.id}` : `${BASE(tenantCode!)}/deces`;
     const method = editingDeces ? "PUT" : "POST";
     const { d } = await appeler(url, { method, headers: auth(), body: JSON.stringify(decesForm) });
-    if (d.success) { showToast(editingDeces ? "Déclaration mise à jour" : "Déclaration enregistrée"); setShowDecesForm(false); fetchDeces(); fetchDashboard(); }
-    else showToast(d.message || "Erreur", false);
+    if (d.success) { showToast(editingDeces ? trHors("Déclaration mise à jour") : trHors("Déclaration enregistrée")); setShowDecesForm(false); fetchDeces(); fetchDashboard(); }
+    else showToast(trHors(d.message || "Erreur"), false);
   };
 
   const changeStatutDeces = async (id: number, statut: string) => {
@@ -334,8 +334,8 @@ export default function GestionMairie() {
     const url = editingResidence ? `${BASE(tenantCode!)}/residences/${editingResidence.id}` : `${BASE(tenantCode!)}/residences`;
     const method = editingResidence ? "PUT" : "POST";
     const { d } = await appeler(url, { method, headers: auth(), body: JSON.stringify(residenceForm) });
-    if (d.success) { showToast(editingResidence ? "Dossier mis à jour" : "Demande enregistrée"); setShowResidenceForm(false); fetchResidences(); }
-    else showToast(d.message || "Erreur", false);
+    if (d.success) { showToast(editingResidence ? trHors("Dossier mis à jour") : trHors("Demande enregistrée")); setShowResidenceForm(false); fetchResidences(); }
+    else showToast(trHors(d.message || "Erreur"), false);
   };
 
   const changeStatutResidence = async (id: number, statut: string) => {
@@ -360,8 +360,8 @@ export default function GestionMairie() {
     const url = editingChef ? `${BASE(tenantCode!)}/chefs-quartier/${editingChef.id}` : `${BASE(tenantCode!)}/chefs-quartier`;
     const method = editingChef ? "PUT" : "POST";
     const { d } = await appeler(url, { method, headers: auth(), body: JSON.stringify(chefForm) });
-    if (d.success) { showToast(editingChef ? "Chef de quartier mis à jour" : "Chef de quartier ajouté"); setShowChefForm(false); fetchChefsQuartier(); }
-    else showToast(d.message || "Erreur", false);
+    if (d.success) { showToast(editingChef ? trHors("Chef de quartier mis à jour") : trHors("Chef de quartier ajouté")); setShowChefForm(false); fetchChefsQuartier(); }
+    else showToast(trHors(d.message || "Erreur"), false);
   };
 
   const deleteChef = async (id: number) => {
@@ -387,10 +387,10 @@ export default function GestionMairie() {
       method: "PATCH", headers: auth(), body: JSON.stringify(chefValidationForm)
     });
     if (d.success) {
-      showToast(chefValidationForm.valide ? "Validation enregistrée" : "Validation annulée");
+      showToast(chefValidationForm.valide ? trHors("Validation enregistrée") : trHors("Validation annulée"));
       setShowChefValidationModal(false);
       fetchResidences();
-    } else showToast(d.message || "Erreur", false);
+    } else showToast(trHors(d.message || "Erreur"), false);
   };
 
   // ── AGENT HANDLERS ────────────────────────────────────────────────────────
@@ -404,8 +404,8 @@ export default function GestionMairie() {
     const url = editingAgent ? `${BASE(tenantCode!)}/agents/${editingAgent.id}` : `${BASE(tenantCode!)}/agents`;
     const method = editingAgent ? "PUT" : "POST";
     const { d } = await appeler(url, { method, headers: auth(), body: JSON.stringify(agentForm) });
-    if (d.success) { showToast(editingAgent ? "Agent mis à jour" : "Agent ajouté"); setShowAgentForm(false); fetchAgents(); }
-    else showToast(d.message || "Erreur", false);
+    if (d.success) { showToast(editingAgent ? trHors("Agent mis à jour") : trHors("Agent ajouté")); setShowAgentForm(false); fetchAgents(); }
+    else showToast(trHors(d.message || "Erreur"), false);
   };
 
   const deleteAgent = async (id: number) => {
@@ -419,8 +419,8 @@ export default function GestionMairie() {
     setSavingSettings(true);
     try {
       const { d } = await appeler(`${BASE(tenantCode!)}/settings`, { method: "PUT", headers: auth(), body: JSON.stringify(settingsForm) });
-      if (d.success) { showToast("Paramètres sauvegardés"); setTenant(d.tenant); }
-      else showToast(d.message || "Erreur : rien n'a été enregistré", false);
+      if (d.success) { showToast(trHors("Paramètres sauvegardés")); setTenant(d.tenant); }
+      else showToast(trHors(d.message || "Erreur : rien n'a été enregistré"), false);
     } finally {
       setSavingSettings(false);
     }
@@ -1177,7 +1177,7 @@ export default function GestionMairie() {
       {/* Toast */}
       {toast && (
         <div style={{ position: "fixed", bottom: 24, right: 24, background: toast.ok ? "#0f4b0f" : "#dc2626", color: "#fff", padding: "12px 20px", borderRadius: 10, fontWeight: 600, fontSize: 13, zIndex: 9999, boxShadow: "0 4px 16px rgba(0,0,0,0.2)", animation: "fadeIn 0.2s ease" }}>
-          {toast.ok ? "✓" : "✗"} {toast.msg}
+          {toast.ok ? "✓" : "✗"} {tr(toast.msg)}
         </div>
       )}
 

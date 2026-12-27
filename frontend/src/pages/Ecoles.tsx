@@ -1,3 +1,4 @@
+import { trHors } from "../i18n/traduction";
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import InvitationConnexion from '../components/InvitationConnexion';
@@ -61,15 +62,15 @@ export default function Ecoles() {
       });
       const data = await res.json();
       if (data.success) {
-        setMessage({ text: data.message || 'École enregistrée avec succès.', ok: true });
+        setMessage({ text: trHors(data.message || 'École enregistrée avec succès.'), ok: true });
         setForm({ name: '', address: '', contact: '', description: '' });
         setShowForm(false);
         loadSchools();
       } else {
-        setMessage({ text: data.message || 'Erreur lors de l\'inscription.', ok: false });
+        setMessage({ text: trHors(data.message || 'Erreur lors de l\'inscription.'), ok: false });
       }
     } catch {
-      setMessage({ text: 'Erreur de connexion.', ok: false });
+      setMessage({ text: trHors('Erreur de connexion.'), ok: false });
     } finally {
       setFormLoading(false);
     }

@@ -19,6 +19,7 @@
 // relais tant qu'il n'y a pas de connexion.
 // ─────────────────────────────────────────────────────────────────────────────
 
+import { trHors } from "../i18n/traduction";
 import { exporterDonneesLocales, importerDonneesLocales, type DonneesLocales, type ResultatImport } from "./offlineSync";
 
 export const FORMAT_SAUVEGARDE = "moftal-sauvegarde-gestion";
@@ -99,10 +100,10 @@ export async function construireSauvegarde(base: string, etab: Sauvegarde["etabl
 
 export function lireContenu(texte: string, code: string): Sauvegarde {
   let d: { format?: unknown; etablissement?: { code?: unknown } } | null;
-  try { d = JSON.parse(texte); } catch { throw new Error("Ce fichier n'est pas une sauvegarde Moftal."); }
-  if (d?.format !== FORMAT_SAUVEGARDE) throw new Error("Ce fichier n'est pas une sauvegarde Moftal.");
+  try { d = JSON.parse(texte); } catch { throw new Error(trHors("Ce fichier n'est pas une sauvegarde Moftal.")); }
+  if (d?.format !== FORMAT_SAUVEGARDE) throw new Error(trHors("Ce fichier n'est pas une sauvegarde Moftal."));
   if (String(d.etablissement?.code || "").toLowerCase() !== String(code).toLowerCase()) {
-    throw new Error("Cette sauvegarde est celle d'un autre établissement.");
+    throw new Error(trHors("Cette sauvegarde est celle d'un autre établissement."));
   }
   return d as Sauvegarde;
 }

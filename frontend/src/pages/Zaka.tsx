@@ -1,3 +1,4 @@
+import { trHors } from "../i18n/traduction";
 import PresenterPersonne from "../components/PresenterPersonne";
 import { useTraduction } from "../i18n/traduction";
 import LectureCours, { type ContenuCours } from "../components/LectureCours";
@@ -511,7 +512,7 @@ export default function Zaka() {
         setRegistrationForm({ numeroH: '', motivation: '' });
         loadMyRegistrations();
       } else {
-        alert((await response.json().catch((): null => null))?.message || 'Erreur lors de l\'inscription');
+        alert(trHors((await response.json().catch((): null => null))?.message || 'Erreur lors de l\'inscription'));
       }
     } catch (error) {
       console.error('Erreur lors de l\'inscription:', error);
@@ -541,7 +542,7 @@ export default function Zaka() {
         setStageRequestForm({ numeroH: '', subject: '', message: '' });
         loadMyStageRequests();
       } else {
-        alert((await response.json().catch((): null => null))?.message || 'Erreur lors de l\'envoi de la demande');
+        alert(trHors((await response.json().catch((): null => null))?.message || 'Erreur lors de l\'envoi de la demande'));
       }
     } catch (error) {
       console.error('Erreur lors de l\'envoi de la demande:', error);

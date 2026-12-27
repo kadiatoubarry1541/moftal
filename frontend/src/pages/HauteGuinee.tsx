@@ -1,3 +1,4 @@
+import { trHors } from "../i18n/traduction";
 import { useTraduction } from "../i18n/traduction";
 import BoutonRetour from '../components/BoutonRetour';
 import PublicationsRegion from "../components/PublicationsRegion";
@@ -254,7 +255,7 @@ export default function HauteGuinee() {
         loadMessages();
       } else {
         const error = await response.json();
-        alert(error.message || 'Erreur lors de l\'envoi du message');
+        alert(trHors(error.message || 'Erreur lors de l\'envoi du message'));
       }
     } catch (error) {
       console.error('Erreur lors de l\'envoi du message:', error);
@@ -278,7 +279,7 @@ export default function HauteGuinee() {
         },
         body: JSON.stringify({ targetNumeroH: permissionNumeroH })
       });
-      if (!response.ok) throw new Error('Erreur');
+      if (!response.ok) throw new Error(trHors('Erreur'));
       
       alert(tr("Permission accordée avec succès"));
       setPermissionNumeroH('');
@@ -286,7 +287,7 @@ export default function HauteGuinee() {
       loadPermissions();
     } catch (error) {
       console.error('Erreur lors de l\'attribution de la permission:', error);
-      alert((error as Error).message || 'Erreur lors de l\'attribution de la permission');
+      alert(trHors((error as Error).message || 'Erreur lors de l\'attribution de la permission'));
     }
   };
 
@@ -304,13 +305,13 @@ export default function HauteGuinee() {
           'Content-Type': 'application/json'
         }
       });
-      if (!response.ok) throw new Error('Erreur');
+      if (!response.ok) throw new Error(trHors('Erreur'));
       
       alert(tr("Permission révoquée avec succès"));
       loadPermissions();
     } catch (error) {
       console.error('Erreur lors de la révocation de la permission:', error);
-      alert((error as Error).message || 'Erreur lors de la révocation de la permission');
+      alert(trHors((error as Error).message || 'Erreur lors de la révocation de la permission'));
     }
   };
 
@@ -335,7 +336,7 @@ export default function HauteGuinee() {
       const data = await response.json().catch(() => ({}));
       // Succès affiché seulement si le serveur a bien enregistré
       if (!response.ok || !data.success) {
-        throw new Error(data.message || 'Erreur lors de la création de l\'événement');
+        throw new Error(trHors(data.message || 'Erreur lors de la création de l\'événement'));
       }
       alert(tr("Événement créé avec succès !"));
       setPublications(n => n + 1);
@@ -344,7 +345,7 @@ export default function HauteGuinee() {
       loadGroups();
     } catch (error) {
       console.error('Erreur:', error);
-      alert((error as Error).message || 'Erreur lors de la création de l\'événement');
+      alert(trHors((error as Error).message || 'Erreur lors de la création de l\'événement'));
     }
   };
 
@@ -366,7 +367,7 @@ export default function HauteGuinee() {
       const data = await response.json().catch(() => ({}));
       // Succès affiché seulement si le serveur a bien enregistré
       if (!response.ok || !data.success) {
-        throw new Error(data.message || 'Erreur lors de la création de l\'annonce');
+        throw new Error(trHors(data.message || 'Erreur lors de la création de l\'annonce'));
       }
       alert(tr("Annonce créée avec succès !"));
       setPublications(n => n + 1);
@@ -375,7 +376,7 @@ export default function HauteGuinee() {
       loadGroups();
     } catch (error) {
       console.error('Erreur:', error);
-      alert((error as Error).message || 'Erreur lors de la création de l\'annonce');
+      alert(trHors((error as Error).message || 'Erreur lors de la création de l\'annonce'));
     }
   };
 

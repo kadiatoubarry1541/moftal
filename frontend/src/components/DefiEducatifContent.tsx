@@ -1,3 +1,4 @@
+import { trHors } from "../i18n/traduction";
 import { useTraduction } from "../i18n/traduction";
 import { useState, useEffect } from 'react';
 import { config } from '../config/api';
@@ -206,7 +207,7 @@ export default function DefiEducatifContent({ userData }: DefiEducatifContentPro
         addLog('system', tr("Bienvenue au défi de partage ! Total initial de 50 000 points. {nom} doit poser une question.", { nom: userNumeroH }));
         return;
       }
-      alert(data.message || "Le jeu n'a pas pu être créé. Réessayez.");
+      alert(trHors(data.message || "Le jeu n'a pas pu être créé. Réessayez."));
     } catch {
       alert(tr("Connexion impossible : le jeu n'a pas été créé. Vérifiez votre connexion et réessayez."));
     } finally {
@@ -247,7 +248,7 @@ export default function DefiEducatifContent({ userData }: DefiEducatifContentPro
         setGuestNumeroH('');
       } else {
         const d = await response.json().catch(() => ({}));
-        alert(d.message || "L'action n'a pas été enregistrée. Réessayez.");
+        alert(trHors(d.message || "L'action n'a pas été enregistrée. Réessayez."));
       }
     } catch {
       alert(tr("Connexion impossible : l'action n'a pas été enregistrée. Réessayez."));
@@ -278,7 +279,7 @@ export default function DefiEducatifContent({ userData }: DefiEducatifContentPro
         setCurrentView('player');
       } else {
         const d = await response.json().catch(() => ({}));
-        alert(d.message || "L'action n'a pas été enregistrée. Réessayez.");
+        alert(trHors(d.message || "L'action n'a pas été enregistrée. Réessayez."));
       }
     } catch {
       alert(tr("Connexion impossible : l'action n'a pas été enregistrée. Réessayez."));
@@ -444,7 +445,7 @@ export default function DefiEducatifContent({ userData }: DefiEducatifContentPro
         addLog(userNumeroH || 'Joueur', 'A posé une question');
       } else {
         const d = await response.json().catch(() => ({}));
-        alert(d.message || "L'action n'a pas été enregistrée. Réessayez.");
+        alert(trHors(d.message || "L'action n'a pas été enregistrée. Réessayez."));
       }
     } catch {
       alert(tr("Connexion impossible : l'action n'a pas été enregistrée. Réessayez."));
@@ -512,7 +513,7 @@ export default function DefiEducatifContent({ userData }: DefiEducatifContentPro
         addLog(userNumeroH || 'Joueur', isRefusal ? 'A refusé de répondre' : 'A répondu à la question');
       } else {
         const d = await response.json().catch(() => ({}));
-        alert(d.message || "L'action n'a pas été enregistrée. Réessayez.");
+        alert(trHors(d.message || "L'action n'a pas été enregistrée. Réessayez."));
       }
     } catch {
       alert(tr("Connexion impossible : l'action n'a pas été enregistrée. Réessayez."));
@@ -553,7 +554,7 @@ export default function DefiEducatifContent({ userData }: DefiEducatifContentPro
         addLog('system', messages[validation]);
       } else {
         const d = await response.json().catch(() => ({}));
-        alert(d.message || "L'action n'a pas été enregistrée. Réessayez.");
+        alert(trHors(d.message || "L'action n'a pas été enregistrée. Réessayez."));
       }
     } catch {
       alert(tr("Connexion impossible : l'action n'a pas été enregistrée. Réessayez."));
@@ -588,7 +589,7 @@ export default function DefiEducatifContent({ userData }: DefiEducatifContentPro
         setRechargeAmount('');
       } else {
         const d = await response.json().catch(() => ({}));
-        alert(d.message || "L'action n'a pas été enregistrée. Réessayez.");
+        alert(trHors(d.message || "L'action n'a pas été enregistrée. Réessayez."));
       }
     } catch {
       alert(tr("Connexion impossible : l'action n'a pas été enregistrée. Réessayez."));
@@ -1159,7 +1160,7 @@ export default function DefiEducatifContent({ userData }: DefiEducatifContentPro
                               <video src={answer.answerMediaUrl.startsWith('http') ? answer.answerMediaUrl : `${API_ORIGIN}${answer.answerMediaUrl.startsWith('/') ? answer.answerMediaUrl : '/' + answer.answerMediaUrl}`} controls className="w-full rounded-lg"></video>
                             </div>
                           ) : (
-                            <span>{answer.answerContent || 'Réponse média'}</span>
+                            <span>{answer.answerContent || tr('Réponse média')}</span>
                           )}
                         </div>
                         <div className="text-white/60 text-sm mt-1">De: {answer.numeroH}</div>
@@ -1213,7 +1214,7 @@ export default function DefiEducatifContent({ userData }: DefiEducatifContentPro
                       <span className="text-white font-semibold">{log.sender === 'system' ? tr("Système") : log.sender}</span>
                       <span className="text-white/70 text-sm">{log.time}</span>
                     </div>
-                    <div className="text-white/80">{log.message}</div>
+                    <div className="text-white/80">{tr(log.message)}</div>
                   </div>
                 ))
               ) : (

@@ -1,3 +1,4 @@
+import { trHors } from "../i18n/traduction";
 import { apercuPhoto } from "../utils/apercuFichier";
 import { useTraduction } from "../i18n/traduction";
 import { useState, useEffect, useRef } from 'react'
@@ -138,7 +139,7 @@ export function QuartierActualites({ scope, location, locationName, isJournalist
         setNewPublisher({ numeroH: '', name: '', role: 'chef' })
         loadPublishers()
       } else {
-        alert(d.message || 'Erreur.')
+        alert(trHors(d.message || 'Erreur.'))
       }
     } catch {
       alert(tr("Erreur."))
@@ -148,7 +149,7 @@ export function QuartierActualites({ scope, location, locationName, isJournalist
   const removePublisher = async (id: string) => {
     try {
       const r = await fetch(api(`/publishers/${id}`), { method: 'DELETE', headers: { Authorization: `Bearer ${token()}` } })
-      if (!r.ok) { const d = await r.json().catch((): null => null); alert(d?.message || "La suppression n'a pas été enregistrée.") }
+      if (!r.ok) { const d = await r.json().catch((): null => null); alert(trHors(d?.message || "La suppression n'a pas été enregistrée.")) }
       loadPublishers()
     } catch {
       alert(tr("Connexion coupée : rien n'a été supprimé. Réessayez."))
@@ -177,7 +178,7 @@ export function QuartierActualites({ scope, location, locationName, isJournalist
       videoEl.preload = 'metadata'
       videoEl.onloadedmetadata = () => {
         if (videoEl.duration > MAX_VIDEO_SECONDS + 0.5) {
-          alert(`Vidéo trop longue : ${Math.round(videoEl.duration)} secondes.\nMaximum autorisé : ${libelleDuree(MAX_VIDEO_SECONDS)}.`)
+          alert(trHors("Vidéo trop longue : {n} secondes.\nMaximum autorisé : {max}.", { n: Math.round(videoEl.duration), max: libelleDuree(MAX_VIDEO_SECONDS) }))
           URL.revokeObjectURL(url)
           e.target.value = ''
           return
@@ -221,7 +222,7 @@ export function QuartierActualites({ scope, location, locationName, isJournalist
         loadActualites()
       } else {
         const e = await res.json().catch(() => ({}))
-        alert(e.message || 'Erreur lors de la publication')
+        alert(trHors(e.message || 'Erreur lors de la publication'))
       }
     } catch {
       alert(tr("Erreur réseau"))
@@ -234,7 +235,7 @@ export function QuartierActualites({ scope, location, locationName, isJournalist
     if (!confirm(tr("Supprimer cette actualité ?"))) return
     try {
       const r = await fetch(api(`/actualites/${id}`), { method: 'DELETE', headers: { Authorization: `Bearer ${token()}` } })
-      if (!r.ok) { const d = await r.json().catch((): null => null); alert(d?.message || "La suppression n'a pas été enregistrée.") }
+      if (!r.ok) { const d = await r.json().catch((): null => null); alert(trHors(d?.message || "La suppression n'a pas été enregistrée.")) }
     } catch { alert(tr("Connexion coupée : rien n'a été supprimé. Réessayez.")) }
     loadActualites()
   }

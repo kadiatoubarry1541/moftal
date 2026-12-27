@@ -1,3 +1,4 @@
+import { trHors } from "../i18n/traduction";
 import { useCallback, useEffect, useState } from "react";
 import { config } from "../config/api";
 import { useTraduction } from "../i18n/traduction";
@@ -32,9 +33,9 @@ export default function PaiementsATraiter() {
     try {
       const d = await appeler("a-traiter");
       if (d.success) setPaiements(d.paiements);
-      else setMessage(d.message || "Erreur");
+      else setMessage(trHors(d.message || "Erreur"));
     } catch {
-      setMessage("Impossible de contacter le serveur.");
+      setMessage(trHors("Impossible de contacter le serveur."));
     }
   }, [appeler]);
   useEffect(() => { void charger(); }, [charger]);
@@ -44,10 +45,10 @@ export default function PaiementsATraiter() {
     setMessage("");
     try {
       const d = await appeler(chemin, corps);
-      setMessage(d.message || (d.success ? "" : "Erreur"));
+      setMessage(trHors(d.message || (d.success ? "" : "Erreur")));
       await charger();
     } catch {
-      setMessage("Impossible de contacter le serveur.");
+      setMessage(trHors("Impossible de contacter le serveur."));
     } finally {
       setEnCours("");
     }

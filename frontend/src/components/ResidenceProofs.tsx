@@ -1,3 +1,4 @@
+import { trHors } from "../i18n/traduction";
 import { useState, useCallback, useRef, forwardRef, useImperativeHandle } from 'react';
 import { useI18n } from '../i18n/useI18n';
 
@@ -75,9 +76,9 @@ const ResidenceProofs = forwardRef<ResidenceProofsHandle, Props>(function Reside
       });
       const d = await r.json();
       if (d.success) charger(myNumeroH, true);
-      else alert(d.message || 'Erreur lors de l\'envoi.');
+      else alert(trHors(d.message || 'Erreur lors de l\'envoi.'));
     } catch {
-      alert('Impossible de contacter le serveur.');
+      alert(trHors('Impossible de contacter le serveur.'));
     } finally {
       setUploading(false);
       if (fileInputRef.current) fileInputRef.current.value = '';
@@ -93,9 +94,9 @@ const ResidenceProofs = forwardRef<ResidenceProofsHandle, Props>(function Reside
       });
       const d = await r.json();
       if (d.success) charger(myNumeroH, true);
-      else alert(d.message || 'Erreur.');
+      else alert(trHors(d.message || 'Erreur.'));
     } catch {
-      alert('Impossible de contacter le serveur.');
+      alert(trHors('Impossible de contacter le serveur.'));
     }
   }
 

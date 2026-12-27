@@ -1899,7 +1899,7 @@ export default function InfoWallou() {
     if (!sendToNumeroH.trim()) return;
     setSendStatus('loading'); setSendError('');
     const token = localStorage.getItem('token');
-    if (!token) { setSendStatus('error'); setSendError('Connectez-vous pour envoyer.'); return; }
+    if (!token) { setSendStatus('error'); setSendError(trHors('Connectez-vous pour envoyer.')); return; }
     try {
       const shareText = generateShareText(card, selected!);
       const res = await fetch(`${API_BASE}/api/notifications/send-message`, {
@@ -1909,8 +1909,8 @@ export default function InfoWallou() {
       });
       const data = await res.json();
       if (data.success) { setSendStatus('success'); setSendToNumeroH(''); setTimeout(() => setSendStatus('idle'), 3000); }
-      else { setSendStatus('error'); setSendError(data.message || 'Erreur lors de l\'envoi.'); }
-    } catch { setSendStatus('error'); setSendError('Erreur réseau.'); }
+      else { setSendStatus('error'); setSendError(trHors(data.message || 'Erreur lors de l\'envoi.')); }
+    } catch { setSendStatus('error'); setSendError(trHors('Erreur réseau.')); }
   };
 
   // Une carte ouverte s'affiche toujours depuis le début

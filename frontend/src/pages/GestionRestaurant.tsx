@@ -1,4 +1,5 @@
-﻿import MediasArticle from "../components/MediasArticle";
+﻿import { trHors } from "../i18n/traduction";
+import MediasArticle from "../components/MediasArticle";
 import { useTraduction } from "../i18n/traduction";
 import { useState, useEffect } from "react";
 import AccesRefuseGestion from "../components/AccesRefuseGestion";
@@ -53,7 +54,7 @@ const lirePhoto = async (f: File) => {
 };
 
 const SERVICES: Record<string, string> = { sur_place: "Sur place", emporter: "À emporter", livraison: "Livraison" };
-const enteteCommande = (o: RestaurantOrder) => o.source === "site" ? `🌐 ${o.client_nom || "Commande du site"}` : `Table ${o.table_num || "—"}`;
+const enteteCommande = (o: RestaurantOrder) => o.source === "site" ? `🌐 ${o.client_nom || trHors("Commande du site")}` : `Table ${o.table_num || "—"}`;
 
 const TABLE_STATUS: Record<string, { bg: string; color: string; label: string }> = {
   libre:    { bg: "#f0fdf0", color: "#1a8f1a", label: "Libre" },
@@ -103,7 +104,7 @@ export default function GestionRestaurant() {
       fetch(`${BASE(tenantCode)}/info`, { headers: h }).then(r => r.json()),
       fetch(`${BASE(tenantCode)}/dashboard`, { headers: h }).then(r => r.json()),
     ]).then(([info, d]) => {
-      if (!info.success) { setError(info.message || "Accès refusé."); return; }
+      if (!info.success) { setError(trHors(info.message || "Accès refusé.")); return; }
       setTenant(info.tenant);
       setDash(d);
     }).catch(() => setError(tr("Erreur de connexion."))).finally(() => setLoading(false));
@@ -133,7 +134,7 @@ export default function GestionRestaurant() {
       return { success: false, message: "Erreur de connexion : rien n'a été enregistré." };
     } finally { setSaving(false); }
   };
-  const patch = (url: string, body: object) => fetch(url, { method: "PATCH", headers: auth(), body: JSON.stringify(body) }).then(r => { if (!r.ok) r.clone().json().catch(() => ({})).then((d) => alert(d.message || "Erreur : rien n'a été enregistré")); return r; }, e => { alert(tr("Connexion coupée : rien n'a été enregistré")); throw e; });
+  const patch = (url: string, body: object) => fetch(url, { method: "PATCH", headers: auth(), body: JSON.stringify(body) }).then(r => { if (!r.ok) r.clone().json().catch(() => ({})).then((d) => alert(trHors(d.message || "Erreur : rien n'a été enregistré"))); return r; }, e => { alert(tr("Connexion coupée : rien n'a été enregistré")); throw e; });
 
   const reloadDash = () => {
     const h = { Authorization: `Bearer ${localStorage.getItem("token")}` };
@@ -461,7 +462,7 @@ export default function GestionRestaurant() {
               <button onClick={async () => {
                 if (!tForm.numero) return;
                 const d = await post(`${BASE(tenantCode!)}/tables`, { ...tForm, capacite: +tForm.capacite });
-                if (d.success) { setShowAddTable(false); setTForm({ numero: "", capacite: "4", zone: "Salle" }); reloadTables(); } else alert(d.message || "Erreur : rien n'a été enregistré");
+                if (d.success) { setShowAddTable(false); setTForm({ numero: "", capacite: "4", zone: "Salle" }); reloadTables(); } else alert(trHors(d.message || "Erreur : rien n'a été enregistré"));
               }} disabled={saving} style={btn(ORANGE)}>{saving ? tr("Enregistrement…") : tr("Enregistrer")}</button>
             </div>
           )}
@@ -536,7 +537,7 @@ export default function GestionRestaurant() {
                 const items = oForm.items.filter(i => i.nom && i.prix);
                 if (!items.length) return;
                 const d = await post(`${BASE(tenantCode!)}/orders`, { ...oForm, items: items.map(i => ({ ...i, prix: +i.prix, quantite: +i.quantite })), table_id: oForm.table_id || null });
-                if (d.success) { setShowAddOrder(false); setOForm({ table_id: "", table_num: "", type_service: "sur_place", type_paiement: "especes", notes: "", items: [{ dish_id: "", nom: "", prix: "", quantite: "1" }] }); reloadOrders(); reloadDash(); reloadTables(); } else alert(d.message || "Erreur : rien n'a été enregistré");
+                if (d.success) { setShowAddOrder(false); setOForm({ table_id: "", table_num: "", type_service: "sur_place", type_paiement: "especes", notes: "", items: [{ dish_id: "", nom: "", prix: "", quantite: "1" }] }); reloadOrders(); reloadDash(); reloadTables(); } else alert(trHors(d.message || "Erreur : rien n'a été enregistré"));
               }} disabled={saving} style={btn(ORANGE)}>{saving ? tr("Enregistrement…") : tr("Valider la commande")}</button>
             </div>
           )}
@@ -610,7 +611,7 @@ export default function GestionRestaurant() {
               <button onClick={async () => {
                 if (!sForm.nom) return;
                 const d = await post(`${BASE(tenantCode!)}/staff`, { ...sForm, salaire: +sForm.salaire || 0 });
-                if (d.success) { setShowAddStaff(false); setSForm({ nom: "", prenom: "", poste: "Serveur", telephone: "", salaire: "" }); const h = { Authorization: `Bearer ${localStorage.getItem("token")}` }; fetch(`${BASE(tenantCode!)}/staff`, { headers: h }).then(r => r.json()).then(d => d.success && setStaff(d.staff || [])); } else alert(d.message || "Erreur : rien n'a été enregistré");
+                if (d.success) { setShowAddStaff(false); setSForm({ nom: "", prenom: "", poste: "Serveur", telephone: "", salaire: "" }); const h = { Authorization: `Bearer ${localStorage.getItem("token")}` }; fetch(`${BASE(tenantCode!)}/staff`, { headers: h }).then(r => r.json()).then(d => d.success && setStaff(d.staff || [])); } else alert(trHors(d.message || "Erreur : rien n'a été enregistré"));
               }} disabled={saving} style={btn(ORANGE)}>{saving ? tr("Enregistrement…") : tr("Enregistrer")}</button>
             </div>
           )}
@@ -651,7 +652,7 @@ export default function GestionRestaurant() {
               <button onClick={async () => {
                 if (!anForm.titre || !anForm.contenu) return;
                 const d = await post(`${BASE(tenantCode!)}/announcements`, anForm);
-                if (d.success) { setShowAddAnn(false); setAnForm({ titre: "", contenu: "", type: "general" }); const h = { Authorization: `Bearer ${localStorage.getItem("token")}` }; fetch(`${BASE(tenantCode!)}/announcements`, { headers: h }).then(r => r.json()).then(d => d.success && setAnnouncements(d.announcements || [])); } else alert(d.message || "Erreur : rien n'a été enregistré");
+                if (d.success) { setShowAddAnn(false); setAnForm({ titre: "", contenu: "", type: "general" }); const h = { Authorization: `Bearer ${localStorage.getItem("token")}` }; fetch(`${BASE(tenantCode!)}/announcements`, { headers: h }).then(r => r.json()).then(d => d.success && setAnnouncements(d.announcements || [])); } else alert(trHors(d.message || "Erreur : rien n'a été enregistré"));
               }} disabled={saving} style={{ ...btn(ORANGE), marginTop: 10 }}>{saving ? tr("Publication…") : tr("Publier")}</button>
             </div>
           )}

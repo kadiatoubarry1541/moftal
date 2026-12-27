@@ -1,3 +1,4 @@
+import { trHors } from "../i18n/traduction";
 import { useTraduction } from "../i18n/traduction";
 import { useState, useEffect, useRef, useCallback } from 'react'
 import { createPortal } from 'react-dom'
@@ -270,7 +271,7 @@ export default function CallModal({ socket, currentUser, outgoingCall, incomingC
             {callState === 'calling' && (enCommunication ? tr("Connexion...") : tr("Appel en cours..."))}
             {callState === 'receiving' && 'Appel entrant'}
             {callState === 'connected' && formatDuration(duration)}
-            {callState === 'ended' && 'Appel terminé'}
+            {callState === 'ended' && trHors('Appel terminé')}
           </p>
         </div>
 

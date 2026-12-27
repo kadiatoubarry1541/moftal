@@ -1,3 +1,4 @@
+import { trHors } from "../i18n/traduction";
 import { useTraduction } from "../i18n/traduction";
 import { useEffect, useRef, useState } from "react";
 import PhotoProfil from "./PhotoProfil";
@@ -55,7 +56,7 @@ export default function ChampPersonne({ value, onChange, onPasDeCompte, classNam
         } else {
           setTrouve(null);
           setEtat("introuvable");
-          setMessage(data.message || "Aucun compte trouvé");
+          setMessage(trHors(data.message || "Aucun compte trouvé"));
           dernierTrouve.current = "";
           onChange("");
         }
@@ -63,7 +64,7 @@ export default function ChampPersonne({ value, onChange, onPasDeCompte, classNam
         if ((e as Error).name === "AbortError") return;
         setTrouve(null);
         setEtat("introuvable");
-        setMessage("Erreur de connexion. Réessayez.");
+        setMessage(trHors("Erreur de connexion. Réessayez."));
         onChange("");
       }
     }, 600);

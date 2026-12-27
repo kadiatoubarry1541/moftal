@@ -1,3 +1,4 @@
+import { trHors } from "../i18n/traduction";
 import { useTraduction } from "../i18n/traduction";
 import { useRef, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
@@ -354,7 +355,7 @@ export default function InscriptionPro() {
         setValidationPercent(data.validationPercent ?? 100);
         setSuccess(true);
       } else {
-        setError(data.message || "Erreur lors de l'inscription");
+        setError(trHors(data.message || "Erreur lors de l'inscription"));
       }
     } catch {
       setError(tr("Erreur de connexion au serveur"));
@@ -426,7 +427,7 @@ export default function InscriptionPro() {
             <div className="mb-6 p-3 rounded-lg bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
               <span className="text-sm font-medium text-gray-600 dark:text-gray-400">{tr("Vous vous inscrivez en tant que :")}</span>
               <p className="mt-1 text-lg font-semibold text-gray-900 dark:text-gray-100">
-                {PRO_TYPES.find((t) => t.id === selectedType)?.icon} {PRO_TYPES.find((t) => t.id === selectedType)?.label}
+                {PRO_TYPES.find((t) => t.id === selectedType)?.icon} {tr(PRO_TYPES.find((t) => t.id === selectedType)?.label || "")}
               </p>
             </div>
           ) : (
@@ -445,9 +446,9 @@ export default function InscriptionPro() {
           {selectedType && PRO_TYPE_INFO[selectedType] && (
             <div className="mb-6 p-4 rounded-xl bg-blue-50 dark:bg-blue-950/40 border border-blue-200 dark:border-blue-800 space-y-3">
               <p className="text-sm font-medium text-blue-900 dark:text-blue-100">{tr("📋 Ce qu'on attend de vous :")}</p>
-              <p className="text-sm text-gray-700 dark:text-gray-300 leading-relaxed">{PRO_TYPE_INFO[selectedType].expect}</p>
+              <p className="text-sm text-gray-700 dark:text-gray-300 leading-relaxed">{tr(PRO_TYPE_INFO[selectedType].expect)}</p>
               <p className="text-sm font-medium text-blue-900 dark:text-blue-100">{tr("📍 Où vous serez publié :")}</p>
-              <p className="text-sm text-gray-700 dark:text-gray-300 leading-relaxed">{PRO_TYPE_INFO[selectedType].page.replace(/\*\*(.*?)\*\*/g, "$1")}</p>
+              <p className="text-sm text-gray-700 dark:text-gray-300 leading-relaxed">{tr(PRO_TYPE_INFO[selectedType].page).replace(/\*\*(.*?)\*\*/g, "$1")}</p>
             </div>
           )}
 
@@ -725,7 +726,7 @@ export default function InscriptionPro() {
                   <select value={cuisineType} onChange={e => setCuisineType(e.target.value)}
                     className="w-full min-h-[44px] px-4 py-2.5 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 focus:ring-2 focus:ring-orange-400">
                     <option value="">{tr("— Choisir —")}</option>
-                    {CUISINE_TYPES.map(c => <option key={c} value={c}>{c}</option>)}
+                    {CUISINE_TYPES.map(c => <option key={c} value={c}>{tr(c)}</option>)}
                   </select>
                 </div>
                 <div>
@@ -760,7 +761,7 @@ export default function InscriptionPro() {
                         <label className="block text-xs font-medium text-gray-600 dark:text-gray-400 mb-1">{tr("Catégorie")}</label>
                         <select value={menuDraft.category} onChange={e => setMenuDraft(d => ({ ...d, category: e.target.value }))}
                           className="w-full min-h-[40px] px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 focus:ring-2 focus:ring-orange-400 text-sm">
-                          {MENU_CATEGORIES.map(c => <option key={c} value={c}>{c}</option>)}
+                          {MENU_CATEGORIES.map(c => <option key={c} value={c}>{tr(c)}</option>)}
                         </select>
                       </div>
                       <div>

@@ -603,7 +603,7 @@ export function FloatingMessenger() {
         setOpen(false)
         setChat({ type: data.type || 'friend', linkId: data.linkId, label: `${contact.prenom || ''} ${contact.nomFamille || ''}`.trim(), numeroH: contact.numeroH })
       } else {
-        alert(data.message || "Impossible d'ouvrir cette conversation")
+        alert(trHors(data.message || "Impossible d'ouvrir cette conversation"))
       }
     } catch {
       alert(tr("Erreur de connexion au serveur"))

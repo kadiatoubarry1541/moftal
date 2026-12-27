@@ -1,3 +1,4 @@
+import { trHors } from "../i18n/traduction";
 import { enTetesAntiRobot } from './antiRobot'
 // En dev : proxy Vite (/api → localhost:7777 via vite.config.ts)
 // En prod : VITE_API_URL défini dans .env.production
@@ -92,7 +93,7 @@ export const api = {
         user: null,
         message: isTimeout
           ? "L'envoi a pris trop de temps (vidéo ou photo trop lourde). Réessayez ou vérifiez votre connexion."
-          : "Le serveur est indisponible ou inaccessible. Vérifiez que le backend tourne sur " + (API_BASE_URL.replace(/\/api\/?$/, '')) + " et réessayez."
+          : "Le serveur ne répond pas. Réessayez dans un instant."
       }
     } finally {
       clearTimeout(timeoutId)
@@ -127,7 +128,7 @@ export const api = {
 
       if (!response.ok) {
         const d = await response.json().catch(() => ({}))
-        throw new Error(response.status === 401 ? 'Connectez-vous pour ajouter un défunt.' : (d.message || `Erreur HTTP: ${response.status}`))
+        throw new Error(response.status === 401 ? trHors('Connectez-vous pour ajouter un défunt.') : (d.message || `Erreur HTTP: ${response.status}`))
       }
 
       const result = await response.json()

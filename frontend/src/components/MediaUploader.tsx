@@ -1,3 +1,4 @@
+import { trHors } from "../i18n/traduction";
 import { useTraduction } from "../i18n/traduction";
 import { apercuFichier } from "../utils/apercuFichier";
 import { DUREE_MAX_AUDIO } from '../utils/dureesMedias'
@@ -45,7 +46,7 @@ export function MediaUploader({ onClose, onUpload }: MediaUploaderProps) {
       el.onloadedmetadata = () => {
         const max = file.type.startsWith('video/') ? MAX_DURATION : MAX_DURATION_AUDIO
         if (el.duration > max) {
-          alert(`Durée trop longue : ${Math.round(el.duration)} secondes.\nMaximum autorisé : ${max} secondes.`)
+          alert(trHors("Durée trop longue : {n} secondes.\nMaximum autorisé : {max} secondes.", { n: Math.round(el.duration), max }))
           URL.revokeObjectURL(url)
           if (fileInputRef.current) fileInputRef.current.value = ''
           return
