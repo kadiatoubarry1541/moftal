@@ -79,6 +79,20 @@ interface ArbreGenealogiqueProps {
   vue?: 'accueil' | 'complet'
 }
 
+/** Case encore vide : le titre suffit, on n'écrit pas « Père » une deuxième fois */
+const prenomConnu = (prenom?: string) => (!prenom || /^(Grand-)?(père|mère)$/i.test(prenom.trim()) ? '' : prenom)
+
+/** Bouton de l'accueil : le dessin et le nom à part, comme dans la barre des 6 boutons */
+function DessinEtNom({ texte }: { texte: string }) {
+  const espace = texte.indexOf(' ')
+  return (
+    <>
+      <span className="view-btn-dessin" aria-hidden="true">{texte.slice(0, espace)}</span>
+      <span className="view-btn-nom">{texte.slice(espace + 1)}</span>
+    </>
+  )
+}
+
 export function ArbreGenealogique({ userData, cercleCounts, treeHidden = [], onTreeHiddenChange, onOpenGallery, filtres, onSignalerDeces, vue = 'complet' }: ArbreGenealogiqueProps) {
   const { tr } = useTraduction()
   // Pastille sur « Galerie » : photos et vidéos ajoutées par la famille depuis la dernière visite
@@ -1219,7 +1233,7 @@ export function ArbreGenealogique({ userData, cercleCounts, treeHidden = [], onT
                 className="view-btn no-touch-target"
                 onClick={() => navigate('/famille/noyau')}
               >
-                {tr("🧬 Noyau")}
+                <DessinEtNom texte={tr("🧬 Noyau")} />
               </button>
               {onOpenGallery && (
                 <button
@@ -1227,21 +1241,21 @@ export function ArbreGenealogique({ userData, cercleCounts, treeHidden = [], onT
                   onClick={onOpenGallery}
                 >
                   <Pastille className="absolute -top-3 -right-2.5" n={nouveautes.galerie} />
-                  {tr("📷 Galerie")}
+                  <DessinEtNom texte={tr("📷 Galerie")} />
                 </button>
               )}
               <button
-                className="view-btn view-btn-inspir no-touch-target"
+                className="view-btn no-touch-target"
                 onClick={() => navigate('/famille/inspir')}
               >
-                {tr("🤝 Inspir")}
+                <DessinEtNom texte={tr("🤝 Inspir")} />
               </button>
               <button
-                className="view-btn view-btn-recit no-touch-target relative"
+                className="view-btn no-touch-target relative"
                 onClick={() => navigate('/recit')}
               >
                 <Pastille className="absolute -top-3 -right-2.5" n={nouveautes.recit} />
-                {tr("📜 Récit")}
+                <DessinEtNom texte={tr("📜 Récit")} />
               </button>
             </div>
           )}
@@ -1364,7 +1378,7 @@ export function ArbreGenealogique({ userData, cercleCounts, treeHidden = [], onT
         <button
           type="button"
           onClick={() => setShowZoomMenu(v => !v)}
-          className="no-touch-target shrink-0 h-7 px-3 rounded-full border border-gray-200 bg-white text-xs font-semibold text-gray-600 shadow-sm active:bg-gray-50"
+          className="no-touch-target shrink-0 h-7 px-3 rounded-full border border-gray-200 bg-white text-xs font-semibold text-gray-900 shadow-sm active:bg-gray-50"
         >
           {tr("🔍 Zoom (")}{Math.round(zoom * 100)}%)
         </button>
@@ -1690,7 +1704,7 @@ export function ArbreGenealogique({ userData, cercleCounts, treeHidden = [], onT
               {photoSure(gpp?.photo) && <image href={photoSure(gpp?.photo)} x={gppX+6} y={55} width={40} height={40} preserveAspectRatio="xMidYMid slice" clipPath="url(#c-gpp)"/>}
               <defs><clipPath id="c-gpp"><circle cx={gppX+26} cy={75} r={20}/></clipPath></defs>
               <text x={gppX+54} y={66} fontSize={11} fontWeight="bold" fill="#2c5530">{tr("Grand-père")}</text>
-              <text x={gppX+54} y={80} fontSize={11} fill="#555">{gpp?.isDeceased ? '† ' : ''}{tr(gpp?.prenom||'Grand-père')}</text>
+              <text x={gppX+54} y={80} fontSize={11} fill="#555">{gpp?.isDeceased ? '† ' : ''}{prenomConnu(gpp?.prenom)}</text>
               <text x={gppX+54} y={94} fontSize={10} fill={couleurNumero(gpp, '#A0522D')} fontWeight="bold">{numeroAffiche(gpp)}</text>
               <line x1={gppX+NW} y1={75} x2={gmpX} y2={75} stroke="#1a8f1a" strokeWidth={2}/>
 
@@ -1699,7 +1713,7 @@ export function ArbreGenealogique({ userData, cercleCounts, treeHidden = [], onT
               {photoSure(gmp?.photo) && <image href={photoSure(gmp?.photo)} x={gmpX+6} y={55} width={40} height={40} preserveAspectRatio="xMidYMid slice" clipPath="url(#c-gmp)"/>}
               <defs><clipPath id="c-gmp"><circle cx={gmpX+26} cy={75} r={20}/></clipPath></defs>
               <text x={gmpX+54} y={66} fontSize={11} fontWeight="bold" fill="#2c5530">{tr("Grand-mère")}</text>
-              <text x={gmpX+54} y={80} fontSize={11} fill="#555">{gmp?.isDeceased ? '† ' : ''}{tr(gmp?.prenom||'Grand-mère')}</text>
+              <text x={gmpX+54} y={80} fontSize={11} fill="#555">{gmp?.isDeceased ? '† ' : ''}{prenomConnu(gmp?.prenom)}</text>
               <text x={gmpX+54} y={94} fontSize={10} fill={couleurNumero(gmp, '#A0522D')} fontWeight="bold">{numeroAffiche(gmp)}</text>
               {/* Verticale couple paternel → père G0 : au centre du gap entre gpp et gmp */}
               <line x1={pMidX} y1={75} x2={pMidX} y2={190} stroke="#1a8f1a" strokeWidth={2}/>
@@ -1709,7 +1723,7 @@ export function ArbreGenealogique({ userData, cercleCounts, treeHidden = [], onT
               {photoSure(gpm?.photo) && <image href={photoSure(gpm?.photo)} x={gpmX+6} y={55} width={40} height={40} preserveAspectRatio="xMidYMid slice" clipPath="url(#c-gpm)"/>}
               <defs><clipPath id="c-gpm"><circle cx={gpmX+26} cy={75} r={20}/></clipPath></defs>
               <text x={gpmX+54} y={66} fontSize={11} fontWeight="bold" fill="#2c5530">{tr("Grand-père")}</text>
-              <text x={gpmX+54} y={80} fontSize={11} fill="#555">{gpm?.isDeceased ? '† ' : ''}{tr(gpm?.prenom||'Grand-père')}</text>
+              <text x={gpmX+54} y={80} fontSize={11} fill="#555">{gpm?.isDeceased ? '† ' : ''}{prenomConnu(gpm?.prenom)}</text>
               <text x={gpmX+54} y={94} fontSize={10} fill={couleurNumero(gpm, '#A0522D')} fontWeight="bold">{numeroAffiche(gpm)}</text>
               <line x1={gpmX+NW} y1={75} x2={gmmX} y2={75} stroke="#1a8f1a" strokeWidth={2}/>
 
@@ -1718,7 +1732,7 @@ export function ArbreGenealogique({ userData, cercleCounts, treeHidden = [], onT
               {photoSure(gmm?.photo) && <image href={photoSure(gmm?.photo)} x={gmmX+6} y={55} width={40} height={40} preserveAspectRatio="xMidYMid slice" clipPath="url(#c-gmm)"/>}
               <defs><clipPath id="c-gmm"><circle cx={gmmX+26} cy={75} r={20}/></clipPath></defs>
               <text x={gmmX+54} y={66} fontSize={11} fontWeight="bold" fill="#2c5530">{tr("Grand-mère")}</text>
-              <text x={gmmX+54} y={80} fontSize={11} fill="#555">{gmm?.isDeceased ? '† ' : ''}{tr(gmm?.prenom||'Grand-mère')}</text>
+              <text x={gmmX+54} y={80} fontSize={11} fill="#555">{gmm?.isDeceased ? '† ' : ''}{prenomConnu(gmm?.prenom)}</text>
               <text x={gmmX+54} y={94} fontSize={10} fill={couleurNumero(gmm, '#A0522D')} fontWeight="bold">{numeroAffiche(gmm)}</text>
               {/* Verticale couple maternel → mère G0 : au centre du gap entre gpm et gmm */}
               <line x1={mMidX} y1={75} x2={mMidX} y2={190} stroke="#1a8f1a" strokeWidth={2}/>
@@ -1739,7 +1753,7 @@ export function ArbreGenealogique({ userData, cercleCounts, treeHidden = [], onT
             {photoSure(pereMember?.photo) && <image href={photoSure(pereMember?.photo)} x={pX+6} y={205} width={40} height={40} preserveAspectRatio="xMidYMid slice" clipPath="url(#c-pere)"/>}
             <defs><clipPath id="c-pere"><circle cx={pX+26} cy={225} r={20}/></clipPath></defs>
             <text x={pX+54} y={216} fontSize={11} fontWeight="bold" fill="#2c5530">{tr("Mari / Père")}</text>
-            <text x={pX+54} y={230} fontSize={11} fill="#555">{pereMember?.isDeceased ? '† ' : ''}{tr(pereMember?.prenom||userData.prenomPere||'Père')}</text>
+            <text x={pX+54} y={230} fontSize={11} fill="#555">{pereMember?.isDeceased ? '† ' : ''}{prenomConnu(pereMember?.prenom||userData.prenomPere)}</text>
             <text x={pX+54} y={244} fontSize={10} fill={couleurNumero(pereMember, '#CD853F')} fontWeight="bold">{numeroAffiche(pereMember || { numeroH: userData.numeroHPere })}</text>
 
             <line x1={pX+NW} y1={225} x2={mX} y2={225} stroke="#1a8f1a" strokeWidth={2}/>
@@ -1750,7 +1764,7 @@ export function ArbreGenealogique({ userData, cercleCounts, treeHidden = [], onT
             {photoSure(mereMember?.photo) && <image href={photoSure(mereMember?.photo)} x={mX+6} y={205} width={40} height={40} preserveAspectRatio="xMidYMid slice" clipPath="url(#c-mere)"/>}
             <defs><clipPath id="c-mere"><circle cx={mX+26} cy={225} r={20}/></clipPath></defs>
             <text x={mX+54} y={216} fontSize={11} fontWeight="bold" fill="#2c5530">{tr("Femme / Mère")}</text>
-            <text x={mX+54} y={230} fontSize={11} fill="#555">{mereMember?.isDeceased ? '† ' : ''}{tr(mereMember?.prenom||userData.prenomMere||'Mère')}</text>
+            <text x={mX+54} y={230} fontSize={11} fill="#555">{mereMember?.isDeceased ? '† ' : ''}{prenomConnu(mereMember?.prenom||userData.prenomMere)}</text>
             <text x={mX+54} y={244} fontSize={10} fill={couleurNumero(mereMember, '#CD853F')} fontWeight="bold">{numeroAffiche(mereMember || { numeroH: userData.numeroHMere })}</text>
 
             {/* Part exactement de la ligne "Conjoints" (y=225, entre père et mère) — avant,
@@ -1822,7 +1836,7 @@ export function ArbreGenealogique({ userData, cercleCounts, treeHidden = [], onT
               const nom = r === 'frere' ? 'Frère' : 'Sœur'
               return (
                 <g key={`vide-${r}`}>
-                  {renderSVGNode(r === 'frere' ? 'HOMME' : 'FEMME', x, 350, nom, '', nom, undefined, undefined, undefined, `c-ph-${r}`, undefined)}
+                  {renderSVGNode(r === 'frere' ? 'HOMME' : 'FEMME', x, 350, ' ', '', nom, undefined, undefined, undefined, `c-ph-${r}`, undefined)}
                   {renderPlusButton(x+80, 375, tr(`Lier ${nom.toLowerCase()}`), r)}
                 </g>
               )

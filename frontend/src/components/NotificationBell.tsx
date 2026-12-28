@@ -389,7 +389,7 @@ export default function NotificationBell() {
           <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
         </svg>
         {displayCount > 0 && (
-          <span className="absolute top-0.5 right-0.5 flex items-center justify-center min-w-[20px] h-5 px-1 text-[11px] font-bold text-white bg-red-500 rounded-full leading-none">
+          <span className="absolute top-0 -right-1 flex items-center justify-center min-w-[18px] h-[18px] px-1 text-[10px] ring-2 ring-white font-bold text-white bg-red-500 rounded-full leading-none">
             {texteCompteur(displayCount)}
           </span>
         )}
