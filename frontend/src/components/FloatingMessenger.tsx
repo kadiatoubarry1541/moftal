@@ -624,7 +624,7 @@ export function FloatingMessenger() {
 
   return (
     <>
-      {/* Bouton flottant : il monte et redescend doucement au-dessus du Guide IA, qui
+      {/* Bouton flottant : il monte et redescend doucement ; le Guide IA, lui,
           reste fixe. Il ne descend jamais plus bas que --bas-messagerie (calculé par
           l'accueil) : les deux ne se touchent jamais. Il s'arrête sous le doigt, et pour
           les téléphones réglés sur « moins d'animations ». */}
@@ -639,13 +639,13 @@ export function FloatingMessenger() {
         /* Petit téléphone ou téléphone couché : bouton plus petit, qui flotte
            doucement, pour ne pas passer devant le contenu */
         @media (max-width: 359px), (max-height: 500px) {
-          .bouton-messagerie { --taille-messagerie: 46px; width: 46px; height: 46px; min-width: 46px; min-height: 46px; --flottement-messagerie: -12px; }
+          .bouton-messagerie { --taille-messagerie: 46px; width: 46px; height: 46px; min-width: 46px; min-height: 46px; }
+          html:not(.messagerie-au-dessus) .bouton-messagerie { --flottement-messagerie: -12px; }
           .bouton-messagerie svg { width: 26px; height: 26px; }
         }
-        /* Accueil : juste au-dessus du Guide IA, sur la même ligne verticale, même taille ; il
-           flotte doucement, sans monter jusqu'à la case « VOUS » de l'arbre */
-        .messagerie-au-dessus .bouton-messagerie { --taille-messagerie: 48px; width: 48px; height: 48px; min-width: 48px; min-height: 48px; --flottement-messagerie: -10px; animation-duration: 3s; }
-        @media (max-height: 680px) { .messagerie-au-dessus .bouton-messagerie { --flottement-messagerie: -6px; } }
+        /* Accueil : sur la même ligne verticale que le Guide IA, même taille ; il parcourt
+           toute la place entre l'annonce et l'arbre (--flottement-messagerie : UserDashboard) */
+        .messagerie-au-dessus .bouton-messagerie { --taille-messagerie: 48px; width: 48px; height: 48px; min-width: 48px; min-height: 48px; animation-duration: 4s; }
         .messagerie-au-dessus .bouton-messagerie svg { width: 27px; height: 27px; }
         @media (prefers-reduced-motion: reduce) { .bouton-messagerie { animation: none !important; } }
       `}</style>
