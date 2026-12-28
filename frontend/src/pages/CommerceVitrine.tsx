@@ -1,3 +1,4 @@
+import { trHors } from "../i18n/traduction";
 import MediasPublics from "../components/MediasPublics";
 import { useState, useEffect, useMemo } from "react";
 import { useParams, useNavigate } from "react-router-dom";
@@ -77,11 +78,11 @@ export default function CommerceVitrine() {
       fetch(`${API}/api/commerce-public/${code}/reviews`).then(r => r.json()),
     ]).then(([s, p, c, rv]) => {
       if (s.success) setStore(s.store);
-      else setError(s.message || "Boutique introuvable");
+      else setError(trHors(s.message || "Boutique introuvable"));
       if (p.success) setProducts(p.products || []);
       if (c.success) setCategories(c.categories || []);
       if (rv.success) { setReviews(rv.reviews || []); setReviewStats({ moyenne: rv.moyenne || 0, total: rv.total || 0 }); }
-    }).catch(() => setError("Impossible de charger la boutique."))
+    }).catch(() => setError(trHors("Impossible de charger la boutique.")))
       .finally(() => setLoading(false));
   }, [tenantCode]);
 

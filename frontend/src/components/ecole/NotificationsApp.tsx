@@ -1,3 +1,4 @@
+import { trHors } from "../../i18n/traduction";
 import { useEffect, useState } from "react";
 import { config } from "../../config/api";
 import { useTraduction } from "../../i18n/traduction";
@@ -18,8 +19,8 @@ export default function NotificationsApp({ tenantCode, apiName, couleur }: { ten
   useEffect(() => {
     fetch(`${config.API_BASE_URL}/${apiName}/${encodeURIComponent(tenantCode)}/notifications-app`, { headers: { Authorization: `Bearer ${localStorage.getItem("token") || ""}` } })
       .then(async r => ({ ok: r.ok, d: await r.json().catch(() => ({})) }))
-      .then(({ ok, d }) => { if (ok && d.success) { setListe(d.notifications); setTout(!!d.tout); setErreur(""); } else setErreur(d.message || "Impossible de charger les notifications."); })
-      .catch(() => setErreur("Erreur de connexion. Réessayez."));
+      .then(({ ok, d }) => { if (ok && d.success) { setListe(d.notifications); setTout(!!d.tout); setErreur(""); } else setErreur(trHors(d.message || "Impossible de charger les notifications.")); })
+      .catch(() => setErreur(trHors("Erreur de connexion. Réessayez.")));
   }, [apiName, tenantCode, essai]);
 
   const date = (d: string) => new Date(d).toLocaleString(locale, { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" });

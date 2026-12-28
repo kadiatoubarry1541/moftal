@@ -1,3 +1,4 @@
+import { trHors } from "../i18n/traduction";
 import { useTraduction } from "../i18n/traduction";
 import { useState, useEffect } from 'react'
 import { retourApresConnexion } from "../utils/connexionRetour";
@@ -83,7 +84,7 @@ export function Login() {
       body: JSON.stringify({ identifiant: numeroH.trim(), code: codePremiere.replace(/\s+/g, ''), password }),
     })
     const d = await r.json().catch(() => ({}))
-    if (!r.ok || !d.success) { setError(d.message || "Le mot de passe n'a pas été enregistré. Réessayez."); return }
+    if (!r.ok || !d.success) { setError(trHors(d.message || "Le mot de passe n'a pas été enregistré. Réessayez.")); return }
     localStorage.setItem('token', d.token)
     localStorage.setItem('session_user', JSON.stringify({ numeroH: d.user.numeroH, userData: d.user, token: d.token }))
     window.dispatchEvent(new Event('session-updated'))
@@ -139,7 +140,7 @@ export function Login() {
         allerApresConnexion()
       } else if (result?.networkError) {
         setIsNetworkError(true)
-        setError(result.message || 'Serveur inaccessible. Réessayez dans quelques instants.')
+        setError(trHors(result.message || 'Serveur inaccessible. Réessayez dans quelques instants.'))
       } else if (await verifierPremiereConnexion()) {
         // Ajouté(e) par un établissement, jamais connecté(e) : on choisit son mot de passe
         setPremiere(true)

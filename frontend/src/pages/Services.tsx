@@ -1,3 +1,4 @@
+import { trHors } from "../i18n/traduction";
 import { Navigate, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import { BoutonAide } from '../components/AideMoftal'
 import { lazy, Suspense, useEffect, useMemo, useState, type ComponentType, type LazyExoticComponent } from 'react'
@@ -140,12 +141,12 @@ type EtatAutour =
 /** Position du visiteur, demandée seulement quand il touche « Autour de moi ». */
 function maPosition(): Promise<{ lat: number; lng: number }> {
   return new Promise((resolve, reject) => {
-    if (!navigator.geolocation) { reject(new Error('Votre appareil ne donne pas sa position.')); return }
+    if (!navigator.geolocation) { reject(new Error(trHors('Votre appareil ne donne pas sa position.'))); return }
     navigator.geolocation.getCurrentPosition(
       (p) => resolve({ lat: p.coords.latitude, lng: p.coords.longitude }),
       (e) => reject(new Error(e.code === 1
-        ? 'Localisation refusée. Autorisez-la dans les réglages du navigateur pour voir ce qui est autour de vous.'
-        : 'Position introuvable pour le moment. Sortez à découvert ou réessayez.')),
+        ? trHors('Localisation refusée. Autorisez-la dans les réglages du navigateur pour voir ce qui est autour de vous.')
+        : trHors('Position introuvable pour le moment. Sortez à découvert ou réessayez.'))),
       { enableHighAccuracy: true, timeout: 15000, maximumAge: 60000 }
     )
   })
@@ -201,7 +202,7 @@ export default function Services({ espace = 'services' }: { espace?: Espace }) {
     ;(async () => {
       const r = await api.lireFavorisServices().catch(() => ({ success: false, message: 'Connexion coupée : favoris indisponibles.' }) as Awaited<ReturnType<typeof api.lireFavorisServices>>)
       if (annule) return
-      if (!r.success) { setErreurFavoris(r.message || 'Favoris indisponibles.'); return }
+      if (!r.success) { setErreurFavoris(trHors(r.message || 'Favoris indisponibles.')); return }
       if (r.favoris) {
         setFavoriteIds(r.favoris)
         oublierAnciensFavoris(user.numeroH)
@@ -220,7 +221,7 @@ export default function Services({ espace = 'services' }: { espace?: Espace }) {
   // message s'affiche (jamais un faux succès gardé seulement dans le téléphone)
   const toggleFavorite = async (id: string) => {
     if (!localStorage.getItem('token')) {
-      setErreurFavoris('Connectez-vous pour enregistrer vos favoris.')
+      setErreurFavoris(trHors('Connectez-vous pour enregistrer vos favoris.'))
       return
     }
     // Seuls les secteurs de Services restent en favoris
@@ -235,7 +236,7 @@ export default function Services({ espace = 'services' }: { espace?: Espace }) {
     const r = await api.enregistrerFavorisServices(apres)
     if (!r.success) {
       setFavoriteIds(ancien)
-      setErreurFavoris(r.message || "Vos favoris n'ont pas pu être enregistrés.")
+      setErreurFavoris(trHors(r.message || "Vos favoris n'ont pas pu être enregistrés."))
     }
   }
 
@@ -311,10 +312,10 @@ export default function Services({ espace = 'services' }: { espace?: Espace }) {
       if (categorie && categorie.types.length === 1) params.set('type', categorie.types[0])
       const res = await fetch(`${API_BASE}/api/professionals/autour?${params}`)
       const data = await res.json().catch(() => ({}))
-      if (!res.ok || !data.success) throw new Error(data.message || 'Recherche impossible pour le moment. Réessayez.')
+      if (!res.ok || !data.success) throw new Error(trHors(data.message || 'Recherche impossible pour le moment. Réessayez.'))
       setAutour({ etape: 'ok', lat, lng, rayonKm: data.rayonKm, accounts: (data.accounts || []).map(avecLibellesServices) })
     } catch (e) {
-      setAutour({ etape: 'erreur', message: e instanceof Error && e.message !== 'Failed to fetch' ? e.message : 'Connexion impossible. Vérifiez votre internet et réessayez.' })
+      setAutour({ etape: 'erreur', message: e instanceof Error && e.message !== 'Failed to fetch' ? e.message : trHors('Connexion impossible. Vérifiez votre internet et réessayez.') })
     }
   }
 

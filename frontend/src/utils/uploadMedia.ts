@@ -1,3 +1,4 @@
+import { trHors } from "../i18n/traduction";
 const API_BASE_URL = import.meta.env.VITE_API_URL
   ? import.meta.env.VITE_API_URL + '/api'
   : '/api';
@@ -11,7 +12,7 @@ export async function uploadMedia(
   folder?: string
 ): Promise<string> {
   const token = localStorage.getItem('token');
-  if (!token) throw new Error('Non connecté');
+  if (!token) throw new Error(trHors('Non connecté'));
 
   const formData = new FormData();
   formData.append('file', file);
@@ -24,7 +25,7 @@ export async function uploadMedia(
   });
 
   const data = await res.json();
-  if (!data.success) throw new Error(data.message || 'Erreur upload');
+  if (!data.success) throw new Error(trHors(data.message || 'Erreur upload'));
   return data.url;
 }
 
@@ -47,7 +48,7 @@ export async function uploadForRegistration(
   });
 
   const data = await res.json();
-  if (!data.success) throw new Error(data.message || 'Erreur upload');
+  if (!data.success) throw new Error(trHors(data.message || 'Erreur upload'));
   return data.url;
 }
 

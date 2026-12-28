@@ -1,3 +1,4 @@
+import { trHors } from "../../i18n/traduction";
 import { useCallback, useEffect, useState } from "react";
 import { config } from "../../config/api";
 import { getPhotoUrl } from "../../utils/auth";
@@ -35,8 +36,8 @@ export default function PhotosSite({ tenantCode, apiName, couleur, lienSite, eco
   const charger = useCallback(() => {
     fetch(base, { headers: jeton() })
       .then(async r => ({ ok: r.ok, d: await r.json().catch(() => ({})) }))
-      .then(({ ok, d }) => { if (ok && d.success) { setPhotos(d.photos); setErreur(""); } else setErreur(d.message || "Impossible de charger les photos."); })
-      .catch(() => setErreur("Erreur de connexion. Réessayez."));
+      .then(({ ok, d }) => { if (ok && d.success) { setPhotos(d.photos); setErreur(""); } else setErreur(trHors(d.message || "Impossible de charger les photos.")); })
+      .catch(() => setErreur(trHors("Erreur de connexion. Réessayez.")));
   }, [base]);
   useEffect(() => { charger(); }, [charger]);
 
@@ -50,8 +51,8 @@ export default function PhotosSite({ tenantCode, apiName, couleur, lienSite, eco
         const image = await lireImage(await compressImage(liste[i], 1600, 0.82));
         const r = await fetch(base, { method: "POST", headers: jeton(), body: JSON.stringify({ image, legende, categorie, couverture: !photos?.length && i === 0 }) });
         const d = await r.json().catch(() => ({}));
-        if (!r.ok || !d.success) { setErreur(d.message || "La photo n'a pas été enregistrée."); break; }
-      } catch { setErreur("Cette photo n'a pas pu être lue. Essayez une autre image."); break; }
+        if (!r.ok || !d.success) { setErreur(trHors(d.message || "La photo n'a pas été enregistrée.")); break; }
+      } catch { setErreur(trHors("Cette photo n'a pas pu être lue. Essayez une autre image.")); break; }
     }
     setEnvoi(""); setLegende("");
     charger();
@@ -60,7 +61,7 @@ export default function PhotosSite({ tenantCode, apiName, couleur, lienSite, eco
   const modifier = async (p: PhotoSite, champs: Partial<{ legende: string; categorie: string; couverture: boolean }>) => {
     const r = await fetch(`${base}/${p.id}`, { method: "PUT", headers: jeton(), body: JSON.stringify(champs) }).catch((): null => null);
     const d = r ? await r.json().catch(() => ({})) : {};
-    if (!r?.ok || !d.success) setErreur(d.message || "Modification non enregistrée.");
+    if (!r?.ok || !d.success) setErreur(trHors(d.message || "Modification non enregistrée."));
     charger();
   };
 
@@ -68,7 +69,7 @@ export default function PhotosSite({ tenantCode, apiName, couleur, lienSite, eco
     if (!confirm(tr("Retirer cette photo du site ?"))) return;
     const r = await fetch(`${base}/${p.id}`, { method: "DELETE", headers: jeton() }).catch((): null => null);
     const d = r ? await r.json().catch(() => ({})) : {};
-    if (!r?.ok || !d.success) setErreur(d.message || "Suppression impossible.");
+    if (!r?.ok || !d.success) setErreur(trHors(d.message || "Suppression impossible."));
     charger();
   };
 

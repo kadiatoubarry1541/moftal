@@ -1,4 +1,5 @@
-﻿import BoutonRetour from '../components/BoutonRetour';
+﻿import { trHors } from "../i18n/traduction";
+import BoutonRetour from '../components/BoutonRetour';
 import { useTraduction } from "../i18n/traduction";
 import { useState, useRef, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
@@ -291,7 +292,7 @@ export default function ProfesseurIA() {
         } else if (data.success) {
           setExerciceQuestion(data.response);
         } else {
-          setExerciceQuestion('⚠️ Erreur serveur. Réessayez.');
+          setExerciceQuestion(trHors('⚠️ Erreur serveur. Réessayez.'));
         }
       } else if (res.status === 403) {
         const data = await res.json().catch(() => ({}));
@@ -305,10 +306,10 @@ export default function ProfesseurIA() {
         setExerciceQuestion(msg);
         setShowSelector(true);
       } else {
-        setExerciceQuestion('⚠️ Erreur serveur. Réessayez.');
+        setExerciceQuestion(trHors('⚠️ Erreur serveur. Réessayez.'));
       }
     } catch {
-      setExerciceQuestion('⚠️ Impossible de joindre le serveur. Vérifiez votre connexion.');
+      setExerciceQuestion(trHors('⚠️ Impossible de joindre le serveur. Vérifiez votre connexion.'));
     } finally {
       setExerciceLoading(false);
     }
@@ -358,7 +359,7 @@ export default function ProfesseurIA() {
         }
       }
     } catch {
-      setExerciceCorrection('⚠️ Erreur réseau. Réessayez.');
+      setExerciceCorrection(trHors('⚠️ Erreur réseau. Réessayez.'));
     } finally {
       setExerciceLoading(false);
     }

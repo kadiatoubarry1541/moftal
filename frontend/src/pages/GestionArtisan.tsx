@@ -1,4 +1,5 @@
-﻿import { useState, useEffect } from "react";
+﻿import { trHors } from "../i18n/traduction";
+import { useState, useEffect } from "react";
 import { useTraduction } from "../i18n/traduction";
 import AccesRefuseGestion from "../components/AccesRefuseGestion";
 import { useParams, useNavigate } from "react-router-dom";
@@ -110,7 +111,7 @@ export default function GestionArtisan() {
         fetch(`${b(tenantCode!)}/dashboard`, { headers: auth() }),
       ]);
       const info = await infoRes.json();
-      if (!info.success) { setError(info.message || "Accès refusé"); setLoading(false); return; }
+      if (!info.success) { setError(trHors(info.message || "Accès refusé")); setLoading(false); return; }
       setTenant(info.tenant);
       const d = await dashRes.json();
       if (d.success) setDash(d);
@@ -147,7 +148,7 @@ export default function GestionArtisan() {
     if (!intForm.titre) return alert(tr("Titre requis"));
     const d = await poster(`${b(tenantCode!)}/interventions`, intForm);
     if (d.success) { setShowAddInt(false); setIntForm({ client_id: "", service_id: "", titre: "", description: "", adresse: "", date_debut: "", cout_estime: "", priorite: "normale", notes: "" }); loadInterventions(); loadAll(); }
-    else alert(d.message || "Erreur : rien n'a été enregistré.");
+    else alert(trHors(d.message || "Erreur : rien n'a été enregistré."));
   }
 
   async function patchIntervention(id: number, statut: string, cout_reel?: string) {
@@ -160,7 +161,7 @@ export default function GestionArtisan() {
   async function terminerIntervention(id: number) {
     // Pré-rempli avec le coût estimé : l'artisan n'a qu'à confirmer ou corriger.
     const estime = interventions.find(i => i.id === id)?.cout_estime;
-    const cout = prompt("Coût réel de l'intervention (GNF) :", String(estime ?? 0));
+    const cout = prompt(trHors("Coût réel de l'intervention (GNF) :"), String(estime ?? 0));
     if (cout === null) return;
     await patchIntervention(id, "terminee", cout);
   }
@@ -169,7 +170,7 @@ export default function GestionArtisan() {
     if (!svcForm.nom) return alert(tr("Nom requis"));
     const d = await poster(`${b(tenantCode!)}/services`, svcForm);
     if (d.success) { setShowAddSvc(false); setSvcForm({ nom: "", categorie: "Plomberie", prix_base: "", description: "", zone_intervention: "" }); loadServices(); }
-    else alert(d.message || "Erreur : rien n'a été enregistré.");
+    else alert(trHors(d.message || "Erreur : rien n'a été enregistré."));
   }
 
   async function deleteService(id: number) {
@@ -182,14 +183,14 @@ export default function GestionArtisan() {
     if (!cliForm.nom) return alert(tr("Nom requis"));
     const d = await poster(`${b(tenantCode!)}/clients`, cliForm);
     if (d.success) { setShowAddCli(false); setCliForm({ nom: "", telephone: "", adresse: "", email: "" }); loadClients(); }
-    else alert(d.message || "Erreur : rien n'a été enregistré.");
+    else alert(trHors(d.message || "Erreur : rien n'a été enregistré."));
   }
 
   async function saveAnn() {
     if (!annForm.titre || !annForm.contenu) return alert(tr("Titre et contenu requis"));
     const d = await poster(`${b(tenantCode!)}/announcements`, annForm);
     if (d.success) { setShowAddAnn(false); setAnnForm({ titre: "", contenu: "", type: "general" }); loadAnnouncements(); }
-    else alert(d.message || "Erreur : rien n'a été enregistré.");
+    else alert(trHors(d.message || "Erreur : rien n'a été enregistré."));
   }
 
   if (loading) return (

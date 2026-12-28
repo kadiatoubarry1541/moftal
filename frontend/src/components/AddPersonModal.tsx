@@ -2,6 +2,7 @@
  * AddPersonModal — Modal universel pour trouver une personne
  * 6 méthodes : NumeroH | Téléphone | Email | QR Code | Écrit | Vidéo
  */
+import { trHors } from "../i18n/traduction";
 import { useTraduction } from "../i18n/traduction";
 import { useState, useRef, useCallback, useEffect } from 'react';
 import { QRCodeSVG } from 'qrcode.react';
@@ -233,8 +234,8 @@ export function AddPersonModal({ title, onSelect, onClose, myNumeroH, myPrenom, 
       });
       const data = await res.json();
       if (data.success && data.user) setPhoneResult({ numeroH: data.user.numeroH, prenom: data.user.prenom, nomFamille: data.user.nomFamille });
-      else setPhoneError(data.message || 'Aucun compte trouvé avec ce numéro.');
-    } catch { setPhoneError('Erreur réseau. Vérifiez votre connexion.'); }
+      else setPhoneError(trHors(data.message || 'Aucun compte trouvé avec ce numéro.'));
+    } catch { setPhoneError(trHors('Erreur réseau. Vérifiez votre connexion.')); }
     finally { setPhoneLoading(false); }
   };
 
@@ -247,8 +248,8 @@ export function AddPersonModal({ title, onSelect, onClose, myNumeroH, myPrenom, 
       });
       const data = await res.json();
       if (data.success && data.user) setEmailResult({ numeroH: data.user.numeroH, prenom: data.user.prenom, nomFamille: data.user.nomFamille });
-      else setEmailError(data.message || 'Aucun compte trouvé avec cet email.');
-    } catch { setEmailError('Erreur réseau. Vérifiez votre connexion.'); }
+      else setEmailError(trHors(data.message || 'Aucun compte trouvé avec cet email.'));
+    } catch { setEmailError(trHors('Erreur réseau. Vérifiez votre connexion.')); }
     finally { setEmailLoading(false); }
   };
 
@@ -296,7 +297,7 @@ export function AddPersonModal({ title, onSelect, onClose, myNumeroH, myPrenom, 
             ].map(step => (
               <div key={step.n} className="flex items-start gap-2.5">
                 <div className="w-6 h-6 rounded-full bg-amber-500 text-white text-xs font-bold flex items-center justify-center flex-shrink-0 mt-0.5">{step.n}</div>
-                <p className="text-xs text-amber-800">{step.text}</p>
+                <p className="text-xs text-amber-800">{trHors(step.text)}</p>
               </div>
             ))}
           </div>
@@ -330,7 +331,7 @@ export function AddPersonModal({ title, onSelect, onClose, myNumeroH, myPrenom, 
 
     return (
       <div className="bg-red-50 border border-red-200 rounded-xl px-4 py-3 space-y-2">
-        <p className="text-sm text-red-700">{messages[qrError] || qrError}</p>
+        <p className="text-sm text-red-700">{trHors(messages[qrError] || qrError)}</p>
         <div className="flex flex-wrap gap-2">
           <button onClick={() => { setQrError(''); startScanner(); }}
             className="flex-1 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-xs font-bold">

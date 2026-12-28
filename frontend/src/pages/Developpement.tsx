@@ -1,4 +1,5 @@
-﻿import { useState, useEffect } from "react";
+﻿import { trHors } from "../i18n/traduction";
+import { useState, useEffect } from "react";
 import { useTraduction } from "../i18n/traduction";
 import { useNavigate } from "react-router-dom";
 import { getSessionUser, isAdmin } from "../utils/auth";
@@ -134,9 +135,9 @@ export default function Developpement() {
 
   const envoyerProposition = async () => {
     setPropErreur("");
-    if (!propForm.domaine) { setPropErreur("Choisissez un domaine."); return; }
-    if (propForm.titre.trim().length < 5) { setPropErreur("Le titre doit faire au moins 5 caractères."); return; }
-    if (propForm.description.trim().length < 20) { setPropErreur("Décrivez votre projet en 20 caractères au moins."); return; }
+    if (!propForm.domaine) { setPropErreur(trHors("Choisissez un domaine.")); return; }
+    if (propForm.titre.trim().length < 5) { setPropErreur(trHors("Le titre doit faire au moins 5 caractères.")); return; }
+    if (propForm.description.trim().length < 20) { setPropErreur(trHors("Décrivez votre projet en 20 caractères au moins.")); return; }
     setPropEnvoi(true);
     try {
       const token = localStorage.getItem("token");
@@ -146,12 +147,12 @@ export default function Developpement() {
         body: JSON.stringify(propForm),
       });
       const data = await res.json().catch(() => ({}));
-      if (!res.ok || !data.success) { setPropErreur(data.message || "Votre projet n'a pas pu être envoyé. Réessayez."); return; }
-      setPropMerci(data.message || "Merci ! Votre projet sera examiné par l'administrateur.");
+      if (!res.ok || !data.success) { setPropErreur(trHors(data.message || "Votre projet n'a pas pu être envoyé. Réessayez.")); return; }
+      setPropMerci(trHors(data.message || "Merci ! Votre projet sera examiné par l'administrateur."));
       loadPropositions();
       if (userIsAdmin) loadAExaminer();
     } catch {
-      setPropErreur("Connexion impossible : votre projet n'a pas été envoyé. Réessayez.");
+      setPropErreur(trHors("Connexion impossible : votre projet n'a pas été envoyé. Réessayez."));
     } finally {
       setPropEnvoi(false);
     }
@@ -173,7 +174,7 @@ export default function Developpement() {
         body: JSON.stringify({ decision, motif }),
       });
       const data = await res.json().catch(() => ({}));
-      if (!res.ok || !data.success) { alert(data.message || "La décision n'a pas pu être enregistrée."); return; }
+      if (!res.ok || !data.success) { alert(trHors(data.message || "La décision n'a pas pu être enregistrée.")); return; }
       loadAExaminer();
       loadPropositions();
     } catch {
@@ -225,7 +226,7 @@ export default function Developpement() {
         // Le don n'est compté qu'après le paiement
         setDonAPayer({ id: data.donId, montant: data.montant });
       } else {
-        alert(data?.message || "Erreur lors du don. Veuillez réessayer.");
+        alert(trHors(data?.message || "Erreur lors du don. Veuillez réessayer."));
       }
     } catch {
       alert(tr("Erreur lors du don. Veuillez réessayer."));

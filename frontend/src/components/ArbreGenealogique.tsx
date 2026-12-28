@@ -1,3 +1,4 @@
+import { trHors } from "../i18n/traduction";
 import { ecrireA } from '../utils/ecrire'
 import { useState, useEffect, useLayoutEffect, useRef } from 'react'
 import { useTraduction } from "../i18n/traduction";
@@ -301,7 +302,7 @@ export function ArbreGenealogique({ userData, cercleCounts, treeHidden = [], onT
       const res = await fetch(`${API_BASE}/api/family/shared-gallery?conjoint=${encodeURIComponent(conjoint)}`, { headers: { Authorization: `Bearer ${token}` } })
       const data = await res.json().catch(() => ({}))
       if (res.ok && data.success) setGalerieConjoint({ ouverte: true, chargement: false, items: data.items || [] })
-      else setGalerieConjoint({ ouverte: true, chargement: false, items: [], erreur: data?.message || 'Impossible de charger la galerie.' })
+      else setGalerieConjoint({ ouverte: true, chargement: false, items: [], erreur: trHors(data?.message || 'Impossible de charger la galerie.') })
     } catch {
       setGalerieConjoint({ ouverte: true, chargement: false, items: [], erreur: 'Erreur de connexion.' })
     }
@@ -717,9 +718,9 @@ export function ArbreGenealogique({ userData, cercleCounts, treeHidden = [], onT
           })
         })
         const data = await res.json()
-        alert(data.message || (data.success
+        alert(trHors(data.message || (data.success
           ? tr("Demande envoyée à {nom}. Elle apparaîtra dans son arbre dès qu'il/elle confirme.", { nom: toName })
-          : "Erreur lors de l'envoi de la demande."))
+          : "Erreur lors de l'envoi de la demande.")))
       } catch { alert(tr("Erreur réseau. Vérifiez votre connexion.")) }
       resetAddMemberForm()
       return
@@ -736,9 +737,9 @@ export function ArbreGenealogique({ userData, cercleCounts, treeHidden = [], onT
           })
         })
         const data = await res.json()
-        alert(data.message || (data.success
+        alert(trHors(data.message || (data.success
           ? tr("Demande envoyée à {nom}. Le lien apparaîtra dès sa confirmation.", { nom: toName })
-          : "Erreur lors de l'envoi de la demande."))
+          : "Erreur lors de l'envoi de la demande.")))
       } catch { alert(tr("Erreur réseau. Vérifiez votre connexion.")) }
       resetAddMemberForm()
       return
@@ -752,9 +753,9 @@ export function ArbreGenealogique({ userData, cercleCounts, treeHidden = [], onT
           body: JSON.stringify({ partnerNumeroH: newMember.numeroH.trim() })
         })
         const data = await res.json()
-        alert(data.message || (data.success
+        alert(trHors(data.message || (data.success
           ? tr("Demande envoyée à {nom}. Le lien apparaîtra dès sa confirmation.", { nom: toName })
-          : "Erreur lors de l'envoi de la demande."))
+          : "Erreur lors de l'envoi de la demande.")))
       } catch { alert(tr("Erreur réseau. Vérifiez votre connexion.")) }
       resetAddMemberForm()
       return
@@ -770,9 +771,9 @@ export function ArbreGenealogique({ userData, cercleCounts, treeHidden = [], onT
           body: JSON.stringify({ siblingNumeroH: newMember.numeroH.trim() })
         })
         const data = await res.json()
-        alert(data.message || (data.success
+        alert(trHors(data.message || (data.success
           ? tr("Demande envoyée à {nom}. Le lien apparaîtra dès sa confirmation.", { nom: toName })
-          : "Erreur lors de l'envoi de la demande."))
+          : "Erreur lors de l'envoi de la demande.")))
       } catch { alert(tr("Erreur réseau. Vérifiez votre connexion.")) }
       resetAddMemberForm()
       return
@@ -786,7 +787,7 @@ export function ArbreGenealogique({ userData, cercleCounts, treeHidden = [], onT
         body: JSON.stringify({ numeroH: newMember.numeroH.trim(), relation: newMember.relation, cote: newMember.cote || undefined })
       })
       const data = await res.json().catch(() => ({}))
-      alert(data.message || (res.ok ? tr('Demande envoyée à {nom}.', { nom: toName }) : "Erreur : la demande n'a pas été enregistrée."))
+      alert(trHors(data.message || (res.ok ? tr('Demande envoyée à {nom}.', { nom: toName }) : "Erreur : la demande n'a pas été enregistrée.")))
       if (res.ok && data.success) resetAddMemberForm()
     } catch { alert(tr("Erreur réseau. Vérifiez votre connexion.")) }
   }
@@ -1137,7 +1138,7 @@ export function ArbreGenealogique({ userData, cercleCounts, treeHidden = [], onT
                         await InvitationManager.acceptInvitation(inv.id)
                         window.location.reload()
                       } catch (err) {
-                        alert((err as Error)?.message || "Erreur : la réponse n'a pas été enregistrée.")
+                        alert(trHors((err as Error)?.message || "Erreur : la réponse n'a pas été enregistrée."))
                       }
                     }}
                     style={{
@@ -1154,7 +1155,7 @@ export function ArbreGenealogique({ userData, cercleCounts, treeHidden = [], onT
                         await InvitationManager.declineInvitation(inv.id)
                         window.location.reload()
                       } catch (err) {
-                        alert((err as Error)?.message || "Erreur : la réponse n'a pas été enregistrée.")
+                        alert(trHors((err as Error)?.message || "Erreur : la réponse n'a pas été enregistrée."))
                       }
                     }}
                     style={{

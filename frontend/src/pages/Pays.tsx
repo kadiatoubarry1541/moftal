@@ -1,3 +1,4 @@
+import { trHors } from "../i18n/traduction";
 import { useTraduction } from "../i18n/traduction";
 import { voirDernierMessage } from "../utils/dernierMessage";
 import BoutonRetour from '../components/BoutonRetour';
@@ -525,7 +526,7 @@ export default function Pays() {
       if (response.ok && data.success) {
         loadRegionGroups();
       } else {
-        alert(data.message || 'Impossible de rejoindre ce groupe pour le moment.');
+        alert(trHors(data.message || 'Impossible de rejoindre ce groupe pour le moment.'));
       }
     } catch (error) {
       console.error('Erreur lors de l\'adhésion au groupe:', error);
@@ -748,7 +749,7 @@ export default function Pays() {
         loadResidenceGroups();
       } else {
         const d = await response.json().catch(() => ({}));
-        alert(d.message || "L'action n'a pas été enregistrée. Réessayez.");
+        alert(trHors(d.message || "L'action n'a pas été enregistrée. Réessayez."));
       }
     } catch {
       alert(tr("Connexion impossible : l'action n'a pas été enregistrée. Réessayez."));

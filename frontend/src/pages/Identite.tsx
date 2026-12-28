@@ -1,3 +1,4 @@
+import { trHors } from "../i18n/traduction";
 import { useTraduction } from "../i18n/traduction";
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
@@ -363,15 +364,15 @@ export default function Identite() {
                 type="button"
                 onClick={async () => {
                   if (!currentPassword.trim()) {
-                    setPasswordError("Veuillez saisir votre mot de passe actuel.");
+                    setPasswordError(trHors("Veuillez saisir votre mot de passe actuel."));
                     return;
                   }
                   if (newPassword.length < 6) {
-                    setPasswordError("Le nouveau mot de passe doit contenir au moins 6 caractères.");
+                    setPasswordError(trHors("Le nouveau mot de passe doit contenir au moins 6 caractères."));
                     return;
                   }
                   if (newPassword !== confirmNewPassword) {
-                    setPasswordError("Les deux mots de passe ne correspondent pas.");
+                    setPasswordError(trHors("Les deux mots de passe ne correspondent pas."));
                     return;
                   }
                   setPasswordLoading(true);
@@ -380,12 +381,12 @@ export default function Identite() {
                   const result = await api.changePassword(currentPassword, newPassword);
                   setPasswordLoading(false);
                   if (result.success) {
-                    setPasswordSuccess("Mot de passe modifié avec succès.");
+                    setPasswordSuccess(trHors("Mot de passe modifié avec succès."));
                     setCurrentPassword("");
                     setNewPassword("");
                     setConfirmNewPassword("");
                   } else {
-                    setPasswordError(result.message || "Erreur lors du changement de mot de passe.");
+                    setPasswordError(trHors(result.message || "Erreur lors du changement de mot de passe."));
                   }
                 }}
                 className="px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium disabled:opacity-50"
@@ -448,7 +449,7 @@ export default function Identite() {
                 type="button"
                 onClick={async () => {
                   if (!deletePassword.trim()) {
-                    setDeleteError("Veuillez saisir votre mot de passe.");
+                    setDeleteError(trHors("Veuillez saisir votre mot de passe."));
                     return;
                   }
                   if (deleteConfirmText.trim() !== CONFIRM_DELETE_TEXT) {
@@ -467,10 +468,10 @@ export default function Identite() {
                       navigate("/", { replace: true });
                       window.location.reload();
                     } else {
-                      setDeleteError(result.message || "Erreur lors de la suppression du compte.");
+                      setDeleteError(trHors(result.message || "Erreur lors de la suppression du compte."));
                     }
                   } catch (err) {
-                    setDeleteError((err as Error)?.message || "Le serveur n'a pas pu supprimer le compte. Vérifiez votre connexion et réessayez.");
+                    setDeleteError(trHors((err as Error)?.message || "Le serveur n'a pas pu supprimer le compte. Vérifiez votre connexion et réessayez."));
                   } finally {
                     setDeleteLoading(false);
                   }

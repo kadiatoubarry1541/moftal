@@ -1,3 +1,4 @@
+import { trHors } from "../i18n/traduction";
 import { useTraduction } from "../i18n/traduction";
 import BoutonRetour from '../components/BoutonRetour';
 import { useState, useEffect } from 'react';
@@ -231,7 +232,7 @@ export default function MesCours() {
         loadData();
       } else {
         const data = await response.json();
-        alert(data.message || 'Erreur lors de la création du cours');
+        alert(trHors(data.message || 'Erreur lors de la création du cours'));
       }
     } catch (error) {
       console.error('Erreur:', error);
@@ -280,7 +281,7 @@ export default function MesCours() {
         loadData();
       } else {
         const data = await response.json();
-        alert(data.message || 'Erreur lors de la publication');
+        alert(trHors(data.message || 'Erreur lors de la publication'));
       }
     } catch (error) {
       console.error('Erreur:', error);
@@ -316,7 +317,7 @@ export default function MesCours() {
         });
       } else {
         const data = await response.json();
-        alert(data.message || 'Erreur lors de l\'octroi de permission');
+        alert(trHors(data.message || 'Erreur lors de l\'octroi de permission'));
       }
     } catch (error) {
       console.error('Erreur:', error);

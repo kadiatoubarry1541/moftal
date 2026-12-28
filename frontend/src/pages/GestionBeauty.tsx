@@ -1,4 +1,5 @@
-﻿import { useState, useEffect } from "react";
+﻿import { trHors } from "../i18n/traduction";
+import { useState, useEffect } from "react";
 import { useTraduction } from "../i18n/traduction";
 import AccesRefuseGestion from "../components/AccesRefuseGestion";
 import { useParams, useNavigate } from "react-router-dom";
@@ -101,7 +102,7 @@ export default function GestionBeauty() {
         fetch(`${b(tenantCode!)}/dashboard`, { headers: auth() }),
       ]);
       const info = await infoRes.json();
-      if (!info.success) { setError(info.message || "Accès refusé"); setLoading(false); return; }
+      if (!info.success) { setError(trHors(info.message || "Accès refusé")); setLoading(false); return; }
       setTenant(info.tenant);
       const d = await dashRes.json();
       if (d.success) setDash(d);
@@ -136,7 +137,7 @@ export default function GestionBeauty() {
     if (!svcForm.nom || !svcForm.prix) return alert(tr("Nom et prix requis"));
     const d = await poster(`${b(tenantCode!)}/services`, svcForm);
     if (d.success) { setShowAddService(false); setSvcForm({ nom: "", categorie: "Coiffure", prix: "", duree_min: "30", description: "" }); loadServices(); loadAll(); }
-    else alert(d.message || "Erreur : rien n'a été enregistré.");
+    else alert(trHors(d.message || "Erreur : rien n'a été enregistré."));
   }
 
   async function deleteService(id: number) {
@@ -149,7 +150,7 @@ export default function GestionBeauty() {
     if (!bkForm.client_nom || !bkForm.date_rdv) return alert(tr("Nom client et date requis"));
     const d = await poster(`${b(tenantCode!)}/bookings`, bkForm);
     if (d.success) { setShowAddBooking(false); setBkForm({ client_nom: "", client_telephone: "", service_id: "", staff_id: "", date_rdv: "", heure_rdv: "", notes: "" }); loadBookings(); loadAll(); }
-    else alert(d.message || "Erreur : rien n'a été enregistré.");
+    else alert(trHors(d.message || "Erreur : rien n'a été enregistré."));
   }
 
   async function patchBooking(id: number, statut: string) {
@@ -161,7 +162,7 @@ export default function GestionBeauty() {
     if (!stForm.nom) return alert(tr("Nom requis"));
     const d = await poster(`${b(tenantCode!)}/staff`, stForm);
     if (d.success) { setShowAddStaff(false); setStForm({ nom: "", prenom: "", poste: "Coiffeur/se", telephone: "", specialite: "", salaire: "" }); loadStaff(); loadAll(); }
-    else alert(d.message || "Erreur : rien n'a été enregistré.");
+    else alert(trHors(d.message || "Erreur : rien n'a été enregistré."));
   }
 
   async function deleteStaff(id: number) {
@@ -174,14 +175,14 @@ export default function GestionBeauty() {
     if (!cliForm.nom) return alert(tr("Nom requis"));
     const d = await poster(`${b(tenantCode!)}/clients`, cliForm);
     if (d.success) { setShowAddClient(false); setCliForm({ nom: "", telephone: "", email: "", notes: "" }); loadClients(); }
-    else alert(d.message || "Erreur : rien n'a été enregistré.");
+    else alert(trHors(d.message || "Erreur : rien n'a été enregistré."));
   }
 
   async function saveAnn() {
     if (!annForm.titre || !annForm.contenu) return alert(tr("Titre et contenu requis"));
     const d = await poster(`${b(tenantCode!)}/announcements`, annForm);
     if (d.success) { setShowAddAnn(false); setAnnForm({ titre: "", contenu: "", type: "general" }); loadAnnouncements(); }
-    else alert(d.message || "Erreur : rien n'a été enregistré.");
+    else alert(trHors(d.message || "Erreur : rien n'a été enregistré."));
   }
 
   if (loading) return (

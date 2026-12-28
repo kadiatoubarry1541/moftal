@@ -1,3 +1,4 @@
+import { trHors } from "../../i18n/traduction";
 import { BoutonEcrire } from '../../components/AvatarPersonne'
 import { useTraduction } from "../../i18n/traduction";
 import { useState, useEffect, useCallback, useMemo, lazy, Suspense } from 'react'
@@ -274,7 +275,7 @@ function EntryCard({
       </div>
 
       {entry.type === 'texte' && (
-        <p className="text-gray-700 dark:text-gray-300 whitespace-pre-wrap text-sm">{entry.content}</p>
+        <p className="text-gray-700 dark:text-gray-300 whitespace-pre-wrap text-sm">{entry.id.startsWith('demo-') ? tr(entry.content) : entry.content}</p>
       )}
       {entry.type === 'audio' && <audio controls src={entry.content} className="w-full" />}
       {entry.type === 'video' && <video controls src={entry.content} className="w-full rounded-lg max-h-64" />}
@@ -322,7 +323,7 @@ function AddEntryModal({ onClose, onSave }: {
   const handleSubmit = async () => {
     const content = type === 'texte' ? text.trim() : media
     if (!content) {
-      setError(type === 'texte' ? 'Écrivez un message.' : 'Enregistrez un audio ou une vidéo.')
+      setError(type === 'texte' ? trHors('Écrivez un message.') : trHors('Enregistrez un audio ou une vidéo.'))
       return
     }
     setSubmitting(true)
@@ -330,7 +331,7 @@ function AddEntryModal({ onClose, onSave }: {
     try {
       const result = await onSave({ type, title, content, visibility })
       if (!result.success) {
-        setError(result.message || "Erreur lors de l'enregistrement.")
+        setError(trHors(result.message || "Erreur lors de l'enregistrement."))
         return
       }
       onClose()
@@ -545,7 +546,7 @@ export default function Noyau() {
       })
       const data = await res.json().catch(() => ({}))
       if (!res.ok || data.success === false) {
-        alert(data.message || 'La modification n\'a pas été enregistrée. Réessayez.')
+        alert(trHors(data.message || 'La modification n\'a pas été enregistrée. Réessayez.'))
       }
     } catch {
       alert(tr("La modification n'a pas été enregistrée : vérifiez votre connexion."))
@@ -565,7 +566,7 @@ export default function Noyau() {
       })
       const data = await res.json().catch(() => ({}))
       if (!res.ok || data.success === false) {
-        alert(data.message || 'La suppression n\'a pas été enregistrée. Réessayez.')
+        alert(trHors(data.message || 'La suppression n\'a pas été enregistrée. Réessayez.'))
       }
     } catch {
       alert(tr("La suppression n'a pas été enregistrée : vérifiez votre connexion."))
@@ -677,7 +678,7 @@ export default function Noyau() {
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                       {spouses.map(sp => (
                         <MemberCard key={sp.member.numeroH} member={sp.member}
-                          badge={sp.status === 'pending' ? 'En attente de confirmation' : undefined}
+                          badge={sp.status === 'pending' ? tr('En attente de confirmation') : undefined}
                           onOpen={() => setOpenGallery({ kind: 'conjoint', member: sp.member })} />
                       ))}
                     </div>
@@ -693,7 +694,7 @@ export default function Noyau() {
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                       {kids.map(k => (
                         <MemberCard key={k.member.numeroH} member={k.member}
-                          badge={k.status === 'pending' ? 'En attente de confirmation' : k.member.numeroH.startsWith('ENF-') ? 'Sans compte' : undefined}
+                          badge={k.status === 'pending' ? tr('En attente de confirmation') : k.member.numeroH.startsWith('ENF-') ? 'Sans compte' : undefined}
                           onOpen={() => setOpenGallery({ kind: 'enfant', member: k.member })} />
                       ))}
                     </div>

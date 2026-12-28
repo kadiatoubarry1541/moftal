@@ -1,3 +1,4 @@
+import { trHors } from "../i18n/traduction";
 import PresenterPersonne from "../components/PresenterPersonne";
 import { useTraduction } from "../i18n/traduction";
 import BoutonRetour from '../components/BoutonRetour';
@@ -108,12 +109,12 @@ export default function Solidarite({ embedded = false }: { embedded?: boolean } 
       } else {
         // Jamais de personnes ni de numéros inventés affichés comme réels
         setRawPoorPeople([]);
-        setPoorLoadError(data.message || 'Impossible de charger la liste des familles en difficulté.');
+        setPoorLoadError(trHors(data.message || 'Impossible de charger la liste des familles en difficulté.'));
       }
     } catch (error) {
       console.error('Erreur lors du chargement:', error);
       setRawPoorPeople([]);
-      setPoorLoadError('Impossible de charger la liste des familles en difficulté : vérifiez votre connexion.');
+      setPoorLoadError(trHors('Impossible de charger la liste des familles en difficulté : vérifiez votre connexion.'));
     }
   };
 

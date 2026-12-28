@@ -1,3 +1,4 @@
+import { trHors } from "../i18n/traduction";
 import { useTraduction } from "../i18n/traduction";
 import { useState } from "react";
 import { SECTEURS_ECHANGE, PRIX_SECTEUR_ECHANGE, type DroitEchange } from "../utils/secteursEchange";
@@ -35,7 +36,7 @@ export default function AdminDroitsEchange({ pro, droits, onClose, onSaved }: {
         body: JSON.stringify({ secteurs: choix }),
       });
       const data = await res.json().catch(() => ({}));
-      if (!res.ok || !data.success) { setErreur(data.message || "Le droit n'a pas pu être enregistré."); return; }
+      if (!res.ok || !data.success) { setErreur(trHors(data.message || "Le droit n'a pas pu être enregistré.")); return; }
       onSaved(data.droits || []);
       onClose();
     } catch {

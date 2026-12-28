@@ -1,4 +1,5 @@
-﻿import { useState, useEffect, useMemo } from 'react';
+﻿import { trHors } from "../i18n/traduction";
+import { useState, useEffect, useMemo } from 'react';
 import BoutonRetour from '../components/BoutonRetour';
 import { useNavigate } from 'react-router-dom';
 import { config } from '../config/api';
@@ -135,7 +136,7 @@ export default function EchangeNourriture() {
         setShowVendorRegistration(false);
         setHasPendingRequest(true);
       } else {
-        alert(data.message || 'Erreur lors de l\'envoi de la demande.');
+        alert(trHors(data.message || 'Erreur lors de l\'envoi de la demande.'));
       }
     } catch {
       alert(tr("Erreur réseau. Vérifiez votre connexion."));

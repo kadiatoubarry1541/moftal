@@ -1,3 +1,4 @@
+import { trHors } from "../i18n/traduction";
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { config } from "../config/api";
 import { useTraduction } from "../i18n/traduction";
@@ -34,7 +35,7 @@ async function appeler(chemin: string, method = "GET", corps?: unknown) {
     body: corps ? JSON.stringify(corps) : undefined,
   });
   const d = await r.json().catch(() => ({}));
-  if (!r.ok || !d.success) throw new Error(d.message || "Erreur de connexion. Réessayez.");
+  if (!r.ok || !d.success) throw new Error(trHors(d.message || "Erreur de connexion. Réessayez."));
   return d;
 }
 

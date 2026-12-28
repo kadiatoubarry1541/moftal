@@ -1,3 +1,4 @@
+import { trHors } from "../i18n/traduction";
 import { useTraduction } from "../i18n/traduction";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
@@ -75,11 +76,11 @@ export default function AdminModeration() {
       const data = await res.json();
 
       if (!res.ok || !data.success) {
-        throw new Error(data.message || "Erreur lors du scan");
+        throw new Error(trHors(data.message || "Erreur lors du scan"));
       }
       setResult(data);
     } catch (err) {
-      setError((err as Error).message || "Erreur réseau");
+      setError(trHors((err as Error).message || "Erreur réseau"));
     } finally {
       setScanning(false);
     }
@@ -101,10 +102,10 @@ export default function AdminModeration() {
         }),
       });
       const data = await res.json();
-      if (!res.ok || !data.success) throw new Error(data.message || "Erreur suppression");
+      if (!res.ok || !data.success) throw new Error(trHors(data.message || "Erreur suppression"));
       setDeleted(prev => new Set([...prev, key]));
     } catch (err) {
-      alert("Erreur : " + ((err as Error).message || "Suppression échouée"));
+      alert(trHors((err as Error).message || "Suppression échouée"));
     } finally {
       setDeleting(null);
     }

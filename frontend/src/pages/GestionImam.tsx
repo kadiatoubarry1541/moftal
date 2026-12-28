@@ -1,4 +1,5 @@
-﻿import { useState, useEffect } from "react";
+﻿import { trHors } from "../i18n/traduction";
+import { useState, useEffect } from "react";
 import { useTraduction } from "../i18n/traduction";
 import AccesRefuseGestion from "../components/AccesRefuseGestion";
 import { useParams, useNavigate } from "react-router-dom";
@@ -87,7 +88,7 @@ export default function GestionImam() {
         fetch(`${BASE(tenantCode!)}/dashboard`, { headers: auth() })
       ]);
       const tData = await tRes.json();
-      if (!tData.success) { setError(tData.message || "Accès refusé"); setLoading(false); return; }
+      if (!tData.success) { setError(trHors(tData.message || "Accès refusé")); setLoading(false); return; }
       setTenant(tData.tenant);
       const dData = await dRes.json();
       if (dData.success) setDash(dData);
@@ -279,7 +280,7 @@ export default function GestionImam() {
                       <div style={{ width: 36, height: 36, borderRadius: 8, background: VIOLET_BG, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 18 }}>📢</div>
                       <div style={{ flex: 1 }}>
                         <div style={{ fontWeight: 600, color: "#0f172a", fontSize: 14 }}>{p.titre}</div>
-                        <div style={{ fontSize: 12, color: "#64748b" }}>{p.imam_nom || "Imam non précisé"} · {fmtDate(p.date_pred)} · {p.mosquee || "Mosquée non précisée"}</div>
+                        <div style={{ fontSize: 12, color: "#64748b" }}>{p.imam_nom || trHors("Imam non précisé")} · {fmtDate(p.date_pred)} · {p.mosquee || trHors("Mosquée non précisée")}</div>
                       </div>
                       <span style={{ padding: "2px 10px", background: VIOLET_BG, color: VIOLET, borderRadius: 20, fontSize: 11, fontWeight: 600 }}>{p.type_pred}</span>
                     </div>
@@ -394,7 +395,7 @@ export default function GestionImam() {
                   <div style={{ flex: "1 1 150px" }}>
                     <div style={{ fontWeight: 700, color: "#0f172a", fontSize: 14 }}>{p.titre}</div>
                     <div style={{ fontSize: 12, color: "#64748b", marginTop: 2 }}>
-                      {p.imam_nom || "Imam non précisé"} · {fmtDate(p.date_pred)} {p.mosquee ? `· ${p.mosquee}` : ""}
+                      {p.imam_nom || trHors("Imam non précisé")} · {fmtDate(p.date_pred)} {p.mosquee ? `· ${p.mosquee}` : ""}
                     </div>
                   </div>
                   <span style={{ padding: "2px 10px", background: VIOLET_BG, color: VIOLET, borderRadius: 20, fontSize: 11, fontWeight: 600 }}>{p.type_pred}</span>

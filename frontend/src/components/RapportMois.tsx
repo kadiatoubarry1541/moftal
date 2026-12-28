@@ -1,3 +1,4 @@
+import { trHors } from "../i18n/traduction";
 import { useEffect, useState } from "react";
 import { ouvrirDocument } from "../utils/documentImprimable";
 import AccesEmployes from "./AccesEmployes";
@@ -70,8 +71,8 @@ export default function RapportMois({ base, etablissement, couleur = "#1a8f1a", 
     setR(null); setErreur("");
     fetch(`${base}/rapport?mois=${mois}`, { headers: { Authorization: `Bearer ${localStorage.getItem("token")}` } })
       .then(x => x.json())
-      .then(d => { if (annule) return; if (d.success) setR(d); else setErreur(d.message || "Rapport indisponible."); })
-      .catch(() => { if (!annule) setErreur("Connexion impossible : le rapport n'a pas pu être chargé."); });
+      .then(d => { if (annule) return; if (d.success) setR(d); else setErreur(trHors(d.message || "Rapport indisponible.")); })
+      .catch(() => { if (!annule) setErreur(trHors("Connexion impossible : le rapport n'a pas pu être chargé.")); });
     return () => { annule = true; };
   }, [base, mois]);
 

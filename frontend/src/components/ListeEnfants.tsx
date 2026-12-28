@@ -1,3 +1,4 @@
+import { trHors } from "../i18n/traduction";
 import { useTraduction } from "../i18n/traduction";
 import { useState, useCallback, forwardRef, useImperativeHandle } from 'react';
 
@@ -63,7 +64,7 @@ const ListeEnfants = forwardRef<ListeEnfantsHandle, Props>(function ListeEnfants
       });
       const d = await r.json();
       if (d.success) { setNouveauNom(''); charger(); }
-      else alert(d.message || 'Erreur.');
+      else alert(trHors(d.message || 'Erreur.'));
     } catch {
       alert(tr("Impossible de contacter le serveur."));
     } finally {
@@ -80,7 +81,7 @@ const ListeEnfants = forwardRef<ListeEnfantsHandle, Props>(function ListeEnfants
       });
       const d = await r.json();
       if (d.success) charger();
-      else alert(d.message || 'Erreur.');
+      else alert(trHors(d.message || 'Erreur.'));
     } catch {
       alert(tr("Impossible de contacter le serveur."));
     }

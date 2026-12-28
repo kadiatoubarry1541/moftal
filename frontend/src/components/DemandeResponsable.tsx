@@ -1,3 +1,4 @@
+import { trHors } from "../i18n/traduction";
 import { useTraduction } from "../i18n/traduction";
 import { useCallback, useEffect, useState } from "react";
 import { config } from "../config/api";
@@ -41,7 +42,7 @@ export default function DemandeResponsable({ lieux }: { lieux: LieuResponsable[]
 
   const demander = async (role: RolePossible) => {
     const lieu = lieuDe(role.scope);
-    if (!lieu) { setMessage("Complétez d'abord votre lieu de résidence dans votre profil."); return; }
+    if (!lieu) { setMessage(trHors("Complétez d'abord votre lieu de résidence dans votre profil.")); return; }
     setEnvoi(role.id); setMessage("");
     try {
       const r = await fetch(`${config.API_BASE_URL}/responsables/demande`, {
@@ -49,10 +50,10 @@ export default function DemandeResponsable({ lieux }: { lieux: LieuResponsable[]
         body: JSON.stringify({ role: role.id, location: lieu.location, locationName: lieu.locationName }),
       });
       const d = await r.json().catch((): null => null);
-      setMessage(d?.message || (r.ok ? "Demande envoyée." : "Erreur. Réessayez."));
+      setMessage(trHors(d?.message || (r.ok ? "Demande envoyée." : "Erreur. Réessayez.")));
       if (d?.success) await charger();
     } catch {
-      setMessage("Connexion coupée : rien n'a été envoyé. Réessayez.");
+      setMessage(trHors("Connexion coupée : rien n'a été envoyé. Réessayez."));
     } finally { setEnvoi(null); }
   };
 

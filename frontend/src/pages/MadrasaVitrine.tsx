@@ -1,4 +1,5 @@
-﻿import { useState, useEffect } from "react";
+﻿import { trHors } from "../i18n/traduction";
+import { useState, useEffect } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { config } from "../config/api";
 import ProPublicationsWidget from "../components/ProPublicationsWidget";
@@ -46,9 +47,9 @@ export default function MadrasaVitrine() {
       fetch(`${API}/api/pro-public/madrasa/${code}/data`).then(r => r.json()),
     ]).then(([t, d]) => {
       if (t.success) setMadrasa(t.tenant);
-      else setError((t.message || "Madrasa introuvable"));
+      else setError(trHors((t.message || "Madrasa introuvable")));
       if (d.success) setData(d);
-    }).catch(() => setError(("Impossible de charger la madrasa.")))
+    }).catch(() => setError(trHors("Impossible de charger la madrasa.")))
       .finally(() => setLoading(false));
   }, [tenantCode]);
 

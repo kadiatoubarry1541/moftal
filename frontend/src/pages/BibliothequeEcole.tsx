@@ -1,3 +1,4 @@
+import { trHors } from "../i18n/traduction";
 import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { config } from "../config/api";
@@ -25,8 +26,8 @@ export default function BibliothequeEcole({ mode = "school" }: { mode?: "school"
     if (!localStorage.getItem("token")) { navigate(cheminConnexion(), { replace: true }); return; }
     fetch(`${config.API_BASE_URL}/${madrasa ? "madrasa-mgmt" : "school-mgmt"}/${encodeURIComponent(tenantCode)}/bibliotheque`, { headers: { Authorization: `Bearer ${localStorage.getItem("token")}` } })
       .then(async (r) => ({ ok: r.ok, d: await r.json().catch(() => ({})) }))
-      .then(({ ok, d }) => { if (ok && d.success) { setEcole(d.ecole); setLivres(d.livres); } else setErreur(d.message || "Accès refusé."); })
-      .catch(() => setErreur("Erreur de connexion. Réessayez."));
+      .then(({ ok, d }) => { if (ok && d.success) { setEcole(d.ecole); setLivres(d.livres); } else setErreur(trHors(d.message || "Accès refusé.")); })
+      .catch(() => setErreur(trHors("Erreur de connexion. Réessayez.")));
   // eslint-disable-next-line react-hooks/exhaustive-deps -- relancé seulement quand ces valeurs changent (voulu)
   }, [tenantCode, navigate]);
 

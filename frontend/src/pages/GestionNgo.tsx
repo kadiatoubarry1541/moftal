@@ -1,4 +1,5 @@
-﻿import { useState, useEffect } from "react";
+﻿import { trHors } from "../i18n/traduction";
+import { useState, useEffect } from "react";
 import { useTraduction } from "../i18n/traduction";
 import AccesRefuseGestion from "../components/AccesRefuseGestion";
 import { useParams, useNavigate } from "react-router-dom";
@@ -95,7 +96,7 @@ export default function GestionNgo() {
         fetch(`${BASE(tenantCode!)}/dashboard`, { headers: auth() })
       ]);
       const tData = await tRes.json();
-      if (!tData.success) { setError(tData.message || "Accès refusé"); setLoading(false); return; }
+      if (!tData.success) { setError(trHors(tData.message || "Accès refusé")); setLoading(false); return; }
       setTenant(tData.tenant);
       const dData = await dRes.json();
       if (dData.success) setDash(dData);

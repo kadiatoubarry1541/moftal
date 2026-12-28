@@ -1,3 +1,4 @@
+import { trHors } from "../../i18n/traduction";
 import { getPhotoUrl } from '../../utils/auth'
 import { BoutonEcrire } from '../../components/AvatarPersonne'
 import { useTraduction } from "../../i18n/traduction";
@@ -60,7 +61,7 @@ async function toDataUrl(url: string): Promise<string> {
   return await new Promise<string>((resolve, reject) => {
     const reader = new FileReader()
     reader.onloadend = () => resolve(reader.result as string)
-    reader.onerror = () => reject(new Error('Erreur conversion média'))
+    reader.onerror = () => reject(new Error(trHors('Erreur conversion média')))
     reader.readAsDataURL(blob)
   })
 }
@@ -157,7 +158,7 @@ export default function Parents({ inline, focusNumeroH }: { inline?: boolean; fo
       if (data.success) {
         loadPendingInvitations()
         loadMyParents()
-      } else alert(data.message || 'Erreur')
+      } else alert(trHors(data.message || 'Erreur'))
     } catch {
       alert(tr("Erreur réseau"))
     } finally {
@@ -178,7 +179,7 @@ export default function Parents({ inline, focusNumeroH }: { inline?: boolean; fo
       const data = await res.json()
       if (data.success) {
         loadPendingInvitations()
-      } else alert(data.message || 'Erreur')
+      } else alert(trHors(data.message || 'Erreur'))
     } catch {
       alert(tr("Erreur réseau"))
     } finally {
@@ -199,7 +200,7 @@ export default function Parents({ inline, focusNumeroH }: { inline?: boolean; fo
       if (data.success) {
         setSelectedParent(null)
         loadMyParents()
-      } else alert(data.message || 'Erreur')
+      } else alert(trHors(data.message || 'Erreur'))
     } catch {
       alert(tr("Erreur réseau"))
     } finally {
@@ -387,7 +388,7 @@ export default function Parents({ inline, focusNumeroH }: { inline?: boolean; fo
         method: 'DELETE', headers: { Authorization: `Bearer ${getToken()}` }
       })
       const data = await res.json().catch(() => ({}))
-      if (!res.ok || !data.success) alert(data.message || "La suppression n'a pas été enregistrée.")
+      if (!res.ok || !data.success) alert(trHors(data.message || "La suppression n'a pas été enregistrée."))
     } catch {
       alert(tr("La suppression n'a pas été enregistrée : vérifiez votre connexion."))
     }
@@ -413,7 +414,7 @@ export default function Parents({ inline, focusNumeroH }: { inline?: boolean; fo
       })
       const data = await res.json()
       if (data.success) { setNewActivityContent(''); loadActivitiesForParent(selectedParent) }
-      else alert(data.message || 'Erreur')
+      else alert(trHors(data.message || 'Erreur'))
     } catch { alert(tr("Erreur réseau")) }
     finally { setSubmitting(false) }
   }

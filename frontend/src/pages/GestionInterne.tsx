@@ -1,3 +1,4 @@
+import { trHors } from "../i18n/traduction";
 import { useTraduction } from "../i18n/traduction";
 import MesLieuxDeTravail from "../components/MesLieuxDeTravail";
 import { useEffect, useState } from "react";
@@ -104,7 +105,7 @@ export default function GestionInterne() {
     return fetch(`${API}/api/professionals/my-accounts`, {
       headers: { Authorization: `Bearer ${token}` }
     }).then(r => r.json()).then(data => {
-      if (!data?.success) throw new Error(data?.message || "Chargement impossible");
+      if (!data?.success) throw new Error(trHors(data?.message || "Chargement impossible"));
       setAccounts((data.accounts || []).filter((a: CompteProfessionnel) => a.status === "approved"));
     }).catch(() => { setErreurComptes(true); });
   }
@@ -183,7 +184,7 @@ export default function GestionInterne() {
       });
       const d = await r.json();
       if (d.success && d.tenantCode) { ouvrirGestionUrl(info.path, d.tenantCode, remplacer); return true; }
-      alert(d.message || "Impossible d'activer la gestion interne.");
+      alert(trHors(d.message || "Impossible d'activer la gestion interne."));
     } catch { alert(tr("Erreur de connexion.")); }
     return false;
   }
@@ -212,7 +213,7 @@ export default function GestionInterne() {
         });
         const d = await r.json();
         if (!d.success || !d.account?.id) {
-          alert(d.message || "Impossible de récupérer le compte.");
+          alert(trHors(d.message || "Impossible de récupérer le compte."));
           setPublishModal(null); return;
         }
         accountId = d.account.id;
@@ -237,7 +238,7 @@ export default function GestionInterne() {
         const pubs = await fetchPubs(publishModal.accountId);
         setPublishModal(prev => prev ? { ...prev, step: "ready", form: { ...DEFAULT_PUB_FORM }, pubs } : null);
       } else {
-        alert(d.message || "Erreur lors de la publication.");
+        alert(trHors(d.message || "Erreur lors de la publication."));
         setPublishModal(prev => prev ? { ...prev, step: "ready" } : null);
       }
     } catch { alert(tr("Erreur de connexion.")); setPublishModal(prev => prev ? { ...prev, step: "ready" } : null); }
@@ -252,7 +253,7 @@ export default function GestionInterne() {
       });
       const d = await r.json();
       if (d.success) setPublishModal(prev => prev ? { ...prev, pubs: prev.pubs.filter(p => p.id !== pubId) } : null);
-      else alert(d.message || "Erreur lors de la suppression.");
+      else alert(trHors(d.message || "Erreur lors de la suppression."));
     } catch { alert(tr("Erreur de connexion.")); }
   }
 
@@ -292,7 +293,7 @@ export default function GestionInterne() {
         }
         setProfilModal(null);
       } else {
-        alert(d.message || "Erreur lors de la mise à jour du profil.");
+        alert(trHors(d.message || "Erreur lors de la mise à jour du profil."));
         setProfilModal(prev => prev ? { ...prev, step: "ready" } : null);
       }
     } catch { alert(tr("Erreur de connexion.")); setProfilModal(prev => prev ? { ...prev, step: "ready" } : null); }
@@ -544,7 +545,7 @@ export default function GestionInterne() {
                       </div>
                       {/* Features */}
                       <div style={{ background:svc.bgLight, padding:"10px 20px", fontSize:12, color:svc.textColor, borderBottom:`1px solid ${svc.border}`, fontWeight:500 }}>
-                        {svc.features}
+                        {tr(svc.features)}
                       </div>
                       {/* Body */}
                       <div style={{ background:"white", padding:"16px 20px" }}>
@@ -884,7 +885,7 @@ export default function GestionInterne() {
                 body: JSON.stringify({ clientNumeroH: numeroH })
               });
               const d = await r.json();
-              alert(d.message || (d.success ? "Client connecté avec succès !" : "Erreur lors de la connexion."));
+              alert(trHors(d.message || (d.success ? "Client connecté avec succès !" : "Erreur lors de la connexion.")));
             } catch { alert(tr("Erreur de connexion au serveur.")); }
             setConnectModal(null);
           }}

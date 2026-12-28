@@ -1,3 +1,4 @@
+import { trHors } from "../../i18n/traduction";
 import { BoutonEcrire } from '../../components/AvatarPersonne'
 import { useTraduction } from "../../i18n/traduction";
 import { useEffect, useState } from 'react'
@@ -168,7 +169,7 @@ export default function Enfants({ inline, focusNumeroH }: { inline?: boolean; fo
         setSelectedChild(null)
         loadMyChildren()
         loadPendingSent()
-      } else alert(data.message || 'Erreur')
+      } else alert(trHors(data.message || 'Erreur'))
     } catch {
       alert(tr("Erreur réseau"))
     } finally {
@@ -308,7 +309,7 @@ export default function Enfants({ inline, focusNumeroH }: { inline?: boolean; fo
         loadMyChildren()
         loadPendingSent()
       } else {
-        alert(data.message || 'Erreur lors de l\'ajout du lien')
+        alert(trHors(data.message || 'Erreur lors de l\'ajout du lien'))
       }
     } catch {
       alert(tr("Erreur réseau"))
@@ -341,7 +342,7 @@ export default function Enfants({ inline, focusNumeroH }: { inline?: boolean; fo
         setNewActivityContent('')
         loadActivitiesForChild(selectedChild)
       } else {
-        alert(data.message || 'Erreur')
+        alert(trHors(data.message || 'Erreur'))
       }
     } catch {
       alert(tr("Erreur réseau"))
@@ -421,7 +422,7 @@ export default function Enfants({ inline, focusNumeroH }: { inline?: boolean; fo
         method: 'DELETE', headers: { Authorization: `Bearer ${getToken()}` }
       })
       const data = await res.json().catch(() => ({}))
-      if (!res.ok || !data.success) alert(data.message || "La suppression n'a pas été enregistrée.")
+      if (!res.ok || !data.success) alert(trHors(data.message || "La suppression n'a pas été enregistrée."))
     } catch {
       alert(tr("La suppression n'a pas été enregistrée : vérifiez votre connexion."))
     }

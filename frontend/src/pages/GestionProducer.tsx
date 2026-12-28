@@ -1,4 +1,5 @@
-﻿import { useState, useEffect } from "react";
+﻿import { trHors } from "../i18n/traduction";
+import { useState, useEffect } from "react";
 import { useTraduction } from "../i18n/traduction";
 import AccesRefuseGestion from "../components/AccesRefuseGestion";
 import { useParams, useNavigate } from "react-router-dom";
@@ -106,7 +107,7 @@ export default function GestionProducer() {
         fetch(`${b(tenantCode!)}/dashboard`, { headers: auth() }),
       ]);
       const info = await infoRes.json();
-      if (!info.success) { setError(info.message || "Accès refusé"); setLoading(false); return; }
+      if (!info.success) { setError(trHors(info.message || "Accès refusé")); setLoading(false); return; }
       setTenant(info.tenant);
       const d = await dashRes.json();
       if (d.success) setDash(d);
@@ -138,7 +139,7 @@ export default function GestionProducer() {
     if (!prodForm.nom) return alert(tr("Nom requis"));
     const d = await envoyer(`/products`, prodForm);
     if (d.success) { setShowAddProd(false); setProdForm({ nom: "", categorie: "", unite: "kg", prix_unitaire: "", stock: "0", description: "" }); loadProducts(); loadAll(); }
-    else alert(d.message || "Erreur : rien n'a été enregistré.");
+    else alert(trHors(d.message || "Erreur : rien n'a été enregistré."));
   }
 
   async function adjustStock(id: number, delta: number) {
@@ -156,13 +157,13 @@ export default function GestionProducer() {
     if (!lotForm.product_id || !lotForm.quantite_prevue) return alert(tr("Produit et quantité requis"));
     const d = await envoyer(`/lots`, lotForm);
     if (d.success) { setShowAddLot(false); setLotForm({ product_id: "", quantite_prevue: "", date_debut: "", date_fin_prevue: "", notes: "" }); loadLots(); loadAll(); }
-    else alert(d.message || "Erreur : rien n'a été enregistré.");
+    else alert(trHors(d.message || "Erreur : rien n'a été enregistré."));
   }
 
   async function patchLot(id: number, statut: string) {
     let qte: string | null = null;
     if (statut === "termine") {
-      const q = prompt("Quantité réellement produite :", "0");
+      const q = prompt(trHors("Quantité réellement produite :"), "0");
       if (q === null) return;
       qte = q;
     }
@@ -174,7 +175,7 @@ export default function GestionProducer() {
     if (!ordForm.client_nom || !ordForm.product_id || !ordForm.quantite) return alert(tr("Client, produit et quantité requis"));
     const d = await envoyer(`/orders`, ordForm);
     if (d.success) { setShowAddOrder(false); setOrdForm({ client_nom: "", client_telephone: "", product_id: "", quantite: "", montant_total: "", date_livraison_prevue: "", notes: "" }); loadOrders(); loadAll(); }
-    else alert(d.message || "Erreur : rien n'a été enregistré.");
+    else alert(trHors(d.message || "Erreur : rien n'a été enregistré."));
   }
 
   async function patchOrder(id: number, statut: string) {
@@ -186,7 +187,7 @@ export default function GestionProducer() {
     if (!stForm.nom) return alert(tr("Nom requis"));
     const d = await envoyer(`/staff`, stForm);
     if (d.success) { setShowAddStaff(false); setStForm({ nom: "", prenom: "", poste: "Ouvrier", telephone: "", salaire: "" }); loadStaff(); loadAll(); }
-    else alert(d.message || "Erreur : rien n'a été enregistré.");
+    else alert(trHors(d.message || "Erreur : rien n'a été enregistré."));
   }
 
   async function deleteStaff(id: number) {
@@ -199,7 +200,7 @@ export default function GestionProducer() {
     if (!annForm.titre || !annForm.contenu) return alert(tr("Titre et contenu requis"));
     const d = await envoyer(`/announcements`, annForm);
     if (d.success) { setShowAddAnn(false); setAnnForm({ titre: "", contenu: "", type: "general" }); loadAnnouncements(); }
-    else alert(d.message || "Erreur : rien n'a été enregistré.");
+    else alert(trHors(d.message || "Erreur : rien n'a été enregistré."));
   }
 
   if (loading) return (
@@ -341,7 +342,7 @@ export default function GestionProducer() {
                 <div style={{ display: "flex", gap: 6, marginTop: 10 }}>
                   <button onClick={() => adjustStock(p.id, -1)} style={btn("#fef2f2", "#dc2626")}>−1</button>
                   <button onClick={() => adjustStock(p.id, 1)} style={btn("#f0fdf0", "#1a8f1a")}>+1</button>
-                  <button onClick={() => { const n = prompt(`Ajuster le stock (+/−) :`, "10"); if (n) adjustStock(p.id, +n); }} style={btn(COLOR_BG, COLOR)}>±N</button>
+                  <button onClick={() => { const n = prompt(trHors(`Ajuster le stock (+/−) :`), "10"); if (n) adjustStock(p.id, +n); }} style={btn(COLOR_BG, COLOR)}>±N</button>
                 </div>
                 {/* Vidéo et message vocal : montrés sur le site avec la photo */}
                 <div style={{ clear: "both", paddingTop: 10 }}>

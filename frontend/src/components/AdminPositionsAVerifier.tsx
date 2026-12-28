@@ -1,3 +1,4 @@
+import { trHors } from "../i18n/traduction";
 import { useTraduction } from "../i18n/traduction";
 import { lazy, Suspense, useEffect, useState } from "react";
 
@@ -38,7 +39,7 @@ export default function AdminPositionsAVerifier() {
     try {
       const r = await fetch(`${API_BASE}/api/professionals/admin/${id}/position-verifiee`, { method: "PUT", headers: entetes() });
       const d = await r.json().catch(() => ({}));
-      if (!r.ok || !d.success) throw new Error(d.message || "Erreur");
+      if (!r.ok || !d.success) throw new Error(trHors(d.message || "Erreur"));
       setComptes((l) => l.filter((c) => c.id !== id));
     } catch (e) {
       alert((e as Error).message);

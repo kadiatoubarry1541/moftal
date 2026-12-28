@@ -1,3 +1,4 @@
+import { trHors } from "../../i18n/traduction";
 import { useTraduction } from "../../i18n/traduction";
 import BoutonRetour from "../../components/BoutonRetour";
 import { useState, useEffect, useRef, useCallback, forwardRef, useImperativeHandle } from 'react';
@@ -364,7 +365,7 @@ const MesAmours = forwardRef<MesAmoursHandle, { embedded?: boolean }>(function M
       if (response.ok && data.success) {
         await loadStories();
       } else {
-        alert(data?.message || 'Erreur lors de la publication de la story');
+        alert(trHors(data?.message || 'Erreur lors de la publication de la story'));
       }
     } catch (error) {
       console.error('Erreur lors de la publication de la story:', error);
@@ -513,7 +514,7 @@ const MesAmours = forwardRef<MesAmoursHandle, { embedded?: boolean }>(function M
         setQrScannedUser(null);
         loadFriendRequests();
       } else {
-        alert(data?.message || 'Erreur lors de l\'envoi');
+        alert(trHors(data?.message || 'Erreur lors de l\'envoi'));
       }
     } catch {
       alert(tr("Erreur de connexion"));
@@ -534,7 +535,7 @@ const MesAmours = forwardRef<MesAmoursHandle, { embedded?: boolean }>(function M
         setShowAddFriend(false);
         loadFriendRequests();
       } else {
-        alert(d?.message || "Erreur lors de l'envoi");
+        alert(trHors(d?.message || "Erreur lors de l'envoi"));
       }
     } catch { alert(tr("Erreur de connexion")); }
   };
@@ -605,7 +606,7 @@ const MesAmours = forwardRef<MesAmoursHandle, { embedded?: boolean }>(function M
         setAddFriendForm({ numeroH: '', message: '' });
         loadFriendRequests();
       } else {
-        alert(data?.message || 'Erreur lors de l\'envoi de la demande');
+        alert(trHors(data?.message || 'Erreur lors de l\'envoi de la demande'));
       }
     } catch (error) {
       console.error('Erreur lors de l\'envoi:', error);
@@ -630,11 +631,11 @@ const MesAmours = forwardRef<MesAmoursHandle, { embedded?: boolean }>(function M
 
       const data = await response.json();
       if (response.ok) {
-        alert(action === 'accept' ? 'Demande acceptée ! Il apparaît maintenant dans votre liste d\'amis.' : 'Demande rejetée');
+        alert(action === 'accept' ? trHors('Demande acceptée ! Il apparaît maintenant dans votre liste d\'amis.') : trHors('Demande rejetée'));
         await loadFriendRequests();
         await loadFriends();
       } else {
-        alert(data?.message || 'Erreur lors de la réponse');
+        alert(trHors(data?.message || 'Erreur lors de la réponse'));
       }
     } catch (error) {
       console.error('Erreur lors de la réponse:', error);

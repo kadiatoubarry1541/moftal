@@ -1,4 +1,5 @@
-﻿import { useState, useEffect } from "react";
+﻿import { trHors } from "../i18n/traduction";
+import { useState, useEffect } from "react";
 import { useTraduction } from "../i18n/traduction";
 import AccesRefuseGestion from "../components/AccesRefuseGestion";
 import { useParams, useNavigate } from "react-router-dom";
@@ -75,7 +76,7 @@ export default function GestionEntreprise() {
       fetch(`${BASE(tenantCode)}/info`, { headers: h }).then(r => r.json()),
       fetch(`${BASE(tenantCode)}/dashboard`, { headers: h }).then(r => r.json()),
     ]).then(([info, d]) => {
-      if (!info.success) { setError(info.message || "Accès refusé."); return; }
+      if (!info.success) { setError(trHors(info.message || "Accès refusé.")); return; }
       setTenant(info.tenant);
       setDash(d);
     }).catch(() => setError(tr("Erreur de connexion."))).finally(() => setLoading(false));
@@ -116,22 +117,22 @@ export default function GestionEntreprise() {
   const handleAddEmployee = async () => {
     if (!emForm.nom) return;
     const d = await post(`${BASE(tenantCode!)}/employees`, emForm);
-    if (d.success) { setShowAddEmployee(false); setEmForm({ nom: "", prenom: "", telephone: "", numero_h: "", poste: "Employé", departement: "" }); reload("employees", setEmployees, "employees"); } else alert(d.message || "Erreur : rien n'a été enregistré");
+    if (d.success) { setShowAddEmployee(false); setEmForm({ nom: "", prenom: "", telephone: "", numero_h: "", poste: "Employé", departement: "" }); reload("employees", setEmployees, "employees"); } else alert(trHors(d.message || "Erreur : rien n'a été enregistré"));
   };
   const handleAddClient = async () => {
     if (!clForm.nom) return;
     const d = await post(`${BASE(tenantCode!)}/clients`, clForm);
-    if (d.success) { setShowAddClient(false); setClForm({ nom: "", telephone: "", adresse: "", secteur: "" }); reload("clients", setClients, "clients"); } else alert(d.message || "Erreur : rien n'a été enregistré");
+    if (d.success) { setShowAddClient(false); setClForm({ nom: "", telephone: "", adresse: "", secteur: "" }); reload("clients", setClients, "clients"); } else alert(trHors(d.message || "Erreur : rien n'a été enregistré"));
   };
   const handleAddContract = async () => {
     if (!ctForm.titre) return;
     const d = await post(`${BASE(tenantCode!)}/contracts`, { ...ctForm, budget: +ctForm.budget });
-    if (d.success) { setShowAddContract(false); setCtForm({ titre: "", client_nom: "", budget: "", statut: "en_cours", date_debut: new Date().toISOString().split("T")[0], date_fin: "", description: "" }); reload("contracts", setContracts, "contracts"); } else alert(d.message || "Erreur : rien n'a été enregistré");
+    if (d.success) { setShowAddContract(false); setCtForm({ titre: "", client_nom: "", budget: "", statut: "en_cours", date_debut: new Date().toISOString().split("T")[0], date_fin: "", description: "" }); reload("contracts", setContracts, "contracts"); } else alert(trHors(d.message || "Erreur : rien n'a été enregistré"));
   };
   const handleAddAnn = async () => {
     if (!anForm.titre || !anForm.contenu) return;
     const d = await post(`${BASE(tenantCode!)}/announcements`, anForm);
-    if (d.success) { setShowAddAnn(false); setAnForm({ titre: "", contenu: "", type: "general" }); reload("announcements", setAnnouncements, "announcements"); } else alert(d.message || "Erreur : rien n'a été enregistré");
+    if (d.success) { setShowAddAnn(false); setAnForm({ titre: "", contenu: "", type: "general" }); reload("announcements", setAnnouncements, "announcements"); } else alert(trHors(d.message || "Erreur : rien n'a été enregistré"));
   };
 
   if (loading) return (

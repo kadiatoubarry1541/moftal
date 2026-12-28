@@ -1,3 +1,4 @@
+import { trHors } from "../i18n/traduction";
 import PresenterPersonne from "./PresenterPersonne";
 import { useTraduction } from "../i18n/traduction";
 import { useState, useEffect, useCallback, forwardRef, useImperativeHandle } from 'react';
@@ -102,7 +103,7 @@ const CompteSolidariteQuartier = forwardRef<CompteSolidariteQuartierHandle, Prop
           setMesDepots(d.mesDepots || []);
         }
       } else {
-        setErreur(d.message || 'Erreur.');
+        setErreur(trHors(d.message || 'Erreur.'));
       }
     } catch {
       setErreur(tr("Impossible de contacter le serveur."));
@@ -130,7 +131,7 @@ const CompteSolidariteQuartier = forwardRef<CompteSolidariteQuartierHandle, Prop
         setShowCreer(false);
         await charger();
       } else {
-        alert(d.message || 'Erreur.');
+        alert(trHors(d.message || 'Erreur.'));
       }
     } catch {
       alert(tr("Impossible de contacter le serveur."));
@@ -173,7 +174,7 @@ const CompteSolidariteQuartier = forwardRef<CompteSolidariteQuartierHandle, Prop
         setDemandeForm({ type: 'sante', montant: '', nombreSacs: '', beneficiaireNom: '', description: '' });
         await charger();
       } else {
-        alert(d.message || 'Erreur.');
+        alert(trHors(d.message || 'Erreur.'));
       }
     } catch {
       alert(tr("Impossible de contacter le serveur."));
@@ -190,7 +191,7 @@ const CompteSolidariteQuartier = forwardRef<CompteSolidariteQuartierHandle, Prop
         headers: { Authorization: `Bearer ${token()}` }
       });
       const d = await r.json();
-      if (!d.success) alert(d.message || 'Erreur.');
+      if (!d.success) alert(trHors(d.message || 'Erreur.'));
       await charger();
     } catch {
       alert(tr("Impossible de contacter le serveur."));
@@ -208,7 +209,7 @@ const CompteSolidariteQuartier = forwardRef<CompteSolidariteQuartierHandle, Prop
         headers: { Authorization: `Bearer ${token()}` }
       });
       const d = await r.json();
-      if (!d.success) alert(d.message || 'Erreur.');
+      if (!d.success) alert(trHors(d.message || 'Erreur.'));
       await charger();
     } catch {
       alert(tr("Impossible de contacter le serveur."));

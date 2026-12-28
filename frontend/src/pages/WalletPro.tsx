@@ -1,3 +1,4 @@
+import { trHors } from "../i18n/traduction";
 import { useTraduction } from "../i18n/traduction";
 import BoutonRetour from '../components/BoutonRetour';
 import { useState, useEffect } from 'react';
@@ -96,7 +97,7 @@ export default function WalletPro() {
       const tData = await tRes.json();
       if (wData.success) { setWallet(wData.comptePro); setComptes(wData.comptes || []); }
       else if (wData.restricted) setRestricted(true);
-      else setError(wData.message || 'Impossible de charger le Moftal Pay Pro');
+      else setError(trHors(wData.message || 'Impossible de charger le Moftal Pay Pro'));
       if (tData.success) setTransactions(tData.transactions || []);
     } catch {
       setError(tr("Erreur de connexion au serveur"));
@@ -108,7 +109,7 @@ export default function WalletPro() {
   async function demanderRetrait(e: React.FormEvent) {
     e.preventDefault();
     if (!wallet?.proAccountId) {
-      setRetraitMsg('Compte professionnel introuvable.');
+      setRetraitMsg(trHors('Compte professionnel introuvable.'));
       return;
     }
     setRetraitLoading(true);
@@ -125,15 +126,15 @@ export default function WalletPro() {
       });
       const d = await r.json();
       if (d.success) {
-        setRetraitMsg(d.message || 'Demande de retrait envoyée avec succès');
+        setRetraitMsg(trHors(d.message || 'Demande de retrait envoyée avec succès'));
         setMontantRetrait('');
         setNumeroOM('');
         charger();
       } else {
-        setRetraitMsg(d.message || 'Erreur lors du retrait');
+        setRetraitMsg(trHors(d.message || 'Erreur lors du retrait'));
       }
     } catch {
-      setRetraitMsg('Erreur de connexion');
+      setRetraitMsg(trHors('Erreur de connexion'));
     } finally {
       setRetraitLoading(false);
     }
@@ -334,7 +335,7 @@ export default function WalletPro() {
                 <div className={`rounded-xl px-4 py-3 text-sm font-bold ${
                   retraitMsg.includes('succès') || retraitMsg.includes('initié') ? 'bg-green-50 text-green-700' : 'bg-red-50 text-red-600'
                 }`}>
-                  {retraitMsg}
+                  {tr(retraitMsg)}
                 </div>
               )}
               <button

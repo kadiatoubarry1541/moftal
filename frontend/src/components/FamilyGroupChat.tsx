@@ -1,3 +1,4 @@
+import { trHors } from "../i18n/traduction";
 import AvatarPersonne, { NomPersonne } from './AvatarPersonne'
 import { legendeMedia } from '../utils/ecrire'
 import { useTraduction } from "../i18n/traduction";
@@ -180,11 +181,11 @@ export function FamilyGroupChat({ myNumeroH, prenom, nomFamille }: Props) {
         setNewMessage('')
         setTimeout(scrollToBottom, 100)
       } else {
-        alert(data.message || "Erreur lors de l'envoi du message")
+        alert(trHors(data.message || "Erreur lors de l'envoi du message"))
       }
     } catch (error) {
       console.error('Erreur envoi message familial:', error)
-      alert(error instanceof Error ? error.message : "Erreur lors de l'envoi du message")
+      alert(error instanceof Error ? error.message : trHors("Erreur lors de l'envoi du message"))
     } finally {
       setIsSending(false)
     }
@@ -203,7 +204,7 @@ export function FamilyGroupChat({ myNumeroH, prenom, nomFamille }: Props) {
         // Un vocal enregistré sur Android (webm) n'annonce pas sa durée (Infinity) :
         // le micro l'a déjà limité à 30 s, on l'accepte. Petite marge pour l'envoi automatique à 30 s.
         if (Number.isFinite(el.duration) && el.duration > 31) {
-          alert(`⏱️ Durée maximale : 30 secondes.\nVotre fichier dure ${Math.round(el.duration)}s.`)
+          alert(trHors("⏱️ Durée maximale : 30 secondes.\nVotre fichier dure {n}s.", { n: Math.round(el.duration) }))
           resolve(false)
         } else {
           resolve(true)
@@ -237,7 +238,7 @@ export function FamilyGroupChat({ myNumeroH, prenom, nomFamille }: Props) {
         })
         setTimeout(scrollToBottom, 100)
       } else {
-        alert(data.message || 'Erreur envoi média')
+        alert(trHors(data.message || 'Erreur envoi média'))
       }
     } catch {
       alert(tr("Erreur de connexion au serveur"))

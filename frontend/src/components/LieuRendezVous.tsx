@@ -1,3 +1,4 @@
+import { trHors } from "../i18n/traduction";
 import { useTraduction } from "../i18n/traduction";
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { distanceAuChemin, distanceMetres, libelleDistance, libelleDuree } from "../utils/distance";
@@ -86,8 +87,8 @@ export default function LieuRendezVous({ rdvId, nom, position }: { rdvId: string
     const id = navigator.geolocation.watchPosition(
       (p) => { setMoi({ latitude: p.coords.latitude, longitude: p.coords.longitude }); setErreurGps(""); },
       (e) => setErreurGps(e.code === 1
-        ? "📍 Autorisez la position pour Moftal pour être guidé(e) jusqu'au lieu."
-        : "Votre position n'est pas encore trouvée…"),
+        ? trHors("📍 Autorisez la position pour Moftal pour être guidé(e) jusqu'au lieu.")
+        : trHors("Votre position n'est pas encore trouvée…")),
       { enableHighAccuracy: true, maximumAge: 2000, timeout: 30000 },
     );
     return () => navigator.geolocation.clearWatch(id);
@@ -110,12 +111,12 @@ export default function LieuRendezVous({ rdvId, nom, position }: { rdvId: string
         headers: { Authorization: `Bearer ${localStorage.getItem("token")}` },
       });
       const d = await r.json().catch(() => ({}));
-      if (!r.ok || !d.success) throw new Error(d.message || "Le chemin n'a pas pu être calculé.");
+      if (!r.ok || !d.success) throw new Error(trHors(d.message || "Le chemin n'a pas pu être calculé."));
       const iti: Itineraire = d.itineraire;
       setItineraire(iti);
       setIdx(1);
       annonces.current = new Set();
-      setInfo(recalcul ? "Nouveau chemin calculé." : "");
+      setInfo(recalcul ? trHors("Nouveau chemin calculé.") : "");
       if (iti.etapes[0]) dire(recalcul ? `Nouveau chemin. ${iti.etapes[0].consigne}` : iti.etapes[0].consigne);
       return true;
     } catch (e) {
@@ -127,7 +128,7 @@ export default function LieuRendezVous({ rdvId, nom, position }: { rdvId: string
   }, [rdvId, dire]);
 
   const demarrer = async () => {
-    if (!moi) { setInfo("Votre position n'est pas encore trouvée. Patientez un instant."); return; }
+    if (!moi) { setInfo(trHors("Votre position n'est pas encore trouvée. Patientez un instant.")); return; }
     setArrive(false);
     if (await calculer(moi, mode)) setGuidage(true);
   };

@@ -1,4 +1,5 @@
-﻿import { useState, useEffect } from "react";
+﻿import { trHors } from "../i18n/traduction";
+import { useState, useEffect } from "react";
 import BoutonRetour from "../components/BoutonRetour";
 import { useNavigate } from "react-router-dom";
 import { config } from "../config/api";
@@ -111,7 +112,7 @@ export default function ReseauImam() {
       const r = await fetch(`${BASE}/register`, { method: "POST", headers: auth(), body: JSON.stringify(pForm) });
       const d = await r.json().catch(() => ({}));
       if (r.ok && d.success) { setProfile(d.profile); setEditMode(false); }
-      else alert(d.message || "Le profil n'a pas été enregistré. Réessayez.");
+      else alert(trHors(d.message || "Le profil n'a pas été enregistré. Réessayez."));
     } catch {
       alert(tr("Le profil n'a pas été enregistré : vérifiez votre connexion."));
     } finally {
@@ -123,7 +124,7 @@ export default function ReseauImam() {
     try {
       const r = await fetch(`${BASE}/connect/${from}/accept`, { method: "PUT", headers: auth() });
       const d = await r.json().catch(() => ({}));
-      if (!r.ok || d.success === false) alert(d.message || "La connexion n'a pas été acceptée. Réessayez.");
+      if (!r.ok || d.success === false) alert(trHors(d.message || "La connexion n'a pas été acceptée. Réessayez."));
     } catch {
       alert(tr("La connexion n'a pas été acceptée : vérifiez votre connexion."));
     }

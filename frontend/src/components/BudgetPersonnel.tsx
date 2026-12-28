@@ -1,3 +1,4 @@
+import { trHors } from "../i18n/traduction";
 import { useTraduction } from "../i18n/traduction";
 import { useCallback, useEffect, useMemo, useState } from "react";
 
@@ -100,7 +101,7 @@ export default function BudgetPersonnel() {
       const res = await fetch(API, { headers: entetes() });
       const data = await res.json().catch(() => ({}));
       if (res.ok && data.success) appliquer(data);
-      else setErreur(data.message || "Impossible de charger votre budget.");
+      else setErreur(trHors(data.message || "Impossible de charger votre budget."));
     } catch {
       setErreur(tr("Impossible de charger votre budget : vérifiez votre connexion."));
     } finally {
@@ -117,7 +118,7 @@ export default function BudgetPersonnel() {
       const res = await fetch(API + chemin, { method: methode, headers: entetes(), body: corps ? JSON.stringify(corps) : undefined });
       const data = await res.json().catch(() => ({}));
       if (res.ok && data.success) { appliquer(data); return true; }
-      alert(data.message || "L'enregistrement a échoué. Réessayez.");
+      alert(trHors(data.message || "L'enregistrement a échoué. Réessayez."));
     } catch {
       alert(tr("L'enregistrement a échoué : vérifiez votre connexion."));
     } finally {
@@ -148,7 +149,7 @@ export default function BudgetPersonnel() {
     });
   const retirerPart = (part: Part) => {
     if ((soldes[part.cle] || 0) > 0) {
-      alert(`« ${part.nom} » contient encore ${argent(soldes[part.cle])}. Retirez cet argent avant de supprimer la part.`);
+      alert(trHors("« {nom} » contient encore {montant}. Retirez cet argent avant de supprimer la part.", { nom: trHors(part.nom), montant: argent(soldes[part.cle]) }));
       return;
     }
     setBrouillon((b) => b && { ...b, parts: b.parts.filter((p) => p.cle !== part.cle) });
@@ -156,7 +157,7 @@ export default function BudgetPersonnel() {
   const enregistrerPlan = async () => {
     if (!brouillon) return;
     if (brouillon.parts.some((p) => !p.nom.trim())) { alert(tr("Donnez un nom à chaque part.")); return; }
-    if (totalBrouillon !== 100) { alert(`Le total doit faire 100 % (il fait ${totalBrouillon} %).`); return; }
+    if (totalBrouillon !== 100) { alert(trHors("Le total doit faire 100 % (il fait {n} %).", { n: totalBrouillon })); return; }
     const ok = await envoyer("PUT", "", { revenu: chiffres(brouillon.revenu), devise: brouillon.devise, parts: brouillon.parts });
     if (ok) setBrouillon(null);
   };
@@ -321,7 +322,7 @@ export default function BudgetPersonnel() {
                 {apercu.filter((l) => l.montant > 0).map((l) => (
                   <li key={l.part.cle} className="flex items-center gap-2 px-3 py-2">
                     <span>{l.part.icone}</span>
-                    <span className="flex-1 min-w-0 truncate text-gray-700 dark:text-gray-200">{l.part.nom}</span>
+                    <span className="flex-1 min-w-0 truncate text-gray-700 dark:text-gray-200">{tr(l.part.nom)}</span>
                     <span className="font-semibold text-gray-900 dark:text-white whitespace-nowrap">{argent(l.montant)}</span>
                   </li>
                 ))}
@@ -348,7 +349,7 @@ export default function BudgetPersonnel() {
                   <div className="flex items-start gap-3">
                     <span className="w-11 h-11 rounded-full bg-emerald-50 dark:bg-emerald-900/30 flex items-center justify-center text-2xl shrink-0">{p.icone}</span>
                     <div className="min-w-0 flex-1">
-                      <p className="font-semibold text-gray-900 dark:text-white">{p.nom}</p>
+                      <p className="font-semibold text-gray-900 dark:text-white">{tr(p.nom)}</p>
                       <p className="text-xs text-gray-500 dark:text-gray-400">
                         {p.pourcentage} %{plan.revenu > 0 ? ` · ${argent(plan.revenu * p.pourcentage / 100)} / mois` : ""}
                       </p>
@@ -423,8 +424,8 @@ export default function BudgetPersonnel() {
           <ul className="px-4 pb-4 space-y-3">
             {CONSEILS.map((c) => (
               <li key={c.titre}>
-                <p className="text-sm font-semibold text-amber-900 dark:text-amber-200">{c.titre}</p>
-                <p className="text-sm text-amber-900/80 dark:text-amber-100/80">{c.texte}</p>
+                <p className="text-sm font-semibold text-amber-900 dark:text-amber-200">{tr(c.titre)}</p>
+                <p className="text-sm text-amber-900/80 dark:text-amber-100/80">{tr(c.texte)}</p>
               </li>
             ))}
           </ul>
@@ -437,7 +438,7 @@ export default function BudgetPersonnel() {
           <form className="w-full max-w-md rounded-2xl bg-white dark:bg-gray-800 p-4 space-y-3 shadow-xl"
             onClick={(e) => e.stopPropagation()} onSubmit={(e) => { e.preventDefault(); validerAction(); }}>
             <p className="font-bold text-gray-900 dark:text-white">
-              {action.part.icone} {action.type === "depot" ? tr("Mettre dans") : tr("Retirer de")} « {action.part.nom} »
+              {action.part.icone} {action.type === "depot" ? tr("Mettre dans") : tr("Retirer de")} « {tr(action.part.nom)} »
             </p>
             {action.type === "retrait" && (
               <p className="text-xs text-gray-500">{tr("Disponible :")}{" "}{argent(soldes[action.part.cle] || 0)}</p>

@@ -1,3 +1,4 @@
+import { trHors } from "../i18n/traduction";
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import LogoEtablissement from "./LogoEtablissement";
@@ -34,8 +35,8 @@ export default function AccueilAppGestion({ account, couleur }: { account: Pick<
     if (tenantCode) return;
     fetch(`${API}/api/professionals/${account.id}/ensure-tenant`, { method: "POST", headers: { Authorization: `Bearer ${token}` } })
       .then(r => r.json())
-      .then(d => { if (d.success && d.tenantCode) setTenantCode(d.tenantCode); else setErreur(d.message || "Impossible de préparer votre gestion."); })
-      .catch(() => setErreur("Erreur de connexion. Vérifiez internet puis réessayez."));
+      .then(d => { if (d.success && d.tenantCode) setTenantCode(d.tenantCode); else setErreur(trHors(d.message || "Impossible de préparer votre gestion.")); })
+      .catch(() => setErreur(trHors("Erreur de connexion. Vérifiez internet puis réessayez.")));
   // eslint-disable-next-line react-hooks/exhaustive-deps -- relancé seulement quand ces valeurs changent (voulu)
   }, [account.id]);
 

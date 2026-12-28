@@ -1,4 +1,5 @@
-﻿import { Fragment, useState, useEffect, useCallback } from "react";
+﻿import { trHors } from "../i18n/traduction";
+import { Fragment, useState, useEffect, useCallback } from "react";
 import { useTraduction } from "../i18n/traduction";
 import AccesRefuseGestion from "../components/AccesRefuseGestion";
 import { useParams, useNavigate } from "react-router-dom";
@@ -254,9 +255,9 @@ export default function GestionClinique() {
     setEnvoiEnCours(cle);
     try {
       const d = await post(`/patients/${patientId}/envoyer`, { type, ref_id: refId });
-      if (d.success) showToast(type === "carte" ? "Carte envoyée au patient ✓" : type === "ordonnance" ? "Ordonnance envoyée au patient ✓" : "Résultat envoyé au patient ✓");
-      else showToast(d.message || "Envoi impossible", false);
-    } catch { showToast("Connexion impossible : rien n'a été envoyé. Réessayez.", false); }
+      if (d.success) showToast(type === "carte" ? trHors("Carte envoyée au patient ✓") : type === "ordonnance" ? trHors("Ordonnance envoyée au patient ✓") : trHors("Résultat envoyé au patient ✓"));
+      else showToast(trHors(d.message || "Envoi impossible"), false);
+    } catch { showToast(trHors("Connexion impossible : rien n'a été envoyé. Réessayez."), false); }
     finally { setEnvoiEnCours(""); }
   };
 
@@ -271,12 +272,12 @@ export default function GestionClinique() {
           setTenant(d.tenant);
           setMyRole(d.myRole || "Admin");
           setSettingsForm({ name: d.tenant.name, address: d.tenant.address || "", phone: d.tenant.phone || "", email: d.tenant.email || "", description: d.tenant.description || "", horaires: d.tenant.horaires || "", phone_urgence: d.tenant.phone_urgence || "" });
-        } else if (d.success === false) setError(d.message || "Accès refusé.");
+        } else if (d.success === false) setError(trHors(d.message || "Accès refusé."));
       })
-      .catch(e => setError("Impossible de joindre le serveur : " + (e?.message || e)))
+      .catch(e => setError(trHors("Impossible de joindre le serveur :") + " " + (e?.message || e)))
       .finally(() => setLoading(false));
     get("/dashboard")
-      .then(d => { if (d.success) { setStats(d.stats); setRecentPatients(d.recentPatients || []); } else showToast(d.message || "Erreur : rien n'a été enregistré", false); })
+      .then(d => { if (d.success) { setStats(d.stats); setRecentPatients(d.recentPatients || []); } else showToast(trHors(d.message || "Erreur : rien n'a été enregistré"), false); })
       .catch(() => {});
     get("/pharmacy/stats").then(d => d.success && setPharmacyStats(d.stats)).catch(() => {});
   }, [get, navigate, tenantCode]);
@@ -296,9 +297,9 @@ export default function GestionClinique() {
     try {
       const r = await fetch(`${BASE(tenantCode!)}/settings`, { method: "PUT", headers: auth(), body: JSON.stringify(settingsForm) });
       const d = await r.json();
-      if (d.success) { setTenant(d.tenant); showToast("Paramètres enregistrés"); }
-      else showToast(d.message || "Erreur", false);
-    } catch { showToast("Erreur de connexion", false); }
+      if (d.success) { setTenant(d.tenant); showToast(trHors("Paramètres enregistrés")); }
+      else showToast(trHors(d.message || "Erreur"), false);
+    } catch { showToast(trHors("Erreur de connexion"), false); }
     finally { setSettingsSaving(false); }
   };
 
@@ -380,96 +381,96 @@ export default function GestionClinique() {
     setSaving(true);
     try {
       if (modal === "add-patient") {
-        if (!form.nom || !form.prenom) { showToast("Nom et prénom obligatoires", false); return; }
+        if (!form.nom || !form.prenom) { showToast(trHors("Nom et prénom obligatoires"), false); return; }
         if (form.id) {
           const d = await put(`/patients/${form.id}`, form);
-          if (d.success) { setModal(null); setForm({}); showToast("Fiche du patient enregistrée"); get("/patients").then(r => r.patients && setPatients(r.patients)); }
-          else showToast(d.message || "Erreur", false);
+          if (d.success) { setModal(null); setForm({}); showToast(trHors("Fiche du patient enregistrée")); get("/patients").then(r => r.patients && setPatients(r.patients)); }
+          else showToast(trHors(d.message || "Erreur"), false);
         } else {
           const d = await post("/patients", form);
-          if (d.success) { setPatients(p => [d.patient, ...p]); setModal(null); setForm({}); showToast("Patient ajouté"); }
-          else showToast(d.message || "Erreur", false);
+          if (d.success) { setPatients(p => [d.patient, ...p]); setModal(null); setForm({}); showToast(trHors("Patient ajouté")); }
+          else showToast(trHors(d.message || "Erreur"), false);
         }
       } else if (modal === "add-staff") {
-        if (!form.nom || !form.prenom || !form.role) { showToast("Nom, prénom et rôle obligatoires", false); return; }
+        if (!form.nom || !form.prenom || !form.role) { showToast(trHors("Nom, prénom et rôle obligatoires"), false); return; }
         const d = await post<ReponseAjoutPersonnel>("/staff", form);
         if (d.success) {
-          setStaff(p => [d.staff, ...p]); setModal(null); setForm({}); showToast("Personnel ajouté");
+          setStaff(p => [d.staff, ...p]); setModal(null); setForm({}); showToast(trHors("Personnel ajouté"));
           if (d.staff?.telephone || d.staff?.email) setLienPour({ prenom: d.staff.prenom, telephone: d.staff.telephone, email: d.staff.email, role: d.staff.role || "membre du personnel" });
         }
-        else showToast(d.message || "Erreur", false);
+        else showToast(trHors(d.message || "Erreur"), false);
       } else if (modal === "add-appointment") {
-        if (!form.patient_id || !form.date_rdv) { showToast("Patient et date obligatoires", false); return; }
+        if (!form.patient_id || !form.date_rdv) { showToast(trHors("Patient et date obligatoires"), false); return; }
         let d = await post("/appointments", form);
         if (!d.success && d.conflict && confirm(`${d.message}\n\n${tr("Créer quand même ce rendez-vous ?")}`)) {
           d = await post("/appointments", { ...form, force: true });
         }
-        if (d.success) { setAppointments(p => [d.appointment, ...p]); get("/appointments").then(r => r.appointments && setAppointments(r.appointments)); setModal(null); setForm({}); showToast("Rendez-vous créé"); }
-        else if (!d.conflict) showToast(d.message || "Erreur", false);
+        if (d.success) { setAppointments(p => [d.appointment, ...p]); get("/appointments").then(r => r.appointments && setAppointments(r.appointments)); setModal(null); setForm({}); showToast(trHors("Rendez-vous créé")); }
+        else if (!d.conflict) showToast(trHors(d.message || "Erreur"), false);
       } else if (modal === "add-prescription") {
-        if (!form.patient_id) { showToast("Patient obligatoire", false); return; }
+        if (!form.patient_id) { showToast(trHors("Patient obligatoire"), false); return; }
         const meds = form.medicaments_text ? form.medicaments_text.split("\n").filter(Boolean).map((m: string) => ({ medicament: m.trim() })) : [];
         const d = await post("/prescriptions", { ...form, medicaments: meds });
-        if (d.success) { setPrescriptions(p => [d.prescription, ...p]); get("/prescriptions").then(r => r.prescriptions && setPrescriptions(r.prescriptions)); setModal(null); setForm({}); showToast("Ordonnance créée"); }
-        else showToast(d.message || "Erreur", false);
+        if (d.success) { setPrescriptions(p => [d.prescription, ...p]); get("/prescriptions").then(r => r.prescriptions && setPrescriptions(r.prescriptions)); setModal(null); setForm({}); showToast(trHors("Ordonnance créée")); }
+        else showToast(trHors(d.message || "Erreur"), false);
       } else if (modal === "add-record") {
-        if (!form.patient_id) { showToast("Patient obligatoire", false); return; }
+        if (!form.patient_id) { showToast(trHors("Patient obligatoire"), false); return; }
         const d = await post("/records", form);
         if (d.success) {
           setRecords(p => [d.record, ...p]); get("/records").then(r => r.records && setRecords(r.records));
           setModal(null);
           setForm({});
-          showToast("Consultation enregistrée");
-        } else showToast(d.message || "Erreur", false);
+          showToast(trHors("Consultation enregistrée"));
+        } else showToast(trHors(d.message || "Erreur"), false);
       } else if (modal === "add-exam") {
-        if (!form.patient_id || !form.type_examen) { showToast("Patient et type d'examen obligatoires", false); return; }
+        if (!form.patient_id || !form.type_examen) { showToast(trHors("Patient et type d'examen obligatoires"), false); return; }
         const d = await post("/exams", form);
-        if (d.success) { setExams(p => [d.exam, ...p]); get("/exams").then(r => r.exams && setExams(r.exams)); setModal(null); setForm({}); showToast("Examen prescrit"); }
-        else showToast(d.message || "Erreur", false);
+        if (d.success) { setExams(p => [d.exam, ...p]); get("/exams").then(r => r.exams && setExams(r.exams)); setModal(null); setForm({}); showToast(trHors("Examen prescrit")); }
+        else showToast(trHors(d.message || "Erreur"), false);
       } else if (modal === "add-vaccination") {
-        if (!form.patient_id || !form.vaccin) { showToast("Patient et vaccin obligatoires", false); return; }
+        if (!form.patient_id || !form.vaccin) { showToast(trHors("Patient et vaccin obligatoires"), false); return; }
         const d = await post("/vaccinations", form);
-        if (d.success) { setVaccinations(p => [d.vaccination, ...p]); get("/vaccinations").then(r => r.vaccinations && setVaccinations(r.vaccinations)); setModal(null); setForm({}); showToast("Vaccination enregistrée"); }
-        else showToast(d.message || "Erreur", false);
+        if (d.success) { setVaccinations(p => [d.vaccination, ...p]); get("/vaccinations").then(r => r.vaccinations && setVaccinations(r.vaccinations)); setModal(null); setForm({}); showToast(trHors("Vaccination enregistrée")); }
+        else showToast(trHors(d.message || "Erreur"), false);
       } else if (modal === "add-bed") {
-        if (!form.numero) { showToast("Numéro de chambre/lit obligatoire", false); return; }
+        if (!form.numero) { showToast(trHors("Numéro de chambre/lit obligatoire"), false); return; }
         const d = await post("/beds", form);
-        if (d.success) { setBeds(p => [...p, d.bed]); setModal(null); setForm({}); showToast("Chambre/lit ajouté"); }
-        else showToast(d.message || "Erreur", false);
+        if (d.success) { setBeds(p => [...p, d.bed]); setModal(null); setForm({}); showToast(trHors("Chambre/lit ajouté")); }
+        else showToast(trHors(d.message || "Erreur"), false);
       } else if (modal === "add-admission") {
-        if (!form.patient_id) { showToast("Patient obligatoire", false); return; }
+        if (!form.patient_id) { showToast(trHors("Patient obligatoire"), false); return; }
         const d = await post("/admissions", form);
         if (d.success) {
           setAdmissions(p => [d.admission, ...p]); get("/admissions").then(r => r.admissions && setAdmissions(r.admissions));
           if (form.bed_id) setBeds(bs => bs.map(b => b.id === +form.bed_id ? { ...b, statut: "occupe" } : b));
-          setModal(null); setForm({}); showToast("Patient admis");
-        } else showToast(d.message || "Erreur", false);
+          setModal(null); setForm({}); showToast(trHors("Patient admis"));
+        } else showToast(trHors(d.message || "Erreur"), false);
       } else if (modal === "add-payment") {
-        if (!form.montant) { showToast("Montant obligatoire", false); return; }
+        if (!form.montant) { showToast(trHors("Montant obligatoire"), false); return; }
         const d = await post("/payments", form);
-        if (d.success) { setPayments(p => [d.payment, ...p]); get("/payments").then(r => r.payments && setPayments(r.payments)); setModal(null); setForm({}); showToast("Paiement enregistré"); }
-        else showToast(d.message || "Erreur", false);
+        if (d.success) { setPayments(p => [d.payment, ...p]); get("/payments").then(r => r.payments && setPayments(r.payments)); setModal(null); setForm({}); showToast(trHors("Paiement enregistré")); }
+        else showToast(trHors(d.message || "Erreur"), false);
       } else if (modal === "add-stock") {
-        if (!form.nom) { showToast("Nom du médicament obligatoire", false); return; }
+        if (!form.nom) { showToast(trHors("Nom du médicament obligatoire"), false); return; }
         const d = await post("/pharmacy/stock", form);
-        if (d.success) { setPharmacyStock(p => [d.item, ...p]); setModal(null); setForm({}); showToast("Médicament ajouté au stock"); reloadPharmacy(); }
-        else showToast(d.message || "Erreur", false);
+        if (d.success) { setPharmacyStock(p => [d.item, ...p]); setModal(null); setForm({}); showToast(trHors("Médicament ajouté au stock")); reloadPharmacy(); }
+        else showToast(trHors(d.message || "Erreur"), false);
       } else if (modal === "edit-stock") {
         const d = await put(`/pharmacy/stock/${form.id}`, form);
-        if (d.success) { reloadPharmacy(); setModal(null); setForm({}); showToast("Stock mis à jour"); }
-        else showToast(d.message || "Erreur", false);
+        if (d.success) { reloadPharmacy(); setModal(null); setForm({}); showToast(trHors("Stock mis à jour")); }
+        else showToast(trHors(d.message || "Erreur"), false);
       } else if (modal === "add-invoice") {
-        if (!(form.lignes || []).length) { showToast("Ajoutez au moins une ligne", false); return; }
+        if (!(form.lignes || []).length) { showToast(trHors("Ajoutez au moins une ligne"), false); return; }
         const lignes = form.lignes || [];
         const sous_total = lignes.reduce((s: number, l) => s + (+l.prix_unitaire || 0) * (+l.quantite || 1), 0);
         const remise = +form.remise || 0;
         const total = Math.max(0, sous_total - remise);
         const d = await post("/invoices", { ...form, sous_total, remise, total });
-        if (d.success) { setInvoices(p => [d.invoice, ...p]); setModal(null); setForm({}); showToast("Facture créée"); }
-        else showToast(d.message || "Erreur", false);
+        if (d.success) { setInvoices(p => [d.invoice, ...p]); setModal(null); setForm({}); showToast(trHors("Facture créée")); }
+        else showToast(trHors(d.message || "Erreur"), false);
       }
     } catch {
-      showToast("Connexion coupée : rien n'a été enregistré. Réessayez.", false);
+      showToast(trHors("Connexion coupée : rien n'a été enregistré. Réessayez."), false);
     } finally { setSaving(false); }
   };
 
@@ -516,7 +517,7 @@ export default function GestionClinique() {
       {/* Toast */}
       {toast && (
         <div style={{ position: "fixed", top: 20, right: 20, zIndex: 9999, padding: "12px 20px", borderRadius: 10, background: toast.ok ? TEAL : "#ef4444", color: "white", fontSize: 13, fontWeight: 600, boxShadow: "0 4px 20px rgba(0,0,0,0.15)", animation: "fadeIn 0.2s ease" }}>
-          {toast.ok ? "✓ " : "⚠ "}{toast.msg}
+          {toast.ok ? "✓ " : "⚠ "}{tr(toast.msg)}
         </div>
       )}
 
@@ -835,7 +836,7 @@ export default function GestionClinique() {
                             }} style={{ color: TEAL_DARK, background: "none", border: "none", cursor: "pointer", fontSize: 12, fontWeight: 600 }}>{tr("📈 Historique")}</button>
                             <button onClick={() => setCartePatient(p)} style={{ color: "#0369a1", background: "none", border: "none", cursor: "pointer", fontSize: 12, fontWeight: 600, whiteSpace: "nowrap" }}>{tr("🪪 Carte")}</button>
                             <button onClick={() => { setForm({ id: p.id, nom: p.nom, prenom: p.prenom, date_naissance: p.date_naissance ? String(p.date_naissance).slice(0, 10) : "", sexe: p.sexe || "", telephone: p.telephone || "", adresse: p.adresse || "", groupe_sanguin: p.groupe_sanguin || "", allergies: p.allergies || "", photo_url: p.photo_url || null }); setModal("add-patient"); }} style={{ color: "#475569", background: "none", border: "none", cursor: "pointer", fontSize: 12, fontWeight: 600 }}>{tr("Modifier")}</button>
-                            <button onClick={async () => { if (confirm(tr("Supprimer le dossier de {nom} ?", { nom: `${p.prenom} ${p.nom}` }))) { const d = await del(`/patients/${p.id}`); if (d.success) { setPatients(ps => ps.filter(x => x.id !== p.id)); showToast("Patient supprimé"); } else showToast(d.message || "Erreur", false); }}} style={{ color: "#ef4444", background: "none", border: "none", cursor: "pointer", fontSize: 12, fontWeight: 600 }}>{tr("Supprimer")}</button>
+                            <button onClick={async () => { if (confirm(tr("Supprimer le dossier de {nom} ?", { nom: `${p.prenom} ${p.nom}` }))) { const d = await del(`/patients/${p.id}`); if (d.success) { setPatients(ps => ps.filter(x => x.id !== p.id)); showToast(trHors("Patient supprimé")); } else showToast(trHors(d.message || "Erreur"), false); }}} style={{ color: "#ef4444", background: "none", border: "none", cursor: "pointer", fontSize: 12, fontWeight: 600 }}>{tr("Supprimer")}</button>
                           </div>
                         </td>
                       </tr>
@@ -876,7 +877,7 @@ export default function GestionClinique() {
                       <button onClick={() => setLienPour({ prenom: s.prenom, telephone: s.telephone, email: s.email, role: s.role || "membre du personnel" })}
                         style={{ marginTop: 14, marginInlineEnd: 8, color: "#0369a1", background: "#eff6ff", border: "1px solid #bfdbfe", borderRadius: 6, cursor: "pointer", fontSize: 11, fontWeight: 700, padding: "4px 10px" }}>{tr("📲 Envoyer le lien")}</button>
                     )}
-                    <button onClick={async () => { if (confirm(`Retirer ${s.prenom} ${s.nom} du personnel ?`)) { const d = await del(`/staff/${s.id}`); if (d.success) { setStaff(ss => ss.filter(x => x.id !== s.id)); showToast("Personnel retiré"); } else showToast(d.message || "Erreur", false); }}} style={{ marginTop: 14, color: "#ef4444", background: "#fef2f2", border: "1px solid #fecaca", borderRadius: 6, cursor: "pointer", fontSize: 11, fontWeight: 600, padding: "4px 10px" }}>{tr("Retirer")}</button>
+                    <button onClick={async () => { if (confirm(trHors("Retirer {nom} du personnel ?", { nom: `${s.prenom} ${s.nom}` }))) { const d = await del(`/staff/${s.id}`); if (d.success) { setStaff(ss => ss.filter(x => x.id !== s.id)); showToast(trHors("Personnel retiré")); } else showToast(trHors(d.message || "Erreur"), false); }}} style={{ marginTop: 14, color: "#ef4444", background: "#fef2f2", border: "1px solid #fecaca", borderRadius: 6, cursor: "pointer", fontSize: 11, fontWeight: 600, padding: "4px 10px" }}>{tr("Retirer")}</button>
                   </div>
                 );
               })}
@@ -921,13 +922,13 @@ export default function GestionClinique() {
                           <div style={{ display: "flex", gap: 6, flexShrink: 0 }}>
                             <button onClick={async () => {
                               const d = await put(`/appointment-requests/${r.id}/convert`, {});
-                              if (d.success) { setAppointmentRequests(rs => rs.map(x => x.id === r.id ? { ...x, statut: "converti" } : x)); showToast("Patient et rendez-vous créés"); }
-                              else showToast(d.message || "Erreur", false);
+                              if (d.success) { setAppointmentRequests(rs => rs.map(x => x.id === r.id ? { ...x, statut: "converti" } : x)); showToast(trHors("Patient et rendez-vous créés")); }
+                              else showToast(trHors(d.message || "Erreur"), false);
                             }} style={{ padding: "6px 12px", background: TEAL, color: "white", border: "none", borderRadius: 8, cursor: "pointer", fontSize: 12, fontWeight: 700 }}>{tr("Créer RDV")}</button>
                             <button onClick={async () => {
                               const d = await put(`/appointment-requests/${r.id}/reject`, {});
                               if (d.success) setAppointmentRequests(rs => rs.map(x => x.id === r.id ? { ...x, statut: "rejetee" } : x));
-                              else showToast(d.message || "Erreur", false);
+                              else showToast(trHors(d.message || "Erreur"), false);
                             }} style={{ padding: "6px 12px", background: "#fef2f2", color: "#ef4444", border: "1px solid #fecaca", borderRadius: 8, cursor: "pointer", fontSize: 12, fontWeight: 600 }}>{tr("Rejeter")}</button>
                           </div>
                         ) : (
@@ -981,16 +982,16 @@ export default function GestionClinique() {
                         <td style={{ padding: "11px 16px" }}>
                           <div style={{ display: "flex", gap: 4 }}>
                             {a.statut !== "confirmed" && a.statut !== "done" && (
-                              <button onClick={async () => { const d = await put(`/appointments/${a.id}`, { statut: "confirmed" }); if (d.success) { setAppointments(as => as.map(x => x.id === a.id ? { ...x, statut: "confirmed" } : x)); showToast("RDV confirmé"); } else showToast(d.message || "Erreur", false); }} style={{ padding: "4px 8px", background: "#f0fdf0", color: "#1a8f1a", border: "1px solid #bbf7bb", borderRadius: 6, cursor: "pointer", fontSize: 11, fontWeight: 600 }}>{tr("Confirmer")}</button>
+                              <button onClick={async () => { const d = await put(`/appointments/${a.id}`, { statut: "confirmed" }); if (d.success) { setAppointments(as => as.map(x => x.id === a.id ? { ...x, statut: "confirmed" } : x)); showToast(trHors("RDV confirmé")); } else showToast(trHors(d.message || "Erreur"), false); }} style={{ padding: "4px 8px", background: "#f0fdf0", color: "#1a8f1a", border: "1px solid #bbf7bb", borderRadius: 6, cursor: "pointer", fontSize: 11, fontWeight: 600 }}>{tr("Confirmer")}</button>
                             )}
                             {a.statut === "confirmed" && (
-                              <button onClick={async () => { const d = await put(`/appointments/${a.id}`, { statut: "done" }); if (d.success) { setAppointments(as => as.map(x => x.id === a.id ? { ...x, statut: "done" } : x)); showToast("RDV terminé"); } else showToast(d.message || "Erreur", false); }} style={{ padding: "4px 8px", background: "#eff6ff", color: "#0369a1", border: "1px solid #bfdbfe", borderRadius: 6, cursor: "pointer", fontSize: 11, fontWeight: 600 }}>{tr("Terminé")}</button>
+                              <button onClick={async () => { const d = await put(`/appointments/${a.id}`, { statut: "done" }); if (d.success) { setAppointments(as => as.map(x => x.id === a.id ? { ...x, statut: "done" } : x)); showToast(trHors("RDV terminé")); } else showToast(trHors(d.message || "Erreur"), false); }} style={{ padding: "4px 8px", background: "#eff6ff", color: "#0369a1", border: "1px solid #bfdbfe", borderRadius: 6, cursor: "pointer", fontSize: 11, fontWeight: 600 }}>{tr("Terminé")}</button>
                             )}
                             {a.statut !== "cancelled" && a.statut !== "done" && (
                               <button onClick={() => envoyerRappel(tenantCode, a.p_tel, `Bonjour ${a.p_prenom || ""}, ${tenant?.name || "la clinique"} vous rappelle votre rendez-vous le ${dateTexte(a.date_rdv)}${a.heure ? ` à ${a.heure}` : ""}${a.s_nom ? ` avec ${a.s_prenom || ""} ${a.s_nom}` : ""}. Merci de prévenir en cas d'empêchement.`)} style={{ padding:"5px 10px",background:"#f0fdf4",color:"#15803d",border:"1px solid #bbf7d0",borderRadius:6,cursor:"pointer",fontSize:11,fontWeight:600 }}>{tr("📲 Rappel")}</button>
                             )}
                             {a.statut !== "cancelled" && a.statut !== "done" && (
-                              <button onClick={async () => { const d = await put(`/appointments/${a.id}`, { statut: "cancelled" }); if (d.success) { setAppointments(as => as.map(x => x.id === a.id ? { ...x, statut: "cancelled" } : x)); showToast("RDV annulé"); } else showToast(d.message || "Erreur", false); }} style={{ padding: "4px 8px", background: "#fef2f2", color: "#ef4444", border: "1px solid #fecaca", borderRadius: 6, cursor: "pointer", fontSize: 11, fontWeight: 600 }}>{tr("Annuler")}</button>
+                              <button onClick={async () => { const d = await put(`/appointments/${a.id}`, { statut: "cancelled" }); if (d.success) { setAppointments(as => as.map(x => x.id === a.id ? { ...x, statut: "cancelled" } : x)); showToast(trHors("RDV annulé")); } else showToast(trHors(d.message || "Erreur"), false); }} style={{ padding: "4px 8px", background: "#fef2f2", color: "#ef4444", border: "1px solid #fecaca", borderRadius: 6, cursor: "pointer", fontSize: 11, fontWeight: 600 }}>{tr("Annuler")}</button>
                             )}
                           </div>
                         </td>
@@ -1145,7 +1146,7 @@ export default function GestionClinique() {
                             : <span style={{ color: "#94a3b8" }}>—</span>}
                         </td>
                         <td style={{ padding: "11px 16px" }}>
-                          <button onClick={async () => { if (confirm(tr("Supprimer cette entrée du carnet de vaccination ?"))) { const d = await del(`/vaccinations/${v.id}`); if (d.success) { setVaccinations(vs => vs.filter(x => x.id !== v.id)); showToast("Entrée supprimée"); } else showToast(d.message || "Erreur", false); }}} style={{ color: "#ef4444", background: "none", border: "none", cursor: "pointer", fontSize: 12, fontWeight: 600 }}>{tr("Supprimer")}</button>
+                          <button onClick={async () => { if (confirm(tr("Supprimer cette entrée du carnet de vaccination ?"))) { const d = await del(`/vaccinations/${v.id}`); if (d.success) { setVaccinations(vs => vs.filter(x => x.id !== v.id)); showToast(trHors("Entrée supprimée")); } else showToast(trHors(d.message || "Erreur"), false); }}} style={{ color: "#ef4444", background: "none", border: "none", cursor: "pointer", fontSize: 12, fontWeight: 600 }}>{tr("Supprimer")}</button>
                         </td>
                       </tr>
                     );
@@ -1187,7 +1188,7 @@ export default function GestionClinique() {
                           {enCours ? (
                             <button onClick={async () => {
                               const d = await put(`/admissions/${a.id}/discharge`, {});
-                              if (d.success) { loadSection("hospitalisation"); showToast("Patient sorti, lit libéré"); } else showToast(d.message || "Erreur : rien n'a été enregistré", false);
+                              if (d.success) { loadSection("hospitalisation"); showToast(trHors("Patient sorti, lit libéré")); } else showToast(trHors(d.message || "Erreur : rien n'a été enregistré"), false);
                             }} style={{ padding: "6px 14px", background: "#f0fdf0", color: "#1a8f1a", border: "1px solid #bbf7bb", borderRadius: 8, cursor: "pointer", fontSize: 12, fontWeight: 700, flexShrink: 0 }}>
                               {tr("Enregistrer la sortie")}
                             </button>
@@ -1217,7 +1218,7 @@ export default function GestionClinique() {
                         <span style={{ padding: "2px 10px", borderRadius: 20, fontSize: 11, fontWeight: 700, background: occupe ? "#fef2f2" : "#f0fdf0", color: occupe ? "#ef4444" : "#1a8f1a" }}>{occupe ? tr("Occupé") : tr("Libre")}</span>
                         {!occupe && (
                           <div style={{ marginTop: 8 }}>
-                            <button onClick={async () => { if (confirm(`Supprimer ${b.numero} ?`)) { const d = await del(`/beds/${b.id}`); if (d.success) { setBeds(bs => bs.filter(x => x.id !== b.id)); } else showToast(d.message || "Erreur", false); }}} style={{ color: "#ef4444", background: "none", border: "none", cursor: "pointer", fontSize: 11, fontWeight: 600 }}>{tr("Supprimer")}</button>
+                            <button onClick={async () => { if (confirm(trHors("Supprimer {nom} ?", { nom: b.numero }))) { const d = await del(`/beds/${b.id}`); if (d.success) { setBeds(bs => bs.filter(x => x.id !== b.id)); } else showToast(trHors(d.message || "Erreur"), false); }}} style={{ color: "#ef4444", background: "none", border: "none", cursor: "pointer", fontSize: 11, fontWeight: 600 }}>{tr("Supprimer")}</button>
                           </div>
                         )}
                       </div>
@@ -1253,9 +1254,9 @@ export default function GestionClinique() {
                       </div>
                       <div style={{ display: "flex", gap: 6, flexShrink: 0 }}>
                         {r.statut === "en_attente" && (
-                          <button onClick={async () => { const d = await put(`/reviews/${r.id}`, { statut: "approuve" }); if (d.success) { setReviews(rs => rs.map(x => x.id === r.id ? { ...x, statut: "approuve" } : x)); } else showToast(d.message || "Erreur", false); }} style={{ padding: "5px 12px", background: "#f0fdf0", color: "#1a8f1a", border: "1px solid #bbf7bb", borderRadius: 6, cursor: "pointer", fontSize: 11, fontWeight: 600 }}>{tr("Approuver")}</button>
+                          <button onClick={async () => { const d = await put(`/reviews/${r.id}`, { statut: "approuve" }); if (d.success) { setReviews(rs => rs.map(x => x.id === r.id ? { ...x, statut: "approuve" } : x)); } else showToast(trHors(d.message || "Erreur"), false); }} style={{ padding: "5px 12px", background: "#f0fdf0", color: "#1a8f1a", border: "1px solid #bbf7bb", borderRadius: 6, cursor: "pointer", fontSize: 11, fontWeight: 600 }}>{tr("Approuver")}</button>
                         )}
-                        <button onClick={async () => { if (confirm(tr("Supprimer cet avis ?"))) { const d = await del(`/reviews/${r.id}`); if (d.success) { setReviews(rs => rs.filter(x => x.id !== r.id)); } else showToast(d.message || "Erreur", false); }}} style={{ padding: "5px 12px", background: "#fef2f2", color: "#ef4444", border: "1px solid #fecaca", borderRadius: 6, cursor: "pointer", fontSize: 11, fontWeight: 600 }}>{tr("Supprimer")}</button>
+                        <button onClick={async () => { if (confirm(tr("Supprimer cet avis ?"))) { const d = await del(`/reviews/${r.id}`); if (d.success) { setReviews(rs => rs.filter(x => x.id !== r.id)); } else showToast(trHors(d.message || "Erreur"), false); }}} style={{ padding: "5px 12px", background: "#fef2f2", color: "#ef4444", border: "1px solid #fecaca", borderRadius: 6, cursor: "pointer", fontSize: 11, fontWeight: 600 }}>{tr("Supprimer")}</button>
                       </div>
                       {r.statut === "en_attente" && <span style={{ padding: "2px 8px", background: "#fffbeb", color: "#d97706", borderRadius: 20, fontSize: 10, fontWeight: 700, flexShrink: 0 }}>{tr("En attente")}</span>}
                     </div>
@@ -1376,7 +1377,7 @@ export default function GestionClinique() {
                               {!isPaid && (
                                 <button onClick={async () => {
                                   const d = await put(`/invoices/${f.id}`, { statut: "paye", mode_paiement: f.mode_paiement || "especes" });
-                                  if (d.success) { setInvoices(inv => inv.map(x => x.id === f.id ? { ...x, statut: "paye", montant_paye: x.total } : x)); showToast("Facture marquée payée"); } else showToast(d.message || "Erreur : rien n'a été enregistré", false);
+                                  if (d.success) { setInvoices(inv => inv.map(x => x.id === f.id ? { ...x, statut: "paye", montant_paye: x.total } : x)); showToast(trHors("Facture marquée payée")); } else showToast(trHors(d.message || "Erreur : rien n'a été enregistré"), false);
                                 }} style={{ padding: "4px 10px", background: "#f0fdf0", color: "#1a8f1a", border: "1px solid #bbf7bb", borderRadius: 6, cursor: "pointer", fontSize: 11, fontWeight: 600 }}>
                                   {tr("Payée")}
                                 </button>
@@ -1409,8 +1410,8 @@ export default function GestionClinique() {
                                     const statut = paye <= 0 ? "impaye" : paye >= +f.total ? "paye" : "partiel";
                                     setInvoices(inv => inv.map(x => x.id === f.id ? { ...x, montant_paye: paye, statut } : x));
                                     setPayingInvoiceId(null);
-                                    showToast("Paiement enregistré");
-                                  } else showToast(d.message || "Erreur", false);
+                                    showToast(trHors("Paiement enregistré"));
+                                  } else showToast(trHors(d.message || "Erreur"), false);
                                 }} style={{ padding: "5px 12px", background: TEAL, color: "white", border: "none", borderRadius: 6, cursor: "pointer", fontSize: 12, fontWeight: 700 }}>{tr("Enregistrer")}</button>
                                 <button onClick={() => setPayingInvoiceId(null)} style={{ padding: "5px 12px", background: "white", color: "#64748b", border: "1px solid #e2e8f0", borderRadius: 6, cursor: "pointer", fontSize: 12 }}>{tr("Annuler")}</button>
                               </div>
@@ -1502,7 +1503,7 @@ export default function GestionClinique() {
                             <td style={{ padding: "11px 14px" }}>
                               <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
                                 <button onClick={() => { setForm({ ...m }); setModal("edit-stock"); }} style={{ padding: "4px 10px", background: "#eff6ff", color: "#0369a1", border: "1px solid #bfdbfe", borderRadius: 6, cursor: "pointer", fontSize: 11, fontWeight: 600 }}>{tr("Modifier")}</button>
-                                <button onClick={async () => { if (confirm(`Supprimer ${m.nom} du stock ?`)) { const d = await del(`/pharmacy/stock/${m.id}`); if (d.success) { reloadPharmacy(); showToast("Médicament supprimé"); } else showToast(d.message || "Erreur", false); }}} style={{ padding: "4px 10px", background: "#fef2f2", color: "#ef4444", border: "1px solid #fecaca", borderRadius: 6, cursor: "pointer", fontSize: 11, fontWeight: 600 }}>{tr("Supprimer")}</button>
+                                <button onClick={async () => { if (confirm(trHors("Supprimer {nom} du stock ?", { nom: m.nom }))) { const d = await del(`/pharmacy/stock/${m.id}`); if (d.success) { reloadPharmacy(); showToast(trHors("Médicament supprimé")); } else showToast(trHors(d.message || "Erreur"), false); }}} style={{ padding: "4px 10px", background: "#fef2f2", color: "#ef4444", border: "1px solid #fecaca", borderRadius: 6, cursor: "pointer", fontSize: 11, fontWeight: 600 }}>{tr("Supprimer")}</button>
                               </div>
                             </td>
                           </tr>
@@ -1621,7 +1622,7 @@ export default function GestionClinique() {
                             for (const l of dispenseLignes) {
                               if (!l?.stock_id) continue;
                               const q = Math.floor(Number(l.quantite));
-                              if (!Number.isFinite(q) || q <= 0) { showToast("Indiquez une quantité (au moins 1) pour chaque article de stock choisi.", false); return; }
+                              if (!Number.isFinite(q) || q <= 0) { showToast(trHors("Indiquez une quantité (au moins 1) pour chaque article de stock choisi."), false); return; }
                               parArticle.set(Number(l.stock_id), (parArticle.get(Number(l.stock_id)) || 0) + q);
                             }
                             for (const [id, q] of parArticle) {
@@ -1635,10 +1636,10 @@ export default function GestionClinique() {
                               if (d.success) {
                                 setPharmacyPending(prev => prev.filter(x => x.id !== dispensingId));
                                 setDispensingId(null); setDispensingMed(null); setDispenseLignes([]);
-                                showToast("Ordonnance dispensée avec succès !");
+                                showToast(trHors("Ordonnance dispensée avec succès !"));
                                 reloadPharmacy();
-                              } else showToast(d.message || "Erreur", false);
-                            } catch { showToast("Erreur de connexion", false); }
+                              } else showToast(trHors(d.message || "Erreur"), false);
+                            } catch { showToast(trHors("Erreur de connexion"), false); }
                             finally { setSaving(false); }
                           }} disabled={saving} style={{ flex: 2, padding: "9px 16px", background: saving ? "#94a3b8" : TEAL, color: "white", border: "none", borderRadius: 8, fontSize: 13, fontWeight: 700, cursor: saving ? "not-allowed" : "pointer" }}>
                             {saving ? tr("Dispensation...") : tr("✓ Confirmer la dispensation")}
@@ -1846,7 +1847,7 @@ export default function GestionClinique() {
                           const reader = new FileReader();
                           reader.onload = () => setForm((f) => ({ ...f, photo_url: reader.result as string }));
                           reader.readAsDataURL(petite);
-                        } catch { showToast("Cette photo n'a pas pu être lue. Essayez une autre image.", false); }
+                        } catch { showToast(trHors("Cette photo n'a pas pu être lue. Essayez une autre image."), false); }
                       }} />
                     </label>
                   </div>
@@ -2163,7 +2164,7 @@ export default function GestionClinique() {
                 <input type="file" accept="image/*,.pdf" style={{ marginTop: 4 }} onChange={e => {
                   const file = e.target.files?.[0];
                   if (!file) return;
-                  if (file.size > 6 * 1024 * 1024) { showToast("Fichier trop volumineux (max 6 Mo)", false); return; }
+                  if (file.size > 6 * 1024 * 1024) { showToast(trHors("Fichier trop volumineux (max 6 Mo)"), false); return; }
                   const reader = new FileReader();
                   reader.onload = () => setForm((f) => ({ ...f, fichier: reader.result as string }));
                   reader.readAsDataURL(file);
@@ -2180,8 +2181,8 @@ export default function GestionClinique() {
                   if (d.success) {
                     setExams(ex => ex.map(x => x.id === resultModalExam.id ? { ...x, resultat: form.resultat, statut: "termine", date_resultat: form.date_resultat } : x));
                     setResultModalExam(null); setForm({});
-                    showToast("Résultat enregistré");
-                  } else showToast(d.message || "Erreur", false);
+                    showToast(trHors("Résultat enregistré"));
+                  } else showToast(trHors(d.message || "Erreur"), false);
                 } finally { setSaving(false); }
               }} disabled={saving} style={{ flex: 2, padding: "9px 16px", background: saving ? `${TEAL}88` : TEAL, color: "white", border: "none", borderRadius: 8, fontSize: 13, fontWeight: 700, cursor: saving ? "not-allowed" : "pointer" }}>
                 {saving ? tr("Enregistrement...") : tr("✓ Enregistrer le résultat")}

@@ -1,3 +1,4 @@
+import { trHors } from "../i18n/traduction";
 import { useEffect } from "react";
 import { useRegisterSW } from "virtual:pwa-register/react";
 import toast from "react-hot-toast";
@@ -36,7 +37,7 @@ export default function PWAUpdatePrompt(): null {
     const recharger = () => {
       if (recharge) return;
       recharge = true;
-      toast.loading("Nouvelle version de Moftal, chargement…", { style: { background: "#065f46", color: "#fff" } });
+      toast.loading(trHors("Nouvelle version de Moftal, chargement…"), { style: { background: "#065f46", color: "#fff" } });
       setTimeout(() => window.location.reload(), 800);
     };
     const surRetour = () => {
@@ -60,7 +61,7 @@ export default function PWAUpdatePrompt(): null {
   useEffect(() => {
     if (!needRefresh) return;
     // Toast discret 3 secondes, puis rechargement automatique
-    const id = toast.loading("Mise à jour disponible, rechargement…", {
+    const id = toast.loading(trHors("Mise à jour disponible, rechargement…"), {
       style: { background: "#065f46", color: "#fff" },
     });
     const timer = setTimeout(() => {

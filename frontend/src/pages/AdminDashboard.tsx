@@ -1,3 +1,4 @@
+import { trHors } from "../i18n/traduction";
 import { useTraduction } from "../i18n/traduction";
 import BoutonRetour from "../components/BoutonRetour";
 import { useState, useEffect } from "react";
@@ -446,7 +447,7 @@ export default function AdminDashboard() {
       if (data.success) {
         setExchangeProducts(prev => prev.filter(p => p.id !== productId));
       } else {
-        alert(data.message || "Erreur lors de la suppression.");
+        alert(trHors(data.message || "Erreur lors de la suppression."));
       }
     } catch (error) {
       console.error("Erreur:", error);
@@ -468,7 +469,7 @@ export default function AdminDashboard() {
       if (res.ok && data.success) {
         setExchangeProducts(prev => prev.map(p => (p.id === productId ? { ...p, category: secteur } : p)));
       } else {
-        alert(data.message || "Le changement de secteur n'a pas pu être enregistré.");
+        alert(trHors(data.message || "Le changement de secteur n'a pas pu être enregistré."));
       }
     } catch {
       alert(tr("Erreur de connexion."));
@@ -491,7 +492,7 @@ export default function AdminDashboard() {
       });
       const data = await res.json();
       if (!data.success) {
-        alert(data.message || "Erreur lors de la mise à jour de l'abonnement");
+        alert(trHors(data.message || "Erreur lors de la mise à jour de l'abonnement"));
         return;
       }
       if (proFilter === "pending") loadPendingPros();
@@ -520,7 +521,7 @@ export default function AdminDashboard() {
         body: JSON.stringify({ planType: cible }),
       });
       const data = await res.json().catch(() => ({}));
-      if (!res.ok || !data.success) { alert(data.message || "La formule n'a pas pu être changée."); return; }
+      if (!res.ok || !data.success) { alert(trHors(data.message || "La formule n'a pas pu être changée.")); return; }
       setAllPros((liste) => liste.map((p) => (p.id === pro.id ? { ...p, planType: cible } : p)));
     } catch {
       alert(tr("Impossible de changer la formule. Vérifiez votre connexion."));
@@ -556,7 +557,7 @@ export default function AdminDashboard() {
         loadPendingPros();
         loadAllPros(proFilter);
       } else {
-        alert(data.message || "Erreur");
+        alert(trHors(data.message || "Erreur"));
       }
     } catch (error) {
       console.error('Erreur approbation:', error);
@@ -565,7 +566,7 @@ export default function AdminDashboard() {
   };
 
   const handleReject = async (id: string) => {
-    const reason = prompt("Raison du rejet (optionnel):");
+    const reason = prompt(trHors("Raison du rejet (optionnel):"));
     try {
       const token = localStorage.getItem("token");
       const res = await fetch(`${API_BASE}/api/professionals/admin/reject/${id}`, {
@@ -578,7 +579,7 @@ export default function AdminDashboard() {
         loadPendingPros();
         loadAllPros(proFilter);
       } else {
-        alert(data.message || "Erreur");
+        alert(trHors(data.message || "Erreur"));
       }
     } catch (error) {
       console.error('Erreur rejet:', error);
@@ -621,7 +622,7 @@ export default function AdminDashboard() {
         loadPendingPros();
         loadAllPros(proFilter);
       } else {
-        alert(data.message || "La suppression a échoué : rien n'a été effacé.");
+        alert(trHors(data.message || "La suppression a échoué : rien n'a été effacé."));
       }
     } catch {
       alert(tr("Erreur de connexion : le compte n'a pas été supprimé."));
@@ -686,7 +687,7 @@ export default function AdminDashboard() {
       setSectorAdminNumeroH("");
       loadPageAdmins();
     } catch (e) {
-      alert((e as Error)?.message || "Erreur lors de l'ajout.");
+      alert(trHors((e as Error)?.message || "Erreur lors de l'ajout."));
     }
   };
 
@@ -696,7 +697,7 @@ export default function AdminDashboard() {
       await removePageAdmin(id);
       loadPageAdmins();
     } catch (e) {
-      alert((e as Error)?.message || "Erreur.");
+      alert(trHors((e as Error)?.message || "Erreur."));
     }
   };
 
@@ -713,7 +714,7 @@ export default function AdminDashboard() {
         loadPendingPros();
         loadAllPros(proFilter);
       } else {
-        alert(data.message || "Erreur");
+        alert(trHors(data.message || "Erreur"));
       }
     } catch (error) {
       console.error("Erreur grant/revoke visibility:", error);
@@ -2933,7 +2934,7 @@ function ArbresActivationSection({ token, apiBase }: { token: string; apiBase: s
     try {
       const r = await fetch(`${apiBase}/api/admin/${endpoint}/${treeId}`, { method: 'POST', headers: h });
       const d = await r.json();
-      setMsg(d.message || (activer ? 'Activé ✓' : 'Désactivé'));
+      setMsg(trHors(d.message || (activer ? 'Activé ✓' : 'Désactivé')));
       if (d.success) charger();
     } finally { setActionId(null); }
   }

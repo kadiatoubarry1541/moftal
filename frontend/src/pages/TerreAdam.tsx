@@ -1,3 +1,4 @@
+import { trHors } from "../i18n/traduction";
 import { useTraduction } from "../i18n/traduction";
 import BoutonRetour from '../components/BoutonRetour';
 import { useState, useEffect, useRef } from 'react';
@@ -482,7 +483,7 @@ export default function TerreAdam() {
         const slotCode = slot >= 0 ? userQuartierCodes[slot] : null;
         if (slotCode && isRealLieu(slotCode)) setQuartierTabLogos(prev => ({ ...prev, [slotCode]: data.logoUrl }));
       } else {
-        alert(data.message || "Impossible de changer le logo");
+        alert(trHors(data.message || "Impossible de changer le logo"));
       }
     } catch (error) {
       console.error('Erreur lors de l\'upload du logo:', error);
@@ -630,7 +631,7 @@ export default function TerreAdam() {
         : `✅ ${d.retires} publications d'exemple retirées.`);
       setExemplesCle(k => k + 1); // recharge les fils affichés
     } catch {
-      setExemplesMsg('❌ Erreur réseau : rien n\'a été enregistré.');
+      setExemplesMsg(trHors('❌ Erreur réseau : rien n\'a été enregistré.'));
     } finally {
       setExemplesBusy(false);
     }

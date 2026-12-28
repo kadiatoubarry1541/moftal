@@ -1,4 +1,5 @@
-﻿import { useState, useEffect } from "react";
+﻿import { trHors } from "../i18n/traduction";
+import { useState, useEffect } from "react";
 import { useTraduction } from "../i18n/traduction";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import IdentiteModal from "../components/IdentiteModal";
@@ -175,7 +176,7 @@ export default function MonProfil() {
       const data = await res.json().catch(() => ({}));
       // On ne retire de la liste que si le serveur a bien enregistré la sortie
       if (!res.ok || data.success === false) {
-        alert(data.message || 'Impossible de quitter l\'établissement pour le moment.');
+        alert(trHors(data.message || 'Impossible de quitter l\'établissement pour le moment.'));
         return;
       }
       setMemberships(prev => prev.filter(m => m.id !== membership.id));

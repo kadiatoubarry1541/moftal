@@ -103,9 +103,9 @@ export default function GestionTransport() {
 
   // VEHICLES
   const addVehicle = async () => {
-    if (!vForm.immatriculation) return flash("Immatriculation requise");
+    if (!vForm.immatriculation) return flash(trHors("Immatriculation requise"));
     const r = await api(`/${code}/vehicles`, { method: "POST", body: JSON.stringify(vForm) });
-    if (r.success) { flash("Véhicule ajouté ✓"); setVForm({ immatriculation: "", type_vehicule: "voiture", marque: "", capacite: "4", driver_id: "", description: "" }); loadAll(); }
+    if (r.success) { flash(trHors("Véhicule ajouté ✓")); setVForm({ immatriculation: "", type_vehicule: "voiture", marque: "", capacite: "4", driver_id: "", description: "" }); loadAll(); }
     else flash("Erreur : " + r.message);
   };
   const patchVehicle = async (id: number, statut: string) => { const r = await api(`/${code}/vehicles/${id}`, { method: "PATCH", body: JSON.stringify({ statut }) }); if (r.success === false) flash("Erreur : " + (r.message || "rien n'a été enregistré")); loadAll(); };
@@ -113,9 +113,9 @@ export default function GestionTransport() {
 
   // DRIVERS
   const addDriver = async () => {
-    if (!dForm.nom) return flash("Nom requis");
+    if (!dForm.nom) return flash(trHors("Nom requis"));
     const r = await api(`/${code}/drivers`, { method: "POST", body: JSON.stringify(dForm) });
-    if (r.success) { flash("Chauffeur ajouté ✓"); setDForm({ nom: "", prenom: "", telephone: "", permis: "", type_permis: "B", salaire: "", notes: "" }); loadAll(); }
+    if (r.success) { flash(trHors("Chauffeur ajouté ✓")); setDForm({ nom: "", prenom: "", telephone: "", permis: "", type_permis: "B", salaire: "", notes: "" }); loadAll(); }
     else flash("Erreur : " + r.message);
   };
   const patchDriver = async (id: number, statut: string) => { const r = await api(`/${code}/drivers/${id}`, { method: "PATCH", body: JSON.stringify({ statut }) }); if (r.success === false) flash("Erreur : " + (r.message || "rien n'a été enregistré")); loadAll(); };
@@ -123,9 +123,9 @@ export default function GestionTransport() {
 
   // TRIPS
   const addTrip = async () => {
-    if (!tForm.lieu_depart || !tForm.lieu_arrivee || !tForm.date_depart) return flash("Départ, arrivée et date requis");
+    if (!tForm.lieu_depart || !tForm.lieu_arrivee || !tForm.date_depart) return flash(trHors("Départ, arrivée et date requis"));
     const r = await api(`/${code}/trips`, { method: "POST", body: JSON.stringify(tForm) });
-    if (r.success) { flash("Trajet ajouté ✓"); setTForm({ lieu_depart: "", lieu_arrivee: "", date_depart: "", heure_depart: "", prix: "", places_total: "4", driver_id: "", vehicle_id: "", notes: "" }); loadAll(); }
+    if (r.success) { flash(trHors("Trajet ajouté ✓")); setTForm({ lieu_depart: "", lieu_arrivee: "", date_depart: "", heure_depart: "", prix: "", places_total: "4", driver_id: "", vehicle_id: "", notes: "" }); loadAll(); }
     else flash("Erreur : " + r.message);
   };
   const patchTrip = async (id: number, statut: string) => { const r = await api(`/${code}/trips/${id}`, { method: "PATCH", body: JSON.stringify({ statut }) }); if (r.success === false) flash("Erreur : " + (r.message || "rien n'a été enregistré")); loadAll(); };
@@ -133,18 +133,18 @@ export default function GestionTransport() {
 
   // BOOKINGS
   const addBooking = async () => {
-    if (!bForm.client_nom) return flash("Nom client requis");
+    if (!bForm.client_nom) return flash(trHors("Nom client requis"));
     const r = await api(`/${code}/bookings`, { method: "POST", body: JSON.stringify(bForm) });
-    if (r.success) { flash("Réservation ajoutée ✓"); setBForm({ trip_id: "", client_nom: "", client_telephone: "", places: "1", montant: "", notes: "" }); loadAll(); }
+    if (r.success) { flash(trHors("Réservation ajoutée ✓")); setBForm({ trip_id: "", client_nom: "", client_telephone: "", places: "1", montant: "", notes: "" }); loadAll(); }
     else flash("Erreur : " + r.message);
   };
   const patchBooking = async (id: number, statut: string) => { const r = await api(`/${code}/bookings/${id}`, { method: "PATCH", body: JSON.stringify({ statut }) }); if (r.success === false) flash("Erreur : " + (r.message || "rien n'a été enregistré")); loadAll(); };
 
   // DELIVERIES
   const addDelivery = async () => {
-    if (!livForm.client_nom || !livForm.adresse_collecte || !livForm.adresse_livraison) return flash("Nom client, adresse collecte et livraison requis");
+    if (!livForm.client_nom || !livForm.adresse_collecte || !livForm.adresse_livraison) return flash(trHors("Nom client, adresse collecte et livraison requis"));
     const r = await api(`/${code}/deliveries`, { method: "POST", body: JSON.stringify(livForm) });
-    if (r.success) { flash("Livraison créée ✓"); setLivForm({ client_nom: "", client_telephone: "", adresse_collecte: "", adresse_livraison: "", description: "", poids: "", montant: "", driver_id: "", vehicle_id: "", notes: "" }); loadAll(); }
+    if (r.success) { flash(trHors("Livraison créée ✓")); setLivForm({ client_nom: "", client_telephone: "", adresse_collecte: "", adresse_livraison: "", description: "", poids: "", montant: "", driver_id: "", vehicle_id: "", notes: "" }); loadAll(); }
     else flash("Erreur : " + r.message);
   };
   const patchDelivery = async (id: number, statut: string) => { const r = await api(`/${code}/deliveries/${id}`, { method: "PATCH", body: JSON.stringify({ statut }) }); if (r.success === false) flash("Erreur : " + (r.message || "rien n'a été enregistré")); loadAll(); };
@@ -152,9 +152,9 @@ export default function GestionTransport() {
 
   // ANNOUNCEMENTS
   const addAnnouncement = async () => {
-    if (!aForm.titre || !aForm.contenu) return flash("Titre et contenu requis");
+    if (!aForm.titre || !aForm.contenu) return flash(trHors("Titre et contenu requis"));
     const r = await api(`/${code}/announcements`, { method: "POST", body: JSON.stringify(aForm) });
-    if (r.success) { flash("Annonce publiée ✓"); setAForm({ titre: "", contenu: "", type: "general" }); loadAll(); }
+    if (r.success) { flash(trHors("Annonce publiée ✓")); setAForm({ titre: "", contenu: "", type: "general" }); loadAll(); }
     else flash("Erreur : " + r.message);
   };
   const deleteAnnouncement = async (id: number) => { const r = await api(`/${code}/announcements/${id}`, { method: "DELETE" }); if (r.success === false) flash("Erreur : " + (r.message || "rien n'a été enregistré")); loadAll(); };

@@ -1,3 +1,4 @@
+import { trHors } from "../../i18n/traduction";
 import { BoutonEcrire } from '../../components/AvatarPersonne'
 import { useTraduction } from "../../i18n/traduction";
 import { useEffect, useState } from 'react'
@@ -301,7 +302,7 @@ export default function Partenaire({ inline, focusNumeroH }: { inline?: boolean;
         loadMyPartner()
         loadActivities()
         loadPendingSent()
-      } else alert(data.message || 'Erreur')
+      } else alert(trHors(data.message || 'Erreur'))
     } catch {
       alert(tr("Erreur réseau"))
     } finally {
@@ -323,7 +324,7 @@ export default function Partenaire({ inline, focusNumeroH }: { inline?: boolean;
       if (data.success) {
         loadPendingInvitations()
         loadPendingSent()
-      } else alert(data.message || 'Erreur')
+      } else alert(trHors(data.message || 'Erreur'))
     } catch {
       alert(tr("Erreur réseau"))
     } finally {
@@ -352,11 +353,11 @@ export default function Partenaire({ inline, focusNumeroH }: { inline?: boolean;
     const id = linkId || linkInfo?.id
     if (!id) return
     if (!confirm(
-      'Rompre le lien ?\n\n' +
-      '• Cette rupture est définitive\n' +
-      '• Le lien passera en historique (lecture seule)\n' +
-      '• Vous pourrez supprimer cet historique quand vous le souhaitez\n\n' +
-      'Continuer ?'
+      tr("Rompre le lien ?") + "\n\n" +
+      "• " + tr("Cette rupture est définitive") + "\n" +
+      "• " + tr("Le lien passera en historique (lecture seule)") + "\n" +
+      "• " + tr("Vous pourrez supprimer cet historique quand vous le souhaitez") + "\n\n" +
+      tr("Continuer ?")
     )) return
     setSubmitting(true)
     try {
@@ -368,7 +369,7 @@ export default function Partenaire({ inline, focusNumeroH }: { inline?: boolean;
       if (data.success) {
         setPartner(null); setLinkInfo(null)
         reloadAll()
-      } else alert(data.message || 'Erreur')
+      } else alert(trHors(data.message || 'Erreur'))
     } catch { alert(tr("Erreur réseau")) }
     finally { setSubmitting(false) }
   }
@@ -380,11 +381,11 @@ export default function Partenaire({ inline, focusNumeroH }: { inline?: boolean;
   // ÉTAPE 2B : Séparation définitive (supprime côté demandeur uniquement)
   const handleSeparate = async (linkId: string) => {
     if (!confirm(
-      'Séparation définitive ?\n\n' +
-      '• Vos souvenirs communs seront supprimés DE VOTRE CÔTÉ uniquement\n' +
-      "• L'autre personne garde ses souvenirs dans son historique\n" +
-      '• Cette action est IRRÉVERSIBLE\n\n' +
-      'Confirmer la séparation définitive ?'
+      tr("Séparation définitive ?") + "\n\n" +
+      "• " + tr("Vos souvenirs communs seront supprimés DE VOTRE CÔTÉ uniquement") + "\n" +
+      "• " + tr("L'autre personne garde ses souvenirs dans son historique") + "\n" +
+      "• " + tr("Cette action est IRRÉVERSIBLE") + "\n\n" +
+      tr("Confirmer la séparation définitive ?")
     )) return
     setSubmitting(true)
     try {
@@ -394,7 +395,7 @@ export default function Partenaire({ inline, focusNumeroH }: { inline?: boolean;
       })
       const data = await res.json()
       if (data.success) { reloadAll(); alert(data.message) }
-      else alert(data.message || 'Erreur')
+      else alert(trHors(data.message || 'Erreur'))
     } catch { alert(tr("Erreur réseau")) }
     finally { setSubmitting(false) }
   }
@@ -471,7 +472,7 @@ export default function Partenaire({ inline, focusNumeroH }: { inline?: boolean;
         loadPendingInvitations()
         loadPendingSent()
       } else {
-        alert(data.message || 'Erreur lors de la liaison')
+        alert(trHors(data.message || 'Erreur lors de la liaison'))
       }
     } catch {
       alert(tr("Erreur réseau"))
@@ -501,7 +502,7 @@ export default function Partenaire({ inline, focusNumeroH }: { inline?: boolean;
         setNewActivityContent('')
         loadActivities()
       } else {
-        alert(data.message || 'Erreur')
+        alert(trHors(data.message || 'Erreur'))
       }
     } catch {
       alert(tr("Erreur réseau"))
@@ -571,7 +572,7 @@ export default function Partenaire({ inline, focusNumeroH }: { inline?: boolean;
         method: 'DELETE', headers: { Authorization: `Bearer ${getToken()}` }
       })
       const data = await res.json().catch(() => ({}))
-      if (!res.ok || !data.success) alert(data.message || "La suppression n'a pas été enregistrée.")
+      if (!res.ok || !data.success) alert(trHors(data.message || "La suppression n'a pas été enregistrée."))
     } catch {
       alert(tr("La suppression n'a pas été enregistrée : vérifiez votre connexion."))
     }
@@ -600,7 +601,7 @@ export default function Partenaire({ inline, focusNumeroH }: { inline?: boolean;
         setNoteRating(0)
         loadPartnerRatings()
       } else {
-        alert(data.message || 'Erreur')
+        alert(trHors(data.message || 'Erreur'))
       }
     } catch {
       alert(tr("Erreur réseau"))

@@ -1,4 +1,5 @@
-﻿import { useState, useEffect } from "react";
+﻿import { trHors } from "../i18n/traduction";
+import { useState, useEffect } from "react";
 import { useTraduction } from "../i18n/traduction";
 import AccesRefuseGestion from "../components/AccesRefuseGestion";
 import { useParams, useNavigate } from "react-router-dom";
@@ -85,7 +86,7 @@ export default function GestionScientifique() {
     try {
       const [tRes, dRes] = await Promise.all([fetch(`${BASE(tenantCode!)}/info`, { headers: auth() }), fetch(`${BASE(tenantCode!)}/dashboard`, { headers: auth() })]);
       const tData = await tRes.json();
-      if (!tData.success) { setError(tData.message || "Accès refusé"); setLoading(false); return; }
+      if (!tData.success) { setError(trHors(tData.message || "Accès refusé")); setLoading(false); return; }
       setTenant(tData.tenant);
       const dData = await dRes.json();
       if (dData.success) setDash(dData);
@@ -353,7 +354,7 @@ export default function GestionScientifique() {
                     </div>
                     <div style={{ fontSize:12, color:"#64748b", marginBottom:4 }}>
                       <span style={{ padding:"1px 8px", background:INDIGO_BG, color:INDIGO, borderRadius:12, fontSize:11, fontWeight:600, marginRight:6 }}>{p.type_pub}</span>
-                      {p.auteur_nom||"Auteur non précisé"} · {fmtDate(p.date_pub)} {p.domaine ? `· ${p.domaine}` : ""}
+                      {p.auteur_nom||trHors("Auteur non précisé")} · {fmtDate(p.date_pub)} {p.domaine ? `· ${p.domaine}` : ""}
                     </div>
                     {p.resume && <div style={{ fontSize:13, color:"#374151", lineHeight:1.5, maxHeight:50, overflow:"hidden" }}>{p.resume}</div>}
                   </div>

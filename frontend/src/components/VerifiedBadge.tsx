@@ -1,3 +1,4 @@
+import { trHors } from "../i18n/traduction";
 interface VerifiedBadgeProps {
   size?: number
   title?: string
@@ -12,10 +13,10 @@ export function VerifiedBadge({ size = 18, title = 'Compte vérifié par Moftal'
       height={size}
       viewBox="0 0 24 24"
       role="img"
-      aria-label={title}
+      aria-label={trHors(title)}
       style={{ display: 'inline-block', verticalAlign: 'middle', flexShrink: 0 }}
     >
-      <title>{title}</title>
+      <title>{trHors(title)}</title>
       <defs>
         <linearGradient id="verified-badge-grad" x1="0" y1="0" x2="1" y2="1">
           <stop offset="0%" stopColor="#2bbf2b" />

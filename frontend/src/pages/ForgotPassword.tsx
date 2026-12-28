@@ -1,3 +1,4 @@
+import { trHors } from "../i18n/traduction";
 import { useTraduction } from "../i18n/traduction";
 import BoutonRetour from '../components/BoutonRetour'
 import { useState, useEffect } from 'react'
@@ -53,10 +54,10 @@ export function ForgotPassword() {
         })
         setStep('code')
       } else {
-        setError(result.message || 'Vérification échouée.')
+        setError(trHors(result.message || 'Vérification échouée.'))
       }
     } catch (e) {
-      setError((e as Error)?.message || 'Erreur de connexion.')
+      setError(trHors((e as Error)?.message || 'Erreur de connexion.'))
     } finally {
       setLoading(false)
     }
@@ -75,10 +76,10 @@ export function ForgotPassword() {
         setToken(result.token)
         setStep('reset')
       } else {
-        setError(result.message || 'Code incorrect.')
+        setError(trHors(result.message || 'Code incorrect.'))
       }
     } catch (e) {
-      setError((e as Error)?.message || 'Erreur de connexion.')
+      setError(trHors((e as Error)?.message || 'Erreur de connexion.'))
     } finally {
       setLoading(false)
     }
@@ -100,10 +101,10 @@ export function ForgotPassword() {
       if (result.success) {
         navigate('/login', { state: { message: result.message } })
       } else {
-        setError(result.message || 'Réinitialisation échouée.')
+        setError(trHors(result.message || 'Réinitialisation échouée.'))
       }
     } catch (e) {
-      setError((e as Error)?.message || 'Erreur de connexion.')
+      setError(trHors((e as Error)?.message || 'Erreur de connexion.'))
     } finally {
       setLoading(false)
     }

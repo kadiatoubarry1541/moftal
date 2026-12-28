@@ -1,4 +1,5 @@
-﻿import { TYPE_LABELS, nomSecteur } from '../utils/typesPro';
+﻿import { trHors } from "../i18n/traduction";
+import { TYPE_LABELS, nomSecteur } from '../utils/typesPro';
 import { useState, useEffect } from 'react';
 import { useTraduction } from '../i18n/traduction';
 import type { PortefeuillePro, TotauxPortefeuilles } from "../types/moftalPay";
@@ -32,7 +33,7 @@ export function AdminWalletPro({ token, apiBase }: Props) {
         body: JSON.stringify({ walletId, montant: parseInt(testMontant) })
       });
       const d = await r.json();
-      setTestMsg(d.message || (d.success ? 'OK' : 'Erreur'));
+      setTestMsg(trHors(d.message || (d.success ? 'OK' : 'Erreur')));
       if (d.success) { setTestWalletId(null); charger(); }
     } finally { setTestLoading(false); }
   }

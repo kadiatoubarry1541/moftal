@@ -1,3 +1,4 @@
+import { trHors } from "../i18n/traduction";
 import { useTraduction } from "../i18n/traduction";
 import BoutonRetour from '../components/BoutonRetour';
 import { useState, useEffect } from 'react';
@@ -187,7 +188,7 @@ export default function Reflechissons() {
         loadReflections();
       } else {
         const d = await response.json().catch(() => ({}));
-        alert(d.message || 'Erreur lors de la création de la réflexion');
+        alert(trHors(d.message || 'Erreur lors de la création de la réflexion'));
       }
     } catch (error) {
       console.error('Erreur:', error);

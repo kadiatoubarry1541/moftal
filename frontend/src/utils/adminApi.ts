@@ -1,3 +1,4 @@
+import { trHors } from "../i18n/traduction";
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5002';
 
 // Helper function to get auth token (session_user.token ou clé token séparée)
@@ -39,7 +40,7 @@ const authenticatedFetch = async (url: string, options: RequestInit = {}) => {
   const token = getAuthToken();
 
   if (!token) {
-    throw new Error('Non authentifié - veuillez vous reconnecter');
+    throw new Error(trHors('Non authentifié - veuillez vous reconnecter'));
   }
 
   const headers: Record<string, string> = {
@@ -54,7 +55,7 @@ const authenticatedFetch = async (url: string, options: RequestInit = {}) => {
     if (numeroH) {
       headers['x-admin-numero-h'] = numeroH;
     } else {
-      throw new Error('Session invalide - veuillez vous reconnecter');
+      throw new Error(trHors('Session invalide - veuillez vous reconnecter'));
     }
   } else {
     headers['Authorization'] = `Bearer ${token}`;

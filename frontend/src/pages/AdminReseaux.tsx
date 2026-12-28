@@ -1,3 +1,4 @@
+import { trHors } from "../i18n/traduction";
 import { useTraduction } from "../i18n/traduction";
 import { useCallback, useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
@@ -29,7 +30,7 @@ export default function AdminReseaux() {
       method, headers: { Authorization: `Bearer ${localStorage.getItem("token")}`, "Content-Type": "application/json" }, body: corps ? JSON.stringify(corps) : undefined,
     });
     const d = await r.json().catch(() => ({}));
-    if (!d.limite && (!r.ok || !d.success)) throw new Error(d.message || "Erreur de connexion. Réessayez.");
+    if (!d.limite && (!r.ok || !d.success)) throw new Error(trHors(d.message || "Erreur de connexion. Réessayez."));
     return d;
   }, []);
   const charger = useCallback(() => appeler("").then((d) => { setListe(d.inscriptions); setMaximum(d.maximum); })

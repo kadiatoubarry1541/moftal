@@ -1,4 +1,5 @@
-﻿import { useEffect, useState } from "react";
+﻿import { trHors } from "../i18n/traduction";
+import { useEffect, useState } from "react";
 import { useTraduction } from "../i18n/traduction";
 import BoutonRetour from "../components/BoutonRetour";
 import { useNavigate } from "react-router-dom";
@@ -189,13 +190,13 @@ export default function Probleme() {
       });
       const data = await res.json();
       if (!res.ok || !data.success) {
-        setUploadError(data.message || "Impossible d'enregistrer la vidéo.");
+        setUploadError(trHors(data.message || "Impossible d'enregistrer la vidéo."));
         return;
       }
       setDescription("");
       setFamilyMedia((prev) => [data.item, ...prev]);
     } catch {
-      setUploadError("Erreur réseau. Réessayez plus tard.");
+      setUploadError(trHors("Erreur réseau. Réessayez plus tard."));
     } finally {
       setUploading(false);
     }

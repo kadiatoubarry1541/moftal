@@ -1,3 +1,4 @@
+import { trHors } from "../i18n/traduction";
 import { useTraduction } from "../i18n/traduction";
 import { useState, useEffect, useCallback, useRef } from 'react'
 import { useNavigate, Link } from 'react-router-dom'
@@ -97,7 +98,7 @@ export default function GalerieFamily() {
         fetch(`${API_BASE}/api/family/shared-gallery`, { headers: { Authorization: `Bearer ${token}` } }),
         fetch(`${API_BASE}/api/quotas/family`, { headers: { Authorization: `Bearer ${token}` } })
       ])
-      if (!galRes.ok) throw new Error('Erreur chargement galerie')
+      if (!galRes.ok) throw new Error(trHors('Erreur chargement galerie'))
       const galData = await galRes.json()
       setItems(galData.items || [])
       if (quotaRes.ok) {
@@ -142,7 +143,7 @@ export default function GalerieFamily() {
         v.preload = 'metadata'
         videoDuration = await new Promise<number>((resolve, reject) => {
           v.onloadedmetadata = () => resolve(v.duration || 0)
-          v.onerror = () => reject(new Error('Impossible de lire la vidéo'))
+          v.onerror = () => reject(new Error(trHors('Impossible de lire la vidéo')))
           v.src = url
         }).finally(() => URL.revokeObjectURL(url))
         if (videoDuration > 60) {
@@ -162,14 +163,14 @@ export default function GalerieFamily() {
       if (!res.ok) {
         const err = await res.json().catch(() => ({}))
         if (err.code === 'QUOTA_EXCEEDED') {
-          throw new Error(err.message || 'Quota épuisé')
+          throw new Error(trHors(err.message || 'Quota épuisé'))
         }
-        throw new Error(err.error || err.message || 'Erreur upload')
+        throw new Error(trHors(err.error || err.message || 'Erreur upload'))
       }
       await loadGallery()
       setShowUploadPanel(false)
     } catch (e: unknown) {
-      setError(e instanceof Error ? e.message : "Erreur lors de l'upload")
+      setError(e instanceof Error ? e.message : trHors("Erreur lors de l'upload"))
     } finally {
       setUploading(false)
     }
