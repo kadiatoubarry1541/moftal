@@ -78,6 +78,14 @@ export function UserDashboard() {
       // Il descend jusqu'à l'annonce et remonte jusqu'au bas de l'arbre (bouton de 48 px).
       // Téléphone couché (la page défile) : place habituelle.
       const auDessus = window.innerHeight > 500;
+      // Écran court : les deux boutons côte à côte sous l'annonce, l'arbre garde toute la place
+      if (window.matchMedia("(max-height: 790px) and (min-height: 501px)").matches) {
+        racine.classList.add("messagerie-au-dessus");
+        racine.style.setProperty("--centre-messagerie", `${centre + 58}px`);
+        racine.style.setProperty("--bas-messagerie", `${Math.round(window.innerHeight - guide.bottom)}px`);
+        racine.style.setProperty("--flottement-messagerie", "0px");
+        return;
+      }
       const hautAnnonce = (el.parentElement ?? el).getBoundingClientRect().top;
       racine.classList.toggle("messagerie-au-dessus", auDessus);
       racine.style.setProperty("--bas-messagerie", `${auDessus ? Math.round(window.innerHeight - hautAnnonce + 4) : 112}px`);

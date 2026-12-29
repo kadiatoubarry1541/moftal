@@ -951,9 +951,10 @@ html[data-langue="ar"] :is(p, h1, h2, h3, h4, h5, h6, li, dt, dd, label, td, th,
 /* Guide IA : entre l'annonce et les 6 boutons */
 .guide-accueil { top: 100%; margin-top: 4px; }
 /* Petit écran : places plus serrées, pour laisser l'arbre visible */
-@media (max-height: 735px) {
+@media (max-height: 790px) {
   .zone-annonce:has(.annonce-accueil) { padding-block: 2px; }
-  .zone-annonce::before { min-height: 48px; }
+  /* Le bouton message est sous l'annonce, à côté du Guide IA : sa place va à l'arbre */
+  .zone-annonce::before { min-height: 4px; }
   .zone-annonce:has(.annonce-accueil)::after { min-height: 50px; }
   .guide-accueil { margin-top: 1px; }
 }

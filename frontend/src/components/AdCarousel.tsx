@@ -33,7 +33,7 @@ export function AdCarousel({ fill = false, compact = false }: { fill?: boolean; 
     if (pubs.length <= 1) return
     timerRef.current = setInterval(() => {
       setActive(prev => (prev + 1) % pubs.length)
-    }, 2000) // 2 secondes par annonce
+    }, 3000) // 3 secondes par annonce
     return () => { if (timerRef.current) clearInterval(timerRef.current) }
   }, [pubs.length])
 
