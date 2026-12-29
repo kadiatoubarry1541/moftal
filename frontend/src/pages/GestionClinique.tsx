@@ -1318,6 +1318,7 @@ export default function GestionClinique() {
                             total: +p.montant || 0, paye: +p.montant || 0,
                             modePaiement: p.mode_paiement ? (PAYMENT_LABELS[p.mode_paiement] || p.mode_paiement) : null,
                           })} style={{ padding: "5px 10px", background: "#f0fdfa", color: TEAL_DARK, border: "1px solid #99f6e4", borderRadius: 8, cursor: "pointer", fontSize: 12, fontWeight: 700, whiteSpace: "nowrap" }}>{tr("🧾 Reçu")}</button>
+                          <ActionsFiche url={`${BASE(tenantCode!)}/payments/${p.id}`} fiche={p} couleur={TEAL} apres={() => get("/payments").then(d => d.success && setPayments(d.payments))} supprimer="Supprimer ce paiement ? Il sera aussi retiré des recettes." style={{ marginInlineStart: 6 }} />
                         </td>
                       </tr>
                     ))}

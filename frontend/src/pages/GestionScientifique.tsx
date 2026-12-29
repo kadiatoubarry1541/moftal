@@ -7,6 +7,7 @@ import { config } from "../config/api";
 import { getSessionUser } from "../utils/auth";
 import DynamicAppManifest from "../components/DynamicAppManifest";
 import { TenantLogo, MoftalMark, TenantCodeCard } from "../components/GestionBrand";
+import { libelle } from "../utils/libelles";
 import { goToMoftal } from "../utils/goToMoftal";
 import ParametreLangue from "../components/ParametreLangue";
 import ParametresEspacePro from "../components/ParametresEspacePro";
@@ -254,7 +255,7 @@ export default function GestionScientifique() {
                       </div>
                       <div style={{ flex:1, minWidth:0 }}>
                         <div style={{ fontWeight:600, color:"#0f172a", fontSize:13, overflow:"hidden", textOverflow:"ellipsis", whiteSpace:"nowrap" }}>{p.titre}</div>
-                        <div style={{ fontSize:11, color:"#64748b" }}>{p.auteur_nom||"Auteur"} · {fmtDate(p.date_pub)} · {p.type_pub}</div>
+                        <div style={{ fontSize:11, color:"#64748b" }}>{p.auteur_nom||"Auteur"} · {fmtDate(p.date_pub)} · {libelle(tr, p.type_pub)}</div>
                       </div>
                       <span style={{ padding:"3px 10px", background:sc.bg, color:sc.color, borderRadius:20, fontSize:11, fontWeight:600, flexShrink:0 }}>{tr(sc.label)}</span>
                     </div>
@@ -353,7 +354,7 @@ export default function GestionScientifique() {
                       </div>
                     </div>
                     <div style={{ fontSize:12, color:"#64748b", marginBottom:4 }}>
-                      <span style={{ padding:"1px 8px", background:INDIGO_BG, color:INDIGO, borderRadius:12, fontSize:11, fontWeight:600, marginRight:6 }}>{p.type_pub}</span>
+                      <span style={{ padding:"1px 8px", background:INDIGO_BG, color:INDIGO, borderRadius:12, fontSize:11, fontWeight:600, marginRight:6 }}>{libelle(tr, p.type_pub)}</span>
                       {p.auteur_nom||trHors("Auteur non précisé")} · {fmtDate(p.date_pub)} {p.domaine ? `· ${p.domaine}` : ""}
                     </div>
                     {p.resume && <div style={{ fontSize:13, color:"#374151", lineHeight:1.5, maxHeight:50, overflow:"hidden" }}>{p.resume}</div>}
@@ -440,7 +441,7 @@ export default function GestionScientifique() {
                   <div style={{ display: "flex", flexWrap: "wrap", justifyContent:"space-between", marginBottom:8 }}>
                     <div><div style={{ fontWeight:700, color:"#0f172a", fontSize:15 }}>{a.titre}</div><div style={{ fontSize:11, color:"#94a3b8" }}>{fmtDate(a.created_at)}</div></div>
                     <div style={{ display: "flex", flexWrap: "wrap", gap:8 }}>
-                      <span style={{ padding:"2px 10px", background:INDIGO_BG, color:INDIGO, borderRadius:20, fontSize:11, fontWeight:600 }}>{a.type}</span>
+                      <span style={{ padding:"2px 10px", background:INDIGO_BG, color:INDIGO, borderRadius:20, fontSize:11, fontWeight:600 }}>{libelle(tr, a.type)}</span>
                       {peutGerer && <button onClick={() => deleteAnn(a.id)} style={{ background:"#fee2e2", color:"#dc2626", border:"none", borderRadius:6, padding:"4px 10px", cursor:"pointer", fontSize:12 }}>{tr("Suppr.")}</button>}
                     </div>
                   </div>

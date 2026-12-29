@@ -362,7 +362,7 @@ export default function GestionImmobilier() {
                 <input style={inp} placeholder={tr("📍 Lieu (quartier, ville)")} value={prForm.adresse} onChange={e => setPrForm(p => ({ ...p, adresse: e.target.value }))} />
                 <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>
                   <select style={inp} value={prForm.type_bien} onChange={e => setPrForm(p => ({ ...p, type_bien: e.target.value }))}>
-                    {TYPES_BIEN.map(t => <option key={t} value={t}>{t.charAt(0).toUpperCase() + t.slice(1)}</option>)}
+                    {TYPES_BIEN.map(t => <option key={t} value={t}>{libelle(tr, t)}</option>)}
                   </select>
                   <input style={inp} placeholder={tr("Prix (GNF)")} type="number" inputMode="numeric" value={prForm.loyer_mensuel} onChange={e => setPrForm(p => ({ ...p, loyer_mensuel: e.target.value }))} />
                 </div>
@@ -393,7 +393,7 @@ export default function GestionImmobilier() {
                     <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "flex-start" }}>
                       <div>
                         <div style={{ fontWeight: 700, fontSize: 15, color: "#0f172a" }}>{p.nom}</div>
-                        <div style={{ fontSize: 12, color: "#64748b", marginTop: 3 }}>{p.type_bien} · {p.adresse}{p.ville ? ` · ${p.ville}` : ""}</div>
+                        <div style={{ fontSize: 12, color: "#64748b", marginTop: 3 }}>{libelle(tr, p.type_bien)} · {p.adresse}{p.ville ? ` · ${p.ville}` : ""}</div>
                         {(p.surface || p.nb_pieces) && <div style={{ fontSize: 12, color: "#94a3b8", marginTop: 2 }}>{p.surface ? `${p.surface} m²` : ""}{p.surface && p.nb_pieces ? " · " : ""}{p.nb_pieces ? tr("{n} pièces", { n: p.nb_pieces }) : ""}</div>}
                         {+p.loyer_mensuel > 0 && <div style={{ fontSize: 13, fontWeight: 700, color: AMBER, marginTop: 6 }}>{fmtMoney(+p.loyer_mensuel)}</div>}
                       </div>
@@ -563,7 +563,7 @@ export default function GestionImmobilier() {
                   </div>
                   <div style={{ textAlign: "right" }}>
                     <div style={{ fontWeight: 700, fontSize: 14, color: "#1a8f1a" }}>{fmtMoney(+p.montant)}</div>
-                    <ActionsFiche url={`${BASE(tenantCode!)}/payments/${p.id}`} fiche={p} colonnes={["montant", "mois_concerne", "type_paiement", "notes"]} choix={{ type_paiement: ["especes", "virement", "mobile_money", "orange_money", "cheque"] }} couleur={AMBER} apres={() => { reloadTab("payments"); }} style={{ margin: "4px 0" }} />
+                    <ActionsFiche url={`${BASE(tenantCode!)}/payments/${p.id}`} fiche={p} colonnes={["montant", "mois_concerne", "type_paiement", "notes"]} choix={{ type_paiement: ["especes", "virement", "mobile_money", "orange_money", "cheque"] }} couleur={AMBER} apres={() => { reloadTab("payments"); }} supprimer="Supprimer ce loyer ?" style={{ margin: "4px 0" }} />
                     {p.statut !== "paye" && <button onClick={() => envoyerRappel(tenantCode, p.locataire_tel, `Bonjour ${[p.locataire_prenom, p.locataire_nom].filter(Boolean).join(" ")}, ${tenant?.name || "votre agence"} vous rappelle le loyer de ${p.mois_concerne || "ce mois"}${p.property_nom ? ` (${p.property_nom})` : ""} : ${gnfTexte(p.montant)}. Merci de régulariser dès que possible.`)} style={{ display: "block", marginLeft: "auto", marginBottom: 4, fontSize: 11, border: "1px solid #bbf7d0", background: "#f0fdf4", color: "#15803d", borderRadius: 6, padding: "3px 8px", cursor: "pointer", fontWeight: 600 }}>{tr("📲 Rappel")}</button>}
                     <button onClick={() => imprimerRecu({
                       titre: p.statut === "paye" ? "Quittance de loyer" : "Reçu de paiement", numero: p.id, date: p.date_paiement, etablissement: tenant || {}, couleur: AMBER,
@@ -596,7 +596,7 @@ export default function GestionImmobilier() {
                   {properties.map(p => <option key={p.id} value={p.id}>{p.nom}</option>)}
                 </select>
                 <select style={inp} value={mtForm.type_intervention} onChange={e => setMtForm(p => ({ ...p, type_intervention: e.target.value }))}>
-                  {["reparation","peinture","plomberie","electricite","menuiserie","nettoyage","autre"].map(t => <option key={t} value={t}>{t.charAt(0).toUpperCase()+t.slice(1)}</option>)}
+                  {["reparation","peinture","plomberie","electricite","menuiserie","nettoyage","autre"].map(t => <option key={t} value={t}>{libelle(tr, t)}</option>)}
                 </select>
                 <input style={inp} placeholder={tr("Titre de l'intervention *")} value={mtForm.titre} onChange={e => setMtForm(p => ({ ...p, titre: e.target.value }))} />
                 <select style={inp} value={mtForm.priorite} onChange={e => setMtForm(p => ({ ...p, priorite: e.target.value }))}>
@@ -632,7 +632,7 @@ export default function GestionImmobilier() {
                         {+m.cout_estime > 0 && <div style={{ fontSize: 12, color: AMBER, marginTop: 4, fontWeight: 600 }}>{tr("Coût estimé :")}{" "}{fmtMoney(+m.cout_estime)}</div>}
                       </div>
                       <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "flex-end", gap: 8, alignItems: "center" }}>
-                        <ActionsFiche url={`${BASE(tenantCode!)}/maintenance/${m.id}`} fiche={m} colonnes={["titre", "description", "type_intervention", "priorite", "cout_estime"]} choix={{ priorite: ["urgente", "haute", "normale", "basse"] }} couleur={AMBER} apres={() => { reloadTab("maintenance"); }} />
+                        <ActionsFiche url={`${BASE(tenantCode!)}/maintenance/${m.id}`} fiche={m} colonnes={["titre", "description", "type_intervention", "priorite", "cout_estime"]} choix={{ priorite: ["urgente", "haute", "normale", "basse"] }} couleur={AMBER} apres={() => { reloadTab("maintenance"); }} supprimer="Supprimer cette intervention ?" />
                         <select value={m.statut} onChange={async e => { await patch(`${BASE(tenantCode!)}/maintenance/${m.id}`, { statut: e.target.value }); reloadTab("maintenance"); }}
                           style={{ fontSize: 11, border: "1px solid #e2e8f0", borderRadius: 6, padding: "4px 8px", cursor: "pointer" }}>
                           <option value="en_cours">{tr("En cours")}</option>

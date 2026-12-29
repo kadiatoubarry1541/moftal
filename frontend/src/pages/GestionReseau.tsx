@@ -5,6 +5,7 @@ import { getSessionUser, isAdmin } from "../utils/auth";
 import DynamicAppManifest from "../components/DynamicAppManifest";
 import { TenantLogo, MoftalMark, TenantCodeCard } from "../components/GestionBrand";
 import ActionsFiche from "../components/ActionsFiche";
+import { libelle } from "../utils/libelles";
 import { goToMoftal } from "../utils/goToMoftal";
 import ParametreLangue from "../components/ParametreLangue";
 import ParametresEspacePro from "../components/ParametresEspacePro";
@@ -285,7 +286,7 @@ export default function GestionReseau() {
                 <div>
                   <div style={{ fontSize: 11, fontWeight: 600, color: "#1e3a8a", marginBottom: 4 }}>{tr("Rôle")}</div>
                   <select value={mForm.role} onChange={e => setMForm(f => ({ ...f, role: e.target.value }))} style={inp}>
-                    {ROLES.map(r => <option key={r} value={r}>{tr(r)}</option>)}
+                    {ROLES.map(r => <option key={r} value={r}>{libelle(tr, r)}</option>)}
                   </select>
                 </div>
               </div>
@@ -306,7 +307,7 @@ export default function GestionReseau() {
                   </div>
                 </div>
                 <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-                  <span style={{ padding: "2px 10px", background: BLUE_BG, color: BLUE, borderRadius: 20, fontSize: 11, fontWeight: 600 }}>{tr(m.role)}</span>
+                  <span style={{ padding: "2px 10px", background: BLUE_BG, color: BLUE, borderRadius: 20, fontSize: 11, fontWeight: 600 }}>{libelle(tr, m.role)}</span>
                   <button onClick={() => setEdition({ titre: tr("Modifier"), url: `${BASE(tenantCode!)}/members/${m.id}`, item: m, colonnes: ["nom", "prenom", "telephone", "numero_h", "role", "email"], onSaved: () => { loadMembres(); } })} style={{ background: "none", border: "1px solid #e2e8f0", borderRadius: 6, padding: "3px 8px", cursor: "pointer", fontSize: 12, color: "#475569", marginRight: 6 }}>{tr("✏️ Modifier")}</button>
                   <button onClick={() => deleteMembre(m.id)} style={{ background: "#fee2e2", color: "#dc2626", border: "none", borderRadius: 6, padding: "5px 10px", cursor: "pointer", fontSize: 12 }}>{tr("Retirer")}</button>
                 </div>
@@ -422,7 +423,7 @@ export default function GestionReseau() {
                 <div>
                   <div style={{ fontSize: 11, fontWeight: 600, color: "#1e3a8a", marginBottom: 4 }}>{tr("Type")}</div>
                   <select value={cForm.type_cot} onChange={e => setCForm(f => ({ ...f, type_cot: e.target.value }))} style={inp}>
-                    {COT_TYPES.map(t => <option key={t} value={t}>{tr(t)}</option>)}
+                    {COT_TYPES.map(t => <option key={t} value={t}>{libelle(tr, t)}</option>)}
                   </select>
                 </div>
                 <div>
@@ -441,7 +442,7 @@ export default function GestionReseau() {
               <div key={c.id} style={{ background: "white", borderRadius: 10, padding: "12px 16px", border: "1px solid #f1f5f9", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
                 <div>
                   <div style={{ fontWeight: 600, fontSize: 14 }}>{c.membre_nom || tr("Anonyme")}</div>
-                  <div style={{ fontSize: 11, color: "#94a3b8" }}>{tr(c.type_cot)}{c.periode ? ` · ${c.periode}` : ""} · {fmtDate(c.date_paiement)}</div>
+                  <div style={{ fontSize: 11, color: "#94a3b8" }}>{libelle(tr, c.type_cot)}{c.periode ? ` · ${c.periode}` : ""} · {fmtDate(c.date_paiement)}</div>
                 </div>
                 <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "flex-end", alignItems: "center", gap: 8 }}>
                   <div style={{ fontWeight: 700, color: "#1a8f1a", fontSize: 15 }}>{fmtMoney(+c.montant)}</div>
@@ -476,7 +477,7 @@ export default function GestionReseau() {
               <div style={{ marginBottom: 12 }}>
                 <div style={{ fontSize: 11, fontWeight: 600, color: "#1e3a8a", marginBottom: 4 }}>{tr("Type")}</div>
                 <select value={aForm.type} onChange={e => setAForm(f => ({ ...f, type: e.target.value }))} style={{ ...inp, width: "auto" }}>
-                  {["general", "urgent", "événement", "décision", "autre"].map(t => <option key={t} value={t}>{tr(t)}</option>)}
+                  {["general", "urgent", "événement", "décision", "autre"].map(t => <option key={t} value={t}>{libelle(tr, t)}</option>)}
                 </select>
               </div>
               <div style={{ display: "flex", gap: 8 }}>
@@ -495,7 +496,7 @@ export default function GestionReseau() {
                 </div>
                 <div style={{ fontSize: 13, color: "#334155", lineHeight: 1.5 }}>{a.contenu}</div>
                 <div style={{ display: "flex", gap: 10, marginTop: 8 }}>
-                  <span style={{ padding: "1px 8px", background: BLUE_BG, color: BLUE, borderRadius: 20, fontSize: 11 }}>{tr(a.type)}</span>
+                  <span style={{ padding: "1px 8px", background: BLUE_BG, color: BLUE, borderRadius: 20, fontSize: 11 }}>{libelle(tr, a.type)}</span>
                   <span style={{ fontSize: 11, color: "#94a3b8" }}>{fmtDate(a.created_at)}</span>
                 </div>
               </div>

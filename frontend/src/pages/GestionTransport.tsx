@@ -284,7 +284,7 @@ export default function GestionTransport() {
               <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
                 <input style={inp} placeholder={tr("Immatriculation *")} value={vForm.immatriculation} onChange={e => setVForm(p => ({ ...p, immatriculation: e.target.value }))} />
                 <select style={inp} value={vForm.type_vehicule} onChange={e => setVForm(p => ({ ...p, type_vehicule: e.target.value }))}>
-                  {["voiture","minibus","bus","camion","moto","taxi","camionnette"].map(v => <option key={v} value={v}>{tr(v)}</option>)}
+                  {["voiture","minibus","bus","camion","moto","taxi","camionnette"].map(v => <option key={v} value={v}>{libelle(tr, v)}</option>)}
                 </select>
                 <input style={inp} placeholder={tr("Marque")} value={vForm.marque} onChange={e => setVForm(p => ({ ...p, marque: e.target.value }))} />
                 <input style={inp} type="number" placeholder={tr("Capacité (places)")} value={vForm.capacite} onChange={e => setVForm(p => ({ ...p, capacite: e.target.value }))} />
@@ -306,7 +306,7 @@ export default function GestionTransport() {
                   {filtrer(vehicles, recherche).map(v => (
                     <tr key={v.id} style={{ borderTop: "1px solid #f1f5f9" }}>
                       <td style={{ padding: "10px 14px", fontWeight: 600 }}>{v.immatriculation}</td>
-                      <td style={{ padding: "10px 14px", fontSize: 13 }}>{v.type_vehicule}</td>
+                      <td style={{ padding: "10px 14px", fontSize: 13 }}>{libelle(tr, v.type_vehicule)}</td>
                       <td style={{ padding: "10px 14px", fontSize: 13 }}>{v.marque || "—"}</td>
                       <td style={{ padding: "10px 14px", fontSize: 13 }}>{v.capacite}</td>
                       <td style={{ padding: "10px 14px", fontSize: 13 }}>{v.chauffeur_nom ? `${v.chauffeur_nom} ${v.chauffeur_prenom || ""}` : "—"}</td>
@@ -389,7 +389,7 @@ export default function GestionTransport() {
                 </select>
                 <select style={inp} value={tForm.vehicle_id} onChange={e => setTForm(p => ({ ...p, vehicle_id: e.target.value }))}>
                   <option value="">{tr("— Véhicule —")}</option>
-                  {vehicles.map(v => <option key={v.id} value={v.id}>{v.immatriculation} ({v.type_vehicule})</option>)}
+                  {vehicles.map(v => <option key={v.id} value={v.id}>{v.immatriculation} ({libelle(tr, v.type_vehicule)})</option>)}
                 </select>
                 <input style={{ ...inp, gridColumn: "span 2" }} placeholder={tr("Notes")} value={tForm.notes} onChange={e => setTForm(p => ({ ...p, notes: e.target.value }))} />
               </div>
@@ -499,7 +499,7 @@ export default function GestionTransport() {
                 </select>
                 <select style={inp} value={livForm.vehicle_id} onChange={e => setLivForm(p => ({ ...p, vehicle_id: e.target.value }))}>
                   <option value="">{tr("— Véhicule assigné —")}</option>
-                  {vehicles.map(v => <option key={v.id} value={v.id}>{v.immatriculation} ({v.type_vehicule})</option>)}
+                  {vehicles.map(v => <option key={v.id} value={v.id}>{v.immatriculation} ({libelle(tr, v.type_vehicule)})</option>)}
                 </select>
                 <input style={{ ...inp, gridColumn: "span 2" }} placeholder={tr("Notes internes")} value={livForm.notes} onChange={e => setLivForm(p => ({ ...p, notes: e.target.value }))} />
               </div>

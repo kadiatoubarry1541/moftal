@@ -9,6 +9,7 @@ import { getSessionUser } from "../utils/auth";
 import DynamicAppManifest from "../components/DynamicAppManifest";
 import { TenantLogo, MoftalMark, TenantCodeCard } from "../components/GestionBrand";
 import { libelle } from "../utils/libelles";
+import ActionsFiche from "../components/ActionsFiche";
 import { goToMoftal } from "../utils/goToMoftal";
 import InstallAppButton from "../components/InstallAppButton";
 import ParametresEspacePro from "../components/ParametresEspacePro";
@@ -638,7 +639,7 @@ export default function GestionCommerce() {
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 16 }}>
             <div style={{ fontWeight: 700, fontSize: 16 }}>{tr("Ventes (")}{sales.length})</div>
             <div style={{ display: "flex", gap: 8 }}>
-              <button onClick={() => downloadCsv(`ventes_${tenantCode}.csv`, [["Date", "Client", "Total", "Reçu", "Paiement", "Crédit", "Annulée"], ...sales.map(s => [fmtDate(s.date_vente), s.client_nom || "", s.total, s.montant_recu, s.type_paiement, s.est_credit ? "Oui" : "Non", s.annulee ? "Oui" : "Non"])])} style={{ padding: "8px 14px", background: "#f1f5f9", color: "#475569", border: "none", borderRadius: 8, cursor: "pointer", fontWeight: 600, fontSize: 13 }}>{tr("⬇️ CSV")}</button>
+              <button onClick={() => downloadCsv(`ventes_${tenantCode}.csv`, [["Date", "Client", "Total", "Reçu", "Paiement", "Crédit", "Annulée"], ...sales.map(s => [fmtDate(s.date_vente), s.client_nom || "", s.total, s.montant_recu, libelle(tr, s.type_paiement), s.est_credit ? "Oui" : "Non", s.annulee ? "Oui" : "Non"])])} style={{ padding: "8px 14px", background: "#f1f5f9", color: "#475569", border: "none", borderRadius: 8, cursor: "pointer", fontWeight: 600, fontSize: 13 }}>{tr("⬇️ CSV")}</button>
               <button onClick={() => setShowNewSale(true)} style={{ padding: "8px 16px", background: COLOR, color: "white", border: "none", borderRadius: 8, cursor: "pointer", fontWeight: 600, fontSize: 13 }}>{tr("+ Nouvelle vente")}</button>
             </div>
           </div>
@@ -945,7 +946,10 @@ export default function GestionCommerce() {
                   <div style={{ fontWeight: 700, fontSize: 14 }}>{s.nom}</div>
                   {s.telephone && <div style={{ fontSize: 12, color: "#64748b" }}>{s.telephone}</div>}
                 </div>
-                <button onClick={() => deleteSupplier(s.id)} style={{ padding: "5px 8px", background: "#fee2e2", color: "#dc2626", border: "none", borderRadius: 6, cursor: "pointer", fontSize: 12 }}>🗑️</button>
+                <div style={{ display: "flex", gap: 6, alignItems: "center" }}>
+                  <ActionsFiche url={`${BASE(tenantCode!)}/suppliers/${s.id}`} fiche={s} colonnes={["nom", "telephone", "adresse"]} couleur={COLOR} apres={() => { loadSuppliers(); loadPurchases(); }} />
+                  <button onClick={() => deleteSupplier(s.id)} style={{ padding: "5px 8px", background: "#fee2e2", color: "#dc2626", border: "none", borderRadius: 6, cursor: "pointer", fontSize: 12 }}>🗑️</button>
+                </div>
               </div>
             ))}
             {suppliers.length === 0 && <div style={{ textAlign: "center", color: "#94a3b8", padding: 20, fontSize: 13 }}>{tr("Aucun fournisseur enregistré.")}</div>}
@@ -959,7 +963,10 @@ export default function GestionCommerce() {
                   <b>{p.product_nom}</b> × {p.quantite} {p.supplier_nom ? `· ${p.supplier_nom}` : ""}
                   <div style={{ fontSize: 11, color: "#94a3b8" }}>{fmtDate(p.created_at)}</div>
                 </div>
-                <div style={{ fontWeight: 700, color: COLOR }}>{fmtMoney(p.total)}</div>
+                <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "flex-end", gap: 8, alignItems: "center" }}>
+                  <div style={{ fontWeight: 700, color: COLOR }}>{fmtMoney(p.total)}</div>
+                  <ActionsFiche url={`${BASE(tenantCode!)}/purchases/${p.id}`} fiche={p} couleur={COLOR} apres={() => { loadPurchases(); loadProducts(); }} supprimer="Supprimer cet achat ? La quantité ressort du stock." />
+                </div>
               </div>
             ))}
             {purchases.length === 0 && <div style={{ textAlign: "center", color: "#94a3b8", padding: 20, fontSize: 13 }}>{tr("Aucun achat enregistré.")}</div>}

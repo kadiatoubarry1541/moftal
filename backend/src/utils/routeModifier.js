@@ -7,19 +7,22 @@ import { sequelize } from '../config/database.js';
 
 //
 // Options d'une ressource :
-//  - obligatoires : champs qu'on ne peut pas vider (sinon refus, en nommant le champ)
+//  - obligatoires : champs qu'on ne peut pas vider (sinon refus, en nommant le champ) ;
+//    par défaut le nom et le titre, plus le contenu d'une annonce
 //  - enPlus       : { colonne: 'autre_colonne=…' } calcul à faire quand « colonne » change
 const NOMS_CHAMPS = {
   nom: 'le nom', prenom: 'le prénom', role: 'le rôle', titre: 'le titre', contenu: 'le contenu', prix: 'le prix', montant: 'le montant',
   client_nom: 'le nom du client', quantite: 'la quantité', quantite_prevue: 'la quantité prévue', date_rdv: 'la date', date_depart: 'la date de départ',
   immatriculation: "l'immatriculation", lieu_depart: 'le lieu de départ', lieu_arrivee: "le lieu d'arrivée", places_total: 'le nombre de places',
-  adresse_collecte: "l'adresse de collecte", adresse_livraison: "l'adresse de livraison", numero: 'le numéro', description: 'la description',
+  adresse_collecte: "l'adresse de collecte", adresse_livraison: "l'adresse de livraison", numero: 'le numéro', description: 'la description', nom_mosquee: 'le nom de la mosquée',
 };
 // Un prix, un stock ou un salaire effacé vaut 0 (vide, les calculs seraient faux)
 const ZERO_SI_VIDE = /^(stock|prix|salaire|loyer|charges|caution|cout|honoraires)/;
 
+const parDefaut = (chemin) => ['nom', 'titre', ...(chemin === 'announcements' ? ['contenu'] : [])];
+
 export function ajouterRoutesModifier(router, middlewares, ressources) {
-  for (const [chemin, { table, colonnes, verifier, obligatoires = [], enPlus = {} }] of Object.entries(ressources)) {
+  for (const [chemin, { table, colonnes, verifier, obligatoires = parDefaut(chemin), enPlus = {} }] of Object.entries(ressources)) {
     router.put(`/:tenantCode/${chemin}/:id`, ...middlewares, async (req, res) => {
       try {
         const body = req.body || {};

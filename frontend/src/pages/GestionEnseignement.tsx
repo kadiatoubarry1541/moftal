@@ -466,7 +466,7 @@ export default function GestionEnseignement({ mode }: Props) {
           setFees(p => p.map(x => {
             if (x.id !== form.id) return x;
             const montant = parseInt(String(form.montant));
-            return { ...x, montant, type_frais: form.type_frais || V.fraisTypes[1], echeance: form.echeance || null, est_paye: (+x.montant_paye || 0) >= montant };
+            return { ...x, montant, type_frais: form.type_frais || V.fraisTypes[1], echeance: form.echeance || null, est_paye: isMadrasa ? x.est_paye : (+x.montant_paye || 0) >= montant };
           }));
           setModal(null); setForm({}); showToast(tr("Frais modifié"));
         } else showToast(tr(d.message || "Erreur"), false);
@@ -1618,16 +1618,12 @@ export default function GestionEnseignement({ mode }: Props) {
                                 date: f.echeance ? dateTexte(f.echeance) : "",
                               }))} style={{ padding:"5px 10px",background:"#f0fdf4",color:"#15803d",border:"1px solid #bbf7d0",borderRadius:6,cursor:"pointer",fontSize:11,fontWeight:600 }}>📲 {tr("Rappel")}</button>
                             )}
-                            {!isMadrasa && (
                               <button onClick={()=>{ setForm({ ...f, montant: String(f.montant ?? ""), echeance: f.echeance ? String(f.echeance).slice(0,10) : "" }); setModal("add-frais"); }} style={{ padding:"5px 10px",background:"white",color:V.color,border:`1px solid ${V.color}55`,borderRadius:6,cursor:"pointer",fontSize:11,fontWeight:600 }}>{tr("Modifier")}</button>
-                            )}
-                            {!isMadrasa && (
                               <button onClick={async()=>{ if(!confirm(payeDe(f) > 0
                                   ? tr("Supprimer ce frais ? {montant} ont déjà été encaissés : ils disparaîtront aussi du rapport.", { montant: fmtMoney(payeDe(f)) })
                                   : tr("Supprimer ce frais ?"))) return;
                                 const d=await del(`/fees/${f.id}`); if(d.success){ setFees(fs=>fs.filter((x) =>x.id!==f.id)); showToast(tr("Frais supprimé")); } else showToast(tr(d.message||"Erreur"),false); }}
                                 style={{ padding:"5px 10px",background:"#fef2f2",color:"#ef4444",border:"1px solid #fecaca",borderRadius:6,cursor:"pointer",fontSize:11,fontWeight:600 }}>{tr("Suppr.")}</button>
-                            )}
                             {payeDe(f) > 0 && (
                               <button onClick={() => printFeeReceipt(f, tenant, V.color)} style={{ padding:"5px 10px",background:"#f8fafc",color:"#475569",border:"1px solid #e2e8f0",borderRadius:6,cursor:"pointer",fontSize:11,fontWeight:600 }}>🖨 {tr("Reçu")}</button>
                             )}

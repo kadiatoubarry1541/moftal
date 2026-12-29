@@ -349,7 +349,7 @@ ajouterRoutesModifier(router, [authenticate, verifyTenant], {
     } },
   'imams': { table: 'mosque_imams', colonnes: ['nom', 'prenom', 'telephone', 'numero_h'] },
   'predications': { table: 'mosque_predications', colonnes: ['titre', 'type', 'contenu', 'sourate', 'date_pred'] },
-  'partenaires': { table: 'mosque_partenaires', colonnes: ['nom_mosquee', 'ville', 'imam_nom', 'telephone'] },
+  'partenaires': { table: 'mosque_partenaires', colonnes: ['nom_mosquee', 'ville', 'imam_nom', 'telephone'], obligatoires: ['nom_mosquee'] },
 });
 
 

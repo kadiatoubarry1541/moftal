@@ -41,7 +41,7 @@ test('gestions internes sur une vraie base', { skip: !process.env.TEST_DB && 'TE
   app.use(/^\/api\/[a-z]+-mgmt(?=\/|$)/, nombresGestion);
   for (const [chemin, fichier] of [['transport-mgmt', 'transport-management'], ['restaurant-mgmt', 'restaurant-management'], ['commerce-mgmt', 'commerce-management'],
     ['retailer-mgmt', 'retailer-management'], ['producer-mgmt', 'producer-management'], ['immo-mgmt', 'immo-management'], ['juridique-mgmt', 'juridique-management'],
-    ['clinic-mgmt', 'clinic-management'], ['school-mgmt', 'school-management'], ['madrasa-mgmt', 'madrasa-management'], ['mosque-mgmt', 'mosque-management'], ['reseau-mgmt', 'reseau-management'], ['commerce-public', 'commerce-public'], ['mairie-public', 'mairie-public'], ['artisan-mgmt', 'artisan-management'], ['beauty-mgmt', 'beauty-management'], ['mairie-mgmt', 'mairie-management']]) {
+    ['clinic-mgmt', 'clinic-management'], ['school-mgmt', 'school-management'], ['madrasa-mgmt', 'madrasa-management'], ['mosque-mgmt', 'mosque-management'], ['reseau-mgmt', 'reseau-management'], ['commerce-public', 'commerce-public'], ['mairie-public', 'mairie-public'], ['artisan-mgmt', 'artisan-management'], ['beauty-mgmt', 'beauty-management'], ['mairie-mgmt', 'mairie-management'], ['ngo-mgmt', 'ngo-management']]) {
     app.use(`/api/${chemin}`, (await import(`../src/routes/${fichier}.js`)).default);
   }
   const serveur = app.listen(0);
@@ -251,6 +251,43 @@ test('gestions internes sur une vraie base', { skip: !process.env.TEST_DB && 'TE
     // Mairie : numéro de dossier court
     const { naissance } = await ok('POST', 'mairie-mgmt/naissances', { enfant_nom: 'Bah', enfant_prenom: 'Awa', date_naissance: '2026-12-01' });
     assert.match(naissance.numero_dossier, /^NAI-[0-9A-F]{6}-0001$/);
+  });
+
+  await t.test('erreur de saisie : achat, loyer, table, frais et paiement se corrigent', async () => {
+    // Commerce : l'achat supprimé ressort du stock, une seule fois
+    await ok('POST', 'commerce-mgmt/products', { nom: 'Sucre', prix_vente: 10, stock: 5 });
+    const sucre = async () => (await ok('GET', 'commerce-mgmt/products')).products.find((p) => p.nom === 'Sucre');
+    const { purchase } = await ok('POST', 'commerce-mgmt/purchases', { product_id: (await sucre()).id, quantite: 20, prix_unitaire: 5 });
+    assert.equal(+(await sucre()).stock, 25);
+    await ok('DELETE', `commerce-mgmt/purchases/${purchase.id}`);
+    assert.equal((await appel('DELETE', `commerce-mgmt/purchases/${purchase.id}`)).code, 404);
+    assert.equal(+(await sucre()).stock, 5);
+    // Immobilier
+    await ok('POST', 'immo-mgmt/payments', { montant: 777 });
+    const loyer = (await ok('GET', 'immo-mgmt/payments')).payments.find((p) => +p.montant === 777);
+    await ok('DELETE', `immo-mgmt/payments/${loyer.id}`);
+    // Restaurant : pas de table supprimée avec une commande en cours
+    await ok('POST', 'restaurant-mgmt/tables', { numero: 'S9', capacite: 4 });
+    const table = (await ok('GET', 'restaurant-mgmt/tables')).tables.find((x) => x.numero === 'S9');
+    await ok('POST', 'restaurant-mgmt/orders', { table_id: table.id, items: [{ nom: 'Riz', prix: 5, quantite: 1 }] });
+    assert.equal((await appel('DELETE', `restaurant-mgmt/tables/${table.id}`)).code, 400);
+    const commande = (await ok('GET', 'restaurant-mgmt/orders')).orders.find((o) => o.table_id === table.id);
+    await ok('PATCH', `restaurant-mgmt/orders/${commande.id}`, { statut: 'annule' });
+    await ok('DELETE', `restaurant-mgmt/tables/${table.id}`);
+    // Madrasa : un frais se corrige ; payé, son montant ne change plus
+    const { student } = await ok('POST', 'madrasa-mgmt/students', { nom: 'Bah', prenom: 'Issa' });
+    const { fee } = await ok('POST', 'madrasa-mgmt/fees', { student_id: student.id, montant: 1000 });
+    assert.equal((await ok('PUT', `madrasa-mgmt/fees/${fee.id}`, { montant: 2000 })).fee.montant, 2000);
+    await ok('PUT', `madrasa-mgmt/fees/${fee.id}/pay`, {});
+    assert.equal((await appel('PUT', `madrasa-mgmt/fees/${fee.id}`, { montant: 3000 })).code, 400);
+    await ok('DELETE', `madrasa-mgmt/fees/${fee.id}`);
+    // Clinique
+    const { payment } = await ok('POST', 'clinic-mgmt/payments', { montant: 500, motif: 'Erreur' });
+    await ok('DELETE', `clinic-mgmt/payments/${payment.id}`);
+    // Partout : le nom ne peut pas être vidé, et le message le dit
+    await ok('POST', 'ngo-mgmt/members', { nom: 'Bah' });
+    const membre = (await ok('GET', 'ngo-mgmt/members')).members[0];
+    assert.equal((await appel('PUT', `ngo-mgmt/members/${membre.id}`, { nom: ' ' })).message, 'Remplissez le nom.');
   });
 
   await t.test('pages publiques : ni téléphone ni e-mail', async () => {

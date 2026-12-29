@@ -3,7 +3,7 @@ import { authenticate } from '../middleware/auth.js';
 import { sequelize } from '../config/database.js';
 import { enforceGestionAccess } from '../middleware/gestionAccessGuard.js';
 import { ajouterRouteRapport } from '../utils/routeRapport.js';
-import { ajouterRoutesModifier } from '../utils/routeModifier.js';
+import { ajouterRoutesModifier, ajouterRoutesSupprimer } from '../utils/routeModifier.js';
 import { avecAccesEmployes, ajouterRoutesAccesEmployes } from '../utils/accesEmployes.js';
 import { ajouterRouteParametres } from '../utils/routeParametres.js';
 import { photoDepuisFormulaire } from '../services/fichiersBase.js';
@@ -354,6 +354,12 @@ ajouterRoutesModifier(router, [authenticate, verifyTenant], {
   'payments': { table: 'immo_payments', colonnes: ['montant', 'mois_concerne', 'type_paiement', 'statut', 'notes'], obligatoires: ['montant'] },
   'maintenance': { table: 'immo_maintenance', colonnes: ['titre', 'description', 'type_intervention', 'priorite', 'cout_estime'], obligatoires: ['titre'] },
   'announcements': { table: 'immo_announcements', colonnes: ['titre', 'contenu', 'type'], obligatoires: ['titre', 'contenu'] },
+});
+
+// ── Supprimer une fiche ──
+ajouterRoutesSupprimer(router, [authenticate, verifyTenant], {
+  'payments': { table: 'immo_payments' },
+  'maintenance': { table: 'immo_maintenance' },
 });
 
 // ── Rapport du mois (recettes, dépenses, bénéfice) ──

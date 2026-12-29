@@ -636,6 +636,15 @@ router.post('/:tenantCode/payments', authenticate, verifyTenant, async (req, res
   } catch (e) { res.status(500).json({ success: false, message: e.message }); }
 });
 
+// Paiement saisi par erreur : supprimé (il sort aussi des recettes du mois)
+router.delete('/:tenantCode/payments/:id', authenticate, verifyTenant, async (req, res) => {
+  try {
+    const [rows] = await sequelize.query(`DELETE FROM clinic_payments_mgmt WHERE id=:id AND tenant_code=:code RETURNING id`, { replacements: { id: req.params.id, code: req.params.tenantCode } });
+    if (!rows.length) return res.status(404).json({ success: false, message: 'Paiement introuvable.' });
+    res.json({ success: true });
+  } catch (e) { res.status(500).json({ success: false, message: e.message }); }
+});
+
 // ─── FACTURES ────────────────────────────────────────────────────────────────
 
 async function ensureInvoicesTable() {

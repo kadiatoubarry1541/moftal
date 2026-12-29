@@ -6,6 +6,7 @@ import { useParams, useNavigate } from "react-router-dom";
 import { getSessionUser } from "../utils/auth";
 import DynamicAppManifest from "../components/DynamicAppManifest";
 import { TenantLogo, MoftalMark, TenantCodeCard } from "../components/GestionBrand";
+import { libelle } from "../utils/libelles";
 import { goToMoftal } from "../utils/goToMoftal";
 import ParametreLangue from "../components/ParametreLangue";
 import ParametresEspacePro from "../components/ParametresEspacePro";
@@ -479,7 +480,7 @@ export default function GestionEntreprise() {
                   <div style={{ fontWeight: 700, fontSize: 15, color: "#0f172a", marginBottom: 4 }}>{a.titre}</div>
                   <div style={{ fontSize: 13, color: "#334155", lineHeight: 1.6, marginBottom: 8 }}>{a.contenu}</div>
                   <div style={{ display: "flex", gap: 8, fontSize: 11, color: "#94a3b8" }}>
-                    <span style={{ background: INDIGO_BG, color: INDIGO, padding: "2px 8px", borderRadius: 6, fontWeight: 600 }}>{a.type}</span>
+                    <span style={{ background: INDIGO_BG, color: INDIGO, padding: "2px 8px", borderRadius: 6, fontWeight: 600 }}>{libelle(tr, a.type)}</span>
                     <span>{fmtDate(a.created_at)}</span>
                   </div>
                 </div>

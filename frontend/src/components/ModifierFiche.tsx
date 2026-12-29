@@ -2,6 +2,7 @@ import { useState } from "react";
 import { envoyerGestion } from "../utils/envoyerGestion";
 import { useTraduction } from "../i18n/traduction";
 import { libelle } from "../utils/libelles";
+import { choixDeLaFiche } from "../utils/choixFiches";
 
 // Fenêtre « Modifier » commune aux gestions internes : reprend la fiche,
 // laisse corriger chaque champ modifiable et l'enregistre sur le serveur
@@ -62,11 +63,12 @@ export interface EditionFiche {
   methode?: "PUT" | "PATCH";
 }
 
-export default function ModifierFiche({ titre, url, item, colonnes, choix = {}, methode = "PUT", couleur = "#1a8f1a", onClose, onSaved }: EditionFiche & {
+export default function ModifierFiche({ titre, url, item, colonnes, choix: choixDonnes, methode = "PUT", couleur = "#1a8f1a", onClose, onSaved }: EditionFiche & {
   couleur?: string;
   onClose: () => void;
 }) {
   // Le statut se change avec son propre sélecteur (valeurs fixes) : pas ici.
+  const choix = { ...choixDeLaFiche(url), ...choixDonnes };
   const { tr } = useTraduction();
   const champs = colonnes.filter(c => !c.endsWith("_id") && c !== "est_paye" && c !== "statut");
   const [form, setForm] = useState<Record<string, string | number>>(() =>

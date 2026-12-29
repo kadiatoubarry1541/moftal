@@ -487,7 +487,7 @@ export default function GestionRestaurant() {
                     <div style={{ fontSize: 28, marginBottom: 4 }}>🪑</div>
                     <div style={{ fontWeight: 800, fontSize: 18, color: "#0f172a" }}>{tr("Table")}{" "}{t.numero}</div>
                     <div style={{ fontSize: 12, color: "#64748b", marginBottom: 8 }}>{t.zone} · {t.capacite}{" "}{tr("pers.")}</div>
-                    <ActionsFiche url={`${BASE(tenantCode!)}/tables/${t.id}`} fiche={t} colonnes={["numero", "capacite", "zone"]} couleur={ORANGE} apres={() => { reloadTables(); }} style={{ marginBottom: 8 }} />
+                    <ActionsFiche url={`${BASE(tenantCode!)}/tables/${t.id}`} fiche={t} colonnes={["numero", "capacite", "zone"]} couleur={ORANGE} apres={() => { reloadTables(); }} supprimer="Supprimer cette table ?" style={{ marginBottom: 8 }} />
                     <select value={t.statut} onChange={async e => { await patch(`${BASE(tenantCode!)}/tables/${t.id}`, { statut: e.target.value }).catch((): null => null); reloadTables(); }}
                       style={{ fontSize: 11, fontWeight: 700, background: sc.bg, color: sc.color, border: "none", borderRadius: 8, padding: "4px 10px", cursor: "pointer", width: "100%" }}>
                       {Object.entries(TABLE_STATUS).map(([k, v]) => <option key={k} value={k}>{tr(v.label)}</option>)}

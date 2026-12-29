@@ -29,6 +29,11 @@ const lot: Lot = {
   "Prénom de l'épouse": ["Bride's first name", "اسم الزوجة", "", ""],
   "Prénom de l'enfant": ["Child's first name", "اسم الطفل", "", ""],
   "Nom du défunt": ["Deceased's last name", "لقب المتوفى", "", ""],
+  "Supprimer cet achat ? La quantité ressort du stock.": ["Delete this purchase? The quantity is taken out of stock.", "حذف هذا الشراء؟ تُخصم الكمية من المخزون.", "", ""],
+  "Supprimer ce loyer ?": ["Delete this rent payment?", "حذف دفعة الإيجار هذه؟", "", ""],
+  "Supprimer cette intervention ?": ["Delete this repair?", "حذف هذا التدخل؟", "", ""],
+  "Supprimer cette table ?": ["Delete this table?", "حذف هذه الطاولة؟", "", ""],
+  "Supprimer ce paiement ? Il sera aussi retiré des recettes.": ["Delete this payment? It will also be removed from the income.", "حذف هذه الدفعة؟ ستُزال أيضًا من الإيرادات.", "", ""],
 };
 
 export default lot;

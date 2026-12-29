@@ -8,6 +8,7 @@ import { sequelize } from '../config/database.js';
 import { enforceGestionAccess } from '../middleware/gestionAccessGuard.js';
 import { ensureTenantExtraColumns } from './clinic-management.js';
 import { ajouterRouteRapport } from '../utils/routeRapport.js';
+import { ajouterRoutesModifier } from '../utils/routeModifier.js';
 import { avecAccesEmployes, ajouterRoutesAccesEmployes } from '../utils/accesEmployes.js';
 import { enregistrerParametres } from '../utils/routeParametres.js';
 
@@ -653,6 +654,36 @@ router.post('/:tenantCode/purchases', authenticate, verifyTenant, pasCaissier, a
   } catch (e) { res.status(500).json({ success: false, message: e.message }); }
 });
 
+
+// Achat supprimé (saisi par erreur) : la quantité ressort du stock, une seule fois
+router.delete('/:tenantCode/purchases/:id', authenticate, verifyTenant, pasCaissier, async (req, res) => {
+  try {
+    await ensureSuppliersTables();
+    await ensureCommerceExtras();
+    const code = req.params.tenantCode;
+    const trouve = await sequelize.transaction(async (t) => {
+      const [lignes] = await sequelize.query(
+        `DELETE FROM commerce_purchases WHERE id=:id AND tenant_code=:code RETURNING product_id, quantite`,
+        { replacements: { id: req.params.id, code }, transaction: t }
+      );
+      const achat = lignes?.[0];
+      if (!achat) return false;
+      if (achat.product_id) {
+        await sequelize.query(`UPDATE commerce_products SET stock=GREATEST(0,stock-:qty) WHERE id=:id AND tenant_code=:code`,
+          { replacements: { qty: +achat.quantite || 0, id: achat.product_id, code }, transaction: t });
+        await logStockMovement(code, achat.product_id, -(+achat.quantite || 0), 'annulation_achat', t);
+      }
+      return true;
+    });
+    if (!trouve) return res.status(404).json({ success: false, message: 'Achat introuvable.' });
+    res.json({ success: true });
+  } catch (e) { res.status(500).json({ success: false, message: e.message }); }
+});
+
+// ── Modifier un fournisseur ──
+ajouterRoutesModifier(router, [authenticate, verifyTenant, pasCaissier], {
+  'suppliers': { table: 'commerce_suppliers', colonnes: ['nom', 'telephone', 'adresse'] },
+});
 
 // ── Rapport du mois (recettes, dépenses, bénéfice) ──
 ajouterRouteRapport(router, [authenticate, verifyTenant], {

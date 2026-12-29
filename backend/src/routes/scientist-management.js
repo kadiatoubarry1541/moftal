@@ -121,7 +121,7 @@ router.delete('/:tenantCode/announcements/:id', authenticate, verifyTenant, asyn
 
 // ── Modifier une fiche (toutes les ressources ci-dessus) ──
 ajouterRoutesModifier(router, [authenticate, verifyTenant], {
-  'members': { table: 'scientist_members', colonnes: ['nom', 'prenom', 'telephone', 'numero_h', 'titre', 'domaine', 'institution'] },
+  'members': { table: 'scientist_members', colonnes: ['nom', 'prenom', 'telephone', 'numero_h', 'titre', 'domaine', 'institution'], obligatoires: ['nom'] },
   'publications': { table: 'scientist_publications', colonnes: ['auteur_id', 'auteur_nom', 'titre', 'type_pub', 'domaine', 'statut', 'date_pub', 'resume'] },
   'projects': { table: 'scientist_projects', colonnes: ['titre', 'description', 'responsable', 'statut', 'date_debut', 'date_fin', 'budget'] },
   'announcements': { table: 'scientist_announcements', colonnes: ['titre', 'contenu', 'type'] },
