@@ -1005,9 +1005,9 @@ function App() {
                         ? <span aria-hidden="true" className="h-[34px] w-[34px] min-[350px]:h-10 min-[350px]:w-10 lg:h-11 lg:w-11 flex items-center justify-center text-[28px] min-[350px]:text-[33px] lg:text-[36px] leading-none">💞</span>
                         : <img src={`/icones/${item.id}.svg`} alt="" width={40} height={40} className="h-[34px] w-[34px] min-[350px]:h-10 min-[350px]:w-10 lg:h-11 lg:w-11 object-contain" />
                   }
-                  <span className={`max-w-full whitespace-nowrap text-center leading-tight ${
-                    item.id === "terre-adam" ? "text-[8px] min-[350px]:text-[9.5px] tracking-tight lg:text-[13px] lg:tracking-normal" : "text-[9.5px] min-[350px]:text-[10.5px] min-[380px]:text-[11px] lg:text-[13px]"
-                  } ${actif ? "font-extrabold text-emerald-800 dark:text-emerald-300" : "font-semibold text-gray-700 dark:text-gray-300"}`}
+                  <span className={`max-w-full whitespace-nowrap text-center leading-tight text-gray-900 dark:text-gray-100 ${
+                    item.id === "terre-adam" ? "text-[8px] tracking-tight min-[350px]:tracking-[-0.06em] min-[350px]:text-[10px] min-[380px]:text-[10.5px] min-[400px]:text-[11px] lg:text-[13px] lg:tracking-normal" : "text-[9.5px] min-[350px]:text-[10px] min-[380px]:text-[10.5px] min-[400px]:text-[11px] lg:text-[13px]"
+                  } ${actif ? "font-extrabold" : "font-semibold"}`}
                     // Autres langues : un nom plus long rétrécit (ou passe sur deux lignes) pour tenir sous son dessin, sans toucher le voisin
                     style={lang === "fr" ? undefined : item.label.includes(" ") ? { whiteSpace: "normal" }
                       : item.label.length > 8 ? { fontSize: `min(13px, ${Math.max(24.5 / item.label.length, 2.28).toFixed(2)}vw)` } : undefined}>

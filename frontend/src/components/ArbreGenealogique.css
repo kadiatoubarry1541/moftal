@@ -31,7 +31,7 @@
 }
 
 .tree-progress-titre {
-  color: #2c5530;
+  color: #111827;
   font-weight: 700;
   font-size: 1rem;
   display: inline-flex;
@@ -59,7 +59,7 @@
   padding: 0;
   border: none;
   background: none;
-  color: #0C4A6E;
+  color: #111827;
   font-size: 0.95rem;
   font-weight: 700;
   cursor: pointer;
@@ -96,7 +96,8 @@
   font-size: clamp(0.85rem, 4.2vw, 1rem);
 }
 
-/* Accueil : les 4 boutons sur une seule ligne, le dessin et le mot côte à côte */
+/* Accueil : les 4 boutons ont le même style que la barre des 6 boutons du bas —
+   dessin au-dessus, nom en noir dessous, fond blanc sans bord de couleur */
 .tree-progress .view-controls-accueil {
   flex-wrap: nowrap;
 }
@@ -105,9 +106,40 @@
   flex: 1 1 0;
   min-width: 0;
   max-width: none;
-  padding: 4px 2px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  padding: 5px 2px;
+  border: none;
+  border-radius: 14px;
+  color: #111827;
+  font-weight: 600;
+  line-height: 1.2;
   white-space: nowrap;
-  font-size: clamp(0.66rem, 3.1vw, 0.78rem);
+  font-size: clamp(0.66rem, 3.1vw, 0.75rem);
+}
+
+.tree-progress .view-controls-accueil .view-btn:hover {
+  transform: none;
+  box-shadow: none;
+  background: #f9fafb;
+}
+
+.tree-progress .view-controls-accueil .view-btn:active {
+  transform: scale(0.95);
+}
+
+.view-btn-dessin {
+  font-size: 1.5rem;
+  line-height: 1;
+}
+
+/* Écran court : dessin et nom côte à côte, pour laisser l'arbre visible */
+@media (max-height: 735px) {
+  .tree-progress .view-controls-accueil .view-btn { flex-direction: row; gap: 4px; }
+  .view-btn-dessin { font-size: 1.15em; }
 }
 
 .tree-progress-voir-plus {
@@ -126,17 +158,6 @@
 
 .tree-progress-voir-plus:active {
   background: #0369A1;
-}
-
-/* Inspir garde sa couleur orange, Récit son brun de parchemin */
-.view-btn.view-btn-inspir {
-  border-color: #f59e0b;
-  color: #c2410c;
-}
-
-.view-btn.view-btn-recit {
-  border-color: #b45309;
-  color: #92400e;
 }
 
 .tree-progress .view-controls {
@@ -387,9 +408,13 @@
   }
 
   .arbre-genealogique-accueil .view-controls-accueil .view-btn {
+    flex-direction: row;
+    gap: 8px;
     padding: 6px 8px;
     font-size: 0.9rem;
   }
+
+  .arbre-genealogique-accueil .view-btn-dessin { font-size: 1.3em; }
 
   .arbre-genealogique-accueil .tree-progress-voir-plus {
     order: 1;
@@ -424,7 +449,7 @@
 }
 
 .tree-svg .current-user {
-  filter: drop-shadow(0 6px 16px rgba(102, 126, 234, 0.4));
+  filter: drop-shadow(0 2px 5px rgba(102, 126, 234, 0.4));
 }
 
 .tree-svg line {
