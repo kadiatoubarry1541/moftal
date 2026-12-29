@@ -10,6 +10,7 @@ import { authenticate } from '../middleware/auth.js';
 import { sequelize } from '../config/database.js';
 import { enforceGestionAccess } from '../middleware/gestionAccessGuard.js';
 import { ajouterRouteRapport } from '../utils/routeRapport.js';
+import { ajouterRoutesModifier } from '../utils/routeModifier.js';
 import { avecAccesEmployes, ajouterRoutesAccesEmployes } from '../utils/accesEmployes.js';
 import { ajouterRouteParametres } from '../utils/routeParametres.js';
 
@@ -265,6 +266,22 @@ router.delete('/:tenantCode/announcements/:id', authenticate, verifyTenant, asyn
   } catch (e) { res.status(500).json({ success: false, message: e.message }); }
 });
 
+
+// ── Modifier une fiche ──
+ajouterRoutesModifier(router, [authenticate, verifyTenant], {
+  'products': { table: 'producer_products', colonnes: ['nom', 'categorie', 'unite', 'prix_unitaire', 'stock', 'description'], obligatoires: ['nom'] },
+  'lots': { table: 'producer_lots', colonnes: ['quantite_prevue', 'date_debut', 'date_fin_prevue', 'notes'], obligatoires: ['quantite_prevue'] },
+  'orders': { table: 'producer_orders', colonnes: ['client_nom', 'client_telephone', 'quantite', 'montant_total', 'date_livraison_prevue', 'notes'], obligatoires: ['client_nom', 'quantite'],
+    // Commande livrée : la quantité est déjà sortie du stock, elle ne change plus
+    verifier: async ({ id, code, quantite }) => {
+      if (quantite === undefined) return null;
+      const [c] = await sequelize.query('SELECT statut, quantite FROM producer_orders WHERE id=:id AND tenant_code=:code',
+        { replacements: { id, code }, type: sequelize.QueryTypes.SELECT });
+      return c?.statut === 'livre' && +c.quantite !== +quantite ? 'Commande déjà livrée : sa quantité ne peut plus changer.' : null;
+    } },
+  'staff': { table: 'producer_staff', colonnes: ['nom', 'prenom', 'poste', 'telephone', 'salaire'], obligatoires: ['nom'] },
+  'announcements': { table: 'producer_announcements', colonnes: ['titre', 'contenu', 'type'], obligatoires: ['titre', 'contenu'] },
+});
 
 // ── Rapport du mois (recettes, dépenses, bénéfice) ──
 ajouterRouteRapport(router, [authenticate, verifyTenant], {

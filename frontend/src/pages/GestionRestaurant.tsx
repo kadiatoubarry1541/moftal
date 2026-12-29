@@ -8,6 +8,8 @@ import { getSessionUser, getPhotoUrl } from "../utils/auth";
 import { compressImage } from "../utils/compressImage";
 import DynamicAppManifest from "../components/DynamicAppManifest";
 import { TenantLogo, MoftalMark, TenantCodeCard } from "../components/GestionBrand";
+import ActionsFiche from "../components/ActionsFiche";
+import { libelle } from "../utils/libelles";
 import { goToMoftal } from "../utils/goToMoftal";
 import InstallAppButton from "../components/InstallAppButton";
 import ParametresEspacePro from "../components/ParametresEspacePro";
@@ -114,8 +116,9 @@ export default function GestionRestaurant() {
   useEffect(() => {
     if (!tenantCode || loading || error) return;
     const h = { Authorization: `Bearer ${localStorage.getItem("token")}` };
-    if (tab === "dishes")        fetch(`${BASE(tenantCode)}/dishes`,        { headers: h }).then(r => r.json()).then(d => d.success && setDishes(d.dishes || []));
-    if (tab === "tables")        fetch(`${BASE(tenantCode)}/tables`,        { headers: h }).then(r => r.json()).then(d => d.success && setTables(d.tables || []));
+    // La commande choisit un plat et une table : l'onglet Commandes les charge aussi
+    if (tab === "dishes" || tab === "orders") fetch(`${BASE(tenantCode)}/dishes`,        { headers: h }).then(r => r.json()).then(d => d.success && setDishes(d.dishes || []));
+    if (tab === "tables" || tab === "orders") fetch(`${BASE(tenantCode)}/tables`,        { headers: h }).then(r => r.json()).then(d => d.success && setTables(d.tables || []));
     if (tab === "orders")        fetch(`${BASE(tenantCode)}/orders`,        { headers: h }).then(r => r.json()).then(d => d.success && setOrders(d.orders || []));
     if (tab === "staff")         fetch(`${BASE(tenantCode)}/staff`,         { headers: h }).then(r => r.json()).then(d => d.success && setStaff(d.staff || []));
     if (tab === "announcements") fetch(`${BASE(tenantCode)}/announcements`, { headers: h }).then(r => r.json()).then(d => d.success && setAnnouncements(d.announcements || []));
@@ -143,6 +146,14 @@ export default function GestionRestaurant() {
   const reloadOrders = () => {
     const h = { Authorization: `Bearer ${localStorage.getItem("token")}` };
     fetch(`${BASE(tenantCode!)}/orders`, { headers: h }).then(r => r.json()).then(d => d.success && setOrders(d.orders || []));
+  };
+  const reloadListe = (chemin: "dishes" | "staff" | "announcements") => {
+    fetch(`${BASE(tenantCode!)}/${chemin}`, { headers: auth() }).then(r => r.json()).then(d => {
+      if (!d.success) return;
+      if (chemin === "dishes") setDishes(d.dishes || []);
+      else if (chemin === "staff") setStaff(d.staff || []);
+      else setAnnouncements(d.announcements || []);
+    }).catch(() => {});
   };
   const reloadTables = () => {
     const h = { Authorization: `Bearer ${localStorage.getItem("token")}` };
@@ -321,7 +332,7 @@ export default function GestionRestaurant() {
                         <input style={{ ...inp, gridColumn: "1 / -1" }} placeholder={`Nom du plat ${i + 1} *`} value={l.nom} onChange={e => maj({ nom: e.target.value })} />
                         <input style={inp} placeholder={tr("Prix (GNF) *")} type="number" min="0" inputMode="numeric" value={l.prix} onChange={e => maj({ prix: e.target.value })} />
                         <select style={inp} value={l.categorie} onChange={e => maj({ categorie: e.target.value })}>
-                          {CATEGORIES.map(c => <option key={c} value={c}>{c}</option>)}
+                          {CATEGORIES.map(c => <option key={c} value={c}>{libelle(tr, c)}</option>)}
                         </select>
                         <input style={{ ...inp, gridColumn: "1 / -1" }} placeholder={tr("Description (facultatif : ingrédients…)")} value={l.description} onChange={e => maj({ description: e.target.value })} />
                         <label style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 12, fontWeight: 600, color: "#475569" }}>
@@ -431,7 +442,8 @@ export default function GestionRestaurant() {
                           onClick={async () => { const r = await patch(`${BASE(tenantCode!)}/dishes/${d.id}`, { disponible: !d.disponible }).catch((): null => null); if (!r?.ok) return; const h = { Authorization: `Bearer ${localStorage.getItem("token")}` }; fetch(`${BASE(tenantCode!)}/dishes`, { headers: h }).then(r => r.json()).then(dd => dd.success && setDishes(dd.dishes || [])); }}>
                           {d.disponible ? tr("✓ Disponible") : tr("Indisponible")}
                         </span>
-                        <button onClick={async () => { if (await envoyerGestion(`${BASE(tenantCode!)}/dishes/${d.id}`, { method: "DELETE", headers: auth() })) setDishes(ds => ds.filter(x => x.id !== d.id)); }}
+                        <ActionsFiche url={`${BASE(tenantCode!)}/dishes/${d.id}`} fiche={d} colonnes={["nom", "categorie", "prix", "description"]} choix={{ categorie: CATEGORIES }} couleur={ORANGE} apres={() => { reloadListe("dishes"); }} />
+                        <button onClick={async () => { if (confirm(tr("Retirer ce plat du menu ?")) && await envoyerGestion(`${BASE(tenantCode!)}/dishes/${d.id}`, { method: "DELETE", headers: auth() })) setDishes(ds => ds.filter(x => x.id !== d.id)); }}
                           style={{ padding: "4px 10px", background: "#fff1f2", color: "#be123c", border: "1px solid #fecdd3", borderRadius: 6, cursor: "pointer", fontSize: 12, fontWeight: 600 }}>{tr("Retirer")}</button>
                       </div>
                     </div>
@@ -460,7 +472,7 @@ export default function GestionRestaurant() {
                 <input style={inp} placeholder={tr("Zone (Salle, Terrasse…)")} value={tForm.zone} onChange={e => setTForm(p => ({ ...p, zone: e.target.value }))} />
               </div>
               <button onClick={async () => {
-                if (!tForm.numero) return;
+                if (!tForm.numero) { alert(tr("Remplissez le numéro de la table.")); return; }
                 const d = await post(`${BASE(tenantCode!)}/tables`, { ...tForm, capacite: +tForm.capacite });
                 if (d.success) { setShowAddTable(false); setTForm({ numero: "", capacite: "4", zone: "Salle" }); reloadTables(); } else alert(trHors(d.message || "Erreur : rien n'a été enregistré"));
               }} disabled={saving} style={btn(ORANGE)}>{saving ? tr("Enregistrement…") : tr("Enregistrer")}</button>
@@ -475,6 +487,7 @@ export default function GestionRestaurant() {
                     <div style={{ fontSize: 28, marginBottom: 4 }}>🪑</div>
                     <div style={{ fontWeight: 800, fontSize: 18, color: "#0f172a" }}>{tr("Table")}{" "}{t.numero}</div>
                     <div style={{ fontSize: 12, color: "#64748b", marginBottom: 8 }}>{t.zone} · {t.capacite}{" "}{tr("pers.")}</div>
+                    <ActionsFiche url={`${BASE(tenantCode!)}/tables/${t.id}`} fiche={t} colonnes={["numero", "capacite", "zone"]} couleur={ORANGE} apres={() => { reloadTables(); }} style={{ marginBottom: 8 }} />
                     <select value={t.statut} onChange={async e => { await patch(`${BASE(tenantCode!)}/tables/${t.id}`, { statut: e.target.value }).catch((): null => null); reloadTables(); }}
                       style={{ fontSize: 11, fontWeight: 700, background: sc.bg, color: sc.color, border: "none", borderRadius: 8, padding: "4px 10px", cursor: "pointer", width: "100%" }}>
                       {Object.entries(TABLE_STATUS).map(([k, v]) => <option key={k} value={k}>{tr(v.label)}</option>)}
@@ -502,7 +515,7 @@ export default function GestionRestaurant() {
                   setOForm(p => ({ ...p, table_id: e.target.value, table_num: t?.numero || "" }));
                 }}>
                   <option value="">{tr("-- Table (optionnel) --")}</option>
-                  {tables.map(t => <option key={t.id} value={t.id}>{tr("Table")}{" "}{t.numero} ({t.statut})</option>)}
+                  {tables.map(t => <option key={t.id} value={t.id}>{tr("Table")}{" "}{t.numero} ({libelle(tr, t.statut)})</option>)}
                 </select>
                 <select style={inp} value={oForm.type_service} onChange={e => setOForm(p => ({ ...p, type_service: e.target.value }))}>
                   <option value="sur_place">{tr("Sur place")}</option>
@@ -510,7 +523,7 @@ export default function GestionRestaurant() {
                   <option value="livraison">{tr("Livraison")}</option>
                 </select>
                 <select style={inp} value={oForm.type_paiement} onChange={e => setOForm(p => ({ ...p, type_paiement: e.target.value }))}>
-                  {["especes","orange_money","mobile_money","carte","virement"].map(m => <option key={m} value={m}>{m}</option>)}
+                  {["especes","orange_money","mobile_money","carte","virement"].map(m => <option key={m} value={m}>{libelle(tr, m)}</option>)}
                 </select>
               </div>
               <div style={{ fontWeight: 600, fontSize: 13, marginBottom: 8, color: "#0f172a" }}>{tr("Articles commandés")}</div>
@@ -535,7 +548,7 @@ export default function GestionRestaurant() {
               <textarea style={{ ...inp, minHeight: 60, resize: "vertical", marginBottom: 10 }} placeholder={tr("Notes (allergies, préférences…)")} value={oForm.notes} onChange={e => setOForm(p => ({ ...p, notes: e.target.value }))} />
               <button onClick={async () => {
                 const items = oForm.items.filter(i => i.nom && i.prix);
-                if (!items.length) return;
+                if (!items.length) { alert(tr("Choisissez au moins un plat.")); return; }
                 const d = await post(`${BASE(tenantCode!)}/orders`, { ...oForm, items: items.map(i => ({ ...i, prix: +i.prix, quantite: +i.quantite })), table_id: oForm.table_id || null });
                 if (d.success) { setShowAddOrder(false); setOForm({ table_id: "", table_num: "", type_service: "sur_place", type_paiement: "especes", notes: "", items: [{ dish_id: "", nom: "", prix: "", quantite: "1" }] }); reloadOrders(); reloadDash(); reloadTables(); } else alert(trHors(d.message || "Erreur : rien n'a été enregistré"));
               }} disabled={saving} style={btn(ORANGE)}>{saving ? tr("Enregistrement…") : tr("Valider la commande")}</button>
@@ -574,7 +587,7 @@ export default function GestionRestaurant() {
                             { label: "Service", valeur: tr(SERVICES[o.type_service] || o.type_service) },
                           ],
                           lignes: items.map((i) => ({ libelle: i.nom, quantite: i.quantite || 1, prixUnitaire: i.prix, montant: (+i.prix || 0) * (+i.quantite || 1) })),
-                          total: o.total, modePaiement: o.type_paiement,
+                          total: o.total, modePaiement: libelle(tr, o.type_paiement),
                         })} style={{ fontSize: 11, border: "1px solid #e2e8f0", background: "#f8fafc", borderRadius: 6, padding: "4px 8px", cursor: "pointer", fontWeight: 600 }}>{tr("🖨 Reçu")}</button>
                         <select value={o.statut} onChange={async e => { await patch(`${BASE(tenantCode!)}/orders/${o.id}`, { statut: e.target.value }).catch((): null => null); reloadOrders(); reloadTables(); reloadDash(); }}
                           style={{ fontSize: 11, border: "1px solid #e2e8f0", borderRadius: 6, padding: "4px 8px", cursor: "pointer" }}>
@@ -603,13 +616,13 @@ export default function GestionRestaurant() {
                 <input style={inp} placeholder={tr("Nom *")} value={sForm.nom} onChange={e => setSForm(p => ({ ...p, nom: e.target.value }))} />
                 <input style={inp} placeholder={tr("Prénom")} value={sForm.prenom} onChange={e => setSForm(p => ({ ...p, prenom: e.target.value }))} />
                 <select style={inp} value={sForm.poste} onChange={e => setSForm(p => ({ ...p, poste: e.target.value }))}>
-                  {["Chef cuisinier","Cuisinier","Serveur","Caissier","Gérant","Plongeur","Livreur","Agent de sécurité"].map(p => <option key={p} value={p}>{p}</option>)}
+                  {["Chef cuisinier","Cuisinier","Serveur","Caissier","Gérant","Plongeur","Livreur","Agent de sécurité"].map(p => <option key={p} value={p}>{libelle(tr, p)}</option>)}
                 </select>
                 <input style={inp} placeholder={tr("Téléphone")} value={sForm.telephone} onChange={e => setSForm(p => ({ ...p, telephone: e.target.value }))} />
                 <input style={inp} placeholder={tr("Salaire mensuel (GNF)")} type="number" value={sForm.salaire} onChange={e => setSForm(p => ({ ...p, salaire: e.target.value }))} />
               </div>
               <button onClick={async () => {
-                if (!sForm.nom) return;
+                if (!sForm.nom) { alert(tr("Remplissez le nom.")); return; }
                 const d = await post(`${BASE(tenantCode!)}/staff`, { ...sForm, salaire: +sForm.salaire || 0 });
                 if (d.success) { setShowAddStaff(false); setSForm({ nom: "", prenom: "", poste: "Serveur", telephone: "", salaire: "" }); const h = { Authorization: `Bearer ${localStorage.getItem("token")}` }; fetch(`${BASE(tenantCode!)}/staff`, { headers: h }).then(r => r.json()).then(d => d.success && setStaff(d.staff || [])); } else alert(trHors(d.message || "Erreur : rien n'a été enregistré"));
               }} disabled={saving} style={btn(ORANGE)}>{saving ? tr("Enregistrement…") : tr("Enregistrer")}</button>
@@ -624,8 +637,11 @@ export default function GestionRestaurant() {
                     <div style={{ fontSize: 12, color: "#64748b" }}>{s.poste}{s.telephone ? ` · 📞 ${s.telephone}` : ""}</div>
                     {+s.salaire > 0 && <div style={{ fontSize: 12, color: ORANGE, fontWeight: 600, marginTop: 2 }}>{fmtMoney(+s.salaire)}{tr("/mois")}</div>}
                   </div>
+                  <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
+                  <ActionsFiche url={`${BASE(tenantCode!)}/staff/${s.id}`} fiche={s} colonnes={["nom", "prenom", "poste", "telephone", "salaire"]} choix={{ poste: ["Chef cuisinier", "Cuisinier", "Serveur", "Caissier", "Gérant", "Plongeur", "Livreur", "Agent de sécurité"] }} couleur={ORANGE} apres={() => { reloadListe("staff"); }} />
                   <button onClick={async () => { if (confirm(tr("Retirer ce membre ?"))) { if (await envoyerGestion(`${BASE(tenantCode!)}/staff/${s.id}`, { method: "DELETE", headers: auth() })) setStaff(ss => ss.filter(x => x.id !== s.id)); } }}
                     style={{ padding: "5px 12px", background: "#fff1f2", color: "#be123c", border: "1px solid #fecdd3", borderRadius: 6, cursor: "pointer", fontSize: 12, fontWeight: 600 }}>{tr("Retirer")}</button>
+                  </div>
                 </div>
               ))}
           </div>
@@ -645,12 +661,12 @@ export default function GestionRestaurant() {
               <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
                 <input style={inp} placeholder={tr("Titre *")} value={anForm.titre} onChange={e => setAnForm(p => ({ ...p, titre: e.target.value }))} />
                 <select style={inp} value={anForm.type} onChange={e => setAnForm(p => ({ ...p, type: e.target.value }))}>
-                  {["general","plat_jour","fermeture","promotion","evenement"].map(t => <option key={t} value={t}>{t}</option>)}
+                  {["general","plat_jour","fermeture","promotion","evenement"].map(t => <option key={t} value={t}>{libelle(tr, t)}</option>)}
                 </select>
                 <textarea style={{ ...inp, minHeight: 80, resize: "vertical" }} placeholder={tr("Contenu *")} value={anForm.contenu} onChange={e => setAnForm(p => ({ ...p, contenu: e.target.value }))} />
               </div>
               <button onClick={async () => {
-                if (!anForm.titre || !anForm.contenu) return;
+                if (!anForm.titre || !anForm.contenu) { alert(tr("Remplissez le titre et le contenu.")); return; }
                 const d = await post(`${BASE(tenantCode!)}/announcements`, anForm);
                 if (d.success) { setShowAddAnn(false); setAnForm({ titre: "", contenu: "", type: "general" }); const h = { Authorization: `Bearer ${localStorage.getItem("token")}` }; fetch(`${BASE(tenantCode!)}/announcements`, { headers: h }).then(r => r.json()).then(d => d.success && setAnnouncements(d.announcements || [])); } else alert(trHors(d.message || "Erreur : rien n'a été enregistré"));
               }} disabled={saving} style={{ ...btn(ORANGE), marginTop: 10 }}>{saving ? tr("Publication…") : tr("Publier")}</button>
@@ -666,8 +682,7 @@ export default function GestionRestaurant() {
                       <div style={{ fontSize: 13, color: "#64748b", marginTop: 4 }}>{a.contenu}</div>
                       <div style={{ fontSize: 11, color: "#94a3b8", marginTop: 6 }}>{fmtDate(a.created_at)}</div>
                     </div>
-                    <button onClick={async () => { if (await envoyerGestion(`${BASE(tenantCode!)}/announcements/${a.id}`, { method: "DELETE", headers: auth() })) setAnnouncements(as => as.filter(x => x.id !== a.id)); }}
-                      style={{ padding: "5px 12px", background: "#fff1f2", color: "#be123c", border: "1px solid #fecdd3", borderRadius: 6, cursor: "pointer", fontSize: 12, fontWeight: 600 }}>{tr("Retirer")}</button>
+                    <ActionsFiche url={`${BASE(tenantCode!)}/announcements/${a.id}`} fiche={a} colonnes={["titre", "contenu", "type"]} choix={{ type: ["general", "plat_jour", "fermeture", "promotion", "evenement"] }} couleur={ORANGE} apres={() => { reloadListe("announcements"); }} supprimer="Supprimer cette annonce ?" texteSupprimer="Retirer" />
                   </div>
                 </div>
               ))}

@@ -75,7 +75,7 @@ export default function GestionScientifique() {
   useEffect(() => {
     if (!tenantCode || !tenant) return;
     if (tab === "members") loadMembers();
-    else if (tab === "publications") loadPublications();
+    else if (tab === "publications") { loadPublications(); loadMembers(); }
     else if (tab === "projects") loadProjects();
     else if (tab === "announcements") loadAnnouncements();
   // eslint-disable-next-line react-hooks/exhaustive-deps -- relancé seulement quand ces valeurs changent (voulu)
@@ -100,7 +100,7 @@ export default function GestionScientifique() {
   async function loadAnnouncements() { const r = await fetch(`${BASE(tenantCode!)}/announcements`, { headers: auth() }); const d = await r.json(); if (d.success) setAnnouncements(d.announcements); }
 
   async function addMember() {
-    if (!mForm.nom.trim()) return; setSaving(true);
+    if (!mForm.nom.trim()) { alert(tr("Remplissez le nom.")); return; } setSaving(true);
     if (!(await envoyerGestion(`${BASE(tenantCode!)}/members`, { method: "POST", headers: auth(), body: JSON.stringify(mForm) }))) { setSaving(false); return; }
     setSaving(false); setShowAddMember(false); setMForm({ nom: "", prenom: "", telephone: "", numero_h: "", titre: "Chercheur", domaine: "", institution: "" });
     loadMembers(); loadAll();
@@ -108,7 +108,7 @@ export default function GestionScientifique() {
   async function deleteMember(id: number) { if (!confirm(tr("Retirer ce chercheur ?"))) return; if (!(await envoyerGestion(`${BASE(tenantCode!)}/members/${id}`, { method: "DELETE", headers: auth() }))) return; loadMembers(); loadAll(); }
 
   async function addPublication() {
-    if (!pForm.titre.trim()) return; setSaving(true);
+    if (!pForm.titre.trim()) { alert(tr("Remplissez le titre.")); return; } setSaving(true);
     const sel = members.find((m) => String(m.id) === pForm.auteur_id);
     if (!(await envoyerGestion(`${BASE(tenantCode!)}/publications`, { method: "POST", headers: auth(), body: JSON.stringify({ ...pForm, auteur_nom: sel ? `${sel.nom} ${sel.prenom||""}`.trim() : pForm.auteur_nom }) }))) { setSaving(false); return; }
     setSaving(false); setShowAddPub(false); setPForm({ auteur_id: "", auteur_nom: "", titre: "", type_pub: "article", domaine: "", statut: "en_cours", date_pub: new Date().toISOString().split("T")[0], resume: "" });
@@ -118,7 +118,7 @@ export default function GestionScientifique() {
   async function deletePub(id: number) { if (!confirm(tr("Supprimer cette publication ?"))) return; if (!(await envoyerGestion(`${BASE(tenantCode!)}/publications/${id}`, { method: "DELETE", headers: auth() }))) return; loadPublications(); loadAll(); }
 
   async function addProject() {
-    if (!prjForm.titre.trim()) return; setSaving(true);
+    if (!prjForm.titre.trim()) { alert(tr("Remplissez le titre.")); return; } setSaving(true);
     if (!(await envoyerGestion(`${BASE(tenantCode!)}/projects`, { method: "POST", headers: auth(), body: JSON.stringify(prjForm) }))) { setSaving(false); return; }
     setSaving(false); setShowAddProject(false); setPrjForm({ titre: "", description: "", responsable: "", statut: "en_cours", date_debut: new Date().toISOString().split("T")[0], date_fin: "", budget: "" });
     loadProjects(); loadAll();
@@ -127,7 +127,7 @@ export default function GestionScientifique() {
   async function deleteProject(id: number) { if (!confirm(tr("Supprimer ce projet ?"))) return; if (!(await envoyerGestion(`${BASE(tenantCode!)}/projects/${id}`, { method: "DELETE", headers: auth() }))) return; loadProjects(); loadAll(); }
 
   async function addAnn() {
-    if (!aForm.titre.trim() || !aForm.contenu.trim()) return; setSaving(true);
+    if (!aForm.titre.trim() || !aForm.contenu.trim()) { alert(tr("Remplissez le titre et le contenu.")); return; } setSaving(true);
     if (!(await envoyerGestion(`${BASE(tenantCode!)}/announcements`, { method: "POST", headers: auth(), body: JSON.stringify(aForm) }))) { setSaving(false); return; }
     setSaving(false); setShowAddAnn(false); setAForm({ titre: "", contenu: "", type: "general" });
     loadAnnouncements(); loadAll();

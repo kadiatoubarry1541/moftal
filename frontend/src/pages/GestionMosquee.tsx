@@ -4,6 +4,7 @@ import { useParams, useNavigate } from "react-router-dom";
 import { getSessionUser } from "../utils/auth";
 import DynamicAppManifest from "../components/DynamicAppManifest";
 import { TenantLogo, MoftalMark, TenantCodeCard } from "../components/GestionBrand";
+import ActionsFiche from "../components/ActionsFiche";
 import { goToMoftal } from "../utils/goToMoftal";
 import ParametreLangue from "../components/ParametreLangue";
 import ParametresEspacePro from "../components/ParametresEspacePro";
@@ -131,7 +132,7 @@ export default function GestionMosquee() {
   }
 
   async function saveMember() {
-    if (!mForm.nom) return;
+    if (!mForm.nom) { alert(tr("Remplissez le nom.")); return; }
     setSaving(true);
     if (!(await envoyerGestion(`${BASE(tenantCode!)}/members`, { method: "POST", headers: auth(), body: JSON.stringify(mForm) }))) { setSaving(false); return; }
     setSaving(false); setShowAddMember(false); setMForm({ nom: "", prenom: "", telephone: "", numero_h: "", role: "fidèle" });
@@ -145,7 +146,7 @@ export default function GestionMosquee() {
   }
 
   async function saveAnnouncement() {
-    if (!aForm.titre || !aForm.contenu) return;
+    if (!aForm.titre || !aForm.contenu) { alert(tr("Remplissez le titre et le contenu.")); return; }
     setSaving(true);
     if (!(await envoyerGestion(`${BASE(tenantCode!)}/announcements`, { method: "POST", headers: auth(), body: JSON.stringify(aForm) }))) { setSaving(false); return; }
     setSaving(false); setShowAddAnn(false); setAForm({ titre: "", contenu: "", type: "general" });
@@ -159,7 +160,7 @@ export default function GestionMosquee() {
   }
 
   async function saveDonation() {
-    if (!dForm.montant) return;
+    if (!dForm.montant) { alert(tr("Remplissez le montant.")); return; }
     setSaving(true);
     if (!(await envoyerGestion(`${BASE(tenantCode!)}/donations`, { method: "POST", headers: auth(), body: JSON.stringify({ ...dForm, montant: +dForm.montant }) }))) { setSaving(false); return; }
     setSaving(false); setShowAddDon(false); setDForm({ donateur_nom: "", montant: "", type_don: "sadaqa" });
@@ -167,7 +168,7 @@ export default function GestionMosquee() {
   }
 
   async function saveQuranStudent() {
-    if (!qForm.nom) return;
+    if (!qForm.nom) { alert(tr("Remplissez le nom.")); return; }
     setSaving(true);
     if (!(await envoyerGestion(`${BASE(tenantCode!)}/quran-students`, { method: "POST", headers: auth(), body: JSON.stringify(qForm) }))) { setSaving(false); return; }
     setSaving(false); setShowAddStudent(false); setQForm({ nom: "", prenom: "", niveau_coran: "Débutant", telephone_parent: "", enseignant_id: "" });
@@ -193,7 +194,7 @@ export default function GestionMosquee() {
   }
 
   async function savePredication() {
-    if (!predForm.titre) return;
+    if (!predForm.titre) { alert(tr("Remplissez le titre.")); return; }
     setSaving(true);
     const ok = await envoyerGestion(`${BASE(tenantCode!)}/predications`, { method: "POST", headers: auth(), body: JSON.stringify(predForm) });
     setSaving(false);
@@ -207,7 +208,7 @@ export default function GestionMosquee() {
   }
 
   async function savePartenaire() {
-    if (!partForm.nom_mosquee) return;
+    if (!partForm.nom_mosquee) { alert(tr("Remplissez le nom de la mosquée.")); return; }
     setSaving(true);
     const ok = await envoyerGestion(`${BASE(tenantCode!)}/partenaires`, { method: "POST", headers: auth(), body: JSON.stringify(partForm) });
     setSaving(false);
@@ -221,7 +222,7 @@ export default function GestionMosquee() {
   }
 
   async function saveImam() {
-    if (!iForm.nom) return;
+    if (!iForm.nom) { alert(tr("Remplissez le nom.")); return; }
     setSaving(true);
     if (!(await envoyerGestion(`${BASE(tenantCode!)}/imams`, { method: "POST", headers: auth(), body: JSON.stringify({ ...iForm, rang: editingRang }) }))) { setSaving(false); return; }
     setSaving(false); setShowAddImam(false); setIForm({ nom: "", prenom: "", telephone: "", numero_h: "", rang: 1 });
@@ -522,7 +523,10 @@ export default function GestionMosquee() {
                   <div style={{ fontWeight: 700, fontSize: 14 }}>{d.donateur_nom || tr("Anonyme")}</div>
                   <div style={{ fontSize: 11, color: "#94a3b8" }}>{fmtDate(d.date_don)} · {tr(d.type_don)}</div>
                 </div>
-                <div style={{ fontWeight: 700, color: GREEN, fontSize: 15 }}>{fmtMoney(+d.montant)}</div>
+                <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "flex-end", alignItems: "center", gap: 8 }}>
+                  <div style={{ fontWeight: 700, color: GREEN, fontSize: 15 }}>{fmtMoney(+d.montant)}</div>
+                  <ActionsFiche url={`${BASE(tenantCode!)}/donations/${d.id}`} fiche={d} colonnes={["donateur_nom", "montant", "type_don"]} choix={{ type_don: DON_TYPES }} couleur={GREEN} apres={() => { loadDonations(); loadDashboard(); }} supprimer="Supprimer ce don ?" />
+                </div>
               </div>
             ))}
             {donations.length === 0 && <div style={{ textAlign: "center", color: "#94a3b8", padding: 40 }}>{tr("Aucun don enregistré.")}</div>}
@@ -580,6 +584,7 @@ export default function GestionMosquee() {
                 </div>
                 {s.enseignant_nom && <div style={{ fontSize: 11, color: "#64748b", marginTop: 6 }}>{tr("Enseignant : {nom}", { nom: s.enseignant_nom })}</div>}
                 {s.telephone_parent && <div style={{ fontSize: 11, color: "#94a3b8", marginTop: 2 }}>{tr("Parent : {tel}", { tel: s.telephone_parent })}</div>}
+                <ActionsFiche url={`${BASE(tenantCode!)}/quran-students/${s.id}`} fiche={s} colonnes={["nom", "prenom", "niveau_coran", "telephone_parent"]} choix={{ niveau_coran: NIVEAUX }} couleur={GREEN} apres={() => { loadQuranStudents(); loadDashboard(); }} supprimer="Retirer cet élève ?" texteSupprimer="Retirer" style={{ marginTop: 10 }} />
               </div>
             ))}
             {quranStudents.length === 0 && <div style={{ gridColumn: "1/-1", textAlign: "center", color: "#94a3b8", padding: 40 }}>{tr("Aucun élève inscrit.")}</div>}

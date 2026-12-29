@@ -9,6 +9,7 @@ import { authenticate } from '../middleware/auth.js';
 import { sequelize } from '../config/database.js';
 import { enforceGestionAccess } from '../middleware/gestionAccessGuard.js';
 import { ajouterRouteRapport } from '../utils/routeRapport.js';
+import { ajouterRoutesModifier, ajouterRoutesSupprimer } from '../utils/routeModifier.js';
 import { avecAccesEmployes, ajouterRoutesAccesEmployes } from '../utils/accesEmployes.js';
 import { ajouterRouteParametres } from '../utils/routeParametres.js';
 
@@ -81,17 +82,6 @@ router.post('/:tenantCode/services', authenticate, verifyTenant, async (req, res
       { replacements: { code: req.params.tenantCode, nom, cat: categorie||'Général', prix: +prix, duree: +(duree_min||30), desc: description||'' }, type: sequelize.QueryTypes.SELECT }
     );
     res.json({ success: true, service: row });
-  } catch (e) { res.status(500).json({ success: false, message: e.message }); }
-});
-
-router.put('/:tenantCode/services/:id', authenticate, verifyTenant, async (req, res) => {
-  try {
-    const { nom, categorie, prix, duree_min, description } = req.body;
-    await sequelize.query(
-      `UPDATE beauty_services SET nom=COALESCE(:nom,nom),categorie=COALESCE(:cat,categorie),prix=COALESCE(:prix,prix),duree_min=COALESCE(:duree,duree_min),description=COALESCE(:desc,description) WHERE id=:id AND tenant_code=:code`,
-      { replacements: { id: req.params.id, code: req.params.tenantCode, nom:nom||null, cat:categorie||null, prix:prix?+prix:null, duree:duree_min?+duree_min:null, desc:description||null } }
-    );
-    res.json({ success: true });
   } catch (e) { res.status(500).json({ success: false, message: e.message }); }
 });
 
@@ -207,6 +197,20 @@ router.delete('/:tenantCode/announcements/:id', authenticate, verifyTenant, asyn
   } catch (e) { res.status(500).json({ success: false, message: e.message }); }
 });
 
+
+// ── Modifier une fiche ──
+ajouterRoutesModifier(router, [authenticate, verifyTenant], {
+  'services': { table: 'beauty_services', colonnes: ['nom', 'categorie', 'prix', 'duree_min', 'description'], obligatoires: ['nom', 'prix'] },
+  'bookings': { table: 'beauty_bookings', colonnes: ['client_nom', 'client_telephone', 'date_rdv', 'heure_rdv', 'notes'], obligatoires: ['client_nom', 'date_rdv'] },
+  'staff': { table: 'beauty_staff', colonnes: ['nom', 'prenom', 'poste', 'telephone', 'specialite', 'salaire'], obligatoires: ['nom'] },
+  'clients': { table: 'beauty_clients', colonnes: ['nom', 'telephone', 'email', 'notes'], obligatoires: ['nom'] },
+  'announcements': { table: 'beauty_announcements', colonnes: ['titre', 'contenu', 'type'], obligatoires: ['titre', 'contenu'] },
+});
+
+// ── Supprimer une fiche ──
+ajouterRoutesSupprimer(router, [authenticate, verifyTenant], {
+  'clients': { table: 'beauty_clients', masquer: 'is_active=false' },
+});
 
 // ── Rapport du mois (recettes, dépenses, bénéfice) ──
 ajouterRouteRapport(router, [authenticate, verifyTenant], {

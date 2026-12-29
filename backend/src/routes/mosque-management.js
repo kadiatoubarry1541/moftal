@@ -2,7 +2,7 @@ import express from 'express';
 import { authenticate } from '../middleware/auth.js';
 import { sequelize } from '../config/database.js';
 import { enforceGestionAccess } from '../middleware/gestionAccessGuard.js';
-import { ajouterRoutesModifier } from '../utils/routeModifier.js';
+import { ajouterRoutesModifier, ajouterRoutesSupprimer } from '../utils/routeModifier.js';
 import { ajouterRouteRapport } from '../utils/routeRapport.js';
 import { avecAccesEmployes, ajouterRoutesAccesEmployes } from '../utils/accesEmployes.js';
 import { ajouterRouteParametres } from '../utils/routeParametres.js';
@@ -352,6 +352,12 @@ ajouterRoutesModifier(router, [authenticate, verifyTenant], {
   'partenaires': { table: 'mosque_partenaires', colonnes: ['nom_mosquee', 'ville', 'imam_nom', 'telephone'] },
 });
 
+
+// ── Supprimer une fiche ──
+ajouterRoutesSupprimer(router, [authenticate, verifyTenant], {
+  'donations': { table: 'mosque_donations' },
+  'quran-students': { table: 'mosque_quran_students', masquer: "statut='inactif'" },
+});
 
 // ── Rapport du mois (recettes, dépenses, bénéfice) ──
 ajouterRouteRapport(router, [authenticate, verifyTenant], {

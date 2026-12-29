@@ -4,6 +4,7 @@ import { authenticate } from '../middleware/auth.js';
 import { sequelize } from '../config/database.js';
 import { enforceGestionAccess } from '../middleware/gestionAccessGuard.js';
 import { ajouterRouteRapport } from '../utils/routeRapport.js';
+import { ajouterRoutesModifier } from '../utils/routeModifier.js';
 import { avecAccesEmployes, ajouterRoutesAccesEmployes } from '../utils/accesEmployes.js';
 import { photoDepuisFormulaire } from '../services/fichiersBase.js';
 import { ajouterRouteParametres } from '../utils/routeParametres.js';
@@ -290,6 +291,14 @@ router.delete('/:tenantCode/announcements/:id', authenticate, verifyTenant, asyn
   } catch (e) { res.status(500).json({ success: false, message: e.message }); }
 });
 
+
+// ── Modifier une fiche ──
+ajouterRoutesModifier(router, [authenticate, verifyTenant], {
+  'dishes': { table: 'resto_dishes', colonnes: ['nom', 'categorie', 'prix', 'description'], obligatoires: ['nom', 'prix'] },
+  'tables': { table: 'resto_tables', colonnes: ['numero', 'capacite', 'zone'], obligatoires: ['numero'] },
+  'staff': { table: 'resto_staff', colonnes: ['nom', 'prenom', 'poste', 'telephone', 'salaire'], obligatoires: ['nom'] },
+  'announcements': { table: 'resto_announcements', colonnes: ['titre', 'contenu', 'type'], obligatoires: ['titre', 'contenu'] },
+});
 
 // ── Rapport du mois (recettes, dépenses, bénéfice) ──
 ajouterRouteRapport(router, [authenticate, verifyTenant], {

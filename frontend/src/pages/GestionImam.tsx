@@ -74,7 +74,7 @@ export default function GestionImam() {
   useEffect(() => {
     if (!tenantCode || !tenant) return;
     if (tab === "imams") loadImams();
-    else if (tab === "predications") loadPredications();
+    else if (tab === "predications") { loadPredications(); loadImams(); }
     else if (tab === "mosques") loadMosques();
     else if (tab === "announcements") loadAnnouncements();
   // eslint-disable-next-line react-hooks/exhaustive-deps -- relancé seulement quand ces valeurs changent (voulu)
@@ -121,7 +121,7 @@ export default function GestionImam() {
   }
 
   async function addImam() {
-    if (!iForm.nom.trim()) return;
+    if (!iForm.nom.trim()) { alert(tr("Remplissez le nom.")); return; }
     setSaving(true);
     if (!(await envoyerGestion(`${BASE(tenantCode!)}/imams`, { method: "POST", headers: auth(), body: JSON.stringify(iForm) }))) { setSaving(false); return; }
     setSaving(false);
@@ -139,7 +139,7 @@ export default function GestionImam() {
   }
 
   async function addPredication() {
-    if (!pForm.titre.trim()) return;
+    if (!pForm.titre.trim()) { alert(tr("Remplissez le titre.")); return; }
     setSaving(true);
     if (!(await envoyerGestion(`${BASE(tenantCode!)}/predications`, { method: "POST", headers: auth(), body: JSON.stringify(pForm) }))) { setSaving(false); return; }
     setSaving(false);
@@ -157,7 +157,7 @@ export default function GestionImam() {
   }
 
   async function addMosque() {
-    if (!mForm.nom.trim()) return;
+    if (!mForm.nom.trim()) { alert(tr("Remplissez le nom.")); return; }
     setSaving(true);
     if (!(await envoyerGestion(`${BASE(tenantCode!)}/mosques`, { method: "POST", headers: auth(), body: JSON.stringify(mForm) }))) { setSaving(false); return; }
     setSaving(false);
@@ -175,7 +175,7 @@ export default function GestionImam() {
   }
 
   async function addAnnouncement() {
-    if (!aForm.titre.trim() || !aForm.contenu.trim()) return;
+    if (!aForm.titre.trim() || !aForm.contenu.trim()) { alert(tr("Remplissez le titre et le contenu.")); return; }
     setSaving(true);
     if (!(await envoyerGestion(`${BASE(tenantCode!)}/announcements`, { method: "POST", headers: auth(), body: JSON.stringify(aForm) }))) { setSaving(false); return; }
     setSaving(false);

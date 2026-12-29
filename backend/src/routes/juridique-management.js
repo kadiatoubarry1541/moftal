@@ -16,6 +16,7 @@ import { enforceGestionAccess } from '../middleware/gestionAccessGuard.js';
 import { noterEncaissement, preparerEncaissements, tableEncaissements } from '../utils/encaissements.js';
 import { ajouterRouteRapport } from '../utils/routeRapport.js';
 import { ajouterRouteParametres } from '../utils/routeParametres.js';
+import { ajouterRoutesModifier, ajouterRoutesSupprimer } from '../utils/routeModifier.js';
 import { avecAccesEmployes, ajouterRoutesAccesEmployes } from '../utils/accesEmployes.js';
 import { prochainNumero } from '../utils/prochainNumero.js';
 
@@ -433,6 +434,21 @@ router.delete('/:tenantCode/announcements/:id', authenticate, verifyTenant, asyn
     await sequelize.query(`DELETE FROM juridique_announcements WHERE id=:id AND tenant_code=:code`, { replacements: { id: req.params.id, code: req.params.tenantCode } });
     res.json({ success: true });
   } catch (e) { res.status(500).json({ success: false, message: e.message }); }
+});
+
+// ── Modifier une fiche ──
+ajouterRoutesModifier(router, [authenticate, verifyTenant], {
+  'services': { table: 'juridique_services', colonnes: ['nom', 'categorie', 'prix', 'duree_min', 'description'], obligatoires: ['nom'] },
+  'staff': { table: 'juridique_staff', colonnes: ['nom', 'prenom', 'poste', 'telephone', 'specialite', 'salaire'], obligatoires: ['nom'] },
+  'bookings': { table: 'juridique_bookings', colonnes: ['client_nom', 'client_telephone', 'date_rdv', 'heure_rdv', 'notes'], obligatoires: ['client_nom', 'date_rdv'] },
+  'clients': { table: 'juridique_clients', colonnes: ['nom', 'telephone', 'email', 'notes'], obligatoires: ['nom'] },
+  'dossiers': { table: 'juridique_dossiers', colonnes: ['titre', 'client_nom', 'client_telephone', 'domaine', 'prochaine_etape', 'date_echeance', 'honoraires', 'notes'], obligatoires: ['titre'] },
+  'announcements': { table: 'juridique_announcements', colonnes: ['titre', 'contenu', 'type'], obligatoires: ['titre', 'contenu'] },
+});
+
+// ── Supprimer une fiche ──
+ajouterRoutesSupprimer(router, [authenticate, verifyTenant], {
+  'clients': { table: 'juridique_clients', masquer: 'is_active=false' },
 });
 
 // ── Rapport du mois (honoraires encaissés) ──

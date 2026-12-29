@@ -3,6 +3,7 @@ import { authenticate } from '../middleware/auth.js';
 import { sequelize } from '../config/database.js';
 import { enforceGestionAccess } from '../middleware/gestionAccessGuard.js';
 import { ajouterRouteRapport } from '../utils/routeRapport.js';
+import { ajouterRoutesModifier } from '../utils/routeModifier.js';
 import { avecAccesEmployes, ajouterRoutesAccesEmployes } from '../utils/accesEmployes.js';
 import { ajouterRouteParametres } from '../utils/routeParametres.js';
 
@@ -269,6 +270,30 @@ router.patch('/:tenantCode/bookings/:id', authenticate, verifyTenant, async (req
   } catch (e) { res.status(500).json({ success: false, message: e.message }); }
 });
 
+// Réservation supprimée : ses places reviennent au trajet (sauf si déjà annulée)
+router.delete('/:tenantCode/bookings/:id', authenticate, verifyTenant, async (req, res) => {
+  try {
+    const code = req.params.tenantCode;
+    const trouvee = await sequelize.transaction(async (t) => {
+      const [lignes] = await sequelize.query(
+        `DELETE FROM transport_bookings WHERE id=:id AND tenant_code=:code RETURNING statut, trip_id, places`,
+        { replacements: { id: req.params.id, code }, transaction: t }
+      );
+      const resa = lignes?.[0];
+      if (!resa) return false;
+      if (resa.trip_id && resa.statut !== 'annule') {
+        await sequelize.query(
+          `UPDATE transport_trips SET places_restantes=LEAST(places_total, places_restantes+:p) WHERE id=:id AND tenant_code=:code`,
+          { replacements: { p: +resa.places || 1, id: resa.trip_id, code }, transaction: t }
+        );
+      }
+      return true;
+    });
+    if (!trouvee) return res.status(404).json({ success: false, message: 'Réservation introuvable.' });
+    res.json({ success: true });
+  } catch (e) { res.status(500).json({ success: false, message: e.message }); }
+});
+
 // ─── ANNONCES ─────────────────────────────────────────────────────────────────
 router.get('/:tenantCode/announcements', authenticate, verifyTenant, async (req, res) => {
   try {
@@ -335,6 +360,26 @@ router.delete('/:tenantCode/deliveries/:id', authenticate, verifyTenant, async (
   } catch (e) { res.status(500).json({ success: false, message: e.message }); }
 });
 
+
+// ── Modifier une fiche ──
+ajouterRoutesModifier(router, [authenticate, verifyTenant], {
+  'vehicles': { table: 'transport_vehicles', colonnes: ['immatriculation', 'type_vehicule', 'marque', 'capacite', 'description'], obligatoires: ['immatriculation'] },
+  'drivers': { table: 'transport_drivers', colonnes: ['nom', 'prenom', 'telephone', 'permis', 'type_permis', 'salaire', 'notes'], obligatoires: ['nom'] },
+  'trips': { table: 'transport_trips', colonnes: ['lieu_depart', 'lieu_arrivee', 'date_depart', 'heure_depart', 'prix', 'places_total', 'notes'],
+    obligatoires: ['lieu_depart', 'lieu_arrivee', 'date_depart', 'places_total'],
+    // Les places déjà réservées restent réservées quand le nombre de places change
+    enPlus: { places_total: 'places_restantes=GREATEST(0, COALESCE(places_restantes,0) + CAST(:places_total AS INTEGER) - COALESCE(places_total,0))' },
+    verifier: async ({ id, code, places_total }) => {
+      if (places_total === undefined) return null;
+      const [t] = await sequelize.query('SELECT places_total - places_restantes AS prises FROM transport_trips WHERE id=:id AND tenant_code=:code',
+        { replacements: { id, code }, type: sequelize.QueryTypes.SELECT });
+      return t && +places_total < +t.prises ? `${t.prises} place(s) sont déjà réservées sur ce trajet.` : null;
+    } },
+  'bookings': { table: 'transport_bookings', colonnes: ['client_nom', 'client_telephone', 'montant', 'notes'], obligatoires: ['client_nom'] },
+  'deliveries': { table: 'transport_deliveries', colonnes: ['client_nom', 'client_telephone', 'adresse_collecte', 'adresse_livraison', 'description', 'poids', 'montant', 'notes'],
+    obligatoires: ['client_nom', 'adresse_collecte', 'adresse_livraison'] },
+  'announcements': { table: 'transport_announcements', colonnes: ['titre', 'contenu', 'type'], obligatoires: ['titre', 'contenu'] },
+});
 
 // ── Rapport du mois (recettes, dépenses, bénéfice) ──
 ajouterRouteRapport(router, [authenticate, verifyTenant], {

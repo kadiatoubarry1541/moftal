@@ -81,7 +81,7 @@ export default function GestionJournaliste() {
   useEffect(() => {
     if (!tenantCode || !tenant) return;
     if (tab === "reporters") loadReporters();
-    else if (tab === "articles") loadArticles();
+    else if (tab === "articles") { loadArticles(); loadReporters(); }
     else if (tab === "subscribers") loadSubscribers();
     else if (tab === "announcements") loadAnnouncements();
   // eslint-disable-next-line react-hooks/exhaustive-deps -- relancé seulement quand ces valeurs changent (voulu)
@@ -109,7 +109,7 @@ export default function GestionJournaliste() {
   async function loadAnnouncements() { const r = await fetch(`${BASE(tenantCode!)}/announcements`, { headers: auth() }); const d = await r.json(); if (d.success) setAnnouncements(d.announcements); }
 
   async function addReporter() {
-    if (!rForm.nom.trim()) return;
+    if (!rForm.nom.trim()) { alert(tr("Remplissez le nom.")); return; }
     setSaving(true);
     if (!(await envoyerGestion(`${BASE(tenantCode!)}/reporters`, { method: "POST", headers: auth(), body: JSON.stringify(rForm) }))) { setSaving(false); return; }
     setSaving(false); setShowAddReporter(false);
@@ -123,7 +123,7 @@ export default function GestionJournaliste() {
   }
 
   async function addArticle() {
-    if (!aForm.titre.trim()) return;
+    if (!aForm.titre.trim()) { alert(tr("Remplissez le titre.")); return; }
     setSaving(true);
     const sel = reporters.find((r) => String(r.id) === aForm.reporter_id);
     const payload = { ...aForm, reporter_nom: sel ? `${sel.nom} ${sel.prenom||""}`.trim() : aForm.reporter_nom };
@@ -143,7 +143,7 @@ export default function GestionJournaliste() {
   }
 
   async function addSubscriber() {
-    if (!sForm.nom.trim()) return;
+    if (!sForm.nom.trim()) { alert(tr("Remplissez le nom.")); return; }
     setSaving(true);
     if (!(await envoyerGestion(`${BASE(tenantCode!)}/subscribers`, { method: "POST", headers: auth(), body: JSON.stringify(sForm) }))) { setSaving(false); return; }
     setSaving(false); setShowAddSub(false);
@@ -157,7 +157,7 @@ export default function GestionJournaliste() {
   }
 
   async function addAnn() {
-    if (!annForm.titre.trim() || !annForm.contenu.trim()) return;
+    if (!annForm.titre.trim() || !annForm.contenu.trim()) { alert(tr("Remplissez le titre et le contenu.")); return; }
     setSaving(true);
     if (!(await envoyerGestion(`${BASE(tenantCode!)}/announcements`, { method: "POST", headers: auth(), body: JSON.stringify(annForm) }))) { setSaving(false); return; }
     setSaving(false); setShowAddAnn(false);

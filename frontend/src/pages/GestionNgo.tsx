@@ -83,7 +83,7 @@ export default function GestionNgo() {
     if (!tenantCode || !tenant) return;
     if (tab === "members") loadMembers();
     else if (tab === "projects") loadProjects();
-    else if (tab === "donations") loadDonations();
+    else if (tab === "donations") { loadDonations(); loadProjects(); }
     else if (tab === "announcements") loadAnnouncements();
   // eslint-disable-next-line react-hooks/exhaustive-deps -- relancé seulement quand ces valeurs changent (voulu)
   }, [tab]);
@@ -126,7 +126,7 @@ export default function GestionNgo() {
   }
 
   async function addMember() {
-    if (!mForm.nom.trim()) return;
+    if (!mForm.nom.trim()) { alert(tr("Remplissez le nom.")); return; }
     setSaving(true);
     if (!(await envoyerGestion(`${BASE(tenantCode!)}/members`, { method: "POST", headers: auth(), body: JSON.stringify(mForm) }))) { setSaving(false); return; }
     setSaving(false); setShowAddMember(false);
@@ -140,7 +140,7 @@ export default function GestionNgo() {
   }
 
   async function addProject() {
-    if (!pForm.titre.trim()) return;
+    if (!pForm.titre.trim()) { alert(tr("Remplissez le titre.")); return; }
     setSaving(true);
     if (!(await envoyerGestion(`${BASE(tenantCode!)}/projects`, { method: "POST", headers: auth(), body: JSON.stringify(pForm) }))) { setSaving(false); return; }
     setSaving(false); setShowAddProject(false);
@@ -158,7 +158,7 @@ export default function GestionNgo() {
   }
 
   async function addDonation() {
-    if (!dForm.montant) return;
+    if (!dForm.montant) { alert(tr("Remplissez le montant.")); return; }
     setSaving(true);
     const sel = projects.find((p) => String(p.id) === dForm.projet_id);
     const payload = { ...dForm, projet_titre: sel ? sel.titre : dForm.projet_titre };
@@ -174,7 +174,7 @@ export default function GestionNgo() {
   }
 
   async function addAnn() {
-    if (!aForm.titre.trim() || !aForm.contenu.trim()) return;
+    if (!aForm.titre.trim() || !aForm.contenu.trim()) { alert(tr("Remplissez le titre et le contenu.")); return; }
     setSaving(true);
     if (!(await envoyerGestion(`${BASE(tenantCode!)}/announcements`, { method: "POST", headers: auth(), body: JSON.stringify(aForm) }))) { setSaving(false); return; }
     setSaving(false); setShowAddAnn(false);

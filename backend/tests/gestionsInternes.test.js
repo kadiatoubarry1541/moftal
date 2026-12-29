@@ -41,7 +41,7 @@ test('gestions internes sur une vraie base', { skip: !process.env.TEST_DB && 'TE
   app.use(/^\/api\/[a-z]+-mgmt(?=\/|$)/, nombresGestion);
   for (const [chemin, fichier] of [['transport-mgmt', 'transport-management'], ['restaurant-mgmt', 'restaurant-management'], ['commerce-mgmt', 'commerce-management'],
     ['retailer-mgmt', 'retailer-management'], ['producer-mgmt', 'producer-management'], ['immo-mgmt', 'immo-management'], ['juridique-mgmt', 'juridique-management'],
-    ['clinic-mgmt', 'clinic-management'], ['school-mgmt', 'school-management'], ['madrasa-mgmt', 'madrasa-management'], ['mosque-mgmt', 'mosque-management'], ['reseau-mgmt', 'reseau-management'], ['commerce-public', 'commerce-public'], ['mairie-public', 'mairie-public']]) {
+    ['clinic-mgmt', 'clinic-management'], ['school-mgmt', 'school-management'], ['madrasa-mgmt', 'madrasa-management'], ['mosque-mgmt', 'mosque-management'], ['reseau-mgmt', 'reseau-management'], ['commerce-public', 'commerce-public'], ['mairie-public', 'mairie-public'], ['artisan-mgmt', 'artisan-management'], ['beauty-mgmt', 'beauty-management'], ['mairie-mgmt', 'mairie-management']]) {
     app.use(`/api/${chemin}`, (await import(`../src/routes/${fichier}.js`)).default);
   }
   const serveur = app.listen(0);
@@ -211,6 +211,46 @@ test('gestions internes sur une vraie base', { skip: !process.env.TEST_DB && 'TE
     await ok('POST', 'reseau-mgmt/cotisations', { membre_nom: 'Ali', montant: 5000 });
     const c = (await ok('GET', 'reseau-mgmt/cotisations')).cotisations[0];
     assert.equal((await appel('PUT', `reseau-mgmt/cotisations/${c.id}`, { montant: 0 })).code, 400);
+  });
+
+  await t.test('modifier et supprimer une fiche : clients, vente, réservation, champ obligatoire', async () => {
+    const dernier = async (chemin, cle) => (await ok('GET', chemin))[cle][0];
+    // Artisan : un nom ne peut pas être vidé, un prix vidé vaut 0, un client retiré disparaît
+    await ok('POST', 'artisan-mgmt/services', { nom: 'Pose', prix_base: 5000 });
+    const service = await dernier('artisan-mgmt/services', 'services');
+    const vide = await appel('PUT', `artisan-mgmt/services/${service.id}`, { nom: '' });
+    assert.deepEqual([vide.code, vide.message], [400, 'Remplissez le nom.']);
+    await ok('PUT', `artisan-mgmt/services/${service.id}`, { nom: 'Pose porte', prix_base: '' });
+    const apres = await dernier('artisan-mgmt/services', 'services');
+    assert.deepEqual([apres.nom, +apres.prix_base], ['Pose porte', 0]);
+    await ok('POST', 'beauty-mgmt/clients', { nom: 'Fanta' });
+    const cliente = await dernier('beauty-mgmt/clients', 'clients');
+    await ok('DELETE', `beauty-mgmt/clients/${cliente.id}`);
+    assert.equal((await ok('GET', 'beauty-mgmt/clients')).clients.some((c) => c.id === cliente.id), false);
+    // Vendeur : la vente supprimée rend le stock et le crédit, une seule fois
+    await ok('POST', 'retailer-mgmt/products', { nom: 'Riz supprimé', prix_vente: 100, stock: 10 });
+    const produit = async () => (await ok('GET', 'retailer-mgmt/products')).products.find((p) => p.nom === 'Riz supprimé');
+    await ok('POST', 'retailer-mgmt/clients', { nom: 'Client crédit' });
+    const client = async () => (await ok('GET', 'retailer-mgmt/clients')).clients.find((c) => c.nom === 'Client crédit');
+    await ok('POST', 'retailer-mgmt/sales', { client_nom: 'Client crédit', est_credit: true, items: [{ product_id: (await produit()).id, nom: 'Riz supprimé', prix_unitaire: 100, quantite: 3 }] });
+    assert.equal((await appel('DELETE', `retailer-mgmt/clients/${(await client()).id}`)).code, 400); // crédit à rembourser
+    const vente = (await ok('GET', 'retailer-mgmt/sales')).sales.find((v) => v.client_nom === 'Client crédit');
+    await ok('DELETE', `retailer-mgmt/sales/${vente.id}`);
+    assert.equal((await appel('DELETE', `retailer-mgmt/sales/${vente.id}`)).code, 404);
+    assert.deepEqual([+(await produit()).stock, +(await client()).credit_total], [10, 0]);
+    // Transport : les places reviennent ; on ne descend pas sous les places réservées
+    await ok('POST', 'transport-mgmt/trips', { lieu_depart: 'Boké', lieu_arrivee: 'Labé', date_depart: '2027-01-01', places_total: 10, prix: 5 });
+    const trajet = async () => (await ok('GET', 'transport-mgmt/trips')).trips.find((x) => x.lieu_depart === 'Boké');
+    await ok('POST', 'transport-mgmt/bookings', { trip_id: (await trajet()).id, client_nom: 'Bah Boké', places: 4 });
+    assert.equal((await appel('PUT', `transport-mgmt/trips/${(await trajet()).id}`, { places_total: 3 })).code, 400);
+    await ok('PUT', `transport-mgmt/trips/${(await trajet()).id}`, { places_total: 12 });
+    assert.equal((await trajet()).places_restantes, 8);
+    const resa = (await ok('GET', 'transport-mgmt/bookings')).bookings.find((b) => b.client_nom === 'Bah Boké');
+    await ok('DELETE', `transport-mgmt/bookings/${resa.id}`);
+    assert.equal((await trajet()).places_restantes, 12);
+    // Mairie : numéro de dossier court
+    const { naissance } = await ok('POST', 'mairie-mgmt/naissances', { enfant_nom: 'Bah', enfant_prenom: 'Awa', date_naissance: '2026-12-01' });
+    assert.match(naissance.numero_dossier, /^NAI-[0-9A-F]{6}-0001$/);
   });
 
   await t.test('pages publiques : ni téléphone ni e-mail', async () => {

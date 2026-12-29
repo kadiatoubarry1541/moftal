@@ -12,6 +12,7 @@ import { authenticate } from '../middleware/auth.js';
 import { sequelize } from '../config/database.js';
 import { enforceGestionAccess } from '../middleware/gestionAccessGuard.js';
 import { ajouterRouteRapport } from '../utils/routeRapport.js';
+import { ajouterRoutesModifier, ajouterRoutesSupprimer } from '../utils/routeModifier.js';
 import { avecAccesEmployes, ajouterRoutesAccesEmployes } from '../utils/accesEmployes.js';
 import { ajouterRouteParametres } from '../utils/routeParametres.js';
 
@@ -197,6 +198,37 @@ router.post('/:tenantCode/sales', authenticate, verifyTenant, async (req, res) =
   } catch (e) { res.status(500).json({ success: false, message: e.message }); }
 });
 
+// Vente supprimée : le stock revient et le crédit du client baisse, une seule fois
+router.delete('/:tenantCode/sales/:id', authenticate, verifyTenant, async (req, res) => {
+  try {
+    const code = req.params.tenantCode;
+    const trouvee = await sequelize.transaction(async (t) => {
+      const articles = await sequelize.query(
+        `SELECT product_id, quantite FROM retailer_sale_items WHERE sale_id=:id AND tenant_code=:code`,
+        { replacements: { id: req.params.id, code }, type: sequelize.QueryTypes.SELECT, transaction: t }
+      );
+      await sequelize.query(`DELETE FROM retailer_sale_items WHERE sale_id=:id AND tenant_code=:code`, { replacements: { id: req.params.id, code }, transaction: t });
+      const [lignes] = await sequelize.query(
+        `DELETE FROM retailer_sales WHERE id=:id AND tenant_code=:code RETURNING client_nom, total, est_credit`,
+        { replacements: { id: req.params.id, code }, transaction: t }
+      );
+      const vente = lignes?.[0];
+      if (!vente) return false;
+      for (const a of articles.filter((x) => x.product_id)) {
+        await sequelize.query(`UPDATE retailer_products SET stock=stock+:qte WHERE id=:pid AND tenant_code=:code`,
+          { replacements: { qte: +a.quantite || 1, pid: a.product_id, code }, transaction: t });
+      }
+      if (vente.est_credit) {
+        await sequelize.query(`UPDATE retailer_clients SET credit_total=GREATEST(0,credit_total-:m) WHERE tenant_code=:code AND nom=:nom`,
+          { replacements: { m: +vente.total || 0, code, nom: vente.client_nom }, transaction: t });
+      }
+      return true;
+    });
+    if (!trouvee) return res.status(404).json({ success: false, message: 'Vente introuvable.' });
+    res.json({ success: true });
+  } catch (e) { res.status(500).json({ success: false, message: e.message }); }
+});
+
 // ─── CLIENTS ──────────────────────────────────────────────────────────────────
 router.get('/:tenantCode/clients', authenticate, verifyTenant, async (req, res) => {
   try {
@@ -292,6 +324,23 @@ router.post('/:tenantCode/expenses', authenticate, verifyTenant, async (req, res
   } catch (e) { res.status(500).json({ success: false, message: e.message }); }
 });
 
+
+// ── Modifier une fiche ──
+ajouterRoutesModifier(router, [authenticate, verifyTenant], {
+  'clients': { table: 'retailer_clients', colonnes: ['nom', 'telephone', 'adresse'], obligatoires: ['nom'] },
+  'expenses': { table: 'retailer_expenses', colonnes: ['description', 'montant', 'categorie'], obligatoires: ['description', 'montant'] },
+});
+
+// ── Supprimer une fiche ──
+ajouterRoutesSupprimer(router, [authenticate, verifyTenant], {
+  'products': { table: 'retailer_products', masquer: 'is_active=false' },
+  'expenses': { table: 'retailer_expenses' },
+  'clients': { table: 'retailer_clients', masquer: 'is_active=false',
+    refus: async (r) => {
+      const [c] = await sequelize.query('SELECT credit_total FROM retailer_clients WHERE id=:id AND tenant_code=:code', { replacements: r, type: sequelize.QueryTypes.SELECT });
+      return +c?.credit_total > 0 ? "Ce client a encore un crédit à rembourser : encaissez-le d'abord." : null;
+    } },
+});
 
 // ── Rapport du mois (recettes, dépenses, bénéfice) ──
 ajouterRouteRapport(router, [authenticate, verifyTenant], {

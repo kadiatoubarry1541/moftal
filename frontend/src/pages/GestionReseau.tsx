@@ -4,6 +4,7 @@ import { useParams, useNavigate } from "react-router-dom";
 import { getSessionUser, isAdmin } from "../utils/auth";
 import DynamicAppManifest from "../components/DynamicAppManifest";
 import { TenantLogo, MoftalMark, TenantCodeCard } from "../components/GestionBrand";
+import ActionsFiche from "../components/ActionsFiche";
 import { goToMoftal } from "../utils/goToMoftal";
 import ParametreLangue from "../components/ParametreLangue";
 import ParametresEspacePro from "../components/ParametresEspacePro";
@@ -118,7 +119,7 @@ export default function GestionReseau() {
   }
 
   async function saveMembre() {
-    if (!mForm.nom) return;
+    if (!mForm.nom) { alert(tr("Remplissez le nom.")); return; }
     const d = await envoyerPost(`${BASE(tenantCode!)}/members`, mForm);
     if (d.success) { setShowAddMembre(false); setMForm({ nom: "", prenom: "", telephone: "", email: "", numero_h: "", role: "membre" }); loadMembres(); } else alert(tr(d.message || "Erreur : rien n'a été enregistré"));
   }
@@ -130,7 +131,7 @@ export default function GestionReseau() {
   }
 
   async function saveProjet() {
-    if (!pForm.titre) return;
+    if (!pForm.titre) { alert(tr("Remplissez le titre.")); return; }
     const d = await envoyerPost(`${BASE(tenantCode!)}/projets`, pForm);
     if (d.success) { setShowAddProjet(false); setPForm({ titre: "", description: "", responsable: "", date_debut: "", date_fin: "", statut: "en_cours" }); loadProjets(); } else alert(tr(d.message || "Erreur : rien n'a été enregistré"));
   }
@@ -147,13 +148,13 @@ export default function GestionReseau() {
   }
 
   async function saveCotisation() {
-    if (!cForm.montant) return;
+    if (!cForm.montant) { alert(tr("Remplissez le montant.")); return; }
     const d = await envoyerPost(`${BASE(tenantCode!)}/cotisations`, { ...cForm, montant: +cForm.montant });
     if (d.success) { setShowAddCot(false); setCForm({ membre_nom: "", montant: "", type_cot: "mensuelle", periode: "" }); loadCotisations(); loadDashboard(); } else alert(tr(d.message || "Erreur : rien n'a été enregistré"));
   }
 
   async function saveAnnonce() {
-    if (!aForm.titre || !aForm.contenu) return;
+    if (!aForm.titre || !aForm.contenu) { alert(tr("Remplissez le titre et le contenu.")); return; }
     const d = await envoyerPost(`${BASE(tenantCode!)}/announcements`, aForm);
     if (d.success) { setShowAddAnn(false); setAForm({ titre: "", contenu: "", type: "general" }); loadAnnonces(); } else alert(tr(d.message || "Erreur : rien n'a été enregistré"));
   }
@@ -442,7 +443,10 @@ export default function GestionReseau() {
                   <div style={{ fontWeight: 600, fontSize: 14 }}>{c.membre_nom || tr("Anonyme")}</div>
                   <div style={{ fontSize: 11, color: "#94a3b8" }}>{tr(c.type_cot)}{c.periode ? ` · ${c.periode}` : ""} · {fmtDate(c.date_paiement)}</div>
                 </div>
-                <div style={{ fontWeight: 700, color: "#1a8f1a", fontSize: 15 }}>{fmtMoney(+c.montant)}</div>
+                <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "flex-end", alignItems: "center", gap: 8 }}>
+                  <div style={{ fontWeight: 700, color: "#1a8f1a", fontSize: 15 }}>{fmtMoney(+c.montant)}</div>
+                  <ActionsFiche url={`${BASE(tenantCode!)}/cotisations/${c.id}`} fiche={c} colonnes={["membre_nom", "montant", "type_cot", "periode", "date_paiement"]} choix={{ type_cot: COT_TYPES }} couleur={BLUE} apres={() => { loadCotisations(); loadDashboard(); }} supprimer="Supprimer cette cotisation ?" />
+                </div>
               </div>
             ))}
             {cotisations.length === 0 && <div style={{ textAlign: "center", color: "#94a3b8", padding: 40 }}>{tr("Aucune cotisation enregistrée.")}</div>}

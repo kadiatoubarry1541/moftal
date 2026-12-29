@@ -9,6 +9,7 @@ import { authenticate } from '../middleware/auth.js';
 import { sequelize } from '../config/database.js';
 import { enforceGestionAccess } from '../middleware/gestionAccessGuard.js';
 import { ajouterRouteRapport } from '../utils/routeRapport.js';
+import { ajouterRoutesModifier, ajouterRoutesSupprimer } from '../utils/routeModifier.js';
 import { avecAccesEmployes, ajouterRoutesAccesEmployes } from '../utils/accesEmployes.js';
 import { ajouterRouteParametres } from '../utils/routeParametres.js';
 
@@ -177,6 +178,19 @@ router.delete('/:tenantCode/announcements/:id', authenticate, verifyTenant, asyn
   } catch (e) { res.status(500).json({ success: false, message: e.message }); }
 });
 
+
+// ── Modifier une fiche ──
+ajouterRoutesModifier(router, [authenticate, verifyTenant], {
+  'services': { table: 'artisan_services', colonnes: ['nom', 'categorie', 'prix_base', 'zone_intervention', 'description'], obligatoires: ['nom'] },
+  'interventions': { table: 'artisan_interventions', colonnes: ['titre', 'description', 'adresse', 'date_debut', 'cout_estime', 'cout_reel', 'priorite', 'notes'], obligatoires: ['titre'] },
+  'clients': { table: 'artisan_clients', colonnes: ['nom', 'telephone', 'adresse', 'email'], obligatoires: ['nom'] },
+  'announcements': { table: 'artisan_announcements', colonnes: ['titre', 'contenu', 'type'], obligatoires: ['titre', 'contenu'] },
+});
+
+// ── Supprimer une fiche ──
+ajouterRoutesSupprimer(router, [authenticate, verifyTenant], {
+  'clients': { table: 'artisan_clients', masquer: 'is_active=false' },
+});
 
 // ── Rapport du mois (recettes, dépenses, bénéfice) ──
 ajouterRouteRapport(router, [authenticate, verifyTenant], {

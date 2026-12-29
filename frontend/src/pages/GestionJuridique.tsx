@@ -6,6 +6,9 @@ import { useParams, useNavigate } from "react-router-dom";
 import { getSessionUser } from "../utils/auth";
 import DynamicAppManifest from "../components/DynamicAppManifest";
 import { TenantLogo, MoftalMark, TenantCodeCard } from "../components/GestionBrand";
+import ActionsFiche from "../components/ActionsFiche";
+import ModifierFiche from "../components/ModifierFiche";
+import { libelle } from "../utils/libelles";
 import { goToMoftal } from "../utils/goToMoftal";
 import ParametreLangue from "../components/ParametreLangue";
 import ParametresEspacePro from "../components/ParametresEspacePro";
@@ -106,6 +109,12 @@ export default function GestionJuridique() {
   // eslint-disable-next-line react-hooks/exhaustive-deps -- relancé seulement quand ces valeurs changent (voulu)
   }, [tab, tenantCode, loading]);
 
+  // Chiffres du tableau de bord, sans recharger toute la page
+  async function loadDash() {
+    const d = await fetch(`${BASE(tenantCode!)}/dashboard`, { headers: auth() }).then(r => r.json()).catch((): null => null);
+    if (d?.success) setDash(d);
+  }
+
   async function loadAll() {
     setLoading(true);
     try {
@@ -121,6 +130,9 @@ export default function GestionJuridique() {
     } catch { setError(tr("Erreur de connexion")); }
     setLoading(false);
   }
+
+  // Dossier dont on change la prochaine étape et l'échéance (date choisie dans un calendrier)
+  const [echeanceDe, setEcheanceDe] = useState<JuridiqueDossier | null>(null);
 
   async function loadServices()      { const r = await fetch(`${b(tenantCode!)}/services`,      { headers: auth() }); const d = await r.json(); if (d.success) setServices(d.services || []); }
   async function loadBookings()      { const r = await fetch(`${b(tenantCode!)}/bookings`,      { headers: auth() }); const d = await r.json(); if (d.success) setBookings(d.bookings || []); }
@@ -318,7 +330,7 @@ export default function GestionJuridique() {
                 <div><label style={{ fontSize: 12, color: "#64748b" }}>{tr("Téléphone du client")}</label><input style={inp} value={dosForm.client_telephone} onChange={e => setDosForm(f => ({ ...f, client_telephone: e.target.value }))} /></div>
                 <div><label style={{ fontSize: 12, color: "#64748b" }}>{tr("Domaine")}</label>
                   <select style={inp} value={dosForm.domaine} onChange={e => setDosForm(f => ({ ...f, domaine: e.target.value }))}>
-                    {DOMAINES.map(c => <option key={c}>{c}</option>)}
+                    {DOMAINES.map(c => <option key={c} value={c}>{libelle(tr, c)}</option>)}
                   </select>
                 </div>
                 <div><label style={{ fontSize: 12, color: "#64748b" }}>{tr("Responsable")}</label>
@@ -362,14 +374,9 @@ export default function GestionJuridique() {
                     <span style={{ background: st.bg, color: st.color, padding: "3px 10px", borderRadius: 12, fontSize: 12, fontWeight: 600, whiteSpace: "nowrap" }}>{tr(st.label)}</span>
                   </div>
                   <div style={{ display: "flex", gap: 6, marginTop: 10, flexWrap: "wrap" }}>
+                    <ActionsFiche url={`${BASE(tenantCode!)}/dossiers/${d.id}`} fiche={d} colonnes={["titre", "client_nom", "client_telephone", "domaine", "honoraires", "notes"]} choix={{ domaine: DOMAINES }} couleur={COLOR} apres={() => { loadDossiers(); loadDash(); }} />
                     {d.statut === "ouvert" && <button onClick={() => patchDossier(d.id, { statut: "en_cours" })} style={btn("#fffbeb", "#b45309")}>{tr("En cours")}</button>}
-                    {d.statut !== "clos" && <button onClick={() => {
-                      const etape = prompt(trHors("Prochaine étape :"), d.prochaine_etape || "");
-                      if (etape === null) return;
-                      const date = prompt(trHors("Date de l'échéance (AAAA-MM-JJ), vide = aucune :"), d.date_echeance ? String(d.date_echeance).slice(0, 10) : "");
-                      if (date === null) return;
-                      patchDossier(d.id, { prochaine_etape: etape, date_echeance: date });
-                    }} style={btn("#eff6ff", "#2563eb")}>{tr("⏰ Échéance")}</button>}
+                    {d.statut !== "clos" && <button onClick={() => setEcheanceDe(d)} style={btn("#eff6ff", "#2563eb")}>{tr("⏰ Échéance")}</button>}
                     {Number(d.honoraires) > 0 && d.statut !== "clos" && <button onClick={() => {
                       const v = prompt(trHors("Montant total déjà payé (GNF) :"), String(Number(d.montant_paye) || 0));
                       if (v === null || v.trim() === "" || isNaN(Number(v))) return;
@@ -400,7 +407,7 @@ export default function GestionJuridique() {
                 <div><label style={{ fontSize: 12, color: "#64748b" }}>{tr("Nom *")}</label><input style={inp} value={svcForm.nom} onChange={e => setSvcForm(f => ({ ...f, nom: e.target.value }))} placeholder={tr("Ex: Consultation juridique")} /></div>
                 <div><label style={{ fontSize: 12, color: "#64748b" }}>{tr("Domaine")}</label>
                   <select style={inp} value={svcForm.categorie} onChange={e => setSvcForm(f => ({ ...f, categorie: e.target.value }))}>
-                    {DOMAINES.map(c => <option key={c}>{c}</option>)}
+                    {DOMAINES.map(c => <option key={c} value={c}>{libelle(tr, c)}</option>)}
                   </select>
                 </div>
                 <div><label style={{ fontSize: 12, color: "#64748b" }}>{tr("Honoraires (GNF, vide = sur devis)")}</label><input style={inp} type="number" value={svcForm.prix} onChange={e => setSvcForm(f => ({ ...f, prix: e.target.value }))} /></div>
@@ -426,7 +433,10 @@ export default function GestionJuridique() {
                     <div style={{ fontWeight: 600 }}>{s.nom}</div>
                     <div style={{ fontSize: 12, color: "#64748b" }}>{s.categorie} · {s.duree_min}{" "}{tr("min")}</div>
                   </div>
-                  <button onClick={() => deleteService(s.id)} style={{ background: "none", border: "none", cursor: "pointer", color: "#dc2626", fontSize: 18 }}>🗑</button>
+                  <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
+                    <ActionsFiche url={`${BASE(tenantCode!)}/services/${s.id}`} fiche={s} colonnes={["nom", "categorie", "prix", "duree_min", "description"]} choix={{ categorie: DOMAINES }} couleur={COLOR} apres={() => { loadServices(); }} />
+                    <button onClick={() => deleteService(s.id)} style={{ background: "none", border: "none", cursor: "pointer", color: "#dc2626", fontSize: 18 }}>🗑</button>
+                  </div>
                 </div>
                 <div style={{ marginTop: 8, fontWeight: 700, color: COLOR }}>{Number(s.prix) > 0 ? fmtMoney(+s.prix) : tr("Sur devis")}</div>
                 {s.description && <div style={{ fontSize: 12, color: "#64748b", marginTop: 4 }}>{s.description}</div>}
@@ -499,6 +509,7 @@ export default function GestionJuridique() {
                       })} style={{ fontSize: 11, border: "1px solid #e2e8f0", background: "#f8fafc", borderRadius: 6, padding: "3px 8px", cursor: "pointer", fontWeight: 600 }}>{tr("🖨 Reçu")}</button>
                     </div>
                   </div>
+                  <ActionsFiche url={`${BASE(tenantCode!)}/bookings/${bk.id}`} fiche={bk} colonnes={["client_nom", "client_telephone", "date_rdv", "heure_rdv", "notes"]} couleur={COLOR} apres={() => { loadBookings(); loadDash(); }} style={{ marginTop: 8 }} />
                   {bk.statut === "en_attente" && (
                     <div style={{ display: "flex", gap: 6, marginTop: 8 }}>
                       <button onClick={() => patchBooking(bk.id, "confirme")}  style={btn("#eff6ff", "#2563eb")}>{tr("Confirmer")}</button>
@@ -533,7 +544,7 @@ export default function GestionJuridique() {
                 <div><label style={{ fontSize: 12, color: "#64748b" }}>{tr("Prénom")}</label><input style={inp} value={stForm.prenom} onChange={e => setStForm(f => ({ ...f, prenom: e.target.value }))} /></div>
                 <div><label style={{ fontSize: 12, color: "#64748b" }}>{tr("Poste")}</label>
                   <select style={inp} value={stForm.poste} onChange={e => setStForm(f => ({ ...f, poste: e.target.value }))}>
-                    {["Avocat", "Avocat associé", "Juriste", "Conseiller juridique", "Stagiaire", "Secrétaire", "Responsable"].map(p => <option key={p}>{p}</option>)}
+                    {["Avocat", "Avocat associé", "Juriste", "Conseiller juridique", "Stagiaire", "Secrétaire", "Responsable"].map(p => <option key={p} value={p}>{libelle(tr, p)}</option>)}
                   </select>
                 </div>
                 <div><label style={{ fontSize: 12, color: "#64748b" }}>{tr("Téléphone")}</label><input style={inp} value={stForm.telephone} onChange={e => setStForm(f => ({ ...f, telephone: e.target.value }))} /></div>
@@ -558,7 +569,10 @@ export default function GestionJuridique() {
                     {s.telephone && <div style={{ fontSize: 12, color: "#64748b" }}>📞 {s.telephone}</div>}
                     {+s.salaire > 0 && <div style={{ fontSize: 12, color: "#64748b", marginTop: 4 }}>{tr("Salaire:")}{" "}{fmtMoney(+s.salaire)}</div>}
                   </div>
-                  <button onClick={() => deleteStaff(s.id)} style={{ background: "none", border: "none", cursor: "pointer", color: "#dc2626", fontSize: 18 }}>🗑</button>
+                  <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
+                    <ActionsFiche url={`${BASE(tenantCode!)}/staff/${s.id}`} fiche={s} colonnes={["nom", "prenom", "poste", "telephone", "specialite", "salaire"]} choix={{ poste: ["Avocat", "Avocat associé", "Juriste", "Conseiller juridique", "Stagiaire", "Secrétaire", "Responsable"] }} couleur={COLOR} apres={() => { loadStaff(); }} />
+                    <button onClick={() => deleteStaff(s.id)} style={{ background: "none", border: "none", cursor: "pointer", color: "#dc2626", fontSize: 18 }}>🗑</button>
+                  </div>
                 </div>
               </div>
             ))}
@@ -596,6 +610,7 @@ export default function GestionJuridique() {
                 {c.telephone && <div style={{ fontSize: 13, color: "#64748b" }}>📞 {c.telephone}</div>}
                 {c.email && <div style={{ fontSize: 13, color: "#64748b" }}>✉️ {c.email}</div>}
                 {c.notes && <div style={{ fontSize: 12, color: "#64748b", marginTop: 4, fontStyle: "italic" }}>{c.notes}</div>}
+                <ActionsFiche url={`${BASE(tenantCode!)}/clients/${c.id}`} fiche={c} colonnes={["nom", "telephone", "email", "notes"]} couleur={COLOR} apres={() => { loadClients(); loadDash(); }} supprimer="Supprimer ce client ?" style={{ marginTop: 10 }} />
               </div>
             ))}
           </div>
@@ -617,7 +632,7 @@ export default function GestionJuridique() {
                 <div><label style={{ fontSize: 12, color: "#64748b" }}>{tr("Contenu *")}</label><textarea style={{ ...inp, minHeight: 80, resize: "vertical" }} value={annForm.contenu} onChange={e => setAnnForm(f => ({ ...f, contenu: e.target.value }))} /></div>
                 <div><label style={{ fontSize: 12, color: "#64748b" }}>{tr("Type")}</label>
                   <select style={inp} value={annForm.type} onChange={e => setAnnForm(f => ({ ...f, type: e.target.value }))}>
-                    {["general", "fermeture", "evenement"].map(t => <option key={t}>{t}</option>)}
+                    {["general", "fermeture", "evenement"].map(t => <option key={t} value={t}>{libelle(tr, t)}</option>)}
                   </select>
                 </div>
               </div>
@@ -632,7 +647,8 @@ export default function GestionJuridique() {
             <div key={a.id} style={{ background: "white", border: "1px solid #e2e8f0", borderRadius: 10, padding: 14, marginBottom: 10 }}>
               <div style={{ fontWeight: 600 }}>{a.titre}</div>
               <div style={{ fontSize: 13, color: "#64748b", marginTop: 4 }}>{a.contenu}</div>
-              <div style={{ fontSize: 11, color: "#94a3b8", marginTop: 6 }}>{a.type} · {fmtDate(a.created_at)}</div>
+              <div style={{ fontSize: 11, color: "#94a3b8", marginTop: 6 }}>{libelle(tr, a.type)} · {fmtDate(a.created_at)}</div>
+              <ActionsFiche url={`${BASE(tenantCode!)}/announcements/${a.id}`} fiche={a} colonnes={["titre", "contenu", "type"]} choix={{ type: ["general", "fermeture", "evenement"] }} couleur={COLOR} apres={() => { loadAnnouncements(); }} supprimer="Supprimer cette annonce ?" style={{ marginTop: 10 }} />
             </div>
           ))}
         </div>
@@ -648,6 +664,10 @@ export default function GestionJuridique() {
           <ParametreLangue />
           <ParametresEspacePro />
         </div>
+      )}
+      {echeanceDe && (
+        <ModifierFiche titre={tr("⏰ Échéance").replace("⏰ ", "")} url={`${BASE(tenantCode!)}/dossiers/${echeanceDe.id}`} item={echeanceDe} methode="PATCH"
+          colonnes={["prochaine_etape", "date_echeance"]} couleur={COLOR} onSaved={() => { loadDossiers(); loadDash(); }} onClose={() => setEcheanceDe(null)} />
       )}
     </div>
   );

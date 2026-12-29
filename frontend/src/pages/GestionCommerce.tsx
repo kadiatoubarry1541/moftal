@@ -8,6 +8,7 @@ import { useParams, useNavigate } from "react-router-dom";
 import { getSessionUser } from "../utils/auth";
 import DynamicAppManifest from "../components/DynamicAppManifest";
 import { TenantLogo, MoftalMark, TenantCodeCard } from "../components/GestionBrand";
+import { libelle } from "../utils/libelles";
 import { goToMoftal } from "../utils/goToMoftal";
 import InstallAppButton from "../components/InstallAppButton";
 import ParametresEspacePro from "../components/ParametresEspacePro";
@@ -201,7 +202,7 @@ export default function GestionCommerce() {
   function echec(d: ReponseCommerce) { alert(trHors(d?.message || "Erreur : rien n'a été enregistré.")); }
 
   async function saveSupplier() {
-    if (!supForm.nom) return;
+    if (!supForm.nom) { alert(tr("Remplissez le nom.")); return; }
     setSaving(true);
     const d = await envoyer("/suppliers", "POST", supForm);
     setSaving(false);
@@ -216,7 +217,7 @@ export default function GestionCommerce() {
     loadSuppliers();
   }
   async function savePurchase() {
-    if (!purForm.product_id || !purForm.quantite) return;
+    if (!purForm.product_id || !purForm.quantite) { alert(tr("Remplissez l'article et la quantité.")); return; }
     setSaving(true);
     const d = await envoyer("/purchases", "POST", { ...purForm, quantite: +purForm.quantite, prix_unitaire: +purForm.prix_unitaire || 0 });
     setSaving(false);
@@ -233,7 +234,7 @@ export default function GestionCommerce() {
     if (d.success) setReviews(d.reviews || []);
   }
   async function saveStaff() {
-    if (!stForm.nom) return;
+    if (!stForm.nom) { alert(tr("Remplissez le nom.")); return; }
     setSaving(true);
     const d = await envoyer(editStaff ? `/staff/${editStaff.id}` : "/staff", editStaff ? "PUT" : "POST", stForm);
     setSaving(false);
@@ -261,7 +262,7 @@ export default function GestionCommerce() {
   }
 
   async function saveProduct() {
-    if (!pForm.nom || !pForm.prix_vente) return;
+    if (!pForm.nom || !pForm.prix_vente) { alert(tr("Remplissez le nom et le prix de vente.")); return; }
     setSaving(true);
     const d = await envoyer(editProduct ? `/products/${editProduct.id}` : "/products", editProduct ? "PUT" : "POST",
       { ...pForm, prix_vente: +pForm.prix_vente, prix_achat: +pForm.prix_achat || 0, stock: +pForm.stock || 0, stock_min: +pForm.stock_min || 0 });
@@ -280,7 +281,7 @@ export default function GestionCommerce() {
   }
   async function saveSale() {
     const items = sForm.items.filter(i => i.nom && i.prix_unitaire);
-    if (!items.length) return;
+    if (!items.length) { alert(tr("Ajoutez au moins un article")); return; }
     // Vente à crédit : il faut savoir à qui
     if (sForm.est_credit && !sForm.client_nom.trim()) { alert(tr("Indiquez le nom du client pour une vente à crédit.")); return; }
     setSaving(true);
@@ -309,7 +310,7 @@ export default function GestionCommerce() {
     setBarcodeInput("");
   }
   async function saveClient() {
-    if (!cForm.nom) return;
+    if (!cForm.nom) { alert(tr("Remplissez le nom.")); return; }
     setSaving(true);
     const d = await envoyer("/clients", "POST", cForm);
     setSaving(false);
@@ -326,7 +327,7 @@ export default function GestionCommerce() {
     loadClients();
   }
   async function saveExpense() {
-    if (!eForm.description || !eForm.montant) return;
+    if (!eForm.description || !eForm.montant) { alert(tr("Remplissez la description et le montant.")); return; }
     setSaving(true);
     const d = await envoyer(editExpense ? `/expenses/${editExpense.id}` : "/expenses", editExpense ? "PUT" : "POST", eForm);
     setSaving(false);
@@ -368,7 +369,7 @@ export default function GestionCommerce() {
     if (d.success) setMovements(d.movements || []);
   }
   async function saveClientEdit() {
-    if (!editClient?.nom) return;
+    if (!editClient?.nom) { alert(tr("Remplissez le nom.")); return; }
     setSaving(true);
     const d = await envoyer(`/clients/${editClient.id}`, "PUT", editClient);
     setSaving(false);
@@ -393,7 +394,7 @@ export default function GestionCommerce() {
       titre: "Reçu de vente", numero: s.id, date: s.date_vente, etablissement: tenant || {}, couleur: COLOR,
       client: s.client_nom || "Client",
       lignes: (s.items || []).map((i) => ({ libelle: i.nom, quantite: i.quantite, prixUnitaire: i.prix_unitaire, montant: +i.prix_unitaire * +i.quantite })),
-      remise: s.remise, total: s.total, paye: s.montant_recu, modePaiement: s.est_credit ? `${s.type_paiement} (${tr("crédit")})` : s.type_paiement,
+      remise: s.remise, total: s.total, paye: s.montant_recu, modePaiement: s.est_credit ? `${libelle(tr, s.type_paiement)} (${tr("crédit")})` : libelle(tr, s.type_paiement),
     });
   }
   // Logo converti en PNG 512 px : s'affiche partout et sert d'icône d'application
@@ -518,7 +519,7 @@ export default function GestionCommerce() {
                 <div key={s.id} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "8px 0", borderBottom: "1px solid #f8fafc" }}>
                   <div>
                     <div style={{ fontWeight: 600, fontSize: 13 }}>{s.client_nom || "Client"}</div>
-                    <div style={{ fontSize: 11, color: "#94a3b8" }}>{fmtDate(s.date_vente)} · {s.type_paiement}</div>
+                    <div style={{ fontSize: 11, color: "#94a3b8" }}>{fmtDate(s.date_vente)} · {libelle(tr, s.type_paiement)}</div>
                   </div>
                   <div style={{ fontWeight: 700, color: s.est_credit ? "#ef4444" : "#22a722", fontSize: 14 }}>{fmtMoney(s.total)}</div>
                 </div>
@@ -653,7 +654,7 @@ export default function GestionCommerce() {
                 <div>
                   <label style={labelStyle}>{tr("Mode de paiement")}</label>
                   <select value={sForm.type_paiement} onChange={e => setSForm(f => ({ ...f, type_paiement: e.target.value }))} style={{ ...inputStyle, width: "100%" }}>
-                    {["especes", "orange_money", "mobile_money", "virement", "credit"].map(m => <option key={m} value={m}>{m}</option>)}
+                    {["especes", "orange_money", "mobile_money", "virement", "credit"].map(m => <option key={m} value={m}>{libelle(tr, m)}</option>)}
                   </select>
                 </div>
               </div>
@@ -714,7 +715,7 @@ export default function GestionCommerce() {
               <div key={s.id} style={{ background: s.annulee ? "#f8fafc" : "white", opacity: s.annulee ? 0.6 : 1, borderRadius: 10, padding: "14px 16px", border: `1px solid ${s.est_credit && !s.annulee ? "#fca5a5" : "#f1f5f9"}`, display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
                 <div>
                   <div style={{ fontWeight: 700, fontSize: 14 }}>{s.client_nom || "Client"} {s.annulee && <span style={{ fontSize: 11, color: "#ef4444", fontWeight: 600 }}>{tr("· Annulée")}</span>}</div>
-                  <div style={{ fontSize: 11, color: "#94a3b8" }}>{fmtDate(s.date_vente)} · {s.type_paiement}</div>
+                  <div style={{ fontSize: 11, color: "#94a3b8" }}>{fmtDate(s.date_vente)} · {libelle(tr, s.type_paiement)}</div>
                 </div>
                 <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
                   <div style={{ textAlign: "right" }}>
@@ -840,7 +841,7 @@ export default function GestionCommerce() {
                 <div>
                   <label style={labelStyle}>{tr("Catégorie")}</label>
                   <select value={eForm.categorie} onChange={e => setEForm(f => ({ ...f, categorie: e.target.value }))} style={{ ...inputStyle, width: "100%" }}>
-                    {CATS_EXP.map(c => <option key={c} value={c}>{c}</option>)}
+                    {CATS_EXP.map(c => <option key={c} value={c}>{libelle(tr, c)}</option>)}
                   </select>
                 </div>
               </div>
@@ -990,7 +991,7 @@ export default function GestionCommerce() {
                 <div>
                   <label style={labelStyle}>{tr("Rôle")}</label>
                   <select value={stForm.role} onChange={e => setStForm(f => ({ ...f, role: e.target.value }))} style={{ ...inputStyle, width: "100%" }}>
-                    {ROLES_STAFF.map(r => <option key={r} value={r}>{r}</option>)}
+                    {ROLES_STAFF.map(r => <option key={r} value={r}>{libelle(tr, r)}</option>)}
                   </select>
                 </div>
                 <div>

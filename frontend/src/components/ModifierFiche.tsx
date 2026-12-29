@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { envoyerGestion } from "../utils/envoyerGestion";
 import { useTraduction } from "../i18n/traduction";
+import { libelle } from "../utils/libelles";
 
 // Fenêtre « Modifier » commune aux gestions internes : reprend la fiche,
 // laisse corriger chaque champ modifiable et l'enregistre sur le serveur
@@ -22,11 +23,23 @@ const LIBELLES: Record<string, string> = {
   niveau_coran: "Niveau (Coran)", telephone_parent: "Téléphone du parent", rang: "Rang", sourate: "Sourate",
   date_pred: "Date", type_pred: "Type", imam_nom: "Imam", mosquee: "Mosquée", nom_mosquee: "Mosquée",
   ville: "Ville", reporter_nom: "Journaliste",
+  prix: "Prix (GNF)", prix_base: "Prix de base (GNF)", prix_unitaire: "Prix unitaire (GNF)", duree_min: "Durée (minutes)", salaire: "Salaire (GNF)",
+  zone_intervention: "Zone d'intervention", cout_estime: "Coût estimé (GNF)", cout_reel: "Coût réel (GNF)", priorite: "Priorité",
+  client_telephone: "Téléphone du client", date_rdv: "Date du rendez-vous", heure_rdv: "Heure", quantite: "Quantité", quantite_prevue: "Quantité prévue",
+  date_fin_prevue: "Fin prévue", date_livraison_prevue: "Livraison prévue", prochaine_etape: "Prochaine étape", date_echeance: "Date de l'échéance",
+  honoraires: "Honoraires (GNF)", immatriculation: "Immatriculation", type_vehicule: "Type de véhicule", marque: "Marque", capacite: "Capacité",
+  permis: "N° de permis", type_permis: "Catégorie de permis", lieu_depart: "Départ", lieu_arrivee: "Arrivée", date_depart: "Date de départ",
+  heure_depart: "Heure de départ", places_total: "Nombre de places", adresse_collecte: "Adresse de collecte", adresse_livraison: "Adresse de livraison",
+  poids: "Poids (kg)", type_bien: "Type de bien", surface: "Surface (m²)", nb_pieces: "Nombre de pièces", loyer_mensuel: "Loyer / prix (GNF)",
+  charges: "Charges (GNF)", cni: "N° de pièce d'identité", date_entree: "Date d'entrée", loyer: "Loyer (GNF)", caution: "Caution (GNF)",
+  mois_concerne: "Mois concerné", type_paiement: "Mode de paiement", type_intervention: "Type d'intervention", numero: "Numéro", service: "Service",
 };
 
-function typeChamp(c: string): "number" | "date" | "textarea" | "text" {
+function typeChamp(c: string): "number" | "date" | "time" | "month" | "textarea" | "text" {
+  if (c.startsWith("heure")) return "time";
+  if (c === "mois_concerne") return "month";
   if (c.startsWith("date")) return "date";
-  if (/^(montant|budget|prix|stock|rang)/.test(c)) return "number";
+  if (/^(montant|budget|prix|stock|rang|salaire|cout|loyer|caution|charges|honoraires|quantite|capacite|places|surface|nb_pieces|poids|duree)/.test(c)) return "number";
   if (/^(contenu|description|resume|notes)$/.test(c)) return "textarea";
   return "text";
 }
@@ -43,9 +56,13 @@ export interface EditionFiche {
   colonnes: string[];
   /** Reçoit la fiche modifiée : ses champs d'avant, remplacés par ceux saisis */
   onSaved: (item: Fiche) => void;
+  /** Champs à choisir dans une liste (valeurs enregistrées) */
+  choix?: Record<string, string[]>;
+  /** PATCH : pour les changements permis aussi aux employés à accès limité */
+  methode?: "PUT" | "PATCH";
 }
 
-export default function ModifierFiche({ titre, url, item, colonnes, couleur = "#1a8f1a", onClose, onSaved }: EditionFiche & {
+export default function ModifierFiche({ titre, url, item, colonnes, choix = {}, methode = "PUT", couleur = "#1a8f1a", onClose, onSaved }: EditionFiche & {
   couleur?: string;
   onClose: () => void;
 }) {
@@ -56,6 +73,9 @@ export default function ModifierFiche({ titre, url, item, colonnes, couleur = "#
     Object.fromEntries(champs.map(c => {
       const v = (item as Fiche)[c];
       if (typeChamp(c) === "date" && v) return [c, String(v).slice(0, 10)];
+      if (typeChamp(c) === "time" && v) return [c, String(v).slice(0, 5)];
+      // Montants lus en base : « 5000.00 » s'affiche « 5000 »
+      if (typeChamp(c) === "number" && v !== null && v !== undefined && v !== "" && Number.isFinite(Number(v))) return [c, Number(v)];
       return [c, typeof v === "number" ? v : String(v ?? "")];
     })));
   const [saving, setSaving] = useState(false);
@@ -64,7 +84,7 @@ export default function ModifierFiche({ titre, url, item, colonnes, couleur = "#
     setSaving(true);
     const token = localStorage.getItem("token");
     const ok = await envoyerGestion(url, {
-      method: "PUT",
+      method: methode,
       headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
       body: JSON.stringify(form),
     });
@@ -81,7 +101,12 @@ export default function ModifierFiche({ titre, url, item, colonnes, couleur = "#
         {champs.map(c => (
           <label key={c} style={{ display: "block", marginBottom: 10 }}>
             <span style={{ display: "block", fontSize: 12, fontWeight: 600, color: "#475569", marginBottom: 4 }}>{LIBELLES[c] ? tr(LIBELLES[c]) : c}</span>
-            {typeChamp(c) === "textarea" ? (
+            {choix[c] ? (
+              <select value={form[c]} onChange={e => setForm(f => ({ ...f, [c]: e.target.value }))} style={inp}>
+                {/* La valeur déjà enregistrée reste proposée, même hors de la liste */}
+                {[...new Set([String(form[c]), ...choix[c]])].map(v => <option key={v} value={v}>{v ? libelle(tr, v) : "—"}</option>)}
+              </select>
+            ) : typeChamp(c) === "textarea" ? (
               <textarea value={form[c]} onChange={e => setForm(f => ({ ...f, [c]: e.target.value }))} rows={3} style={{ ...inp, resize: "vertical" }} />
             ) : (
               <input type={typeChamp(c)} value={form[c]} onChange={e => setForm(f => ({ ...f, [c]: e.target.value }))} style={inp} />

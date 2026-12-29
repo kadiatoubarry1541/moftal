@@ -2507,6 +2507,9 @@ async function initAllTables() {
       { code: 'DEMO-REF-TRANS', type: 'transport',       name: 'Transport Référence Admin' },
       { code: 'DEMO-REF-MAIR',  type: 'mairie',          name: 'Mairie Référence Admin' },
       { code: 'DEMO-REF-JURI',  type: 'lawyer',          name: 'Cabinet Juridique Référence Admin' },
+      { code: 'DEMO-REF-PROD',  type: 'producer',        name: 'Production Référence Admin' },
+      { code: 'DEMO-REF-BEAU',  type: 'beauty',          name: 'Beauté Référence Admin' },
+      { code: 'DEMO-REF-ARTI',  type: 'artisan',         name: 'Artisan Référence Admin' },
     ];
     for (const t of DEMO_TENANTS) {
       await sequelize.query(
