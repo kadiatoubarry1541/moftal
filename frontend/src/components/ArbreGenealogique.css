@@ -136,16 +136,6 @@
   line-height: 1;
 }
 
-/* Zoom dans le rectangle bleu (écran court) : sur la ligne « membres · + Ajouter » */
-.tree-progress .arbre-zoom { margin: 0; }
-.tree-progress .arbre-zoom > button { height: 24px; padding: 0 9px; }
-@media (max-width: 359px) {
-  .tree-progress .arbre-zoom > button { padding: 0 6px; font-size: 0.68rem; }
-  .tree-progress-ligne:has(.arbre-zoom) { flex-wrap: nowrap; gap: 6px; }
-  .tree-progress-ligne:has(.arbre-zoom) .tree-progress-nombre { font-size: 0.8rem; }
-  .tree-progress-ligne:has(.arbre-zoom) .tree-progress-ajouter { font-size: 0.7rem; padding: 2px 7px; }
-}
-
 /* Écran court : dessin et nom côte à côte, pour laisser l'arbre visible */
 @media (max-height: 735px) {
   .tree-progress .view-controls-accueil .view-btn { flex-direction: row; gap: 4px; }

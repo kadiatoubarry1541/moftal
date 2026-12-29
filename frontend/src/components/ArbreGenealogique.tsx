@@ -79,9 +79,6 @@ interface ArbreGenealogiqueProps {
   vue?: 'accueil' | 'complet'
 }
 
-/** Écran court tenu debout (petit téléphone, ou barres du navigateur affichées) */
-const ECRAN_COURT = '(max-height: 790px) and (min-height: 501px) and (max-width: 1023px)'
-
 /** Case encore vide : le titre suffit, on n'écrit pas « Père » une deuxième fois */
 const prenomConnu = (prenom?: string) => (!prenom || /^(Grand-)?(père|mère)$/i.test(prenom.trim()) ? '' : prenom)
 
@@ -137,15 +134,6 @@ export function ArbreGenealogique({ userData, cercleCounts, treeHidden = [], onT
   // Conteneur de l'arbre : l'arbre est toujours centré à l'écran
   const arbreScrollRef = useRef<HTMLDivElement>(null)
   const [showZoomMenu, setShowZoomMenu] = useState(false)
-  // Téléphone à écran court : le bouton Zoom passe dans le rectangle bleu, sa ligne va à l'arbre
-  const [ecranCourt, setEcranCourt] = useState(() => window.matchMedia(ECRAN_COURT).matches)
-  useEffect(() => {
-    const mq = window.matchMedia(ECRAN_COURT)
-    const suivre = () => setEcranCourt(mq.matches)
-    mq.addEventListener('change', suivre)
-    return () => mq.removeEventListener('change', suivre)
-  }, [])
-  const zoomDansEntete = vue === 'accueil' && ecranCourt
   const zoomMenuRef = useRef<HTMLDivElement>(null)
 
   useLayoutEffect(() => {
@@ -179,10 +167,10 @@ export function ArbreGenealogique({ userData, cercleCounts, treeHidden = [], onT
       const dispo = accueil && annonce && marges
         ? accueil.clientHeight - parseFloat(marges.paddingTop) - parseFloat(marges.paddingBottom) - boutons - ((annonce.firstElementChild as HTMLElement | null)?.offsetHeight ?? 0)
         : zone ? zone.clientHeight : window.innerHeight
-      // L'arbre entier reste visible, même sur un écran très court
+      // Les cases rétrécissent pour que l'arbre entier reste visible, même sur un écran très court
       const hauteur = window.innerHeight <= 500 && window.innerWidth > window.innerHeight
         ? Math.max(180, window.innerHeight - 110) // téléphone couché : la page défile
-        : Math.max(110, dispo - haut - 2)
+        : Math.max(60, dispo - haut - 2)
       setPlace(p => (Math.abs(p.largeur - largeur) < 1 && Math.abs(p.hauteur - hauteur) < 1 ? p : { largeur, hauteur }))
     }
     mesurer()
@@ -197,7 +185,7 @@ export function ArbreGenealogique({ userData, cercleCounts, treeHidden = [], onT
       if (annonce) ro.observe(annonce)
     }
     return () => ro.disconnect()
-  }, [vue, ecranCourt])
+  }, [vue])
 
   // Arbre plus large que l'écran : la vue se place sur ma case « VOUS »
   // (sinon au milieu), jamais collée à gauche
@@ -1092,66 +1080,6 @@ export function ArbreGenealogique({ userData, cercleCounts, treeHidden = [], onT
   const couleurNumero = (m: { numeroH?: string; isDeceased?: boolean } | null | undefined, defaut: string) =>
     (estDefunt(m) ? ROUGE_DEFUNT : defaut)
 
-  const boutonZoom = (
-      <div ref={zoomMenuRef} className="arbre-zoom relative flex items-center justify-end mb-1">
-        <button
-          type="button"
-          onClick={() => setShowZoomMenu(v => !v)}
-          aria-label={tr("Zoom")}
-          className="no-touch-target shrink-0 h-7 px-3 rounded-full border border-gray-200 bg-white text-xs font-semibold text-gray-900 shadow-sm active:bg-gray-50"
-        >
-          {zoomDansEntete ? `🔍 ${Math.round(zoom * 100)}%` : `${tr("🔍 Zoom (")}${Math.round(zoom * 100)}%)`}
-        </button>
-        {showZoomMenu && (
-          <div style={{ maxWidth: "none" }} className="absolute right-0 top-8 z-20 w-max text-left flex flex-col gap-2 p-2 rounded-xl border border-gray-200 bg-white shadow-lg">
-            <div className="flex items-center justify-between gap-2 px-1">
-              <span className="text-[11px] font-bold text-gray-400 uppercase">{tr("Zoom")}</span>
-              <button
-                type="button"
-                onClick={() => setShowZoomMenu(false)}
-                aria-label={tr("Fermer")}
-                className="w-6 h-6 flex items-center justify-center rounded-full text-gray-400 hover:bg-gray-100 hover:text-gray-600 text-sm leading-none"
-              >✕</button>
-            </div>
-            <div className="inline-flex items-center rounded-full border border-gray-200 overflow-hidden shrink-0">
-              <button
-                type="button"
-                onClick={() => setZoom(z => Math.max(0.25, +(z - 0.1).toFixed(1)))}
-                className="w-9 h-9 shrink-0 flex items-center justify-center text-gray-600 font-bold text-lg leading-none active:bg-gray-100"
-              >−</button>
-              <span className="px-2 min-w-[44px] shrink-0 text-center text-xs font-bold text-gray-700">{Math.round(zoom * 100)}%</span>
-              <button
-                type="button"
-                onClick={() => setZoom(z => Math.min(2.0, +(z + 0.1).toFixed(1)))}
-                className="w-9 h-9 shrink-0 flex items-center justify-center text-emerald-600 font-bold text-lg leading-none active:bg-gray-100"
-              >+</button>
-            </div>
-            {!reduit && <button
-              type="button"
-              onClick={() => setZoom(1.0)}
-              className="shrink-0 h-9 px-3 rounded-full border border-gray-200 bg-white text-xs font-semibold text-gray-600 shadow-sm active:bg-gray-50"
-            >{tr("↺ Normal")}</button>}
-            <button
-              type="button"
-              onClick={() => setZoom(zoomDepart)}
-              className="shrink-0 h-9 px-3 rounded-full border border-blue-200 bg-blue-50 text-xs font-semibold text-blue-700 shadow-sm active:bg-blue-100"
-            >{tr("🔍 Vue globale")}</button>
-            {filtres && (
-              <>
-                <span className="text-[11px] font-bold text-gray-400 uppercase px-1 pt-1">{tr("Afficher")}</span>
-                {filtres.options.map(o => (
-                  <button key={o.cle} type="button" onClick={() => { filtres.onChange(o.cle); setShowZoomMenu(false) }}
-                    className={`shrink-0 h-9 px-3 rounded-full border text-xs font-semibold shadow-sm text-left ${filtres.valeur === o.cle ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-white text-gray-600 border-gray-200 active:bg-gray-50'}`}>
-                    {filtres.valeur === o.cle ? '✓ ' : ''}{tr(o.libelle)}
-                  </button>
-                ))}
-              </>
-            )}
-          </div>
-        )}
-      </div>
-  )
-
   return (
     <div className={`arbre-genealogique${vue === 'accueil' ? ' arbre-genealogique-accueil' : ''}`}>
 
@@ -1297,7 +1225,6 @@ export function ArbreGenealogique({ userData, cercleCounts, treeHidden = [], onT
                 {tr("+ Ajouter")}
               </button>
             </span>
-            {zoomDansEntete && boutonZoom}
           </div>
 
           {vue === 'accueil' && (
@@ -1446,8 +1373,63 @@ export function ArbreGenealogique({ userData, cercleCounts, treeHidden = [], onT
 
       {/* Vue arbre généalogique : couleurs par genre, dates, boutons "+" */}
 
-      {/* ── Zoom : au-dessus de l'arbre, à droite (écran court : à côté de « + Ajouter ») ── */}
-      {!zoomDansEntete && boutonZoom}
+      {/* ── Zoom : au-dessus de l'arbre, à droite ── */}
+      <div ref={zoomMenuRef} className="arbre-zoom relative flex items-center justify-end mb-1">
+        <button
+          type="button"
+          onClick={() => setShowZoomMenu(v => !v)}
+          className="no-touch-target shrink-0 h-7 px-3 rounded-full border border-gray-200 bg-white text-xs font-semibold text-gray-900 shadow-sm active:bg-gray-50"
+        >
+          {tr("🔍 Zoom (")}{Math.round(zoom * 100)}%)
+        </button>
+        {showZoomMenu && (
+          <div className="absolute right-0 top-8 z-20 text-left flex flex-col gap-2 p-2 rounded-xl border border-gray-200 bg-white shadow-lg">
+            <div className="flex items-center justify-between gap-2 px-1">
+              <span className="text-[11px] font-bold text-gray-400 uppercase">{tr("Zoom")}</span>
+              <button
+                type="button"
+                onClick={() => setShowZoomMenu(false)}
+                aria-label={tr("Fermer")}
+                className="w-6 h-6 flex items-center justify-center rounded-full text-gray-400 hover:bg-gray-100 hover:text-gray-600 text-sm leading-none"
+              >✕</button>
+            </div>
+            <div className="inline-flex items-center rounded-full border border-gray-200 overflow-hidden shrink-0">
+              <button
+                type="button"
+                onClick={() => setZoom(z => Math.max(0.25, +(z - 0.1).toFixed(1)))}
+                className="w-9 h-9 shrink-0 flex items-center justify-center text-gray-600 font-bold text-lg leading-none active:bg-gray-100"
+              >−</button>
+              <span className="px-2 min-w-[44px] shrink-0 text-center text-xs font-bold text-gray-700">{Math.round(zoom * 100)}%</span>
+              <button
+                type="button"
+                onClick={() => setZoom(z => Math.min(2.0, +(z + 0.1).toFixed(1)))}
+                className="w-9 h-9 shrink-0 flex items-center justify-center text-emerald-600 font-bold text-lg leading-none active:bg-gray-100"
+              >+</button>
+            </div>
+            {!reduit && <button
+              type="button"
+              onClick={() => setZoom(1.0)}
+              className="shrink-0 h-9 px-3 rounded-full border border-gray-200 bg-white text-xs font-semibold text-gray-600 shadow-sm active:bg-gray-50"
+            >{tr("↺ Normal")}</button>}
+            <button
+              type="button"
+              onClick={() => setZoom(zoomDepart)}
+              className="shrink-0 h-9 px-3 rounded-full border border-blue-200 bg-blue-50 text-xs font-semibold text-blue-700 shadow-sm active:bg-blue-100"
+            >{tr("🔍 Vue globale")}</button>
+            {filtres && (
+              <>
+                <span className="text-[11px] font-bold text-gray-400 uppercase px-1 pt-1">{tr("Afficher")}</span>
+                {filtres.options.map(o => (
+                  <button key={o.cle} type="button" onClick={() => { filtres.onChange(o.cle); setShowZoomMenu(false) }}
+                    className={`shrink-0 h-9 px-3 rounded-full border text-xs font-semibold shadow-sm text-left ${filtres.valeur === o.cle ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-white text-gray-600 border-gray-200 active:bg-gray-50'}`}>
+                    {filtres.valeur === o.cle ? '✓ ' : ''}{tr(o.libelle)}
+                  </button>
+                ))}
+              </>
+            )}
+          </div>
+        )}
+      </div>
 
       <div ref={arbreScrollRef} className={`tree-view-horizontal${reduit ? ' tree-view-accueil' : ''}`} style={{ overflowX: 'auto', overflowY: 'auto', maxHeight: '78vh' }}>
        {(() => {
