@@ -524,7 +524,7 @@ app.use('/api/professionals', professionalRoutes);
 app.use('/api/invitations-pro', invitationsProRoutes);
 app.use('/api/pro-vitrine',   proVitrineRoutes);
 app.use('/api/pro-members',   proMembersRoutes);
-app.use(/^\/api\/[a-z]+-mgmt/, nomsVides);
+app.use(/^\/api\/[a-z]+-mgmt/i, nomsVides);
 app.use('/api/clinic-mgmt',   clinicMgmtRoutes);
 app.use('/api/mairie-mgmt',   mairieMgmtRoutes);
 app.use('/api/mairie-public', mairePublicRoutes);
