@@ -118,3 +118,19 @@ Si vous avez accidentellement commité des secrets dans Git :
 - [OWASP Top 10](https://owasp.org/www-project-top-ten/)
 - [Node.js Security Best Practices](https://nodejs.org/en/docs/guides/security/)
 - [Express.js Security Best Practices](https://expressjs.com/en/advanced/best-practice-security.html)
+
+## 🔐 Double authentification de l'administrateur
+
+- **Activer** : Admin → Outils → « Double authentification ». Le mot de passe, puis un code
+  à 6 chiffres donné par une application d'authentification du téléphone.
+- **Codes de secours** : 10 codes à usage unique, montrés une seule fois. Les noter sur papier.
+- **Téléphone et codes perdus** : sur le serveur, dans `backend/`,
+  `node scripts/desactiver-double-auth.mjs "<NuméroH>"`. Ou, dans la console de la base :
+  `DELETE FROM double_auth WHERE numero_h = '<NuméroH>';`
+- **`JWT_SECRET` changé** : les codes du téléphone ne marchent plus. Se connecter avec un code de
+  secours, puis désactiver (avec un autre code de secours) et réactiver.
+
+## 🔑 Mots de passe
+
+8 caractères au moins ; refusés s'ils sont faciles à deviner ou identiques au téléphone, à l'e-mail
+ou au nom (`backend/src/utils/motDePasse.js`). Les anciens mots de passe marchent toujours.

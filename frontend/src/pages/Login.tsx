@@ -1,3 +1,4 @@
+import { refusMotDePasse } from "../utils/motDePasse";
 import { trHors } from "../i18n/traduction";
 import { useTraduction } from "../i18n/traduction";
 import { useState, useEffect } from 'react'
@@ -26,6 +27,9 @@ export function Login() {
   const [confirmation, setConfirmation] = useState('')
   // Code à 6 chiffres remis par l'établissement qui a ajouté la personne
   const [codePremiere, setCodePremiere] = useState('')
+  // Administrateur avec la double authentification : code demandé après le mot de passe
+  const [double, setDouble] = useState(false)
+  const [codeDouble, setCodeDouble] = useState('')
   const navigate = useNavigate()
   const location = useLocation()
   const { t } = useI18n()
@@ -76,7 +80,8 @@ export function Login() {
   }
 
   const choisirMotDePasse = async () => {
-    if (password.length < 6) { setError(tr("Le mot de passe doit contenir au moins 6 caractères.")); return }
+    const refus = refusMotDePasse(password)
+    if (refus) { setError(trHors(refus)); return }
     if (password !== confirmation) { setError(tr("Les mots de passe ne correspondent pas.")); return }
     if (!/^[0-9]{6}$/.test(codePremiere.replace(/\s+/g, ''))) { setError(tr("Saisissez le code de première connexion (6 chiffres) que l'établissement vous a donné.")); return }
     const r = await fetch(`${config.API_BASE_URL}/auth/premiere-connexion`, {
@@ -132,12 +137,17 @@ export function Login() {
       setLoading(true)
       const slowTimer = setTimeout(() => setSlowServer(true), 8000)
 
-      const result = await api.login(numeroH, password)
+      const result = await api.login(numeroH, password, double ? codeDouble.trim() : '')
       clearTimeout(slowTimer)
       setSlowServer(false)
 
       if (result?.success) {
         allerApresConnexion()
+      } else if (result?.code === 'DOUBLE_AUTH') {
+        setDouble(true)
+      } else if (result?.code?.startsWith('DOUBLE_AUTH')) {
+        setCodeDouble('')
+        setError(trHors(result.message || ''))
       } else if (result?.networkError) {
         setIsNetworkError(true)
         setError(trHors(result.message || 'Serveur inaccessible. Réessayez dans quelques instants.'))
@@ -184,7 +194,7 @@ export function Login() {
               <label>{t('login.numeroh')}</label>
               <input 
                 value={numeroH} 
-                onChange={(e)=>{ setNumeroH(e.target.value); setPremiere(false) }} 
+                onChange={(e)=>{ setNumeroH(e.target.value); setPremiere(false); setDouble(false); setCodeDouble('') }} 
                 onKeyPress={(e) => e.key === 'Enter' && onSubmit()}
                 placeholder={tr("Téléphone, e-mail ou NuméroH")}
                 autoFocus
@@ -227,7 +237,7 @@ export function Login() {
         {premiere && (
           <div className="stack">
             <div className="bg-emerald-50 dark:bg-emerald-900/20 border border-emerald-200 dark:border-emerald-800 text-emerald-800 dark:text-emerald-200 px-3 py-2.5 rounded-lg text-sm">
-              <b>{tr("Première connexion.")}</b>{" "}{tr("Vous avez été ajouté(e) par un établissement : saisissez le code à 6 chiffres qu'il vous a donné, puis choisissez votre mot de passe (au moins 6 caractères). Ensuite, vous vous connecterez toujours avec ce téléphone / cet e-mail et ce mot de passe.")}
+              <b>{tr("Première connexion.")}</b>{" "}{tr("Vous avez été ajouté(e) par un établissement : saisissez le code à 6 chiffres qu'il vous a donné, puis choisissez votre mot de passe (au moins 8 caractères). Ensuite, vous vous connecterez toujours avec ce téléphone / cet e-mail et ce mot de passe.")}
             </div>
             <div className="field">
               <label>{tr("Code de première connexion")}</label>
@@ -240,6 +250,14 @@ export function Login() {
               <input type={showPassword ? 'text' : 'password'} value={confirmation} onChange={(e)=>setConfirmation(e.target.value)}
                 onKeyPress={(e) => e.key === 'Enter' && onSubmit()} autoComplete="new-password" />
             </div>
+          </div>
+        )}
+        {double && (
+          <div className="field">
+            <label htmlFor="code-double">{tr("Code à 6 chiffres ou code de secours")}</label>
+            <input id="code-double" autoFocus autoComplete="one-time-code" maxLength={12} value={codeDouble}
+              onChange={(e) => setCodeDouble(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && onSubmit()} className="w-full" />
+            <p className="text-xs text-gray-500 mt-1">{tr("Saisissez le code à 6 chiffres de votre application, ou un code de secours.")}</p>
           </div>
         )}
         {successMessage && (

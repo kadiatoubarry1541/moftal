@@ -27,7 +27,7 @@ test('favoris des Services enregistrés en base', { skip: !process.env.TEST_DB &
     return { status: r.status, d: await r.json().catch(() => ({})) };
   };
 
-  const jeton = (await appel('POST', '/register-quick', { corps: { telephone: tel, password: 'motdepasse1' } })).d.token;
+  const jeton = (await appel('POST', '/register-quick', { corps: { telephone: tel, password: 'Fouta-Djalon1' } })).d.token;
 
   // Jamais enregistrés : null (le téléphone peut envoyer ceux qu'il gardait)
   let r = await appel('GET', '/me/favoris-services', { jeton });
@@ -37,7 +37,7 @@ test('favoris des Services enregistrés en base', { skip: !process.env.TEST_DB &
   // Enregistrés en base, relus depuis un autre appareil (autre connexion)
   r = await appel('PUT', '/me/favoris-services', { jeton, corps: { favoris: ['/sante', '/education', '/sante'] } });
   assert.equal(r.status, 200);
-  const autreAppareil = (await appel('POST', '/login', { corps: { numeroH: tel, password: 'motdepasse1' } })).d.token;
+  const autreAppareil = (await appel('POST', '/login', { corps: { numeroH: tel, password: 'Fouta-Djalon1' } })).d.token;
   r = await appel('GET', '/me/favoris-services', { jeton: autreAppareil });
   assert.deepEqual(r.d.favoris, ['/sante', '/education'], 'sans doublon, sur tous les appareils');
 

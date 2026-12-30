@@ -35,7 +35,7 @@ test('déclaration d’un défunt, sans compte ni mot de passe', { skip: !proces
     return { status: r.status, d: await r.json().catch(() => ({})) };
   };
 
-  const inscription = (await appel('/register-quick', { telephone: tel, password: 'motdepasse1' })).d;
+  const inscription = (await appel('/register-quick', { telephone: tel, password: 'Fouta-Djalon1' })).d;
   declarant = inscription.user.numeroH;
   const defunt = { type: 'defunt', isDeceased: true, prenom: 'Mamadou', nomFamille: 'Diallo', genre: 'HOMME', dateNaissance: '1940-01-01', anneeDeces: 2001, generation: 'G95' };
 

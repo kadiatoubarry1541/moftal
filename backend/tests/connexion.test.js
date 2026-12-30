@@ -31,34 +31,34 @@ test('inscription rapide et connexion', { skip: !process.env.TEST_DB && 'TEST_DB
   };
 
   // Inscription : vrai compte en base, NuméroH provisoire, jamais de mot de passe renvoyé
-  let r = await appel('/register-quick', { telephone: tel, password: 'motdepasse1' });
+  let r = await appel('/register-quick', { telephone: tel, password: 'Fouta-Djalon1' });
   assert.equal(r.status, 201, r.d.message);
   assert.match(r.d.user.numeroH, /^TMP-/);
   assert.equal(r.d.user.password, undefined);
   assert.equal(jwt.verify(r.d.token, process.env.JWT_SECRET).numeroH, r.d.user.numeroH);
   const [enBase] = await sequelize.query('SELECT password FROM users WHERE tel1 = :tel', { replacements: { tel }, type: 'SELECT' });
   assert.ok(enBase, 'compte enregistré en base');
-  assert.notEqual(enBase.password, 'motdepasse1', 'mot de passe jamais en clair');
+  assert.notEqual(enBase.password, 'Fouta-Djalon1', 'mot de passe jamais en clair');
 
   // Doublon et mot de passe trop court : refus clairs
-  assert.equal((await appel('/register-quick', { telephone: tel, password: 'autre12' })).status, 409);
+  assert.equal((await appel('/register-quick', { telephone: tel, password: 'Fouta-Djalon9' })).status, 409);
   assert.equal((await appel('/register-quick', { email, password: '123' })).status, 400);
-  assert.equal((await appel('/register-quick', { password: 'motdepasse1' })).status, 400);
+  assert.equal((await appel('/register-quick', { password: 'Fouta-Djalon1' })).status, 400);
 
   // Connexion par téléphone (formats différents) : ouverte avec le bon mot de passe seulement
-  r = await appel('/login', { numeroH: tel, password: 'motdepasse1' });
+  r = await appel('/login', { numeroH: tel, password: 'Fouta-Djalon1' });
   assert.equal(r.status, 200, r.d.message);
   assert.ok(r.d.token);
   assert.equal(r.d.user?.password, undefined);
-  r = await appel('/login', { numeroH: `+224 ${tel}`, password: 'motdepasse1' });
+  r = await appel('/login', { numeroH: `+224 ${tel}`, password: 'Fouta-Djalon1' });
   assert.equal(r.status, 200, r.d.message);
   r = await appel('/login', { numeroH: tel, password: 'mauvais' });
   assert.notEqual(r.status, 200);
   assert.equal(r.d.token, undefined);
 
   // Connexion par e-mail
-  assert.equal((await appel('/register-quick', { email, password: 'motdepasse2' })).status, 201);
-  r = await appel('/login', { numeroH: email.toUpperCase(), password: 'motdepasse2' });
+  assert.equal((await appel('/register-quick', { email, password: 'Fouta-Djalon2' })).status, 201);
+  r = await appel('/login', { numeroH: email.toUpperCase(), password: 'Fouta-Djalon2' });
   assert.equal(r.status, 200, r.d.message);
 
   // Compte inconnu / champs manquants : jamais de session

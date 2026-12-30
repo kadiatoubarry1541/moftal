@@ -18,6 +18,9 @@ export function LoginMembre() {
   const [error, setError] = useState('')
   const [isLoading, setIsLoading] = useState(false)
   const [showTerms, setShowTerms] = useState(false)
+  // Administrateur avec la double authentification : code demandé après le mot de passe
+  const [double, setDouble] = useState(false)
+  const [codeDouble, setCodeDouble] = useState('')
   const navigate = useNavigate()
   const location = useLocation()
   const { t } = useI18n()
@@ -66,11 +69,13 @@ export function LoginMembre() {
       const res = await fetch(`${API_BASE}/api/auth/login`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ numeroH: normalizedNumeroH, password }),
+        body: JSON.stringify({ numeroH: normalizedNumeroH, password, ...(double && codeDouble ? { codeDouble: codeDouble.trim() } : {}) }),
       })
       const data = await res.json()
 
+      if (data.code === 'DOUBLE_AUTH') { setDouble(true); return }
       if (!res.ok || !data.success) {
+        if (String(data.code || '').startsWith('DOUBLE_AUTH')) setCodeDouble('')
         setError(trHors(data.message || "Identifiants incorrects. Vérifiez votre NuméroH et mot de passe."))
         return
       }
@@ -121,7 +126,7 @@ export function LoginMembre() {
             <input 
               type="text"
               value={numeroH}
-              onChange={(e) => setNumeroH(e.target.value)}
+              onChange={(e) => { setNumeroH(e.target.value); setDouble(false); setCodeDouble('') }}
               placeholder={tr("Téléphone, e-mail ou NuméroH")}
               className="w-full"
             />
@@ -169,6 +174,14 @@ export function LoginMembre() {
             </div>
           </div>
           
+        {double && (
+          <div className="field">
+            <label htmlFor="code-double">{tr("Code à 6 chiffres ou code de secours")}</label>
+            <input id="code-double" autoFocus autoComplete="one-time-code" maxLength={12} value={codeDouble}
+              onChange={(e) => setCodeDouble(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && onSubmit()} className="w-full" />
+            <p className="text-xs text-gray-500 mt-1">{tr("Saisissez le code à 6 chiffres de votre application, ou un code de secours.")}</p>
+          </div>
+        )}
           {error && (
             <div className="error">
               {error}

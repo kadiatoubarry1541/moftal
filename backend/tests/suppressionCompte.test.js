@@ -21,7 +21,7 @@ test('supprimer son compte efface ses liens et ne libère pas son NuméroH', { s
 
   const prefixe = `G95T${Date.now()}`;
   const [moi, ami] = [`${prefixe} 2`, `${prefixe} 1`];
-  const password = await bcrypt.hash('motdepasse1', 4);
+  const password = await bcrypt.hash('Fouta-Djalon1', 4);
   for (const numeroH of [ami, moi]) {
     await sequelize.query(`INSERT INTO users (numero_h, prenom, nom_famille, password, genre, generation, type, is_active, created_at, updated_at)
       VALUES (:numeroH, 'Awa', 'Test', :password, 'FEMME', 'G95', 'vivant', true, NOW(), NOW())`, { replacements: { numeroH, password } });
@@ -48,7 +48,7 @@ test('supprimer son compte efface ses liens et ne libère pas son NuméroH', { s
     method: 'DELETE', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${jeton}` }, body: JSON.stringify({ password: motDePasse }),
   });
   assert.equal((await supprimer('mauvais')).status, 401);
-  const r = await supprimer('motdepasse1');
+  const r = await supprimer('Fouta-Djalon1');
   assert.equal(r.status, 200, JSON.stringify(await r.json()));
 
   assert.equal(await User.count({ where: { numeroH: moi } }), 0);
@@ -57,7 +57,7 @@ test('supprimer son compte efface ses liens et ne libère pas son NuméroH', { s
   assert.equal(await Message.count({ where: { groupId: groupe.id } }), 0);
   const [produit] = await sequelize.query('SELECT is_active FROM exchange_products WHERE numero_h = :moi', { replacements: { moi }, type: 'SELECT' });
   assert.equal(produit.is_active, false); // gardé pour les acheteurs, mais plus en vente
-  assert.equal((await supprimer('motdepasse1')).status, 401); // appareil déconnecté
+  assert.equal((await supprimer('Fouta-Djalon1')).status, 401); // appareil déconnecté
 
   // Le numéro 2 ne revient jamais : le prochain inscrit est le 3
   assert.equal(await prochainNumeroH(sequelize, prefixe), `${prefixe} 3`);

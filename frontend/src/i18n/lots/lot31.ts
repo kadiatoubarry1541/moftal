@@ -169,7 +169,7 @@ const lot: Lot = {
   "Une erreur est survenue": ["An error occurred", "حدث خطأ", "Fili dɔ kɛra", "Juumre waɗii"],
   "Félicitations, votre profil est à jour !": ["Congratulations, your profile is up to date!", "تهانينا، ملفك الشخصي محدّث!", "Foli, i ka profili kura don !", "Jaaraama, profil maa hesɗitinaama !"],
   "Veuillez saisir votre mot de passe actuel.": ["Please enter your current password.", "أدخل كلمة المرور الحالية.", "I ka gundo daɲɛ min bɛ yen o sɛbɛn.", "Winndu gundoo maa jooniijo on."],
-  "Le nouveau mot de passe doit contenir au moins 6 caractères.": ["The new password must have at least 6 characters.", "يجب ألا تقل كلمة المرور الجديدة عن 6 أحرف.", "Gundo daɲɛ kura ka kan ka sɛbɛnden 6 sɔrɔ a jɛlɛ.", "Gundoo keso on haray si famɗii alkule 6."],
+  "Le nouveau mot de passe doit contenir au moins 8 caractères.": ["The new password must have at least 8 characters.", "يجب ألا تقل كلمة المرور الجديدة عن 8 أحرف.", "Gundo daɲɛ kura ka kan ka sɛbɛnden 8 sɔrɔ a jɛlɛ.", "Gundoo keso on haray si famɗii alkule 8."],
   "Mot de passe modifié avec succès.": ["Password changed successfully.", "تم تغيير كلمة المرور بنجاح.", "Gundo daɲɛ yɛlɛmana ka ɲɛ.", "Gundoo on waylaama no moƴƴi."],
   "Veuillez saisir votre mot de passe.": ["Please enter your password.", "أدخل كلمة المرور.", "I ka gundo daɲɛ sɛbɛn.", "Winndu gundoo maa."],
   "Le serveur n'a pas pu supprimer le compte. Vérifiez votre connexion et réessayez.": ["The server could not delete the account. Check your connection and try again.", "تعذر على الخادم حذف الحساب. تحقق من اتصالك وحاول مجددًا.", "Sɛrivɛri ma se ka jatɛ jɔsi. I ka rezo sɛgɛsɛgɛ ka segin a kan.", "Serweer on waawaali momtude konte on. Ƴeewto rezo maa, fuɗɗitoɗaa."],

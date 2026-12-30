@@ -5,7 +5,7 @@ import { notifierMembreEtablissement } from '../utils/notificationsEtablissement
 import { authenticate } from '../middleware/auth.js';
 import { sansContacts } from '../utils/contactsPro.js';
 import { sequelize } from '../config/database.js';
-import { texteCourt, telephoneValide, dateValide } from '../utils/champsFormulaire.js';
+import { texteCourt, telephoneValide } from '../utils/champsFormulaire.js';
 import { ensurePharmacyTable, ensureAppointmentRequestsTable, ensureTenantExtraColumns, ensureReviewsTable, preparerEnvoisPatient, ensureExamsTable } from './clinic-management.js';
 
 const router = express.Router();
@@ -237,7 +237,6 @@ router.post('/:tenantCode/quick-request', async (req, res) => {
     const refusDate = refusDateRendezVous(date_souhaitee);
     if (refusDate) return res.status(400).json({ success: false, message: refusDate });
     if (!telephoneValide(telephone)) return res.status(400).json({ success: false, message: 'Numéro de téléphone invalide.' });
-    if (date_souhaitee && !dateValide(date_souhaitee)) return res.status(400).json({ success: false, message: 'Date invalide.' });
     // Seulement pour une clinique qui existe et est active (pas de demandes vers un code inventé)
     const [clinique] = await sequelize.query(
       `SELECT tenant_code FROM management_tenants WHERE tenant_code = :code AND is_active = true LIMIT 1`,

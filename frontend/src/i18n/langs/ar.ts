@@ -84,7 +84,7 @@ const ar: Record<string, string> = {
   'label.password_confirm': 'تأكيد كلمة المرور',
   'label.profile_photo': 'صورة الملف (اختياري)',
   'error.password_match': 'كلمتا المرور غير متطابقتين',
-  'error.password_len': 'يجب أن تكون كلمة المرور 6 أحرف على الأقل',
+  'error.password_len': 'يجب أن تكون كلمة المرور 8 أحرف على الأقل',
   'ok.password_match': '✓ كلمتا المرور متطابقتان',
   'wiz.dec.title1': 'اللهم اغفر له وارحمه وتجاوز عن سيئاته.',
   'wiz.dec.title2': 'اللهم اجعل قبره نورًا وروضة من رياض الجنة.',

@@ -53,6 +53,7 @@ const DONNEES_PERSONNELLES = {
   nouveautes_vues: ['numero_h'],
   push_subscriptions: ['numero_h'],
   sessions_appareils: ['numero_h'],
+  double_auth: ['numero_h'],
   // Accès donnés par un établissement à cette personne
   management_staff_access: ['numero_h'],
   professional_account_members: ['numero_h'],

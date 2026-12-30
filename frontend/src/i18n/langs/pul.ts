@@ -84,7 +84,7 @@ const pul: Record<string, string> = {
   'label.password_confirm': 'Teeŋtin finnde',
   'label.profile_photo': 'Natal konngi (ɓurɗo soomde)',
   'error.password_match': 'Finndeeji nanndaani',
-  'error.password_len': 'Finnde alaa 6 alkule so ɓe',
+  'error.password_len': 'Finnde alaa 8 alkule so ɓe',
   'ok.password_match': '✓ Finndeeji nanndii',
   'wiz.dec.title1': 'Yaa Alla, naatnu mo e yaafu, jey mo',
   'wiz.dec.title2': 'Yaa Alla, waɗ ɗeŋgol makko lewru e jannere',

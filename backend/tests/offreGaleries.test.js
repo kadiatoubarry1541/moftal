@@ -74,7 +74,7 @@ test('galeries : galerie personnelle, offre gratuite, remplacement et points', {
   const { config } = await import('../config.js');
   const jetons = [];
   for (const [i, tel] of tels.entries()) {
-    const r = await json('POST', '/api/auth/register-quick', null, { telephone: tel, password: 'motdepasse1' });
+    const r = await json('POST', '/api/auth/register-quick', null, { telephone: tel, password: 'Fouta-Djalon1' });
     assert.equal(r.status, 201, r.d.message);
     const numeroH = `G${i}TESTGAL${base}`;
     await sequelize.query('UPDATE users SET numero_h = :n, nom_famille = :f, prenom = :p, genre = \'FEMME\' WHERE tel1 = :tel',

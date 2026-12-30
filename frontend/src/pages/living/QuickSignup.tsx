@@ -1,3 +1,4 @@
+import { refusMotDePasse } from "../../utils/motDePasse";
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { config } from '../../config/api'
@@ -24,7 +25,8 @@ export function QuickSignup() {
   const phoneOk = !estEmail && !/[a-z]/i.test(saisie) && saisie.replace(/[^0-9]/g, '').length >= 8
   const emailOk = estEmail && /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(saisie)
   const identifiantOk = phoneOk || emailOk
-  const pwOk = password.length >= 6
+  const pwRefus = refusMotDePasse(password)
+  const pwOk = !pwRefus
   const same = password === confirm
   const canSubmit = identifiantOk && pwOk && same && !loading
 
@@ -79,12 +81,12 @@ export function QuickSignup() {
             <label className="block text-sm font-semibold text-gray-700 mb-1">🔒 {tr("Mot de passe")}</label>
             <div className="flex gap-2">
               <input type={show ? 'text' : 'password'} autoComplete="new-password" value={password}
-                onChange={e => setPassword(e.target.value)} placeholder={tr("Au moins 6 caractères")}
+                onChange={e => setPassword(e.target.value)} placeholder={tr("Au moins 8 caractères")}
                 className={`${field} ${password && !pwOk ? 'border-red-400' : 'border-gray-300'}`} />
               <button type="button" onClick={() => setShow(v => !v)} aria-label={show ? tr('Masquer') : tr('Afficher')}
                 className="px-3 rounded-xl border border-gray-300 bg-white text-lg">{show ? '🙈' : '👁️'}</button>
             </div>
-            {password && !pwOk && <p className="text-xs text-red-500 mt-1">{tr("Au moins 6 caractères.")}</p>}
+            {password && !pwOk && <p className="text-xs text-red-500 mt-1">{tr(pwRefus || "")}</p>}
           </div>
           <div>
             <label className="block text-sm font-semibold text-gray-700 mb-1">🔒 {tr("Confirmer le mot de passe")}</label>

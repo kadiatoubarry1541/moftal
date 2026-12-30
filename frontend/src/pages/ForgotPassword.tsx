@@ -1,3 +1,4 @@
+import { refusMotDePasse } from "../utils/motDePasse";
 import { trHors } from "../i18n/traduction";
 import { useTraduction } from "../i18n/traduction";
 import BoutonRetour from '../components/BoutonRetour'
@@ -87,8 +88,9 @@ export function ForgotPassword() {
 
   const onReset = async () => {
     setError('')
-    if (newPassword.length < 6) {
-      setError(tr("Le mot de passe doit contenir au moins 6 caractères."))
+    const refus = refusMotDePasse(newPassword)
+    if (refus) {
+      setError(trHors(refus))
       return
     }
     if (newPassword !== confirmPassword) {
@@ -215,7 +217,7 @@ export function ForgotPassword() {
             {/* Étape 3 : nouveau mot de passe */}
 
             <p className="text-gray-600 dark:text-gray-400 text-sm">
-              {tr("Choisissez un nouveau mot de passe (au moins 6 caractères).")}
+              {tr("Choisissez un nouveau mot de passe (au moins 8 caractères).")}
             </p>
             <div className="field">
               <label>{tr("Nouveau mot de passe")}</label>

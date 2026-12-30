@@ -38,10 +38,10 @@ test('appareils connectés et déconnexion à distance', { skip: !process.env.TE
     });
     return { status: r.status, d: await r.json().catch(() => ({})) };
   };
-  const connexion = async (agent) => (await appel('POST', '/login', { corps: { numeroH: tel, password: 'motdepasse1' }, agent })).d.token;
+  const connexion = async (agent) => (await appel('POST', '/login', { corps: { numeroH: tel, password: 'Fouta-Djalon1' }, agent })).d.token;
 
   // Inscription sur un ordinateur, puis connexion sur un iPhone et un Android
-  let r = await appel('POST', '/register-quick', { corps: { telephone: tel, password: 'motdepasse1' } });
+  let r = await appel('POST', '/register-quick', { corps: { telephone: tel, password: 'Fouta-Djalon1' } });
   assert.equal(r.status, 201, r.d.message);
   numeroH = r.d.user.numeroH;
   const pc = r.d.token;
@@ -89,7 +89,7 @@ test('appareils connectés et déconnexion à distance', { skip: !process.env.TE
 
   // Changer le mot de passe : les autres appareils sont déconnectés, pas celui-ci
   const iphone2 = await connexion(IPHONE);
-  r = await appel('PUT', '/change-password', { jeton: pcNeuf, corps: { currentPassword: 'motdepasse1', newPassword: 'motdepasse2' } });
+  r = await appel('PUT', '/change-password', { jeton: pcNeuf, corps: { currentPassword: 'Fouta-Djalon1', newPassword: 'Fouta-Djalon2' } });
   assert.equal(r.status, 200, r.d.message);
   assert.equal((await appel('GET', '/me', { jeton: iphone2 })).status, 401);
   const pcApres = r.d.token;
@@ -102,6 +102,6 @@ test('appareils connectés et déconnexion à distance', { skip: !process.env.TE
   assert.equal(r.d.sessions.length, 1, 'seule la nouvelle connexion reste');
 
   async function connexionMdp2() {
-    return (await appel('POST', '/login', { corps: { numeroH: tel, password: 'motdepasse2' } })).d.token;
+    return (await appel('POST', '/login', { corps: { numeroH: tel, password: 'Fouta-Djalon2' } })).d.token;
   }
 });

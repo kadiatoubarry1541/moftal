@@ -84,7 +84,7 @@ const fr: Record<string, string> = {
   'label.password_confirm': 'Confirmer le mot de passe',
   'label.profile_photo': 'Photo de profil (optionnel)',
   'error.password_match': 'Les mots de passe ne correspondent pas',
-  'error.password_len': 'Le mot de passe doit contenir au moins 6 caractères',
+  'error.password_len': 'Le mot de passe doit contenir au moins 8 caractères',
   'ok.password_match': '✓ Les mots de passe correspondent',
   'wiz.dec.title1': 'Ô Dieu, pardonne-lui, fais-lui miséricorde et efface ses fautes.',
   'wiz.dec.title2': 'Ô Dieu, fais de sa tombe une lumière et un jardin du Paradis.',

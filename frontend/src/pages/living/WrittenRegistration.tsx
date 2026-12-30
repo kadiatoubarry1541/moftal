@@ -1,4 +1,5 @@
-﻿import { trHors } from "../../i18n/traduction";
+import { refusMotDePasse } from "../../utils/motDePasse";
+import { trHors } from "../../i18n/traduction";
 import { useState, useMemo } from 'react'
 import { useTraduction } from "../../i18n/traduction";
 import RecadrerPhoto from '../../components/RecadrerPhoto'
@@ -369,7 +370,8 @@ export function WrittenRegistration() {
   const step1Done = !!data.dateNaissance
   const step2Done = step1Done && !!data.paysCode && !!(data.region?.trim()) && !!(data.prefecture?.trim()) && !!(data.sousPrefecture?.trim()) && !!(data.quartier?.trim())
   const step3Done = step2Done && identiteOK && coordonneesOK
-  const step4Done = step3Done && !!data.email && !!data.password && data.password === data.confirmPassword && data.password.length >= 6
+  const motDePasseRefuse = data.password ? refusMotDePasse(data.password) : null
+  const step4Done = step3Done && !!data.email && !!data.password && data.password === data.confirmPassword && !motDePasseRefuse
   const currentStep = step4Done ? 4 : step3Done ? 3 : step2Done ? 2 : 1
 
   const missingFields: string[] = []
@@ -392,8 +394,8 @@ export function WrittenRegistration() {
   if (data.password && data.confirmPassword && data.password !== data.confirmPassword) {
     missingFields.push('Les mots de passe ne correspondent pas')
   }
-  if (data.password && data.password.length < 6) {
-    missingFields.push(trHors('Le mot de passe doit contenir au moins 6 caractères'))
+  if (motDePasseRefuse) {
+    missingFields.push(trHors(motDePasseRefuse))
   }
   const isDisabled = missingFields.length > 0
 
@@ -852,7 +854,7 @@ export function WrittenRegistration() {
                       value={data.password}
                       onChange={(e) => {
                         setData((prev) => ({ ...prev, password: e.target.value }))
-                        if (e.target.value && e.target.value.length >= 6) {
+                        if (e.target.value && !refusMotDePasse(e.target.value)) {
                           setValidationErrors((prev) => {
                             const next = new Set(prev)
                             next.delete('password')
@@ -861,9 +863,9 @@ export function WrittenRegistration() {
                         }
                       }}
                       placeholder={tr("Mot de passe")}
-                      minLength={6}
+                      minLength={8}
                       required
-                      className={getFieldClassName('password', !!data.password && data.password.length >= 6)}
+                      className={getFieldClassName('password', !!data.password && !motDePasseRefuse)}
                     />
                     <button
                       type="button"
@@ -874,8 +876,8 @@ export function WrittenRegistration() {
                       {showPassword ? '🙈' : '👁️'}
                     </button>
                   </div>
-                  {data.password && data.password.length < 6 && (
-                    <small className="error">{tr("Au moins 6 caractères requis")}</small>
+                  {motDePasseRefuse && (
+                    <small className="error">{tr(motDePasseRefuse)}</small>
                   )}
                 </div>
               </div>
@@ -889,7 +891,7 @@ export function WrittenRegistration() {
                         value={data.confirmPassword}
                         onChange={(e) => {
                           setData((prev) => ({ ...prev, confirmPassword: e.target.value }))
-                          if (e.target.value && data.password === e.target.value && e.target.value.length >= 6) {
+                          if (e.target.value && data.password === e.target.value && !motDePasseRefuse) {
                             setValidationErrors((prev) => {
                               const next = new Set(prev)
                               next.delete('confirmPassword')
@@ -898,9 +900,9 @@ export function WrittenRegistration() {
                           }
                         }}
                         placeholder={tr("Confirmer")}
-                        minLength={6}
+                        minLength={8}
                         required
-                        className={getFieldClassName('confirmPassword', !!data.confirmPassword && data.password === data.confirmPassword && data.password.length >= 6)}
+                        className={getFieldClassName('confirmPassword', !!data.confirmPassword && data.password === data.confirmPassword && !motDePasseRefuse)}
                       />
                       <button
                         type="button"
@@ -914,7 +916,7 @@ export function WrittenRegistration() {
                     {data.confirmPassword && data.password !== data.confirmPassword && (
                       <small className="error">{tr("Les mots de passe ne correspondent pas")}</small>
                     )}
-                    {data.confirmPassword && data.password === data.confirmPassword && data.password.length >= 6 && (
+                    {data.confirmPassword && data.password === data.confirmPassword && !motDePasseRefuse && (
                       <small className="success">{tr("✓ Les mots de passe correspondent")}</small>
                     )}
                   </div>

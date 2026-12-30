@@ -84,7 +84,7 @@ const en: Record<string, string> = {
   'label.password_confirm': 'Confirm password',
   'label.profile_photo': 'Profile photo (optional)',
   'error.password_match': 'Passwords do not match',
-  'error.password_len': 'Password must be at least 6 characters',
+  'error.password_len': 'Password must be at least 8 characters',
   'ok.password_match': '✓ Passwords match',
   'wiz.dec.title1': 'O God, forgive him, have mercy on him and erase his sins.',
   'wiz.dec.title2': 'O God, make his grave a light and a garden of Paradise.',

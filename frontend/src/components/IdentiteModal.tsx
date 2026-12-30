@@ -1,3 +1,4 @@
+import { refusMotDePasse } from "../utils/motDePasse";
 import { trHors } from "../i18n/traduction";
 import { useTraduction } from "../i18n/traduction";
 import { useEffect, useState } from "react";
@@ -408,7 +409,7 @@ export default function IdentiteModal({
                   type="password"
                   value={newPassword}
                   onChange={(e) => { setNewPassword(e.target.value); setPasswordError(""); }}
-                  placeholder={tr("Au moins 6 caractères")}
+                  placeholder={tr("Au moins 8 caractères")}
                   className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
                   disabled={passwordLoading}
                 />
@@ -446,8 +447,9 @@ export default function IdentiteModal({
                       setPasswordError(trHors("Veuillez saisir votre mot de passe actuel."));
                       return;
                     }
-                    if (newPassword.length < 6) {
-                      setPasswordError(trHors("Le nouveau mot de passe doit contenir au moins 6 caractères."));
+                    const refus = refusMotDePasse(newPassword);
+                    if (refus) {
+                      setPasswordError(trHors(refus));
                       return;
                     }
                     if (newPassword !== confirmNewPassword) {

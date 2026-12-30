@@ -28,6 +28,7 @@ export const ROUTES = [
   '/artisans',
   '/sante',
   '/securite',
+  '/personnes-a-aider',
   '/mes-amours',
   '/mes-amis',
   '/identite',

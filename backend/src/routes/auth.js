@@ -23,6 +23,8 @@ import { sendPasswordResetEmail, sendPasswordOtpEmail, sendWelcomeEmail, maskEma
 import { trouverPersonne } from '../utils/trouverPersonne.js';
 import { ouvrirSession, signerJeton, listerSessions, fermerSession, fermerAutresSessions } from '../services/sessionsAppareils.js';
 import { aEteAjoutee, preparerColonne as preparerColonnePremiereConnexion, empreinteCodePremiereConnexion, donnerCodePremiereConnexion } from '../services/comptesProvisoires.js';
+import { refusMotDePasse } from '../utils/motDePasse.js';
+import * as doubleAuth from '../services/doubleAuth.js';
 import { premiereActiviteBloquee, messageActiviteBloquee } from '../utils/activitesBloquees.js';
 
 const router = Router();
@@ -195,7 +197,7 @@ const validateUser = [
   body('prenom').trim().notEmpty().withMessage('Le prénom est requis'),
   body('nomFamille').trim().notEmpty().withMessage('Le nom de famille est requis'),
   // Un défunt n'a pas de compte : pas de mot de passe
-  body('password').if((value, { req }) => req.body.type !== 'defunt' && !req.body.isDeceased).isLength({ min: 6 }).withMessage('Le mot de passe doit contenir au moins 6 caractères'),
+  body('password').if((value, { req }) => req.body.type !== 'defunt' && !req.body.isDeceased).custom((v, { req }) => { const refus = refusMotDePasse(v, [req.body.telephone, req.body.tel1, req.body.email, req.body.prenom, req.body.nomFamille]); if (refus) throw new Error(refus); return true; }),
   body('email').optional({ values: 'falsy' }).trim().isEmail().withMessage('Email invalide'),
 ];
 
@@ -463,7 +465,7 @@ const refusModification = (res) => res.status(403).json({ success: false, messag
 router.post('/register-quick', [
   body('telephone').optional({ values: 'falsy' }).trim(),
   body('email').optional({ values: 'falsy' }).trim().isEmail().withMessage('Adresse e-mail invalide'),
-  body('password').isLength({ min: 6 }).withMessage('Le mot de passe doit contenir au moins 6 caractères')
+  body('password').custom((v, { req }) => { const refus = refusMotDePasse(v, [req.body.telephone, req.body.email]); if (refus) throw new Error(refus); return true; })
 ], async (req, res) => {
   try {
     const errors = validationResult(req);
@@ -725,7 +727,8 @@ router.post('/premiere-connexion', async (req, res) => {
   try {
     const password = String(req.body?.password || '');
     const code = String(req.body?.code || '').replace(/\s+/g, '');
-    if (password.length < 6) return res.status(400).json({ success: false, message: 'Le mot de passe doit contenir au moins 6 caractères.' });
+    const refus = refusMotDePasse(password, [req.body?.identifiant]);
+    if (refus) return res.status(400).json({ success: false, message: refus });
     const nh = await compteAPremiereConnexion(req.body?.identifiant);
     if (!nh) return res.status(400).json({ success: false, message: 'Ce compte a déjà un mot de passe : connectez-vous normalement.' });
     if (!/^[0-9]{6}$/.test(code)) {
@@ -762,9 +765,82 @@ router.post('/premiere-connexion', async (req, res) => {
   }
 });
 
+// ─── Double authentification (administrateurs) ─────────────────────────────
+const refusDouble = (res, resultat) => (resultat === 'bloque'
+  ? res.status(429).json({ success: false, code: 'DOUBLE_AUTH_BLOQUE', message: "Trop d'essais. Réessayez dans 15 minutes." })
+  : res.status(401).json({ success: false, code: 'DOUBLE_AUTH_FAUX', message: 'Code incorrect ou déjà utilisé. Attendez le code suivant et réessayez.' }));
+
+const reserveAdmin = (req, res, next) => (estAdminUtilisateur(req.user) ? next()
+  : res.status(403).json({ success: false, message: 'Réservé aux administrateurs.' }));
+
+// Chaque changement redemande le mot de passe : une session volée ne suffit pas.
+// 400 et non 401 : la session reste bonne, le site ne doit pas déconnecter.
+async function motDePasseConfirme(req, res) {
+  const n = req.user.numeroH;
+  if (doubleAuth.tropDEssais(n)) { refusDouble(res, 'bloque'); return false; }
+  if (await bcrypt.compare(String(req.body?.password || ''), req.user.password || '')) return true;
+  doubleAuth.noterEchec(n);
+  res.status(400).json({ success: false, message: 'Mot de passe incorrect.' });
+  return false;
+}
+async function codeConfirme(req, res) {
+  const resultat = await doubleAuth.verifierCode(req.user.numeroH, req.body?.code);
+  if (resultat === 'ok') return true;
+  if (resultat === 'bloque') refusDouble(res, resultat);
+  else res.status(400).json({ success: false, message: 'Code incorrect ou déjà utilisé. Attendez le code suivant et réessayez.' });
+  return false;
+}
+const actionDouble = (fn) => async (req, res) => {
+  try { await fn(req, res); } catch (e) {
+    console.error('double authentification:', e);
+    if (!res.headersSent) res.status(500).json({ success: false, message: 'Erreur serveur.' });
+  }
+};
+
+// GET /api/auth/double-auth → { disponible, active, codesRestants }
+router.get('/double-auth', authenticate, actionDouble(async (req, res) => {
+  if (!estAdminUtilisateur(req.user)) return res.json({ success: true, disponible: false, active: false, codesRestants: 0 });
+  res.json({ success: true, disponible: true, ...await doubleAuth.etatDoubleAuth(req.user.numeroH) });
+}));
+
+// POST /api/auth/double-auth/preparer { password } → { secret, uri }
+router.post('/double-auth/preparer', authenticate, reserveAdmin, actionDouble(async (req, res) => {
+  if (!(await motDePasseConfirme(req, res))) return;
+  const cle = await doubleAuth.preparer(req.user.numeroH);
+  if (!cle) return res.status(409).json({ success: false, message: 'La double authentification est déjà active.' });
+  res.json({ success: true, ...cle });
+}));
+
+// POST /api/auth/double-auth/activer { code } → { codes } (montrés une seule fois)
+router.post('/double-auth/activer', authenticate, reserveAdmin, actionDouble(async (req, res) => {
+  if ((await doubleAuth.etatDoubleAuth(req.user.numeroH)).active) return res.status(409).json({ success: false, message: 'La double authentification est déjà active.' });
+  if (!(await codeConfirme(req, res))) return;
+  const codes = await doubleAuth.activerAvecCodes(req.user.numeroH);
+  // Un appareil inconnu déjà connecté ne garde pas son accès (après l'activation,
+  // qui est déjà enregistrée : les codes doivent être montrés quoi qu'il arrive)
+  await fermerAutresSessions(req.user.numeroH, req.sessionId).catch((e) => console.error('double-auth, sessions:', e.message));
+  const token = req.sessionId ? signerJeton(req.user.numeroH, req.sessionId) : await ouvrirSession(req, req.user.numeroH);
+  res.json({ success: true, codes, token });
+}));
+
+// POST /api/auth/double-auth/codes { password, code } → 10 nouveaux codes de secours
+router.post('/double-auth/codes', authenticate, reserveAdmin, actionDouble(async (req, res) => {
+  if (!(await doubleAuth.etatDoubleAuth(req.user.numeroH)).active) return res.status(409).json({ success: false, message: "La double authentification n'est pas active." });
+  if (!(await motDePasseConfirme(req, res)) || !(await codeConfirme(req, res))) return;
+  res.json({ success: true, codes: await doubleAuth.activerAvecCodes(req.user.numeroH) });
+}));
+
+// POST /api/auth/double-auth/desactiver { password, code }
+router.post('/double-auth/desactiver', authenticate, reserveAdmin, actionDouble(async (req, res) => {
+  if (!(await doubleAuth.etatDoubleAuth(req.user.numeroH)).active) return res.status(409).json({ success: false, message: "La double authentification n'est pas active." });
+  if (!(await motDePasseConfirme(req, res)) || !(await codeConfirme(req, res))) return;
+  await doubleAuth.desactiver(req.user.numeroH);
+  res.json({ success: true });
+}));
+
 router.post('/login', [
-  body('numeroH').notEmpty().withMessage('Le NumeroH, téléphone ou email est requis'),
-  body('password').notEmpty().withMessage('Le mot de passe est requis')
+  body('numeroH').isString().trim().notEmpty().withMessage('Le NumeroH, téléphone ou email est requis'),
+  body('password').isString().notEmpty().withMessage('Le mot de passe est requis')
 ], async (req, res) => {
   try {
     const errors = validationResult(req);
@@ -873,6 +949,15 @@ router.post('/login', [
           success: false,
           message: 'Compte désactivé'
         });
+      }
+
+      // Administrateur avec la double authentification : le mot de passe seul n'ouvre rien
+      if (estAdminUtilisateur(user) && (await doubleAuth.etatDoubleAuth(user.numeroH)).active) {
+        if (!req.body.codeDouble) {
+          return res.json({ success: false, code: 'DOUBLE_AUTH', message: 'Saisissez le code à 6 chiffres de votre application, ou un code de secours.' });
+        }
+        const resultat = await doubleAuth.verifierCode(user.numeroH, req.body.codeDouble);
+        if (resultat !== 'ok') return refusDouble(res, resultat);
       }
 
       // Mise à jour lastLogin en arrière-plan, sans bloquer la réponse
@@ -1124,7 +1209,7 @@ router.post('/forgot-password/verify-code', [
 // @access  Public
 router.post('/forgot-password/reset', [
   body('token').notEmpty().withMessage('Token requis'),
-  body('newPassword').isLength({ min: 6 }).withMessage('Le mot de passe doit contenir au moins 6 caractères')
+  body('newPassword').isString().withMessage('Nouveau mot de passe requis')
 ], async (req, res) => {
   try {
     const errors = validationResult(req);
@@ -1154,6 +1239,8 @@ router.post('/forgot-password/reset', [
     if (payload.pwv !== versionMotDePasse(user)) {
       return res.status(400).json({ success: false, message: 'Ce lien a déjà été utilisé. Recommencez la procédure « Mot de passe oublié ».' });
     }
+    const refus = refusMotDePasse(newPassword, [user.tel1, user.email, user.prenom, user.nomFamille, user.numeroH]);
+    if (refus) return res.status(400).json({ success: false, message: refus });
     user.password = await bcrypt.hash(newPassword, config.BCRYPT_ROUNDS);
     await user.save();
     // Mot de passe oublié (peut-être volé) : tous les appareils sont déconnectés
@@ -1700,7 +1787,7 @@ router.put('/me/tree-hidden', authenticate, async (req, res) => {
 // @access  Private
 router.put('/change-password', authenticate, [
   body('currentPassword').notEmpty().withMessage('Mot de passe actuel requis'),
-  body('newPassword').isLength({ min: 6 }).withMessage('Le nouveau mot de passe doit contenir au moins 6 caractères')
+  body('newPassword').isString().withMessage('Nouveau mot de passe requis')
 ], async (req, res) => {
   try {
     const errors = validationResult(req);
@@ -1719,6 +1806,8 @@ router.put('/change-password', authenticate, [
       return res.status(401).json({ success: false, message: 'Mot de passe actuel incorrect' });
     }
 
+    const refus = refusMotDePasse(newPassword, [user.tel1, user.email, user.prenom, user.nomFamille, user.numeroH]);
+    if (refus) return res.status(400).json({ success: false, message: refus });
     user.password = await bcrypt.hash(newPassword, config.BCRYPT_ROUNDS);
     await user.save();
 

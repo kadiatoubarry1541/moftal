@@ -55,7 +55,7 @@ test('position de l’établissement : pro, public, client, admin', { skip: !pro
 
   const jetons = {};
   for (const [qui, tel] of Object.entries(tels)) {
-    const r = await appel('POST', '/auth/register-quick', { corps: { telephone: tel, password: 'motdepasse1' } });
+    const r = await appel('POST', '/auth/register-quick', { corps: { telephone: tel, password: 'Fouta-Djalon1' } });
     assert.equal(r.status, 201, r.d.message);
     jetons[qui] = r.d.token;
     numeros[qui] = r.d.user.numeroH;

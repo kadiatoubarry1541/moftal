@@ -1,3 +1,4 @@
+import { DoubleAuthentification } from "../components/DoubleAuthentification";
 import { trHors } from "../i18n/traduction";
 import { useTraduction } from "../i18n/traduction";
 import BoutonRetour from "../components/BoutonRetour";
@@ -213,6 +214,7 @@ export default function AdminDashboard() {
   const [families, setFamilies] = useState<FamilyGroup[]>([]);
   const [familiesLoading, setFamiliesLoading] = useState(false);
   // ?section=deces (lien d'une notification « Signalement de décès à confirmer »)
+  const [showDoubleAuth, setShowDoubleAuth] = useState(false);
   const [adminSection, setAdminSection] = useState<string>(
     () => new URLSearchParams(window.location.search).get("section") || "overview"
   );
@@ -2641,10 +2643,16 @@ export default function AdminDashboard() {
           {adminSection === "echecs-synchro" && isSuperAdmin7(userData) && <AdminEchecsSynchro />}
 
           {/* ========== OUTILS ========== */}
+          {showDoubleAuth && <DoubleAuthentification onClose={() => setShowDoubleAuth(false)} />}
           {adminSection === "tools" && (
             <div className="space-y-4">
               <h2 className="text-xl font-bold text-gray-800">{tr("🔧 Outils d'administration")}</h2>
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                <button onClick={() => setShowDoubleAuth(true)} className="bg-green-50 hover:bg-green-100 border border-green-200 rounded-xl p-5 text-left transition-colors">
+                  <div className="text-2xl mb-2">🔐</div>
+                  <div className="font-semibold text-green-900">{tr("Double authentification")}</div>
+                  <div className="text-xs text-green-700">{tr("Un code du téléphone en plus du mot de passe")}</div>
+                </button>
                 <button onClick={() => navigate("/admin/badges")} className="bg-blue-50 hover:bg-blue-100 border border-blue-200 rounded-xl p-5 text-left transition-colors">
                   <div className="text-2xl mb-2">🎖️</div>
                   <div className="font-semibold text-blue-900">{tr("Badges")}</div>

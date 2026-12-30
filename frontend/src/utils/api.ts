@@ -154,7 +154,7 @@ export const api = {
       .replace(/o/g, '0')
   },
 
-  async login(numeroH: string, password: string) {
+  async login(numeroH: string, password: string, codeDouble = '') {
     // "numeroH" accepte ici un NuméroH, un téléphone ou un email — la
     // normalisation O→0 ne doit s'appliquer qu'à un vrai NuméroH, sinon
     // elle abîmerait un email ou un numéro de téléphone saisi.
@@ -174,14 +174,14 @@ export const api = {
       const response = await fetch(loginUrl, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ numeroH: normalizedNumeroH, password }),
+        body: JSON.stringify({ numeroH: normalizedNumeroH, password, ...(codeDouble ? { codeDouble } : {}) }),
         signal: controller.signal
       })
       clearTimeout(timeoutId)
 
       if (!response.ok) {
         const errorData = await response.json().catch(() => ({}))
-        return { success: false, message: errorData.message || 'Identifiants incorrects.' }
+        return { success: false, code: errorData.code as string | undefined, message: errorData.message || 'Identifiants incorrects.' }
       }
 
       const result = await response.json()
@@ -229,6 +229,7 @@ export const api = {
       } else {
         return {
           success: false,
+          code: result.code as string | undefined,
           message: result.message || 'NumeroH ou mot de passe incorrect.',
           numeroHExists: result.numeroHExists
         }

@@ -84,7 +84,7 @@ const man: Record<string, string> = {
   'label.password_confirm': 'Baara kɔrɔ kɔsɛbɛ',
   'label.profile_photo': 'Jigi foto (sɔrɔsira)',
   'error.password_match': 'Baara kɔrɔw ma kelen',
-  'error.password_len': 'Baara kɔrɔ be taa 6 hakɛ min',
+  'error.password_len': 'Baara kɔrɔ be taa 8 hakɛ min',
   'ok.password_match': '✓ Baara kɔrɔw kelen na',
   'wiz.dec.title1': 'Ala ka a bɛ fo, ka a yɛrɛ, ka a sεbε',
   'wiz.dec.title2': 'Ala ka a gɔrɔ kε jamana la',
