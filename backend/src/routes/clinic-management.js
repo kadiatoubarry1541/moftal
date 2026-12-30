@@ -345,6 +345,44 @@ router.post('/:tenantCode/staff', authenticate, verifyTenant, refuserPersonnel, 
   } catch (e) { res.status(500).json({ success: false, message: e.message }); }
 });
 
+router.put('/:tenantCode/staff/:id', authenticate, verifyTenant, refuserPersonnel, async (req, res) => {
+  try {
+    await ensureStaffExtraColumns();
+    const code = req.params.tenantCode;
+    const texte = (v) => String(v ?? '').trim();
+    const f = Object.fromEntries(['nom', 'prenom', 'role', 'service', 'specialite', 'telephone', 'email'].map((c) => [c, texte(req.body?.[c]) || null]));
+    if (!f.nom || !f.prenom || !f.role) return res.status(400).json({ success: false, message: 'Nom, prénom et rôle obligatoires.' });
+    const [avant] = await sequelize.query(`SELECT numero_h, telephone, email FROM clinic_staff WHERE id=:id AND tenant_code=:code AND is_active=true`,
+      { replacements: { id: req.params.id, code }, type: sequelize.QueryTypes.SELECT });
+    if (!avant) return res.status(404).json({ success: false, message: 'Membre du personnel introuvable.' });
+    // Téléphone ou e-mail corrigé : si la personne n'a pas encore son vrai compte
+    // Moftal, sa fiche est reliée au compte du nouveau contact (sinon elle ne pourrait
+    // pas se connecter). Un vrai compte déjà relié n'est jamais remplacé.
+    let nh = avant.numero_h || null;
+    const change = texte(avant.telephone) !== texte(f.telephone) || texte(avant.email) !== texte(f.email);
+    if ((!nh || (change && nh.startsWith('TMP-'))) && (f.telephone || f.email)) {
+      const trouve = await trouverOuPreparerPersonne(f.telephone || f.email);
+      if (!trouve.personne) return res.status(trouve.statut || 400).json({ success: false, message: trouve.erreur || 'Téléphone ou e-mail invalide.' });
+      nh = trouve.personne.numero_h;
+      await nommerComptePrepare(nh, f.prenom, f.nom);
+    }
+    const tel9 = texte(f.telephone).replace(/[^0-9]/g, '').slice(-9);
+    const [doublon] = await sequelize.query(
+      `SELECT prenom, nom FROM clinic_staff WHERE tenant_code=:code AND is_active=true AND id<>:id
+         AND ((:tel <> '' AND RIGHT(REGEXP_REPLACE(COALESCE(telephone,''), '[^0-9]', '', 'g'), 9) = :tel)
+           OR (:nh <> '' AND LOWER(TRIM(COALESCE(numero_h,''))) = LOWER(TRIM(:nh)))) LIMIT 1`,
+      { replacements: { code, id: req.params.id, tel: tel9.length >= 8 ? tel9 : '', nh: nh || '' }, type: sequelize.QueryTypes.SELECT }
+    );
+    if (doublon) return res.status(409).json({ success: false, message: `Ce contact est déjà celui de ${[doublon.prenom, doublon.nom].filter(Boolean).join(' ')} dans votre personnel.` });
+    const [rows] = await sequelize.query(
+      `UPDATE clinic_staff SET nom=:nom,prenom=:prenom,role=:role,service=:service,specialite=:specialite,telephone=:telephone,email=:email,numero_h=:nh
+        WHERE id=:id AND tenant_code=:code RETURNING *`,
+      { replacements: { ...f, nh, id: req.params.id, code } }
+    );
+    res.json({ success: true, staff: rows[0] });
+  } catch (e) { res.status(500).json({ success: false, message: e.message }); }
+});
+
 router.delete('/:tenantCode/staff/:id', authenticate, verifyTenant, refuserPersonnel, async (req, res) => {
   try {
     await sequelize.query(`UPDATE clinic_staff SET is_active=false WHERE id=:id AND tenant_code=:code`, { replacements: { id: req.params.id, code: req.params.tenantCode } });
@@ -598,6 +636,15 @@ router.post('/:tenantCode/payments', authenticate, verifyTenant, async (req, res
   } catch (e) { res.status(500).json({ success: false, message: e.message }); }
 });
 
+// Paiement saisi par erreur : supprimé (il sort aussi des recettes du mois)
+router.delete('/:tenantCode/payments/:id', authenticate, verifyTenant, async (req, res) => {
+  try {
+    const [rows] = await sequelize.query(`DELETE FROM clinic_payments_mgmt WHERE id=:id AND tenant_code=:code RETURNING id`, { replacements: { id: req.params.id, code: req.params.tenantCode } });
+    if (!rows.length) return res.status(404).json({ success: false, message: 'Paiement introuvable.' });
+    res.json({ success: true });
+  } catch (e) { res.status(500).json({ success: false, message: e.message }); }
+});
+
 // ─── FACTURES ────────────────────────────────────────────────────────────────
 
 async function ensureInvoicesTable() {
@@ -804,7 +851,7 @@ router.get('/:tenantCode/pharmacy/history', authenticate, verifyTenant, async (r
        LEFT JOIN clinic_patients p ON d.patient_id=p.id AND p.tenant_code=d.tenant_code
        LEFT JOIN clinic_staff s ON d.staff_id=s.id AND s.tenant_code=d.tenant_code
        LEFT JOIN clinic_prescriptions pr ON d.prescription_id=pr.id AND pr.tenant_code=d.tenant_code
-       WHERE d.tenant_code=:code ORDER BY d.dispense_at DESC LIMIT 100`,
+       WHERE d.tenant_code=:code ORDER BY d.dispense_at DESC LIMIT 2000`,
       { replacements: { code: req.params.tenantCode }, type: sequelize.QueryTypes.SELECT }
     );
     res.json({ success: true, history: rows });

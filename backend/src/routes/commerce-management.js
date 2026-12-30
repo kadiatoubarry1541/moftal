@@ -1,4 +1,4 @@
-import { refusArticles } from '../utils/articlesVente.js';
+import { refusArticles, sortirDuStock } from '../utils/articlesVente.js';
 import { uneSeuleFois } from '../utils/uneSeuleFois.js';
 import express from 'express';
 import { suivreProduitsDansEchange } from '../services/syncEchange.js';
@@ -8,6 +8,7 @@ import { sequelize } from '../config/database.js';
 import { enforceGestionAccess } from '../middleware/gestionAccessGuard.js';
 import { ensureTenantExtraColumns } from './clinic-management.js';
 import { ajouterRouteRapport } from '../utils/routeRapport.js';
+import { ajouterRoutesModifier } from '../utils/routeModifier.js';
 import { avecAccesEmployes, ajouterRoutesAccesEmployes } from '../utils/accesEmployes.js';
 import { enregistrerParametres } from '../utils/routeParametres.js';
 
@@ -380,7 +381,7 @@ router.get('/:tenantCode/products/:id/movements', authenticate, verifyTenant, as
 router.get('/:tenantCode/sales', authenticate, verifyTenant, async (req, res) => {
   try {
     await ensureCommerceExtras();
-    const rows = await sequelize.query(`SELECT * FROM commerce_sales WHERE tenant_code=:code ORDER BY date_vente DESC LIMIT 100`, { replacements: { code: req.params.tenantCode }, type: sequelize.QueryTypes.SELECT });
+    const rows = await sequelize.query(`SELECT * FROM commerce_sales WHERE tenant_code=:code ORDER BY date_vente DESC LIMIT 2000`, { replacements: { code: req.params.tenantCode }, type: sequelize.QueryTypes.SELECT });
     res.json({ success: true, sales: rows });
   } catch (e) { res.status(500).json({ success: false, message: e.message }); }
 });
@@ -400,20 +401,17 @@ router.post('/:tenantCode/sales', authenticate, verifyTenant, async (req, res) =
     const recu = montant_recu !== undefined && montant_recu !== null && montant_recu !== '' ? Math.max(0, +montant_recu || 0) : (est_credit ? 0 : total);
     // Vente, stock et crédit client : tout est enregistré ensemble, ou rien
     const sale = await sequelize.transaction(async (t) => {
+      // Stock : ce qui sort vraiment est gardé sur chaque ligne (rendu si la vente est annulée)
+      const lignes = [];
+      for (const item of items) {
+        const sorti = item.product_id ? await sortirDuStock('commerce_products', { id: item.product_id, code, quantite: item.quantite || 1 }, t) : 0;
+        if (sorti) await logStockMovement(code, item.product_id, -sorti, 'vente', t);
+        lignes.push({ ...item, sorti });
+      }
       const [rows] = await sequelize.query(
         `INSERT INTO commerce_sales (tenant_code,client_nom,total,montant_recu,type_paiement,est_credit,notes,items,remise) VALUES(:code,:nom,:total,:recu,:type,:credit,:notes,:items::jsonb,:remise) RETURNING *`,
-        { replacements: { code, nom: String(client_nom || '').trim() || 'Client', total, recu, type: type_paiement || 'especes', credit: !!est_credit, notes: notes || null, items: JSON.stringify(items || []), remise: remise || 0 }, type: sequelize.QueryTypes.INSERT, transaction: t }
+        { replacements: { code, nom: String(client_nom || '').trim() || 'Client', total, recu, type: type_paiement || 'especes', credit: !!est_credit, notes: notes || null, items: JSON.stringify(lignes), remise: remise || 0 }, type: sequelize.QueryTypes.INSERT, transaction: t }
       );
-      // Déduire le stock pour chaque produit
-      for (const item of items) {
-        if (item.product_id) {
-          await sequelize.query(
-            `UPDATE commerce_products SET stock=GREATEST(0,stock-:qty) WHERE id=:id AND tenant_code=:code`,
-            { replacements: { qty: item.quantite || 1, id: item.product_id, code }, transaction: t }
-          );
-          await logStockMovement(code, item.product_id, -(item.quantite || 1), 'vente', t);
-        }
-      }
       // Vente à crédit : la dette (total - reçu) s'ajoute à la fiche du client,
       // créée une seule fois (avant : une nouvelle fiche à chaque vente)
       if (est_credit) {
@@ -453,12 +451,14 @@ router.delete('/:tenantCode/sales/:id', authenticate, verifyTenant, async (req, 
       }
       const items = Array.isArray(sale.items) ? sale.items : [];
       for (const item of items) {
-        if (item.product_id) {
+        // Anciennes ventes, sans quantité sortie notée : la quantité vendue
+        const rendu = +(item.sorti ?? item.quantite ?? 1) || 0;
+        if (item.product_id && rendu > 0) {
           await sequelize.query(
             `UPDATE commerce_products SET stock=stock+:qty WHERE id=:id AND tenant_code=:code`,
-            { replacements: { qty: item.quantite || 1, id: item.product_id, code }, transaction: t }
+            { replacements: { qty: rendu, id: item.product_id, code }, transaction: t }
           );
-          await logStockMovement(code, item.product_id, +(item.quantite || 1), 'annulation_vente', t);
+          await logStockMovement(code, item.product_id, rendu, 'annulation_vente', t);
         }
       }
       if (sale.est_credit && sale.client_nom) {
@@ -550,7 +550,7 @@ router.put('/:tenantCode/clients/:id/pay-credit', authenticate, verifyTenant, as
 router.get('/:tenantCode/expenses', authenticate, verifyTenant, async (req, res) => {
   try {
     const rows = await sequelize.query(
-      `SELECT * FROM commerce_expenses WHERE tenant_code=:code ORDER BY date_depense DESC LIMIT 200`,
+      `SELECT * FROM commerce_expenses WHERE tenant_code=:code ORDER BY date_depense DESC LIMIT 2000`,
       { replacements: { code: req.params.tenantCode }, type: sequelize.QueryTypes.SELECT }
     );
     res.json({ success: true, expenses: rows });
@@ -622,7 +622,7 @@ router.get('/:tenantCode/purchases', authenticate, verifyTenant, async (req, res
       `SELECT p.*, pr.nom as product_nom, s.nom as supplier_nom FROM commerce_purchases p
        LEFT JOIN commerce_products pr ON p.product_id = pr.id AND pr.tenant_code=p.tenant_code
        LEFT JOIN commerce_suppliers s ON p.supplier_id = s.id AND s.tenant_code=p.tenant_code
-       WHERE p.tenant_code=:code ORDER BY p.created_at DESC LIMIT 200`,
+       WHERE p.tenant_code=:code ORDER BY p.created_at DESC LIMIT 2000`,
       { replacements: { code: req.params.tenantCode }, type: sequelize.QueryTypes.SELECT }
     );
     res.json({ success: true, purchases: rows });
@@ -654,10 +654,40 @@ router.post('/:tenantCode/purchases', authenticate, verifyTenant, pasCaissier, a
 });
 
 
+// Achat supprimé (saisi par erreur) : la quantité ressort du stock, une seule fois
+router.delete('/:tenantCode/purchases/:id', authenticate, verifyTenant, pasCaissier, async (req, res) => {
+  try {
+    await ensureSuppliersTables();
+    await ensureCommerceExtras();
+    const code = req.params.tenantCode;
+    const trouve = await sequelize.transaction(async (t) => {
+      const [lignes] = await sequelize.query(
+        `DELETE FROM commerce_purchases WHERE id=:id AND tenant_code=:code RETURNING product_id, quantite`,
+        { replacements: { id: req.params.id, code }, transaction: t }
+      );
+      const achat = lignes?.[0];
+      if (!achat) return false;
+      if (achat.product_id) {
+        await sequelize.query(`UPDATE commerce_products SET stock=GREATEST(0,stock-:qty) WHERE id=:id AND tenant_code=:code`,
+          { replacements: { qty: +achat.quantite || 0, id: achat.product_id, code }, transaction: t });
+        await logStockMovement(code, achat.product_id, -(+achat.quantite || 0), 'annulation_achat', t);
+      }
+      return true;
+    });
+    if (!trouve) return res.status(404).json({ success: false, message: 'Achat introuvable.' });
+    res.json({ success: true });
+  } catch (e) { res.status(500).json({ success: false, message: e.message }); }
+});
+
+// ── Modifier un fournisseur ──
+ajouterRoutesModifier(router, [authenticate, verifyTenant, pasCaissier], {
+  'suppliers': { table: 'commerce_suppliers', colonnes: ['nom', 'telephone', 'adresse'] },
+});
+
 // ── Rapport du mois (recettes, dépenses, bénéfice) ──
 ajouterRouteRapport(router, [authenticate, verifyTenant], {
   recettes: [
-    { label: 'Ventes encaissées', table: 'commerce_sales', montant: 'montant_recu', date: 'date_vente', where: 'annulee IS NOT TRUE' },
+    { label: 'Ventes encaissées', table: 'commerce_sales', montant: 'LEAST(montant_recu, total)', date: 'date_vente', where: 'annulee IS NOT TRUE' },
     { label: 'Crédits remboursés', table: 'commerce_credit_payments', montant: 'montant', date: 'created_at' },
   ],
   depenses: [

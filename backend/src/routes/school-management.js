@@ -902,7 +902,7 @@ router.get('/:tenantCode/my-access', authenticate, verifyMember, async (req, res
           `SELECT s.*,c.nom as classe FROM school_students s LEFT JOIN school_classrooms c ON s.classroom_id=c.id AND c.tenant_code=s.tenant_code WHERE s.id=:sid AND s.tenant_code=:code LIMIT 1`, rep
         );
         const grades = await sequelize.query(
-          `SELECT * FROM school_grades WHERE student_id=:sid AND tenant_code=:code ORDER BY created_at DESC LIMIT 50`, rep
+          `SELECT * FROM school_grades WHERE student_id=:sid AND tenant_code=:code ORDER BY created_at DESC LIMIT 1000`, rep
         );
         const attendance = await sequelize.query(
           `SELECT * FROM school_attendance WHERE student_id=:sid AND tenant_code=:code ORDER BY date_presence DESC LIMIT 30`, rep

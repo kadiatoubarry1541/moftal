@@ -4,6 +4,8 @@ import { useParams, useNavigate } from "react-router-dom";
 import { getSessionUser, isAdmin } from "../utils/auth";
 import DynamicAppManifest from "../components/DynamicAppManifest";
 import { TenantLogo, MoftalMark, TenantCodeCard } from "../components/GestionBrand";
+import ActionsFiche from "../components/ActionsFiche";
+import { libelle } from "../utils/libelles";
 import { goToMoftal } from "../utils/goToMoftal";
 import ParametreLangue from "../components/ParametreLangue";
 import ParametresEspacePro from "../components/ParametresEspacePro";
@@ -18,6 +20,7 @@ import { cheminConnexion } from "../utils/connexionRetour";
 import { useTraduction } from "../i18n/traduction";
 import type { EtablissementGestion } from "../types/pro";
 import type { ReseauCotisation, ReseauProjet, TableauReseau, ReseauAnnouncement, ReseauMember } from "../types/gestion-reseau";
+import { ParPage } from "../components/ParPage";
 
 const BASE = (code: string) => `/api/reseau-mgmt/${code}`;
 const auth = () => ({ Authorization: `Bearer ${localStorage.getItem("token")}`, "Content-Type": "application/json" });
@@ -118,7 +121,7 @@ export default function GestionReseau() {
   }
 
   async function saveMembre() {
-    if (!mForm.nom) return;
+    if (!mForm.nom) { alert(tr("Remplissez le nom.")); return; }
     const d = await envoyerPost(`${BASE(tenantCode!)}/members`, mForm);
     if (d.success) { setShowAddMembre(false); setMForm({ nom: "", prenom: "", telephone: "", email: "", numero_h: "", role: "membre" }); loadMembres(); } else alert(tr(d.message || "Erreur : rien n'a été enregistré"));
   }
@@ -130,7 +133,7 @@ export default function GestionReseau() {
   }
 
   async function saveProjet() {
-    if (!pForm.titre) return;
+    if (!pForm.titre) { alert(tr("Remplissez le titre.")); return; }
     const d = await envoyerPost(`${BASE(tenantCode!)}/projets`, pForm);
     if (d.success) { setShowAddProjet(false); setPForm({ titre: "", description: "", responsable: "", date_debut: "", date_fin: "", statut: "en_cours" }); loadProjets(); } else alert(tr(d.message || "Erreur : rien n'a été enregistré"));
   }
@@ -147,13 +150,13 @@ export default function GestionReseau() {
   }
 
   async function saveCotisation() {
-    if (!cForm.montant) return;
+    if (!cForm.montant) { alert(tr("Remplissez le montant.")); return; }
     const d = await envoyerPost(`${BASE(tenantCode!)}/cotisations`, { ...cForm, montant: +cForm.montant });
     if (d.success) { setShowAddCot(false); setCForm({ membre_nom: "", montant: "", type_cot: "mensuelle", periode: "" }); loadCotisations(); loadDashboard(); } else alert(tr(d.message || "Erreur : rien n'a été enregistré"));
   }
 
   async function saveAnnonce() {
-    if (!aForm.titre || !aForm.contenu) return;
+    if (!aForm.titre || !aForm.contenu) { alert(tr("Remplissez le titre et le contenu.")); return; }
     const d = await envoyerPost(`${BASE(tenantCode!)}/announcements`, aForm);
     if (d.success) { setShowAddAnn(false); setAForm({ titre: "", contenu: "", type: "general" }); loadAnnonces(); } else alert(tr(d.message || "Erreur : rien n'a été enregistré"));
   }
@@ -284,7 +287,7 @@ export default function GestionReseau() {
                 <div>
                   <div style={{ fontSize: 11, fontWeight: 600, color: "#1e3a8a", marginBottom: 4 }}>{tr("Rôle")}</div>
                   <select value={mForm.role} onChange={e => setMForm(f => ({ ...f, role: e.target.value }))} style={inp}>
-                    {ROLES.map(r => <option key={r} value={r}>{tr(r)}</option>)}
+                    {ROLES.map(r => <option key={r} value={r}>{libelle(tr, r)}</option>)}
                   </select>
                 </div>
               </div>
@@ -305,7 +308,7 @@ export default function GestionReseau() {
                   </div>
                 </div>
                 <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-                  <span style={{ padding: "2px 10px", background: BLUE_BG, color: BLUE, borderRadius: 20, fontSize: 11, fontWeight: 600 }}>{tr(m.role)}</span>
+                  <span style={{ padding: "2px 10px", background: BLUE_BG, color: BLUE, borderRadius: 20, fontSize: 11, fontWeight: 600 }}>{libelle(tr, m.role)}</span>
                   <button onClick={() => setEdition({ titre: tr("Modifier"), url: `${BASE(tenantCode!)}/members/${m.id}`, item: m, colonnes: ["nom", "prenom", "telephone", "numero_h", "role", "email"], onSaved: () => { loadMembres(); } })} style={{ background: "none", border: "1px solid #e2e8f0", borderRadius: 6, padding: "3px 8px", cursor: "pointer", fontSize: 12, color: "#475569", marginRight: 6 }}>{tr("✏️ Modifier")}</button>
                   <button onClick={() => deleteMembre(m.id)} style={{ background: "#fee2e2", color: "#dc2626", border: "none", borderRadius: 6, padding: "5px 10px", cursor: "pointer", fontSize: 12 }}>{tr("Retirer")}</button>
                 </div>
@@ -421,7 +424,7 @@ export default function GestionReseau() {
                 <div>
                   <div style={{ fontSize: 11, fontWeight: 600, color: "#1e3a8a", marginBottom: 4 }}>{tr("Type")}</div>
                   <select value={cForm.type_cot} onChange={e => setCForm(f => ({ ...f, type_cot: e.target.value }))} style={inp}>
-                    {COT_TYPES.map(t => <option key={t} value={t}>{tr(t)}</option>)}
+                    {COT_TYPES.map(t => <option key={t} value={t}>{libelle(tr, t)}</option>)}
                   </select>
                 </div>
                 <div>
@@ -436,15 +439,18 @@ export default function GestionReseau() {
             </div>
           )}
           <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-            {filtrer(cotisations, recherche).map(c => (
+            <ParPage lignes={filtrer(cotisations, recherche)}>{c => (
               <div key={c.id} style={{ background: "white", borderRadius: 10, padding: "12px 16px", border: "1px solid #f1f5f9", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
                 <div>
                   <div style={{ fontWeight: 600, fontSize: 14 }}>{c.membre_nom || tr("Anonyme")}</div>
-                  <div style={{ fontSize: 11, color: "#94a3b8" }}>{tr(c.type_cot)}{c.periode ? ` · ${c.periode}` : ""} · {fmtDate(c.date_paiement)}</div>
+                  <div style={{ fontSize: 11, color: "#94a3b8" }}>{libelle(tr, c.type_cot)}{c.periode ? ` · ${c.periode}` : ""} · {fmtDate(c.date_paiement)}</div>
                 </div>
-                <div style={{ fontWeight: 700, color: "#1a8f1a", fontSize: 15 }}>{fmtMoney(+c.montant)}</div>
+                <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "flex-end", alignItems: "center", gap: 8 }}>
+                  <div style={{ fontWeight: 700, color: "#1a8f1a", fontSize: 15 }}>{fmtMoney(+c.montant)}</div>
+                  <ActionsFiche url={`${BASE(tenantCode!)}/cotisations/${c.id}`} fiche={c} colonnes={["membre_nom", "montant", "type_cot", "periode", "date_paiement"]} choix={{ type_cot: COT_TYPES }} couleur={BLUE} apres={() => { loadCotisations(); loadDashboard(); }} supprimer="Supprimer cette cotisation ?" />
+                </div>
               </div>
-            ))}
+            )}</ParPage>
             {cotisations.length === 0 && <div style={{ textAlign: "center", color: "#94a3b8", padding: 40 }}>{tr("Aucune cotisation enregistrée.")}</div>}
           </div>
         </div>
@@ -472,7 +478,7 @@ export default function GestionReseau() {
               <div style={{ marginBottom: 12 }}>
                 <div style={{ fontSize: 11, fontWeight: 600, color: "#1e3a8a", marginBottom: 4 }}>{tr("Type")}</div>
                 <select value={aForm.type} onChange={e => setAForm(f => ({ ...f, type: e.target.value }))} style={{ ...inp, width: "auto" }}>
-                  {["general", "urgent", "événement", "décision", "autre"].map(t => <option key={t} value={t}>{tr(t)}</option>)}
+                  {["general", "urgent", "événement", "décision", "autre"].map(t => <option key={t} value={t}>{libelle(tr, t)}</option>)}
                 </select>
               </div>
               <div style={{ display: "flex", gap: 8 }}>
@@ -491,7 +497,7 @@ export default function GestionReseau() {
                 </div>
                 <div style={{ fontSize: 13, color: "#334155", lineHeight: 1.5 }}>{a.contenu}</div>
                 <div style={{ display: "flex", gap: 10, marginTop: 8 }}>
-                  <span style={{ padding: "1px 8px", background: BLUE_BG, color: BLUE, borderRadius: 20, fontSize: 11 }}>{tr(a.type)}</span>
+                  <span style={{ padding: "1px 8px", background: BLUE_BG, color: BLUE, borderRadius: 20, fontSize: 11 }}>{libelle(tr, a.type)}</span>
                   <span style={{ fontSize: 11, color: "#94a3b8" }}>{fmtDate(a.created_at)}</span>
                 </div>
               </div>

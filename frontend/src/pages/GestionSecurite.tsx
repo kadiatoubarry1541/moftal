@@ -6,6 +6,7 @@ import { useParams, useNavigate } from "react-router-dom";
 import { getSessionUser } from "../utils/auth";
 import DynamicAppManifest from "../components/DynamicAppManifest";
 import { TenantLogo, MoftalMark, TenantCodeCard } from "../components/GestionBrand";
+import { libelle } from "../utils/libelles";
 import { goToMoftal } from "../utils/goToMoftal";
 import ParametreLangue from "../components/ParametreLangue";
 import ParametresEspacePro from "../components/ParametresEspacePro";
@@ -115,25 +116,25 @@ export default function GestionSecurite() {
   const patchStatut = (url: string, statut: string) => envoyerGestion(url, { method: "PATCH", headers: auth(), body: JSON.stringify({ statut }) });
 
   const handleAddAgent = async () => {
-    if (!agForm.nom) return;
+    if (!agForm.nom) { alert(tr("Remplissez le nom.")); return; }
     const d = await post(`${BASE(tenantCode!)}/agents`, agForm);
     if (d.success) { setShowAddAgent(false); setAgForm({ nom: "", prenom: "", telephone: "", numero_h: "", grade: "Agent", zone: "" }); const h = { Authorization: `Bearer ${localStorage.getItem("token")}` }; fetch(`${BASE(tenantCode!)}/agents`, { headers: h }).then(r => r.json()).then(d => d.success && setAgents(d.agents || [])); } else alert(trHors(d.message || "Erreur : rien n'a été enregistré"));
   };
 
   const handleAddMission = async () => {
-    if (!msForm.titre) return;
+    if (!msForm.titre) { alert(tr("Remplissez le titre.")); return; }
     const d = await post(`${BASE(tenantCode!)}/missions`, msForm);
     if (d.success) { setShowAddMission(false); setMsForm({ agent_id: "", agent_nom: "", titre: "", client_nom: "", lieu: "", date_debut: new Date().toISOString().split("T")[0], date_fin: "", statut: "en_cours", notes: "" }); const h = { Authorization: `Bearer ${localStorage.getItem("token")}` }; fetch(`${BASE(tenantCode!)}/missions`, { headers: h }).then(r => r.json()).then(d => d.success && setMissions(d.missions || [])); } else alert(trHors(d.message || "Erreur : rien n'a été enregistré"));
   };
 
   const handleAddClient = async () => {
-    if (!clForm.nom) return;
+    if (!clForm.nom) { alert(tr("Remplissez le nom.")); return; }
     const d = await post(`${BASE(tenantCode!)}/clients`, clForm);
     if (d.success) { setShowAddClient(false); setClForm({ nom: "", telephone: "", adresse: "", type_contrat: "ponctuel" }); const h = { Authorization: `Bearer ${localStorage.getItem("token")}` }; fetch(`${BASE(tenantCode!)}/clients`, { headers: h }).then(r => r.json()).then(d => d.success && setClients(d.clients || [])); } else alert(trHors(d.message || "Erreur : rien n'a été enregistré"));
   };
 
   const handleAddAnn = async () => {
-    if (!anForm.titre || !anForm.contenu) return;
+    if (!anForm.titre || !anForm.contenu) { alert(tr("Remplissez le titre et le contenu.")); return; }
     const d = await post(`${BASE(tenantCode!)}/announcements`, anForm);
     if (d.success) { setShowAddAnn(false); setAnForm({ titre: "", contenu: "", type: "general" }); const h = { Authorization: `Bearer ${localStorage.getItem("token")}` }; fetch(`${BASE(tenantCode!)}/announcements`, { headers: h }).then(r => r.json()).then(d => d.success && setAnnouncements(d.announcements || [])); } else alert(trHors(d.message || "Erreur : rien n'a été enregistré"));
   };
@@ -438,7 +439,7 @@ export default function GestionSecurite() {
                   {c.adresse && <div style={{ fontSize: 12, color: "#64748b" }}>📍 {c.adresse}</div>}
                 </div>
                 <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 8 }}>
-                  <span style={{ fontSize: 11, fontWeight: 700, background: SLATE_BG, color: SLATE, padding: "3px 10px", borderRadius: 6, border: `1px solid ${SLATE_BORDER}` }}>{c.type_contrat}</span>
+                  <span style={{ fontSize: 11, fontWeight: 700, background: SLATE_BG, color: SLATE, padding: "3px 10px", borderRadius: 6, border: `1px solid ${SLATE_BORDER}` }}>{libelle(tr, c.type_contrat)}</span>
                   <button onClick={() => setEdition({ titre: "Modifier", url: `${BASE(tenantCode!)}/clients/${c.id}`, item: c, colonnes: ["nom", "telephone", "adresse", "type_contrat"], onSaved: (it) => setClients((xs) => xs.map(x => x.id === it.id ? { ...x, ...it } : x)) })} style={{ background: "none", border: "1px solid #e2e8f0", borderRadius: 6, padding: "3px 8px", cursor: "pointer", fontSize: 12, color: "#475569", marginRight: 6 }}>{tr("✏️ Modifier")}</button>
                   <button onClick={async () => { if (!(await del(`${BASE(tenantCode!)}/clients/${c.id}`))) return; setClients(cs => cs.filter(x => x.id !== c.id)); }}
                     style={{ padding: "5px 12px", background: "#fff1f2", color: "#be123c", border: "1px solid #fecdd3", borderRadius: 6, cursor: "pointer", fontSize: 12, fontWeight: 600 }}>
@@ -482,7 +483,7 @@ export default function GestionSecurite() {
                   <div style={{ fontWeight: 700, fontSize: 15, color: "#0f172a", marginBottom: 4 }}>{a.titre}</div>
                   <div style={{ fontSize: 13, color: "#334155", lineHeight: 1.6, marginBottom: 8 }}>{a.contenu}</div>
                   <div style={{ display: "flex", gap: 8, fontSize: 11, color: "#94a3b8" }}>
-                    <span style={{ background: SLATE_BG, color: SLATE, padding: "2px 8px", borderRadius: 6, fontWeight: 600 }}>{a.type}</span>
+                    <span style={{ background: SLATE_BG, color: SLATE, padding: "2px 8px", borderRadius: 6, fontWeight: 600 }}>{libelle(tr, a.type)}</span>
                     <span>{fmtDate(a.created_at)}</span>
                   </div>
                 </div>

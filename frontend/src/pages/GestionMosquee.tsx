@@ -4,6 +4,8 @@ import { useParams, useNavigate } from "react-router-dom";
 import { getSessionUser } from "../utils/auth";
 import DynamicAppManifest from "../components/DynamicAppManifest";
 import { TenantLogo, MoftalMark, TenantCodeCard } from "../components/GestionBrand";
+import ActionsFiche from "../components/ActionsFiche";
+import { libelle } from "../utils/libelles";
 import { goToMoftal } from "../utils/goToMoftal";
 import ParametreLangue from "../components/ParametreLangue";
 import ParametresEspacePro from "../components/ParametresEspacePro";
@@ -18,6 +20,7 @@ import { cheminConnexion } from "../utils/connexionRetour";
 import { useTraduction } from "../i18n/traduction";
 import type { EtablissementGestion } from "../types/pro";
 import type { MosqueeAnnouncement, MosqueeDonation, MosqueeImam, MosqueeMember, MosqueePartenaire, MosqueePredication, TableauMosquee, MosqueeQuranStudent } from "../types/gestion-mosque";
+import { ParPage } from "../components/ParPage";
 
 const BASE = (code: string) => `/api/mosque-mgmt/${code}`;
 const auth = () => ({ Authorization: `Bearer ${localStorage.getItem("token")}`, "Content-Type": "application/json" });
@@ -131,7 +134,7 @@ export default function GestionMosquee() {
   }
 
   async function saveMember() {
-    if (!mForm.nom) return;
+    if (!mForm.nom) { alert(tr("Remplissez le nom.")); return; }
     setSaving(true);
     if (!(await envoyerGestion(`${BASE(tenantCode!)}/members`, { method: "POST", headers: auth(), body: JSON.stringify(mForm) }))) { setSaving(false); return; }
     setSaving(false); setShowAddMember(false); setMForm({ nom: "", prenom: "", telephone: "", numero_h: "", role: "fidèle" });
@@ -145,7 +148,7 @@ export default function GestionMosquee() {
   }
 
   async function saveAnnouncement() {
-    if (!aForm.titre || !aForm.contenu) return;
+    if (!aForm.titre || !aForm.contenu) { alert(tr("Remplissez le titre et le contenu.")); return; }
     setSaving(true);
     if (!(await envoyerGestion(`${BASE(tenantCode!)}/announcements`, { method: "POST", headers: auth(), body: JSON.stringify(aForm) }))) { setSaving(false); return; }
     setSaving(false); setShowAddAnn(false); setAForm({ titre: "", contenu: "", type: "general" });
@@ -159,7 +162,7 @@ export default function GestionMosquee() {
   }
 
   async function saveDonation() {
-    if (!dForm.montant) return;
+    if (!dForm.montant) { alert(tr("Remplissez le montant.")); return; }
     setSaving(true);
     if (!(await envoyerGestion(`${BASE(tenantCode!)}/donations`, { method: "POST", headers: auth(), body: JSON.stringify({ ...dForm, montant: +dForm.montant }) }))) { setSaving(false); return; }
     setSaving(false); setShowAddDon(false); setDForm({ donateur_nom: "", montant: "", type_don: "sadaqa" });
@@ -167,7 +170,7 @@ export default function GestionMosquee() {
   }
 
   async function saveQuranStudent() {
-    if (!qForm.nom) return;
+    if (!qForm.nom) { alert(tr("Remplissez le nom.")); return; }
     setSaving(true);
     if (!(await envoyerGestion(`${BASE(tenantCode!)}/quran-students`, { method: "POST", headers: auth(), body: JSON.stringify(qForm) }))) { setSaving(false); return; }
     setSaving(false); setShowAddStudent(false); setQForm({ nom: "", prenom: "", niveau_coran: "Débutant", telephone_parent: "", enseignant_id: "" });
@@ -193,7 +196,7 @@ export default function GestionMosquee() {
   }
 
   async function savePredication() {
-    if (!predForm.titre) return;
+    if (!predForm.titre) { alert(tr("Remplissez le titre.")); return; }
     setSaving(true);
     const ok = await envoyerGestion(`${BASE(tenantCode!)}/predications`, { method: "POST", headers: auth(), body: JSON.stringify(predForm) });
     setSaving(false);
@@ -207,7 +210,7 @@ export default function GestionMosquee() {
   }
 
   async function savePartenaire() {
-    if (!partForm.nom_mosquee) return;
+    if (!partForm.nom_mosquee) { alert(tr("Remplissez le nom de la mosquée.")); return; }
     setSaving(true);
     const ok = await envoyerGestion(`${BASE(tenantCode!)}/partenaires`, { method: "POST", headers: auth(), body: JSON.stringify(partForm) });
     setSaving(false);
@@ -221,7 +224,7 @@ export default function GestionMosquee() {
   }
 
   async function saveImam() {
-    if (!iForm.nom) return;
+    if (!iForm.nom) { alert(tr("Remplissez le nom.")); return; }
     setSaving(true);
     if (!(await envoyerGestion(`${BASE(tenantCode!)}/imams`, { method: "POST", headers: auth(), body: JSON.stringify({ ...iForm, rang: editingRang }) }))) { setSaving(false); return; }
     setSaving(false); setShowAddImam(false); setIForm({ nom: "", prenom: "", telephone: "", numero_h: "", rang: 1 });
@@ -397,7 +400,7 @@ export default function GestionMosquee() {
                 <div>
                   <div style={{ fontSize: 11, fontWeight: 600, color: "#093809", marginBottom: 4 }}>{tr("Rôle")}</div>
                   <select value={mForm.role} onChange={e => setMForm(f => ({ ...f, role: e.target.value }))} style={{ width: "100%", border: "1px solid #bbf7bb", borderRadius: 6, padding: "8px 10px", fontSize: 13, outline: "none" }}>
-                    {ROLES.map(r => <option key={r} value={r}>{tr(r)}</option>)}
+                    {ROLES.map(r => <option key={r} value={r}>{libelle(tr, r)}</option>)}
                   </select>
                 </div>
               </div>
@@ -416,7 +419,7 @@ export default function GestionMosquee() {
                   <div style={{ fontSize: 12, color: "#64748b" }}>{m.telephone || ""}</div>
                 </div>
                 <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-                  <span style={{ padding: "2px 10px", background: GREEN_BG, color: GREEN, borderRadius: 20, fontSize: 11, fontWeight: 600 }}>{tr(m.role)}</span>
+                  <span style={{ padding: "2px 10px", background: GREEN_BG, color: GREEN, borderRadius: 20, fontSize: 11, fontWeight: 600 }}>{libelle(tr, m.role)}</span>
                   <button onClick={() => setEdition({ titre: tr("Modifier"), url: `${BASE(tenantCode!)}/members/${m.id}`, item: m, colonnes: ["nom", "prenom", "telephone", "numero_h", "role"], onSaved: () => { loadMembers(); } })} style={{ background: "none", border: "1px solid #e2e8f0", borderRadius: 6, padding: "3px 8px", cursor: "pointer", fontSize: 12, color: "#475569", marginRight: 6 }}>✏️ {tr("Modifier")}</button>
                   <button onClick={() => deleteMember(m.id)} style={{ background: "#fee2e2", color: "#dc2626", border: "none", borderRadius: 6, padding: "5px 10px", cursor: "pointer", fontSize: 12 }}>{tr("Retirer")}</button>
                 </div>
@@ -450,7 +453,7 @@ export default function GestionMosquee() {
               <div style={{ marginBottom: 12 }}>
                 <div style={{ fontSize: 11, fontWeight: 600, color: "#093809", marginBottom: 4 }}>{tr("Type")}</div>
                 <select value={aForm.type} onChange={e => setAForm(f => ({ ...f, type: e.target.value }))} style={{ border: "1px solid #bbf7bb", borderRadius: 6, padding: "8px 10px", fontSize: 13, outline: "none" }}>
-                  {["general", "priere", "evenement", "urgence"].map(t => <option key={t} value={t}>{tr(t)}</option>)}
+                  {["general", "priere", "evenement", "urgence"].map(t => <option key={t} value={t}>{libelle(tr, t)}</option>)}
                 </select>
               </div>
               <div style={{ display: "flex", gap: 8 }}>
@@ -470,7 +473,7 @@ export default function GestionMosquee() {
                 </div>
                 <div style={{ fontSize: 13, color: "#334155", lineHeight: 1.5 }}>{a.contenu}</div>
                 <div style={{ display: "flex", gap: 10, marginTop: 8 }}>
-                  <span style={{ padding: "1px 8px", background: GREEN_BG, color: GREEN, borderRadius: 20, fontSize: 11 }}>{tr(a.type)}</span>
+                  <span style={{ padding: "1px 8px", background: GREEN_BG, color: GREEN, borderRadius: 20, fontSize: 11 }}>{libelle(tr, a.type)}</span>
                   <span style={{ fontSize: 11, color: "#94a3b8" }}>{fmtDate(a.created_at)}</span>
                 </div>
               </div>
@@ -504,7 +507,7 @@ export default function GestionMosquee() {
                 <div>
                   <div style={{ fontSize: 11, fontWeight: 600, color: "#093809", marginBottom: 4 }}>{tr("Type")}</div>
                   <select value={dForm.type_don} onChange={e => setDForm(f => ({ ...f, type_don: e.target.value }))} style={{ width: "100%", border: "1px solid #bbf7bb", borderRadius: 6, padding: "8px 10px", fontSize: 13, outline: "none" }}>
-                    {DON_TYPES.map(t => <option key={t} value={t}>{tr(t)}</option>)}
+                    {DON_TYPES.map(t => <option key={t} value={t}>{libelle(tr, t)}</option>)}
                   </select>
                 </div>
               </div>
@@ -516,15 +519,18 @@ export default function GestionMosquee() {
           )}
 
           <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-            {filtrer(donations, recherche).map(d => (
+            <ParPage lignes={filtrer(donations, recherche)}>{d => (
               <div key={d.id} style={{ background: "white", borderRadius: 10, padding: "14px 16px", border: "1px solid #f1f5f9", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
                 <div>
                   <div style={{ fontWeight: 700, fontSize: 14 }}>{d.donateur_nom || tr("Anonyme")}</div>
-                  <div style={{ fontSize: 11, color: "#94a3b8" }}>{fmtDate(d.date_don)} · {tr(d.type_don)}</div>
+                  <div style={{ fontSize: 11, color: "#94a3b8" }}>{fmtDate(d.date_don)} · {libelle(tr, d.type_don)}</div>
                 </div>
-                <div style={{ fontWeight: 700, color: GREEN, fontSize: 15 }}>{fmtMoney(+d.montant)}</div>
+                <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "flex-end", alignItems: "center", gap: 8 }}>
+                  <div style={{ fontWeight: 700, color: GREEN, fontSize: 15 }}>{fmtMoney(+d.montant)}</div>
+                  <ActionsFiche url={`${BASE(tenantCode!)}/donations/${d.id}`} fiche={d} colonnes={["donateur_nom", "montant", "type_don"]} choix={{ type_don: DON_TYPES }} couleur={GREEN} apres={() => { loadDonations(); loadDashboard(); }} supprimer="Supprimer ce don ?" />
+                </div>
               </div>
-            ))}
+            )}</ParPage>
             {donations.length === 0 && <div style={{ textAlign: "center", color: "#94a3b8", padding: 40 }}>{tr("Aucun don enregistré.")}</div>}
           </div>
         </div>
@@ -552,7 +558,7 @@ export default function GestionMosquee() {
                 <div>
                   <div style={{ fontSize: 11, fontWeight: 600, color: "#093809", marginBottom: 4 }}>{tr("Niveau")}</div>
                   <select value={qForm.niveau_coran} onChange={e => setQForm(f => ({ ...f, niveau_coran: e.target.value }))} style={{ width: "100%", border: "1px solid #bbf7bb", borderRadius: 6, padding: "8px 10px", fontSize: 13, outline: "none" }}>
-                    {NIVEAUX.map(n => <option key={n} value={n}>{tr(n)}</option>)}
+                    {NIVEAUX.map(n => <option key={n} value={n}>{libelle(tr, n)}</option>)}
                   </select>
                 </div>
                 <div>
@@ -560,7 +566,7 @@ export default function GestionMosquee() {
                   {/* Uniquement un membre de cette mosquée (le serveur refuse tout autre identifiant). */}
                   <select value={qForm.enseignant_id} onChange={e => setQForm(f => ({ ...f, enseignant_id: e.target.value }))} style={{ width: "100%", border: "1px solid #bbf7bb", borderRadius: 6, padding: "8px 10px", fontSize: 13, outline: "none", boxSizing: "border-box" }}>
                     <option value="">{tr("— Aucun —")}</option>
-                    {members.map(m => <option key={m.id} value={String(m.id)}>{`${m.prenom ? `${m.prenom} ` : ""}${m.nom}${m.role ? ` · ${tr(m.role)}` : ""}`}</option>)}
+                    {members.map(m => <option key={m.id} value={String(m.id)}>{`${m.prenom ? `${m.prenom} ` : ""}${m.nom}${m.role ? ` · ${libelle(tr, m.role)}` : ""}`}</option>)}
                   </select>
                 </div>
               </div>
@@ -580,6 +586,7 @@ export default function GestionMosquee() {
                 </div>
                 {s.enseignant_nom && <div style={{ fontSize: 11, color: "#64748b", marginTop: 6 }}>{tr("Enseignant : {nom}", { nom: s.enseignant_nom })}</div>}
                 {s.telephone_parent && <div style={{ fontSize: 11, color: "#94a3b8", marginTop: 2 }}>{tr("Parent : {tel}", { tel: s.telephone_parent })}</div>}
+                <ActionsFiche url={`${BASE(tenantCode!)}/quran-students/${s.id}`} fiche={s} colonnes={["nom", "prenom", "niveau_coran", "telephone_parent"]} choix={{ niveau_coran: NIVEAUX }} couleur={GREEN} apres={() => { loadQuranStudents(); loadDashboard(); }} supprimer="Retirer cet élève ?" texteSupprimer="Retirer" style={{ marginTop: 10 }} />
               </div>
             ))}
             {quranStudents.length === 0 && <div style={{ gridColumn: "1/-1", textAlign: "center", color: "#94a3b8", padding: 40 }}>{tr("Aucun élève inscrit.")}</div>}
@@ -716,7 +723,7 @@ export default function GestionMosquee() {
                 <div>
                   <div style={{ fontSize: 11, fontWeight: 600, color: "#093809", marginBottom: 4 }}>{tr("Type")}</div>
                   <select value={predForm.type} onChange={e => setPredForm(f => ({ ...f, type: e.target.value }))} style={{ width: "100%", border: "1px solid #bbf7bb", borderRadius: 6, padding: "8px 10px", fontSize: 13, outline: "none" }}>
-                    {["khutba", "cours", "conférence", "tarawih", "dars", "autre"].map(t => <option key={t} value={t}>{tr(t)}</option>)}
+                    {["khutba", "cours", "conférence", "tarawih", "dars", "autre"].map(t => <option key={t} value={t}>{libelle(tr, t)}</option>)}
                   </select>
                 </div>
                 <div>
@@ -746,7 +753,7 @@ export default function GestionMosquee() {
                   <div>
                     <div style={{ fontWeight: 700, fontSize: 15 }}>{p.titre}</div>
                     <div style={{ display: "flex", gap: 8, marginTop: 4 }}>
-                      <span style={{ padding: "2px 8px", background: GREEN_BG, color: GREEN, borderRadius: 20, fontSize: 11, fontWeight: 600 }}>{tr(p.type)}</span>
+                      <span style={{ padding: "2px 8px", background: GREEN_BG, color: GREEN, borderRadius: 20, fontSize: 11, fontWeight: 600 }}>{libelle(tr, p.type)}</span>
                       <span style={{ fontSize: 12, color: "#94a3b8" }}>{fmtDate(p.date_pred)}</span>
                       {p.sourate && <span style={{ fontSize: 12, color: "#7c3aed" }}>📖 {p.sourate}</span>}
                     </div>

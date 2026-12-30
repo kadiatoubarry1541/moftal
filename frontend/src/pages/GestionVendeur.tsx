@@ -6,6 +6,8 @@ import { useParams, useNavigate } from "react-router-dom";
 import { getSessionUser } from "../utils/auth";
 import DynamicAppManifest from "../components/DynamicAppManifest";
 import { TenantLogo, MoftalMark, TenantCodeCard } from "../components/GestionBrand";
+import ActionsFiche from "../components/ActionsFiche";
+import { libelle } from "../utils/libelles";
 import { goToMoftal } from "../utils/goToMoftal";
 import ParametreLangue from "../components/ParametreLangue";
 import ParametresEspacePro from "../components/ParametresEspacePro";
@@ -21,6 +23,7 @@ import CarreauPhoto from "../components/CarreauPhoto";
 import MediasArticle from "../components/MediasArticle";
 import type { EtablissementGestion, ReponseServeur } from "../types/pro";
 import type { TableauVendeur, VendeurClient, VendeurExpense, VendeurProduct, VendeurSale } from "../types/gestion-retailer";
+import { ParPage } from "../components/ParPage";
 
 const BASE = (code: string) => `/api/retailer-mgmt/${code}`;
 const auth = () => ({ Authorization: `Bearer ${localStorage.getItem("token")}`, "Content-Type": "application/json" });
@@ -289,7 +292,7 @@ export default function GestionVendeur() {
                 <div><label style={{ fontSize: 12, color: "#64748b" }}>{tr("Stock minimum alerte")}</label><input style={inp} type="number" value={pForm.stock_min} onChange={e => setPForm(f => ({ ...f, stock_min: e.target.value }))} /></div>
                 <div><label style={{ fontSize: 12, color: "#64748b" }}>{tr("Unité")}</label>
                   <select style={inp} value={pForm.unite} onChange={e => setPForm(f => ({ ...f, unite: e.target.value }))}>
-                    {["pièce", "kg", "g", "litre", "sachet", "boîte", "carton"].map(u => <option key={u}>{u}</option>)}
+                    {["pièce", "kg", "g", "litre", "sachet", "boîte", "carton"].map(u => <option key={u} value={u}>{libelle(tr, u)}</option>)}
                   </select>
                 </div>
               </div>
@@ -312,7 +315,10 @@ export default function GestionVendeur() {
                     <div style={{ fontWeight: 600 }}>{p.nom}</div>
                     {p.categorie && <div style={{ fontSize: 12, color: "#64748b" }}>{p.categorie} · {p.unite}</div>}
                   </div>
+                  <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
                   <button onClick={() => { setEditProduct(p); setPForm({ nom: p.nom, categorie: p.categorie || "", prix_vente: String(p.prix_vente), prix_achat: String(p.prix_achat || ""), stock: String(p.stock), stock_min: String(p.stock_min), unite: p.unite }); setShowAddProduct(false); }} style={{ background: "none", border: "none", cursor: "pointer", fontSize: 16 }}>✏️</button>
+                    <ActionsFiche url={`${BASE(tenantCode!)}/products/${p.id}`} fiche={p} couleur={COLOR} apres={() => { loadProducts(); loadAll(); }} supprimer="Supprimer ce produit ? Les ventes déjà faites sont gardées." />
+                  </div>
                 </div>
                 <div style={{ marginTop: 8, display: "flex", justifyContent: "space-between" }}>
                   <span style={{ fontWeight: 700, color: COLOR }}>{fmtMoney(p.prix_vente)}</span>
@@ -348,7 +354,7 @@ export default function GestionVendeur() {
                 <div><label style={{ fontSize: 12, color: "#64748b" }}>{tr("Client")}{sForm.est_credit && <span style={{ color: "#dc2626" }}>{" "}{tr("* (obligatoire pour un crédit)")}</span>}</label><input style={inp} value={sForm.client_nom} onChange={e => setSForm(f => ({ ...f, client_nom: e.target.value }))} placeholder={tr("Nom du client")} /></div>
                 <div><label style={{ fontSize: 12, color: "#64748b" }}>{tr("Paiement")}</label>
                   <select style={inp} value={sForm.type_paiement} onChange={e => setSForm(f => ({ ...f, type_paiement: e.target.value }))}>
-                    {["especes", "mobile_money", "virement", "cheque"].map(p => <option key={p}>{p}</option>)}
+                    {["especes", "mobile_money", "virement", "cheque"].map(p => <option key={p} value={p}>{libelle(tr, p)}</option>)}
                   </select>
                 </div>
               </div>
@@ -388,11 +394,11 @@ export default function GestionVendeur() {
           )}
           <div style={{ background: "white", border: "1px solid #e2e8f0", borderRadius: 10, overflow: "hidden" }}>
             {sales.length === 0 && <p style={{ padding: 16, color: "#94a3b8", fontStyle: "italic" }}>{tr("Aucune vente enregistrée.")}</p>}
-            {filtrer(sales, recherche).map(s => (
+            <ParPage lignes={filtrer(sales, recherche)}>{s => (
               <div key={s.id} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "12px 16px", borderBottom: "1px solid #f1f5f9", fontSize: 14 }}>
                 <div>
                   <div style={{ fontWeight: 600 }}>{s.client_nom || "Client"}</div>
-                  <div style={{ fontSize: 12, color: "#64748b" }}>{fmtDate(s.date_vente)} · {s.type_paiement} {s.est_credit && "· crédit"}</div>
+                  <div style={{ fontSize: 12, color: "#64748b" }}>{fmtDate(s.date_vente)} · {libelle(tr, s.type_paiement)} {s.est_credit && "· crédit"}</div>
                 </div>
                 <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
                   <div style={{ fontWeight: 700, color: COLOR }}>{fmtMoney(s.total)}</div>
@@ -400,11 +406,12 @@ export default function GestionVendeur() {
                     titre: "Reçu de vente", numero: s.id, date: s.date_vente, etablissement: tenant || {}, couleur: COLOR,
                     client: s.client_nom || "Client",
                     lignes: (s.items || []).map((i) => ({ libelle: i.nom, quantite: i.quantite, prixUnitaire: i.prix_unitaire, montant: +i.prix_unitaire * +i.quantite })),
-                    total: s.total, paye: s.est_credit ? 0 : s.total, modePaiement: s.est_credit ? `${s.type_paiement} (${tr("crédit")})` : s.type_paiement,
+                    total: s.total, paye: s.est_credit ? 0 : s.total, modePaiement: s.est_credit ? `${libelle(tr, s.type_paiement)} (${tr("crédit")})` : libelle(tr, s.type_paiement),
                   })} style={{ padding: "5px 10px", background: "#f8fafc", border: "1px solid #e2e8f0", borderRadius: 6, cursor: "pointer", fontSize: 12, fontWeight: 600, color: "#475569" }}>{tr("🖨 Reçu")}</button>
+                  <ActionsFiche url={`${BASE(tenantCode!)}/sales/${s.id}`} fiche={s} couleur={COLOR} apres={() => { loadSales(); loadAll(); }} supprimer="Supprimer cette vente ? Le stock revient et le crédit du client baisse." />
                 </div>
               </div>
-            ))}
+            )}</ParPage>
           </div>
         </div>
       )}
@@ -437,6 +444,7 @@ export default function GestionVendeur() {
                 <div style={{ fontWeight: 600 }}>{c.nom}</div>
                 {c.telephone && <div style={{ fontSize: 13, color: "#64748b" }}>📞 {c.telephone}</div>}
                 {c.adresse && <div style={{ fontSize: 13, color: "#64748b" }}>📍 {c.adresse}</div>}
+                <ActionsFiche url={`${BASE(tenantCode!)}/clients/${c.id}`} fiche={c} colonnes={["nom", "telephone", "adresse"]} couleur={COLOR} apres={() => { loadClients(); loadAll(); }} supprimer="Supprimer ce client ?" style={{ marginTop: 10 }} />
                 {c.credit_total > 0 && (
                   <div style={{ marginTop: 8, display: "flex", justifyContent: "space-between", alignItems: "center" }}>
                     <span style={{ color: "#dc2626", fontWeight: 700 }}>{tr("Crédit :")}{" "}{fmtMoney(c.credit_total)}</span>
@@ -464,7 +472,7 @@ export default function GestionVendeur() {
                 <div><label style={{ fontSize: 12, color: "#64748b" }}>{tr("Montant (GNF) *")}</label><input style={inp} type="number" value={eForm.montant} onChange={e => setEForm(f => ({ ...f, montant: e.target.value }))} /></div>
                 <div><label style={{ fontSize: 12, color: "#64748b" }}>{tr("Catégorie")}</label>
                   <select style={inp} value={eForm.categorie} onChange={e => setEForm(f => ({ ...f, categorie: e.target.value }))}>
-                    {CATS_EXP.map(c => <option key={c}>{c}</option>)}
+                    {CATS_EXP.map(c => <option key={c} value={c}>{libelle(tr, c)}</option>)}
                   </select>
                 </div>
               </div>
@@ -476,15 +484,18 @@ export default function GestionVendeur() {
           )}
           <div style={{ background: "white", border: "1px solid #e2e8f0", borderRadius: 10, overflow: "hidden" }}>
             {expenses.length === 0 && <p style={{ padding: 16, color: "#94a3b8", fontStyle: "italic" }}>{tr("Aucune dépense enregistrée.")}</p>}
-            {filtrer(expenses, recherche).map(e => (
+            <ParPage lignes={filtrer(expenses, recherche)}>{e => (
               <div key={e.id} style={{ display: "flex", justifyContent: "space-between", padding: "12px 16px", borderBottom: "1px solid #f1f5f9", fontSize: 14 }}>
                 <div>
                   <div style={{ fontWeight: 600 }}>{e.description}</div>
                   <div style={{ fontSize: 12, color: "#64748b" }}>{e.categorie} · {fmtDate(e.date_depense)}</div>
                 </div>
-                <div style={{ fontWeight: 700, color: "#dc2626" }}>{fmtMoney(e.montant)}</div>
+                <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "flex-end", alignItems: "center", gap: 8 }}>
+                  <div style={{ fontWeight: 700, color: "#dc2626" }}>{fmtMoney(e.montant)}</div>
+                  <ActionsFiche url={`${BASE(tenantCode!)}/expenses/${e.id}`} fiche={e} colonnes={["description", "montant", "categorie"]} choix={{ categorie: CATS_EXP }} couleur={COLOR} apres={() => { loadExpenses(); loadAll(); }} supprimer="Supprimer cette dépense ?" />
+                </div>
               </div>
-            ))}
+            )}</ParPage>
           </div>
         </div>
       )}

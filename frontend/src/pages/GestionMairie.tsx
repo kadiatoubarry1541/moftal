@@ -245,6 +245,13 @@ export default function GestionMairie() {
   // eslint-disable-next-line react-hooks/exhaustive-deps -- relancé seulement quand ces valeurs changent (voulu)
   useEffect(() => { if (section === "residences") fetchResidences(); }, [residenceSearch, residenceStatut]);
 
+  // Champs marqués « * » : on dit lequel manque, au lieu d'un refus général du serveur
+  const complet = (form: object, champs: Record<string, string>) => {
+    const manque = Object.entries(champs).find(([c]) => !String((form as Record<string, unknown>)[c] ?? "").trim());
+    if (manque) showToast(tr("Remplissez : {champ}.", { champ: tr(manque[1]) }), false);
+    return !manque;
+  };
+
   // ── MARIAGE HANDLERS ──────────────────────────────────────────────────────
   const openMariageForm = (m?: ActeMariage) => {
     setEditingMariage(m || null);
@@ -253,6 +260,7 @@ export default function GestionMairie() {
   };
 
   const saveMariage = async () => {
+    if (!complet(mariageForm, { epoux_nom: "Nom de l'époux", epoux_prenom: "Prénom de l'époux", epouse_nom: "Nom de l'épouse", epouse_prenom: "Prénom de l'épouse", date_mariage: "Date du mariage" })) return;
     const url = editingMariage ? `${BASE(tenantCode!)}/mariages/${editingMariage.id}` : `${BASE(tenantCode!)}/mariages`;
     const method = editingMariage ? "PUT" : "POST";
     const { d } = await appeler(url, { method, headers: auth(), body: JSON.stringify(mariageForm) });
@@ -279,6 +287,7 @@ export default function GestionMairie() {
   };
 
   const saveNaissance = async () => {
+    if (!complet(naissanceForm, { enfant_nom: "Nom de l'enfant", enfant_prenom: "Prénom de l'enfant", date_naissance: "Date de naissance" })) return;
     const url = editingNaissance ? `${BASE(tenantCode!)}/naissances/${editingNaissance.id}` : `${BASE(tenantCode!)}/naissances`;
     const method = editingNaissance ? "PUT" : "POST";
     const { d } = await appeler(url, { method, headers: auth(), body: JSON.stringify(naissanceForm) });
@@ -305,6 +314,7 @@ export default function GestionMairie() {
   };
 
   const saveDeces = async () => {
+    if (!complet(decesForm, { defunt_nom: "Nom du défunt", defunt_prenom: "Prénom du défunt", date_deces: "Date du décès" })) return;
     const url = editingDeces ? `${BASE(tenantCode!)}/deces/${editingDeces.id}` : `${BASE(tenantCode!)}/deces`;
     const method = editingDeces ? "PUT" : "POST";
     const { d } = await appeler(url, { method, headers: auth(), body: JSON.stringify(decesForm) });
@@ -331,6 +341,7 @@ export default function GestionMairie() {
   };
 
   const saveResidence = async () => {
+    if (!complet(residenceForm, { nom: "Nom", prenom: "Prénom", adresse: "Adresse complète" })) return;
     const url = editingResidence ? `${BASE(tenantCode!)}/residences/${editingResidence.id}` : `${BASE(tenantCode!)}/residences`;
     const method = editingResidence ? "PUT" : "POST";
     const { d } = await appeler(url, { method, headers: auth(), body: JSON.stringify(residenceForm) });
@@ -357,6 +368,7 @@ export default function GestionMairie() {
   };
 
   const saveChef = async () => {
+    if (!complet(chefForm, { nom: "Nom", quartier: "Quartier" })) return;
     const url = editingChef ? `${BASE(tenantCode!)}/chefs-quartier/${editingChef.id}` : `${BASE(tenantCode!)}/chefs-quartier`;
     const method = editingChef ? "PUT" : "POST";
     const { d } = await appeler(url, { method, headers: auth(), body: JSON.stringify(chefForm) });
@@ -401,6 +413,7 @@ export default function GestionMairie() {
   };
 
   const saveAgent = async () => {
+    if (!complet(agentForm, { nom: "Nom", prenom: "Prénom" })) return;
     const url = editingAgent ? `${BASE(tenantCode!)}/agents/${editingAgent.id}` : `${BASE(tenantCode!)}/agents`;
     const method = editingAgent ? "PUT" : "POST";
     const { d } = await appeler(url, { method, headers: auth(), body: JSON.stringify(agentForm) });

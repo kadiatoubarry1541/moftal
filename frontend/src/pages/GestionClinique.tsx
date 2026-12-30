@@ -17,6 +17,7 @@ import ValeursSite from "../components/ValeursSite";
 import PhotosSite from "../components/ecole/PhotosSite";
 import DynamicAppManifest from "../components/DynamicAppManifest";
 import { TenantLogo, MoftalMark, TenantCodeCard } from "../components/GestionBrand";
+import ActionsFiche from "../components/ActionsFiche";
 import { goToMoftal } from "../utils/goToMoftal";
 import InstallAppButton from "../components/InstallAppButton";
 import ParametresEspacePro from "../components/ParametresEspacePro";
@@ -877,6 +878,8 @@ export default function GestionClinique() {
                       <button onClick={() => setLienPour({ prenom: s.prenom, telephone: s.telephone, email: s.email, role: s.role || "membre du personnel" })}
                         style={{ marginTop: 14, marginInlineEnd: 8, color: "#0369a1", background: "#eff6ff", border: "1px solid #bfdbfe", borderRadius: 6, cursor: "pointer", fontSize: 11, fontWeight: 700, padding: "4px 10px" }}>{tr("📲 Envoyer le lien")}</button>
                     )}
+                    <ActionsFiche url={`${BASE(tenantCode!)}/staff/${s.id}`} fiche={s} colonnes={["nom", "prenom", "role", "service", "specialite", "telephone", "email"]}
+                      choix={{ role: ROLES_CLINIC, service: ["", ...SERVICES] }} couleur={TEAL} apres={() => get("/staff").then(d => d.success && setStaff(d.staff))} style={{ marginTop: 14, marginInlineEnd: 8 }} />
                     <button onClick={async () => { if (confirm(trHors("Retirer {nom} du personnel ?", { nom: `${s.prenom} ${s.nom}` }))) { const d = await del(`/staff/${s.id}`); if (d.success) { setStaff(ss => ss.filter(x => x.id !== s.id)); showToast(trHors("Personnel retiré")); } else showToast(trHors(d.message || "Erreur"), false); }}} style={{ marginTop: 14, color: "#ef4444", background: "#fef2f2", border: "1px solid #fecaca", borderRadius: 6, cursor: "pointer", fontSize: 11, fontWeight: 600, padding: "4px 10px" }}>{tr("Retirer")}</button>
                   </div>
                 );
@@ -1272,7 +1275,7 @@ export default function GestionClinique() {
               <div style={{ display: "grid", gridTemplateColumns: "repeat(3,1fr)", gap: 12 }}>
                 {[
                   { label: "Total encaissé",  val: fmtMoney(payments.reduce((s, p) => s + +p.montant, 0)),  color: TEAL,      bg: "#f0fdfa" },
-                  { label: "Ce mois",         val: fmtMoney(payments.filter(p => new Date(p.date_paiement).getMonth() === new Date().getMonth()).reduce((s, p) => s + +p.montant, 0)), color: "#0369a1", bg: "#eff6ff" },
+                  { label: "Ce mois",         val: fmtMoney(payments.filter(p => { const d = new Date(p.date_paiement), m = new Date(); return d.getMonth() === m.getMonth() && d.getFullYear() === m.getFullYear(); }).reduce((s, p) => s + +p.montant, 0)), color: "#0369a1", bg: "#eff6ff" },
                   { label: "Transactions",    val: payments.length,                                         color: "#7c3aed", bg: "#f5f3ff" },
                 ].map((c, i) => (
                   <div key={i} style={{ background: "white", borderRadius: 10, border: "1px solid #e2e8f0", padding: "14px 16px", borderLeft: `3px solid ${c.color}` }}>
@@ -1315,6 +1318,7 @@ export default function GestionClinique() {
                             total: +p.montant || 0, paye: +p.montant || 0,
                             modePaiement: p.mode_paiement ? (PAYMENT_LABELS[p.mode_paiement] || p.mode_paiement) : null,
                           })} style={{ padding: "5px 10px", background: "#f0fdfa", color: TEAL_DARK, border: "1px solid #99f6e4", borderRadius: 8, cursor: "pointer", fontSize: 12, fontWeight: 700, whiteSpace: "nowrap" }}>{tr("🧾 Reçu")}</button>
+                          <ActionsFiche url={`${BASE(tenantCode!)}/payments/${p.id}`} fiche={p} couleur={TEAL} apres={() => get("/payments").then(d => d.success && setPayments(d.payments))} supprimer="Supprimer ce paiement ? Il sera aussi retiré des recettes." style={{ marginInlineStart: 6 }} />
                         </td>
                       </tr>
                     ))}

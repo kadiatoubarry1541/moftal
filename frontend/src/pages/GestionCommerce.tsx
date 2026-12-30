@@ -8,6 +8,8 @@ import { useParams, useNavigate } from "react-router-dom";
 import { getSessionUser } from "../utils/auth";
 import DynamicAppManifest from "../components/DynamicAppManifest";
 import { TenantLogo, MoftalMark, TenantCodeCard } from "../components/GestionBrand";
+import { libelle } from "../utils/libelles";
+import ActionsFiche from "../components/ActionsFiche";
 import { goToMoftal } from "../utils/goToMoftal";
 import InstallAppButton from "../components/InstallAppButton";
 import ParametresEspacePro from "../components/ParametresEspacePro";
@@ -18,6 +20,7 @@ import { filtrer } from "../utils/filtrer";
 import { BoutonRapport } from "../components/RapportMois";
 import { cheminConnexion } from "../utils/connexionRetour";
 import ParametreLangue from "../components/ParametreLangue";
+import { ParPage } from "../components/ParPage";
 import type {
   Achat, AvisCommerce, Montant, Client, Depense, EmployeCommerce, EtablissementCommerce, FormProduit, Fournisseur,
   MouvementStock, ParametresCommerce, Produit, ReponseCommerce, TableauCommerce, Vente,
@@ -201,7 +204,7 @@ export default function GestionCommerce() {
   function echec(d: ReponseCommerce) { alert(trHors(d?.message || "Erreur : rien n'a été enregistré.")); }
 
   async function saveSupplier() {
-    if (!supForm.nom) return;
+    if (!supForm.nom) { alert(tr("Remplissez le nom.")); return; }
     setSaving(true);
     const d = await envoyer("/suppliers", "POST", supForm);
     setSaving(false);
@@ -216,7 +219,7 @@ export default function GestionCommerce() {
     loadSuppliers();
   }
   async function savePurchase() {
-    if (!purForm.product_id || !purForm.quantite) return;
+    if (!purForm.product_id || !purForm.quantite) { alert(tr("Remplissez l'article et la quantité.")); return; }
     setSaving(true);
     const d = await envoyer("/purchases", "POST", { ...purForm, quantite: +purForm.quantite, prix_unitaire: +purForm.prix_unitaire || 0 });
     setSaving(false);
@@ -233,7 +236,7 @@ export default function GestionCommerce() {
     if (d.success) setReviews(d.reviews || []);
   }
   async function saveStaff() {
-    if (!stForm.nom) return;
+    if (!stForm.nom) { alert(tr("Remplissez le nom.")); return; }
     setSaving(true);
     const d = await envoyer(editStaff ? `/staff/${editStaff.id}` : "/staff", editStaff ? "PUT" : "POST", stForm);
     setSaving(false);
@@ -261,7 +264,7 @@ export default function GestionCommerce() {
   }
 
   async function saveProduct() {
-    if (!pForm.nom || !pForm.prix_vente) return;
+    if (!pForm.nom || !pForm.prix_vente) { alert(tr("Remplissez le nom et le prix de vente.")); return; }
     setSaving(true);
     const d = await envoyer(editProduct ? `/products/${editProduct.id}` : "/products", editProduct ? "PUT" : "POST",
       { ...pForm, prix_vente: +pForm.prix_vente, prix_achat: +pForm.prix_achat || 0, stock: +pForm.stock || 0, stock_min: +pForm.stock_min || 0 });
@@ -280,13 +283,13 @@ export default function GestionCommerce() {
   }
   async function saveSale() {
     const items = sForm.items.filter(i => i.nom && i.prix_unitaire);
-    if (!items.length) return;
+    if (!items.length) { alert(tr("Ajoutez au moins un article")); return; }
     // Vente à crédit : il faut savoir à qui
     if (sForm.est_credit && !sForm.client_nom.trim()) { alert(tr("Indiquez le nom du client pour une vente à crédit.")); return; }
-    setSaving(true);
     const brut = items.reduce((s, i) => s + +i.prix_unitaire * +i.quantite, 0);
     const net = Math.max(0, brut - (+sForm.remise || 0));
-    const body = { ...sForm, remise: +sForm.remise || 0, items: items.map(i => ({ ...i, prix_unitaire: +i.prix_unitaire, quantite: +i.quantite })), montant_recu: sForm.montant_recu !== "" ? +sForm.montant_recu : (sForm.est_credit ? 0 : net) };
+    setSaving(true);
+    const body = { ...sForm, remise: +sForm.remise || 0, items: items.map(i => ({ ...i, prix_unitaire: +i.prix_unitaire, quantite: +i.quantite })), montant_recu: sForm.est_credit ? Math.min(net, Math.max(0, +sForm.montant_recu || 0)) : net };
     const d = await envoyer("/sales", "POST", body);
     setSaving(false);
     // Vente refusée ou connexion coupée : on garde le panier pour réessayer
@@ -309,7 +312,7 @@ export default function GestionCommerce() {
     setBarcodeInput("");
   }
   async function saveClient() {
-    if (!cForm.nom) return;
+    if (!cForm.nom) { alert(tr("Remplissez le nom.")); return; }
     setSaving(true);
     const d = await envoyer("/clients", "POST", cForm);
     setSaving(false);
@@ -326,7 +329,7 @@ export default function GestionCommerce() {
     loadClients();
   }
   async function saveExpense() {
-    if (!eForm.description || !eForm.montant) return;
+    if (!eForm.description || !eForm.montant) { alert(tr("Remplissez la description et le montant.")); return; }
     setSaving(true);
     const d = await envoyer(editExpense ? `/expenses/${editExpense.id}` : "/expenses", editExpense ? "PUT" : "POST", eForm);
     setSaving(false);
@@ -368,7 +371,7 @@ export default function GestionCommerce() {
     if (d.success) setMovements(d.movements || []);
   }
   async function saveClientEdit() {
-    if (!editClient?.nom) return;
+    if (!editClient?.nom) { alert(tr("Remplissez le nom.")); return; }
     setSaving(true);
     const d = await envoyer(`/clients/${editClient.id}`, "PUT", editClient);
     setSaving(false);
@@ -393,7 +396,7 @@ export default function GestionCommerce() {
       titre: "Reçu de vente", numero: s.id, date: s.date_vente, etablissement: tenant || {}, couleur: COLOR,
       client: s.client_nom || "Client",
       lignes: (s.items || []).map((i) => ({ libelle: i.nom, quantite: i.quantite, prixUnitaire: i.prix_unitaire, montant: +i.prix_unitaire * +i.quantite })),
-      remise: s.remise, total: s.total, paye: s.montant_recu, modePaiement: s.est_credit ? `${s.type_paiement} (${tr("crédit")})` : s.type_paiement,
+      remise: s.remise, total: s.total, paye: s.montant_recu, modePaiement: s.est_credit ? `${libelle(tr, s.type_paiement)} (${tr("crédit")})` : libelle(tr, s.type_paiement),
     });
   }
   // Logo converti en PNG 512 px : s'affiche partout et sert d'icône d'application
@@ -518,7 +521,7 @@ export default function GestionCommerce() {
                 <div key={s.id} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "8px 0", borderBottom: "1px solid #f8fafc" }}>
                   <div>
                     <div style={{ fontWeight: 600, fontSize: 13 }}>{s.client_nom || "Client"}</div>
-                    <div style={{ fontSize: 11, color: "#94a3b8" }}>{fmtDate(s.date_vente)} · {s.type_paiement}</div>
+                    <div style={{ fontSize: 11, color: "#94a3b8" }}>{fmtDate(s.date_vente)} · {libelle(tr, s.type_paiement)}</div>
                   </div>
                   <div style={{ fontWeight: 700, color: s.est_credit ? "#ef4444" : "#22a722", fontSize: 14 }}>{fmtMoney(s.total)}</div>
                 </div>
@@ -637,7 +640,7 @@ export default function GestionCommerce() {
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 16 }}>
             <div style={{ fontWeight: 700, fontSize: 16 }}>{tr("Ventes (")}{sales.length})</div>
             <div style={{ display: "flex", gap: 8 }}>
-              <button onClick={() => downloadCsv(`ventes_${tenantCode}.csv`, [["Date", "Client", "Total", "Reçu", "Paiement", "Crédit", "Annulée"], ...sales.map(s => [fmtDate(s.date_vente), s.client_nom || "", s.total, s.montant_recu, s.type_paiement, s.est_credit ? "Oui" : "Non", s.annulee ? "Oui" : "Non"])])} style={{ padding: "8px 14px", background: "#f1f5f9", color: "#475569", border: "none", borderRadius: 8, cursor: "pointer", fontWeight: 600, fontSize: 13 }}>{tr("⬇️ CSV")}</button>
+              <button onClick={() => downloadCsv(`ventes_${tenantCode}.csv`, [["Date", "Client", "Total", "Reçu", "Paiement", "Crédit", "Annulée"], ...sales.map(s => [fmtDate(s.date_vente), s.client_nom || "", s.total, s.montant_recu, libelle(tr, s.type_paiement), s.est_credit ? "Oui" : "Non", s.annulee ? "Oui" : "Non"])])} style={{ padding: "8px 14px", background: "#f1f5f9", color: "#475569", border: "none", borderRadius: 8, cursor: "pointer", fontWeight: 600, fontSize: 13 }}>{tr("⬇️ CSV")}</button>
               <button onClick={() => setShowNewSale(true)} style={{ padding: "8px 16px", background: COLOR, color: "white", border: "none", borderRadius: 8, cursor: "pointer", fontWeight: 600, fontSize: 13 }}>{tr("+ Nouvelle vente")}</button>
             </div>
           </div>
@@ -653,7 +656,7 @@ export default function GestionCommerce() {
                 <div>
                   <label style={labelStyle}>{tr("Mode de paiement")}</label>
                   <select value={sForm.type_paiement} onChange={e => setSForm(f => ({ ...f, type_paiement: e.target.value }))} style={{ ...inputStyle, width: "100%" }}>
-                    {["especes", "orange_money", "mobile_money", "virement", "credit"].map(m => <option key={m} value={m}>{m}</option>)}
+                    {["especes", "orange_money", "mobile_money", "virement", "credit"].map(m => <option key={m} value={m}>{libelle(tr, m)}</option>)}
                   </select>
                 </div>
               </div>
@@ -689,7 +692,7 @@ export default function GestionCommerce() {
                 const brut = sForm.items.reduce((s, i) => s + (+i.prix_unitaire || 0) * (+i.quantite || 1), 0);
                 const net = Math.max(0, brut - (+sForm.remise || 0));
                 return (
-                  <div style={{ display: "flex", alignItems: "center", gap: 16, marginBottom: 12 }}>
+                  <div style={{ display: "flex", alignItems: "center", flexWrap: "wrap", gap: 16, marginBottom: 12 }}>
                     <div style={{ fontWeight: 700 }}>
                       {(+sForm.remise || 0) > 0 && <span style={{ color: "#94a3b8", fontWeight: 500, textDecoration: "line-through", marginRight: 8 }}>{fmtMoney(brut)}</span>}
                       {tr("Total :")}{" "}{fmtMoney(net)}
@@ -698,6 +701,9 @@ export default function GestionCommerce() {
                       <input type="checkbox" checked={sForm.est_credit} onChange={e => setSForm(f => ({ ...f, est_credit: e.target.checked }))} />
                       {tr("Vente à crédit")}
                     </label>
+                    {sForm.est_credit && (
+                      <input type="number" min={0} aria-label={tr("Acompte reçu (GNF)")} placeholder={tr("Acompte reçu (GNF)")} value={sForm.montant_recu} onChange={e => setSForm(f => ({ ...f, montant_recu: e.target.value }))} style={{ ...inputStyle, width: 170 }} />
+                    )}
                   </div>
                 );
               })()}
@@ -710,11 +716,11 @@ export default function GestionCommerce() {
           )}
 
           <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-            {filtrer(sales, recherche).map(s => (
+            <ParPage lignes={filtrer(sales, recherche)}>{s => (
               <div key={s.id} style={{ background: s.annulee ? "#f8fafc" : "white", opacity: s.annulee ? 0.6 : 1, borderRadius: 10, padding: "14px 16px", border: `1px solid ${s.est_credit && !s.annulee ? "#fca5a5" : "#f1f5f9"}`, display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
                 <div>
                   <div style={{ fontWeight: 700, fontSize: 14 }}>{s.client_nom || "Client"} {s.annulee && <span style={{ fontSize: 11, color: "#ef4444", fontWeight: 600 }}>{tr("· Annulée")}</span>}</div>
-                  <div style={{ fontSize: 11, color: "#94a3b8" }}>{fmtDate(s.date_vente)} · {s.type_paiement}</div>
+                  <div style={{ fontSize: 11, color: "#94a3b8" }}>{fmtDate(s.date_vente)} · {libelle(tr, s.type_paiement)}</div>
                 </div>
                 <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
                   <div style={{ textAlign: "right" }}>
@@ -727,7 +733,7 @@ export default function GestionCommerce() {
                   )}
                 </div>
               </div>
-            ))}
+            )}</ParPage>
             {sales.length === 0 && <div style={{ textAlign: "center", color: "#94a3b8", padding: 40 }}>{tr("Aucune vente enregistrée.")}</div>}
           </div>
         </div>
@@ -840,7 +846,7 @@ export default function GestionCommerce() {
                 <div>
                   <label style={labelStyle}>{tr("Catégorie")}</label>
                   <select value={eForm.categorie} onChange={e => setEForm(f => ({ ...f, categorie: e.target.value }))} style={{ ...inputStyle, width: "100%" }}>
-                    {CATS_EXP.map(c => <option key={c} value={c}>{c}</option>)}
+                    {CATS_EXP.map(c => <option key={c} value={c}>{libelle(tr, c)}</option>)}
                   </select>
                 </div>
               </div>
@@ -852,7 +858,7 @@ export default function GestionCommerce() {
           )}
 
           <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-            {filtrer(expenses, recherche).map(e => (
+            <ParPage lignes={filtrer(expenses, recherche)}>{e => (
               <div key={e.id} style={{ background: "white", borderRadius: 10, padding: "14px 16px", border: "1px solid #fee2e2", display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
                 <div>
                   <div style={{ fontWeight: 700, fontSize: 14 }}>{e.description}</div>
@@ -864,7 +870,7 @@ export default function GestionCommerce() {
                   <button onClick={() => deleteExpense(e.id)} title={tr("Supprimer")} style={{ padding: "5px 8px", background: "#fee2e2", color: "#dc2626", border: "none", borderRadius: 6, cursor: "pointer", fontSize: 12 }}>🗑️</button>
                 </div>
               </div>
-            ))}
+            )}</ParPage>
             {expenses.length === 0 && <div style={{ textAlign: "center", color: "#94a3b8", padding: 40 }}>{tr("Aucune dépense enregistrée.")}</div>}
           </div>
         </div>
@@ -944,7 +950,10 @@ export default function GestionCommerce() {
                   <div style={{ fontWeight: 700, fontSize: 14 }}>{s.nom}</div>
                   {s.telephone && <div style={{ fontSize: 12, color: "#64748b" }}>{s.telephone}</div>}
                 </div>
-                <button onClick={() => deleteSupplier(s.id)} style={{ padding: "5px 8px", background: "#fee2e2", color: "#dc2626", border: "none", borderRadius: 6, cursor: "pointer", fontSize: 12 }}>🗑️</button>
+                <div style={{ display: "flex", gap: 6, alignItems: "center" }}>
+                  <ActionsFiche url={`${BASE(tenantCode!)}/suppliers/${s.id}`} fiche={s} colonnes={["nom", "telephone", "adresse"]} couleur={COLOR} apres={() => { loadSuppliers(); loadPurchases(); }} />
+                  <button onClick={() => deleteSupplier(s.id)} style={{ padding: "5px 8px", background: "#fee2e2", color: "#dc2626", border: "none", borderRadius: 6, cursor: "pointer", fontSize: 12 }}>🗑️</button>
+                </div>
               </div>
             ))}
             {suppliers.length === 0 && <div style={{ textAlign: "center", color: "#94a3b8", padding: 20, fontSize: 13 }}>{tr("Aucun fournisseur enregistré.")}</div>}
@@ -952,15 +961,18 @@ export default function GestionCommerce() {
 
           <div style={{ fontWeight: 700, fontSize: 15, marginBottom: 10 }}>{tr("Historique des achats")}</div>
           <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
-            {filtrer(purchases, recherche).map(p => (
+            <ParPage lignes={filtrer(purchases, recherche)}>{p => (
               <div key={p.id} style={{ background: "white", borderRadius: 10, padding: "10px 16px", border: "1px solid #f1f5f9", display: "flex", justifyContent: "space-between", fontSize: 13 }}>
                 <div>
                   <b>{p.product_nom}</b> × {p.quantite} {p.supplier_nom ? `· ${p.supplier_nom}` : ""}
                   <div style={{ fontSize: 11, color: "#94a3b8" }}>{fmtDate(p.created_at)}</div>
                 </div>
-                <div style={{ fontWeight: 700, color: COLOR }}>{fmtMoney(p.total)}</div>
+                <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "flex-end", gap: 8, alignItems: "center" }}>
+                  <div style={{ fontWeight: 700, color: COLOR }}>{fmtMoney(p.total)}</div>
+                  <ActionsFiche url={`${BASE(tenantCode!)}/purchases/${p.id}`} fiche={p} couleur={COLOR} apres={() => { loadPurchases(); loadProducts(); }} supprimer="Supprimer cet achat ? La quantité ressort du stock." />
+                </div>
               </div>
-            ))}
+            )}</ParPage>
             {purchases.length === 0 && <div style={{ textAlign: "center", color: "#94a3b8", padding: 20, fontSize: 13 }}>{tr("Aucun achat enregistré.")}</div>}
           </div>
         </div>
@@ -990,7 +1002,7 @@ export default function GestionCommerce() {
                 <div>
                   <label style={labelStyle}>{tr("Rôle")}</label>
                   <select value={stForm.role} onChange={e => setStForm(f => ({ ...f, role: e.target.value }))} style={{ ...inputStyle, width: "100%" }}>
-                    {ROLES_STAFF.map(r => <option key={r} value={r}>{r}</option>)}
+                    {ROLES_STAFF.map(r => <option key={r} value={r}>{libelle(tr, r)}</option>)}
                   </select>
                 </div>
                 <div>

@@ -4,6 +4,7 @@ import { authenticate } from '../middleware/auth.js';
 import { sequelize } from '../config/database.js';
 import { enforceGestionAccess } from '../middleware/gestionAccessGuard.js';
 import { ajouterRouteRapport } from '../utils/routeRapport.js';
+import { ajouterRoutesModifier, ajouterRoutesSupprimer } from '../utils/routeModifier.js';
 import { avecAccesEmployes, ajouterRoutesAccesEmployes } from '../utils/accesEmployes.js';
 import { photoDepuisFormulaire } from '../services/fichiersBase.js';
 import { ajouterRouteParametres } from '../utils/routeParametres.js';
@@ -180,7 +181,7 @@ router.patch('/:tenantCode/tables/:id', authenticate, verifyTenant, async (req, 
 router.get('/:tenantCode/orders', authenticate, verifyTenant, async (req, res) => {
   try {
     const rows = await sequelize.query(
-      `SELECT * FROM resto_orders WHERE tenant_code=:code ORDER BY created_at DESC LIMIT 100`,
+      `SELECT * FROM resto_orders WHERE tenant_code=:code ORDER BY created_at DESC LIMIT 2000`,
       { replacements: { code: req.params.tenantCode }, type: sequelize.QueryTypes.SELECT }
     );
     res.json({ success: true, orders: rows });
@@ -290,6 +291,23 @@ router.delete('/:tenantCode/announcements/:id', authenticate, verifyTenant, asyn
   } catch (e) { res.status(500).json({ success: false, message: e.message }); }
 });
 
+
+// ── Modifier une fiche ──
+ajouterRoutesModifier(router, [authenticate, verifyTenant], {
+  'dishes': { table: 'resto_dishes', colonnes: ['nom', 'categorie', 'prix', 'description'], obligatoires: ['nom', 'prix'] },
+  'tables': { table: 'resto_tables', colonnes: ['numero', 'capacite', 'zone'], obligatoires: ['numero'] },
+  'staff': { table: 'resto_staff', colonnes: ['nom', 'prenom', 'poste', 'telephone', 'salaire'], obligatoires: ['nom'] },
+  'announcements': { table: 'resto_announcements', colonnes: ['titre', 'contenu', 'type'], obligatoires: ['titre', 'contenu'] },
+});
+
+// ── Supprimer une fiche ──
+ajouterRoutesSupprimer(router, [authenticate, verifyTenant], {
+  'tables': { table: 'resto_tables',
+    refus: async (r) => {
+      const [c] = await sequelize.query(`SELECT 1 FROM resto_orders WHERE table_id=:id AND tenant_code=:code AND statut NOT IN ('servi','annule') LIMIT 1`, { replacements: r, type: sequelize.QueryTypes.SELECT });
+      return c ? "Une commande est encore en cours à cette table : servez-la ou annulez-la d'abord." : null;
+    } },
+});
 
 // ── Rapport du mois (recettes, dépenses, bénéfice) ──
 ajouterRouteRapport(router, [authenticate, verifyTenant], {
