@@ -848,6 +848,19 @@ header {
   }
 }
 
+/* Un mot, un lien ou un numéro très long revient à la ligne : il n'élargit pas la page */
+body { overflow-wrap: break-word; }
+/* Très petit écran (téléphone pliable fermé, montre) : les mots longs se coupent
+   proprement, les noms des 6 boutons du bas rétrécissent */
+@media (max-width: 319px) {
+  body { overflow-wrap: anywhere; hyphens: auto; }
+  .accueil-menu button > span:last-child { font-size: 7.5px !important; letter-spacing: -0.03em; }
+  .tree-progress-titre { font-size: 0.62rem !important; }
+  .tree-progress-logo { display: none; }
+  .user-dashboard header button, .user-dashboard .accueil-entete button { padding-inline: 4px !important; letter-spacing: -0.03em; }
+  .pro-page span { white-space: normal !important; }
+}
+
 /* Tableaux responsifs */
 table {
   display: block;

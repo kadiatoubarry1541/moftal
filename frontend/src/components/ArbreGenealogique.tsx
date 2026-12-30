@@ -126,8 +126,13 @@ export function ArbreGenealogique({ userData, cercleCounts, treeHidden = [], onT
   const [pendingInvitations, setPendingInvitations] = useState<Invitation[]>([])
   const [newDoc, setNewDoc] = useState({ type: 'naissance', description: '', annee: '' })
   const [showAddDoc, setShowAddDoc] = useState(false)
-  // Arbre complet : 40 % par défaut. Accueil : 100 % = tout l'arbre tient à l'écran.
-  const zoomDepart = vue === 'accueil' ? 1 : 0.4
+  // Arbre complet : 40 % sur téléphone, plus grand sur tablette et ordinateur (toujours
+  // réduit ensuite s'il ne tient pas en largeur). Accueil : 100 % = tout l'arbre tient à l'écran.
+  const [zoomDepart] = useState(() => {
+    if (vue === 'accueil') return 1
+    const petitCote = Math.min(window.innerWidth, window.innerHeight)
+    return petitCote < 600 ? 0.4 : petitCote < 900 ? 0.8 : 1
+  })
   const [zoom, setZoom] = useState(zoomDepart)
   // Place disponible pour l'arbre (largeur du cadre ; accueil : aussi la hauteur jusqu'au bas visible)
   const [place, setPlace] = useState({ largeur: 0, hauteur: 0 })
