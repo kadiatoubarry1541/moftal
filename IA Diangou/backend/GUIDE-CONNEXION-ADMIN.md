@@ -58,7 +58,7 @@ Vous devriez voir :
 1. Ouvrez votre navigateur : `http://localhost:5173` (ou le port de votre frontend)
 2. Cliquez sur "Se connecter"
 3. Entrez :
-   - **Email** : `kadiatou1541.kb@gmail.com`
+   - **Email** : `admin@exemple.gn`
    - **Mot de passe** : `(celui défini dans ADMIN_PASSWORD)`
 
 ## Si ça ne fonctionne pas
@@ -99,7 +99,7 @@ Si vous avez accès à pgAdmin ou psql :
 \c diangou
 
 -- Vérifier si l'utilisateur existe
-SELECT numeroH, email, role, "isActive" FROM users WHERE email = 'kadiatou1541.kb@gmail.com';
+SELECT numeroH, email, role, "isActive" FROM users WHERE email = 'admin@exemple.gn';
 
 -- Si l'utilisateur n'existe pas ou n'est pas admin, créez-le :
 -- (Utilisez plutôt le script createAdmin.js qui hash le mot de passe correctement)

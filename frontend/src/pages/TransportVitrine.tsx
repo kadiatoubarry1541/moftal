@@ -7,6 +7,7 @@ import { CouverturePhotoSite, GalerieVitrine } from "../components/PhotosVitrine
 import { usePhotosSite } from "../utils/photosSite";
 import EcrireAuSite from "../components/EcrireAuSite";
 import { useTraduction, trHors } from "../i18n/traduction";
+import { useEnteteEtablissement } from "../utils/entetePage";
 import type { EtablissementPublic, DonneesVitrine, TrajetVitrine } from "../types/vitrine";
 import BoutonRetour from "../components/BoutonRetour";
 
@@ -25,6 +26,7 @@ export default function TransportVitrine() {
   const navigate = useNavigate();
   const { tr } = useTraduction();
   const [co, setCo]           = useState<EtablissementPublic | null>(null);
+  useEnteteEtablissement(co?.name, co?.description);
   const [data, setData]       = useState<DonneesVitrine<{ trips: TrajetVitrine[] }> | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError]     = useState<string | null>(null);

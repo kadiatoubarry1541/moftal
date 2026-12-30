@@ -1,0 +1,44 @@
+name: Retour arrière du site (en cas de problème)
+
+# Bouton de secours : remet en ligne la version précédente du site, sans toucher
+# aux données. Onglet Actions → ce nom → Run workflow → écrire OUI.
+# Détails : docs/SAUVEGARDE_ET_RESTAURATION.md
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirmation:
+        description: 'Écrire OUI pour remettre la version précédente en ligne'
+        required: true
+      version:
+        description: 'Version précise (facultatif ; vide = la version précédente)'
+        required: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mise-en-ligne-production
+  cancel-in-progress: false
+
+jobs:
+  retour:
+    if: inputs.confirmation == 'OUI' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+      - name: Versions mises en ligne récemment
+        working-directory: frontend
+        run: npx wrangler@3 deployments list
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      - name: Remettre la version précédente
+        working-directory: frontend
+        run: npx wrangler@3 rollback ${VERSION:+"$VERSION"} --yes --message "Retour arrière demandé depuis GitHub"
+        env:
+          VERSION: ${{ inputs.version }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}

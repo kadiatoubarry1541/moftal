@@ -2,6 +2,10 @@
   X-Frame-Options: DENY
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
+  # Toujours en HTTPS, même si quelqu'un écrit http://
+  Strict-Transport-Security: max-age=31536000
+  # Le site ne peut pas être affiché dans un autre site, ni chargé avec une fausse adresse de base
+  Content-Security-Policy: frame-ancestors 'none'; base-uri 'self'; object-src 'none'; upgrade-insecure-requests
   # Micro (messages vocaux), caméra (vidéos, QR code, photos) et position
   # (pros proches) : permis pour Moftal lui-même (self), jamais pour un autre
   # site affiché dans une page. Avec « () », le navigateur les refusait
