@@ -110,14 +110,22 @@ router.put('/:tenantCode/settings', authenticate, verifyTenant, exigerProprietai
 router.get('/:tenantCode/dashboard', authenticate, verifyTenant, async (req, res) => {
   try {
     const code = req.params.tenantCode;
+    await ensureInvoicesTable();
+    await preparerEncaissements();
     const q = (sql, rep) => sequelize.query(sql, { replacements: rep, type: sequelize.QueryTypes.SELECT }).then(r => r[0]).catch(() => ({ c: 0, t: 0 }));
+    // Mêmes recettes que le rapport du mois : paiements + factures encaissées
+    const recettes = (depuis) => q(`SELECT COALESCE(SUM(montant),0) as t FROM (
+        SELECT montant FROM clinic_payments_mgmt WHERE tenant_code=:code AND COALESCE(date_paiement, created_at) >= ${depuis}
+        UNION ALL
+        SELECT montant FROM ${tableEncaissements('clinic_invoices', 'COALESCE(f.date_facture, f.created_at)')} WHERE tenant_code=:code AND date_encaisse >= ${depuis}
+      ) r`, { code });
     const [pCount, sCount, aToday, aPending, revenue, rToday, pToday, urgences, recentPats] = await Promise.all([
       q(`SELECT COUNT(*) as c FROM clinic_patients WHERE tenant_code=:code`, { code }),
       q(`SELECT COUNT(*) as c FROM clinic_staff WHERE tenant_code=:code AND is_active=true`, { code }),
       q(`SELECT COUNT(*) as c FROM clinic_appointments_mgmt WHERE tenant_code=:code AND date_rdv=CURRENT_DATE`, { code }),
       q(`SELECT COUNT(*) as c FROM clinic_appointments_mgmt WHERE tenant_code=:code AND statut='pending'`, { code }),
-      q(`SELECT COALESCE(SUM(montant),0) as t FROM clinic_payments_mgmt WHERE tenant_code=:code AND date_paiement>=DATE_TRUNC('month',CURRENT_DATE)`, { code }),
-      q(`SELECT COALESCE(SUM(montant),0) as t FROM clinic_payments_mgmt WHERE tenant_code=:code AND DATE(date_paiement)=CURRENT_DATE`, { code }),
+      recettes("DATE_TRUNC('month',CURRENT_DATE)"),
+      recettes('CURRENT_DATE'),
       q(`SELECT COUNT(*) as c FROM clinic_patients WHERE tenant_code=:code AND DATE(created_at)=CURRENT_DATE`, { code }),
       q(`SELECT COUNT(*) as c FROM clinic_appointments_mgmt WHERE tenant_code=:code AND service='Urgences' AND statut NOT IN ('done','cancelled')`, { code }),
       sequelize.query(`SELECT * FROM clinic_patients WHERE tenant_code=:code ORDER BY created_at DESC LIMIT 6`, { replacements: { code }, type: sequelize.QueryTypes.SELECT }).catch(() => []),
@@ -974,6 +982,19 @@ router.post('/:tenantCode/beds', authenticate, verifyTenant, async (req, res) =>
   } catch (e) { res.status(500).json({ success: false, message: e.message }); }
 });
 
+router.put('/:tenantCode/beds/:id', authenticate, verifyTenant, async (req, res) => {
+  try {
+    const numero = String(req.body?.numero || '').trim();
+    if (!numero) return res.status(400).json({ success: false, message: 'Numéro de chambre/lit requis.' });
+    const [rows] = await sequelize.query(
+      `UPDATE clinic_beds SET numero=:num, type_chambre=COALESCE(:type, type_chambre) WHERE id=:id AND tenant_code=:code RETURNING *`,
+      { replacements: { id: req.params.id, code: req.params.tenantCode, num: numero, type: req.body.type_chambre || null } }
+    );
+    if (!rows.length) return res.status(404).json({ success: false, message: 'Élément introuvable.' });
+    res.json({ success: true, bed: rows[0] });
+  } catch (e) { res.status(500).json({ success: false, message: e.message }); }
+});
+
 router.delete('/:tenantCode/beds/:id', authenticate, verifyTenant, async (req, res) => {
   try {
     const [lit] = await sequelize.query(`SELECT statut FROM clinic_beds WHERE id=:id AND tenant_code=:code`, { replacements: { id: req.params.id, code: req.params.tenantCode }, type: sequelize.QueryTypes.SELECT });
@@ -1123,7 +1144,10 @@ router.put('/:tenantCode/appointment-requests/:id/convert', authenticate, verify
 
     // Patient (si besoin) + rendez-vous + statut de la demande : tout ou rien.
     // Sans date souhaitée, le rendez-vous est posé à aujourd'hui (modifiable ensuite).
-    const { patient, appointment } = await sequelize.transaction(async (transaction) => {
+    const resultat = await sequelize.transaction(async (transaction) => {
+      // La demande est « prise » d'un coup : un double appui ne crée pas deux rendez-vous
+      const [prises] = await sequelize.query(`UPDATE clinic_appointment_requests SET statut='converti' WHERE id=:id AND tenant_code=:code AND statut IS DISTINCT FROM 'converti' RETURNING id`, { replacements: { id: req.params.id, code }, transaction });
+      if (!prises.length) return null;
       let [patient] = await sequelize.query(`SELECT * FROM clinic_patients WHERE tenant_code=:code AND telephone=:tel LIMIT 1`, { replacements: { code, tel: reqRow.telephone }, type: sequelize.QueryTypes.SELECT, transaction });
       if (!patient) {
         const mat = await prochainMatricule(code, transaction);
@@ -1142,18 +1166,20 @@ router.put('/:tenantCode/appointment-requests/:id/convert', authenticate, verify
         { replacements: { code, pid: patient.id, svc: reqRow.service || null, date: reqRow.date_souhaitee || null, motif: reqRow.motif || null }, type: sequelize.QueryTypes.INSERT, transaction }
       );
 
-      await sequelize.query(`UPDATE clinic_appointment_requests SET statut='converti' WHERE id=:id AND tenant_code=:code`, { replacements: { id: req.params.id, code }, transaction });
       return { patient, appointment: apptRows[0] };
     });
 
-    res.json({ success: true, patient, appointment });
+    if (!resultat) return res.status(400).json({ success: false, message: 'Cette demande a déjà été convertie en rendez-vous.' });
+    res.json({ success: true, ...resultat });
   } catch (e) { res.status(500).json({ success: false, message: e.message }); }
 });
 
 router.put('/:tenantCode/appointment-requests/:id/reject', authenticate, verifyTenant, async (req, res) => {
   try {
     await ensureAppointmentRequestsTable();
-    await sequelize.query(`UPDATE clinic_appointment_requests SET statut='rejetee' WHERE id=:id AND tenant_code=:code`, { replacements: { id: req.params.id, code: req.params.tenantCode } });
+    // Une demande déjà acceptée ne se refuse plus : sa fiche existe
+    const [refusees] = await sequelize.query(`UPDATE clinic_appointment_requests SET statut='rejetee' WHERE id=:id AND tenant_code=:code AND statut IS DISTINCT FROM 'converti' RETURNING id`, { replacements: { id: req.params.id, code: req.params.tenantCode } });
+    if (!refusees.length) return res.status(409).json({ success: false, message: 'Demande introuvable ou déjà traitée.' });
     res.json({ success: true });
   } catch (e) { res.status(500).json({ success: false, message: e.message }); }
 });

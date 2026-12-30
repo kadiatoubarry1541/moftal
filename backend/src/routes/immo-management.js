@@ -239,6 +239,32 @@ router.post('/:tenantCode/tenants', authenticate, verifyTenant, async (req, res)
   } catch (e) { res.status(500).json({ success: false, message: e.message }); }
 });
 
+// Le locataire change de bien (ou n'en a plus) : l'ancien se libère, le nouveau devient occupé
+router.put('/:tenantCode/tenants/:id/bien', authenticate, verifyTenant, async (req, res) => {
+  try {
+    const code = req.params.tenantCode;
+    const bien = req.body?.property_id || null;
+    const erreur = await verifierAppartenance(code, { property_id: bien });
+    if (erreur) return res.status(400).json({ success: false, message: erreur });
+    const change = await sequelize.transaction(async (transaction) => {
+      const [loc] = await sequelize.query(`SELECT property_id FROM immo_tenants WHERE id=:id AND tenant_code=:code FOR UPDATE`, { replacements: { id: req.params.id, code }, type: sequelize.QueryTypes.SELECT, transaction });
+      if (!loc) return false;
+      await sequelize.query(`UPDATE immo_tenants SET property_id=:bien WHERE id=:id AND tenant_code=:code`, { replacements: { id: req.params.id, code, bien }, transaction });
+      if (loc.property_id && +loc.property_id !== +bien) {
+        await sequelize.query(
+          `UPDATE immo_properties SET statut='vacant' WHERE id=:id AND tenant_code=:code
+             AND NOT EXISTS (SELECT 1 FROM immo_tenants WHERE property_id=:id AND tenant_code=:code)`,
+          { replacements: { id: loc.property_id, code }, transaction }
+        );
+      }
+      if (bien) await sequelize.query(`UPDATE immo_properties SET statut='occupe' WHERE id=:id AND tenant_code=:code`, { replacements: { id: bien, code }, transaction });
+      return true;
+    });
+    if (!change) return res.status(404).json({ success: false, message: 'Locataire introuvable dans cet établissement.' });
+    res.json({ success: true });
+  } catch (e) { res.status(500).json({ success: false, message: e.message }); }
+});
+
 router.delete('/:tenantCode/tenants/:id', authenticate, verifyTenant, async (req, res) => {
   try {
     const [loc] = await sequelize.query(`SELECT property_id FROM immo_tenants WHERE id=:id AND tenant_code=:code`, { replacements: { id: req.params.id, code: req.params.tenantCode }, type: sequelize.QueryTypes.SELECT });

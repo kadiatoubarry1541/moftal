@@ -514,7 +514,7 @@ export default function CliniqueVitrine() {
                     <option value="">{tr("Service souhaité")}</option>
                     {services.map(s => <option key={s} value={s}>{s}</option>)}
                   </select>
-                  <input type="date" value={quickForm.date_souhaitee} onChange={e => setQuickForm(f => ({ ...f, date_souhaitee: e.target.value }))}
+                  <input type="date" min={new Date().toISOString().slice(0, 10)} value={quickForm.date_souhaitee} onChange={e => setQuickForm(f => ({ ...f, date_souhaitee: e.target.value }))}
                     style={{ border: "1px solid #e2e8f0", borderRadius: 8, padding: "9px 12px", fontSize: 13, outline: "none" }} />
                 </div>
                 <textarea placeholder={tr("Motif (optionnel)")} value={quickForm.motif} onChange={e => setQuickForm(f => ({ ...f, motif: e.target.value }))}

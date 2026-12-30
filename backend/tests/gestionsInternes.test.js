@@ -315,6 +315,30 @@ test('gestions internes sur une vraie base', { skip: !process.env.TEST_DB && 'TE
     assert.equal(await recettes() - avant, 8000);
   });
 
+  await t.test('immobilier : un locataire change de bien, les deux biens suivent', async () => {
+    const ids = [];
+    for (const nom of ['Bien 1', 'Bien 2']) {
+      await sql(`INSERT INTO immo_properties (tenant_code, nom, statut) VALUES ('${C}', '${nom}', 'vacant')`);
+      ids.push((await ok('GET', 'immo-mgmt/properties')).properties.find((p) => p.nom === nom).id);
+    }
+    await ok('POST', 'immo-mgmt/tenants', { nom: 'Mobile', property_id: ids[0] });
+    const loc = (await ok('GET', 'immo-mgmt/tenants')).tenants.find((l) => l.nom === 'Mobile');
+    const statuts = async () => { const { properties } = await ok('GET', 'immo-mgmt/properties'); return ids.map((id) => properties.find((p) => p.id === id).statut); };
+    await ok('PUT', `immo-mgmt/tenants/${loc.id}/bien`, { property_id: ids[1] });
+    assert.deepEqual(await statuts(), ['vacant', 'occupe']);
+    await ok('PUT', `immo-mgmt/tenants/${loc.id}/bien`, { property_id: null });
+    assert.deepEqual(await statuts(), ['vacant', 'vacant']);
+  });
+
+  await t.test('clinique : le tableau de bord compte les factures encaissées, un lit se corrige', async () => {
+    const recettes = async () => (await ok('GET', 'clinic-mgmt/dashboard')).stats.revenueToday;
+    const avant = await recettes();
+    await ok('POST', 'clinic-mgmt/invoices', { lignes: [{ description: 'Soin', prix_unitaire: 7000, quantite: 1 }], statut: 'paye' });
+    assert.equal(await recettes() - avant, 7000);
+    const { bed } = await ok('POST', 'clinic-mgmt/beds', { numero: 'Lit 1' });
+    assert.equal((await ok('PUT', `clinic-mgmt/beds/${bed.id}`, { numero: 'Lit 2', type_chambre: 'VIP' })).bed.numero, 'Lit 2');
+  });
+
   await t.test('pages publiques : ni téléphone ni e-mail', async () => {
     const { store } = await ok('GET', 'commerce-public/');
     await sql(`UPDATE management_tenants SET type='mairie' WHERE tenant_code='${C}'`); // seule une mairie s'ouvre ici

@@ -36,6 +36,8 @@ const lot: Lot = {
   "Supprimer ce paiement ? Il sera aussi retiré des recettes.": ["Delete this payment? It will also be removed from the income.", "حذف هذه الدفعة؟ ستُزال أيضًا من الإيرادات.", "", ""],
   "Voir plus ({n})": ["Show more ({n})", "عرض المزيد ({n})", "", ""],
   "Acompte reçu (GNF)": ["Deposit received (GNF)", "العربون المستلم (GNF)", "", ""],
+  "Changer de bien": ["Change property", "تغيير العقار", "", ""],
+  "Type de chambre": ["Room type", "نوع الغرفة", "", ""],
 };
 
 export default lot;

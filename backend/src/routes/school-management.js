@@ -1052,7 +1052,9 @@ router.put('/:tenantCode/enroll-requests/:id/convert', authenticate, verifyTenan
 
 router.put('/:tenantCode/enroll-requests/:id/reject', authenticate, verifyTenant, async (req, res) => {
   try {
-    await sequelize.query(`UPDATE school_enroll_requests SET statut='rejetee' WHERE id=:id AND tenant_code=:code`, { replacements: { id: req.params.id, code: req.params.tenantCode } });
+    // Une demande déjà acceptée ne se refuse plus : sa fiche existe
+    const [refusees] = await sequelize.query(`UPDATE school_enroll_requests SET statut='rejetee' WHERE id=:id AND tenant_code=:code AND statut IS DISTINCT FROM 'converti' RETURNING id`, { replacements: { id: req.params.id, code: req.params.tenantCode } });
+    if (!refusees.length) return res.status(409).json({ success: false, message: 'Demande introuvable ou déjà traitée.' });
     res.json({ success: true });
   } catch (e) { res.status(500).json({ success: false, message: e.message }); }
 });
