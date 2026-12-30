@@ -20,6 +20,7 @@ import { cheminConnexion } from "../utils/connexionRetour";
 import { useTraduction } from "../i18n/traduction";
 import type { EtablissementGestion } from "../types/pro";
 import type { MosqueeAnnouncement, MosqueeDonation, MosqueeImam, MosqueeMember, MosqueePartenaire, MosqueePredication, TableauMosquee, MosqueeQuranStudent } from "../types/gestion-mosque";
+import { ParPage } from "../components/ParPage";
 
 const BASE = (code: string) => `/api/mosque-mgmt/${code}`;
 const auth = () => ({ Authorization: `Bearer ${localStorage.getItem("token")}`, "Content-Type": "application/json" });
@@ -518,7 +519,7 @@ export default function GestionMosquee() {
           )}
 
           <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-            {filtrer(donations, recherche).map(d => (
+            <ParPage lignes={filtrer(donations, recherche)}>{d => (
               <div key={d.id} style={{ background: "white", borderRadius: 10, padding: "14px 16px", border: "1px solid #f1f5f9", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
                 <div>
                   <div style={{ fontWeight: 700, fontSize: 14 }}>{d.donateur_nom || tr("Anonyme")}</div>
@@ -529,7 +530,7 @@ export default function GestionMosquee() {
                   <ActionsFiche url={`${BASE(tenantCode!)}/donations/${d.id}`} fiche={d} colonnes={["donateur_nom", "montant", "type_don"]} choix={{ type_don: DON_TYPES }} couleur={GREEN} apres={() => { loadDonations(); loadDashboard(); }} supprimer="Supprimer ce don ?" />
                 </div>
               </div>
-            ))}
+            )}</ParPage>
             {donations.length === 0 && <div style={{ textAlign: "center", color: "#94a3b8", padding: 40 }}>{tr("Aucun don enregistré.")}</div>}
           </div>
         </div>

@@ -25,6 +25,7 @@ import { compressImage } from "../utils/compressImage";
 import { uploadMedia } from "../utils/uploadMedia";
 import type { EtablissementGestion } from "../types/pro";
 import type { ImmoAnnouncement, ImmoDemande, ImmoMaintenance, ImmoPayment, ImmoProperty, ImmoTenant, TableauImmo, BienDemande } from "../types/gestion-immo";
+import { ParPage } from "../components/ParPage";
 
 const BASE = (code: string) => `/api/immo-mgmt/${code}`;
 const auth = () => ({ Authorization: `Bearer ${localStorage.getItem("token")}`, "Content-Type": "application/json" });
@@ -426,7 +427,7 @@ export default function GestionImmobilier() {
           <p style={{ margin: "0 0 14px", fontSize: 13, color: "#64748b" }}>{tr("Les visiteurs de votre site choisissent des biens et vous envoient leur demande. Appelez-les puis marquez la demande comme traitée.")}</p>
           <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
             {demandes.length === 0 ? <div style={{ textAlign: "center", padding: "40px 0", color: "#94a3b8" }}>{tr("Aucune demande pour l'instant")}</div> :
-              filtrer(demandes, recherche).map(dm => {
+              <ParPage lignes={filtrer(demandes, recherche)}>{dm => {
                 const sc = STATUT_DEMANDE[dm.statut] || STATUT_DEMANDE.nouvelle;
                 const biens: BienDemande[] = Array.isArray(dm.biens) ? dm.biens : [];
                 return (
@@ -457,7 +458,7 @@ export default function GestionImmobilier() {
                     </div>
                   </div>
                 );
-              })}
+              }}</ParPage>}
           </div>
         </div>
       )}
@@ -555,7 +556,7 @@ export default function GestionImmobilier() {
           )}
           <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
             {payments.length === 0 ? <div style={{ textAlign: "center", padding: "40px 0", color: "#94a3b8" }}>{tr("Aucun paiement enregistré")}</div> :
-              filtrer(payments, recherche).map(p => (
+              <ParPage lignes={filtrer(payments, recherche)}>{p => (
                 <div key={p.id} style={{ background: "white", border: `1px solid ${AMBER_BORDER}`, borderRadius: 10, padding: "14px 16px", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
                   <div>
                     <div style={{ fontWeight: 600, fontSize: 14, color: "#0f172a" }}>{p.locataire_nom || "—"}{p.locataire_prenom ? ` ${p.locataire_prenom}` : ""}</div>
@@ -575,7 +576,7 @@ export default function GestionImmobilier() {
                     <span style={{ fontSize: 10, fontWeight: 600, background: p.statut === "paye" ? "#f0fdf0" : "#fffbeb", color: p.statut === "paye" ? "#1a8f1a" : "#b45309", padding: "2px 8px", borderRadius: 6 }}>{libelle(tr, p.statut)}</span>
                   </div>
                 </div>
-              ))}
+              )}</ParPage>}
           </div>
         </div>
       )}

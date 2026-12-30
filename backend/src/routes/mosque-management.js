@@ -189,7 +189,7 @@ router.delete('/:tenantCode/announcements/:id', authenticate, verifyTenant, asyn
 // ─── DONATIONS ────────────────────────────────────────────────────────────────
 router.get('/:tenantCode/donations', authenticate, verifyTenant, async (req, res) => {
   try {
-    const rows = await sequelize.query(`SELECT * FROM mosque_donations WHERE tenant_code=:code ORDER BY date_don DESC LIMIT 50`, { replacements: { code: req.params.tenantCode }, type: sequelize.QueryTypes.SELECT });
+    const rows = await sequelize.query(`SELECT * FROM mosque_donations WHERE tenant_code=:code ORDER BY date_don DESC LIMIT 2000`, { replacements: { code: req.params.tenantCode }, type: sequelize.QueryTypes.SELECT });
     res.json({ success: true, donations: rows });
   } catch (e) { res.status(500).json({ success: false, message: e.message }); }
 });
@@ -286,7 +286,7 @@ router.delete('/:tenantCode/imams/:rang', authenticate, verifyTenant, async (req
 // ─── PRÉDICATIONS (Khutbas / Cours) ──────────────────────────────────────────
 router.get('/:tenantCode/predications', authenticate, verifyTenant, async (req, res) => {
   try {
-    const rows = await sequelize.query(`SELECT * FROM mosque_predications WHERE tenant_code=:code ORDER BY date_pred DESC LIMIT 100`, { replacements: { code: req.params.tenantCode }, type: sequelize.QueryTypes.SELECT });
+    const rows = await sequelize.query(`SELECT * FROM mosque_predications WHERE tenant_code=:code ORDER BY date_pred DESC LIMIT 2000`, { replacements: { code: req.params.tenantCode }, type: sequelize.QueryTypes.SELECT });
     res.json({ success: true, predications: rows });
   } catch (e) { res.status(500).json({ success: false, message: e.message }); }
 });

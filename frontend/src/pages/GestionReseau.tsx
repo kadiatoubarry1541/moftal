@@ -20,6 +20,7 @@ import { cheminConnexion } from "../utils/connexionRetour";
 import { useTraduction } from "../i18n/traduction";
 import type { EtablissementGestion } from "../types/pro";
 import type { ReseauCotisation, ReseauProjet, TableauReseau, ReseauAnnouncement, ReseauMember } from "../types/gestion-reseau";
+import { ParPage } from "../components/ParPage";
 
 const BASE = (code: string) => `/api/reseau-mgmt/${code}`;
 const auth = () => ({ Authorization: `Bearer ${localStorage.getItem("token")}`, "Content-Type": "application/json" });
@@ -438,7 +439,7 @@ export default function GestionReseau() {
             </div>
           )}
           <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-            {filtrer(cotisations, recherche).map(c => (
+            <ParPage lignes={filtrer(cotisations, recherche)}>{c => (
               <div key={c.id} style={{ background: "white", borderRadius: 10, padding: "12px 16px", border: "1px solid #f1f5f9", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
                 <div>
                   <div style={{ fontWeight: 600, fontSize: 14 }}>{c.membre_nom || tr("Anonyme")}</div>
@@ -449,7 +450,7 @@ export default function GestionReseau() {
                   <ActionsFiche url={`${BASE(tenantCode!)}/cotisations/${c.id}`} fiche={c} colonnes={["membre_nom", "montant", "type_cot", "periode", "date_paiement"]} choix={{ type_cot: COT_TYPES }} couleur={BLUE} apres={() => { loadCotisations(); loadDashboard(); }} supprimer="Supprimer cette cotisation ?" />
                 </div>
               </div>
-            ))}
+            )}</ParPage>
             {cotisations.length === 0 && <div style={{ textAlign: "center", color: "#94a3b8", padding: 40 }}>{tr("Aucune cotisation enregistrée.")}</div>}
           </div>
         </div>

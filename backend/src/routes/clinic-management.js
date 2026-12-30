@@ -851,7 +851,7 @@ router.get('/:tenantCode/pharmacy/history', authenticate, verifyTenant, async (r
        LEFT JOIN clinic_patients p ON d.patient_id=p.id AND p.tenant_code=d.tenant_code
        LEFT JOIN clinic_staff s ON d.staff_id=s.id AND s.tenant_code=d.tenant_code
        LEFT JOIN clinic_prescriptions pr ON d.prescription_id=pr.id AND pr.tenant_code=d.tenant_code
-       WHERE d.tenant_code=:code ORDER BY d.dispense_at DESC LIMIT 100`,
+       WHERE d.tenant_code=:code ORDER BY d.dispense_at DESC LIMIT 2000`,
       { replacements: { code: req.params.tenantCode }, type: sequelize.QueryTypes.SELECT }
     );
     res.json({ success: true, history: rows });

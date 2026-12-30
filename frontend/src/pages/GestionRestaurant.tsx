@@ -23,6 +23,7 @@ import { cheminConnexion } from "../utils/connexionRetour";
 import RenseignementsEtablissement from "../components/RenseignementsEtablissement";
 import type { EtablissementGestion } from "../types/pro";
 import type { RestaurantAnnouncement, RestaurantDish, RestaurantOrder, RestaurantStaff, RestaurantTable, TableauRestaurant, ArticleCommande } from "../types/gestion-restaurant";
+import { ParPage } from "../components/ParPage";
 
 const BASE = (code: string) => `/api/restaurant-mgmt/${code}`;
 const auth = () => ({ Authorization: `Bearer ${localStorage.getItem("token")}`, "Content-Type": "application/json" });
@@ -556,7 +557,7 @@ export default function GestionRestaurant() {
           )}
           <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
             {orders.length === 0 ? <div style={{ textAlign: "center", padding: "40px 0", color: "#94a3b8" }}>{tr("Aucune commande enregistrée")}</div> :
-              filtrer(orders, recherche).map(o => {
+              <ParPage lignes={filtrer(orders, recherche)}>{o => {
                 const sc = ORDER_STATUS[o.statut] || { bg: "#f8fafc", color: "#64748b", label: o.statut };
                 const items: ArticleCommande[] = typeof o.items === "string" ? JSON.parse(o.items) : (o.items || []);
                 return (
@@ -597,7 +598,7 @@ export default function GestionRestaurant() {
                     </div>
                   </div>
                 );
-              })}
+              }}</ParPage>}
           </div>
         </div>
       )}

@@ -1275,7 +1275,7 @@ export default function GestionClinique() {
               <div style={{ display: "grid", gridTemplateColumns: "repeat(3,1fr)", gap: 12 }}>
                 {[
                   { label: "Total encaissé",  val: fmtMoney(payments.reduce((s, p) => s + +p.montant, 0)),  color: TEAL,      bg: "#f0fdfa" },
-                  { label: "Ce mois",         val: fmtMoney(payments.filter(p => new Date(p.date_paiement).getMonth() === new Date().getMonth()).reduce((s, p) => s + +p.montant, 0)), color: "#0369a1", bg: "#eff6ff" },
+                  { label: "Ce mois",         val: fmtMoney(payments.filter(p => { const d = new Date(p.date_paiement), m = new Date(); return d.getMonth() === m.getMonth() && d.getFullYear() === m.getFullYear(); }).reduce((s, p) => s + +p.montant, 0)), color: "#0369a1", bg: "#eff6ff" },
                   { label: "Transactions",    val: payments.length,                                         color: "#7c3aed", bg: "#f5f3ff" },
                 ].map((c, i) => (
                   <div key={i} style={{ background: "white", borderRadius: 10, border: "1px solid #e2e8f0", padding: "14px 16px", borderLeft: `3px solid ${c.color}` }}>

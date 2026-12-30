@@ -20,6 +20,7 @@ import { filtrer } from "../utils/filtrer";
 import { BoutonRapport } from "../components/RapportMois";
 import { cheminConnexion } from "../utils/connexionRetour";
 import ParametreLangue from "../components/ParametreLangue";
+import { ParPage } from "../components/ParPage";
 import type {
   Achat, AvisCommerce, Montant, Client, Depense, EmployeCommerce, EtablissementCommerce, FormProduit, Fournisseur,
   MouvementStock, ParametresCommerce, Produit, ReponseCommerce, TableauCommerce, Vente,
@@ -285,10 +286,10 @@ export default function GestionCommerce() {
     if (!items.length) { alert(tr("Ajoutez au moins un article")); return; }
     // Vente à crédit : il faut savoir à qui
     if (sForm.est_credit && !sForm.client_nom.trim()) { alert(tr("Indiquez le nom du client pour une vente à crédit.")); return; }
-    setSaving(true);
     const brut = items.reduce((s, i) => s + +i.prix_unitaire * +i.quantite, 0);
     const net = Math.max(0, brut - (+sForm.remise || 0));
-    const body = { ...sForm, remise: +sForm.remise || 0, items: items.map(i => ({ ...i, prix_unitaire: +i.prix_unitaire, quantite: +i.quantite })), montant_recu: sForm.montant_recu !== "" ? +sForm.montant_recu : (sForm.est_credit ? 0 : net) };
+    setSaving(true);
+    const body = { ...sForm, remise: +sForm.remise || 0, items: items.map(i => ({ ...i, prix_unitaire: +i.prix_unitaire, quantite: +i.quantite })), montant_recu: sForm.est_credit ? Math.min(net, Math.max(0, +sForm.montant_recu || 0)) : net };
     const d = await envoyer("/sales", "POST", body);
     setSaving(false);
     // Vente refusée ou connexion coupée : on garde le panier pour réessayer
@@ -691,7 +692,7 @@ export default function GestionCommerce() {
                 const brut = sForm.items.reduce((s, i) => s + (+i.prix_unitaire || 0) * (+i.quantite || 1), 0);
                 const net = Math.max(0, brut - (+sForm.remise || 0));
                 return (
-                  <div style={{ display: "flex", alignItems: "center", gap: 16, marginBottom: 12 }}>
+                  <div style={{ display: "flex", alignItems: "center", flexWrap: "wrap", gap: 16, marginBottom: 12 }}>
                     <div style={{ fontWeight: 700 }}>
                       {(+sForm.remise || 0) > 0 && <span style={{ color: "#94a3b8", fontWeight: 500, textDecoration: "line-through", marginRight: 8 }}>{fmtMoney(brut)}</span>}
                       {tr("Total :")}{" "}{fmtMoney(net)}
@@ -700,6 +701,9 @@ export default function GestionCommerce() {
                       <input type="checkbox" checked={sForm.est_credit} onChange={e => setSForm(f => ({ ...f, est_credit: e.target.checked }))} />
                       {tr("Vente à crédit")}
                     </label>
+                    {sForm.est_credit && (
+                      <input type="number" min={0} aria-label={tr("Acompte reçu (GNF)")} placeholder={tr("Acompte reçu (GNF)")} value={sForm.montant_recu} onChange={e => setSForm(f => ({ ...f, montant_recu: e.target.value }))} style={{ ...inputStyle, width: 170 }} />
+                    )}
                   </div>
                 );
               })()}
@@ -712,7 +716,7 @@ export default function GestionCommerce() {
           )}
 
           <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-            {filtrer(sales, recherche).map(s => (
+            <ParPage lignes={filtrer(sales, recherche)}>{s => (
               <div key={s.id} style={{ background: s.annulee ? "#f8fafc" : "white", opacity: s.annulee ? 0.6 : 1, borderRadius: 10, padding: "14px 16px", border: `1px solid ${s.est_credit && !s.annulee ? "#fca5a5" : "#f1f5f9"}`, display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
                 <div>
                   <div style={{ fontWeight: 700, fontSize: 14 }}>{s.client_nom || "Client"} {s.annulee && <span style={{ fontSize: 11, color: "#ef4444", fontWeight: 600 }}>{tr("· Annulée")}</span>}</div>
@@ -729,7 +733,7 @@ export default function GestionCommerce() {
                   )}
                 </div>
               </div>
-            ))}
+            )}</ParPage>
             {sales.length === 0 && <div style={{ textAlign: "center", color: "#94a3b8", padding: 40 }}>{tr("Aucune vente enregistrée.")}</div>}
           </div>
         </div>
@@ -854,7 +858,7 @@ export default function GestionCommerce() {
           )}
 
           <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-            {filtrer(expenses, recherche).map(e => (
+            <ParPage lignes={filtrer(expenses, recherche)}>{e => (
               <div key={e.id} style={{ background: "white", borderRadius: 10, padding: "14px 16px", border: "1px solid #fee2e2", display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
                 <div>
                   <div style={{ fontWeight: 700, fontSize: 14 }}>{e.description}</div>
@@ -866,7 +870,7 @@ export default function GestionCommerce() {
                   <button onClick={() => deleteExpense(e.id)} title={tr("Supprimer")} style={{ padding: "5px 8px", background: "#fee2e2", color: "#dc2626", border: "none", borderRadius: 6, cursor: "pointer", fontSize: 12 }}>🗑️</button>
                 </div>
               </div>
-            ))}
+            )}</ParPage>
             {expenses.length === 0 && <div style={{ textAlign: "center", color: "#94a3b8", padding: 40 }}>{tr("Aucune dépense enregistrée.")}</div>}
           </div>
         </div>
@@ -957,7 +961,7 @@ export default function GestionCommerce() {
 
           <div style={{ fontWeight: 700, fontSize: 15, marginBottom: 10 }}>{tr("Historique des achats")}</div>
           <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
-            {filtrer(purchases, recherche).map(p => (
+            <ParPage lignes={filtrer(purchases, recherche)}>{p => (
               <div key={p.id} style={{ background: "white", borderRadius: 10, padding: "10px 16px", border: "1px solid #f1f5f9", display: "flex", justifyContent: "space-between", fontSize: 13 }}>
                 <div>
                   <b>{p.product_nom}</b> × {p.quantite} {p.supplier_nom ? `· ${p.supplier_nom}` : ""}
@@ -968,7 +972,7 @@ export default function GestionCommerce() {
                   <ActionsFiche url={`${BASE(tenantCode!)}/purchases/${p.id}`} fiche={p} couleur={COLOR} apres={() => { loadPurchases(); loadProducts(); }} supprimer="Supprimer cet achat ? La quantité ressort du stock." />
                 </div>
               </div>
-            ))}
+            )}</ParPage>
             {purchases.length === 0 && <div style={{ textAlign: "center", color: "#94a3b8", padding: 20, fontSize: 13 }}>{tr("Aucun achat enregistré.")}</div>}
           </div>
         </div>

@@ -4,6 +4,8 @@
  * Tables   : producer_products, producer_lots, producer_orders, producer_staff
  */
 
+import { uneSeuleFois } from '../utils/uneSeuleFois.js';
+import { sortirDuStock } from '../utils/articlesVente.js';
 import express from 'express';
 import { suivreProduitsDansEchange } from '../services/syncEchange.js';
 import { authenticate } from '../middleware/auth.js';
@@ -106,7 +108,7 @@ router.delete('/:tenantCode/products/:id', authenticate, verifyTenant, async (re
 // ─── LOTS DE PRODUCTION ───────────────────────────────────────────────────────
 router.get('/:tenantCode/lots', authenticate, verifyTenant, async (req, res) => {
   try {
-    const rows = await sequelize.query(`SELECT pl.*, pp.nom as produit_nom FROM producer_lots pl LEFT JOIN producer_products pp ON pl.product_id=pp.id AND pp.tenant_code=pl.tenant_code WHERE pl.tenant_code=:code ORDER BY pl.date_debut DESC LIMIT 50`, { replacements: { code: req.params.tenantCode }, type: sequelize.QueryTypes.SELECT });
+    const rows = await sequelize.query(`SELECT pl.*, pp.nom as produit_nom FROM producer_lots pl LEFT JOIN producer_products pp ON pl.product_id=pp.id AND pp.tenant_code=pl.tenant_code WHERE pl.tenant_code=:code ORDER BY pl.date_debut DESC LIMIT 2000`, { replacements: { code: req.params.tenantCode }, type: sequelize.QueryTypes.SELECT });
     res.json({ success: true, lots: rows });
   } catch (e) { res.status(500).json({ success: false, message: e.message }); }
 });
@@ -159,7 +161,7 @@ router.patch('/:tenantCode/lots/:id', authenticate, verifyTenant, async (req, re
 // ─── COMMANDES ────────────────────────────────────────────────────────────────
 router.get('/:tenantCode/orders', authenticate, verifyTenant, async (req, res) => {
   try {
-    const rows = await sequelize.query(`SELECT po.*, pp.nom as produit_nom FROM producer_orders po LEFT JOIN producer_products pp ON po.product_id=pp.id AND pp.tenant_code=po.tenant_code WHERE po.tenant_code=:code ORDER BY po.created_at DESC LIMIT 100`, { replacements: { code: req.params.tenantCode }, type: sequelize.QueryTypes.SELECT });
+    const rows = await sequelize.query(`SELECT po.*, pp.nom as produit_nom FROM producer_orders po LEFT JOIN producer_products pp ON po.product_id=pp.id AND pp.tenant_code=po.tenant_code WHERE po.tenant_code=:code ORDER BY po.created_at DESC LIMIT 2000`, { replacements: { code: req.params.tenantCode }, type: sequelize.QueryTypes.SELECT });
     res.json({ success: true, orders: rows });
   } catch (e) { res.status(500).json({ success: false, message: e.message }); }
 });
@@ -180,6 +182,8 @@ router.patch('/:tenantCode/orders/:id', authenticate, verifyTenant, async (req, 
   try {
     const { statut } = req.body;
     if (!statut) return res.status(400).json({ success: false, message: 'Statut requis.' });
+    // Quantité vraiment sortie du stock à la livraison (vide sur les anciennes commandes)
+    await uneSeuleFois('producer-management:sorti', () => sequelize.query('ALTER TABLE producer_orders ADD COLUMN IF NOT EXISTS sorti NUMERIC(12,2)'));
     const rep = { id: req.params.id, code: req.params.tenantCode, statut };
     let q = `UPDATE producer_orders SET statut=:statut`;
     if (statut === 'livre') q += ",date_livraison=CASE WHEN statut='livre' THEN COALESCE(date_livraison,NOW()) ELSE NOW() END";
@@ -187,22 +191,20 @@ router.patch('/:tenantCode/orders/:id', authenticate, verifyTenant, async (req, 
     // Commande livrée : la quantité sort du stock, une seule fois, avec le changement de statut
     const trouvee = await sequelize.transaction(async (t) => {
       const [avant] = await sequelize.query(
-        `SELECT statut, product_id, quantite FROM producer_orders WHERE id=:id AND tenant_code=:code FOR UPDATE`,
+        `SELECT statut, product_id, quantite, sorti FROM producer_orders WHERE id=:id AND tenant_code=:code FOR UPDATE`,
         { replacements: { id: req.params.id, code: req.params.tenantCode }, type: sequelize.QueryTypes.SELECT, transaction: t }
       );
       if (!avant) return false;
       await sequelize.query(q, { replacements: rep, transaction: t });
       if (statut === 'livre' && avant.statut !== 'livre' && avant.product_id) {
-        await sequelize.query(
-          `UPDATE producer_products SET stock=GREATEST(0, stock - :qte) WHERE id=:pid AND tenant_code=:code`,
-          { replacements: { qte: +avant.quantite || 0, pid: avant.product_id, code: req.params.tenantCode }, transaction: t }
-        );
+        const sorti = await sortirDuStock('producer_products', { id: avant.product_id, code: req.params.tenantCode, quantite: avant.quantite }, t);
+        await sequelize.query(`UPDATE producer_orders SET sorti=:sorti WHERE id=:id AND tenant_code=:code`, { replacements: { sorti, id: req.params.id, code: req.params.tenantCode }, transaction: t });
       }
-      // Livraison annulée ou remise en attente : la quantité revient au stock
+      // Livraison annulée ou remise en attente : la quantité sortie revient au stock
       if (statut !== 'livre' && avant.statut === 'livre' && avant.product_id) {
         await sequelize.query(
           `UPDATE producer_products SET stock=stock+:qte WHERE id=:pid AND tenant_code=:code`,
-          { replacements: { qte: +avant.quantite || 0, pid: avant.product_id, code: req.params.tenantCode }, transaction: t }
+          { replacements: { qte: +(avant.sorti ?? avant.quantite) || 0, pid: avant.product_id, code: req.params.tenantCode }, transaction: t }
         );
       }
       return true;
@@ -242,7 +244,7 @@ router.delete('/:tenantCode/staff/:id', authenticate, verifyTenant, async (req, 
 // ─── ANNONCES ─────────────────────────────────────────────────────────────────
 router.get('/:tenantCode/announcements', authenticate, verifyTenant, async (req, res) => {
   try {
-    const rows = await sequelize.query(`SELECT * FROM producer_announcements WHERE tenant_code=:code ORDER BY created_at DESC LIMIT 30`, { replacements: { code: req.params.tenantCode }, type: sequelize.QueryTypes.SELECT });
+    const rows = await sequelize.query(`SELECT * FROM producer_announcements WHERE tenant_code=:code ORDER BY created_at DESC LIMIT 500`, { replacements: { code: req.params.tenantCode }, type: sequelize.QueryTypes.SELECT });
     res.json({ success: true, announcements: rows });
   } catch (e) { res.status(500).json({ success: false, message: e.message }); }
 });

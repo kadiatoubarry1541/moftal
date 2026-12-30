@@ -301,7 +301,7 @@ router.delete('/:tenantCode/staff/:id', authenticate, verifyTenant, async (req, 
 router.get('/:tenantCode/bookings', authenticate, verifyTenant, async (req, res) => {
   try {
     const rows = await select(
-      `SELECT jb.*, js.nom as service_nom, js.prix as service_prix, st.nom as staff_nom FROM juridique_bookings jb LEFT JOIN juridique_services js ON jb.service_id=js.id AND js.tenant_code=jb.tenant_code LEFT JOIN juridique_staff st ON jb.staff_id=st.id AND st.tenant_code=jb.tenant_code WHERE jb.tenant_code=:code ORDER BY jb.date_rdv DESC LIMIT 200`,
+      `SELECT jb.*, js.nom as service_nom, js.prix as service_prix, st.nom as staff_nom FROM juridique_bookings jb LEFT JOIN juridique_services js ON jb.service_id=js.id AND js.tenant_code=jb.tenant_code LEFT JOIN juridique_staff st ON jb.staff_id=st.id AND st.tenant_code=jb.tenant_code WHERE jb.tenant_code=:code ORDER BY jb.date_rdv DESC LIMIT 2000`,
       { code: req.params.tenantCode }
     );
     res.json({ success: true, bookings: rows });
@@ -412,7 +412,7 @@ router.patch('/:tenantCode/dossiers/:id', authenticate, verifyTenant, async (req
 // ─── ANNONCES (affichées sur le site) ─────────────────────────────────────────
 router.get('/:tenantCode/announcements', authenticate, verifyTenant, async (req, res) => {
   try {
-    const rows = await select(`SELECT * FROM juridique_announcements WHERE tenant_code=:code ORDER BY created_at DESC LIMIT 30`, { code: req.params.tenantCode });
+    const rows = await select(`SELECT * FROM juridique_announcements WHERE tenant_code=:code ORDER BY created_at DESC LIMIT 500`, { code: req.params.tenantCode });
     res.json({ success: true, announcements: rows });
   } catch (e) { res.status(500).json({ success: false, message: e.message }); }
 });

@@ -23,6 +23,7 @@ import CarreauPhoto from "../components/CarreauPhoto";
 import MediasArticle from "../components/MediasArticle";
 import type { EtablissementGestion, ReponseServeur } from "../types/pro";
 import type { TableauVendeur, VendeurClient, VendeurExpense, VendeurProduct, VendeurSale } from "../types/gestion-retailer";
+import { ParPage } from "../components/ParPage";
 
 const BASE = (code: string) => `/api/retailer-mgmt/${code}`;
 const auth = () => ({ Authorization: `Bearer ${localStorage.getItem("token")}`, "Content-Type": "application/json" });
@@ -393,7 +394,7 @@ export default function GestionVendeur() {
           )}
           <div style={{ background: "white", border: "1px solid #e2e8f0", borderRadius: 10, overflow: "hidden" }}>
             {sales.length === 0 && <p style={{ padding: 16, color: "#94a3b8", fontStyle: "italic" }}>{tr("Aucune vente enregistrée.")}</p>}
-            {filtrer(sales, recherche).map(s => (
+            <ParPage lignes={filtrer(sales, recherche)}>{s => (
               <div key={s.id} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "12px 16px", borderBottom: "1px solid #f1f5f9", fontSize: 14 }}>
                 <div>
                   <div style={{ fontWeight: 600 }}>{s.client_nom || "Client"}</div>
@@ -410,7 +411,7 @@ export default function GestionVendeur() {
                   <ActionsFiche url={`${BASE(tenantCode!)}/sales/${s.id}`} fiche={s} couleur={COLOR} apres={() => { loadSales(); loadAll(); }} supprimer="Supprimer cette vente ? Le stock revient et le crédit du client baisse." />
                 </div>
               </div>
-            ))}
+            )}</ParPage>
           </div>
         </div>
       )}
@@ -483,7 +484,7 @@ export default function GestionVendeur() {
           )}
           <div style={{ background: "white", border: "1px solid #e2e8f0", borderRadius: 10, overflow: "hidden" }}>
             {expenses.length === 0 && <p style={{ padding: 16, color: "#94a3b8", fontStyle: "italic" }}>{tr("Aucune dépense enregistrée.")}</p>}
-            {filtrer(expenses, recherche).map(e => (
+            <ParPage lignes={filtrer(expenses, recherche)}>{e => (
               <div key={e.id} style={{ display: "flex", justifyContent: "space-between", padding: "12px 16px", borderBottom: "1px solid #f1f5f9", fontSize: 14 }}>
                 <div>
                   <div style={{ fontWeight: 600 }}>{e.description}</div>
@@ -494,7 +495,7 @@ export default function GestionVendeur() {
                   <ActionsFiche url={`${BASE(tenantCode!)}/expenses/${e.id}`} fiche={e} colonnes={["description", "montant", "categorie"]} choix={{ categorie: CATS_EXP }} couleur={COLOR} apres={() => { loadExpenses(); loadAll(); }} supprimer="Supprimer cette dépense ?" />
                 </div>
               </div>
-            ))}
+            )}</ParPage>
           </div>
         </div>
       )}

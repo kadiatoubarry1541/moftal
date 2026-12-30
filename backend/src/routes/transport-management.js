@@ -185,6 +185,12 @@ router.patch('/:tenantCode/trips/:id', authenticate, verifyTenant, async (req, r
 
 router.delete('/:tenantCode/trips/:id', authenticate, verifyTenant, async (req, res) => {
   try {
+    const [resa] = await sequelize.query(
+      `SELECT 1 FROM transport_bookings b JOIN transport_trips t ON t.id=b.trip_id
+        WHERE b.trip_id=:id AND b.tenant_code=:code AND b.statut<>'annule' AND t.statut NOT IN ('annule','termine','arrive') AND t.date_depart>=CURRENT_DATE LIMIT 1`,
+      { replacements: { id: req.params.id, code: req.params.tenantCode }, type: sequelize.QueryTypes.SELECT }
+    );
+    if (resa) return res.status(400).json({ success: false, message: "Des passagers ont réservé ce trajet : annulez d'abord leurs réservations." });
     await sequelize.query(`DELETE FROM transport_trips WHERE id=:id AND tenant_code=:code`, { replacements: { id: req.params.id, code: req.params.tenantCode } });
     res.json({ success: true });
   } catch (e) { res.status(500).json({ success: false, message: e.message }); }

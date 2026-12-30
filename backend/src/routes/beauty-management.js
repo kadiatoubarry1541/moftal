@@ -123,7 +123,7 @@ router.delete('/:tenantCode/staff/:id', authenticate, verifyTenant, async (req, 
 router.get('/:tenantCode/bookings', authenticate, verifyTenant, async (req, res) => {
   try {
     const rows = await sequelize.query(
-      `SELECT bb.*, bs.nom as service_nom, bs.prix as service_prix, bst.nom as staff_nom FROM beauty_bookings bb LEFT JOIN beauty_services bs ON bb.service_id=bs.id AND bs.tenant_code=bb.tenant_code LEFT JOIN beauty_staff bst ON bb.staff_id=bst.id AND bst.tenant_code=bb.tenant_code WHERE bb.tenant_code=:code ORDER BY bb.date_rdv DESC LIMIT 100`,
+      `SELECT bb.*, bs.nom as service_nom, bs.prix as service_prix, bst.nom as staff_nom FROM beauty_bookings bb LEFT JOIN beauty_services bs ON bb.service_id=bs.id AND bs.tenant_code=bb.tenant_code LEFT JOIN beauty_staff bst ON bb.staff_id=bst.id AND bst.tenant_code=bb.tenant_code WHERE bb.tenant_code=:code ORDER BY bb.date_rdv DESC LIMIT 2000`,
       { replacements: { code: req.params.tenantCode }, type: sequelize.QueryTypes.SELECT }
     );
     res.json({ success: true, bookings: rows });
@@ -173,7 +173,7 @@ router.post('/:tenantCode/clients', authenticate, verifyTenant, async (req, res)
 // ─── ANNONCES ─────────────────────────────────────────────────────────────────
 router.get('/:tenantCode/announcements', authenticate, verifyTenant, async (req, res) => {
   try {
-    const rows = await sequelize.query(`SELECT * FROM beauty_announcements WHERE tenant_code=:code ORDER BY created_at DESC LIMIT 30`, { replacements: { code: req.params.tenantCode }, type: sequelize.QueryTypes.SELECT });
+    const rows = await sequelize.query(`SELECT * FROM beauty_announcements WHERE tenant_code=:code ORDER BY created_at DESC LIMIT 500`, { replacements: { code: req.params.tenantCode }, type: sequelize.QueryTypes.SELECT });
     res.json({ success: true, announcements: rows });
   } catch (e) { res.status(500).json({ success: false, message: e.message }); }
 });

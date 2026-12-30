@@ -181,7 +181,7 @@ router.patch('/:tenantCode/tables/:id', authenticate, verifyTenant, async (req, 
 router.get('/:tenantCode/orders', authenticate, verifyTenant, async (req, res) => {
   try {
     const rows = await sequelize.query(
-      `SELECT * FROM resto_orders WHERE tenant_code=:code ORDER BY created_at DESC LIMIT 100`,
+      `SELECT * FROM resto_orders WHERE tenant_code=:code ORDER BY created_at DESC LIMIT 2000`,
       { replacements: { code: req.params.tenantCode }, type: sequelize.QueryTypes.SELECT }
     );
     res.json({ success: true, orders: rows });

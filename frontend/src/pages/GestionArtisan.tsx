@@ -23,6 +23,7 @@ import CarreauPhoto from "../components/CarreauPhoto";
 import MediasArticle from "../components/MediasArticle";
 import type { EtablissementGestion, ReponseServeur } from "../types/pro";
 import type { ArtisanAnnouncement, ArtisanClient, ArtisanIntervention, ArtisanService, TableauArtisan } from "../types/gestion-artisan";
+import { ParPage } from "../components/ParPage";
 
 const BASE = (code: string) => `/api/artisan-mgmt/${code}`;
 const auth = () => ({ Authorization: `Bearer ${localStorage.getItem("token")}`, "Content-Type": "application/json" });
@@ -347,7 +348,7 @@ export default function GestionArtisan() {
             </div>
           )}
           {interventions.length === 0 && <p style={{ color: "#94a3b8", fontStyle: "italic" }}>{tr("Aucune intervention.")}</p>}
-          {filtrer(interventions, recherche).map(int => {
+          <ParPage lignes={filtrer(interventions, recherche)}>{int => {
             const st = STATUT_INT[int.statut] || STATUT_INT.en_attente;
             const pr = PRIORITE[int.priorite] || PRIORITE.normale;
             return (
@@ -386,7 +387,7 @@ export default function GestionArtisan() {
                 )}
               </div>
             );
-          })}
+          }}</ParPage>
         </div>
       )}
 

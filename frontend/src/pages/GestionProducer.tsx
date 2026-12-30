@@ -23,6 +23,7 @@ import CarreauPhoto from "../components/CarreauPhoto";
 import MediasArticle from "../components/MediasArticle";
 import type { EtablissementGestion, ReponseServeur } from "../types/pro";
 import type { ProductionAnnouncement, ProductionLot, ProductionOrder, ProductionProduct, ProductionStaff, TableauProduction } from "../types/gestion-producer";
+import { ParPage } from "../components/ParPage";
 
 const BASE = (code: string) => `/api/producer-mgmt/${code}`;
 const auth = () => ({ Authorization: `Bearer ${localStorage.getItem("token")}`, "Content-Type": "application/json" });
@@ -394,7 +395,7 @@ export default function GestionProducer() {
             </div>
           )}
           {lots.length === 0 && <p style={{ color: "#94a3b8", fontStyle: "italic" }}>{tr("Aucun lot encore.")}</p>}
-          {filtrer(lots, recherche).map(lot => {
+          <ParPage lignes={filtrer(lots, recherche)}>{lot => {
             const st = STATUT_LOT[lot.statut] || STATUT_LOT.en_attente;
             return (
               <div key={lot.id} style={{ background: "white", border: "1px solid #e2e8f0", borderRadius: 10, padding: 14, marginBottom: 10 }}>
@@ -422,7 +423,7 @@ export default function GestionProducer() {
                 )}
               </div>
             );
-          })}
+          }}</ParPage>
         </div>
       )}
 
@@ -457,7 +458,7 @@ export default function GestionProducer() {
             </div>
           )}
           {orders.length === 0 && <p style={{ color: "#94a3b8", fontStyle: "italic" }}>{tr("Aucune commande encore.")}</p>}
-          {filtrer(orders, recherche).map(ord => {
+          <ParPage lignes={filtrer(orders, recherche)}>{ord => {
             const st = STATUT_ORDER[ord.statut] || STATUT_ORDER.en_attente;
             return (
               <div key={ord.id} style={{ background: "white", border: "1px solid #e2e8f0", borderRadius: 10, padding: 14, marginBottom: 10 }}>
@@ -490,7 +491,7 @@ export default function GestionProducer() {
                 )}
               </div>
             );
-          })}
+          }}</ParPage>
         </div>
       )}
 

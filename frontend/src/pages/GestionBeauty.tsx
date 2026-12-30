@@ -24,6 +24,7 @@ import CarreauPhoto from "../components/CarreauPhoto";
 import MediasArticle from "../components/MediasArticle";
 import type { EtablissementGestion, ReponseServeur } from "../types/pro";
 import type { BeauteAnnouncement, BeauteBooking, BeauteClient, BeauteService, BeauteStaff, TableauBeaute } from "../types/gestion-beauty";
+import { ParPage } from "../components/ParPage";
 
 const BASE = (code: string) => `/api/beauty-mgmt/${code}`;
 const auth = () => ({ Authorization: `Bearer ${localStorage.getItem("token")}`, "Content-Type": "application/json" });
@@ -377,7 +378,7 @@ export default function GestionBeauty() {
           )}
           <div style={{ background: "white", border: "1px solid #e2e8f0", borderRadius: 10, overflow: "hidden" }}>
             {bookings.length === 0 && <p style={{ padding: 16, color: "#94a3b8", fontStyle: "italic" }}>{tr("Aucun rendez-vous.")}</p>}
-            {filtrer(bookings, recherche).map(bk => {
+            <ParPage lignes={filtrer(bookings, recherche)}>{bk => {
               const st = BOOKING_STATUS[bk.statut] || BOOKING_STATUS.en_attente;
               return (
                 <div key={bk.id} style={{ padding: "12px 16px", borderBottom: "1px solid #f1f5f9" }}>
@@ -420,7 +421,7 @@ export default function GestionBeauty() {
                   )}
                 </div>
               );
-            })}
+            }}</ParPage>
           </div>
         </div>
       )}

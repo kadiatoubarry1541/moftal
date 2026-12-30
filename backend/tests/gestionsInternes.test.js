@@ -290,6 +290,31 @@ test('gestions internes sur une vraie base', { skip: !process.env.TEST_DB && 'TE
     assert.equal((await appel('PUT', `ngo-mgmt/members/${membre.id}`, { nom: ' ' })).message, 'Remplissez le nom.');
   });
 
+  await t.test('vendre plus que le stock puis annuler ne crée pas de stock', async () => {
+    for (const [m, annuler] of [['commerce-mgmt', 'sales'], ['retailer-mgmt', 'sales']]) {
+      await ok('POST', `${m}/products`, { nom: 'Riz court', prix_vente: 10, stock: 3 });
+      const produit = async () => (await ok('GET', `${m}/products`)).products.find((p) => p.nom === 'Riz court');
+      const { sale } = await ok('POST', `${m}/sales`, { client_nom: 'Awa', items: [{ product_id: (await produit()).id, nom: 'Riz court', prix_unitaire: 10, quantite: 8 }] });
+      assert.equal(+(await produit()).stock, 0);
+      await ok('DELETE', `${m}/${annuler}/${sale.id}`);
+      assert.equal(+(await produit()).stock, 3, m);
+    }
+    const { product } = await ok('POST', 'producer-mgmt/products', { nom: 'Savon court', prix_unitaire: 5, stock: 3 });
+    const { order } = await ok('POST', 'producer-mgmt/orders', { client_nom: 'Awa', product_id: product.id, quantite: 8 });
+    const stock = async () => +(await ok('GET', 'producer-mgmt/products')).products.find((p) => p.id === product.id).stock;
+    await ok('PATCH', `producer-mgmt/orders/${order.id}`, { statut: 'livre' });
+    assert.equal(await stock(), 0);
+    await ok('PATCH', `producer-mgmt/orders/${order.id}`, { statut: 'pret' });
+    assert.equal(await stock(), 3);
+  });
+
+  await t.test('la monnaie rendue au client ne compte pas dans les recettes', async () => {
+    const recettes = async () => (await ok('GET', 'commerce-mgmt/rapport')).totalRecettes;
+    const avant = await recettes();
+    await ok('POST', 'commerce-mgmt/sales', { montant_recu: 10000, items: [{ nom: 'Huile', prix_unitaire: 8000, quantite: 1 }] });
+    assert.equal(await recettes() - avant, 8000);
+  });
+
   await t.test('pages publiques : ni téléphone ni e-mail', async () => {
     const { store } = await ok('GET', 'commerce-public/');
     await sql(`UPDATE management_tenants SET type='mairie' WHERE tenant_code='${C}'`); // seule une mairie s'ouvre ici
