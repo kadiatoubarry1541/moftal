@@ -34,6 +34,7 @@ const LIBELLES: Record<string, string> = {
   poids: "Poids (kg)", type_bien: "Type de bien", surface: "Surface (m²)", nb_pieces: "Nombre de pièces", loyer_mensuel: "Loyer / prix (GNF)",
   charges: "Charges (GNF)", cni: "N° de pièce d'identité", date_entree: "Date d'entrée", loyer: "Loyer (GNF)", caution: "Caution (GNF)",
   mois_concerne: "Mois concerné", type_paiement: "Mode de paiement", type_intervention: "Type d'intervention", numero: "Numéro", service: "Service",
+  type_chambre: "Type de chambre",
 };
 
 function typeChamp(c: string): "number" | "date" | "time" | "month" | "textarea" | "text" {

@@ -7,6 +7,7 @@ import { getSessionUser, getPhotoUrl } from "../utils/auth";
 import DynamicAppManifest from "../components/DynamicAppManifest";
 import { TenantLogo, MoftalMark, TenantCodeCard } from "../components/GestionBrand";
 import ActionsFiche from "../components/ActionsFiche";
+import { envoyerGestion } from "../utils/envoyerGestion";
 import { libelle } from "../utils/libelles";
 import { goToMoftal } from "../utils/goToMoftal";
 import ParametreLangue from "../components/ParametreLangue";
@@ -506,6 +507,14 @@ export default function GestionImmobilier() {
                       {+t.loyer > 0 && <div style={{ fontSize: 13, fontWeight: 700, color: AMBER, marginTop: 4 }}>{fmtMoney(+t.loyer)}{tr("/mois")}</div>}
                     </div>
                     <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
+                    <select aria-label={tr("Changer de bien")} value={t.property_id ?? ""} style={{ ...inp, width: "auto", maxWidth: 170, padding: "4px 8px", fontSize: 12 }}
+                      onChange={async e => {
+                        const ok = await envoyerGestion(`${BASE(tenantCode!)}/tenants/${t.id}/bien`, { method: "PUT", headers: auth(), body: JSON.stringify({ property_id: e.target.value || null }) });
+                        if (ok) { reloadTab("tenants"); reloadTab("properties"); }
+                      }}>
+                      <option value="">{tr("-- Bien associé --")}</option>
+                      {properties.filter(p => p.statut !== "occupe" || p.id === t.property_id).map(p => <option key={p.id} value={p.id}>{p.nom}</option>)}
+                    </select>
                     <ActionsFiche url={`${BASE(tenantCode!)}/tenants/${t.id}`} fiche={t} colonnes={["nom", "prenom", "telephone", "email", "cni", "date_entree", "loyer", "caution"]} couleur={AMBER} apres={() => { reloadTab("tenants"); }} />
                     <button onClick={async () => { if (confirm(tr("Retirer ce locataire ?"))) { await del(`${BASE(tenantCode!)}/tenants/${t.id}`); reloadTab("tenants"); } }}
                       style={{ padding: "5px 12px", background: "#fff1f2", color: "#be123c", border: "1px solid #fecdd3", borderRadius: 6, cursor: "pointer", fontSize: 12, fontWeight: 600 }}>{tr("Retirer")}</button>

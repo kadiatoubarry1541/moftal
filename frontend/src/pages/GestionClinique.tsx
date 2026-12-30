@@ -1219,6 +1219,9 @@ export default function GestionClinique() {
                         <div style={{ fontWeight: 700, color: "#0f172a", fontSize: 14 }}>{b.numero}</div>
                         <div style={{ fontSize: 11, color: "#94a3b8", marginBottom: 8 }}>{b.type_chambre}</div>
                         <span style={{ padding: "2px 10px", borderRadius: 20, fontSize: 11, fontWeight: 700, background: occupe ? "#fef2f2" : "#f0fdf0", color: occupe ? "#ef4444" : "#1a8f1a" }}>{occupe ? tr("Occupé") : tr("Libre")}</span>
+                        <div style={{ marginTop: 8 }}>
+                          <ActionsFiche url={`${BASE(tenantCode!)}/beds/${b.id}`} fiche={b} colonnes={["numero", "type_chambre"]} choix={{ type_chambre: ["commune","privée","VIP","soins intensifs","maternité","pédiatrie"] }} couleur={TEAL} apres={() => get("/beds").then(d => d.success && setBeds(d.beds))} />
+                        </div>
                         {!occupe && (
                           <div style={{ marginTop: 8 }}>
                             <button onClick={async () => { if (confirm(trHors("Supprimer {nom} ?", { nom: b.numero }))) { const d = await del(`/beds/${b.id}`); if (d.success) { setBeds(bs => bs.filter(x => x.id !== b.id)); } else showToast(trHors(d.message || "Erreur"), false); }}} style={{ color: "#ef4444", background: "none", border: "none", cursor: "pointer", fontSize: 11, fontWeight: 600 }}>{tr("Supprimer")}</button>
