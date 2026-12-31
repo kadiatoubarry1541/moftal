@@ -991,9 +991,9 @@ function App() {
                     ? navigate("/famille", { state: { tab: item.id } })
                     : navigate(item.path)}
                   aria-current={actif ? "page" : undefined}
-                  // Le bouton actif : un fond vert clair qui entoure le dessin ET le nom
+                  // Le bouton actif : le même cadre vert (vert du logo) que la carte de l'arbre, sans fond
                   className={`relative min-w-0 flex flex-col items-center justify-center gap-0.5 py-1.5 rounded-2xl transition-colors active:scale-95 ${
-                    actif ? "bg-emerald-100 dark:bg-emerald-900/40" : "hover:bg-gray-50 dark:hover:bg-gray-800"
+                    actif ? "ring-[1.5px] ring-inset ring-[#22a722]" : "hover:bg-gray-50 dark:hover:bg-gray-800"
                   }`}
                 >
                   <Pastille className="absolute top-0 right-1" n={item.pastille} />
