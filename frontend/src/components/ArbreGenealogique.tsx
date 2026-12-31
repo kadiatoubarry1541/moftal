@@ -1792,8 +1792,9 @@ export function ArbreGenealogique({ userData, cercleCounts, treeHidden = [], onT
             {/* « + » seulement sur une case encore vide : un père / une mère déjà confirmé(e) ne se relie pas deux fois */}
             {!estRempli(pereMember) && renderPlusButton(pX+80, 215, 'Lier père', 'pere')}
             {!estRempli(mereMember) && renderPlusButton(mX+80, 215, 'Lier mère', 'mere')}
-            {/* Mère confirmée : on ouvre l'arbre de sa famille (l'enfant en est membre) */}
-            {mereMember?.id.startsWith('real-') && !mereMember.isDeceased && (
+            {/* Mère confirmée : on ouvre l'arbre de sa famille (l'enfant en est membre).
+                Arbre complet seulement : l'accueil reste simple */}
+            {!reduit && mereMember?.id.startsWith('real-') && !mereMember.isDeceased && (
               <g style={{cursor:'pointer'}} onClick={()=>handleViewArbreParent(mereMember.numeroH, mereMember.prenom)}>
                 <rect x={mX+2} y={265} width={72} height={16} rx={6} fill="#CD853F" opacity="0.9"/>
                 <text x={mX+38} y={276} fontSize={9} textAnchor="middle" fill="white" fontWeight="bold">{tr("Voir arbre")}</text>
@@ -1907,8 +1908,8 @@ export function ArbreGenealogique({ userData, cercleCounts, treeHidden = [], onT
                 </text>
                 <text x={conjX+54} y={391} fontSize={11} fill="#555">{conjointAffiche?.prenom}</text>
                 <text x={conjX+54} y={405} fontSize={10} fill="#667eea" fontWeight="bold">{numeroAffiche(conjointAffiche)}</text>
-                {/* La famille du conjoint ne s'ouvre qu'avec un lien confirmé (chaque famille reste à part) */}
-                {realConjoint && (
+                {/* La famille du conjoint ne s'ouvre qu'avec un lien confirmé (chaque famille reste à part) — arbre complet seulement */}
+                {!reduit && realConjoint && (
                   <g style={{cursor:'pointer'}} onClick={()=>handleViewSpouseTree(conjointAffiche?.numeroH || '')}>
                     <rect x={conjX+2} y={425} width={72} height={16} rx={6} fill="#667eea" opacity="0.85"/>
                     <text x={conjX+38} y={436} fontSize={9} textAnchor="middle" fill="white" fontWeight="bold">{tr("Voir arbre")}</text>
