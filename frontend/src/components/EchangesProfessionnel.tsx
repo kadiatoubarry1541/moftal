@@ -185,7 +185,7 @@ export function EchangesProfessionnel() {
     <>
       {/* Header + raccourcis — jamais besoin de quitter cette page */}
       <header style={{ background: '#0f172a', position: integre ? 'relative' : 'sticky', top: 0, zIndex: integre ? 1 : 40, borderBottom: '2px solid #1e293b', boxShadow: '0 2px 12px rgba(0,0,0,0.3)' }}>
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, padding: '0 12px' }}>
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, padding: '6px 12px 0' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
             {!integre && (
               <button
