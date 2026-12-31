@@ -75,7 +75,7 @@ interface ArbreGenealogiqueProps {
   /** Signaler le décès d'un membre vivant de l'arbre (fiche ouverte en touchant sa case) */
   onSignalerDeces?: (membre: { numeroH: string; prenom: string; nomFamille: string }) => void
   /** « accueil » : l'arbre sur la page d'accueil (Voir plus, Noyau · Galerie · Inspir · Récit).
-   *  « complet » : la page de l'arbre complet (Caisse et Mairie sont dans l'en-tête de la page). */
+   *  « complet » : la page de l'arbre complet (nombre de membres, Ajouter, Caisse ; la Mairie est dans l'en-tête de la page). */
   vue?: 'accueil' | 'complet'
 }
 
@@ -1193,23 +1193,15 @@ export function ArbreGenealogique({ userData, cercleCounts, treeHidden = [], onT
       )}
 
       {/* En-tête : un seul rectangle — titre + nombre de membres + Ajouter.
-          Sur l'accueil : « Voir plus » ouvre l'arbre complet, puis Noyau · Galerie · Inspir · Récit.
-          Sur la page de l'arbre complet : pas de boutons (Caisse et Mairie sont dans l'en-tête). */}
+          Sur l'accueil : le titre seul, puis Noyau · Galerie · Inspir · Récit ; le nombre de
+          membres et « Voir plus » (l'arbre complet) sont juste en dessous de la carte.
+          Sur la page de l'arbre complet : la Caisse de la famille est dans cette carte (la Mairie est dans l'en-tête). */}
       <div className="arbre-header">
         <div className="tree-progress">
-          <div className={`tree-progress-ligne${vue === 'accueil' ? ' tree-progress-ligne-accueil' : ''}`}>
-            <span className="tree-progress-titre"><img src="/icones/famille-arbre.svg" alt="" width={27} height={28} className="tree-progress-logo" />{tr("Arbre généalogique")}</span>
-            {vue === 'accueil' && (
-              <button
-                type="button"
-                className="tree-progress-voir-plus no-touch-target"
-                onClick={() => navigate('/famille', { state: { tab: 'heritage' } })}
-              >
-                {tr("Voir plus ›")}
-              </button>
-            )}
-          </div>
           <div className="tree-progress-ligne">
+            <span className="tree-progress-titre"><img src="/icones/famille-arbre.svg" alt="" width={27} height={28} className="tree-progress-logo" />{tr("Arbre généalogique")}</span>
+          </div>
+          {vue !== 'accueil' && <div className="tree-progress-ligne">
             <span className="tree-progress-compte">
               {/* Toucher le nombre ouvre la fenêtre « Aperçu » : nombres + liste des membres */}
               <button
@@ -1229,8 +1221,15 @@ export function ArbreGenealogique({ userData, cercleCounts, treeHidden = [], onT
               >
                 {tr("+ Ajouter")}
               </button>
+              <button
+                type="button"
+                className="tree-progress-ajouter no-touch-target"
+                onClick={() => navigate('/probleme')}
+              >
+                {tr("💰 Caisse")}
+              </button>
             </span>
-          </div>
+          </div>}
 
           {vue === 'accueil' && (
             <div className="view-controls view-controls-accueil">
@@ -1378,8 +1377,22 @@ export function ArbreGenealogique({ userData, cercleCounts, treeHidden = [], onT
 
       {/* Vue arbre généalogique : couleurs par genre, dates, boutons "+" */}
 
-      {/* ── Zoom : au-dessus de l'arbre, à droite ── */}
-      <div ref={zoomMenuRef} className="arbre-zoom relative flex items-center justify-end mb-1">
+      {/* ── Accueil : le nombre de membres suivi de « Voir plus » (l'arbre complet), au milieu ── */}
+      {reduit && (
+        <div className="arbre-voir-plus">
+          <span>{tr(visibleMembers.length > 1 ? '{n} membres' : '{n} membre', { n: visibleMembers.length })}</span>
+          <button
+            type="button"
+            className="tree-progress-voir-plus no-touch-target"
+            onClick={() => navigate('/famille', { state: { tab: 'heritage' } })}
+          >
+            {tr("Voir plus ›")}
+          </button>
+        </div>
+      )}
+
+      {/* ── Zoom : au-dessus de l'arbre, à droite (arbre complet seulement) ── */}
+      {!reduit && <div ref={zoomMenuRef} className="arbre-zoom relative flex items-center justify-end mb-1">
         <button
           type="button"
           onClick={() => setShowZoomMenu(v => !v)}
@@ -1411,11 +1424,11 @@ export function ArbreGenealogique({ userData, cercleCounts, treeHidden = [], onT
                 className="w-9 h-9 shrink-0 flex items-center justify-center text-emerald-600 font-bold text-lg leading-none active:bg-gray-100"
               >+</button>
             </div>
-            {!reduit && <button
+            <button
               type="button"
               onClick={() => setZoom(1.0)}
               className="shrink-0 h-9 px-3 rounded-full border border-gray-200 bg-white text-xs font-semibold text-gray-600 shadow-sm active:bg-gray-50"
-            >{tr("↺ Normal")}</button>}
+            >{tr("↺ Normal")}</button>
             <button
               type="button"
               onClick={() => setZoom(zoomDepart)}
@@ -1434,7 +1447,7 @@ export function ArbreGenealogique({ userData, cercleCounts, treeHidden = [], onT
             )}
           </div>
         )}
-      </div>
+      </div>}
 
       <div ref={arbreScrollRef} className={`tree-view-horizontal${reduit ? ' tree-view-accueil' : ''}`} style={{ overflowX: 'auto', overflowY: 'auto', maxHeight: '78vh' }}>
        {(() => {
@@ -1518,7 +1531,7 @@ export function ArbreGenealogique({ userData, cercleCounts, treeHidden = [], onT
         // Marge sous la dernière rangée (cases des conjoints comprises) : rien n'est coupé
         const SVG_H = hasG3 ? 720 : g2Slots > 0 ? (reduit ? 572 : 600) : reduit ? 444 : 460
         // Sans grands-parents, la bande du haut (y < 160) est vide : on la coupe
-        // pour que l'arbre commence juste sous le bouton Zoom.
+        // pour que l'arbre commence juste sous la ligne du dessus.
         const SVG_TOP = hasGP ? 0 : 184
 
         // ── G1 : centré sur SVG_W ──
@@ -1777,8 +1790,8 @@ export function ArbreGenealogique({ userData, cercleCounts, treeHidden = [], onT
                 de 35px entre la ligne des conjoints et la descente vers les enfants. */}
             <line x1={pmMidX} y1={225} x2={pmMidX} y2={310} stroke="#1a8f1a" strokeWidth={2}/>
             {/* « + » seulement sur une case encore vide : un père / une mère déjà confirmé(e) ne se relie pas deux fois */}
-            {!pereMember?.id.startsWith('real-') && renderPlusButton(pX+80, 215, 'Lier père', 'pere')}
-            {!mereMember?.id.startsWith('real-') && renderPlusButton(mX+80, 215, 'Lier mère', 'mere')}
+            {!estRempli(pereMember) && renderPlusButton(pX+80, 215, 'Lier père', 'pere')}
+            {!estRempli(mereMember) && renderPlusButton(mX+80, 215, 'Lier mère', 'mere')}
             {/* Mère confirmée : on ouvre l'arbre de sa famille (l'enfant en est membre) */}
             {mereMember?.id.startsWith('real-') && !mereMember.isDeceased && (
               <g style={{cursor:'pointer'}} onClick={()=>handleViewArbreParent(mereMember.numeroH, mereMember.prenom)}>
@@ -1861,7 +1874,8 @@ export function ArbreGenealogique({ userData, cercleCounts, treeHidden = [], onT
             <text x={vousX+54} y={391} fontSize={11} fill="#555">{userData.prenom}</text>
             <text x={vousX+54} y={405} fontSize={10} fill="#667eea" fontWeight="bold">{numeroAffiche(userData)}</text>
             <circle cx={vousX+NW-8} cy={358} r={5} fill="#FF9800"/>
-            {renderPlusButton(vousX+80, 375, 'Ajouter un enfant', 'enfant')}
+            {/* Pas de « + » sur une case occupée : un enfant s'ajoute sur une case vide
+                ou par « + Ajouter » dans l'arbre complet */}
 
             {/* Conjoint */}
             {hasConjoint && (
@@ -1973,7 +1987,6 @@ export function ArbreGenealogique({ userData, cercleCounts, treeHidden = [], onT
                         label, child.photo, child.dateNaissance, child.dateDeces,
                         clipId, () => setSelectedMember(child)
                       )}
-                      {renderPlusButton(x+80, 515, label, 'enfant')}
                       {!reduit && renderCaseConjoint(child.numeroH, x, 563)}
                     </g>
                   )

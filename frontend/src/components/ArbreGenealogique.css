@@ -86,15 +86,17 @@
   background: #146414;
 }
 
-/* Accueil : le titre à gauche, « Voir plus » à droite */
-.tree-progress-ligne-accueil {
-  justify-content: space-between;
-  flex-wrap: nowrap;
-}
-
-.tree-progress-ligne-accueil .tree-progress-titre {
+/* Accueil : « 200 membres » puis « Voir plus », au milieu, entre la carte et l'arbre */
+.arbre-voir-plus {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin: 6px 0;
+  color: #111827;
+  font-size: 0.9rem;
+  font-weight: 700;
   white-space: nowrap;
-  font-size: clamp(0.85rem, 4.2vw, 1rem);
 }
 
 /* Accueil : les 4 boutons ont le même style que la barre des 6 boutons du bas —
@@ -371,7 +373,7 @@
 /* Accueil : pas de vide sous l'arbre, l'annonce se place au milieu de la place libre */
 .arbre-genealogique-accueil { padding-bottom: 0; }
 
-/* Très petit téléphone : le titre et « Voir plus » ne se touchent pas */
+/* Très petit téléphone : tout reste sur sa ligne */
 @media (max-width: 349px) {
   .arbre-genealogique-accueil .tree-progress-titre { font-size: 0.75rem; }
   .arbre-genealogique-accueil .tree-progress-voir-plus { font-size: 0.7rem; padding: 3px 8px; }
@@ -397,10 +399,6 @@
     padding: 8px 14px;
   }
 
-  .arbre-genealogique-accueil .tree-progress-ligne-accueil {
-    display: contents;
-  }
-
   .arbre-genealogique-accueil .tree-progress-titre {
     font-size: 1.1rem;
   }
@@ -417,20 +415,6 @@
   }
 
   .arbre-genealogique-accueil .view-btn-dessin { font-size: 1.3em; }
-
-  .arbre-genealogique-accueil .tree-progress-voir-plus {
-    order: 1;
-    font-size: 0.9rem;
-  }
-
-  /* Le bouton Zoom se pose au-dessus de l'arbre, à droite, sans prendre une ligne */
-  .arbre-genealogique-accueil .arbre-zoom {
-    height: 0;
-    margin: 0;
-    z-index: 5;
-    align-items: flex-start;
-    top: 6px;
-  }
 }
 
 .tree-svg {
