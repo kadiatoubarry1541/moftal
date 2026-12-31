@@ -75,7 +75,7 @@ interface ArbreGenealogiqueProps {
   /** Signaler le décès d'un membre vivant de l'arbre (fiche ouverte en touchant sa case) */
   onSignalerDeces?: (membre: { numeroH: string; prenom: string; nomFamille: string }) => void
   /** « accueil » : l'arbre sur la page d'accueil (Voir plus, Noyau · Galerie · Inspir · Récit).
-   *  « complet » : la page de l'arbre complet (Caisse et Mairie sont dans l'en-tête de la page). */
+   *  « complet » : la page de l'arbre complet (nombre de membres, Ajouter, Caisse ; la Mairie est dans l'en-tête de la page). */
   vue?: 'accueil' | 'complet'
 }
 
@@ -1195,7 +1195,7 @@ export function ArbreGenealogique({ userData, cercleCounts, treeHidden = [], onT
       {/* En-tête : un seul rectangle — titre + nombre de membres + Ajouter.
           Sur l'accueil : le titre seul, puis Noyau · Galerie · Inspir · Récit ; le nombre de
           membres et « Voir plus » (l'arbre complet) sont juste en dessous de la carte.
-          Sur la page de l'arbre complet : pas de boutons (Caisse et Mairie sont dans l'en-tête). */}
+          Sur la page de l'arbre complet : la Caisse de la famille est dans cette carte (la Mairie est dans l'en-tête). */}
       <div className="arbre-header">
         <div className="tree-progress">
           <div className="tree-progress-ligne">
@@ -1220,6 +1220,13 @@ export function ArbreGenealogique({ userData, cercleCounts, treeHidden = [], onT
                 }}
               >
                 {tr("+ Ajouter")}
+              </button>
+              <button
+                type="button"
+                className="tree-progress-ajouter no-touch-target"
+                onClick={() => navigate('/probleme')}
+              >
+                {tr("💰 Caisse")}
               </button>
             </span>
           </div>}
