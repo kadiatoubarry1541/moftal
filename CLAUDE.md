@@ -108,3 +108,14 @@ On montre uniquement ce que le modèle montre, rien de plus.
   ajouter, et retirer une fiche.
 - Le donateur choisit lui-même une personne et lui donne **directement** : l'argent ne passe ni
   par l'admin ni par Moftal.
+
+## 8. Mes confrères : les professionnels entre eux
+
+- Chaque pro approuvé, **toutes formules**, a « 🤝 Mes confrères » (`/confreres/:id`,
+  `frontend/src/pages/Confreres.tsx` → `backend/src/routes/confreres.js`) : un bouton, jamais un onglet
+  de plus dans son espace. Il y cherche un autre établissement, lui envoie une demande, puis lui écrit.
+- **Protection des données** : un confrère ne voit que nom, logo, métier et ville. Jamais de
+  téléphone, e-mail, adresse, nom de la personne ni donnée de gestion (patients, clients, ventes…).
+- On ne s'écrit et on ne s'appelle qu'après l'accord des deux, au nom des établissements. Chacun peut
+  refuser, retirer, bloquer, signaler à l'admin, ou ne plus apparaître dans la recherche.
+- Abonnement non payé : règle 6 (les demandes sont gardées, leur contenu est caché).

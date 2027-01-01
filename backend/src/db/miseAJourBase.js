@@ -4,6 +4,7 @@
 // démarrage, il n'ajoute que ce qui manque (vérifié par
 // tests/miseAJourBase.test.js sur une base vide, deux fois de suite).
 import { SQL_CONVERSATIONS_PRO } from '../services/conversationsPro.js';
+import { SQL_CONFRERES, INDEX_CONFRERES, SQL_CONFRERES_RETIRES } from '../services/confreres.js';
 import bcrypt from 'bcryptjs';
 import { sequelize } from '../../config/database.js';
 import { config } from '../../config.js';
@@ -465,6 +466,9 @@ async function initAllTables() {
       sql: SQL_CONVERSATIONS_PRO,
       indexes: [`CREATE INDEX IF NOT EXISTS idx_cp_client ON "conversations_pro" ("client_numero_h");`]
     },
+    // « Mes confrères » : liens entre établissements, et ceux qui n'y apparaissent plus
+    { name: 'confreres_pro', sql: SQL_CONFRERES, indexes: INDEX_CONFRERES },
+    { name: 'confreres_retires', sql: SQL_CONFRERES_RETIRES, indexes: [] },
     {
       // Galerie souvenirs : n'appartient qu'aux deux amis précieux
       name: 'friend_souvenirs',

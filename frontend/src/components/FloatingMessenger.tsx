@@ -16,7 +16,7 @@ import LienBadge, { type Lien } from './LienBadge'
 import { chargerMessagesNonLus, marquerConversationLue, EVENEMENT_MESSAGES_LUS, type MessagesNonLus } from '../utils/messagesNonLus'
 import AvatarPersonne from './AvatarPersonne'
 import { EVENEMENT_ECRIRE, legendeMedia, type PersonneAEcrire } from '../utils/ecrire'
-import { EVENEMENT_ECRIRE_PRO, prendreProEnAttente } from '../utils/ecrirePro'
+import { EVENEMENT_ECRIRE_PRO, prendreConfrereEnAttente, prendreProEnAttente } from '../utils/ecrirePro'
 import LogoEtablissement from './LogoEtablissement'
 import { texteCompteur } from '../utils/compteur'
 
@@ -98,7 +98,7 @@ interface Conversation {
   activityName?: string
   lien?: Lien
   /** Discussion avec un établissement, ou client de mon établissement */
-  etablissement?: { nom: string; type: string; logo: string | null; cote: 'client' | 'pro' }
+  etablissement?: { nom: string; type: string; logo: string | null; cote: 'client' | 'pro'; confrere?: boolean }
   lastMessage: string
   lastMessageAt: string | null
   lastMessageMine: boolean
@@ -123,6 +123,8 @@ interface FriendItem {
 interface ConversationProItem {
   id: string
   role: 'client' | 'pro'
+  /** Discussion entre deux établissements (« Mes confrères ») */
+  confrere?: boolean
   nom: string
   photo: string | null
   etablissement: string
@@ -530,7 +532,7 @@ export function FloatingMessenger() {
           const d = c.dernierMessage
           withLast.push({
             key: `pro-${c.id}`, type: 'pro', linkId: c.id, numeroH: c.numeroH || '', label: c.nom, photo: c.photo, icon: ICONS.pro,
-            etablissement: { nom: c.etablissement, type: c.typeEtablissement, logo: c.logo, cote: c.role },
+            etablissement: { nom: c.etablissement, type: c.typeEtablissement, logo: c.logo, cote: c.role, confrere: c.confrere },
             lastMessage: d ? previewForMessage(d) : '', lastMessageAt: d?.created_at || null, lastMessageMine: !!d && d.numeroH === myNumeroH,
           })
         })
@@ -627,7 +629,25 @@ export function FloatingMessenger() {
   // Écrire à un établissement (liste des services, page de rendez-vous)
   useEffect(() => {
     if (!userData?.numeroH) return
+    const ouvrirConfrere = async (lienId: string) => {
+      try {
+        const res = await fetch(`${API_BASE}/api/conversations-pro/list`, { headers: { Authorization: `Bearer ${localStorage.getItem('token')}` } })
+        const d = await res.json()
+        const c = ((d.conversations || []) as ConversationProItem[]).find((x) => x.id === lienId)
+        if (!c) { alert(trHors(d.message || "Impossible d'ouvrir cette conversation")); return }
+        marquerConversationLue(cleNonLus('pro', c.id))
+        setOpen(false)
+        setChat({
+          type: 'pro', linkId: c.id, label: c.nom, numeroH: c.numeroH || undefined, logo: c.logo, typeEtablissement: c.typeEtablissement,
+          sousTitre: trHors('Votre établissement : {nom}', { nom: c.etablissement }),
+        })
+      } catch {
+        alert(trHors("Erreur de connexion au serveur"))
+      }
+    }
     const ouvrirPro = async () => {
+      const lienId = prendreConfrereEnAttente()
+      if (lienId) return ouvrirConfrere(lienId)
       const professionalAccountId = prendreProEnAttente()
       if (!professionalAccountId) return
       try {
@@ -768,7 +788,7 @@ export function FloatingMessenger() {
                       <div className="relative w-11 h-11 rounded-full bg-emerald-100 flex items-center justify-center text-emerald-700 font-bold shrink-0">
                         {conv.type === 'activity' && conv.activityName
                           ? <ActivityIcon name={conv.activityName} size={22} />
-                          : conv.etablissement?.cote === 'client'
+                          : conv.etablissement?.cote === 'client' || conv.etablissement?.confrere
                           ? <span className="w-11 h-11 rounded-full overflow-hidden ring-1 ring-gray-200"><LogoEtablissement src={conv.photo} name={conv.label} type={conv.etablissement.type} /></span>
                           : <AvatarPersonne nom={conv.label} photo={conv.photo} taille={44} />}
                         <span className="absolute -bottom-0.5 -right-0.5 text-[11px] leading-none">{conv.icon}</span>

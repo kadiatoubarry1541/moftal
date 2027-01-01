@@ -1400,14 +1400,25 @@ export default function EspacePro() {
               {svc.icon} {tr(svc.label)}
             </span>
             {/* Moftal Pay — pas pour la formule Visibilité + Rendez-vous */}
-            {showMoftalPay && (
-              <div className="ml-auto flex items-center gap-2">
-                <button
-                  onClick={() => navigate(`/moftal-pay-pro?compte=${account.id}`)}
-                  className="flex items-center gap-1.5 px-3 py-1.5 bg-white/20 hover:bg-white/30 rounded-lg text-sm font-medium transition-colors min-h-[36px]"
-                >
-                  {tr("💰 Moftal Pay")}
-                </button>
+            {(showMoftalPay || (estProprietaireCompte && account.status === "approved")) && (
+              <div className="ml-auto flex flex-wrap justify-end items-center gap-2">
+                {/* Réseau entre professionnels : toutes les formules (un bouton, pas un onglet) */}
+                {estProprietaireCompte && account.status === "approved" && (
+                  <button
+                    onClick={() => navigate(`/confreres/${account.id}`)}
+                    className="flex items-center gap-1.5 px-3 py-1.5 bg-white/20 hover:bg-white/30 rounded-lg text-sm font-medium transition-colors min-h-[36px] whitespace-nowrap"
+                  >
+                    {tr("🤝 Mes confrères")}
+                  </button>
+                )}
+                {showMoftalPay && (
+                  <button
+                    onClick={() => navigate(`/moftal-pay-pro?compte=${account.id}`)}
+                    className="flex items-center gap-1.5 px-3 py-1.5 bg-white/20 hover:bg-white/30 rounded-lg text-sm font-medium transition-colors min-h-[36px]"
+                  >
+                    {tr("💰 Moftal Pay")}
+                  </button>
+                )}
               </div>
             )}
           </div>

@@ -362,6 +362,12 @@ export default function MesComptesPro() {
                         >
                           {tr("📅 Mes Rendez-vous")}
                         </button>
+                        <button
+                          onClick={() => navigate(`/confreres/${acc.id}`)}
+                          className="min-h-[40px] px-4 py-2 bg-indigo-50 hover:bg-indigo-100 text-indigo-800 text-sm font-semibold rounded-xl transition-colors whitespace-nowrap"
+                        >
+                          {tr("🤝 Mes confrères")}
+                        </button>
                       </div>
                     )}
                   </div>

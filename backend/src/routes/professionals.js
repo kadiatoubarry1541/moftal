@@ -13,6 +13,8 @@ import { config } from '../../config.js';
 import { authenticate, requireAdmin, isProvisionalNumeroH, estAdminUtilisateur, findUserFollowingAlias, jetonEncoreValide } from '../middleware/auth.js';
 import { refusNomReserve } from '../utils/nomsReserves.js';
 import { assurerGestion } from '../utils/creerGestion.js';
+import { ensureFriendMessagesTable } from './friends.js';
+import { ensureConfreres } from '../services/confreres.js';
 import ProfessionalAccount, { STATUTS_VISIBLES } from '../models/ProfessionalAccount.js';
 import User from '../models/User.js';
 import Notification from '../models/Notification.js';
@@ -1549,7 +1551,14 @@ router.delete('/admin/:id/definitif', authenticate, requireAdmin, async (req, re
     colonnes.sort((a, b) => ordre.indexOf(a.table_name) - ordre.indexOf(b.table_name));
 
     const supprimees = {};
+    await ensureConfreres();
+    await ensureFriendMessagesTable();
     await sequelize.transaction(async (transaction) => {
+      await sequelize.query(
+        `DELETE FROM friend_messages WHERE link_id IN (SELECT id FROM confreres_pro WHERE :id IN (de_compte::text, vers_compte::text))`,
+        { replacements: { id: String(account.id) }, transaction }
+      );
+      await sequelize.query('DELETE FROM confreres_pro WHERE :id IN (de_compte::text, vers_compte::text)', { replacements: { id: String(account.id) }, transaction });
       for (const { table_name, column_name } of colonnes) {
         const valeur = column_name === 'tenant_code' ? code : account.id;
         if (!valeur) continue;

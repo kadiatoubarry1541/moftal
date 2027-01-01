@@ -82,6 +82,8 @@ const PROVISIONAL_PRO_SPACE_ROUTES = [
   /^\/api\/education/,                  // outils de la gestion école
   /^\/api\/upload\/?(\?|$)/,             // envoi d'une photo / vidéo depuis la gestion
   /^\/api\/message-client\//,          // rappels aux clients, dans la messagerie Moftal
+  /^\/api\/confreres\//,               // réseau « Mes confrères »
+  /^\/api\/conversations-pro\//,       // répondre à ses clients et à ses confrères
   /^\/api\/installations/,              // app de la gestion déjà installée sur cet appareil ?
 ];
 

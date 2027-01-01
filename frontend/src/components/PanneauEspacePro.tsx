@@ -257,6 +257,7 @@ export default function PanneauEspacePro({ tenantCode, onClose, vueInitiale }: {
               <div style={{ display: "grid", gap: 8 }}>
                 {info.vitrinePath && bouton(tr("🌐  Voir le site client"), () => { onClose(); navigate(`/${info.vitrinePath}/${tenantCode}`); }, { background: info.color, color: "white" })}
                 {bouton(tr("📅  Demandes de rendez-vous"), () => { onClose(); navigate(`/espace-pro/${account.id}?rdv=1`); }, { background: "#0f172a", color: "white" })}
+                {bouton(tr("🤝  Mes confrères"), () => { onClose(); navigate(`/confreres/${account.id}`); }, { background: "#eef2ff", color: "#3730a3", border: "1.5px solid #c7d2fe" })}
                 {bouton(tr("📢  Nouvelle publication"), ouvrirPublication, { background: "#2563eb", color: "white" })}
                 {bouton(tr("✏️  Modifier le profil public"), ouvrirProfil, { background: "#f0fdf4", color: "#059669", border: "1.5px solid #a7f3d0" })}
                 {bouton(tr("🤝  Connecter un client"), () => setConnectOpen(true), { background: "#f8fafc", color: "#475569", border: "1.5px solid #e2e8f0" })}
