@@ -149,7 +149,7 @@ export function Login() {
         if (result?.numeroHExists) {
           setError(tr("Mot de passe incorrect."))
         } else if (result?.message) {
-          setError(result.message)
+          setError(trHors(result.message))
         } else {
           setError(tr("Téléphone, e-mail, NuméroH ou mot de passe incorrect."))
         }
@@ -264,7 +264,7 @@ export function Login() {
                   <svg className="h-5 w-5 shrink-0 mt-0.5 text-orange-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z" />
                   </svg>
-                  <span className="font-medium">{error}</span>
+                  <span className="font-medium">{trHors(error)}</span>
                 </div>
                 <div className="flex items-center gap-3 pl-7">
                   <button
@@ -284,7 +284,7 @@ export function Login() {
                 <svg className="h-5 w-5 shrink-0 mt-0.5 text-red-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z" />
                 </svg>
-                <span>{error}</span>
+                <span>{trHors(error)}</span>
               </div>
             )}
           </div>

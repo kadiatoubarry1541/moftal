@@ -1,4 +1,4 @@
-import { trHors } from "../i18n/traduction";
+import { trHors, localeDate } from "../i18n/traduction";
 import { useTraduction } from "../i18n/traduction";
 import BoutonRetour from "../components/BoutonRetour";
 import { useState, useEffect } from "react";
@@ -618,7 +618,7 @@ export default function AdminDashboard() {
         ({ res, data } = await supprimer(true));
       }
       if (res.ok && data.success) {
-        alert(data.message || tr("Compte supprimé définitivement."));
+        alert(trHors(data.message) || tr("Compte supprimé définitivement."));
         loadPendingPros();
         loadAllPros(proFilter);
       } else {
@@ -959,7 +959,7 @@ export default function AdminDashboard() {
                         <td className="py-2 px-2 text-end">{g.ordinateur}</td>
                         <td className="py-2 px-2 text-end">{g.personnes}</td>
                         <td className="py-2 ps-2 text-end text-xs text-gray-500 whitespace-nowrap">
-                          {g.derniere ? new Date(g.derniere).toLocaleDateString("fr-FR") : "—"}
+                          {g.derniere ? new Date(g.derniere).toLocaleDateString(localeDate()) : "—"}
                         </td>
                       </tr>
                     ))}
@@ -1241,7 +1241,7 @@ export default function AdminDashboard() {
                           {c.numeroMariageMairie && (
                             <span className="text-xs text-gray-500">{tr("N° de mariage :")}{" "}{c.numeroMariageMairie}</span>
                           )}
-                          <span className="text-xs text-gray-400">{new Date(c.created_at).toLocaleDateString("fr-FR")}</span>
+                          <span className="text-xs text-gray-400">{new Date(c.created_at).toLocaleDateString(localeDate())}</span>
                         </div>
                       </div>
                     </div>
@@ -1324,7 +1324,7 @@ export default function AdminDashboard() {
                           </span>
                           {link.codeLiaison && <span className="text-xs text-gray-500">{tr("Code :")}{" "}{link.codeLiaison}</span>}
                           {link.numeroMaternite && <span className="text-xs text-gray-500">{tr("N° de maternité :")}{" "}{link.numeroMaternite}</span>}
-                          <span className="text-xs text-gray-400">{new Date(link.created_at).toLocaleDateString("fr-FR")}</span>
+                          <span className="text-xs text-gray-400">{new Date(link.created_at).toLocaleDateString(localeDate())}</span>
                         </div>
                       </div>
                     </div>
@@ -1491,7 +1491,7 @@ export default function AdminDashboard() {
                               </div>
                               <div className="text-xs text-red-600 font-medium mt-0.5">
                                 {tr("Propriétaire :")}{" "}{pro.ownerNumeroH}
-                                {expiry && <span className="ml-2">{tr("· Expiré le")}{" "}{expiry.toLocaleDateString("fr-FR")}</span>}
+                                {expiry && <span className="ml-2">{tr("· Expiré le")}{" "}{expiry.toLocaleDateString(localeDate())}</span>}
                               </div>
                             </div>
                             <div className="flex flex-wrap gap-2 flex-shrink-0">
@@ -1554,7 +1554,7 @@ export default function AdminDashboard() {
                           {" • "}{pro.city || "?"}, {pro.country || ""}
                         </div>
                         <div className="text-xs text-gray-400 mt-1">
-                          {tr("Propriétaire :")}{" "}{pro.ownerNumeroH} • {new Date(pro.created_at).toLocaleDateString("fr-FR")}
+                          {tr("Propriétaire :")}{" "}{pro.ownerNumeroH} • {new Date(pro.created_at).toLocaleDateString(localeDate())}
                         </div>
                         {pro.status === "approved" && pro.type !== "moftal_vendor" && (() => {
                           const droits = droitsEchange[pro.ownerNumeroH] || [];
@@ -1597,7 +1597,7 @@ export default function AdminDashboard() {
                               </strong>
                               {expiry && (
                                 <span className={`ml-1 ${isExpired ? "text-red-500 font-semibold" : "text-gray-500"}`}>
-                                  ({isExpired ? tr("expiré le") : tr("jusqu'au")} {expiry.toLocaleDateString("fr-FR")})
+                                  ({isExpired ? tr("expiré le") : tr("jusqu'au")} {expiry.toLocaleDateString(localeDate())})
                                 </span>
                               )}
                             </div>
@@ -2939,7 +2939,7 @@ function ArbresActivationSection({ token, apiBase }: { token: string; apiBase: s
     } finally { setActionId(null); }
   }
 
-  const fmt = (d: string | number) => new Date(d).toLocaleDateString('fr-FR');
+  const fmt = (d: string | number) => new Date(d).toLocaleDateString(localeDate());
 
   const filtrés = arbres
     .filter(a => filtre === 'tous' || (filtre === 'actives' ? a.arbreActive : (!a.arbreActive && a.memberCount >= 5)))

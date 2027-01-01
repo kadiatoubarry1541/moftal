@@ -28,12 +28,36 @@ function remplir(texte: string, vars?: Record<string, string | number | null | u
   return texte.replace(/\{(\w+)\}/g, (m, k) => (k in vars ? String(vars[k] ?? "") : m));
 }
 
+// Message du serveur sans traduction précise : l'utilisateur lit au moins l'essentiel dans sa langue.
+const PHRASES_DE_SECOURS: [RegExp, string][] = [
+  [/^(Accès (refusé|non autorisé|interdit|réservé)|Réservée? (à|aux|au) |Non autorisé|Seule?s? (le|la|les|un|une|l')|Vous n'(avez pas la permission|êtes pas autorisé))/, "Vous n'avez pas le droit de faire cela."],
+  [/^(Token|Session|Authentification|Utilisateur non authentifié)/, "Session expirée. Reconnectez-vous."],
+  [/^Trop (de |d')/, "Trop d'essais. Réessayez plus tard."],
+  [/^(Erreur|Échec|Impossible) /, "Une erreur est survenue. Réessayez."],
+  [/ avec succès[ .!]*$/, "C'est fait."],
+  [/ (introuvables?|non trouvée?s?)\.?$/, "Élément introuvable."],
+  [/ (requise?s?|obligatoires?)\.?$/, "Il manque un renseignement obligatoire."],
+  [/ invalides?\.?$/, "Ce renseignement n'est pas correct."],
+];
+
+function secours(dico: Record<string, string>, fr: string) {
+  if (typeof fr !== "string" || fr.length > 300) return fr;
+  const phrase = PHRASES_DE_SECOURS.find(([forme]) => forme.test(fr))?.[1];
+  return (phrase && dico[phrase]) || fr;
+}
+
+/** Langue des dates et heures affichées, hors React. */
+export function localeDate(): string {
+  const lang = langueCourante();
+  return lang === "ar" ? "ar-u-nu-latn" : lang === "en" ? "en-GB" : "fr-FR";
+}
+
 export function traduire(lang: string, fr: string, vars?: Record<string, string | number | null | undefined>) {
   // Champ vide venu de la base : rien à traduire (sinon la page entière plantait)
   if (fr == null) return "";
   // Sans traduction connue, le français s'affiche
   const dico = DICOS[lang];
-  const base = dico ? (dico[fr] ?? dico[fr.trim()] ?? fr) : fr;
+  const base = dico ? (dico[fr] ?? dico[fr.trim()] ?? secours(dico, fr)) : fr;
   return remplir(base, vars);
 }
 

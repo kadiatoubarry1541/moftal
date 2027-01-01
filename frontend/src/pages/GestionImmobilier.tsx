@@ -1,4 +1,4 @@
-﻿import { trHors } from "../i18n/traduction";
+﻿import { trHors, localeDate } from "../i18n/traduction";
 import { useState, useEffect } from "react";
 import { useTraduction } from "../i18n/traduction";
 import AccesRefuseGestion from "../components/AccesRefuseGestion";
@@ -32,7 +32,7 @@ const BASE = (code: string) => `/api/immo-mgmt/${code}`;
 const auth = () => ({ Authorization: `Bearer ${localStorage.getItem("token")}`, "Content-Type": "application/json" });
 
 type Tab = "dashboard" | "properties" | "demandes" | "tenants" | "payments" | "maintenance" | "announcements" | "settings";
-function fmtDate(d: string) { return d ? new Date(d).toLocaleDateString("fr-FR") : "—"; }
+function fmtDate(d: string) { return d ? new Date(d).toLocaleDateString(localeDate()) : "—"; }
 function fmtMoney(n: number) { return (Number(n) || 0).toLocaleString("fr-FR") + " GNF"; }
 
 // Photo choisie → image compressée (data URL) envoyée au serveur, qui l'enregistre en base
@@ -213,7 +213,7 @@ export default function GestionImmobilier() {
     <div style={{ maxWidth: 960, margin: "0 auto", padding: "24px 16px", fontFamily: "system-ui,sans-serif" }}>
       <DynamicAppManifest
         name={tenant?.name || "Gestion"}
-        description={`Gestion immobilier — ${tenant?.name || ""}`}
+        description={trHors("Gestion immobilier — {a}", { a: tenant?.name || "" })}
         startUrl={`/gestion-immobilier/${tenantCode}`}
         themeColor={AMBER}
       />
@@ -579,7 +579,7 @@ export default function GestionImmobilier() {
                       titre: p.statut === "paye" ? "Quittance de loyer" : "Reçu de paiement", numero: p.id, date: p.date_paiement, etablissement: tenant || {}, couleur: AMBER,
                       client: [p.locataire_nom, p.locataire_prenom].filter(Boolean).join(" ") || "Locataire",
                       details: [{ label: "Bien loué", valeur: p.property_nom || "—" }, { label: "Période", valeur: p.mois_concerne || "—" }],
-                      lignes: [{ libelle: `Loyer ${p.mois_concerne || ""}`.trim(), montant: p.montant }],
+                      lignes: [{ libelle: trHors("Loyer {a}", { a: p.mois_concerne || "" }).trim(), montant: p.montant }],
                       total: p.montant, paye: p.statut === "paye" ? p.montant : null, modePaiement: libelle(tr, p.type_paiement), note: p.notes,
                     })} style={{ display: "block", marginLeft: "auto", marginBottom: 4, fontSize: 11, border: "1px solid #e2e8f0", background: "#f8fafc", borderRadius: 6, padding: "3px 8px", cursor: "pointer", fontWeight: 600 }}>🖨 {p.statut === "paye" ? tr("Quittance") : tr("Reçu")}</button>
                     <span style={{ fontSize: 10, fontWeight: 600, background: p.statut === "paye" ? "#f0fdf0" : "#fffbeb", color: p.statut === "paye" ? "#1a8f1a" : "#b45309", padding: "2px 8px", borderRadius: 6 }}>{libelle(tr, p.statut)}</span>

@@ -1,4 +1,4 @@
-﻿import { trHors } from "../i18n/traduction";
+﻿import { trHors, localeDate } from "../i18n/traduction";
 import { useState, useEffect } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { config } from "../config/api";
@@ -16,7 +16,7 @@ const SLATE      = "#475569";
 const SLATE_DARK = "#1e293b";
 
 function scrollTo(id: string) { document.getElementById(id)?.scrollIntoView({ behavior: "smooth" }); }
-function fmtDate(d: string)   { return d ? new Date(d).toLocaleDateString("fr-FR") : ""; }
+function fmtDate(d: string)   { return d ? new Date(d).toLocaleDateString(localeDate()) : ""; }
 
 const CAT_COLORS: Record<string, string> = {
   "Politique": "#ef4444", "Économie": "#f59e0b", "Société": "#8b5cf6",

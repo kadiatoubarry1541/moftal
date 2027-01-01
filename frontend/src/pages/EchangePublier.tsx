@@ -355,7 +355,7 @@ export default function EchangePublier() {
                       <select value={product.category} onChange={e => setProduct({ ...product, category: e.target.value })}
                         className="w-full px-3 py-3 border-2 border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerald-200">
                         <option value="">{t('echange_publier.category_required_label').replace(/\s*\*\s*$/, '')}</option>
-                        {categories.map(c => <option key={c} value={c}>{c}</option>)}
+                        {categories.map(c => <option key={c} value={c}>{tr(c)}</option>)}
                       </select>
                       <select value={product.condition} onChange={e => setProduct({ ...product, condition: e.target.value })}
                         className="w-full px-3 py-3 border-2 border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerald-200">
@@ -444,7 +444,7 @@ export default function EchangePublier() {
                     <select value={product.category} onChange={e => setProduct({ ...product, category: e.target.value })}
                       className={`w-full px-3 py-3 border-2 rounded-xl text-sm focus:outline-none focus:ring-2 ${errors.category ? 'border-red-400 focus:ring-red-200' : 'border-gray-200 focus:ring-violet-200 focus:border-violet-400'}`}>
                       <option value="">{t('echange_publier.choose_dash')}</option>
-                      {categories.map(c => <option key={c} value={c}>{c}</option>)}
+                      {categories.map(c => <option key={c} value={c}>{tr(c)}</option>)}
                     </select>
                     {errors.category && <p className="mt-1 text-xs text-red-500">{errors.category}</p>}
                   </div>

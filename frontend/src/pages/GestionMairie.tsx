@@ -1,5 +1,5 @@
 ﻿import { useState, useEffect, useCallback } from "react";
-import { trHors, useTraduction } from "../i18n/traduction";
+import { trHors, useTraduction, localeDate } from "../i18n/traduction";
 import AccesRefuseGestion from "../components/AccesRefuseGestion";
 import { useParams, useNavigate } from "react-router-dom";
 import { getSessionUser } from "../utils/auth";
@@ -54,7 +54,7 @@ const STATUT_COLORS: Record<string, { bg: string; color: string }> = {
 const BLUE = "#1d4ed8";
 const BLUE_DARK = "#1e3a8a";
 
-function fmtDate(d: string) { return d ? new Date(d).toLocaleDateString("fr-FR") : "—"; }
+function fmtDate(d: string) { return d ? new Date(d).toLocaleDateString(localeDate()) : "—"; }
 
 const inp = "w-full border rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent";
 const inpStyle = { borderColor: "#e2e8f0", color: "#0f172a" };
@@ -556,7 +556,7 @@ export default function GestionMairie() {
         <input className={inp} style={{ ...inpStyle, maxWidth: 280 }} placeholder={tr("Rechercher (nom époux/épouse, n° dossier)…")} value={mariageSearch} onChange={e => setMariageSearch(e.target.value)} />
         <select className={inp} style={{ ...inpStyle, maxWidth: 180 }} value={mariageStatut} onChange={e => setMariageStatut(e.target.value)}>
           <option value="">{tr("Tous les statuts")}</option>
-          {Object.entries(STATUT_LABELS).map(([v, l]) => <option key={v} value={v}>{l}</option>)}
+          {Object.entries(STATUT_LABELS).map(([v, l]) => <option key={v} value={v}>{tr(l)}</option>)}
         </select>
       </div>
       {mariages.length === 0 ? (
@@ -584,7 +584,7 @@ export default function GestionMairie() {
               </div>
               <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
                 <select value={m.statut} onChange={e => changeStatutMariage(m.id, e.target.value)} style={{ border: "1px solid #e2e8f0", borderRadius: 6, padding: "4px 8px", fontSize: 11, cursor: "pointer", color: "#0f172a" }}>
-                  {Object.entries(STATUT_LABELS).map(([v, l]) => <option key={v} value={v}>{l}</option>)}
+                  {Object.entries(STATUT_LABELS).map(([v, l]) => <option key={v} value={v}>{tr(l)}</option>)}
                 </select>
                 <button onClick={() => openMariageForm(m)} style={{ padding: "5px 10px", borderRadius: 6, border: "1px solid #e2e8f0", background: "#fff", color: "#64748b", cursor: "pointer", fontSize: 11, fontWeight: 600 }}>{tr("Modifier")}</button>
                 <button onClick={() => deleteMariage(m.id)} style={{ padding: "5px 10px", borderRadius: 6, border: "1px solid #fee2e2", background: "#fff", color: "#dc2626", cursor: "pointer", fontSize: 11, fontWeight: 600 }}>{tr("Supprimer")}</button>
@@ -645,7 +645,7 @@ export default function GestionMairie() {
         <input className={inp} style={{ ...inpStyle, maxWidth: 280 }} placeholder={tr("Rechercher (nom enfant, parent, n° dossier)…")} value={naissanceSearch} onChange={e => setNaissanceSearch(e.target.value)} />
         <select className={inp} style={{ ...inpStyle, maxWidth: 180 }} value={naissanceStatut} onChange={e => setNaissanceStatut(e.target.value)}>
           <option value="">{tr("Tous les statuts")}</option>
-          {Object.entries(STATUT_LABELS).map(([v, l]) => <option key={v} value={v}>{l}</option>)}
+          {Object.entries(STATUT_LABELS).map(([v, l]) => <option key={v} value={v}>{tr(l)}</option>)}
         </select>
       </div>
       {naissances.length === 0 ? (
@@ -674,7 +674,7 @@ export default function GestionMairie() {
               </div>
               <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
                 <select value={n.statut} onChange={e => changeStatutNaissance(n.id, e.target.value)} style={{ border: "1px solid #e2e8f0", borderRadius: 6, padding: "4px 8px", fontSize: 11, cursor: "pointer", color: "#0f172a" }}>
-                  {Object.entries(STATUT_LABELS).map(([v, l]) => <option key={v} value={v}>{l}</option>)}
+                  {Object.entries(STATUT_LABELS).map(([v, l]) => <option key={v} value={v}>{tr(l)}</option>)}
                 </select>
                 <button onClick={() => openNaissanceForm(n)} style={{ padding: "5px 10px", borderRadius: 6, border: "1px solid #e2e8f0", background: "#fff", color: "#64748b", cursor: "pointer", fontSize: 11, fontWeight: 600 }}>{tr("Modifier")}</button>
                 <button onClick={() => deleteNaissance(n.id)} style={{ padding: "5px 10px", borderRadius: 6, border: "1px solid #fee2e2", background: "#fff", color: "#dc2626", cursor: "pointer", fontSize: 11, fontWeight: 600 }}>{tr("Supprimer")}</button>
@@ -734,7 +734,7 @@ export default function GestionMairie() {
         <input className={inp} style={{ ...inpStyle, maxWidth: 280 }} placeholder={tr("Rechercher (nom défunt, déclarant, n° dossier)…")} value={decesSearch} onChange={e => setDecesSearch(e.target.value)} />
         <select className={inp} style={{ ...inpStyle, maxWidth: 180 }} value={decesStatut} onChange={e => setDecesStatut(e.target.value)}>
           <option value="">{tr("Tous les statuts")}</option>
-          {Object.entries(STATUT_LABELS).map(([v, l]) => <option key={v} value={v}>{l}</option>)}
+          {Object.entries(STATUT_LABELS).map(([v, l]) => <option key={v} value={v}>{tr(l)}</option>)}
         </select>
       </div>
       {deces.length === 0 ? (
@@ -759,7 +759,7 @@ export default function GestionMairie() {
               </div>
               <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
                 <select value={d.statut} onChange={e => changeStatutDeces(d.id, e.target.value)} style={{ border: "1px solid #e2e8f0", borderRadius: 6, padding: "4px 8px", fontSize: 11, cursor: "pointer", color: "#0f172a" }}>
-                  {Object.entries(STATUT_LABELS).map(([v, l]) => <option key={v} value={v}>{l}</option>)}
+                  {Object.entries(STATUT_LABELS).map(([v, l]) => <option key={v} value={v}>{tr(l)}</option>)}
                 </select>
                 <button onClick={() => openDecesForm(d)} style={{ padding: "5px 10px", borderRadius: 6, border: "1px solid #e2e8f0", background: "#fff", color: "#64748b", cursor: "pointer", fontSize: 11, fontWeight: 600 }}>{tr("Modifier")}</button>
                 <button onClick={() => deleteDeces(d.id)} style={{ padding: "5px 10px", borderRadius: 6, border: "1px solid #fee2e2", background: "#fff", color: "#dc2626", cursor: "pointer", fontSize: 11, fontWeight: 600 }}>{tr("Supprimer")}</button>
@@ -815,7 +815,7 @@ export default function GestionMairie() {
         <input className={inp} style={{ ...inpStyle, maxWidth: 280 }} placeholder={tr("Rechercher (nom, adresse, n° dossier)…")} value={residenceSearch} onChange={e => setResidenceSearch(e.target.value)} />
         <select className={inp} style={{ ...inpStyle, maxWidth: 180 }} value={residenceStatut} onChange={e => setResidenceStatut(e.target.value)}>
           <option value="">{tr("Tous les statuts")}</option>
-          {Object.entries(STATUT_LABELS).map(([v, l]) => <option key={v} value={v}>{l}</option>)}
+          {Object.entries(STATUT_LABELS).map(([v, l]) => <option key={v} value={v}>{tr(l)}</option>)}
         </select>
       </div>
       {residences.length === 0 ? (
@@ -855,7 +855,7 @@ export default function GestionMairie() {
                   {r.chef_quartier_valide ? tr("✓ Chef validé") : tr("👤 Validation chef")}
                 </button>
                 <select value={r.statut} onChange={e => changeStatutResidence(r.id, e.target.value)} style={{ border: "1px solid #e2e8f0", borderRadius: 6, padding: "4px 8px", fontSize: 11, cursor: "pointer", color: "#0f172a" }}>
-                  {Object.entries(STATUT_LABELS).map(([v, l]) => <option key={v} value={v}>{l}</option>)}
+                  {Object.entries(STATUT_LABELS).map(([v, l]) => <option key={v} value={v}>{tr(l)}</option>)}
                 </select>
                 <button onClick={() => openResidenceForm(r)} style={{ padding: "5px 10px", borderRadius: 6, border: "1px solid #e2e8f0", background: "#fff", color: "#64748b", cursor: "pointer", fontSize: 11, fontWeight: 600 }}>{tr("Modifier")}</button>
                 <button onClick={() => deleteResidence(r.id)} style={{ padding: "5px 10px", borderRadius: 6, border: "1px solid #fee2e2", background: "#fff", color: "#dc2626", cursor: "pointer", fontSize: 11, fontWeight: 600 }}>{tr("Supprimer")}</button>
@@ -884,7 +884,7 @@ export default function GestionMairie() {
             </Field>
             <Field label="Motif de la demande">
               <select className={inp} style={inpStyle} value={residenceForm.motif || "Emploi"} onChange={e => setResidenceForm((f) => ({ ...f, motif: e.target.value }))}>
-                {MOTIFS.map(m => <option key={m} value={m}>{m}</option>)}
+                {MOTIFS.map(m => <option key={m} value={m}>{tr(m)}</option>)}
               </select>
             </Field>
           </FieldRow>
@@ -1063,7 +1063,7 @@ export default function GestionMairie() {
           </FieldRow>
           <Field label="Rôle">
             <select className={inp} style={inpStyle} value={agentForm.role || ""} onChange={e => setAgentForm((f) => ({ ...f, role: e.target.value }))}>
-              {ROLES_AGENT.map(r => <option key={r} value={r}>{r}</option>)}
+              {ROLES_AGENT.map(r => <option key={r} value={r}>{tr(r)}</option>)}
             </select>
           </Field>
           <FieldRow>
@@ -1106,7 +1106,7 @@ export default function GestionMairie() {
                   if (!file) return;
                   normaliserLogo(file)
                     .then(logo => setSettingsForm((f) => ({ ...f, logo_url: logo })))
-                    .catch(err => alert(err.message));
+                    .catch(err => alert(trHors(err.message)));
                 }} />
             </div>
           </div>
@@ -1145,7 +1145,7 @@ export default function GestionMairie() {
     <div style={{ display: "flex", minHeight: "100vh", background: "#f8fafc", fontFamily: "'Inter', system-ui, sans-serif" }}>
       <DynamicAppManifest
         name={tenant?.name || "Gestion"}
-        description={`Gestion mairie — ${tenant?.name || ""}`}
+        description={trHors("Gestion mairie — {a}", { a: tenant?.name || "" })}
         startUrl={`/gestion-mairie/${tenantCode}`}
         themeColor={BLUE}
       />

@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { config } from '../config/api';
-import { useTraduction } from "../i18n/traduction";
+import { useTraduction, trHors } from "../i18n/traduction";
 
 type Secteur = 'primaire' | 'secondaire' | 'tertiaire' | 'quaternaire';
 
@@ -213,7 +213,7 @@ export function DevenirVendeurButton({ secteur, className }: Props) {
                     rows={2}
                     className="border border-gray-300 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 resize-none"
                   />
-                  {message && <p className="text-sm text-center text-emerald-700">{message}</p>}
+                  {message && <p className="text-sm text-center text-emerald-700">{trHors(message)}</p>}
                 </div>
                 <div className="flex flex-wrap gap-3 mt-5">
                   <button onClick={() => setChoix('menu')} className="flex-1 py-2.5 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-xl font-semibold transition-colors">
@@ -235,7 +235,7 @@ export function DevenirVendeurButton({ secteur, className }: Props) {
                 </div>
                 {demandeEnvoyee ? (
                   <div className="text-center mt-4">
-                    <p className="text-sm text-emerald-700 font-semibold">{message}</p>
+                    <p className="text-sm text-emerald-700 font-semibold">{trHors(message)}</p>
                     <button onClick={resetEtFermer} className="mt-4 w-full py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl font-semibold transition-colors">
                       {tr("Fermer")}
                     </button>
@@ -281,7 +281,7 @@ export function DevenirVendeurButton({ secteur, className }: Props) {
                         rows={2}
                         className="border border-gray-300 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none"
                       />
-                      {message && <p className="text-sm text-center text-red-600">{message}</p>}
+                      {message && <p className="text-sm text-center text-red-600">{trHors(message)}</p>}
                     </div>
                     <div className="flex flex-wrap gap-3 mt-5">
                       <button onClick={() => setChoix('menu')} className="flex-1 py-2.5 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-xl font-semibold transition-colors">

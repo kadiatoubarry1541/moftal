@@ -201,7 +201,7 @@ export default function AdminModeration() {
             <span className="text-2xl">⚠️</span>
             <div>
               <p className="font-semibold">{tr("Erreur")}</p>
-              <p className="text-sm mt-1">{error}</p>
+              <p className="text-sm mt-1">{trHors(error)}</p>
             </div>
           </div>
         )}

@@ -1,4 +1,4 @@
-﻿import { trHors } from "../i18n/traduction";
+﻿import { trHors, localeDate } from "../i18n/traduction";
 import { TYPE_LABELS, nomSecteur } from '../utils/typesPro';
 import { useState, useEffect } from 'react';
 import { useTraduction } from '../i18n/traduction';
@@ -143,7 +143,7 @@ export function AdminWalletPro({ token, apiBase }: Props) {
                 )}
 
                 <p className="text-xs text-gray-300 mt-1">
-                  {tr("Créé le {date}", { date: new Date(w.creeLe).toLocaleDateString('fr-GN', { day: '2-digit', month: 'short', year: 'numeric' }) })}
+                  {tr("Créé le {date}", { date: new Date(w.creeLe).toLocaleDateString(localeDate(), { day: '2-digit', month: 'short', year: 'numeric' }) })}
                 </p>
 
                 {/* Bouton test */}

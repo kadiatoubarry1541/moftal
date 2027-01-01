@@ -1,4 +1,4 @@
-import { trHors } from "../i18n/traduction";
+import { trHors, localeDate } from "../i18n/traduction";
 import { useEffect, useState } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 import { getSessionUser } from "../utils/auth";
@@ -58,7 +58,7 @@ function MessagesDuSite({ tenantCode, onRetour, onNombre }: { tenantCode: string
           <div key={d.id} style={{ border: `1.5px solid ${d.statut === "nouveau" ? "#fca5a5" : "#e2e8f0"}`, borderRadius: 12, padding: "10px 12px", background: d.statut === "nouveau" ? "#fff7f7" : "white" }}>
             <div style={{ display: "flex", justifyContent: "space-between", gap: 8, alignItems: "baseline" }}>
               <div style={{ fontWeight: 800, fontSize: 14, color: "#0f172a", minWidth: 0 }}>{d.objet || tr("Message")} · {d.nom}</div>
-              <div style={{ fontSize: 11, color: "#94a3b8", flexShrink: 0 }}>{new Date(d.created_at).toLocaleString("fr-FR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })}</div>
+              <div style={{ fontSize: 11, color: "#94a3b8", flexShrink: 0 }}>{new Date(d.created_at).toLocaleString(localeDate(), { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })}</div>
             </div>
             <div style={{ fontSize: 13, color: "#334155", whiteSpace: "pre-wrap", margin: "6px 0" }}>{d.message}</div>
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8, flexWrap: "wrap" }}>

@@ -1,4 +1,4 @@
-﻿import { trHors } from "../i18n/traduction";
+﻿import { trHors, localeDate } from "../i18n/traduction";
 import { useState, useEffect } from "react";
 import { useTraduction } from "../i18n/traduction";
 import AccesRefuseGestion from "../components/AccesRefuseGestion";
@@ -26,7 +26,7 @@ const auth = () => ({ Authorization: `Bearer ${localStorage.getItem("token")}`, 
 
 type Tab = "dashboard" | "imams" | "predications" | "mosques" | "announcements" | "settings";
 
-function fmtDate(d: string) { return d ? new Date(d).toLocaleDateString("fr-FR") : "—"; }
+function fmtDate(d: string) { return d ? new Date(d).toLocaleDateString(localeDate()) : "—"; }
 
 const VIOLET = "#7c3aed";
 const VIOLET_BG = "#f5f3ff";
@@ -220,7 +220,7 @@ export default function GestionImam() {
     <div style={{ maxWidth: 960, margin: "0 auto", padding: "0 0 60px" }}>
       <DynamicAppManifest
         name={tenant?.name || "Gestion"}
-        description={`Gestion imam — ${tenant?.name || ""}`}
+        description={trHors("Gestion imam — {a}", { a: tenant?.name || "" })}
         startUrl={`/gestion-imam/${tenantCode}`}
         themeColor={VIOLET}
       />

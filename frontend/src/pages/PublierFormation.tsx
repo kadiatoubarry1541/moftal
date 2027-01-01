@@ -1,3 +1,4 @@
+import { useTraduction, localeDate } from "../i18n/traduction";
 import { trHors } from "../i18n/traduction";
 import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
@@ -38,6 +39,7 @@ function getDurees(t: (key: string) => string) {
 }
 
 export default function PublierFormation() {
+  const { tr } = useTraduction();
   const navigate = useNavigate()
   const { t } = useI18n()
   const NIVEAUX = getNiveaux(t)
@@ -134,7 +136,7 @@ export default function PublierFormation() {
   }
 
   const fmt = (n: number) => n.toLocaleString('fr-GN') + ' GNF'
-  const fmtDate = (d: string) => new Date(d).toLocaleDateString('fr-GN', { day: '2-digit', month: 'long', year: 'numeric' })
+  const fmtDate = (d: string) => new Date(d).toLocaleDateString(localeDate(), { day: '2-digit', month: 'long', year: 'numeric' })
 
   return (
     <div className="min-h-screen bg-gray-50">
@@ -206,7 +208,7 @@ export default function PublierFormation() {
                   <label className="block text-sm font-bold text-gray-700 mb-1">{t('publier_formation.level_label')}</label>
                   <select value={form.niveau} onChange={e => setForm({ ...form, niveau: e.target.value })}
                     className="w-full border border-gray-300 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-400">
-                    {NIVEAUX.map(n => <option key={n.value} value={n.value}>{n.label}</option>)}
+                    {NIVEAUX.map(n => <option key={n.value} value={n.value}>{tr(n.label)}</option>)}
                   </select>
                 </div>
               </div>
@@ -284,13 +286,13 @@ export default function PublierFormation() {
                 </div>
                 <p className="text-xs text-gray-400 mt-2">
                   {t('publier_formation.expires_automatically_prefix')}{' '}
-                  <strong>{new Date(Date.now() + form.dureejours * 86400000).toLocaleDateString('fr-GN', { day: '2-digit', month: 'long', year: 'numeric' })}</strong>
+                  <strong>{new Date(Date.now() + form.dureejours * 86400000).toLocaleDateString(localeDate(), { day: '2-digit', month: 'long', year: 'numeric' })}</strong>
                 </p>
               </div>
 
               {erreur && (
                 <div className="bg-red-50 border border-red-200 rounded-xl p-3 text-sm text-red-700 font-semibold">
-                  ⚠️ {erreur}
+                  ⚠️ {trHors(erreur)}
                 </div>
               )}
 

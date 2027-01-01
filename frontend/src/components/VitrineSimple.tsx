@@ -1,4 +1,4 @@
-import { trHors } from "../i18n/traduction";
+import { trHors, localeDate } from "../i18n/traduction";
 import MediasPublics from "./MediasPublics";
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
@@ -243,7 +243,7 @@ export default function VitrineSimple({ tenantCode, modele: m }: { tenantCode: s
                 <div key={i} style={{ background: "white", border: "1px solid #e2e8f0", borderInlineStart: `4px solid ${m.couleur}`, borderRadius: 12, padding: "14px 18px" }}>
                   <div style={{ fontWeight: 700, fontSize: 15 }}>{a.titre}</div>
                   {a.contenu && <div style={{ fontSize: 14, color: "#475569", marginTop: 4, lineHeight: 1.5 }}>{a.contenu}</div>}
-                  {a.created_at && <div style={{ fontSize: 11, color: "#94a3b8", marginTop: 6 }}>{new Date(a.created_at).toLocaleDateString("fr-FR")}</div>}
+                  {a.created_at && <div style={{ fontSize: 11, color: "#94a3b8", marginTop: 6 }}>{new Date(a.created_at).toLocaleDateString(localeDate())}</div>}
                 </div>
               ))}
             </div>

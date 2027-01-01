@@ -1,3 +1,4 @@
+import { trHors } from "../i18n/traduction";
 /**
  * Service pour construire automatiquement l'arbre généalogique
  * en fonction des conditions remplies par les utilisateurs
@@ -482,12 +483,12 @@ export function getTreeCompletionRecommendations(userData: UserData): string[] {
 
   const pereCheck = checkConditions('PERE', userData);
   if (!pereCheck.isValid) {
-    recommendations.push(`Ajouter les informations du père : ${pereCheck.missingFields.join(', ')}`);
+    recommendations.push(trHors("Ajouter les informations du père : {a}", { a: pereCheck.missingFields.join(', ') }));
   }
 
   const mereCheck = checkConditions('MERE', userData);
   if (!mereCheck.isValid) {
-    recommendations.push(`Ajouter les informations de la mère : ${mereCheck.missingFields.join(', ')}`);
+    recommendations.push(trHors("Ajouter les informations de la mère : {a}", { a: mereCheck.missingFields.join(', ') }));
   }
 
   if (!userData.conjointPrenom) {

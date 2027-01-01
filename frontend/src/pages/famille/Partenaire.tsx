@@ -1,4 +1,4 @@
-import { trHors } from "../../i18n/traduction";
+import { trHors, localeDate } from "../../i18n/traduction";
 import { BoutonEcrire } from '../../components/AvatarPersonne'
 import { useTraduction } from "../../i18n/traduction";
 import { useEffect, useState } from 'react'
@@ -394,7 +394,7 @@ export default function Partenaire({ inline, focusNumeroH }: { inline?: boolean;
         method: 'POST', headers: { Authorization: `Bearer ${token}` }
       })
       const data = await res.json()
-      if (data.success) { reloadAll(); alert(data.message) }
+      if (data.success) { reloadAll(); alert(trHors(data.message)) }
       else alert(trHors(data.message || 'Erreur'))
     } catch { alert(tr("Erreur réseau")) }
     finally { setSubmitting(false) }
@@ -820,9 +820,9 @@ export default function Partenaire({ inline, focusNumeroH }: { inline?: boolean;
                   </p>
                   <p className="text-xs text-gray-500 mt-0.5">
                     {link.brokenAt
-                      ? tr("Rompu le {date}", { date: new Date(link.brokenAt).toLocaleDateString('fr-FR') })
+                      ? tr("Rompu le {date}", { date: new Date(link.brokenAt).toLocaleDateString(localeDate()) })
                       : link.archivedAt
-                      ? tr("Archivé le {date}", { date: new Date(link.archivedAt).toLocaleDateString('fr-FR') })
+                      ? tr("Archivé le {date}", { date: new Date(link.archivedAt).toLocaleDateString(localeDate()) })
                       : '—'}
                     {link.brokenByNumeroH && link.brokenByNumeroH !== user?.numeroH && " — par l'autre"}
                   </p>

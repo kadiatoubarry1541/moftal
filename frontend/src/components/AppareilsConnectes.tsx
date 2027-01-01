@@ -1,4 +1,4 @@
-import { trHors } from "../i18n/traduction";
+import { trHors, localeDate } from "../i18n/traduction";
 import { useTraduction } from "../i18n/traduction";
 import { useCallback, useEffect, useState } from "react";
 import { api, type AppareilConnecte } from "../utils/api";
@@ -25,7 +25,7 @@ function depuis(iso: string) {
 }
 
 const date = (iso: string) =>
-  new Date(iso).toLocaleDateString("fr-GN", { day: "numeric", month: "long", year: "numeric" });
+  new Date(iso).toLocaleDateString(localeDate(), { day: "numeric", month: "long", year: "numeric" });
 
 export function AppareilsConnectes({ onClose }: { onClose: () => void }) {
   const { tr } = useTraduction()
@@ -48,7 +48,7 @@ export function AppareilsConnectes({ onClose }: { onClose: () => void }) {
     setEnCours(a.id); setInfo(""); setErreur("");
     const r = await api.deconnecterAppareil(a.id);
     setEnCours(null);
-    if (r.success) { setInfo(`« ${a.appareil} » a été déconnecté.`); charger(); }
+    if (r.success) { setInfo(trHors("« {a} » a été déconnecté.", { a: a.appareil })); charger(); }
     else setErreur(trHors(r.message || "L'appareil n'a pas pu être déconnecté."));
   };
 
@@ -73,7 +73,7 @@ export function AppareilsConnectes({ onClose }: { onClose: () => void }) {
           </p>
         </div>
 
-        {erreur && <p className="text-sm text-red-600">{erreur}</p>}
+        {erreur && <p className="text-sm text-red-600">{trHors(erreur)}</p>}
         {info && <p className="text-sm text-green-600">{info}</p>}
 
         {!appareils && !erreur && (

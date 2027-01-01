@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from 'react';
 import { config } from '../config/api';
-import { useTraduction } from '../i18n/traduction';
+import { useTraduction, trHors } from '../i18n/traduction';
 
 interface PaymentModalProps {
   isOpen: boolean;
@@ -248,7 +248,7 @@ export default function PaymentModal({
                   >
                     <span className="text-3xl">{m.emoji}</span>
                     <div className="flex-1">
-                      <div className="font-bold text-gray-800 text-sm">{m.label}</div>
+                      <div className="font-bold text-gray-800 text-sm">{tr(m.label)}</div>
                       <div className="text-xs text-gray-500">{tr(m.sublabel)}</div>
                     </div>
                     {method === m.id && (
@@ -286,7 +286,7 @@ export default function PaymentModal({
 
               {error && (
                 <div className="mb-4 p-3 bg-red-50 border border-red-200 rounded-xl text-sm text-red-700">
-                  {error}
+                  {trHors(error)}
                 </div>
               )}
 
@@ -358,7 +358,7 @@ export default function PaymentModal({
 
               {error && (
                 <div className="mb-4 p-3 bg-red-50 border border-red-200 rounded-xl text-sm text-red-700">
-                  {error}
+                  {trHors(error)}
                 </div>
               )}
 
@@ -412,7 +412,7 @@ export default function PaymentModal({
                 <span className="text-5xl">❌</span>
               </div>
               <h3 className="text-xl font-bold text-red-600 mb-2">{tr("Paiement échoué")}</h3>
-              <p className="text-sm text-gray-500 mb-7">{error}</p>
+              <p className="text-sm text-gray-500 mb-7">{trHors(error)}</p>
               <button
                 onClick={() => { setStep('choose'); setError(''); }}
                 className="w-full py-4 bg-gray-100 hover:bg-gray-200 text-gray-700 font-bold rounded-2xl mb-3 active:scale-95 transition-transform"

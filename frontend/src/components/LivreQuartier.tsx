@@ -1,4 +1,4 @@
-import { trHors } from "../i18n/traduction";
+import { trHors, localeDate } from "../i18n/traduction";
 import { useTraduction } from "../i18n/traduction";
 import { useState, useCallback, forwardRef, useImperativeHandle } from 'react';
 
@@ -132,7 +132,7 @@ const LivreQuartier = forwardRef<LivreQuartierHandle, Props>(function LivreQuart
         </div>
 
         <div className="p-4 space-y-4">
-          {erreur && <div className="bg-red-50 text-red-700 text-sm p-2 rounded-lg">{erreur}</div>}
+          {erreur && <div className="bg-red-50 text-red-700 text-sm p-2 rounded-lg">{trHors(erreur)}</div>}
 
           {canPublish && (
             !showAjouter ? (
@@ -183,7 +183,7 @@ const LivreQuartier = forwardRef<LivreQuartierHandle, Props>(function LivreQuart
                   <p className="font-bold text-gray-800 text-sm truncate">{doc.titre}</p>
                   {doc.description && <p className="text-gray-500 text-xs mt-0.5 line-clamp-2">{doc.description}</p>}
                   <p className="text-gray-400 text-xs mt-1">
-                    {doc.uploadedByNom} · {new Date(doc.createdAt).toLocaleDateString('fr-FR')}
+                    {doc.uploadedByNom} · {new Date(doc.createdAt).toLocaleDateString(localeDate())}
                   </p>
                 </div>
                 {(canPublish || doc.uploadedByNumeroH === myNumeroH) && (

@@ -128,7 +128,7 @@ export default function PositionEtablissement({ compte, onEnregistre }: { compte
       });
       const d = await res.json().catch(() => ({}));
       if (!res.ok || !d.success) throw new Error(trHors(d.message || "La position n'a pas pu être enregistrée. Réessayez."));
-      setMessage({ ok: !d.aVerifier, texte: d.message });
+      setMessage({ ok: !d.aVerifier, texte: trHors(d.message) });
       setPhoto(null);
       onEnregistre?.({ ...compte, ...point, repere: repere.trim(), photoFacade: d.account?.photoFacade ?? apercu, positionAVerifier: !!d.aVerifier });
     } catch (e) {

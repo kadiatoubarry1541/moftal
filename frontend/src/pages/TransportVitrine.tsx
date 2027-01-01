@@ -6,7 +6,7 @@ import LogoEtablissement from "../components/LogoEtablissement";
 import { CouverturePhotoSite, GalerieVitrine } from "../components/PhotosVitrine";
 import { usePhotosSite } from "../utils/photosSite";
 import EcrireAuSite from "../components/EcrireAuSite";
-import { useTraduction, trHors } from "../i18n/traduction";
+import { useTraduction, trHors, localeDate } from "../i18n/traduction";
 import type { EtablissementPublic, DonneesVitrine, TrajetVitrine } from "../types/vitrine";
 import BoutonRetour from "../components/BoutonRetour";
 
@@ -16,7 +16,7 @@ const SKY      = "#0284c7";
 const SKY_DARK = "#075985";
 
 function scrollTo(id: string) { document.getElementById(id)?.scrollIntoView({ behavior: "smooth" }); }
-function fmtDate(d: string)   { return d ? new Date(d).toLocaleDateString("fr-FR") : "—"; }
+function fmtDate(d: string)   { return d ? new Date(d).toLocaleDateString(localeDate()) : "—"; }
 function fmtMoney(n: number)  { return Number(n) ? (Number(n) || 0).toLocaleString("fr-FR") + " GNF" : trHors("Sur demande"); }
 
 export default function TransportVitrine() {

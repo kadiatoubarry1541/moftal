@@ -1,3 +1,4 @@
+import { trHors } from "../i18n/traduction";
 import BoutonRetour from '../components/BoutonRetour';
 import { useState, useEffect, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
@@ -181,7 +182,7 @@ export default function Securite() {
         body: JSON.stringify({
           user: userData.numeroH,
           userName: [userData.prenom, userData.nomFamille].filter(Boolean).join(' ') || 'Membre',
-          destination: `Position (${selectedMapPosition.lat.toFixed(5)}, ${selectedMapPosition.lng.toFixed(5)})`,
+          destination: trHors("Position ({a}, {b})", { a: selectedMapPosition.lat.toFixed(5), b: selectedMapPosition.lng.toFixed(5) }),
           coordinates: { lat: selectedMapPosition.lat, lng: selectedMapPosition.lng },
         }),
       });

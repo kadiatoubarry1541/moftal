@@ -1,4 +1,4 @@
-import { trHors } from "../../i18n/traduction";
+import { trHors, localeDate } from "../../i18n/traduction";
 import { useTraduction } from "../../i18n/traduction";
 import BoutonRetour from "../../components/BoutonRetour";
 import { useState, useEffect, useRef, useCallback, forwardRef, useImperativeHandle } from 'react';
@@ -700,7 +700,7 @@ const MesAmours = forwardRef<MesAmoursHandle, { embedded?: boolean }>(function M
       });
       const data = await response.json();
       if (!data.success) {
-        alert(data.message || t('amitie.precieux.erreur'));
+        alert(trHors(data.message) || t('amitie.precieux.erreur'));
         return;
       }
       const maj = { precieuxParMoi: data.precieuxParMoi, precieuxParLui: data.precieuxParLui, precieux: data.precieux };
@@ -942,7 +942,7 @@ const MesAmours = forwardRef<MesAmoursHandle, { embedded?: boolean }>(function M
                     {request.fromUserName || 'Utilisateur inconnu'}
                   </p>
                   <p className="text-xs text-gray-400">
-                    {new Date(request.createdAt).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' })}
+                    {new Date(request.createdAt).toLocaleDateString(localeDate(), { day: 'numeric', month: 'short' })}
                   </p>
                 </div>
                 <div className="flex flex-wrap gap-2 shrink-0">

@@ -1,4 +1,4 @@
-﻿import { trHors } from "../i18n/traduction";
+﻿import { trHors, localeDate } from "../i18n/traduction";
 import { envoyerRappel } from "../utils/rappelMessage";
 import { useTraduction } from "../i18n/traduction";
 import MediasArticle from "../components/MediasArticle";
@@ -32,7 +32,7 @@ const auth = () => ({ Authorization: `Bearer ${localStorage.getItem("token")}`, 
 type Tab = "dashboard" | "products" | "sales" | "clients" | "expenses" | "suppliers" | "staff" | "avis" | "settings";
 
 function fmtMoney(n: Montant) { return (Number(n) || 0).toLocaleString("fr-FR") + " GNF"; }
-function fmtDate(d: string) { return d ? new Date(d).toLocaleDateString("fr-FR") : "—"; }
+function fmtDate(d: string) { return d ? new Date(d).toLocaleDateString(localeDate()) : "—"; }
 function downloadCsv(filename: string, rows: (string | number)[][]) {
   const csv = rows.map(r => r.map(c => `"${String(c ?? "").replace(/"/g, '""')}"`).join(";")).join("\n");
   const blob = new Blob(["﻿" + csv], { type: "text/csv;charset=utf-8;" });
@@ -406,7 +406,7 @@ export default function GestionCommerce() {
     if (!file) return;
     normaliserLogo(file)
       .then(logo => setSettingsForm((f) => ({ ...f, logo_url: logo })))
-      .catch(err => alert(err.message));
+      .catch(err => alert(trHors(err.message)));
   };
   async function saveSettings() {
     setSettingsSaving(true);
@@ -447,7 +447,7 @@ export default function GestionCommerce() {
     <div style={{ maxWidth: 960, margin: "0 auto", padding: "24px 16px" }}>
       <DynamicAppManifest
         name={tenant?.name || "Gestion"}
-        description={`Gestion commerce — ${tenant?.name || ""}`}
+        description={trHors("Gestion commerce — {a}", { a: tenant?.name || "" })}
         startUrl={`/gestion-commerce/${tenantCode}`}
         themeColor={COLOR}
       />

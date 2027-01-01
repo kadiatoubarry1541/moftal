@@ -1,4 +1,4 @@
-import { useTraduction } from "../i18n/traduction";
+import { useTraduction, localeDate, trHors } from "../i18n/traduction";
 import { useEffect, useState } from "react";
 import { config } from "../config/api";
 
@@ -28,7 +28,7 @@ export default function AdminEchecsSynchro() {
     setErreur("");
     fetch(`${config.API_BASE_URL}/admin/echecs-synchro`, { headers: { Authorization: `Bearer ${localStorage.getItem("token")}` } })
       .then((r) => r.json())
-      .then((d) => { if (d.success) setEchecs(d.echecs); else setErreur(d.message || tr("Impossible de charger la liste.")); })
+      .then((d) => { if (d.success) setEchecs(d.echecs); else setErreur(trHors(d.message) || tr("Impossible de charger la liste.")); })
       .catch(() => setErreur(tr("Impossible de joindre le serveur.")));
   };
   useEffect(charger, [tr]);
@@ -44,7 +44,7 @@ export default function AdminEchecsSynchro() {
         </div>
         <button onClick={charger} className="px-4 py-2 rounded-lg bg-gray-100 hover:bg-gray-200 text-sm font-semibold">{tr("Actualiser")}</button>
       </div>
-      {erreur && <div className="p-3 rounded-lg bg-red-50 text-red-700 text-sm">{erreur}</div>}
+      {erreur && <div className="p-3 rounded-lg bg-red-50 text-red-700 text-sm">{trHors(erreur)}</div>}
       {echecs === null && !erreur && <div className="text-gray-500 text-sm">{tr("Chargement…")}</div>}
       {echecs?.length === 0 && <div className="p-6 rounded-xl bg-green-50 text-green-700 text-sm font-semibold">{tr("✅ Aucun échec : toutes les opérations faites hors connexion sont bien arrivées.")}</div>}
       {!!echecs?.length && (
@@ -53,7 +53,7 @@ export default function AdminEchecsSynchro() {
             <div key={e.id} className="bg-white border border-red-200 rounded-xl p-4">
               <div className="flex justify-between gap-2 flex-wrap">
                 <div className="font-bold text-gray-900">{e.etablissement || e.tenant_code}</div>
-                <div className="text-xs text-gray-500">{new Date(e.created_at).toLocaleString("fr-FR")}</div>
+                <div className="text-xs text-gray-500">{new Date(e.created_at).toLocaleString(localeDate())}</div>
               </div>
               <div className="text-sm text-gray-700 mt-1">
                 {e.operation}{" "}{tr("· par")}{" "}{[e.prenom, e.nom_famille].filter(Boolean).join(" ") || e.numero_h || "inconnu"}{e.tel1 ? ` (${e.tel1})` : ""}

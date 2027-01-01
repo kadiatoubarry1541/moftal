@@ -99,7 +99,7 @@ export default function Membres() {
                 <div className="row">
                   <div className="col-6 font-medium">{m.nomComplet}</div>
                   <div className="col-3 text-blue-700 font-semibold">{hideIncrement(m.numeroH)}</div>
-                  <div className="col-3">{m.relation} · {tr(getStatutLabel(m.statut))}</div>
+                  <div className="col-3">{tr(m.relation)} · {tr(getStatutLabel(m.statut))}</div>
                 </div>
                 {m.statut === 'accepted' && (
                   <button type="button" onClick={() => ecrireA({ numeroH: m.numeroH, nom: m.nomComplet })}

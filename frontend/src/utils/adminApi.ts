@@ -74,7 +74,7 @@ const authenticatedFetch = async (url: string, options: RequestInit = {}) => {
 
     if (!response.ok) {
       const error = await response.json().catch(() => ({ message: 'Erreur inconnue' }));
-      throw new Error(error.message || `Erreur ${response.status}`);
+      throw new Error(error.message || trHors("Erreur {a}", { a: response.status }));
     }
 
     return response.json();
@@ -88,7 +88,7 @@ const authenticatedFetch = async (url: string, options: RequestInit = {}) => {
         // garder 5002 par défaut
       }
       throw new Error(
-        `Impossible de contacter le serveur backend. Vérifiez que le serveur est démarré (port ${port}). ` +
+        `${trHors("Impossible de contacter le serveur backend. Vérifiez que le serveur est démarré (port {a}).", { a: port })} ` +
         `Depuis la racine du projet : double-cliquez sur LANCER_BACKEND.bat ou exécutez "cd backend && npm start".`
       );
     }

@@ -162,7 +162,7 @@ export default function WorldMap({
               <span className="font-medium">{tr("Lieu choisi :")}</span> {adresse}
             </div>
           )}
-          {erreur && <p className="text-sm text-red-600 dark:text-red-400 mb-2" role="alert">{erreur}</p>}
+          {erreur && <p className="text-sm text-red-600 dark:text-red-400 mb-2" role="alert">{trHors(erreur)}</p>}
           <p className="text-xs text-gray-400 dark:text-gray-500 mb-2">
             {tr("Touchez la carte pour choisir un lieu, ou faites glisser le point rouge.")}
           </p>

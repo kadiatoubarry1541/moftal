@@ -1,4 +1,4 @@
-import { trHors } from "../i18n/traduction";
+import { trHors, localeDate } from "../i18n/traduction";
 import { useTraduction } from "../i18n/traduction";
 import { useState, useEffect, useCallback, useRef } from 'react'
 import { useNavigate, Link } from 'react-router-dom'
@@ -53,7 +53,7 @@ const ALBUMS = [
 ]
 
 function formatDate(str: string) {
-  return new Date(str).toLocaleDateString('fr-FR', {
+  return new Date(str).toLocaleDateString(localeDate(), {
     day: 'numeric', month: 'short', year: 'numeric',
   })
 }
@@ -348,7 +348,7 @@ export default function GalerieFamily() {
       {error && (
         <div className="max-w-7xl mx-auto px-4 mt-3 w-full">
           <div className="bg-red-50 border border-red-200 text-red-700 rounded-lg px-4 py-2.5 text-sm flex items-center gap-2">
-            <span>⚠️</span> {error}
+            <span>⚠️</span> {trHors(error)}
             <button onClick={() => setError(null)} className="ml-auto text-red-400 hover:text-red-600 font-bold">✕</button>
           </div>
         </div>
@@ -480,7 +480,7 @@ export default function GalerieFamily() {
                     ) : (
                       <img
                         src={item.url}
-                        alt={`Photo ${albumCfg.label}`}
+                        alt={trHors("Photo {a}", { a: trHors(albumCfg.label) })}
                         className="absolute inset-0 w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
                         loading="lazy"
                       />

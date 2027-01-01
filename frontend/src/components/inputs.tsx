@@ -1,3 +1,4 @@
+import { trHors } from "../i18n/traduction";
 import React, { type ReactNode } from 'react'
 import { useTraduction } from '../i18n/traduction'
 
@@ -7,18 +8,19 @@ export function Field({ label, help, error, children }: { label: string, help?: 
       <label>{label}</label>
       {children}
       {help && <small>{help}</small>}
-      {error && <span className="error">{error}</span>}
+      {error && <span className="error">{trHors(error)}</span>}
     </div>
   )
 }
 
 type SelectOption = string | { value: string; label: string }
 export function Select({ value, onChange, options, placeholder }: { value?: string, onChange: (v: string)=>void, options: SelectOption[], placeholder?: string }) {
+  const { tr } = useTraduction()
   const items = options.map(opt => typeof opt === 'string' ? { value: opt, label: opt } : opt)
   return (
     <select value={value || ''} onChange={(e)=>onChange(e.target.value)}>
       <option value="">{placeholder ?? ''}</option>
-      {items.map(opt => <option key={opt.value} value={opt.value}>{opt.label}</option>)}
+      {items.map(opt => <option key={opt.value} value={opt.value}>{tr(opt.label)}</option>)}
     </select>
   )
 }
@@ -28,7 +30,7 @@ export function SelectCode({ value, onChange, options, placeholder }: { value?: 
   return (
     <select value={value || ''} onChange={(e)=>onChange(e.target.value)}>
       <option value="">{placeholder || tr('Sélectionner')}</option>
-      {options.map(opt => <option key={opt.code} value={opt.code}>{opt.label}</option>)}
+      {options.map(opt => <option key={opt.code} value={opt.code}>{tr(opt.label)}</option>)}
     </select>
   )
 }

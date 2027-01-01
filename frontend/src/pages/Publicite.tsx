@@ -1,4 +1,4 @@
-import { trHors } from "../i18n/traduction";
+import { trHors, localeDate } from "../i18n/traduction";
 import { useTraduction } from "../i18n/traduction";
 import { useState, useEffect, useRef } from 'react'
 import { useNavigate } from 'react-router-dom'
@@ -181,7 +181,7 @@ export default function Publicite() {
   }
 
   const fmt = (n: number) => n.toLocaleString('fr-GN') + ' GNF'
-  const fmtDate = (d: string) => new Date(d).toLocaleDateString('fr-GN', { day: '2-digit', month: 'long', year: 'numeric' })
+  const fmtDate = (d: string) => new Date(d).toLocaleDateString(localeDate(), { day: '2-digit', month: 'long', year: 'numeric' })
 
   return (
     <div className="min-h-screen bg-gray-50">
@@ -297,7 +297,7 @@ export default function Publicite() {
 
               {erreur && (
                 <div className="bg-red-50 border border-red-200 rounded-xl p-3 text-sm text-red-700 font-semibold">
-                  ⚠️ {erreur}
+                  ⚠️ {trHors(erreur)}
                 </div>
               )}
 

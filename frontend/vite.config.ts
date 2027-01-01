@@ -134,6 +134,8 @@ export default defineConfig(({ mode }) => {
           manualChunks(id) {
             // Traductions : un fichier par langue, chargé seulement si elle est choisie
             if (id.includes("/src/i18n/lots/")) return "langue-communes";
+            if (id.includes("/src/i18n/longs/histoires")) return "langue-histoires";
+            if (id.includes("/src/i18n/longs/guide")) return "langue-guide";
             const langue = id.match(/\/src\/i18n\/(?:langs\/|tr-)(en|ar|man|pul)\.ts/)?.[1] || (id.includes("/src/i18n/ar-ecole/") ? "ar" : null);
             if (langue) return `langue-${langue}`;
             if (!id.includes("node_modules")) return undefined;
