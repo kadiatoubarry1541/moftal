@@ -654,10 +654,10 @@ router.post('/nourriture/products', upload.any(), async (req, res) => {
     if (!estAdmin) {
       const vendorStatus = await getVendorSubscriptionStatus(userNumeroH, 'nourriture');
       if (!vendorStatus.approved) {
-        return res.status(403).json({ success: false, message: 'Accès refusé. Votre compte vendeur Moftal (secteur Restaurants) doit être approuvé par un administrateur.' });
+        return res.status(403).json({ success: false, message: 'Accès refusé. Votre compte vendeur Moftal (secteur Plats & repas) doit être approuvé par un administrateur.' });
       }
       if (!vendorStatus.aAcces) {
-        return res.status(402).json({ success: false, blocked: true, code: 'PAYMENT_REQUIRED', proId: vendorStatus.accountId, message: 'Votre abonnement vendeur (secteur Restaurants) doit être payé pour publier.' });
+        return res.status(402).json({ success: false, blocked: true, code: 'PAYMENT_REQUIRED', proId: vendorStatus.accountId, message: 'Votre abonnement vendeur (secteur Plats & repas) doit être payé pour publier.' });
       }
     }
 

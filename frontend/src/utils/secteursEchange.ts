@@ -4,7 +4,7 @@ export const SECTEURS_ECHANGE: { id: string; label: string }[] = [
   { id: "secondaire", label: "👗 Mode & Beauté" },
   { id: "tertiaire", label: "🏠 Maison & Construction" },
   { id: "quaternaire", label: "💻 Technologie & Véhicules" },
-  { id: "nourriture", label: "🍽️ Restaurants" },
+  { id: "nourriture", label: "🍽️ Plats & repas" },
 ];
 
 /** Prix mensuel du compte vendeur Échange de chaque secteur (GNF) — même grille que le serveur (PRIX_VENDEUR_ECHANGE) */
