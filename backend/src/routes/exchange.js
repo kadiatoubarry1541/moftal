@@ -17,6 +17,7 @@ import { prevenirAdmins } from '../utils/prevenirAdmins.js';
 import { abonnementAJour } from '../middleware/gestionAccessGuard.js';
 import { contactsDe } from '../utils/contactsPro.js';
 import { refusContact } from '../utils/filtreContacts.js';
+import { commandeVersGestion } from '../services/versGestion.js';
 
 preparerPageAdmin(sequelize);
 
@@ -653,10 +654,10 @@ router.post('/nourriture/products', upload.any(), async (req, res) => {
     if (!estAdmin) {
       const vendorStatus = await getVendorSubscriptionStatus(userNumeroH, 'nourriture');
       if (!vendorStatus.approved) {
-        return res.status(403).json({ success: false, message: 'Accès refusé. Votre compte vendeur Moftal (secteur Restaurants) doit être approuvé par un administrateur.' });
+        return res.status(403).json({ success: false, message: 'Accès refusé. Votre compte vendeur Moftal (secteur Plats & repas) doit être approuvé par un administrateur.' });
       }
       if (!vendorStatus.aAcces) {
-        return res.status(402).json({ success: false, blocked: true, code: 'PAYMENT_REQUIRED', proId: vendorStatus.accountId, message: 'Votre abonnement vendeur (secteur Restaurants) doit être payé pour publier.' });
+        return res.status(402).json({ success: false, blocked: true, code: 'PAYMENT_REQUIRED', proId: vendorStatus.accountId, message: 'Votre abonnement vendeur (secteur Plats & repas) doit être payé pour publier.' });
       }
     }
 
@@ -1179,6 +1180,7 @@ router.patch('/orders/:id', async (req, res) => {
     if (!modifiee) {
       return res.status(409).json({ success: false, message: 'Cette commande est déjà terminée ou vient de changer. Rechargez la page.' });
     }
+    const dansGestion = await commandeVersGestion(commande, statut);
     const destinataire = estVendeur ? commande.buyer_numero_h : commande.seller_numero_h;
     if (destinataire !== moi) {
       // Commande acceptée : l'acheteur reçoit les contacts du vendeur
@@ -1194,7 +1196,7 @@ router.patch('/orders/:id', async (req, res) => {
     if (commande.par_moftal && !isGlobalAdmin(req.user)) {
       await prevenirAdmins(`Commande « ${commande.product_title} » (${commande.quantite}) de ${commande.buyer_nom || commande.buyer_numero_h} : ${STATUTS_COMMANDE[statut]} par ${annulationAcheteur ? 'le client' : 'le vendeur'}.`, '🛒 Commande de l\'Échange');
     }
-    res.json({ success: true });
+    res.json({ success: true, dansGestion });
   } catch (e) {
     console.error('Suivi commande :', e);
     res.status(500).json({ success: false, message: 'La commande n\'a pas pu être mise à jour.' });

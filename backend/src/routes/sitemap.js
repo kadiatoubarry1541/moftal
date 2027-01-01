@@ -18,7 +18,7 @@ const VITRINE = {
   artisan: 'artisan', lawyer: 'juridique-vitrine', legal_advisor: 'juridique-vitrine', imam: 'imam',
 };
 // Pages lisibles sans compte seulement (les autres renvoient vers la connexion)
-const PAGES = ['/', '/services', '/professionnels', '/liste-professionnels', '/inscription-pro', '/ecoles', '/mosquee', '/transport',
+const PAGES = ['/', '/services', '/professionnels', '/inscription-pro', '/ecoles', '/mosquee', '/transport',
   '/immobilier', '/restaurants', '/beaute', '/juridique', '/artisans', '/commerce', '/entreprise', '/fournisseurs', '/vendeurs',
   '/producteurs', '/journalistes', '/mairie', '/echange', '/famille/histoire', '/guide-entrepreneur', '/professeur-ia',
   '/conditions-utilisation', '/politique-confidentialite'];

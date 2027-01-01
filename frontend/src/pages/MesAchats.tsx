@@ -2,6 +2,8 @@ import { useCallback, useEffect, useState } from "react";
 import { useTraduction } from "../i18n/traduction";
 import BoutonRetour from "../components/BoutonRetour";
 import VideoConfirmation from "../components/VideoConfirmation";
+import { DonnerAvis } from "../components/AvisVerifies";
+import { useMesAvis } from "../utils/mesAvis";
 import CarteCommande from "../components/CarteCommande";
 import { appelCommandes, type CommandePayee } from "../utils/commandesMoftal";
 
@@ -9,6 +11,7 @@ import { appelCommandes, type CommandePayee } from "../utils/commandesMoftal";
 export default function MesAchats() {
   const { tr } = useTraduction();
   const [achats, setAchats] = useState<CommandePayee[] | null>(null);
+  const mesAvis = useMesAvis();
   const [erreur, setErreur] = useState("");
   const charger = useCallback(() => appelCommandes("moi/achats").then(d => setAchats(d.achats)).catch((e: Error) => setErreur(e.message)), []);
   useEffect(() => { charger(); }, [charger]);
@@ -41,6 +44,7 @@ export default function MesAchats() {
                 <button onClick={() => signaler(a.id)} style={{ flex: "1 1 120px", padding: 12, borderRadius: 10, border: "1px solid #cbd5e1", background: "white", color: "#475569", fontWeight: 700, cursor: "pointer" }}>{tr("Un problème ?")}</button>
               </div>
             )}
+            {a.genre === "commande" && a.statut === "validee" && <DonnerAvis source="achat" sourceId={a.id} mes={mesAvis} />}
           </CarteCommande>
         ))}
       </div>

@@ -1,4 +1,5 @@
 ﻿import { trHors } from "../i18n/traduction";
+import AvisVerifies from "../components/AvisVerifies";
 import { useState, useEffect } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { config } from "../config/api";
@@ -529,6 +530,8 @@ export default function CliniqueVitrine() {
       <ProPublicationsWidget tenantCode={tenantCode!} accentColor="#1a8f1a" accentDark="#14532d" />
 
       {/* ── FOOTER ────────────────────────────────────────────────────────────── */}
+      <AvisVerifies tenantCode={tenantCode} />
+
       <footer style={{ background: "#f8fafc", color: "#64748b", borderTop: "1px solid #e2e8f0", padding: "32px 20px", textAlign: "center" }}>
         <div style={{ maxWidth: 1100, margin: "0 auto" }}>
           <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 10, marginBottom: 12 }}>

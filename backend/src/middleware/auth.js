@@ -83,6 +83,10 @@ const PROVISIONAL_PRO_SPACE_ROUTES = [
   /^\/api\/upload\/?(\?|$)/,             // envoi d'une photo / vidéo depuis la gestion
   /^\/api\/message-client\//,          // rappels aux clients, dans la messagerie Moftal
   /^\/api\/installations/,              // app de la gestion déjà installée sur cet appareil ?
+  /^\/api\/conversations-pro\/messages/, // répondre à ses clients, au nom de l'établissement
+  /^\/api\/exchange\/(orders|products|[a-z]+\/products)(\/(?!.*commander)|\?|$)/, // ses produits et les commandes reçues
+  /^\/api\/push\//,                     // notifications de l'établissement sur son téléphone
+  /^\/api\/publicites\/soumettre/,       // publicité de son établissement
 ];
 
 async function ownsApprovedProAccount(numeroH) {

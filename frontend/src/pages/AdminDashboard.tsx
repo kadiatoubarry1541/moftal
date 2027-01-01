@@ -744,7 +744,7 @@ export default function AdminDashboard() {
     secondaire: "Secondaire",
     tertiaire: "Tertiaire",
     quaternaire: "Quaternaire",
-    nourriture: "Nourriture",
+    nourriture: "Plats & repas",
   };
 
   if (loading) {

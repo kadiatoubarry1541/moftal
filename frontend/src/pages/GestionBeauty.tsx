@@ -203,7 +203,7 @@ export default function GestionBeauty() {
   if (error) return <AccesRefuseGestion message={error} couleur={COLOR} emoji="💈" />;
 
   const TABS: { id: Tab; label: string; emoji: string }[] = [
-    { id: "dashboard",     label: "Dashboard",   emoji: "📊" },
+    { id: "dashboard",     label: "Tableau de bord",   emoji: "📊" },
     { id: "services",      label: "Services",    emoji: "✂️" },
     { id: "bookings",      label: "Rendez-vous", emoji: "📅" },
     { id: "staff",         label: "Personnel",   emoji: "👩‍🦱" },

@@ -247,7 +247,7 @@ export default function GestionMosquee() {
   if (error) return <AccesRefuseGestion message={error} couleur={GREEN} emoji="🕌" />;
 
   const TABS: { id: Tab; label: string; icon: string }[] = [
-    { id: "dashboard",    label: "Dashboard",           icon: "📊" },
+    { id: "dashboard",    label: "Tableau de bord",           icon: "📊" },
     { id: "imams",        label: "Imams",                icon: "🕌" },
     { id: "members",      label: "Fidèles",              icon: "👥" },
     { id: "predications", label: "Prédications",         icon: "📜" },

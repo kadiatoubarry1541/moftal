@@ -1430,7 +1430,7 @@ router.put('/admin/:id/droits-echange', authenticate, requireAdmin, async (req, 
       secteurs, req.user?.numeroH || req.userId
     );
     if (ouverts.length) {
-      const LIBELLES = { primaire: 'Alimentation', secondaire: 'Mode & Beauté', tertiaire: 'Maison & Construction', quaternaire: 'Technologie & Véhicules', nourriture: 'Restaurants' };
+      const LIBELLES = { primaire: 'Alimentation', secondaire: 'Mode & Beauté', tertiaire: 'Maison & Construction', quaternaire: 'Technologie & Véhicules', nourriture: 'Plats & repas' };
       const detail = ouverts.map((s) => `${LIBELLES[s]} (${Number(PRIX_VENDEUR_ECHANGE[s]).toLocaleString('fr-FR')} GNF/mois)`).join(', ');
       await notifier(account.ownerNumeroH, 'echange_droit',
         `🛒 Vous pouvez publier dans la page Échange : ${detail}, après l'essai. C'est gratuit pendant 3 mois : vous pouvez commencer à publier tout de suite.`);

@@ -10,6 +10,7 @@ import { contactsDe } from '../utils/contactsPro.js';
 import { abonnementAJour } from '../middleware/gestionAccessGuard.js';
 import { refusDateRendezVous } from '../utils/dateRendezVous.js';
 import { positionDe } from '../utils/positionPro.js';
+import { rendezVousVersGestion, annulerRendezVousGestion } from '../services/versGestion.js';
 
 const router = express.Router();
 
@@ -186,6 +187,9 @@ router.post('/accept/:id', authenticate, async (req, res) => {
       respondedAt: new Date()
     });
 
+    // Dans sa gestion interne aussi : rendez-vous et fiche du client, sans rien recopier
+    const dansGestion = await rendezVousVersGestion(proAccount, appointment);
+
     // Notifier le patient — avec les contacts du pro (rendez-vous accepté)
     const dateInfo = appointment.appointmentDate && appointment.appointmentTime
       ? ` le ${appointment.appointmentDate} à ${appointment.appointmentTime}`
@@ -232,7 +236,7 @@ router.post('/accept/:id', authenticate, async (req, res) => {
       }).catch(() => {});
     }
 
-    res.json({ success: true, message: 'Rendez-vous accepté', appointment, positionManquante });
+    res.json({ success: true, message: 'Rendez-vous accepté', appointment, positionManquante, dansGestion });
   } catch (error) {
     res.status(500).json({ success: false, message: 'Erreur serveur' });
   }
@@ -264,6 +268,7 @@ router.post('/reject/:id', authenticate, async (req, res) => {
       responseMessage: responseMessage || 'Rendez-vous refusé',
       respondedAt: new Date()
     });
+    await annulerRendezVousGestion(appointment.id);
 
     await Notification.createNotification({
       recipientNumeroH: appointment.patientNumeroH,

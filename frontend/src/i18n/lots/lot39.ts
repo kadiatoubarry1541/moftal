@@ -395,7 +395,7 @@ const lot: Lot = {
   "👗 Mode & Beauté": ["👗 Fashion & beauty", "👗 الموضة والجمال", "👗 Fani ni cɛɲa", "👗 Comci e labɗugol"],
   "🏠 Maison & Construction": ["🏠 Home & building", "🏠 المنزل والبناء", "🏠 So ni bonlɔ", "🏠 Galle e mahngo"],
   "💻 Technologie & Véhicules": ["💻 Technology & vehicles", "💻 التكنولوجيا والمركبات", "💻 Teknolozi ni mobililu", "💻 Karallaagal e otooji"],
-  "🍽️ Restaurants": ["🍽️ Restaurants", "🍽️ المطاعم", "🍽️ Restoranlu", "🍽️ Restoraaji"],
+  "🍽️ Plats & repas": ["🍽️ Dishes & meals", "🍽️ أطباق ووجبات", "🍽️ Dumuni tobilenw", "🍽️ Ñaamdu defaandu"],
   "Introuvable.": ["Not found.", "غير موجود.", "A ma ye.", "Yiitaaka."],
   "🎉 Promo": ["🎉 Promo", "🎉 تخفيض", "🎉 Sɔngɔjigi", "🎉 Duytaare"],
   "ℹ️ Info": ["ℹ️ Info", "ℹ️ معلومة", "ℹ️ Kibaru", "ℹ️ Kabaaru"],

@@ -354,6 +354,16 @@ export default function Guinee() {
           </button>
         </div>
 
+        {/* Les quatre régions naturelles */}
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-6">
+          {[["/basse-guinee", "Basse-Guinée", "🌊"], ["/fouta-djallon", "Fouta-Djallon", "⛰️"], ["/haute-guinee", "Haute-Guinée", "🌾"], ["/guinee-forestiere", "Guinée forestière", "🌳"]].map(([lien, nom, icone]) => (
+            <button key={lien} type="button" onClick={() => navigate(lien)} className="rounded-xl border border-slate-200 bg-white p-4 text-center shadow-sm hover:shadow-md transition-shadow">
+              <span className="block text-3xl" aria-hidden="true">{icone}</span>
+              <span className="mt-1 block text-sm font-bold text-gray-900">{tr(nom)}</span>
+            </button>
+          ))}
+        </div>
+
         <PublicationsRegion region="guinee" version={publications} />
 
         {/* Informations sur la région */}
