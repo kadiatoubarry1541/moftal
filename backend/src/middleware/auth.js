@@ -199,7 +199,7 @@ export const authenticate = async (req, res, next) => {
       if (isProvisionalNumeroH(user.numeroH) && req.method !== 'GET'
           && !PROVISIONAL_ALLOWED_PATHS.some((p) => (req.originalUrl || '').startsWith(p))
           // Liens d'un établissement : la route vérifie elle-même qui a le droit
-          && !/^\/api\/(liens|paiement-pro)\//.test(req.originalUrl || '')
+          && !/^\/api\/(liens|paiement-pro|annonces-pro)\//.test(req.originalUrl || '')
           // Payer un établissement depuis son site : un client inscrit avec son seul téléphone aussi
           && !(/^\/api\/djomy\/(initiate|gateway)/.test(req.originalUrl || '') && req.body?.purpose === 'paiement_pro')
           && !/^\/api\/djomy\/status\//.test(req.originalUrl || '')

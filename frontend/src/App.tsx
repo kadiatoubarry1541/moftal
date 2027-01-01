@@ -45,6 +45,9 @@ const ReceptionAppels = lazy(() => import("./components/ReceptionAppels").then(m
 const FloatingMessenger = lazy(() => import("./components/FloatingMessenger").then(m => ({ default: m.FloatingMessenger })));
 
 // Pages secondaires — lazy loaded (chargées à la demande)
+const AnnoncesMoftal = lazy(() => import("./pages/AnnoncesMoftal"));
+const MesAchats = lazy(() => import("./pages/MesAchats"));
+const AdminCommandes = lazy(() => import("./pages/AdminCommandes"));
 const OuvrirGestion = lazy(() => import("./pages/OuvrirGestion"));
 const LienIntrouvable = lazy(() => import("./pages/OuvrirGestion").then(m => ({ default: m.LienIntrouvable })));
 const LivingWizard = lazy(() => import("./pages/living/LivingWizard").then(m => ({ default: m.LivingWizard })));
@@ -773,6 +776,9 @@ function App() {
           <Route path="/admin/logos" element={<Navigate to="/admin/badges?tab=logos" replace />} />
           <Route path="/admin/governments" element={<AdminGovernments />} />
           <Route path="/admin/points" element={<AdminPoints />} />
+          <Route path="/admin/commandes" element={<AdminCommandes />} />
+          <Route path="/annonces-moftal" element={<AnnoncesMoftal />} />
+          <Route path="/mes-achats" element={<MesAchats />} />
           <Route path="/admin/retraits" element={<AdminRetraits />} />
           <Route path="/admin/reseaux" element={<AdminSeulement><AdminReseaux /></AdminSeulement>} />
           <Route path="/admin/professeurs" element={<AdminSeulement><AdminProfesseurs /></AdminSeulement>} />

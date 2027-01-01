@@ -105,3 +105,14 @@ On montre uniquement ce que le modèle montre, rien de plus.
   ajouter, et retirer une fiche.
 - Le donateur choisit lui-même une personne et lui donne **directement** : l'argent ne passe ni
   par l'admin ni par Moftal.
+
+## 8. Commandes payées et argent des professionnels
+
+- Une commande payée sur le site d'un pro **passe par Moftal** : l'argent est gardé jusqu'à la
+  remise au client, puis versé au pro (`backend/src/utils/paiementsPro.js`). Le pro voit quoi
+  préparer, jamais les contacts ni l'adresse du client ; l'admin suit tout (`/admin/commandes`).
+- Un rendez-vous ne se paie pas. Un service (soin, cours…) se paie après, par un client déjà connu.
+- Rien n'est pris à l'entrée. Au retrait : frais du service de paiement (écrits par l'admin) + 1 %.
+- Retrait : après 1 mois, minimum 100 000 GNF, un par semaine. Un compte pro ne dépasse pas
+  20 000 000 GNF. Ces chiffres sont dans `backend/src/utils/reglesMoftalPay.js`.
+- Annonces de Moftal aux pros : chaque pro peut répondre, en privé, à l'administration seulement.

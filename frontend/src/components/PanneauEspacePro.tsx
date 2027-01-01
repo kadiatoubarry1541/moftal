@@ -260,6 +260,7 @@ export default function PanneauEspacePro({ tenantCode, onClose, vueInitiale }: {
               </div>
             ) : (<>
             {bouton(tr("💰  Paiements et commandes reçus"), () => setVoirPaiements(true), { background: "#f0fdf4", color: "#166534", border: "1.5px solid #86efac", marginBottom: 8 })}
+            {bouton(tr("📢  Annonces de Moftal"), () => { onClose(); navigate("/annonces-moftal"); }, { background: "#fffbeb", color: "#92400e", border: "1.5px solid #fde68a", marginBottom: 8 })}
             {bouton(tr("🔗  Mes liens et mon QR code"), () => setVoirLiens(true), { background: "#eff6ff", color: "#1d4ed8", border: "1.5px solid #bfdbfe", marginBottom: 8 })}
             {bouton(tr("📍  Coordonnées du site"), () => setVoirCoordonnees(true), { background: "#f0fdf4", color: "#166534", border: "1.5px solid #bbf7d0", marginBottom: 8 })}
             {bouton(tr("🖼️  Photos du site"), () => setVoirPhotos(true), { background: "#fff7ed", color: "#c2410c", border: "1.5px solid #fed7aa", marginBottom: 8 })}

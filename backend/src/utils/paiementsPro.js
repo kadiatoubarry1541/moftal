@@ -1,17 +1,26 @@
 // Paiement d'un client à un établissement (site vitrine), versé sur son Moftal Pay Pro.
-//   • commande : le client paie en commandant ; les prix viennent toujours de la gestion ;
+//   • commande : le client paie en commandant (prix de la gestion). Tout passe par Moftal :
+//     l'argent est gardé jusqu'à la livraison, le pro ne voit pas les contacts du client ;
 //   • service  : soin, prestation… payé après coup, seulement par un client déjà connu.
-// Le pro reçoit 100 % du montant ; la commission de 1 % est prise au retrait.
+// Les frais de paiement et la commission de 1 % sont pris au retrait.
+//
+// Statuts d'une commande : a_payer → paye → prete (pro) → recuperee (Moftal) → livree (pro payé)
+//                          ou a_rembourser → rembourse (fait à la main par l'admin)
+import { randomInt, timingSafeEqual } from 'node:crypto';
 import { sequelize } from '../config/database.js';
 import ProfessionalAccount from '../models/ProfessionalAccount.js';
 import ProfessionalWallet from '../models/ProfessionalWallet.js';
 import { formuleAvecMoftalPay } from './compteMoftalPayPro.js';
 import { SECTEURS } from './liensEtablissement.js';
 import { estMembreEcoleDeLaGestion } from './accesEmployes.js';
+import { PLAFOND_COMPTE } from './reglesMoftalPay.js';
+import { toutOuRien, apresEnregistrement } from './transactionCommune.js';
+import { notifierMembreEtablissement, notifierUtilisateur } from './notificationsEtablissement.js';
+import { prevenirAdmins } from './prevenirAdmins.js';
 
 const SELECT = sequelize.QueryTypes.SELECT;
 export const MONTANT_MIN = 1000;
-export const MONTANT_MAX = 50_000_000;
+export const MONTANT_MAX = PLAFOND_COMPTE;
 
 let tablePrete = null;
 export const preparerPaiementsPro = () => (tablePrete ||= sequelize.query(`
@@ -32,6 +41,10 @@ export const preparerPaiementsPro = () => (tablePrete ||= sequelize.query(`
     "tx_ref"         VARCHAR(100),
     "paye_le"        TIMESTAMPTZ,
     "livre_le"       TIMESTAMPTZ,
+    "verse_le"       TIMESTAMPTZ,
+    "code"           VARCHAR(6),
+    "essais"         INTEGER      NOT NULL DEFAULT 0,
+    "raison"         TEXT,
     "created_at"     TIMESTAMPTZ  NOT NULL DEFAULT NOW()
   );
   CREATE INDEX IF NOT EXISTS "idx_paiements_pro_etab" ON "paiements_pro" ("tenant_code", "paye_le" DESC);
@@ -112,28 +125,130 @@ export async function montantPaiementPro(id, numeroH) {
   return { amount: Number(p.montant) };
 }
 
-/**
- * Paiement confirmé : marqué payé et versé au pro. À appeler dans la transaction du
- * déblocage (payment.js) : tout est enregistré ensemble, ou rien. Renvoie la fiche payée.
- */
-export async function crediterPaiementPro(payment) {
-  await preparerPaiementsPro();
-  const [[p]] = await sequelize.query(
-    `UPDATE paiements_pro SET statut = 'paye', paye_le = NOW(), tx_ref = :ref WHERE id = :id AND statut = 'a_payer' RETURNING *`,
-    { replacements: { id: payment.relatedId, ref: payment.txRef } });
-  // Visible par l'admin dans « Paiements à traiter »
-  if (!p) throw new Error(`DOUBLE PAIEMENT à rembourser : paiement ${payment.relatedId} déjà fait`);
-  const montant = Number(p.montant);
-  if (Math.round(Number(payment.amount)) !== montant) throw new Error(`Montant différent pour le paiement ${p.id}`);
-  const compte = await ProfessionalAccount.findByPk(p.pro_account_id);
-  if (!compte) throw new Error(`Établissement introuvable pour le paiement ${p.id}`);
+const somme = (p) => `${Number(p.montant).toLocaleString('fr-FR')} GNF`;
+export const numeroCommande = (p) => String(p.id).slice(0, 6).toUpperCase();
+const contenu = (p) => (p.genre === 'commande' ? p.articles.map((a) => `${a.nom} ×${a.quantite}`).join(', ') : p.motif);
+const lienGestion = (p, compte) => `/${SECTEURS[compte.type]?.gestion}/${p.tenant_code}?paiements=1`;
+const compteDe = (p) => ProfessionalAccount.findByPk(p.pro_account_id);
+
+/** L'argent va sur le Moftal Pay du pro, une seule fois (dans une transaction). */
+async function verserAuPro(p, compte) {
+  const [[ligne]] = await sequelize.query('UPDATE paiements_pro SET verse_le = NOW() WHERE id = :id AND verse_le IS NULL RETURNING id', { replacements: { id: p.id } });
+  if (!ligne) throw new Error(`Paiement ${p.id} déjà versé`);
   await ProfessionalWallet.findOrCreate({
     where: { proAccountId: compte.id },
     defaults: { ownerNumeroH: compte.ownerNumeroH, nomPro: compte.name, typePro: compte.type },
   });
-  // Ajout fait par la base : deux paiements au même instant s'additionnent toujours
+  // Ajout fait par la base : deux versements au même instant s'additionnent toujours
   await sequelize.query(
     'UPDATE professional_wallets SET solde = solde + :m, total_recu = total_recu + :m, updated_at = NOW() WHERE pro_account_id = :id',
-    { replacements: { m: montant, id: compte.id } });
+    { replacements: { m: Number(p.montant), id: compte.id } });
+}
+
+/**
+ * Paiement confirmé. À appeler dans la transaction du déblocage (payment.js) : tout
+ * est enregistré ensemble, ou rien. Service : versé tout de suite ; commande : gardé.
+ */
+export async function encaisserPaiementPro(payment) {
+  await preparerPaiementsPro();
+  const [[p]] = await sequelize.query(
+    `UPDATE paiements_pro SET statut = 'paye', paye_le = NOW(), tx_ref = :ref, code = CASE WHEN genre = 'commande' THEN :code END
+      WHERE id = :id AND statut = 'a_payer' RETURNING *`,
+    { replacements: { id: payment.relatedId, ref: payment.txRef, code: String(randomInt(1_000_000)).padStart(6, '0') } });
+  // Visible par l'admin dans « Paiements à traiter »
+  if (!p) throw new Error(`DOUBLE PAIEMENT à rembourser : paiement ${payment.relatedId} déjà fait`);
+  if (Math.round(Number(payment.amount)) !== Number(p.montant)) throw new Error(`Montant différent pour le paiement ${p.id}`);
+  const compte = await compteDe(p);
+  if (!compte) throw new Error(`Établissement introuvable pour le paiement ${p.id}`);
+  if (p.genre === 'service') await verserAuPro(p, compte);
   return { paiement: p, compte };
+}
+
+/** Prévient le pro, le client et (commande) l'admin qu'un paiement est arrivé. */
+export async function annoncerPaiement(p, compte, recu) {
+  if (p.genre === 'service') {
+    await notifierMembreEtablissement(p.tenant_code, compte.ownerNumeroH, 'commande', `${p.nom} a payé ${somme(p)} — ${contenu(p)}`, { titre: '💰 Paiement reçu', url: lienGestion(p, compte) });
+    await notifierUtilisateur(p.payeur, 'paiement', `Vous avez payé ${somme(p)} à ${compte.name} — ${contenu(p)}. Reçu : ${recu}`, { titre: '✅ Paiement réussi', url: '/mes-achats' });
+    return;
+  }
+  const livraison = p.mode_service === 'livraison';
+  await notifierMembreEtablissement(p.tenant_code, compte.ownerNumeroH, 'commande',
+    `Commande ${numeroCommande(p)} payée (${somme(p)}) : ${contenu(p)}. Préparez-la : ${livraison ? 'Moftal vient la chercher.' : 'le client vient la prendre avec son code.'}`,
+    { url: lienGestion(p, compte) });
+  await notifierUtilisateur(p.payeur, 'paiement',
+    `Commande ${numeroCommande(p)} payée : ${somme(p)}. Votre code : ${p.code}. Donnez-le seulement quand vous avez la commande en main.`, { titre: '✅ Commande payée', url: '/mes-achats' });
+  await prevenirAdmins(`${compte.name} — ${contenu(p)} — ${somme(p)}. ${livraison ? `À livrer : ${p.adresse}` : 'Le client vient chercher.'} Voir Admin → Outils → Commandes.`, '📦 Nouvelle commande payée');
+}
+
+/** Change l'étape d'une commande si elle est encore dans un des statuts `depuis`. Renvoie la commande, ou null. */
+async function changerStatut(id, depuis, vers, raison = null) {
+  const [[p]] = await sequelize.query(
+    `UPDATE paiements_pro SET statut = :vers, raison = COALESCE(:raison, raison)
+      WHERE id = :id AND genre = 'commande' AND statut IN (:depuis) RETURNING *`,
+    { replacements: { id, depuis, vers, raison } });
+  return p || null;
+}
+
+/** Le pro a préparé la commande. */
+export async function commandePrete(p) {
+  const r = await changerStatut(p.id, ['paye'], 'prete');
+  if (!r) return false;
+  const compte = await compteDe(r);
+  if (r.mode_service === 'livraison') await prevenirAdmins(`Commande ${numeroCommande(r)} prête chez ${compte?.name} : à aller chercher.`, '📦 Commande prête');
+  else await notifierUtilisateur(r.payeur, 'paiement', `Votre commande ${numeroCommande(r)} est prête chez ${compte?.name}. Montrez votre code en la prenant.`, { titre: '📦 Commande prête', url: '/mes-achats' });
+  return true;
+}
+
+/** Moftal a pris la commande chez le pro : elle part chez le client. */
+export async function commandeRecuperee(id) {
+  const r = await changerStatut(id, ['paye', 'prete'], 'recuperee');
+  if (!r) return false;
+  await notifierUtilisateur(r.payeur, 'paiement', `Votre commande ${numeroCommande(r)} est en route.`, { titre: '🛵 Commande en route', url: '/mes-achats' });
+  return true;
+}
+
+/** Commande remise au client : le pro est payé, une seule fois. */
+export async function commandeLivree(id) {
+  return toutOuRien(sequelize, async () => {
+    const r = await changerStatut(id, ['paye', 'prete', 'recuperee'], 'livree');
+    if (!r) return false;
+    const compte = await compteDe(r);
+    if (!compte) throw new Error(`Établissement introuvable pour la commande ${id}`);
+    await verserAuPro(r, compte);
+    await sequelize.query('UPDATE paiements_pro SET livre_le = NOW() WHERE id = :id', { replacements: { id } });
+    apresEnregistrement(async () => {
+      await notifierMembreEtablissement(r.tenant_code, compte.ownerNumeroH, 'commande', `Commande ${numeroCommande(r)} livrée : ${somme(r)} ajoutés à votre Moftal Pay.`, { titre: '💰 Paiement reçu', url: lienGestion(r, compte) });
+      await notifierUtilisateur(r.payeur, 'paiement', `Votre commande ${numeroCommande(r)} est livrée. Merci !`, { titre: '✅ Commande livrée', url: '/mes-achats' });
+    });
+    return true;
+  });
+}
+
+/** Commande prise sur place : le pro tape le code du client. 5 essais, puis seul Moftal peut valider. */
+export async function remettreAvecCode(p, code) {
+  const [[r]] = await sequelize.query(
+    `UPDATE paiements_pro SET essais = essais + 1 WHERE id = :id AND genre = 'commande' AND mode_service = 'emporter'
+        AND statut IN ('paye', 'prete') AND essais < 5 RETURNING code`, { replacements: { id: p.id } });
+  if (!r) return { erreur: 'Cette commande ne peut pas être validée ici. Écrivez à Moftal.' };
+  const a = Buffer.from(String(r.code)), b = Buffer.from(String(code ?? '').trim());
+  if (a.length !== b.length || !timingSafeEqual(a, b)) return { erreur: 'Code incorrect. Demandez au client le code reçu sur Moftal.' };
+  return (await commandeLivree(p.id)) ? {} : { erreur: 'Cette commande vient de changer. Rechargez la page.' };
+}
+
+/** La commande n'ira pas au bout : le client doit être remboursé par l'admin. */
+export async function commandeARembourser(id, raison, parMoftal) {
+  const r = await changerStatut(id, parMoftal ? ['paye', 'prete', 'recuperee'] : ['paye', 'prete'], 'a_rembourser', raison);
+  if (!r) return false;
+  const compte = await compteDe(r);
+  await notifierUtilisateur(r.payeur, 'paiement', `Votre commande ${numeroCommande(r)} ne peut pas être livrée (${raison}). Moftal vous rembourse ${somme(r)}.`, { titre: '↩️ Remboursement', url: '/mes-achats' });
+  if (parMoftal) { if (compte) await notifierMembreEtablissement(r.tenant_code, compte.ownerNumeroH, 'commande', `Commande ${numeroCommande(r)} annulée par Moftal : ${raison}`, { titre: '❌ Commande annulée', url: lienGestion(r, compte) }); }
+  else await prevenirAdmins(`${compte?.name} ne peut pas fournir la commande ${numeroCommande(r)} (${raison}). Client à rembourser : ${somme(r)}.`, '↩️ Remboursement à faire');
+  return true;
+}
+
+export async function commandeRemboursee(id) {
+  const r = await changerStatut(id, ['a_rembourser'], 'rembourse');
+  if (!r) return false;
+  await notifierUtilisateur(r.payeur, 'paiement', `Commande ${numeroCommande(r)} : ${somme(r)} vous ont été rendus.`, { titre: '✅ Remboursement fait', url: '/mes-achats' });
+  return true;
 }

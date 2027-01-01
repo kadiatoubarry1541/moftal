@@ -23,9 +23,8 @@ import { compteMoftalPayPro } from '../utils/compteMoftalPayPro.js';
 import { finAbonnementPaye, DUREES_IA, DUREES_INFO, DUREES_GALERIE, DUREES_RECI } from '../utils/finAbonnement.js';
 import { assurerGestion } from '../utils/creerGestion.js';
 import { toutOuRien, apresEnregistrement } from '../utils/transactionCommune.js';
-import { montantPaiementPro, crediterPaiementPro } from '../utils/paiementsPro.js';
-import { SECTEURS } from '../utils/liensEtablissement.js';
-import { notifierMembreEtablissement, notifierUtilisateur } from '../utils/notificationsEtablissement.js';
+import { montantPaiementPro, encaisserPaiementPro, annoncerPaiement } from '../utils/paiementsPro.js';
+import { PLAFOND_COMPTE, resteAvantPlafond } from '../utils/reglesMoftalPay.js';
 import { enregistrerErreur } from '../services/journalErreurs.js';
 import { elevesLiesEcole } from './school-management.js';
 import { elevesLiesMadrasa } from './madrasa-management.js';
@@ -647,6 +646,7 @@ export async function computeAmountForPurpose(purpose, relatedId, user) {
     if (purpose === 'wallet_depot_pro') {
       const pro = await compteMoftalPayPro(user?.numeroH, compteDuDepot(relatedId));
       if (!pro) return { error: 'Aucun compte Moftal Pay Pro (formule Visibilité + Gestion Interne) pour recevoir ce dépôt.' };
+      if (montantDepot > await resteAvantPlafond(pro.id)) return { error: `Votre compte Moftal Pay est limité à ${PLAFOND_COMPTE.toLocaleString('fr-FR')} GNF.` };
     }
     amount = montantDepot;
   }
@@ -720,7 +720,8 @@ async function commandeRestaurantPayee(p) {
      VALUES (:code, CAST(:items AS JSONB), :total, :service, 'moftal_pay', :notes, 'nouvelle', :nom, :tel, :adresse, 'site')`,
     { replacements: {
       code: p.tenant_code, items: JSON.stringify(p.articles.map(({ nom, prix, quantite }) => ({ nom, prix, quantite }))), total: p.montant,
-      service: p.mode_service || 'emporter', notes: ['Déjà payé (Moftal Pay)', p.motif].filter(Boolean).join(' — '), nom: p.nom, tel: p.telephone, adresse: p.adresse,
+      service: p.mode_service || 'emporter', notes: ['Déjà payé (Moftal Pay)', p.mode_service === 'livraison' && 'Moftal vient chercher', p.motif].filter(Boolean).join(' — '),
+      nom: `Commande Moftal ${p.id.slice(0, 6).toUpperCase()}`, tel: null, adresse: null,
     } });
 }
 
@@ -1156,9 +1157,9 @@ export async function handlePostPayment(payment) {
       }
     }
 
-    // ── Dépôt Moftal Pay — wallet professionnel (commission plateforme 1%) ──
+    // ── Dépôt Moftal Pay — wallet professionnel (rien à l'entrée : la commission est prise au retrait) ──
     if (payment.purpose === 'wallet_depot_pro') {
-      const { commission, montantNet } = calculerCommissionPlateforme(payment.amount);
+      const montantNet = Math.round(Number(payment.amount));
       // Même compte que celui affiché dans Moftal Pay Pro ; crédit verrouillé
       // (un retrait validé en même temps ne fait plus perdre de dépôt)
       const proAccount = await compteMoftalPayPro(payment.payerNumeroH, compteDuDepot(payment.relatedId));
@@ -1176,7 +1177,6 @@ export async function handlePostPayment(payment) {
             totalRecu: Number(wallet.totalRecu) + montantNet,
           }, { transaction });
         });
-        await enregistrerCommissionPlateforme('depot_pro', payment.txRef, payment.amount, commission, payment.payerNumeroH);
         console.log(`✅ Dépôt wallet pro — ${montantNet.toLocaleString()} GNF crédités | ${payment.payerNumeroH} | txRef: ${payment.txRef}`);
       } else {
         // Encaissé sans compte à créditer : à traiter par l'admin (jamais oublié)
@@ -1184,19 +1184,12 @@ export async function handlePostPayment(payment) {
       }
     }
 
-    // ── Client → établissement (site vitrine) : 100 % sur son Moftal Pay Pro,
-    // la commission de 1 % est prise au retrait ─────────────────────────
+    // ── Client → établissement (site vitrine). Service : versé tout de suite au pro.
+    // Commande : Moftal garde l'argent jusqu'à la livraison ─────────────────
     if (payment.purpose === 'paiement_pro') {
-      const { paiement: p, compte } = await crediterPaiementPro(payment);
-      const somme = `${Number(p.montant).toLocaleString('fr-FR')} GNF`;
-      const detail = p.genre === 'commande' ? p.articles.map((a) => `${a.nom} ×${a.quantite}`).join(', ') : p.motif;
-      // Plats payés : la commande arrive aussi en cuisine, comme celles du site
+      const { paiement: p, compte } = await encaisserPaiementPro(payment);
       if (compte.type === 'restaurant') await commandeRestaurantPayee(p);
-      apresEnregistrement(async () => {
-        await notifierMembreEtablissement(p.tenant_code, compte.ownerNumeroH, 'commande', `${p.nom} a payé ${somme} — ${detail}`,
-          { titre: '💰 Paiement reçu', url: `/${SECTEURS[compte.type].gestion}/${p.tenant_code}?paiements=1` });
-        await notifierUtilisateur(p.payeur, 'paiement', `Vous avez payé ${somme} à ${compte.name} — ${detail}. Reçu : ${payment.txRef}`, { titre: '✅ Paiement réussi' });
-      });
+      apresEnregistrement(() => annoncerPaiement(p, compte, payment.txRef));
     }
 
     // ── Don « Développement » payé : il compte désormais dans les totaux ──

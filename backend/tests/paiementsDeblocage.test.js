@@ -101,10 +101,10 @@ test('déblocage des paiements', { skip: !process.env.TEST_DB && 'TEST_DB non d�
   await sequelize.query(`UPDATE payments SET deblocage_erreur = 'panne' WHERE id = :id`, { replacements: { id: depot.id } });
   const relances = await Promise.all([1, 2].map(() => appel(`/pay/admin/relancer/${depot.id}`, { method: 'POST' })));
   assert.deepEqual(relances.map((r) => r.statut).sort(), [200, 409]);
-  assert.equal(Number((await Portefeuille.findOne({ where: { proAccountId: complet.id } })).solde), 990);
+  assert.equal(Number((await Portefeuille.findOne({ where: { proAccountId: complet.id } })).solde), 1000);
 
   const [[com]] = await sequelize.query(`SELECT commission c FROM platform_commissions WHERE source_ref = :r`, { replacements: { r: depot.txRef } });
-  assert.equal(Number(com.c), 10, 'commission de 1 % enregistrée');
+  assert.equal(com, undefined, 'aucune commission à l\'entrée : elle est prise au retrait');
 
   // 5 bis. Le crédit et la marque « débloqué » vont ensemble : une panne au milieu
   // annule tout, et la reprise automatique crédite une seule fois
@@ -113,14 +113,15 @@ test('déblocage des paiements', { skip: !process.env.TEST_DB && 'TEST_DB non d�
   const erreurDe = async (p) => (await sequelize.query(`SELECT deblocage_erreur e FROM payments WHERE id = :id`, { replacements: { id: p.id } }))[0][0].e;
   const coupe = await payer('wallet_depot_pro', `1000:${complet.id}`);
   await marquer(coupe, DEBLOCAGE_EN_COURS);
-  await sequelize.query('ALTER TABLE platform_commissions RENAME TO platform_commissions_absente');
+  // Panne juste après le crédit : la marque « débloqué » ne peut pas s'écrire
+  await sequelize.query(`ALTER TABLE payments ADD CONSTRAINT panne_test CHECK (id::text <> '${coupe.id}' OR deblocage_erreur IS NOT NULL)`);
   try { assert.equal(await debloquerPaiement(coupe), false); }
-  finally { await sequelize.query('ALTER TABLE platform_commissions_absente RENAME TO platform_commissions'); }
-  assert.equal(await solde(), 990, 'panne au milieu : rien de crédité');
+  finally { await sequelize.query('ALTER TABLE payments DROP CONSTRAINT panne_test'); }
+  assert.equal(await solde(), 1000, 'panne au milieu : rien de crédité');
   assert.ok(await erreurDe(coupe));
   await marquer(coupe, DEBLOCAGE_EN_COURS);
   await Promise.all([reprendreDeblocages(), reprendreDeblocages()]);
-  assert.equal(await solde(), 1980);
+  assert.equal(await solde(), 2000);
   assert.equal(await erreurDe(coupe), null);
   assert.equal(await debloquerPaiement(coupe), 'deja');
 
@@ -134,7 +135,7 @@ test('déblocage des paiements', { skip: !process.env.TEST_DB && 'TEST_DB non d�
 
   // 6. Plusieurs établissements : chacun voit son propre Moftal Pay
   const vue = await appel(`/mp/mon-moftal-pay-pro?compte=${complet.id}`);
-  assert.equal(vue.corps.comptePro.solde, 1980);
+  assert.equal(vue.corps.comptePro.solde, 2000);
   assert.ok(vue.corps.comptes.length > 1);
   assert.equal((await computeAmountForPurpose('wallet_depot_pro', `5000:${complet.id}`, moi)).amount, 5000);
   assert.ok((await computeAmountForPurpose('wallet_depot_pro', '5000:autre', moi)).error);
