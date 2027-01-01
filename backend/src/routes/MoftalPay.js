@@ -1,3 +1,4 @@
+import { resteAvantPlafond, MESSAGE_PLAFOND } from '../utils/reglesMoftalPay.js';
 import express from 'express';
 import { authenticate } from '../middleware/auth.js';
 import ProfessionalWallet from '../models/ProfessionalWallet.js';
@@ -134,6 +135,10 @@ router.post('/paiement-interne', authenticate, async (req, res) => {
     // Sans Moftal Pay, le professionnel ne pourrait ni voir ni retirer cet argent
     if (!formuleAvecMoftalPay(proAccount.planType)) {
       return res.status(400).json({ success: false, message: `${proAccount.name} ne reçoit pas les paiements Moftal Pay. Aucun débit effectué.` });
+    }
+
+    if (montant > await resteAvantPlafond(proAccount.id)) {
+      return res.status(400).json({ success: false, message: `${MESSAGE_PLAFOND} Aucun débit effectué.` });
     }
 
     // Débit de la famille et crédit du pro : tout ou rien, comptes verrouillés

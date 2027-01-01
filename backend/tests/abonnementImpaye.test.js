@@ -9,7 +9,7 @@ test('compte pro non payé : accès limité, jamais bloqué par le code', { skip
   const pro = { numeroH: 'TEST-IMP-PRO', role: 'user' };
   let moi = client;
   mock.module(new URL('../src/middleware/auth.js', import.meta.url).href, {
-    namedExports: { authenticate: (req, _res, next) => { req.user = moi; req.userId = moi.numeroH; next(); } },
+    namedExports: { MASTER_ADMIN_NUMEROS: [], authenticate: (req, _res, next) => { req.user = moi; req.userId = moi.numeroH; next(); } },
   });
   const { sequelize } = await import('../src/config/database.js');
   const { default: ProfessionalAccount } = await import('../src/models/ProfessionalAccount.js');
@@ -87,7 +87,9 @@ test('compte pro non payé : accès limité, jamais bloqué par le code', { skip
   r = await appel(pro, 'GET', `/rdv/professional/${salon.id}`);
   assert.equal(r.d.appointments[0]?.patientName, 'Awa Secrète');
   r = await appel(pro, 'GET', '/echange/orders/received');
-  assert.equal(r.d.commandes[0].buyer_telephone, '620112233');
+  // Commande rouverte, mais les contacts de l'acheteur restent à Moftal, qui livre
+  assert.ok(!r.d.commandes[0].verrouillee);
+  assert.ok(!/Secrète|620112233/.test(JSON.stringify(r.d)));
   assert.equal((await appel(pro, 'POST', `/rdv/accept/${rdvId}`, {})).status, 200);
   assert.equal((await appel(pro, 'PATCH', `/echange/orders/${cmdId}`, { statut: 'acceptee' })).status, 200);
 });

@@ -1,0 +1,255 @@
+// Client → établissement : prix de la gestion, jamais ceux de l'écran ; une commande
+// n'est versée au pro qu'après la vidéo du client, une seule fois ; un service se paie seulement
+// quand on est déjà client ; un retrait ne fait jamais perdre d'argent à Moftal.
+import test, { mock } from 'node:test';
+import assert from 'node:assert/strict';
+import express from 'express';
+
+test('payer un établissement depuis son site', { skip: !process.env.TEST_DB && 'TEST_DB non défini (pas de base de test)' }, async (t) => {
+  let moi = { numeroH: 'TEST-PP-CLIENT', role: 'user', prenom: 'Awa', nomFamille: 'Bah' };
+  const auth = new URL('../src/middleware/auth.js', import.meta.url).href;
+  const vrai = await import(auth);
+  mock.module(auth, { namedExports: { ...vrai, authenticate: (req, _res, next) => { req.user = { ...moi }; req.userId = moi.numeroH; next(); } } });
+  const { readdir } = await import('node:fs/promises');
+  const modeles = new URL('../src/models/', import.meta.url);
+  for (const f of (await readdir(modeles)).filter((x) => x.endsWith('.js') && !/GameModels/.test(x))) await import(new URL(f, modeles).href);
+  const { sequelize } = await import('../src/config/database.js');
+  const M = async (n) => (await import(`../src/models/${n}.js`)).default;
+  const [User, Compte, Wallet, Payment, Rdv] = await Promise.all(['User', 'ProfessionalAccount', 'ProfessionalWallet', 'Payment', 'Appointment'].map(M));
+  for (const m of [User, Compte, Wallet, Payment, Rdv, await M('Notification')]) await m.sync();
+  const { initAllTables, creerTablesManquantesSecondaires } = await import('../src/db/miseAJourBase.js');
+  await creerTablesManquantesSecondaires();
+  await initAllTables();
+  await sequelize.query('ALTER TABLE payments ADD COLUMN IF NOT EXISTS deblocage_erreur TEXT');
+  const paiements = await import('../src/routes/payment.js');
+  const { preparerPaiementsPro } = await import('../src/utils/paiementsPro.js');
+  await preparerPaiementsPro();
+  const app = express();
+  app.use(express.json());
+  app.use('/p', (await import('../src/routes/paiementPro.js')).default);
+  const serveur = app.listen(0);
+  const nettoyer = async () => {
+    for (const q of ["paiements_pro WHERE tenant_code LIKE 'TEST-PP-%'", "commerce_products WHERE tenant_code LIKE 'TEST-PP-%'", "resto_dishes WHERE tenant_code LIKE 'TEST-PP-%'", "resto_orders WHERE tenant_code LIKE 'TEST-PP-%'",
+      "payments WHERE \"payerNumeroH\" LIKE 'TEST-PP-%'"]) await sequelize.query(`DELETE FROM ${q}`).catch(() => {});
+    await Payment.destroy({ where: { payerNumeroH: 'TEST-PP-CLIENT' } });
+    await Wallet.destroy({ where: { ownerNumeroH: 'TEST-PP-PRO' } });
+    await sequelize.query("DELETE FROM appointments WHERE patient_numero_h = 'TEST-PP-CLIENT'");
+    await Compte.destroy({ where: { ownerNumeroH: 'TEST-PP-PRO' } });
+    await sequelize.query("DELETE FROM management_tenants WHERE tenant_code LIKE 'TEST-PP-%'");
+  };
+  t.after(async () => { serveur.close(); await new Promise((r) => setTimeout(r, 300)); await nettoyer(); await sequelize.close(); });
+  await nettoyer();
+  const comptes = {};
+  for (const [code, type, planType] of [['COM', 'commerce', 'full'], ['CLI', 'clinic', 'full'], ['RES', 'restaurant', 'full'], ['VIS', 'commerce', 'visibility']]) {
+    comptes[code] = await Compte.create({ type, name: `Test ${code}`, ownerNumeroH: 'TEST-PP-PRO', status: 'approved', isActive: true, tenant_code: `TEST-PP-${code}`, planType, subscriptionStatus: 'active', subscriptionValidUntil: new Date(Date.now() + 864e5) });
+    await sequelize.query("INSERT INTO management_tenants (tenant_code, type, name, owner_numero_h, is_active) VALUES (:c, :type, :c, 'TEST-PP-PRO', true)", { replacements: { c: `TEST-PP-${code}`, type } });
+  }
+  const [[riz]] = await sequelize.query("INSERT INTO commerce_products (tenant_code, nom, prix_vente, stock, is_active) VALUES ('TEST-PP-COM', 'Riz', 50000, 5, true) RETURNING id");
+  const [[plat]] = await sequelize.query("INSERT INTO resto_dishes (tenant_code, nom, prix, disponible) VALUES ('TEST-PP-RES', 'Poulet', 30000, true) RETURNING id");
+  const appel = async (chemin, corps, method = corps ? 'POST' : 'GET') => {
+    const r = await fetch(`http://127.0.0.1:${serveur.address().port}/p/TEST-PP-${chemin}`, { method, headers: { 'Content-Type': 'application/json' }, body: corps && JSON.stringify(corps) });
+    return { statut: r.status, ...(await r.json()) };
+  };
+  const tel = { telephone: '620000000' };
+  const payer = async (id, ref) => {
+    const { amount } = await paiements.computeAmountForPurpose('paiement_pro', id, moi);
+    const p = await Payment.create({ txRef: ref, payerNumeroH: moi.numeroH, amount, purpose: 'paiement_pro', relatedId: id, status: 'completed' });
+    await sequelize.query('UPDATE payments SET deblocage_erreur = :m WHERE id = :id', { replacements: { m: paiements.DEBLOCAGE_EN_COURS, id: p.id } });
+    return p;
+  };
+  const solde = async (code) => Number((await Wallet.findOne({ where: { proAccountId: comptes[code].id } }))?.solde || 0);
+
+  assert.equal((await appel('COM/options')).genre, 'commande');
+  assert.equal((await appel('CLI/options')).genre, 'service');
+  assert.equal((await appel('VIS/options')).genre, null); // formule sans Moftal Pay
+
+  // Le montant et le prix envoyés par l'écran sont ignorés
+  const c1 = await appel('COM', { ...tel, montant: 1, articles: [{ id: riz.id, quantite: 2, prix: 1 }] });
+  assert.equal(c1.montant, 100000);
+  assert.equal((await appel('COM', { ...tel, articles: [{ id: riz.id, quantite: 6 }] })).statut, 409); // stock
+  assert.equal((await appel('COM', { ...tel, articles: [{ id: riz.id, quantite: -2 }] })).statut, 409);
+  assert.equal((await appel('COM', { ...tel, articles: [{ id: plat.id + 100000, quantite: 1 }] })).statut, 409);
+
+  // Une autre personne ne peut pas utiliser ce paiement
+  assert.ok((await paiements.computeAmountForPurpose('paiement_pro', c1.id, { numeroH: 'AUTRE' })).error);
+
+  // Rien chez le pro avant la confirmation ; puis 100 % du montant, une seule fois
+  assert.equal(await solde('COM'), 0);
+  assert.equal((await appel('CLI', { ...tel, montant: 20000, motif: 'Consultation' })).code, 'PAS_CLIENT');
+  const a = await payer(c1.id, 'TEST-PP-A'), b = await payer(c1.id, 'TEST-PP-B');
+  const c2 = await appel('COM', { ...tel, articles: [{ id: riz.id, quantite: 1 }] });
+  const c = await payer(c2.id, 'TEST-PP-C');
+  await Promise.all([a, b, a, c].map((p) => paiements.debloquerPaiement(p)));
+  assert.equal(await solde('COM'), 0); // gardé par Moftal jusqu'à la livraison
+  // Un seul des deux paiements de la même commande est signalé à l'admin, peu importe lequel arrive d'abord
+  const [[{ n }]] = await sequelize.query("SELECT COUNT(*)::int AS n FROM payments WHERE deblocage_erreur LIKE 'DOUBLE PAIEMENT%' AND tx_ref LIKE 'TEST-PP-%'");
+  assert.equal(n, 1);
+  assert.ok((await paiements.computeAmountForPurpose('paiement_pro', c1.id, moi)).error);
+
+  // Service : après un rendez-vous accepté seulement
+  const rdv = await Rdv.create({ professionalAccountId: comptes.CLI.id, patientNumeroH: moi.numeroH, patientName: 'Awa', type: 'written', status: 'pending' });
+  assert.equal((await appel('CLI', { ...tel, montant: 20000, motif: 'Consultation' })).statut, 403);
+  await rdv.update({ status: 'accepted' });
+  assert.equal((await appel('CLI', { ...tel, montant: 999, motif: 'x' })).statut, 400);
+  assert.equal((await appel('CLI', { ...tel, montant: 20000.5, motif: 'x' })).statut, 400);
+  const s = await appel('CLI', { ...tel, montant: 20000, motif: 'Consultation' });
+  assert.equal(await paiements.debloquerPaiement(await payer(s.id, 'TEST-PP-D')), true);
+  assert.equal(await solde('CLI'), 20000);
+
+  // Restaurant : la commande payée arrive en cuisine
+  const m = await appel('RES', { ...tel, articles: [{ id: plat.id, quantite: 2 }] });
+  assert.equal(await paiements.debloquerPaiement(await payer(m.id, 'TEST-PP-E')), true);
+  const [[cuisine]] = await sequelize.query("SELECT total, type_paiement FROM resto_orders WHERE tenant_code = 'TEST-PP-RES'");
+  assert.deepEqual([Number(cuisine.total), cuisine.type_paiement], [60000, 'moftal_pay']);
+
+  // Le pro voit la commande, jamais les contacts ni le code du client
+  const client = moi, pro = { numeroH: 'TEST-PP-PRO', role: 'user' }, chef = { numeroH: 'TEST-PP-ADMIN', role: 'admin' };
+  const codeDe = async (id) => (await sequelize.query('SELECT code FROM paiements_pro WHERE id = :id', { replacements: { id }, type: sequelize.QueryTypes.SELECT }))[0].code;
+  assert.equal((await appel('COM/recus')).statut, 403);
+  moi = pro;
+  const vues = (await appel('COM/recus')).paiements;
+  assert.equal(vues.length, 2);
+  for (const v of vues) assert.deepEqual([v.nom, v.telephone, v.adresse, v.code], [null, null, undefined, undefined]);
+
+  // Mauvais code refusé ; bon code : payé une seule fois, même avec deux clics
+  const code = await codeDe(c1.id);
+  assert.equal((await appel(`COM/recus/${c1.id}/remise`, { code: code === '000000' ? '111111' : '000000' })).statut, 409);
+  const deux = await Promise.all([1, 2].map(() => appel(`COM/recus/${c1.id}/remise`, { code })));
+  assert.deepEqual(deux.map((x) => x.statut).sort(), [200, 409]);
+  assert.equal(await solde('COM'), 0); // remise, mais pas encore confirmée par le client
+
+  // Le client confirme par une vraie vidéo ; ni un texte, ni un autre compte, ni deux fois
+  const filmer = async (id, contenu = Buffer.concat([Buffer.from([0x1A, 0x45, 0xDF, 0xA3]), Buffer.alloc(2000)]), type = 'video/webm') => {
+    const f = new FormData(); f.append('video', new Blob([contenu], { type }), 'v.webm');
+    return (await fetch(`http://127.0.0.1:${serveur.address().port}/p/moi/achats/${id}/valider`, { method: 'POST', body: f })).status;
+  };
+  moi = pro; assert.equal(await filmer(c1.id), 404);
+  moi = client;
+  assert.equal(await filmer(c1.id, Buffer.alloc(3000, 65)), 400);
+  assert.equal(await filmer(c1.id, undefined, 'text/html'), 400);
+  assert.deepEqual((await Promise.all([filmer(c1.id), filmer(c1.id)])).sort(), [200, 409]);
+  assert.equal(await solde('COM'), 100000);
+  const [[{ video }]] = await sequelize.query('SELECT video FROM paiements_pro WHERE id = :id', { replacements: { id: c1.id } });
+  assert.match(video, /^prive:/);
+  moi = pro; assert.ok(!('video' in (await appel('COM/recus')).paiements[0]));
+
+  // Livraison : 5 essais au plus, pas de code possible côté pro, seul Moftal valide
+  moi = client;
+  const preparer = async (corps, ref) => { moi = client; const x = await appel('COM', { ...tel, ...corps }); assert.equal(await paiements.debloquerPaiement(await payer(x.id, ref)), true); return x.id; };
+  const l1 = await preparer({ articles: [{ id: riz.id, quantite: 1 }], mode: 'livraison', adresse: 'Kaloum' }, 'TEST-PP-F');
+  moi = pro;
+  assert.equal((await appel(`COM/recus/${l1}/remise`, { code: await codeDe(l1) })).statut, 409);
+  assert.equal((await appel(`COM/recus/${l1}/prete`, {})).statut, 200);
+  const admin = async (id, action, corps = {}, qui = chef) => { moi = qui; const r = await fetch(`http://127.0.0.1:${serveur.address().port}/p/admin/commandes/${id}/${action}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(corps) }); return r.status; };
+  assert.equal(await admin(l1, 'livree', {}, pro), 403);
+  assert.equal(await admin(l1, 'recuperee'), 200);
+  assert.equal(await admin(l1, 'livree'), 200);
+  // Livraison : 10 000 GNF payés par le client, gardés par Moftal ; gratuite dès 3 produits
+  const [[fiche]] = await sequelize.query('SELECT montant, frais_livraison FROM paiements_pro WHERE id = :id', { replacements: { id: l1 } });
+  assert.deepEqual([Number(fiche.montant), Number(fiche.frais_livraison)], [60000, 10000]);
+  assert.equal(await solde('COM'), 100000);
+  assert.equal(await admin(l1, 'debloquer', {}), 400);
+  assert.equal(await admin(l1, 'debloquer', { raison: 'Client injoignable' }), 200);
+  assert.equal(await admin(l1, 'annuler', { raison: 'x' }), 409);
+  assert.equal(await solde('COM'), 150000);
+  moi = client;
+  const trois = await appel('COM', { ...tel, mode: 'livraison', adresse: 'Ratoma', articles: [{ id: riz.id, quantite: 3 }] });
+  assert.deepEqual([trois.montant, trois.fraisLivraison], [150000, 0]);
+
+  // Pas disponible : rien pour le pro, remboursement à faire par l'admin
+  moi = pro;
+  assert.equal((await appel(`COM/recus/${c2.id}/indisponible`, {})).statut, 200);
+  assert.equal(await admin(c2.id, 'livree'), 409);
+  assert.equal(await admin(c2.id, 'remboursee'), 200);
+  assert.equal(await solde('COM'), 150000);
+
+  // 5 essais de code, puis même le bon est refusé
+  const l2 = await preparer({ articles: [{ id: riz.id, quantite: 1 }] }, 'TEST-PP-G');
+  const bon = await codeDe(l2);
+  moi = pro;
+  for (let i = 0; i < 5; i += 1) await appel(`COM/recus/${l2}/remise`, { code: 'faux' });
+  assert.equal((await appel(`COM/recus/${l2}/remise`, { code: bon })).statut, 409);
+
+  // Échange : le vendeur sans établissement est payé sur son compte, par le même chemin
+  const vendeur = { numeroH: 'TEST-PP-VEND', role: 'user' };
+  await Compte.destroy({ where: { ownerNumeroH: vendeur.numeroH } });
+  await sequelize.query("DELETE FROM exchange_products WHERE title = 'Test PP miel'");
+  await User.findOrCreate({ where: { numeroH: vendeur.numeroH }, defaults: { password: 'x12345', prenom: 'T', nomFamille: 'T', genre: 'FEMME', generation: 'G96', type: 'vivant', isActive: true } });
+  const compteV = await Compte.create({ type: 'moftal_vendor', name: 'Test Vendeur', ownerNumeroH: vendeur.numeroH, status: 'approved', isActive: true, subSector: 'primaire', subscriptionStatus: 'active', subscriptionValidUntil: new Date(Date.now() + 864e5) });
+  const { randomUUID } = await import('node:crypto');
+  const miel = randomUUID();
+  await (await M('ExchangeProduct')).create({ id: miel, title: 'Test PP miel', description: 'x', category: 'primaire', price: 40000, currency: 'GNF', numeroH: vendeur.numeroH, createdBy: vendeur.numeroH, isActive: true });
+  moi = client;
+  const pe = async (chemin, corps) => { const r = await fetch(`http://127.0.0.1:${serveur.address().port}/p/${chemin}`, { method: corps ? 'POST' : 'GET', headers: { 'Content-Type': 'application/json' }, body: corps && JSON.stringify(corps) }); return { statut: r.status, ...(await r.json()) }; };
+  assert.equal((await pe(`echange/${miel}/options`)).genre, 'commande');
+  const e1 = await pe(`echange/${miel}`, { ...tel, quantite: 2, mode: 'livraison', adresse: 'Matam' });
+  assert.equal(e1.montant, 90000);
+  assert.equal(await paiements.debloquerPaiement(await payer(e1.id, 'TEST-PP-H')), true);
+  moi = vendeur;
+  const [vu] = (await pe('vendeur/recus')).paiements;
+  assert.deepEqual([vu.montant, vu.nom, vu.telephone], [80000, null, null]);
+  moi = pro; assert.equal((await pe(`vendeur/recus/${e1.id}/prete`, {})).statut, 404);
+  moi = client; assert.equal(await filmer(e1.id), 409); // pas encore en route
+  assert.equal(await admin(e1.id, 'recuperee'), 200);
+  moi = client; assert.equal(await filmer(e1.id), 200);
+  assert.equal(Number((await Wallet.findOne({ where: { proAccountId: compteV.id } })).solde), 80000);
+  // abonnement fini : il sait qu'une commande attend, sans la voir
+  const e2 = await pe(`echange/${miel}`, { ...tel, quantite: 1 });
+  assert.equal(await paiements.debloquerPaiement(await payer(e2.id, 'TEST-PP-I')), true);
+  await compteV.update({ subscriptionValidUntil: new Date(Date.now() - 864e5) });
+  moi = vendeur;
+  const ferme = await pe('vendeur/recus');
+  assert.deepEqual([ferme.paiements.length, ferme.verrouillees], [0, 1]);
+  await sequelize.query("DELETE FROM paiements_pro WHERE tenant_code LIKE 'ECHANGE-%'");
+  await sequelize.query('DELETE FROM exchange_products WHERE id = :miel', { replacements: { miel } });
+  await Wallet.destroy({ where: { proAccountId: compteV.id } });
+  await compteV.destroy();
+  await User.destroy({ where: { numeroH: vendeur.numeroH } });
+
+  // Plafond de 20 millions, commandes en attente comprises
+  await Wallet.update({ solde: 19_960_000 }, { where: { proAccountId: comptes.COM.id } });
+  moi = client;
+  assert.equal((await appel('COM', { ...tel, articles: [{ id: riz.id, quantite: 1 }] })).statut, 409);
+
+  // Retraits : 1 mois, 100 000 GNF, un par semaine, frais connus avant de payer
+  const retraits = (await import('../src/routes/withdrawalRequests.js')).default;
+  const Retrait = await M('ProWithdrawalRequest');
+  await sequelize.query("DELETE FROM moftal_pay_reglages WHERE cle = 'frais_paiement_pct'").catch(() => {});
+  await Retrait.destroy({ where: { ownerNumeroH: 'TEST-PP-PRO' } });
+  app.use('/r', retraits);
+  const r2 = async (chemin, method, corps) => { const r = await fetch(`http://127.0.0.1:${serveur.address().port}/r${chemin}`, { method, headers: { 'Content-Type': 'application/json' }, body: corps && JSON.stringify(corps) }); return { statut: r.status, ...(await r.json()) }; };
+  const demander = (montant) => { moi = pro; return r2('/', 'POST', { proAccountId: comptes.COM.id, montant, coordonneesPaiement: '620000000' }); };
+  assert.equal((await demander(100000)).statut, 403); // compte créé aujourd'hui
+  await sequelize.query("UPDATE professional_accounts SET created_at = NOW() - INTERVAL '40 days' WHERE id = :id", { replacements: { id: comptes.COM.id } });
+  assert.equal((await demander(99999)).statut, 400);
+  const d = await demander(100000);
+  assert.equal(d.statut, 200);
+  moi = chef;
+  assert.equal((await r2(`/admin/${d.demandeId}/valider`, 'PUT')).statut, 409); // frais pas encore écrits
+  assert.equal((await r2('/admin/frais', 'PUT', { fraisPct: '' })).statut, 400);
+  moi = pro;
+  assert.equal((await r2('/admin/frais', 'PUT', { fraisPct: 0 })).statut, 403);
+  moi = chef;
+  assert.equal((await r2('/admin/frais', 'PUT', { fraisPct: '2,5' })).fraisPct, 2.5);
+  const valide = await r2(`/admin/${d.demandeId}/valider`, 'PUT');
+  assert.deepEqual([valide['reçu'].frais, valide['reçu'].commission, valide['reçu'].montantNet], [2500, 1000, 96500]);
+  assert.match((await demander(100000)).message, /semaine/);
+  await sequelize.query("DELETE FROM moftal_pay_reglages WHERE cle = 'frais_paiement_pct'");
+  await Retrait.destroy({ where: { ownerNumeroH: 'TEST-PP-PRO' } });
+
+  // Annonces : la réponse d'un pro reste privée
+  const annonces = (await import('../src/routes/annoncesPro.js')).default;
+  app.use('/a', annonces);
+  const a2 = async (chemin, corps) => { const r = await fetch(`http://127.0.0.1:${serveur.address().port}/a${chemin}`, { method: corps ? 'POST' : 'GET', headers: { 'Content-Type': 'application/json' }, body: corps && JSON.stringify(corps) }); return { statut: r.status, ...(await r.json()) }; };
+  await Compte.create({ type: 'clinic', name: 'Test Autre', ownerNumeroH: 'TEST-PP-PRO2', status: 'approved', isActive: true });
+  moi = client; assert.equal((await a2('/')).statut, 403);
+  moi = pro; assert.equal((await a2('/', { titre: 'x', message: 'y' })).statut, 403);
+  moi = chef; assert.equal((await a2('/', { titre: 'Test PP', message: 'Maintenance dimanche' })).statut, 201);
+  const ida = (await a2('/')).annonces.find((x) => x.titre === 'Test PP').id;
+  moi = pro; assert.equal((await a2(`/${ida}/reponses`, { texte: 'Bien reçu' })).statut, 201);
+  moi = { numeroH: 'TEST-PP-PRO2', role: 'user' };
+  assert.equal((await a2('/')).annonces.find((x) => x.id === ida).reponses.length, 0);
+  moi = chef; assert.equal((await a2('/')).annonces.find((x) => x.id === ida).reponses[0].texte, 'Bien reçu');
+  await sequelize.query("DELETE FROM annonces_pro WHERE titre = 'Test PP'");
+  await Compte.destroy({ where: { ownerNumeroH: 'TEST-PP-PRO2' } });
+});
