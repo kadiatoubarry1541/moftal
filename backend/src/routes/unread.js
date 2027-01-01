@@ -8,6 +8,7 @@ import CoupleLink from '../models/CoupleLink.js';
 import ParentChildLink from '../models/ParentChildLink.js';
 import ResidenceGroup from '../models/ResidenceGroup.js';
 import ActivityGroup from '../models/ActivityGroup.js';
+import { conversationsProDe } from '../services/conversationsPro.js';
 
 // Messages non lus du bouton 💬 : pour chaque conversation de la personne
 // (ami, couple, parent/enfant, famille principale, quartier, activité), le
@@ -31,7 +32,7 @@ function ensureReadsTable() {
   return tableReady;
 }
 
-const KEY_RE = /^(friend|couple|pc|family|residence|activity):[^\s]{0,250}$/;
+const KEY_RE = /^(friend|pro|couple|pc|family|residence|activity):[^\s]{0,250}$/;
 
 function normalizeLoc(str) {
   if (!str) return '';
@@ -43,7 +44,7 @@ function normalizeLoc(str) {
 /** Toutes les conversations du bouton 💬 pour cette personne. */
 async function mesConversations(user) {
   const me = user.numeroH;
-  const [amis, couples, liensPC] = await Promise.all([
+  const [amis, couples, liensPC, pros] = await Promise.all([
     Friend.findAll({ where: { [Op.or]: [{ userNumeroH: me }, { friendNumeroH: me }], status: 'accepted' }, attributes: ['id'] }),
     CoupleLink.findAll({
       where: { [Op.or]: [{ husbandNumeroH: me }, { wifeNumeroH: me }], status: 'active', isActive: true, isArchived: false },
@@ -52,7 +53,8 @@ async function mesConversations(user) {
     ParentChildLink.findAll({
       where: { [Op.or]: [{ parentNumeroH: me }, { childNumeroH: me }], status: 'active', isActive: true },
       attributes: ['id']
-    })
+    }),
+    conversationsProDe(me).catch(() => [])
   ]);
 
   // Quartiers (lieux de résidence 1, 2, 3) — même règle que Terre ADAM
@@ -72,6 +74,7 @@ async function mesConversations(user) {
 
   return {
     friend: amis.map((f) => String(f.id)),
+    pro: pros.map((p) => String(p.id)),
     couple: couples.map((c) => String(c.id)),
     pc: liensPC.map((l) => String(l.id)),
     residence: quartiers.map((q) => String(q.id)),
@@ -151,6 +154,7 @@ export async function compterNonLus(user) {
   const c = await mesConversations(user);
   const parts = await Promise.all([
     compterTete('friend_messages', 'friend', c.friend, me),
+    compterTete('friend_messages', 'pro', c.pro, me),
     compterTete('couple_messages', 'couple', c.couple, me),
     compterTete('parent_child_messages', 'pc', c.pc, me),
     compterGroupes('residence_messages', 'residence', c.residence, me),

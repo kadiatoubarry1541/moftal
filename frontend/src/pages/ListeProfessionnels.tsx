@@ -5,6 +5,7 @@ import { useNavigate, useSearchParams } from "react-router-dom";
 import { getSessionUser, isAdmin } from "../utils/auth";
 import { sortByProximity, proximityScore, getUserGeoContext, proximityLabel, type UserGeoContext } from "../utils/proximity";
 import { libelleDistance } from "../utils/distance";
+import BoutonEcrirePro from "../components/BoutonEcrirePro";
 import LogoEtablissement from "../components/LogoEtablissement";
 import ErreurChargement from "../components/ErreurChargement";
 import { avecLibellesServices } from "../utils/libellesServices";
@@ -414,6 +415,7 @@ export default function ListeProfessionnels() {
                           {tr("📞 Appeler")}
                         </a>
                       )}
+                      <BoutonEcrirePro id={pro.id} nom={pro.name} className="flex-1 min-h-[38px] px-3 py-2 text-xs" />
                       <button
                         onClick={() => setExpandedId(isExpanded ? null : pro.id)}
                         className={`flex items-center justify-center gap-1 min-h-[38px] px-3 py-2 text-xs font-semibold rounded-xl transition-colors border ${
@@ -526,7 +528,9 @@ export default function ListeProfessionnels() {
                           <div className="flex-1" />
                           <div className="flex flex-wrap gap-2 mt-2">
                             {pro.phone && <a href={`tel:${pro.phone}`} className="flex-1 flex items-center justify-center gap-1 min-h-[38px] px-3 py-2 bg-green-600 hover:bg-green-700 text-white text-xs font-semibold rounded-xl transition-colors">{tr("📞 Appeler")}</a>}
-                            <button onClick={() => setExpandedId(isExpanded ? null : pro.id)} className={`flex items-center justify-center gap-1 min-h-[38px] px-3 py-2 text-xs font-semibold rounded-xl transition-colors border ${isExpanded ? "bg-gray-200 dark:bg-gray-600 text-gray-700 dark:text-gray-200 border-gray-300 dark:border-gray-500" : "bg-white dark:bg-gray-700 text-gray-700 dark:text-gray-200 border-gray-300 dark:border-gray-600 hover:bg-gray-50 dark:hover:bg-gray-600"}`}>{isExpanded ? tr("✕ Fermer") : tr("＋ Plus d'infos")}</button>
+                            <BoutonEcrirePro id={pro.id} nom={pro.name} className="flex-1 min-h-[38px] px-3 py-2 text-xs" />
+                            <BoutonEcrirePro id={pro.id} nom={pro.name} className="flex-1 min-h-[38px] px-3 py-2 text-xs" />
+                      <button onClick={() => setExpandedId(isExpanded ? null : pro.id)} className={`flex items-center justify-center gap-1 min-h-[38px] px-3 py-2 text-xs font-semibold rounded-xl transition-colors border ${isExpanded ? "bg-gray-200 dark:bg-gray-600 text-gray-700 dark:text-gray-200 border-gray-300 dark:border-gray-500" : "bg-white dark:bg-gray-700 text-gray-700 dark:text-gray-200 border-gray-300 dark:border-gray-600 hover:bg-gray-50 dark:hover:bg-gray-600"}`}>{isExpanded ? tr("✕ Fermer") : tr("＋ Plus d'infos")}</button>
                           </div>
                           {isExpanded && (
                             <div className="mt-4 pt-4 border-t border-gray-100 dark:border-gray-700 space-y-3">
@@ -566,6 +570,7 @@ export default function ListeProfessionnels() {
                     <div className="flex-1" />
                     <div className="flex flex-wrap gap-2 mt-2">
                       {pro.phone && <a href={`tel:${pro.phone}`} className="flex-1 flex items-center justify-center gap-1 min-h-[38px] px-3 py-2 bg-green-600 hover:bg-green-700 text-white text-xs font-semibold rounded-xl transition-colors">{tr("📞 Appeler")}</a>}
+                      <BoutonEcrirePro id={pro.id} nom={pro.name} className="flex-1 min-h-[38px] px-3 py-2 text-xs" />
                       <button onClick={() => setExpandedId(isExpanded ? null : pro.id)} className={`flex items-center justify-center gap-1 min-h-[38px] px-3 py-2 text-xs font-semibold rounded-xl transition-colors border ${isExpanded ? "bg-gray-200 dark:bg-gray-600 text-gray-700 dark:text-gray-200 border-gray-300 dark:border-gray-500" : "bg-white dark:bg-gray-700 text-gray-700 dark:text-gray-200 border-gray-300 dark:border-gray-600 hover:bg-gray-50 dark:hover:bg-gray-600"}`}>{isExpanded ? tr("✕ Fermer") : tr("＋ Plus d'infos")}</button>
                     </div>
                     {isExpanded && (

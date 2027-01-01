@@ -3,6 +3,7 @@
 // sans changer le comportement. Tout est idempotent : relancé à chaque
 // démarrage, il n'ajoute que ce qui manque (vérifié par
 // tests/miseAJourBase.test.js sur une base vide, deux fois de suite).
+import { SQL_CONVERSATIONS_PRO } from '../services/conversationsPro.js';
 import bcrypt from 'bcryptjs';
 import { sequelize } from '../../config/database.js';
 import { config } from '../../config.js';
@@ -457,6 +458,12 @@ async function initAllTables() {
         `ALTER TABLE "friends" ADD COLUMN IF NOT EXISTS "precieux_user" BOOLEAN DEFAULT false;`,
         `ALTER TABLE "friends" ADD COLUMN IF NOT EXISTS "precieux_friend" BOOLEAN DEFAULT false;`
       ]
+    },
+    {
+      // Messagerie des professionnels : une discussion par client et par établissement
+      name: 'conversations_pro',
+      sql: SQL_CONVERSATIONS_PRO,
+      indexes: [`CREATE INDEX IF NOT EXISTS idx_cp_client ON "conversations_pro" ("client_numero_h");`]
     },
     {
       // Galerie souvenirs : n'appartient qu'aux deux amis précieux
