@@ -394,7 +394,7 @@ export default function PaymentModal({
                 <span className="text-5xl">✅</span>
               </div>
               <h3 className="text-2xl font-bold text-emerald-600 mb-2">{tr("Paiement réussi !")}</h3>
-              <p className="text-sm text-gray-500 mb-1">{tr("Votre accès a été activé avec succès.")}</p>
+              <p className="text-sm text-gray-500 mb-1">{purpose === "paiement_pro" ? tr("L'établissement a reçu votre paiement.") : tr("Votre accès a été activé avec succès.")}</p>
               <p className="text-xs text-gray-400 font-mono mt-1 mb-7">{txRef}</p>
               <button
                 onClick={onClose}

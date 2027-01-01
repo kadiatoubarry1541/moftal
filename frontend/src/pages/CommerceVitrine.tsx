@@ -8,6 +8,8 @@ import LogoEtablissement from "../components/LogoEtablissement";
 import { CouverturePhotoSite, GalerieVitrine } from "../components/PhotosVitrine";
 import { usePhotosSite } from "../utils/photosSite";
 import EcrireAuSite from "../components/EcrireAuSite";
+import { PayerCommande } from "../components/PayerEtablissement";
+import { lirePanier, ecrirePanier } from "../utils/panierSite";
 import { useTraduction } from "../i18n/traduction";
 import type { EtablissementPublic } from "../types/vitrine";
 import type { AvisCommerce, Produit } from "../types/commerce";
@@ -61,7 +63,8 @@ export default function CommerceVitrine() {
   const [activeCategory, setActiveCategory] = useState("Tous");
   const [search, setSearch]       = useState("");
   const [, setMobileMenuOpen] = useState(false);
-  const [cartItems, setCartItems] = useState<{ product: Produit; qty: number }[]>([]);
+  const [cartItems, setCartItems] = useState<{ product: Produit; qty: number }[]>(() => lirePanier(tenantCode, []));
+  useEffect(() => { ecrirePanier(tenantCode, cartItems); }, [tenantCode, cartItems]);
   const [showCart, setShowCart]   = useState(false);
   const [reviews, setReviews]     = useState<AvisCommerce[]>([]);
   const [reviewStats, setReviewStats] = useState<{ moyenne: number; total: number }>({ moyenne: 0, total: 0 });
@@ -525,10 +528,14 @@ export default function CommerceVitrine() {
                   <span style={{ fontWeight: 600, color: "#64748b" }}>{tr("Total estimé")}</span>
                   <span style={{ fontWeight: 800, fontSize: 18, color: AMBER }}>{fmtMoney(cartTotal)}</span>
                 </div>
+                <PayerCommande tenantCode={tenantCode!} nomEtablissement={store.name} couleur={AMBER} total={cartTotal}
+                  articles={cartItems.map(i => ({ id: i.product.id, quantite: i.qty }))} onPaye={() => setCartItems([])}
+                  style={{ width: "100%", padding: "14px", background: AMBER, color: "white", border: "none", borderRadius: 12, cursor: "pointer", fontWeight: 700, fontSize: 15 }}>
                 <EcrireAuSite tenantCode={tenantCode!} nomEtablissement={store.name} couleur={AMBER} objet="Commande" messageInitial={messageBoutique}
                   style={{ width: "100%", padding: "14px", background: AMBER, color: "white", border: "none", borderRadius: 12, cursor: "pointer", fontWeight: 700, fontSize: 15 }}>
                   {tr("🛒 Envoyer ma commande à la boutique")}
                 </EcrireAuSite>
+                </PayerCommande>
                 <button onClick={() => setCartItems([])} style={{ width: "100%", marginTop: 8, padding: "10px", background: "none", border: "1px solid #e2e8f0", borderRadius: 12, cursor: "pointer", fontSize: 13, color: "#94a3b8" }}>
                   {tr("Vider le panier")}
                 </button>

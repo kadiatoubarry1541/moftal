@@ -25,6 +25,7 @@ import { cheminVitrineDepuisGestion, lireRetourGestion, ecrireRetourGestion } fr
 import { InvitationInstallerMoftal, AvertissementDoubleInstallation } from "./components/InstallAppButton";
 import { LangButton } from "./components/LangButton";
 import BoutonRendezVous from "./components/BoutonRendezVous";
+import { PayerService } from "./components/PayerEtablissement";
 import { useLienSite } from "./utils/liensEtablissement";
 import { useTraduction } from "./i18n/traduction";
 
@@ -363,14 +364,16 @@ function App() {
   const [panneauProOuvert, setPanneauProOuvert] = useState(false);
   useEffect(() => { setPanneauProOuvert(false); }, [pathname]);
   // Notification « Nouveau message du site » (?demandes=1) : l'Espace Pro s'ouvre sur les messages
-  const [panneauVue, setPanneauVue] = useState<"messages" | undefined>(undefined);
+  const [panneauVue, setPanneauVue] = useState<"messages" | "paiements" | undefined>(undefined);
   useEffect(() => {
     const params = new URLSearchParams(location.search);
-    if (params.get("demandes") !== "1" || !/^\/gestion-[^/]+\/[^/]+/.test(pathname)) return;
+    const vue = params.get("paiements") === "1" ? "paiements" : params.get("demandes") === "1" ? "messages" : null;
+    if (!vue || !/^\/gestion-[^/]+\/[^/]+/.test(pathname)) return;
     params.delete("demandes");
+    params.delete("paiements");
     const q = params.toString();
     navigate(pathname + (q ? `?${q}` : ""), { replace: true });
-    setPanneauVue("messages");
+    setPanneauVue(vue);
     setPanneauProOuvert(true);
   }, [pathname, location.search, navigate]);
   // Dans l'espace du pro : icône d'onglet et titre à son nom, pas ceux de Moftal
@@ -713,7 +716,8 @@ function App() {
           court (pas de grand vide à traverser en scrollant pour l'atteindre). */}
       {/* Sites publics : un seul bouton « Langue », en haut à droite */}
       {isVitrineMode && (
-        <div style={{ display: "flex", justifyContent: "flex-end", alignItems: "center", gap: 10, padding: "6px 28px 6px 12px", background: "white", borderBottom: "1px solid #f1f5f9" }}>
+        <div style={{ display: "flex", justifyContent: "flex-end", alignItems: "center", flexWrap: "wrap", gap: 8, padding: "6px 28px 6px 12px", background: "white", borderBottom: "1px solid #f1f5f9" }}>
+          <PayerService tenantCode={pathname.split("/")[2] || ""} />
           <BoutonRendezVous tenantCode={pathname.split("/")[2] || ""} />
           <LangButton />
         </div>

@@ -19,6 +19,7 @@ import AdminCreerComptePro from "../components/AdminCreerComptePro";
 import AdminEchecsSynchro from "../components/AdminEchecsSynchro";
 import { isSuperAdmin7, isSubAdmin0 } from "../utils/auth";
 import { CommandesRecues, MessagesTousLesSites } from "../components/CommanderProduit";
+import { QrMoftal } from "../components/LiensEtablissement";
 import type { UserData } from "../utils/auth";
 import type { ResponsablePage } from "../utils/adminApi";
 import AdminResponsables from "../components/AdminResponsables";
@@ -2644,6 +2645,7 @@ export default function AdminDashboard() {
           {adminSection === "tools" && (
             <div className="space-y-4">
               <h2 className="text-xl font-bold text-gray-800">{tr("🔧 Outils d'administration")}</h2>
+              <QrMoftal />
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                 <button onClick={() => navigate("/admin/badges")} className="bg-blue-50 hover:bg-blue-100 border border-blue-200 rounded-xl p-5 text-left transition-colors">
                   <div className="text-2xl mb-2">🎖️</div>

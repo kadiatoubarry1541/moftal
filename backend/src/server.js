@@ -48,6 +48,7 @@ import stateProductsRoutes from './routes/stateProducts.js';
 import userStoriesRoutes from './routes/userStories.js';
 import professionalRoutes from './routes/professionals.js';
 import liensRoutes from './routes/liens.js';
+import paiementProRoutes from './routes/paiementPro.js';
 import invitationsProRoutes from './routes/invitationsPro.js';
 import proVitrineRoutes from './routes/pro-vitrine.js';
 import proMembersRoutes from './routes/pro-members.js';
@@ -579,6 +580,7 @@ app.use('/api/location-children', locationChildrenRoutes);
 app.use('/api/withdrawal-requests', withdrawalRequestsRoutes);
 app.use('/api/djomy', djomyPaymentRoutes);
 app.use('/api/moftal-pay', moftalPayRoutes);
+app.use('/api/paiement-pro', paiementProRoutes); // payer un établissement depuis son site
 app.use('/api/racines', racinesRoutes);
 app.use('/api/zakat', zakatRoutes);
 app.use('/api/reseaux-admin', reseauxAdminRoutes);

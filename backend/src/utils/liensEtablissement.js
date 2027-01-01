@@ -8,35 +8,37 @@
 import { randomInt } from 'node:crypto';
 import { sequelize } from '../config/database.js';
 
-// Type en base → mot du lien, page du site public, page de la gestion
+// Type en base → mot du lien, page du site public, page de la gestion.
+// paiement : 'commande' = on paie en commandant ; 'service' = un client déjà connu
+// paie le montant convenu ; null = pas de paiement (mosquée, ONG : dons remis directement)
 export const SECTEURS = {
-  clinic:          { mot: 'clinique',     vitrine: 'clinique',          gestion: 'gestion-clinique',     rendezVous: true },
-  health_worker:   { mot: 'medecin',      vitrine: 'clinique',          gestion: 'gestion-clinique',     rendezVous: true },
-  school:          { mot: 'ecole',        vitrine: 'ecole',             gestion: 'gestion-ecole',        rendezVous: true },
-  madrasa:         { mot: 'madrasa',      vitrine: 'madrasa',           gestion: 'gestion-madrasa',      rendezVous: true },
-  mosque:          { mot: 'mosquee',      vitrine: 'mosquee',           gestion: 'gestion-mosquee',      rendezVous: false },
-  imam:            { mot: 'imam',         vitrine: 'imam',              gestion: 'gestion-imam',         rendezVous: false },
-  reseau:          { mot: 'association',  vitrine: 'reseau-vitrine',    gestion: 'gestion-reseau',       rendezVous: false },
-  ngo:             { mot: 'ong',          vitrine: 'ngo',               gestion: 'gestion-ngo',          rendezVous: false },
-  enterprise:      { mot: 'entreprise',   vitrine: 'entreprise',        gestion: 'gestion-entreprise',   rendezVous: true },
-  scientist:       { mot: 'scientifique', vitrine: 'scientifique',      gestion: 'gestion-scientifique', rendezVous: true },
-  journalist:      { mot: 'journaliste',  vitrine: 'journaliste',       gestion: 'gestion-journaliste',  rendezVous: false },
-  security_agency: { mot: 'securite',     vitrine: 'securite',          gestion: 'gestion-securite',     rendezVous: true },
-  broker:          { mot: 'immobilier',   vitrine: 'immobilier',        gestion: 'gestion-immobilier',   rendezVous: true },
-  immobilier:      { mot: 'immobilier',   vitrine: 'immobilier',        gestion: 'gestion-immobilier',   rendezVous: true },
-  mairie:          { mot: 'mairie',       vitrine: 'mairie',            gestion: 'gestion-mairie',       rendezVous: true },
-  beauty:          { mot: 'beaute',       vitrine: 'beaute-vitrine',    gestion: 'gestion-beauty',       rendezVous: true },
-  artisan:         { mot: 'artisan',      vitrine: 'artisan',           gestion: 'gestion-artisan',      rendezVous: true },
-  lawyer:          { mot: 'avocat',       vitrine: 'juridique-vitrine', gestion: 'gestion-juridique',    rendezVous: true },
-  legal_advisor:   { mot: 'juriste',      vitrine: 'juridique-vitrine', gestion: 'gestion-juridique',    rendezVous: true },
+  clinic:          { mot: 'clinique',     vitrine: 'clinique',          gestion: 'gestion-clinique',     rendezVous: true, paiement: 'service' },
+  health_worker:   { mot: 'medecin',      vitrine: 'clinique',          gestion: 'gestion-clinique',     rendezVous: true, paiement: 'service' },
+  school:          { mot: 'ecole',        vitrine: 'ecole',             gestion: 'gestion-ecole',        rendezVous: true, paiement: 'service' },
+  madrasa:         { mot: 'madrasa',      vitrine: 'madrasa',           gestion: 'gestion-madrasa',      rendezVous: true, paiement: 'service' },
+  mosque:          { mot: 'mosquee',      vitrine: 'mosquee',           gestion: 'gestion-mosquee',      rendezVous: false, paiement: null },
+  imam:            { mot: 'imam',         vitrine: 'imam',              gestion: 'gestion-imam',         rendezVous: false, paiement: null },
+  reseau:          { mot: 'association',  vitrine: 'reseau-vitrine',    gestion: 'gestion-reseau',       rendezVous: false, paiement: null },
+  ngo:             { mot: 'ong',          vitrine: 'ngo',               gestion: 'gestion-ngo',          rendezVous: false, paiement: null },
+  enterprise:      { mot: 'entreprise',   vitrine: 'entreprise',        gestion: 'gestion-entreprise',   rendezVous: true, paiement: 'service' },
+  scientist:       { mot: 'scientifique', vitrine: 'scientifique',      gestion: 'gestion-scientifique', rendezVous: true, paiement: 'service' },
+  journalist:      { mot: 'journaliste',  vitrine: 'journaliste',       gestion: 'gestion-journaliste',  rendezVous: false, paiement: 'service' },
+  security_agency: { mot: 'securite',     vitrine: 'securite',          gestion: 'gestion-securite',     rendezVous: true, paiement: 'service' },
+  broker:          { mot: 'immobilier',   vitrine: 'immobilier',        gestion: 'gestion-immobilier',   rendezVous: true, paiement: 'service' },
+  immobilier:      { mot: 'immobilier',   vitrine: 'immobilier',        gestion: 'gestion-immobilier',   rendezVous: true, paiement: 'service' },
+  mairie:          { mot: 'mairie',       vitrine: 'mairie',            gestion: 'gestion-mairie',       rendezVous: true, paiement: 'service' },
+  beauty:          { mot: 'beaute',       vitrine: 'beaute-vitrine',    gestion: 'gestion-beauty',       rendezVous: true, paiement: 'service' },
+  artisan:         { mot: 'artisan',      vitrine: 'artisan',           gestion: 'gestion-artisan',      rendezVous: true, paiement: 'service' },
+  lawyer:          { mot: 'avocat',       vitrine: 'juridique-vitrine', gestion: 'gestion-juridique',    rendezVous: true, paiement: 'service' },
+  legal_advisor:   { mot: 'juriste',      vitrine: 'juridique-vitrine', gestion: 'gestion-juridique',    rendezVous: true, paiement: 'service' },
   // Ici les clients commandent ou réservent : pas de rendez-vous
-  commerce:        { mot: 'commerce',     vitrine: 'commerce',          gestion: 'gestion-commerce',     rendezVous: false },
-  supplier:        { mot: 'fournisseur',  vitrine: 'fournisseur',       gestion: 'gestion-fournisseur',  rendezVous: false },
-  vendor:          { mot: 'vendeur',      vitrine: 'vendeur',           gestion: 'gestion-vendeur',      rendezVous: false },
-  retailer:        { mot: 'vendeur',      vitrine: 'vendeur',           gestion: 'gestion-vendeur',      rendezVous: false },
-  producer:        { mot: 'producteur',   vitrine: 'producteur',        gestion: 'gestion-producer',     rendezVous: false },
-  restaurant:      { mot: 'restaurant',   vitrine: 'restaurant',        gestion: 'gestion-restaurant',   rendezVous: false },
-  transport:       { mot: 'transport',    vitrine: 'transport',         gestion: 'gestion-transport',    rendezVous: false },
+  commerce:        { mot: 'commerce',     vitrine: 'commerce',          gestion: 'gestion-commerce',     rendezVous: false, paiement: 'commande' },
+  supplier:        { mot: 'fournisseur',  vitrine: 'fournisseur',       gestion: 'gestion-fournisseur',  rendezVous: false, paiement: 'commande' },
+  vendor:          { mot: 'vendeur',      vitrine: 'vendeur',           gestion: 'gestion-vendeur',      rendezVous: false, paiement: 'commande' },
+  retailer:        { mot: 'vendeur',      vitrine: 'vendeur',           gestion: 'gestion-vendeur',      rendezVous: false, paiement: 'commande' },
+  producer:        { mot: 'producteur',   vitrine: 'producteur',        gestion: 'gestion-producer',     rendezVous: false, paiement: 'commande' },
+  restaurant:      { mot: 'restaurant',   vitrine: 'restaurant',        gestion: 'gestion-restaurant',   rendezVous: false, paiement: 'commande' },
+  transport:       { mot: 'transport',    vitrine: 'transport',         gestion: 'gestion-transport',    rendezVous: false, paiement: 'service' },
 };
 
 /** « Clinique Espoir & Santé » → « cliniqueespoirsante » */

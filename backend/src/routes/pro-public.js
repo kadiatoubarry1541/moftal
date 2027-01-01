@@ -419,7 +419,7 @@ router.post('/school/:tenantCode/enroll-request', async (req, res) => {
 // Les prix viennent toujours du menu en base, jamais de l'écran du client.
 const TYPES_SERVICE_SITE = ['emporter', 'livraison', 'sur_place'];
 let colonnesCommandeSite = null;
-const preparerColonnesCommandeSite = () => (colonnesCommandeSite ||= sequelize.query(`
+export const preparerColonnesCommandeSite = () => (colonnesCommandeSite ||= sequelize.query(`
   ALTER TABLE resto_orders ADD COLUMN IF NOT EXISTS client_nom VARCHAR(255);
   ALTER TABLE resto_orders ADD COLUMN IF NOT EXISTS client_telephone VARCHAR(50);
   ALTER TABLE resto_orders ADD COLUMN IF NOT EXISTS adresse_livraison TEXT;

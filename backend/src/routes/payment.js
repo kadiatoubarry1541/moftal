@@ -23,6 +23,9 @@ import { compteMoftalPayPro } from '../utils/compteMoftalPayPro.js';
 import { finAbonnementPaye, DUREES_IA, DUREES_INFO, DUREES_GALERIE, DUREES_RECI } from '../utils/finAbonnement.js';
 import { assurerGestion } from '../utils/creerGestion.js';
 import { toutOuRien, apresEnregistrement } from '../utils/transactionCommune.js';
+import { montantPaiementPro, crediterPaiementPro } from '../utils/paiementsPro.js';
+import { SECTEURS } from '../utils/liensEtablissement.js';
+import { notifierMembreEtablissement, notifierUtilisateur } from '../utils/notificationsEtablissement.js';
 import { enregistrerErreur } from '../services/journalErreurs.js';
 import { elevesLiesEcole } from './school-management.js';
 import { elevesLiesMadrasa } from './madrasa-management.js';
@@ -702,8 +705,23 @@ export async function computeAmountForPurpose(purpose, relatedId, user) {
     amount = Math.round(Number(don.amount));
   }
 
+  // Client → établissement : paiement préparé par /api/paiement-pro (montant enregistré)
+  if (purpose === 'paiement_pro') return montantPaiementPro(relatedId, user?.numeroH);
+
   if (!amount || !purpose) return { error: 'Montant et objet requis' };
   return { amount };
+}
+
+async function commandeRestaurantPayee(p) {
+  const { preparerColonnesCommandeSite } = await import('./pro-public.js');
+  await preparerColonnesCommandeSite();
+  await sequelize.query(
+    `INSERT INTO resto_orders (tenant_code, items, total, type_service, type_paiement, notes, statut, client_nom, client_telephone, adresse_livraison, source)
+     VALUES (:code, CAST(:items AS JSONB), :total, :service, 'moftal_pay', :notes, 'nouvelle', :nom, :tel, :adresse, 'site')`,
+    { replacements: {
+      code: p.tenant_code, items: JSON.stringify(p.articles.map(({ nom, prix, quantite }) => ({ nom, prix, quantite }))), total: p.montant,
+      service: p.mode_service || 'emporter', notes: ['Déjà payé (Moftal Pay)', p.motif].filter(Boolean).join(' — '), nom: p.nom, tel: p.telephone, adresse: p.adresse,
+    } });
 }
 
 /** Marque posée en même temps que l'encaissement, effacée en même temps que le déblocage. */
@@ -1164,6 +1182,21 @@ export async function handlePostPayment(payment) {
         // Encaissé sans compte à créditer : à traiter par l'admin (jamais oublié)
         throw new Error(`Dépôt wallet_depot_pro sans compte Moftal Pay Pro pour ${payment.payerNumeroH}`);
       }
+    }
+
+    // ── Client → établissement (site vitrine) : 100 % sur son Moftal Pay Pro,
+    // la commission de 1 % est prise au retrait ─────────────────────────
+    if (payment.purpose === 'paiement_pro') {
+      const { paiement: p, compte } = await crediterPaiementPro(payment);
+      const somme = `${Number(p.montant).toLocaleString('fr-FR')} GNF`;
+      const detail = p.genre === 'commande' ? p.articles.map((a) => `${a.nom} ×${a.quantite}`).join(', ') : p.motif;
+      // Plats payés : la commande arrive aussi en cuisine, comme celles du site
+      if (compte.type === 'restaurant') await commandeRestaurantPayee(p);
+      apresEnregistrement(async () => {
+        await notifierMembreEtablissement(p.tenant_code, compte.ownerNumeroH, 'commande', `${p.nom} a payé ${somme} — ${detail}`,
+          { titre: '💰 Paiement reçu', url: `/${SECTEURS[compte.type].gestion}/${p.tenant_code}?paiements=1` });
+        await notifierUtilisateur(p.payeur, 'paiement', `Vous avez payé ${somme} à ${compte.name} — ${detail}. Reçu : ${payment.txRef}`, { titre: '✅ Paiement réussi' });
+      });
     }
 
     // ── Don « Développement » payé : il compte désormais dans les totaux ──

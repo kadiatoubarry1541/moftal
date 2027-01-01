@@ -7,6 +7,7 @@ import ParametresEspacePro from "./ParametresEspacePro";
 import PhotosSite from "./ecole/PhotosSite";
 import CoordonneesSite from "./CoordonneesSite";
 import LiensEtablissement from "./LiensEtablissement";
+import PaiementsRecus from "./PaiementsRecus";
 import { TenantCodeCard } from "./GestionBrand";
 import ParametreLangue from "./ParametreLangue";
 import { useTraduction } from "../i18n/traduction";
@@ -76,7 +77,7 @@ function MessagesDuSite({ tenantCode, onRetour, onNombre }: { tenantCode: string
   );
 }
 
-export default function PanneauEspacePro({ tenantCode, onClose, vueInitiale }: { tenantCode: string; onClose: () => void; vueInitiale?: "messages" }) {
+export default function PanneauEspacePro({ tenantCode, onClose, vueInitiale }: { tenantCode: string; onClose: () => void; vueInitiale?: "messages" | "paiements" }) {
   const navigate = useNavigate();
   const { tr } = useTraduction();
   const { pathname } = useLocation();
@@ -87,6 +88,7 @@ export default function PanneauEspacePro({ tenantCode, onClose, vueInitiale }: {
   const [voirPhotos, setVoirPhotos] = useState(false);
   const [voirCoordonnees, setVoirCoordonnees] = useState(false);
   const [voirLiens, setVoirLiens] = useState(false);
+  const [voirPaiements, setVoirPaiements] = useState(vueInitiale === "paiements");
   const [nouveauxMessages, setNouveauxMessages] = useState(0);
   // Nombre de messages du site non traités, sur le bouton
   useEffect(() => {
@@ -234,6 +236,11 @@ export default function PanneauEspacePro({ tenantCode, onClose, vueInitiale }: {
 
             {voirMessages ? (
               <MessagesDuSite tenantCode={tenantCode} onRetour={() => setVoirMessages(false)} onNombre={setNouveauxMessages} />
+            ) : voirPaiements ? (
+              <div>
+                <button onClick={() => setVoirPaiements(false)} style={{ background: "none", border: "none", padding: "0 0 10px", cursor: "pointer", fontSize: 13, color: "#475569", fontWeight: 700 }}>‹ {tr("Retour")}</button>
+                <PaiementsRecus tenantCode={tenantCode} couleur={info?.color || "#1a8f1a"} />
+              </div>
             ) : voirLiens ? (
               <div>
                 <button onClick={() => setVoirLiens(false)} style={{ background: "none", border: "none", padding: "0 0 10px", cursor: "pointer", fontSize: 13, color: "#475569", fontWeight: 700 }}>‹ {tr("Retour")}</button>
@@ -252,6 +259,7 @@ export default function PanneauEspacePro({ tenantCode, onClose, vueInitiale }: {
                   lienSite={info?.vitrinePath ? `/${info.vitrinePath}/${tenantCode}` : undefined} />
               </div>
             ) : (<>
+            {bouton(tr("💰  Paiements et commandes reçus"), () => setVoirPaiements(true), { background: "#f0fdf4", color: "#166534", border: "1.5px solid #86efac", marginBottom: 8 })}
             {bouton(tr("🔗  Mes liens et mon QR code"), () => setVoirLiens(true), { background: "#eff6ff", color: "#1d4ed8", border: "1.5px solid #bfdbfe", marginBottom: 8 })}
             {bouton(tr("📍  Coordonnées du site"), () => setVoirCoordonnees(true), { background: "#f0fdf4", color: "#166534", border: "1.5px solid #bbf7d0", marginBottom: 8 })}
             {bouton(tr("🖼️  Photos du site"), () => setVoirPhotos(true), { background: "#fff7ed", color: "#c2410c", border: "1.5px solid #fed7aa", marginBottom: 8 })}

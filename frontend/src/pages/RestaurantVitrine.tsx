@@ -7,6 +7,8 @@ import { getPhotoUrl } from "../utils/auth";
 import ProPublicationsWidget from "../components/ProPublicationsWidget";
 import LogoEtablissement from "../components/LogoEtablissement";
 import { CouverturePhotoSite, GalerieVitrine } from "../components/PhotosVitrine";
+import { PayerCommande } from "../components/PayerEtablissement";
+import { lirePanier, ecrirePanier } from "../utils/panierSite";
 import { usePhotosSite } from "../utils/photosSite";
 import { useTraduction } from "../i18n/traduction";
 import type { EtablissementPublic, DonneesVitrine, PlatVitrine } from "../types/vitrine";
@@ -38,7 +40,8 @@ export default function RestaurantVitrine() {
   const [activeCat, setActiveCat] = useState("Tous");
   const [search, setSearch]    = useState("");
   // Commande en ligne : envoyée directement au restaurant (sa gestion), jamais ailleurs
-  const [panier, setPanier]    = useState<Record<number, number>>({});
+  const [panier, setPanier]    = useState<Record<number, number>>(() => lirePanier(tenantCode, {}));
+  useEffect(() => { ecrirePanier(tenantCode, panier); }, [tenantCode, panier]);
   const [commandeOuverte, setCommandeOuverte] = useState(false);
   const [client, setClient]    = useState({ nom: "", telephone: "", type_service: "emporter", adresse: "", notes: "" });
   const [envoi, setEnvoi]      = useState(false);
@@ -400,10 +403,17 @@ export default function RestaurantVitrine() {
               </div>
 
               {erreurCommande && <p style={{ color: "#b91c1c", fontSize: 13, fontWeight: 600, margin: "12px 0 0" }}>{erreurCommande}</p>}
+              {/* On paie pour valider ; sur place, on paie au restaurant */}
+              <PayerCommande tenantCode={client.type_service === "sur_place" ? "" : tenantCode!} nomEtablissement={resto.name} couleur={RED} total={totalPanier}
+                articles={lignesPanier.map(l => ({ id: l.id, quantite: l.quantite }))}
+                client={{ nom: client.nom, telephone: client.telephone, adresse: client.adresse, motif: client.notes, mode: client.type_service }}
+                onPaye={() => setPanier({})}
+                style={{ width: "100%", marginTop: 14, padding: 14, background: RED, color: "white", border: "none", borderRadius: 12, fontWeight: 800, fontSize: 15, cursor: "pointer" }}>
               <button onClick={envoyerCommande} disabled={envoi || lignesPanier.length === 0}
                 style={{ width: "100%", marginTop: 14, padding: 14, background: RED, color: "white", border: "none", borderRadius: 12, fontWeight: 800, fontSize: 15, cursor: "pointer", opacity: envoi || lignesPanier.length === 0 ? 0.6 : 1 }}>
                 {envoi ? tr("⏳ Envoi…") : tr("Envoyer la commande au restaurant")}
               </button>
+              </PayerCommande>
             </>)}
           </div>
         </div>
