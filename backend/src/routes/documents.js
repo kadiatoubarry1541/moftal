@@ -419,30 +419,20 @@ async function isStateAgent(numeroH) {
 
 // Fonction helper pour vérifier les permissions d'un agent
 async function checkAgentPermission(numeroH, action, documentType = null) {
-  const whereClause = {
-    numeroH,
-    isActive: true,
-    [Op.or]: [
-      { expiresAt: null },
-      { expiresAt: { [Op.gt]: new Date() } }
-    ]
-  };
-
-  // Rechercher les permissions (globale ou spécifique au type)
+  // Deux conditions ensemble (Op.and) : avant, la deuxième effaçait la première et
+  // un agent gardait ses droits après la date de fin
   const permissions = await DocumentPermission.findAll({
     where: {
-      ...whereClause,
-      [Op.or]: documentType 
-        ? [
-            { documentType: null }, // Permission globale
-            { documentType } // Permission spécifique
-          ]
-        : [
-            { documentType: null } // Permission globale uniquement
-          ]
+      numeroH,
+      isActive: true,
+      [Op.and]: [
+        { [Op.or]: [{ expiresAt: null }, { expiresAt: { [Op.gt]: new Date() } }] },
+        // Permission globale (sans type), ou pour ce type de document
+        documentType ? { [Op.or]: [{ documentType: null }, { documentType }] } : { documentType: null },
+      ],
     }
   });
-  
+
   if (permissions.length === 0) return false;
   
   // Vérifier si au moins une permission autorise l'action

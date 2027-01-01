@@ -599,7 +599,6 @@ const pul: Record<string, string> = {
   "PDF trop lourd (25 Mo maximum).": "PDF ina teddi (25 Mo ɓuri).",
   "PNG, JPG ou SVG · appliqué partout dans votre gestion": "PNG, JPG walla SVG · huutoraa e jiiloondiral maa fof",
   "Paiement enregistré": "Njoɓdi danndaama",
-  "Paiement non confirmé. Réessayez si besoin.": "Njoɓdi teeŋtinaaka. Fuɗɗito si ina waɗɗii.",
   "Paiement refusé ou annulé. Vous pouvez réessayer.": "Njoɓdi salaama walla haaytaama. Ina waawi fuɗɗitaade.",
   "Paiement réussi !": "Njoɓdi moƴƴii !",
   "Paramètres": "Teelte",

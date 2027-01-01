@@ -43,7 +43,9 @@ router.post('/mark-read/:id', authenticate, async (req, res) => {
 // POST /api/notifications/send-message - Envoyer un message direct à un membre
 router.post('/send-message', authenticate, async (req, res) => {
   try {
-    const { recipientNumeroH, title, message } = req.body;
+    const { recipientNumeroH } = req.body;
+    const title = String(req.body?.title || '').trim().slice(0, 100);
+    const message = String(req.body?.message || '').trim().slice(0, 5000);
     if (!recipientNumeroH || !message) {
       return res.status(400).json({ success: false, message: 'Destinataire et message requis.' });
     }
@@ -56,9 +58,12 @@ router.post('/send-message', authenticate, async (req, res) => {
     await Notification.createNotification({
       recipientNumeroH: recipient.numeroH,
       type: 'direct_message',
-      title: title || `Message de ${senderName}`,
-      message,
-      relatedId: sender.numeroH
+      // Le nom de l'expéditeur est toujours affiché : avant, un membre pouvait choisir
+      // un titre comme « Moftal — votre compte » et se faire passer pour l'administration
+      title: `Message de ${senderName}${title ? ` : ${title}` : ''}`,
+      message
+      // (pas de relatedId : la colonne attend un identifiant technique, le NuméroH y
+      // faisait échouer chaque envoi)
     });
     res.json({ success: true, message: 'Message envoyé.' });
   } catch (error) {

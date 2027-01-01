@@ -479,6 +479,20 @@ const limiteurCompte = rateLimit({
   message: { success: false, message: 'Trop d\'essais de connexion pour ce compte. Réessayez dans une heure, ou utilisez « Mot de passe oublié ».' }
 });
 app.post('/api/auth/login', limiteurConnexion, limiteurCompte);
+// Formulaires des sites vitrines ouverts sans compte (commande, demande, avis) : 20 envois
+// par quart d'heure, par visiteur et par établissement. Avant, 500 fausses commandes
+// pouvaient partir d'un seul téléphone, chacune avec une notification au professionnel.
+const limiteurFormulaires = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: isDev ? 1000 : 20,
+  skip: (req) => req.method !== 'POST',
+  keyGenerator: (req) => `formulaire:${cleLimite(req)}:${req.path.toLowerCase()}`,
+  validate: validationLimite,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { success: false, message: 'Trop d\'envois. Réessayez dans 15 minutes.' }
+});
+app.use(['/api/pro-public', '/api/commerce-public', '/api/clinic-public'], limiteurFormulaires);
 // Anti-robot (Cloudflare Turnstile) : création de compte et code « mot de passe oublié »
 app.post(['/api/auth/register', '/api/auth/register-quick', '/api/auth/forgot-password/verify'], verifierAntiRobot);
 app.use('/api/auth', authRoutes);

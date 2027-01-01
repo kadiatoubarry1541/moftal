@@ -49,7 +49,7 @@ async function testComplet() {
     // 2. Test de l'admin
     console.log('2️⃣ TEST DU COMPTE ADMIN');
     console.log('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
-    const adminEmail = 'kadiatou1541.kb@gmail.com';
+    const adminEmail = (process.env.ADMIN_EMAIL || '');
     const adminPassword = process.env.ADMIN_PASSWORD || '';
 if (!adminPassword) { console.error('❌ Mot de passe absent : lancez le script avec ADMIN_PASSWORD=… (jamais écrit dans le code).'); process.exit(1); }
     
@@ -122,7 +122,7 @@ if (!adminPassword) { console.error('❌ Mot de passe absent : lancez le script 
 
     if (adminExists && adminCanLogin) {
       console.log('✅ Connexion Admin: VOUS POUVEZ VOUS CONNECTER');
-      console.log('   Email: kadiatou1541.kb@gmail.com');
+      console.log('   Email: (celui de ADMIN_EMAIL)');
       console.log('   Mot de passe: (celui de ADMIN_PASSWORD)');
     } else if (adminExists) {
       console.log('⚠️ Connexion Admin: PROBLÈME (exécutez node scripts/createAdmin.js)');
