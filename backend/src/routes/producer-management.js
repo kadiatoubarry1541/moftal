@@ -7,7 +7,7 @@
 import { uneSeuleFois } from '../utils/uneSeuleFois.js';
 import { sortirDuStock } from '../utils/articlesVente.js';
 import express from 'express';
-import { suivreProduitsDansEchange } from '../services/syncEchange.js';
+import { suivreProduitsDansEchange, suivreStockDansEchange } from '../services/syncEchange.js';
 import { authenticate } from '../middleware/auth.js';
 import { sequelize } from '../config/database.js';
 import { enforceGestionAccess } from '../middleware/gestionAccessGuard.js';
@@ -19,6 +19,7 @@ import { ajouterRouteParametres } from '../utils/routeParametres.js';
 const router = express.Router();
 // Produits ajoutés ici → visibles aussi dans la page Échange
 router.use('/:tenantCode/products', suivreProduitsDansEchange('producer_products'));
+router.use(['/:tenantCode/orders', '/:tenantCode/lots'], suivreStockDansEchange('producer_products'));
 
 // Employés autorisés par le propriétaire (voir utils/accesEmployes.js)
 const verifyTenant = avecAccesEmployes(verifyTenantProprietaire);

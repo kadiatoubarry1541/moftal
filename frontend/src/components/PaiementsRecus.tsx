@@ -49,6 +49,7 @@ export default function PaiementsRecus({ chemin, couleur, discret = false }: { c
             <CarteCommande key={p.id} c={p} titre={p.nom}>
               {p.telephone && <div>📞 <a href={`tel:${p.telephone}`} style={{ color: "#1d4ed8" }}>{p.telephone}</a></div>}
               {p.statut === "livree" && <div>⏳ {tr("Le client doit encore confirmer : votre argent arrive ensuite.")}</div>}
+              {ouverte && p.articles.some(a => (a.sorti ?? 0) > 0) && <div>📊 {tr("Votre stock a déjà baissé : n'enregistrez pas cette vente une deuxième fois.")}</div>}
               {ouverte && <div>{livraison ? tr("🛵 Moftal vient la chercher.") : tr("🛍️ Le client vient la prendre avec son code.")}</div>}
               {ouverte && !livraison && (
                 <div style={{ display: "flex", gap: 8, marginTop: 6 }}>
