@@ -8,6 +8,7 @@ import { CouverturePhotoSite, GalerieVitrine } from "../components/PhotosVitrine
 import { usePhotosSite } from "../utils/photosSite";
 import EcrireAuSite from "../components/EcrireAuSite";
 import { useTraduction } from "../i18n/traduction";
+import { useEnteteEtablissement } from "../utils/entetePage";
 import type { EtablissementPublic, DonneesVitrine, EmployeVitrine, AnnonceVitrine } from "../types/vitrine";
 import BoutonRetour from "../components/BoutonRetour";
 import { libellesServices } from "../utils/libellesServices";
@@ -26,6 +27,7 @@ export default function EntrepriseVitrine() {
   const navigate = useNavigate();
   const { tr } = useTraduction();
   const [ent, setEnt]         = useState<EtablissementPublic | null>(null);
+  useEnteteEtablissement(ent?.name, ent?.description);
   const [data, setData]       = useState<DonneesVitrine<{ employees: EmployeVitrine[]; announcements: AnnonceVitrine[] }> | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError]     = useState<string | null>(null);

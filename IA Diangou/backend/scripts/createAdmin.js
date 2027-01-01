@@ -23,7 +23,8 @@ async function createAdmin() {
     await sequelize.sync({ alter: true });
     console.log('✅ Modèles synchronisés');
 
-    const adminEmail = 'kadiatou1541.kb@gmail.com';
+    const adminEmail = (process.env.ADMIN_EMAIL || '');
+if (!adminEmail) { console.error('❌ E-mail absent : lancez le script avec ADMIN_EMAIL=… (jamais écrit dans le code).'); process.exit(1); }
     const adminPassword = process.env.ADMIN_PASSWORD || '';
 if (!adminPassword) { console.error('❌ Mot de passe absent : lancez le script avec ADMIN_PASSWORD=… (jamais écrit dans le code).'); process.exit(1); }
     const adminNomComplet = 'Admin Diangou';
