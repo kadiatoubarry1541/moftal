@@ -50,9 +50,9 @@ export function lireDureeMedia(fichier: Blob): Promise<number> {
 export function libelleDuree(secondes: number): string {
   if (secondes >= 60 && secondes % 60 === 0) {
     const m = secondes / 60
-    return `${m} minute${m > 1 ? 's' : ''}`
+    return trHors(m > 1 ? '{n} minutes' : '{n} minute', { n: m })
   }
-  return `${secondes} secondes`
+  return trHors('{n} secondes', { n: secondes })
 }
 
 function limitePour(input: HTMLInputElement, fichier: File): number | null {

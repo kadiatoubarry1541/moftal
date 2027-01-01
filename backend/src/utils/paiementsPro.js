@@ -21,6 +21,8 @@ import { PLAFOND_COMPTE } from './reglesMoftalPay.js';
 import { toutOuRien, apresEnregistrement } from './transactionCommune.js';
 import { notifierMembreEtablissement, notifierUtilisateur } from './notificationsEtablissement.js';
 import { prevenirAdmins } from './prevenirAdmins.js';
+import { sortirDuStock } from './articlesVente.js';
+import { synchroniserStock } from '../services/syncEchange.js';
 
 const SELECT = sequelize.QueryTypes.SELECT;
 export const MONTANT_MIN = 1000;
@@ -96,6 +98,53 @@ const CATALOGUES = {
   producer:   { table: 'producer_products', prix: 'prix_unitaire', actif: 'is_active = true', stock: true },
   restaurant: { table: 'resto_dishes',      prix: 'prix',          actif: 'disponible = true', stock: false },
 };
+
+/** Ligne de gestion d'un article : { table, id }, ou null (plat de restaurant, vendeur de l'Échange sans stock suivi). */
+async function ligneDeStock(compte, idArticle) {
+  const c = CATALOGUES[compte.type];
+  if (!c?.stock || !compte.tenant_code) return null;
+  const echange = /^echange-([0-9a-f-]{36})$/i.exec(idArticle);
+  if (!echange) return { table: c.table, id: Number(idArticle) };
+  const [e] = await sequelize.query("SELECT to_jsonb(e)->>'source_gestion' AS source FROM exchange_products e WHERE id = :id", { replacements: { id: echange[1] }, type: SELECT });
+  const source = /^([a-z_]+):(\d+)$/.exec(e?.source || '');
+  return source?.[1] === c.table ? { table: c.table, id: Number(source[2]) } : null;
+}
+async function mouvementCommerce(table, code, id, delta, reason) {
+  if (table !== 'commerce_products') return;
+  // Table créée à la première ouverture de la gestion : absente, on ne bloque pas le paiement
+  const [{ t }] = await sequelize.query("SELECT to_regclass('commerce_stock_movements') AS t", { type: SELECT });
+  if (t) await sequelize.query('INSERT INTO commerce_stock_movements (tenant_code, product_id, delta, reason) VALUES (:code, :id, :delta, :reason)', { replacements: { code, id, delta, reason } });
+}
+
+/**
+ * Commande payée : les articles sortent du stock tout de suite, sinon le même
+ * dernier article était vendu à plusieurs clients. Ce qui est vraiment sorti est gardé
+ * sur chaque article (`sorti`), pour le rendre si Moftal annule avant l'enlèvement.
+ */
+async function sortirArticles(p, compte) {
+  const lignes = [];
+  for (const a of p.articles) lignes.push({ a, ligne: await ligneDeStock(compte, a.id) });
+  // Toujours dans le même ordre : deux commandes au même instant ne se bloquent pas
+  lignes.sort((x, y) => (x.ligne?.id || 0) - (y.ligne?.id || 0));
+  for (const { a, ligne } of lignes) {
+    if (!ligne) continue;
+    a.sorti = await sortirDuStock(ligne.table, { id: ligne.id, code: compte.tenant_code, quantite: a.quantite });
+    a.stock = ligne;
+    if (a.sorti) await mouvementCommerce(ligne.table, compte.tenant_code, ligne.id, -a.sorti, 'commande Moftal');
+  }
+  if (!lignes.some((l) => l.ligne)) return;
+  await sequelize.query('UPDATE paiements_pro SET articles = CAST(:articles AS JSONB) WHERE id = :id', { replacements: { id: p.id, articles: JSON.stringify(p.articles) } });
+  apresEnregistrement(() => synchroniserStock(CATALOGUES[compte.type].table, compte.tenant_code));
+}
+async function rendreArticles(p, compte) {
+  const tables = Object.values(CATALOGUES).filter((c) => c.stock).map((c) => c.table);
+  const rendus = p.articles.filter((a) => a.sorti > 0 && tables.includes(a.stock?.table)).sort((x, y) => x.stock.id - y.stock.id);
+  for (const { sorti, stock } of rendus) {
+    await sequelize.query(`UPDATE ${stock.table} SET stock = stock + :sorti WHERE id = :id AND tenant_code = :code`, { replacements: { sorti, id: stock.id, code: p.tenant_code } });
+    await mouvementCommerce(stock.table, p.tenant_code, stock.id, sorti, 'commande Moftal annulée');
+  }
+  if (rendus.length && compte) apresEnregistrement(() => synchroniserStock(rendus[0].stock.table, p.tenant_code));
+}
 
 /** Articles demandés avec le nom et le prix enregistrés par le pro. Renvoie { articles, total } ou { erreur }. */
 export async function chiffrerCommande(compte, demandes) {
@@ -203,6 +252,7 @@ export async function encaisserPaiementPro(payment) {
   const compte = await compteDe(p);
   if (!compte) throw new Error(`Établissement introuvable pour le paiement ${p.id}`);
   if (p.genre === 'service') await verserAuPro(p, compte);
+  else await sortirArticles(p, compte);
   return { paiement: p, compte };
 }
 
@@ -303,7 +353,13 @@ export async function remettreAvecCode(p, code) {
 
 /** La commande n'ira pas au bout : le client doit être remboursé par l'admin. */
 export async function commandeARembourser(id, raison, parMoftal) {
-  const r = await changerStatut(id, parMoftal ? EN_COURS : ['paye', 'prete'], 'a_rembourser', raison);
+  const r = await toutOuRien(sequelize, async () => {
+    const chezLePro = await changerStatut(id, ['paye', 'prete'], 'a_rembourser', raison);
+    // Annulée par Moftal avant l'enlèvement : les articles retournent en stock.
+    // « Pas disponible » dit par le pro : ils n'existent pas, le stock reste baissé.
+    if (chezLePro && parMoftal) await rendreArticles(chezLePro, await compteDe(chezLePro));
+    return chezLePro || (parMoftal ? changerStatut(id, ['recuperee', 'livree'], 'a_rembourser', raison) : null);
+  });
   if (!r) return false;
   const compte = await compteDe(r);
   await prevenirClient(r, '↩️ Remboursement', `Votre commande ${numeroCommande(r)} est annulée (${raison}). Moftal vous rembourse ${somme(r)}.`);

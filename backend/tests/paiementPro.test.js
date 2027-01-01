@@ -81,6 +81,10 @@ test('payer un établissement depuis son site', { skip: !process.env.TEST_DB && 
   const c = await payer(c2.id, 'TEST-PP-C');
   await Promise.all([a, b, a, c].map((p) => paiements.debloquerPaiement(p)));
   assert.equal(await solde('COM'), 0); // gardé par Moftal jusqu'à la livraison
+  // Commande payée : sortie du stock une seule fois, même payée deux fois
+  const stock = async () => Number((await sequelize.query('SELECT stock FROM commerce_products WHERE id = :id', { replacements: { id: riz.id }, type: sequelize.QueryTypes.SELECT }))[0].stock);
+  assert.equal(await stock(), 2); // 5 − 2 − 1
+  assert.equal((await appel('COM', { ...tel, articles: [{ id: riz.id, quantite: 3 }] })).statut, 409);
   // Un seul des deux paiements de la même commande est signalé à l'admin, peu importe lequel arrive d'abord
   const [[{ n }]] = await sequelize.query("SELECT COUNT(*)::int AS n FROM payments WHERE deblocage_erreur LIKE 'DOUBLE PAIEMENT%' AND tx_ref LIKE 'TEST-PP-%'");
   assert.equal(n, 1);
@@ -153,12 +157,21 @@ test('payer un établissement depuis son site', { skip: !process.env.TEST_DB && 
   assert.equal(await admin(l1, 'annuler', { raison: 'x' }), 409);
   assert.equal(await solde('COM'), 150000);
   moi = client;
+  // Annulée par Moftal avant l'enlèvement : l'article retourne en stock ; déjà partie : non
+  const avant = await stock();
+  const l0 = await preparer({ articles: [{ id: riz.id, quantite: 1 }] }, 'TEST-PP-J');
+  assert.equal(await stock(), avant - 1);
+  assert.equal(await admin(l0, 'annuler', { raison: 'Client injoignable' }), 200);
+  assert.equal(await stock(), avant);
+  await sequelize.query('UPDATE commerce_products SET stock = 10 WHERE id = :id', { replacements: { id: riz.id } });
+  moi = client;
   const trois = await appel('COM', { ...tel, mode: 'livraison', adresse: 'Ratoma', articles: [{ id: riz.id, quantite: 3 }] });
   assert.deepEqual([trois.montant, trois.fraisLivraison], [150000, 0]);
 
   // Pas disponible : rien pour le pro, remboursement à faire par l'admin
   moi = pro;
   assert.equal((await appel(`COM/recus/${c2.id}/indisponible`, {})).statut, 200);
+  assert.equal(await stock(), 10); // l'article n'existe pas chez le pro : rien n'est remis en stock
   assert.equal(await admin(c2.id, 'livree'), 409);
   assert.equal(await admin(c2.id, 'remboursee'), 200);
   assert.equal(await solde('COM'), 150000);

@@ -175,7 +175,7 @@ export default function AdminModeration() {
 
             {result && (
               <span className="text-sm text-gray-500">
-                {tr(result.scanned > 1 ? "{n} images" : "{n} image", { n: result.scanned })}{" "}{tr("analysée(s)")}{result.scanned > 1 ? "s" : ""} —{" "}
+                {tr(result.scanned > 1 ? "{n} images" : "{n} image", { n: result.scanned })}{" "}{tr(result.scanned > 1 ? "analysées" : "analysée")} —{" "}
                 <strong className={result.flaggedCount > 0 ? "text-red-600" : "text-green-600"}>
                   {tr(result.flaggedCount > 1 ? "{n} signalées" : "{n} signalée", { n: result.flaggedCount })}
                 </strong>
@@ -212,7 +212,7 @@ export default function AdminModeration() {
             <div className="text-5xl mb-3">✅</div>
             <h3 className="text-xl font-semibold text-green-800">{tr("Aucune image suspecte détectée")}</h3>
             <p className="text-green-600 mt-1 text-sm">
-              {tr(result.scanned > 1 ? "{n} images" : "{n} image", { n: result.scanned })}{" "}{tr("analysée(s)")}{result.scanned > 1 ? "s" : ""}{" "}{tr("— tout est conforme.")}
+              {tr(result.scanned > 1 ? "{n} images" : "{n} image", { n: result.scanned })}{" "}{tr(result.scanned > 1 ? "analysées" : "analysée")}{" "}{tr("— tout est conforme.")}
             </p>
           </div>
         )}
@@ -222,7 +222,7 @@ export default function AdminModeration() {
           <div className="space-y-4">
             <div className="flex items-center justify-between">
               <h2 className="text-lg font-semibold text-red-700">
-                🚨 {tr(visibleFlagged.length > 1 ? "{n} images" : "{n} image", { n: visibleFlagged.length })}{" "}{tr("inappropriée(s)")}{tr(visibleFlagged.length > 1 ? "{n} détectées" : "{n} détectée", { n: visibleFlagged.length > 1 ? "s" : "" })}
+                🚨 {tr(visibleFlagged.length > 1 ? "{n} images" : "{n} image", { n: visibleFlagged.length })}{" "}{tr(visibleFlagged.length > 1 ? "inappropriées détectées" : "inappropriée détectée")}
               </h2>
               <span className="text-xs text-gray-400">
                 {tr(deleted.size > 1 ? "{n} supprimées" : "{n} supprimée", { n: deleted.size })}
