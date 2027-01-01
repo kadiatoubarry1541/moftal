@@ -914,7 +914,7 @@ export default function HistoireHumanite({ estAbonne = true }: { estAbonne?: boo
               <h2 className="text-lg font-bold text-gray-800 flex flex-wrap items-center justify-center gap-x-2 gap-y-1">
                 📜 {t('recit.historical_heritage_title')}
                 <span className="text-sm font-normal bg-gray-100 text-gray-700 px-2 py-0.5 rounded-full">
-                  {periodes.length} {t('recit.generation_word')}{periodes.length > 1 ? 's' : ''}
+                  {periodes.length} {t(periodes.length > 1 ? 'recit.generation_words' : 'recit.generation_word')}
                 </span>
               </h2>
               <div className="flex-1 h-px bg-gray-300"></div>
@@ -981,7 +981,7 @@ export default function HistoireHumanite({ estAbonne = true }: { estAbonne?: boo
               {!estAbonne && <span className="text-xs bg-gray-100 text-gray-700 px-2 py-0.5 rounded-full font-semibold">🔒 {t('recit.subscription_required')}</span>}
               {!loading && (
                 <span className="text-sm font-normal bg-gray-100 text-black px-2 py-0.5 rounded-full">
-                  {filteredStories.length} {t('recit.story_word')}{filteredStories.length > 1 ? 's' : ''}
+                  {filteredStories.length} {t(filteredStories.length > 1 ? 'recit.story_words' : 'recit.story_word')}
                 </span>
               )}
             </h2>
@@ -1046,7 +1046,7 @@ export default function HistoireHumanite({ estAbonne = true }: { estAbonne?: boo
                     </div>
                     <div className="text-right flex-shrink-0">
                       <span className="text-xs bg-white/20 text-white px-2 py-1 rounded-full">
-                        📖 {Object.keys(author.bySection).length} {t('recit.section_word')}{Object.keys(author.bySection).length > 1 ? 's' : ''}
+                        📖 {Object.keys(author.bySection).length} {t(Object.keys(author.bySection).length > 1 ? 'recit.section_words' : 'recit.section_word')}
                       </span>
                     </div>
                   </div>

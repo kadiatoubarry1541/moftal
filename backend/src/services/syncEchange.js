@@ -155,6 +155,32 @@ export function suivreProduitsDansEchange(table) {
   };
 }
 
+/** Seul le stock a bougé (vente, achat, commande payée) : une requête suffit. */
+export async function synchroniserStock(table, tenantCode) {
+  if (!TABLES[table] || !tenantCode) return;
+  try {
+    await preparer();
+    await sequelize.query(
+      `UPDATE exchange_products e SET quantity = FLOOR(p.stock), is_available = p.stock > 0, updated_at = NOW()
+         FROM ${table} p
+        WHERE p.tenant_code = :code AND p.stock IS NOT NULL AND e.source_gestion = :prefixe || p.id
+          AND e.quantity IS DISTINCT FROM FLOOR(p.stock)`,
+      { replacements: { code: tenantCode, prefixe: `${table}:` } });
+  } catch (e) {
+    console.error(`Échange : stock ${table} / ${tenantCode} :`, e.message);
+  }
+}
+
+/** Comme suivreProduitsDansEchange, pour les ventes, achats et récoltes : ils changent le stock. */
+export function suivreStockDansEchange(table) {
+  return (req, res, next) => {
+    if (req.method !== 'GET') {
+      res.on('finish', () => { if (res.statusCode < 300 && req.params.tenantCode) synchroniserStock(table, req.params.tenantCode); });
+    }
+    next();
+  };
+}
+
 /**
  * Publications faites par le commerçant depuis le bouton « Publier » d'Échange :
  * elles apparaissent aussi sur son site (celles venant de sa gestion y sont déjà).

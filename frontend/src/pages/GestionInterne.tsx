@@ -551,7 +551,7 @@ export default function GestionInterne() {
                       <div style={{ background:"white", padding:"16px 20px" }}>
                         {realList.length > 0 && (
                           <div style={{ fontSize:12, color:"#64748b", marginBottom:12 }}>
-                            <strong style={{ color:svc.btn }}>{realList.length}</strong>{" "}{tr("établissement")}{tr(realList.length > 1 ? "{n} inscrits" : "{n} inscrit", { n: realList.length > 1 ? "s" : "" })}
+                            <strong style={{ color:svc.btn }}>{realList.length}</strong>{" "}{tr(realList.length > 1 ? "établissements inscrits" : "établissement inscrit")}
                           </div>
                         )}
                         <div style={{ display:"flex", gap:8 }}>
