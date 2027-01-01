@@ -1,10 +1,11 @@
-import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
+import { useState, type CSSProperties, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { useNavigate } from "react-router-dom";
 import { config } from "../config/api";
 import { useTraduction } from "../i18n/traduction";
 import { getSessionUser, type UserData } from "../utils/auth";
 import { cheminConnexion } from "../utils/connexionRetour";
+import { useOptionsPaiement, type OptionsPaiement } from "../utils/optionsPaiement";
 import PaymentModal from "./PaymentModal";
 
 // Payer un établissement depuis son site. Le serveur fixe le montant d'une commande
@@ -12,31 +13,11 @@ import PaymentModal from "./PaymentModal";
 const API = `${config.API_BASE_URL}/paiement-pro`;
 const gnf = (n: number) => `${(Number(n) || 0).toLocaleString("fr-FR")} GNF`;
 
-type Genre = "commande" | "service" | null;
-const genres = new Map<string, Promise<Genre>>();
-function useGenre(tenantCode: string): Genre {
-  const [genre, setGenre] = useState<Genre>(null);
-  useEffect(() => {
-    setGenre(null);
-    if (!tenantCode) return;
-    let fini = false;
-    let p = genres.get(tenantCode);
-    if (!p) {
-      p = fetch(`${API}/${encodeURIComponent(tenantCode)}/options`).then(r => r.json()).then(d => (d.genre || null) as Genre)
-        .catch((): Genre => { genres.delete(tenantCode); return null; });
-      genres.set(tenantCode, p);
-    }
-    p.then(g => { if (!fini) setGenre(g); });
-    return () => { fini = true; };
-  }, [tenantCode]);
-  return genre;
-}
-
 interface Client { nom: string; telephone: string; adresse?: string; motif?: string; mode?: string }
 interface Article { id: number | string; quantite: number }
 
-function Fenetre({ tenantCode, nomEtablissement, couleur, genre, articles, nomArticle, total = 0, client, onPaye, onFermer }: {
-  tenantCode: string; nomEtablissement?: string; couleur: string; genre: "commande" | "service";
+export function FenetrePaiement({ chemin, livraison, nomEtablissement, couleur, genre, articles, nomArticle, total = 0, client, onPaye, onFermer }: {
+  chemin: string; livraison: OptionsPaiement["livraison"]; nomEtablissement?: string; couleur: string; genre: "commande" | "service";
   articles?: Article[]; nomArticle?: string | null; total?: number; client?: Client; onPaye?: () => void; onFermer: () => void;
 }) {
   const { tr } = useTraduction();
@@ -44,7 +25,7 @@ function Fenetre({ tenantCode, nomEtablissement, couleur, genre, articles, nomAr
   const [form, setForm] = useState({
     nom: client?.nom || [moi.prenom, moi.nomFamille].filter(Boolean).join(" "),
     telephone: client?.telephone || moi.tel1 || moi.telephone || "",
-    mode: client?.mode || "emporter", adresse: client?.adresse || "", motif: client?.motif || "", montant: "",
+    mode: client?.mode || "livraison", adresse: client?.adresse || "", motif: client?.motif || "", montant: "",
   });
   const [quantite, setQuantite] = useState(1);
   const [envoi, setEnvoi] = useState(false);
@@ -52,19 +33,23 @@ function Fenetre({ tenantCode, nomEtablissement, couleur, genre, articles, nomAr
   const [paiement, setPaiement] = useState<{ id: string; montant: number } | null>(null);
   const [paye, setPaye] = useState(false);
   const seul = !!nomArticle; // un seul article, sans panier : on choisit la quantité ici
+  const produits = seul ? quantite : (articles || []).reduce((n, a) => n + a.quantite, 0);
+  const sousTotal = seul ? total * quantite : total;
+  // Même règle que le serveur, qui fixe le vrai montant
+  const fraisLivraison = form.mode !== "livraison" || produits >= livraison.offerteDes ? 0 : livraison.prix;
   const changer = (c: Partial<typeof form>) => setForm(f => ({ ...f, ...c }));
 
   const continuer = async () => {
     if (envoi) return;
     setEnvoi(true); setErreur("");
     try {
-      const r = await fetch(`${API}/${encodeURIComponent(tenantCode)}`, {
+      const r = await fetch(`${API}/${chemin}`, {
         method: "POST",
         headers: { "Content-Type": "application/json", Authorization: `Bearer ${localStorage.getItem("token") || ""}` },
         body: JSON.stringify({
           nom: form.nom, telephone: form.telephone, motif: form.motif,
           ...(genre === "commande"
-            ? { articles: seul ? [{ id: articles?.[0]?.id, quantite }] : articles, mode: form.mode, adresse: form.adresse }
+            ? { articles: seul ? [{ id: articles?.[0]?.id, quantite }] : articles, quantite, mode: form.mode, adresse: form.adresse }
             : { montant: Number(form.montant.replace(/\D/g, "")) }),
         }),
       });
@@ -110,13 +95,13 @@ function Fenetre({ tenantCode, nomEtablissement, couleur, genre, articles, nomAr
           )}
           {genre === "commande" && !client && (
             <div style={{ display: "flex", gap: 8 }}>
-              {[["emporter", tr("Je viens chercher")], ["livraison", tr("Livraison")]].map(([v, l]) => (
+              {[["livraison", tr("🛵 Livraison")], ["emporter", tr("Je viens chercher")]].map(([v, l]) => (
                 <button key={v} type="button" onClick={() => changer({ mode: v })} style={{ ...champ, fontWeight: 700, cursor: "pointer", borderColor: form.mode === v ? couleur : "#e2e8f0", color: form.mode === v ? couleur : "#334155" }}>{l}</button>
               ))}
             </div>
           )}
           {!client && form.mode === "livraison" && genre === "commande" && (
-            <input value={form.adresse} onChange={e => changer({ adresse: e.target.value })} placeholder={tr("Adresse de livraison *")} autoComplete="street-address" style={champ} />
+            <input value={form.adresse} onChange={e => changer({ adresse: e.target.value })} placeholder={tr("Adresse à Conakry (quartier, repère) *")} autoComplete="street-address" style={champ} />
           )}
           {!client && (<>
             <input value={form.nom} onChange={e => changer({ nom: e.target.value })} placeholder={tr("Votre nom *")} autoComplete="name" style={champ} />
@@ -124,8 +109,14 @@ function Fenetre({ tenantCode, nomEtablissement, couleur, genre, articles, nomAr
           </>)}
         </div>
         {genre === "commande" && (
-          <div style={{ display: "flex", justifyContent: "space-between", fontWeight: 800, fontSize: 17, marginTop: 14 }}>
-            <span>{tr("Total")}</span><span style={{ color: couleur }}>{gnf(seul ? total * quantite : total)}</span>
+          <div style={{ marginTop: 14, fontSize: 14, display: "grid", gap: 4 }}>
+            <div style={{ display: "flex", justifyContent: "space-between" }}><span>{tr("Produits")} ({produits})</span><span>{gnf(sousTotal)}</span></div>
+            {form.mode === "livraison" && (<>
+              <div style={{ display: "flex", justifyContent: "space-between" }}><span>{tr("Livraison (tout Conakry)")}</span><b style={{ color: fraisLivraison ? "#0f172a" : "#166534" }}>{fraisLivraison ? gnf(fraisLivraison) : tr("Gratuite")}</b></div>
+              {fraisLivraison > 0 && <div style={{ color: "#166534", fontSize: 13 }}>🚚 {tr("Livraison gratuite dès {n} produits.", { n: livraison.offerteDes })}</div>}
+            </>)}
+            <div style={{ display: "flex", justifyContent: "space-between", fontWeight: 800, fontSize: 17 }}><span>{tr("Total")}</span><span style={{ color: couleur }}>{gnf(sousTotal + fraisLivraison)}</span></div>
+            <div style={{ color: "#475569", fontSize: 12 }}>🔒 {tr("Moftal garde votre argent. Le vendeur est payé seulement quand vous confirmez avoir reçu la commande.")}</div>
           </div>
         )}
         {erreur && <p role="alert" style={{ color: "#b91c1c", fontSize: 14, fontWeight: 600, margin: "12px 0 0" }}>{erreur}</p>}
@@ -144,15 +135,15 @@ export function PayerCommande({ tenantCode, nomEtablissement, couleur, articles,
 }) {
   const navigate = useNavigate();
   const { tr } = useTraduction();
-  const genre = useGenre(tenantCode);
+  const o = useOptionsPaiement(encodeURIComponent(tenantCode));
   const [ouvert, setOuvert] = useState(false);
-  if ((genre !== "commande" || !(total > 0)) && !ouvert) return <>{children}</>;
+  if ((o?.genre !== "commande" || !(total > 0)) && !ouvert) return <>{children}</>;
   return (
     <>
       <button type="button" style={style} onClick={() => localStorage.getItem("token") ? setOuvert(true) : navigate(cheminConnexion())}>
         💳 {nomArticle ? tr("Acheter") : tr("Payer et commander")}
       </button>
-      {ouvert && <Fenetre {...{ tenantCode, nomEtablissement, couleur, articles, nomArticle, total, client, onPaye }} genre="commande" onFermer={() => setOuvert(false)} />}
+      {ouvert && o && <FenetrePaiement chemin={encodeURIComponent(tenantCode)} livraison={o.livraison} {...{ nomEtablissement, couleur, articles, nomArticle, total, client, onPaye }} genre="commande" onFermer={() => setOuvert(false)} />}
     </>
   );
 }
@@ -161,16 +152,16 @@ export function PayerCommande({ tenantCode, nomEtablissement, couleur, articles,
 export function PayerService({ tenantCode }: { tenantCode: string }) {
   const navigate = useNavigate();
   const { tr } = useTraduction();
-  const genre = useGenre(tenantCode);
+  const o = useOptionsPaiement(encodeURIComponent(tenantCode));
   const [ouvert, setOuvert] = useState(false);
-  if (genre !== "service") return null;
+  if (o?.genre !== "service") return null;
   return (
     <>
       <button type="button" onClick={() => localStorage.getItem("token") ? setOuvert(true) : navigate(cheminConnexion())}
         style={{ background: "white", color: "#1a8f1a", border: "1.5px solid #1a8f1a", borderRadius: 10, padding: "8px 14px", fontSize: 13, fontWeight: 700, cursor: "pointer", whiteSpace: "nowrap" }}>
         💳 {tr("Payer")}
       </button>
-      {ouvert && <Fenetre tenantCode={tenantCode} couleur="#1a8f1a" genre="service" onFermer={() => setOuvert(false)} />}
+      {ouvert && <FenetrePaiement chemin={encodeURIComponent(tenantCode)} livraison={o.livraison} couleur="#1a8f1a" genre="service" onFermer={() => setOuvert(false)} />}
     </>
   );
 }

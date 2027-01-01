@@ -239,7 +239,7 @@ export default function PanneauEspacePro({ tenantCode, onClose, vueInitiale }: {
             ) : voirPaiements ? (
               <div>
                 <button onClick={() => setVoirPaiements(false)} style={{ background: "none", border: "none", padding: "0 0 10px", cursor: "pointer", fontSize: 13, color: "#475569", fontWeight: 700 }}>‹ {tr("Retour")}</button>
-                <PaiementsRecus tenantCode={tenantCode} couleur={info?.color || "#1a8f1a"} />
+                <PaiementsRecus chemin={tenantCode} couleur={info?.color || "#1a8f1a"} />
               </div>
             ) : voirLiens ? (
               <div>

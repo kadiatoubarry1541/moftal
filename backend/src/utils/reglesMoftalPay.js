@@ -9,6 +9,13 @@ export const RETRAIT_ANCIENNETE_MOIS = 1;
 export const RETRAIT_DELAI_JOURS = 7;       // un retrait validé par semaine
 export const COMMISSION_PCT = 1;            // prise au retrait, en plus des frais de paiement
 
+// Livraison dans tout Conakry, quelle que soit la distance : payée par l'acheteur,
+// gardée par Moftal. Offerte dès 3 produits (pareils ou différents).
+export const LIVRAISON_PRIX = 10_000;
+export const LIVRAISON_OFFERTE_DES = 3;
+export const fraisLivraison = (mode, articles) => (mode !== 'livraison'
+  || articles.reduce((n, a) => n + Number(a.quantite), 0) >= LIVRAISON_OFFERTE_DES ? 0 : LIVRAISON_PRIX);
+
 const SELECT = sequelize.QueryTypes.SELECT;
 let tables = null;
 const preparer = () => (tables ||= sequelize.query(`
@@ -57,7 +64,7 @@ export async function tauxDesDemandes(ids) {
 export async function resteAvantPlafond(proAccountId) {
   const w = await ProfessionalWallet.findOne({ where: { proAccountId } });
   const attente = await sequelize.query(
-    `SELECT COALESCE(SUM(montant), 0) AS m FROM paiements_pro WHERE pro_account_id = :id AND statut IN ('paye', 'prete', 'recuperee') AND verse_le IS NULL`,
+    `SELECT COALESCE(SUM(montant - frais_livraison), 0) AS m FROM paiements_pro WHERE pro_account_id = :id AND statut IN ('paye', 'prete', 'recuperee', 'livree') AND verse_le IS NULL`,
     { replacements: { id: proAccountId }, type: SELECT }).then(([r]) => Number(r.m)).catch((e) => { if (e?.original?.code === '42P01') return 0; throw e; });
   return PLAFOND_COMPTE - Number(w?.solde || 0) - attente;
 }

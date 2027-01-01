@@ -1,5 +1,5 @@
 // Client → établissement : prix de la gestion, jamais ceux de l'écran ; une commande
-// n'est versée au pro qu'à la livraison, une seule fois ; un service se paie seulement
+// n'est versée au pro qu'après la vidéo du client, une seule fois ; un service se paie seulement
 // quand on est déjà client ; un retrait ne fait jamais perdre d'argent à Moftal.
 import test, { mock } from 'node:test';
 import assert from 'node:assert/strict';
@@ -116,7 +116,22 @@ test('payer un établissement depuis son site', { skip: !process.env.TEST_DB && 
   assert.equal((await appel(`COM/recus/${c1.id}/remise`, { code: code === '000000' ? '111111' : '000000' })).statut, 409);
   const deux = await Promise.all([1, 2].map(() => appel(`COM/recus/${c1.id}/remise`, { code })));
   assert.deepEqual(deux.map((x) => x.statut).sort(), [200, 409]);
+  assert.equal(await solde('COM'), 0); // remise, mais pas encore confirmée par le client
+
+  // Le client confirme par une vraie vidéo ; ni un texte, ni un autre compte, ni deux fois
+  const filmer = async (id, contenu = Buffer.concat([Buffer.from([0x1A, 0x45, 0xDF, 0xA3]), Buffer.alloc(2000)]), type = 'video/webm') => {
+    const f = new FormData(); f.append('video', new Blob([contenu], { type }), 'v.webm');
+    return (await fetch(`http://127.0.0.1:${serveur.address().port}/p/moi/achats/${id}/valider`, { method: 'POST', body: f })).status;
+  };
+  moi = pro; assert.equal(await filmer(c1.id), 404);
+  moi = client;
+  assert.equal(await filmer(c1.id, Buffer.alloc(3000, 65)), 400);
+  assert.equal(await filmer(c1.id, undefined, 'text/html'), 400);
+  assert.deepEqual((await Promise.all([filmer(c1.id), filmer(c1.id)])).sort(), [200, 409]);
   assert.equal(await solde('COM'), 100000);
+  const [[{ video }]] = await sequelize.query('SELECT video FROM paiements_pro WHERE id = :id', { replacements: { id: c1.id } });
+  assert.match(video, /^prive:/);
+  moi = pro; assert.ok(!('video' in (await appel('COM/recus')).paiements[0]));
 
   // Livraison : 5 essais au plus, pas de code possible côté pro, seul Moftal valide
   moi = client;
@@ -129,8 +144,17 @@ test('payer un établissement depuis son site', { skip: !process.env.TEST_DB && 
   assert.equal(await admin(l1, 'livree', {}, pro), 403);
   assert.equal(await admin(l1, 'recuperee'), 200);
   assert.equal(await admin(l1, 'livree'), 200);
+  // Livraison : 10 000 GNF payés par le client, gardés par Moftal ; gratuite dès 3 produits
+  const [[fiche]] = await sequelize.query('SELECT montant, frais_livraison FROM paiements_pro WHERE id = :id', { replacements: { id: l1 } });
+  assert.deepEqual([Number(fiche.montant), Number(fiche.frais_livraison)], [60000, 10000]);
+  assert.equal(await solde('COM'), 100000);
+  assert.equal(await admin(l1, 'debloquer', {}), 400);
+  assert.equal(await admin(l1, 'debloquer', { raison: 'Client injoignable' }), 200);
   assert.equal(await admin(l1, 'annuler', { raison: 'x' }), 409);
   assert.equal(await solde('COM'), 150000);
+  moi = client;
+  const trois = await appel('COM', { ...tel, mode: 'livraison', adresse: 'Ratoma', articles: [{ id: riz.id, quantite: 3 }] });
+  assert.deepEqual([trois.montant, trois.fraisLivraison], [150000, 0]);
 
   // Pas disponible : rien pour le pro, remboursement à faire par l'admin
   moi = pro;
@@ -145,6 +169,42 @@ test('payer un établissement depuis son site', { skip: !process.env.TEST_DB && 
   moi = pro;
   for (let i = 0; i < 5; i += 1) await appel(`COM/recus/${l2}/remise`, { code: 'faux' });
   assert.equal((await appel(`COM/recus/${l2}/remise`, { code: bon })).statut, 409);
+
+  // Échange : le vendeur sans établissement est payé sur son compte, par le même chemin
+  const vendeur = { numeroH: 'TEST-PP-VEND', role: 'user' };
+  await Compte.destroy({ where: { ownerNumeroH: vendeur.numeroH } });
+  await sequelize.query("DELETE FROM exchange_products WHERE title = 'Test PP miel'");
+  await User.findOrCreate({ where: { numeroH: vendeur.numeroH }, defaults: { password: 'x12345', prenom: 'T', nomFamille: 'T', genre: 'FEMME', generation: 'G96', type: 'vivant', isActive: true } });
+  const compteV = await Compte.create({ type: 'moftal_vendor', name: 'Test Vendeur', ownerNumeroH: vendeur.numeroH, status: 'approved', isActive: true, subSector: 'primaire', subscriptionStatus: 'active', subscriptionValidUntil: new Date(Date.now() + 864e5) });
+  const { randomUUID } = await import('node:crypto');
+  const miel = randomUUID();
+  await (await M('ExchangeProduct')).create({ id: miel, title: 'Test PP miel', description: 'x', category: 'primaire', price: 40000, currency: 'GNF', numeroH: vendeur.numeroH, createdBy: vendeur.numeroH, isActive: true });
+  moi = client;
+  const pe = async (chemin, corps) => { const r = await fetch(`http://127.0.0.1:${serveur.address().port}/p/${chemin}`, { method: corps ? 'POST' : 'GET', headers: { 'Content-Type': 'application/json' }, body: corps && JSON.stringify(corps) }); return { statut: r.status, ...(await r.json()) }; };
+  assert.equal((await pe(`echange/${miel}/options`)).genre, 'commande');
+  const e1 = await pe(`echange/${miel}`, { ...tel, quantite: 2, mode: 'livraison', adresse: 'Matam' });
+  assert.equal(e1.montant, 90000);
+  assert.equal(await paiements.debloquerPaiement(await payer(e1.id, 'TEST-PP-H')), true);
+  moi = vendeur;
+  const [vu] = (await pe('vendeur/recus')).paiements;
+  assert.deepEqual([vu.montant, vu.nom, vu.telephone], [80000, null, null]);
+  moi = pro; assert.equal((await pe(`vendeur/recus/${e1.id}/prete`, {})).statut, 404);
+  moi = client; assert.equal(await filmer(e1.id), 409); // pas encore en route
+  assert.equal(await admin(e1.id, 'recuperee'), 200);
+  moi = client; assert.equal(await filmer(e1.id), 200);
+  assert.equal(Number((await Wallet.findOne({ where: { proAccountId: compteV.id } })).solde), 80000);
+  // abonnement fini : il sait qu'une commande attend, sans la voir
+  const e2 = await pe(`echange/${miel}`, { ...tel, quantite: 1 });
+  assert.equal(await paiements.debloquerPaiement(await payer(e2.id, 'TEST-PP-I')), true);
+  await compteV.update({ subscriptionValidUntil: new Date(Date.now() - 864e5) });
+  moi = vendeur;
+  const ferme = await pe('vendeur/recus');
+  assert.deepEqual([ferme.paiements.length, ferme.verrouillees], [0, 1]);
+  await sequelize.query("DELETE FROM paiements_pro WHERE tenant_code LIKE 'ECHANGE-%'");
+  await sequelize.query('DELETE FROM exchange_products WHERE id = :miel', { replacements: { miel } });
+  await Wallet.destroy({ where: { proAccountId: compteV.id } });
+  await compteV.destroy();
+  await User.destroy({ where: { numeroH: vendeur.numeroH } });
 
   // Plafond de 20 millions, commandes en attente comprises
   await Wallet.update({ solde: 19_960_000 }, { where: { proAccountId: comptes.COM.id } });
