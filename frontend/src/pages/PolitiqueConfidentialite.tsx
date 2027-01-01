@@ -15,7 +15,7 @@ export default function PolitiqueConfidentialite() {
         <BoutonRetour forme="fleche" secours="/" className="absolute top-3 left-2" />
         <div className="text-4xl mb-3">🔒</div>
         <h1 className="text-white font-black text-2xl sm:text-3xl">{tr("Politique de Confidentialité")}</h1>
-        <p className="text-blue-200 text-sm mt-1">{tr("Moftal · Décembre 2026")}</p>
+        <p className="text-blue-200 text-sm mt-1">{tr("Moftal · Janvier 2027")}</p>
       </div>
 
       <div className="max-w-2xl mx-auto px-4 py-8 space-y-6">
@@ -120,6 +120,9 @@ export default function PolitiqueConfidentialite() {
           <p className="mt-2 text-sm text-gray-700">
             {tr("Avec votre accord seulement, un service de suivi externe enregistre les pages ouvertes, les clics et les erreurs, pour corriger le site. Vos textes, vos photos, vos montants et vos mots de passe ne lui sont jamais envoyés.")}
           </p>
+          <p className="mt-2 text-sm text-gray-700">
+            {tr("Notre hébergeur mesure aussi les visites du site, sans cookie et sans demander votre accord : l'adresse de la page ouverte, le site d'où vous venez, le type de navigateur et d'appareil, le pays et la vitesse d'affichage. Ces mesures servent à des statistiques générales, jamais à la publicité. Le choix ci-dessous ne les arrête pas.")}
+          </p>
           <ChoixSuivi />
         </Section>
 
@@ -133,7 +136,8 @@ export default function PolitiqueConfidentialite() {
         {/* Section 10 */}
         <Section titre="10. Conformité légale">
           <p className="text-sm text-gray-700">
-            {tr("Cette politique est conforme aux principes de protection des données personnelles reconnus internationalement. La plateforme est un service volontaire — aucun utilisateur n'est obligé de s'inscrire. Toute collecte de données repose sur le consentement libre et éclairé de l'utilisateur.")}
+            {tr("Cette politique est conforme aux principes de protection des données personnelles reconnus internationalement. La plateforme est un service volontaire — aucun utilisateur n'est obligé de s'inscrire.")}{" "}
+            {tr("Les données de votre compte sont celles que vous choisissez de nous confier.")}
           </p>
         </Section>
 
