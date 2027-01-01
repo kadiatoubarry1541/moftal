@@ -2,7 +2,8 @@
 // rendez-vous accepté dont la date est arrivée, une commande livrée, ou un achat payé
 // en ligne et confirmé par le client.
 // Un seul avis par rendez-vous ou commande. Publié tout de suite ; le pro ne peut pas
-// le retirer (l'avis resterait sinon choisi par lui), l'admin le peut.
+// le retirer (l'avis resterait sinon choisi par lui), l'admin le peut : l'avis disparaît
+// partout et de la note, mais la ligne reste, pour que son auteur ne puisse pas le republier.
 import express from 'express';
 import rateLimit from 'express-rate-limit';
 import { authenticate } from '../middleware/auth.js';
@@ -10,7 +11,7 @@ import { sequelize } from '../config/database.js';
 import { uneSeuleFois } from '../utils/uneSeuleFois.js';
 import { cleLimite, validationLimite } from '../utils/cleLimite.js';
 import { estLienMessagerie, trouverContact } from '../utils/filtreContacts.js';
-import { isGlobalAdmin } from '../utils/sectorAdmin.js';
+import { estCompteAdmin } from '../utils/compteAdmin.js';
 import { vendeurDeLaCommande } from '../services/versGestion.js';
 import { preparerPaiementsPro } from '../utils/paiementsPro.js';
 import Notification from '../models/Notification.js';
@@ -32,6 +33,8 @@ const preparer = () => uneSeuleFois('avis_verifies', () => sequelize.query(`
     commentaire     TEXT,
     created_at      TIMESTAMPTZ NOT NULL DEFAULT NOW()
   );
+  ALTER TABLE avis_verifies ADD COLUMN IF NOT EXISTS retire_le TIMESTAMPTZ;
+  ALTER TABLE avis_verifies ADD COLUMN IF NOT EXISTS retire_par VARCHAR(100);
   CREATE UNIQUE INDEX IF NOT EXISTS avis_verifies_source ON avis_verifies (source, source_id);
   CREATE INDEX IF NOT EXISTS avis_verifies_pro ON avis_verifies (pro_account_id, created_at DESC);
 `));
@@ -42,9 +45,9 @@ async function avisDe(proId) {
   await preparer();
   const rep = { replacements: { id: proId }, type: SELECT };
   const avis = await sequelize.query(
-    `SELECT id, auteur, source, note, commentaire, created_at FROM avis_verifies WHERE pro_account_id = :id ORDER BY created_at DESC LIMIT 30`, rep);
+    `SELECT id, auteur, source, note, commentaire, created_at FROM avis_verifies WHERE pro_account_id = :id AND retire_le IS NULL ORDER BY created_at DESC LIMIT 30`, rep);
   const [s] = await sequelize.query(
-    `SELECT COUNT(*)::int AS total, COALESCE(ROUND(AVG(note), 1), 0)::float AS moyenne FROM avis_verifies WHERE pro_account_id = :id`, rep);
+    `SELECT COUNT(*)::int AS total, COALESCE(ROUND(AVG(note), 1), 0)::float AS moyenne FROM avis_verifies WHERE pro_account_id = :id AND retire_le IS NULL`, rep);
   return { success: true, avis, total: s.total, moyenne: s.moyenne };
 }
 
@@ -59,6 +62,23 @@ router.get('/site/:tenantCode', async (req, res) => {
   try {
     const compte = await ProfessionalAccount.findOne({ where: { tenant_code: req.params.tenantCode, status: 'approved' }, attributes: ['id'] });
     res.json(compte ? await avisDe(compte.id) : { success: true, avis: [], total: 0, moyenne: 0 });
+  } catch (e) { echec(res, e); }
+});
+
+// Administration : tous les avis publiés, du plus récent au plus ancien (30 à la fois)
+router.get('/admin', authenticate, async (req, res) => {
+  try {
+    if (!estCompteAdmin(req.user)) return res.status(403).json({ success: false, message: "Accès réservé à l'administrateur." });
+    await preparer();
+    const avant = /^\d{1,9}$/.test(req.query.avant || '') ? +req.query.avant : null;
+    const q = String(req.query.q || '').trim().slice(0, 100);
+    const avis = await sequelize.query(
+      `SELECT v.id, v.auteur, v.source, v.note, v.commentaire, v.created_at, p.name AS etablissement
+         FROM avis_verifies v LEFT JOIN professional_accounts p ON p.id = v.pro_account_id
+        WHERE v.retire_le IS NULL ${avant ? 'AND v.id < :avant' : ''}
+          ${q ? "AND POSITION(LOWER(:q) IN LOWER(CONCAT_WS(' ', p.name, v.auteur, v.commentaire))) > 0" : ''}
+        ORDER BY v.id DESC LIMIT 31`, { replacements: { avant, q }, type: SELECT });
+    res.json({ success: true, avis: avis.slice(0, 30), suite: avis.length > 30 });
   } catch (e) { echec(res, e); }
 });
 
@@ -137,7 +157,9 @@ router.delete('/:id', authenticate, async (req, res) => {
     await preparer();
     if (!/^\d{1,9}$/.test(req.params.id)) return res.status(404).json({ success: false, message: 'Avis introuvable.' });
     const [retire] = await sequelize.query(
-      `DELETE FROM avis_verifies WHERE id = :id ${isGlobalAdmin(req.user) ? '' : 'AND numero_h = :moi'} RETURNING id`,
+      estCompteAdmin(req.user)
+        ? 'UPDATE avis_verifies SET retire_le = NOW(), retire_par = :moi WHERE id = :id AND retire_le IS NULL RETURNING id'
+        : 'DELETE FROM avis_verifies WHERE id = :id AND numero_h = :moi AND retire_le IS NULL RETURNING id',
       { replacements: { id: +req.params.id, moi: req.userId }, type: SELECT });
     if (!retire) return res.status(404).json({ success: false, message: 'Avis introuvable.' });
     res.json({ success: true });
