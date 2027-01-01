@@ -313,7 +313,7 @@ export default function WalletPro() {
               <div>
                 <label className="text-xs font-bold text-gray-600 block mb-1">{tr("Montant à retirer (FG)")}</label>
                 <input
-                  type="number" min="10000" step="1000" required
+                  type="number" min="100000" step="1000" required
                   value={montantRetrait} onChange={e => setMontantRetrait(e.target.value)}
                   placeholder="Ex: 100000"
                   className="w-full rounded-xl border border-gray-200 px-4 py-2.5 text-sm outline-none focus:border-blue-400"

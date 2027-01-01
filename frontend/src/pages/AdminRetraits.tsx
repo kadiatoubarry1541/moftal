@@ -4,6 +4,7 @@ import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { getSessionUser, isAdmin, isMasterAdmin } from "../utils/auth";
 import { config } from "../config/api";
+import ReglesRetrait from "../components/ReglesRetrait";
 
 const API = (config.API_BASE_URL || "").replace(/\/api\/?$/, "") || "http://localhost:5002";
 
@@ -23,6 +24,8 @@ interface Demande {
   valideParNom: string | null;
   valideAt: string | null;
   creeLe: string;
+  /** Calculé par le serveur ; null si les frais de paiement ne sont pas encore écrits */
+  fraisPct: number | null; frais?: number; commission?: number; net?: number;
 }
 
 export default function AdminRetraits() {
@@ -116,7 +119,7 @@ export default function AdminRetraits() {
           {tr("← Retour")}
         </button>
         <h1 className="text-2xl font-bold">{tr("Demandes de retrait")}</h1>
-        <p className="text-emerald-100 text-sm mt-1">{tr("Cliniques uniquement — vous devez approuver avant que l'argent parte")}</p>
+        <p className="text-emerald-100 text-sm mt-1">{tr("Vous devez approuver avant que l'argent parte")}</p>
       </div>
 
       <div className="max-w-3xl mx-auto px-4 py-6">
@@ -128,6 +131,8 @@ export default function AdminRetraits() {
             <button onClick={() => setMessage(null)} className="ml-3 underline">OK</button>
           </div>
         )}
+
+        <ReglesRetrait admin onChange={charger} />
 
         {/* STATS */}
         <div className="grid grid-cols-3 gap-3 mb-6">
@@ -193,6 +198,11 @@ export default function AdminRetraits() {
                       <span className="text-gray-500">Orange Money</span>
                       <span className="font-medium">{d.coordonneesPaiement || "Non renseigné"}</span>
                     </div>
+                    {d.net != null && (<>
+                      <div className="flex justify-between"><span className="text-gray-500">{tr("Frais de paiement ({n} %)", { n: d.fraisPct ?? 0 })}</span><span>− {(d.frais ?? 0).toLocaleString("fr-FR")} GNF</span></div>
+                      <div className="flex justify-between"><span className="text-gray-500">{tr("Commission Moftal (1 %)")}</span><span>− {(d.commission ?? 0).toLocaleString("fr-FR")} GNF</span></div>
+                      <div className="flex justify-between font-bold text-emerald-700"><span>{tr("À envoyer au professionnel")}</span><span>{d.net.toLocaleString("fr-FR")} GNF</span></div>
+                    </>)}
                     <div className="flex justify-between">
                       <span className="text-gray-500">{tr("Motif")}</span>
                       <span className="font-medium">{d.motif || "—"}</span>

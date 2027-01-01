@@ -76,6 +76,7 @@ export default function MesRendezVous() {
           </button>
           <h1 className="text-xl font-bold text-gray-900 dark:text-gray-100">📅 {tr("Mes rendez-vous")}</h1>
         </div>
+        <button onClick={() => navigate("/mes-achats")} className="mb-4 w-full py-3 rounded-xl border border-green-700 text-green-800 dark:text-green-300 font-bold text-sm">🛍️ {tr("Mes achats")}</button>
 
         {chargement ? (
           <p className="text-center text-gray-500 py-12">{tr("Chargement…")}</p>

@@ -5,9 +5,41 @@ import ProfessionalAccount from '../models/ProfessionalAccount.js';
 import ProfessionalWallet from '../models/ProfessionalWallet.js';
 import { v4 as uuidv4 } from 'uuid';
 import { formuleAvecMoftalPay } from '../utils/compteMoftalPayPro.js';
+import {
+  RETRAIT_MIN, RETRAIT_MAX, RETRAIT_ANCIENNETE_MOIS, RETRAIT_DELAI_JOURS, COMMISSION_PCT,
+  lireFraisPaiement, ecrireFraisPaiement, calculerRetrait, garderTaux, tauxDesDemandes,
+} from '../utils/reglesMoftalPay.js';
 
 const router = express.Router();
 router.use(authenticate);
+
+const fcfa = (n) => Number(n).toLocaleString('fr-FR');
+const estAdmin = (u) => !!(u.isMasterAdmin || u.isAdmin || u.role === 'admin' || u.role === 'super-admin');
+
+// Détail d'un retrait : taux gardé à la demande, sinon taux actuel (null si l'admin ne l'a pas encore écrit)
+const detail = (d, taux, actuel) => {
+  const pct = taux.get(String(d.id)) ?? actuel;
+  return pct == null ? { fraisPct: null } : { fraisPct: pct, ...calculerRetrait(Number(d.montant), pct) };
+};
+
+// GET /api/withdrawal-requests/regles — règles et frais, affichés avant la demande
+router.get('/regles', async (_req, res) => {
+  try {
+    res.json({ success: true, min: RETRAIT_MIN, max: RETRAIT_MAX, mois: RETRAIT_ANCIENNETE_MOIS, jours: RETRAIT_DELAI_JOURS, commissionPct: COMMISSION_PCT, fraisPct: await lireFraisPaiement() });
+  } catch (e) { console.error('withdrawal-requests/regles:', e.message); res.status(500).json({ success: false, message: 'Erreur serveur.' }); }
+});
+
+// PUT /api/withdrawal-requests/admin/frais — l'admin écrit les frais de son contrat de paiement
+router.put('/admin/frais', async (req, res) => {
+  try {
+    if (!estAdmin(req.user)) return res.status(403).json({ success: false, message: 'Accès réservé aux administrateurs.' });
+    const pct = Number(String(req.body?.fraisPct ?? '').trim().replace(',', '.') || NaN);
+    if (!(pct >= 0 && pct <= 20)) return res.status(400).json({ success: false, message: 'Écrivez un pourcentage entre 0 et 20.' });
+    const arrondi = Math.round(pct * 100) / 100;
+    await ecrireFraisPaiement(arrondi, req.user.numeroH);
+    res.json({ success: true, fraisPct: arrondi });
+  } catch (e) { console.error('withdrawal-requests/frais:', e.message); res.status(500).json({ success: false, message: 'Erreur serveur.' }); }
+});
 
 // ─────────────────────────────────────────────────────────
 // POST /api/withdrawal-requests
@@ -22,8 +54,8 @@ router.post('/', async (req, res) => {
       return res.status(400).json({ success: false, message: 'Montant invalide.' });
     }
 
-    if (!proAccountId || !montant || montant < 1_000_000) {
-      return res.status(400).json({ success: false, message: 'Le montant minimum de retrait est de 1 000 000 GNF.' });
+    if (!proAccountId || !montant || montant < RETRAIT_MIN) {
+      return res.status(400).json({ success: false, message: `Le montant minimum de retrait est de ${fcfa(RETRAIT_MIN)} GNF.` });
     }
 
     const pro = await ProfessionalAccount.findOne({
@@ -41,48 +73,44 @@ router.post('/', async (req, res) => {
       });
     }
 
-    // ── RÈGLE 2 : L'établissement doit avoir 1 an d'ancienneté sur la plateforme ──
-    const unAnAvant = new Date();
-    unAnAvant.setFullYear(unAnAvant.getFullYear() - 1);
+    // ── RÈGLE 2 : L'établissement doit avoir 1 mois d'ancienneté sur la plateforme ──
+    const ilYAUnMois = new Date();
+    ilYAUnMois.setMonth(ilYAUnMois.getMonth() - RETRAIT_ANCIENNETE_MOIS);
     // (le modèle nomme la date de création « created_at » : « createdAt » était
     // toujours vide, et la règle ne bloquait jamais rien). Date introuvable = refus.
     const creeLe = new Date(pro.created_at ?? pro.getDataValue?.('created_at') ?? pro.createdAt ?? NaN);
-    if (Number.isNaN(creeLe.getTime()) || creeLe > unAnAvant) {
+    if (Number.isNaN(creeLe.getTime()) || creeLe > ilYAUnMois) {
       const dateEligible = new Date(Number.isNaN(creeLe.getTime()) ? Date.now() : creeLe.getTime());
-      dateEligible.setFullYear(dateEligible.getFullYear() + 1);
+      dateEligible.setMonth(dateEligible.getMonth() + RETRAIT_ANCIENNETE_MOIS);
       return res.status(403).json({
         success: false,
-        message: `Retrait impossible. Votre établissement doit être actif depuis au moins 1 an sur la plateforme. Vous serez éligible le ${dateEligible.toLocaleDateString('fr-FR')}.`
+        message: `Retrait impossible. Votre établissement doit être actif depuis au moins ${RETRAIT_ANCIENNETE_MOIS} mois sur la plateforme. Vous serez éligible le ${dateEligible.toLocaleDateString('fr-FR')}.`
       });
     }
 
     // ── RÈGLE 3 : Maximum 10 000 000 GNF par retrait ───────────────────────────
-    const MAX_RETRAIT = 10_000_000;
-    if (montant > MAX_RETRAIT) {
+    if (montant > RETRAIT_MAX) {
       return res.status(400).json({
         success: false,
-        message: `Le montant maximum par retrait est de ${MAX_RETRAIT.toLocaleString()} GNF.`
+        message: `Le montant maximum par retrait est de ${fcfa(RETRAIT_MAX)} GNF.`
       });
     }
 
-    // ── RÈGLE 4 : 1 seul retrait validé par mois ──────────────────────────────
-    const debutMois = new Date();
-    debutMois.setDate(1);
-    debutMois.setHours(0, 0, 0, 0);
+    // ── RÈGLE 4 : 1 seul retrait validé par semaine ───────────────────────────
     const { Op } = await import('sequelize');
-    const retraitCeMois = await ProWithdrawalRequest.findOne({
-      where: {
-        proAccountId,
-        statut: 'valide',
-        valide_at: { [Op.gte]: debutMois }
-      }
+    const retraitRecent = await ProWithdrawalRequest.findOne({
+      where: { proAccountId, statut: 'valide', valideAt: { [Op.gte]: new Date(Date.now() - RETRAIT_DELAI_JOURS * 864e5) } },
+      order: [['valideAt', 'DESC']],
     });
-    if (retraitCeMois) {
+    if (retraitRecent) {
+      const prochain = new Date(new Date(retraitRecent.valideAt).getTime() + RETRAIT_DELAI_JOURS * 864e5);
       return res.status(400).json({
         success: false,
-        message: 'Vous avez déjà effectué un retrait ce mois-ci. Un seul retrait par mois est autorisé.'
+        message: `Un seul retrait par semaine. Prochain retrait possible à partir du ${prochain.toLocaleDateString('fr-FR')}.`
       });
     }
+
+    const fraisPct = await lireFraisPaiement();
 
     // ── RÈGLES 5 et 6, et création : dans une transaction, compte verrouillé ──
     // (deux demandes envoyées en même temps ne passent plus toutes les deux)
@@ -110,6 +138,7 @@ router.post('/', async (req, res) => {
         coordonneesPaiement: coordonneesPaiement || null,
         receiptRef
       }, { transaction });
+      await garderTaux(demande.id, fraisPct, transaction);
       // Numéro gardé dans le portefeuille : il est proposé au prochain retrait
       const numero = String(coordonneesPaiement || '').trim();
       if (numero && numero.length <= 50) await ProfessionalWallet.update({ orangeMoneyNumero: numero }, { where: { proAccountId }, transaction });
@@ -143,9 +172,11 @@ router.get('/mes-demandes', async (req, res) => {
       limit: 20
     });
 
+    const [taux, actuel] = [await tauxDesDemandes(demandes.map((d) => d.id)), await lireFraisPaiement()];
     res.json({
       success: true,
       demandes: demandes.map(d => ({
+        ...detail(d, taux, actuel),
         id:                  d.id,
         proAccountId:        d.proAccountId,
         ownerNom:            d.ownerNom,
@@ -185,9 +216,11 @@ router.get('/admin/toutes', async (req, res) => {
       limit: 100
     });
 
+    const [taux, actuel] = [await tauxDesDemandes(demandes.map((d) => d.id)), await lireFraisPaiement()];
     res.json({
       success: true,
       demandes: demandes.map(d => ({
+        ...detail(d, taux, actuel),
         id:                  d.id,
         proAccountId:        d.proAccountId,
         proAccountName:      d.proAccountName,
@@ -223,6 +256,10 @@ router.put('/admin/:id/valider', async (req, res) => {
       return res.status(403).json({ success: false, message: 'Accès réservé aux administrateurs.' });
     }
 
+    // Frais du service de paiement + 1 % : sans ce taux, Moftal pourrait perdre de l'argent
+    const fraisPct = (await tauxDesDemandes([req.params.id])).get(String(req.params.id)) ?? await lireFraisPaiement();
+    if (fraisPct == null) return res.status(409).json({ success: false, message: 'Écrivez d\'abord les frais de votre service de paiement, en haut de cette page.' });
+
     // Validation dans une transaction : demande et compte verrouillés, solde
     // revérifié. Deux clics (ou deux admins) ne débitent jamais deux fois, et
     // un solde ne devient jamais négatif.
@@ -245,11 +282,12 @@ router.put('/admin/:id/valider', async (req, res) => {
         valideParNom: `${prenom || ''} ${nomFamille || ''}`.trim(),
         valideAt:     new Date()
       }, { transaction });
+      await garderTaux(d.id, fraisPct, transaction);
       // Commission du retrait : comptée dans les revenus de la plateforme
       await ProWithdrawalRequest.sequelize.query(
         `INSERT INTO platform_commissions (source_type, source_ref, montant_brut, taux, commission, payeur_numero_h)
          VALUES ('retrait_pro', :ref, :brut, 1, :commission, :payeur)`,
-        { replacements: { ref: d.receiptRef, brut: m, commission: Math.round(m * 0.01), payeur: d.ownerNumeroH }, transaction }
+        { replacements: { ref: d.receiptRef, brut: m, commission: calculerRetrait(m, fraisPct).commission, payeur: d.ownerNumeroH }, transaction }
       );
       return { statut: 200, demande: d };
     });
@@ -257,8 +295,7 @@ router.put('/admin/:id/valider', async (req, res) => {
     const demande = verdict.demande;
 
     const montant = Number(demande.montant);
-    const commission = Math.round(montant * 0.01);
-    const montantNet = montant - commission;
+    const { frais, commission, net: montantNet } = calculerRetrait(montant, fraisPct);
     const numOM = demande.coordonneesPaiement;
 
     const reçuData = {
@@ -267,6 +304,7 @@ router.put('/admin/:id/valider', async (req, res) => {
       montant,
       montantNet,
       commission,
+      frais,
       date:                new Date().toISOString(),
       acteurNom:           demande.ownerNom,
       beneficiaireNom:     demande.proAccountName,
@@ -278,7 +316,7 @@ router.put('/admin/:id/valider', async (req, res) => {
 
     res.json({
       success: true,
-      message: `Demande validée. Envoyez manuellement ${montantNet.toLocaleString()} GNF vers Orange Money ${numOM} pour ${demande.proAccountName}. (Commission 1% : ${commission.toLocaleString()} GNF)`,
+      message: `Demande validée. Envoyez manuellement ${fcfa(montantNet)} GNF vers Orange Money ${numOM} pour ${demande.proAccountName}. (Frais de paiement ${fraisPct} % : ${fcfa(frais)} GNF, commission 1 % : ${fcfa(commission)} GNF)`,
       reçu: reçuData
     });
   } catch (err) {

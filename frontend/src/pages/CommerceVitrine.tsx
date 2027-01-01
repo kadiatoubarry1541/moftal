@@ -8,6 +8,8 @@ import LogoEtablissement from "../components/LogoEtablissement";
 import { CouverturePhotoSite, GalerieVitrine } from "../components/PhotosVitrine";
 import { usePhotosSite } from "../utils/photosSite";
 import EcrireAuSite from "../components/EcrireAuSite";
+import { PayerCommande } from "../components/PayerEtablissement";
+import { lirePanier, ecrirePanier } from "../utils/panierSite";
 import { useTraduction } from "../i18n/traduction";
 import type { EtablissementPublic } from "../types/vitrine";
 import type { AvisCommerce, Produit } from "../types/commerce";
@@ -61,7 +63,8 @@ export default function CommerceVitrine() {
   const [activeCategory, setActiveCategory] = useState("Tous");
   const [search, setSearch]       = useState("");
   const [, setMobileMenuOpen] = useState(false);
-  const [cartItems, setCartItems] = useState<{ product: Produit; qty: number }[]>([]);
+  const [cartItems, setCartItems] = useState<{ product: Produit; qty: number }[]>(() => lirePanier(tenantCode, []));
+  useEffect(() => { ecrirePanier(tenantCode, cartItems); }, [tenantCode, cartItems]);
   const [showCart, setShowCart]   = useState(false);
   const [reviews, setReviews]     = useState<AvisCommerce[]>([]);
   const [reviewStats, setReviewStats] = useState<{ moyenne: number; total: number }>({ moyenne: 0, total: 0 });
@@ -273,12 +276,10 @@ export default function CommerceVitrine() {
 
       {/* ── STATS ────────────────────────────────────────────────────────────── */}
       <section style={{ background: "white", padding: "0 20px 48px" }}>
-        <div className="stats-grid" style={{ maxWidth: 1100, margin: "0 auto", display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 20, transform: "translateY(-30px)" }}>
+        <div className="stats-grid" style={{ maxWidth: 1100, margin: "0 auto", display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(150px, 1fr))", gap: 20, transform: "translateY(-30px)" }}>
           {[
             { icon: "📦", val: `${products.length}`, label: "Produits disponibles" },
             { icon: "🏷️", val: `${categories.length}`, label: "Catégories" },
-            { icon: "⚡", val: tr("Rapide"), label: "Livraison locale" },
-            { icon: "🌟", val: tr("Qualité"), label: "Produits vérifiés" },
           ].map((s, i) => (
             <div key={i} style={{ background: "white", borderRadius: 14, padding: "20px 16px", textAlign: "center", boxShadow: "0 8px 32px rgba(0,0,0,0.1)", border: "1px solid #f1f5f9" }}>
               <div style={{ fontSize: 32, marginBottom: 8 }}>{s.icon}</div>
@@ -379,26 +380,6 @@ export default function CommerceVitrine() {
         </div>
       </section>
 
-      {/* ── POURQUOI NOUS ────────────────────────────────────────────────────── */}
-      <section style={{ background: "white", padding: "60px 20px", color: "#0f172a" }}>
-        <div style={{ maxWidth: 1100, margin: "0 auto", textAlign: "center" }}>
-          <h2 style={{ fontSize: 28, fontWeight: 800, marginBottom: 12 }}>{tr("Pourquoi acheter chez nous ?")}</h2>
-          <p style={{ fontSize: 14, color: "#334155", marginBottom: 44, maxWidth: 460, margin: "0 auto 44px" }}>{tr("Des produits de qualité, des prix honnêtes et un service de proximité.")}</p>
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 24, maxWidth: 860, margin: "0 auto" }}>
-            {[
-              { icon: "✅", title: "Produits vérifiés", desc: "Chaque article est contrôlé avant d'être proposé. Qualité garantie." },
-              { icon: "⚡", title: "Service rapide", desc: "Disponibles pour répondre à vos questions et traiter vos commandes vite." },
-              { icon: "🤝", title: "Prix transparents", desc: "Les prix affichés sont les prix réels. Pas de mauvaises surprises." },
-            ].map((item, i) => (
-              <div key={i} style={{ background: "white", borderRadius: 16, padding: "28px 24px", border: "1px solid #e2e8f0", boxShadow: "0 2px 8px rgba(0,0,0,0.04)" }}>
-                <div style={{ fontSize: 36, marginBottom: 12 }}>{item.icon}</div>
-                <h3 style={{ fontSize: 16, fontWeight: 700, color: "#0f172a", marginBottom: 8 }}>{tr(item.title)}</h3>
-                <p style={{ fontSize: 13, color: "#64748b", lineHeight: 1.6, margin: 0 }}>{tr(item.desc)}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
 
       {/* ── AVIS CLIENTS ─────────────────────────────────────────────────────── */}
       <section id="avis" style={{ background: "#fafaf9", padding: "60px 20px" }}>
@@ -547,10 +528,14 @@ export default function CommerceVitrine() {
                   <span style={{ fontWeight: 600, color: "#64748b" }}>{tr("Total estimé")}</span>
                   <span style={{ fontWeight: 800, fontSize: 18, color: AMBER }}>{fmtMoney(cartTotal)}</span>
                 </div>
+                <PayerCommande tenantCode={tenantCode!} nomEtablissement={store.name} couleur={AMBER} total={cartTotal}
+                  articles={cartItems.map(i => ({ id: i.product.id, quantite: i.qty }))} onPaye={() => setCartItems([])}
+                  style={{ width: "100%", padding: "14px", background: AMBER, color: "white", border: "none", borderRadius: 12, cursor: "pointer", fontWeight: 700, fontSize: 15 }}>
                 <EcrireAuSite tenantCode={tenantCode!} nomEtablissement={store.name} couleur={AMBER} objet="Commande" messageInitial={messageBoutique}
                   style={{ width: "100%", padding: "14px", background: AMBER, color: "white", border: "none", borderRadius: 12, cursor: "pointer", fontWeight: 700, fontSize: 15 }}>
                   {tr("🛒 Envoyer ma commande à la boutique")}
                 </EcrireAuSite>
+                </PayerCommande>
                 <button onClick={() => setCartItems([])} style={{ width: "100%", marginTop: 8, padding: "10px", background: "none", border: "1px solid #e2e8f0", borderRadius: 12, cursor: "pointer", fontSize: 13, color: "#94a3b8" }}>
                   {tr("Vider le panier")}
                 </button>

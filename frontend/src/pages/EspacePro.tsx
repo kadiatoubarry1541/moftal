@@ -1,4 +1,5 @@
-﻿import { trHors, localeDate } from "../i18n/traduction";
+import ReglesRetrait from "../components/ReglesRetrait";
+import { trHors, localeDate } from "../i18n/traduction";
 import { apercuFichier, apercuPhoto } from "../utils/apercuFichier";
 import { TYPE_LABELS, nomSecteur } from "../utils/typesPro";
 import { useTraduction } from "../i18n/traduction";
@@ -1038,7 +1039,7 @@ export default function EspacePro() {
   const soumettreRetrait = async () => {
     if (!account) return;
     const montant = parseInt(retraitMontant);
-    if (!montant || montant < 1_000_000) return setRetraitMsg(trHors('Montant minimum : 1 000 000 GNF'));
+    if (!montant || montant < 100_000) return setRetraitMsg(trHors('Montant minimum : 100 000 GNF'));
     if (!retraitCoord) return setRetraitMsg(trHors('Indiquez vos coordonnées de paiement (Orange Money...)'));
     setRetraitLoading(true);
     setRetraitMsg('');
@@ -2039,6 +2040,8 @@ export default function EspacePro() {
                   {tr("⚠️ Tout retrait doit être approuvé par l'administrateur de la plateforme. Vous recevrez un reçu officiel avec le logo de votre établissement lors de la validation.")}
                 </div>
 
+                <ReglesRetrait montant={Number(retraitMontant)} />
+
                 {account?.photo && (
                   <div className="flex items-center gap-3 p-3 bg-gray-50 rounded-xl border border-gray-100">
                     <img src={account.photo} alt={account.name} className="w-12 h-12 rounded-xl object-cover border border-gray-200" onError={e => { (e.currentTarget as HTMLImageElement).style.visibility = "hidden"; }} />
@@ -2053,8 +2056,8 @@ export default function EspacePro() {
                   type="number"
                   value={retraitMontant}
                   onChange={e => setRetraitMontant(e.target.value)}
-                  placeholder={tr("Montant à retirer en GNF (min 1 000 000)")}
-                  min="1000000"
+                  placeholder={tr("Montant à retirer en GNF (min 100 000)")}
+                  min="100000"
                   className="w-full rounded-xl border border-gray-200 px-4 py-2.5 text-sm outline-none focus:border-blue-400"
                 />
                 <input

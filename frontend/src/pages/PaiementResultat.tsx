@@ -49,7 +49,8 @@ export default function PaiementResultat() {
   const isCancelled = payStatus === 'cancelled';
   const isLoading   = payStatus === 'loading';
   const isPending   = payStatus === 'pending';
-  const redirectTarget = isSuccess || isPending ? '/mes-comptes-pro' : '/activite';
+  // Client qui vient de payer un établissement : suivi dans « Mes achats », pas dans un espace pro
+  const redirectTarget = txRef?.startsWith('MF-paiement_pro-') ? '/mes-achats' : isSuccess || isPending ? '/mes-comptes-pro' : '/activite';
 
   useEffect(() => {
     if (isLoading || isPending) return;
