@@ -1,4 +1,4 @@
-﻿import { trHors } from "../i18n/traduction";
+﻿import { trHors, localeDate } from "../i18n/traduction";
 import { useState, useEffect } from "react";
 import { useTraduction } from "../i18n/traduction";
 import AccesRefuseGestion from "../components/AccesRefuseGestion";
@@ -27,7 +27,7 @@ const BASE = (code: string) => `/api/supplier-mgmt/${code}`;
 const auth = () => ({ Authorization: `Bearer ${localStorage.getItem("token")}`, "Content-Type": "application/json" });
 
 type Tab = "dashboard" | "products" | "clients" | "orders" | "announcements" | "settings";
-function fmtDate(d: string) { return d ? new Date(d).toLocaleDateString("fr-FR") : "—"; }
+function fmtDate(d: string) { return d ? new Date(d).toLocaleDateString(localeDate()) : "—"; }
 
 const CYAN = "#0e7490";
 const CYAN_BG = "#ecfeff";
@@ -164,7 +164,7 @@ export default function GestionFournisseur() {
     <div style={{ maxWidth: 900, margin: "0 auto", padding: "24px 16px", fontFamily: "system-ui,sans-serif" }}>
       <DynamicAppManifest
         name={tenant?.name || "Gestion"}
-        description={`Gestion fournisseur — ${tenant?.name || ""}`}
+        description={trHors("Gestion fournisseur — {a}", { a: tenant?.name || "" })}
         startUrl={`/gestion-fournisseur/${tenantCode}`}
         themeColor={CYAN}
       />

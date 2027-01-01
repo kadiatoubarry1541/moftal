@@ -28,11 +28,11 @@ test('messagerie des professionnels', { skip: !process.env.TEST_DB && 'TEST_DB n
   const { default: ProfessionalAccount } = await import('../src/models/ProfessionalAccount.js');
   const { default: Appointment } = await import('../src/models/Appointment.js');
   const { default: Notification } = await import('../src/models/Notification.js');
+  const { default: Payment } = await import('../src/models/Payment.js');
   const { default: router } = await import('../src/routes/conversationsPro.js');
   const { nomPourAppelPro, appelProPermis } = await import('../src/services/conversationsPro.js');
   const { rappelerRendezVous } = await import('../src/services/rappelsRendezVous.js');
   const { sequelize } = await import('../src/config/database.js');
-  const { default: Payment } = await import('../src/models/Payment.js');
   for (const m of [User, ProfessionalAccount, Appointment, Notification, Payment]) await m.sync();
   const nettoyer = async () => {
     for (const q of [

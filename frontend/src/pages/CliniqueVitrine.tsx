@@ -8,6 +8,7 @@ import LogoEtablissement from "../components/LogoEtablissement";
 import { CouverturePhotoSite, GalerieVitrine } from "../components/PhotosVitrine";
 import { usePhotosSite } from "../utils/photosSite";
 import { useTraduction } from "../i18n/traduction";
+import { useEnteteEtablissement } from "../utils/entetePage";
 import type { EtablissementPublic } from "../types/vitrine";
 import type { AvisPatient, Personnel } from "../types/clinique";
 import BoutonRetour from "../components/BoutonRetour";
@@ -48,6 +49,7 @@ export default function CliniqueVitrine() {
   const navigate = useNavigate();
   const { tr } = useTraduction();
   const [clinic, setClinic] = useState<EtablissementPublic | null>(null);
+  useEnteteEtablissement(clinic?.name, clinic?.description);
   const [staff, setStaff] = useState<Personnel[]>([]);
   const [services, setServices] = useState<string[]>([]);
   const [hasPharmacy, setHasPharmacy] = useState(false);
@@ -275,19 +277,16 @@ export default function CliniqueVitrine() {
 
       {/* ── STATS ─────────────────────────────────────────────────────────────── */}
       <section style={{ background: "white", padding: "0 20px 48px" }}>
-        <div className="stats-grid" style={{ maxWidth: 1100, margin: "0 auto", display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 20, transform: "translateY(-30px)" }}>
+        <div className="stats-grid" style={{ maxWidth: 1100, margin: "0 auto", display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(150px, 1fr))", gap: 20, transform: "translateY(-30px)" }}>
           {[
-            { icon: "👨‍⚕️", val: `${doctors.length}+`, label: tr("Médecins spécialistes") },
-            { icon: "🏥", val: `${services.length}+`, label: tr("Services médicaux") },
-            { icon: "⏰", val: tr("7j/7"), label: tr("Disponibilité") },
-            reviewStats.total > 0
-              ? { icon: "🌟", val: `${reviewStats.moyenne}/5`, label: tr("{n} avis patients", { n: reviewStats.total }) }
-              : { icon: "🌟", val: tr("Excellence"), label: tr("Soins de qualité") },
+            { icon: "👨‍⚕️", val: `${doctors.length}`, label: tr("Médecins spécialistes") },
+            { icon: "🏥", val: `${services.length}`, label: tr("Services médicaux") },
+            ...(reviewStats.total > 0 ? [{ icon: "🌟", val: `${reviewStats.moyenne}/5`, label: tr("{n} avis patients", { n: reviewStats.total }) }] : []),
           ].map((s, i) => (
             <div key={i} style={{ background: "white", borderRadius: 14, padding: "20px 16px", textAlign: "center", boxShadow: "0 8px 32px rgba(0,0,0,0.1)", border: "1px solid #f1f5f9" }}>
               <div style={{ fontSize: 32, marginBottom: 8 }}>{s.icon}</div>
               <div style={{ fontSize: 22, fontWeight: 800, color: TEAL, marginBottom: 4 }}>{s.val}</div>
-              <div style={{ fontSize: 12, color: "#64748b", fontWeight: 500 }}>{s.label}</div>
+              <div style={{ fontSize: 12, color: "#64748b", fontWeight: 500 }}>{tr(s.label)}</div>
             </div>
           ))}
         </div>
@@ -388,28 +387,23 @@ export default function CliniqueVitrine() {
       )}
 
       {/* ── POURQUOI NOUS ─────────────────────────────────────────────────────── */}
+      {Array.isArray(clinic?.valeurs) && clinic.valeurs.length > 0 && (
       <section style={{ background: "#f8fafc", padding: "60px 20px", color: "#0f172a" }}>
         <div style={{ maxWidth: 1100, margin: "0 auto", textAlign: "center" }}>
           <h2 style={{ fontSize: 30, fontWeight: 800, marginBottom: 12, color: "#0f172a" }}>{tr("Pourquoi nous choisir ?")}</h2>
-          <p style={{ fontSize: 15, color: "#334155", marginBottom: 48, maxWidth: 500, margin: "0 auto 48px" }}>{tr("Nous combinons expertise médicale et technologie pour vous offrir les meilleurs soins.")}</p>
           <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 24, maxWidth: 900, margin: "0 auto" }}>
-            {(Array.isArray(clinic?.valeurs) && clinic.valeurs.length
-              // Les valeurs écrites par la clinique (gestion → Mon site → Nos valeurs)
-              ? clinic.valeurs.map((v, i) => ({ icon: ["⭐", "⚡", "🔒"][i] || "⭐", title: v.titre, desc: v.texte, propre: true }))
-              : [
-                { icon: "🏆", title: "Expertise reconnue", desc: "Des médecins diplômés et expérimentés dans leurs domaines respectifs.", propre: false },
-                { icon: "⚡", title: "Prise en charge rapide", desc: "Des rendez-vous optimisés pour minimiser votre temps d'attente.", propre: false },
-                { icon: "🔒", title: "Confidentialité totale", desc: "Vos données médicales sont protégées et strictement confidentielles.", propre: false },
-              ]).map((item, i) => (
+            {/* Seulement les valeurs écrites par l'établissement (gestion → Mon site → Nos valeurs) */}
+            {clinic.valeurs.map((v, i) => ({ icon: ["⭐", "⚡", "🔒"][i] || "⭐", title: v.titre, desc: v.texte })).map((item, i) => (
               <div key={i} style={{ background: "white", borderRadius: 16, padding: "28px 24px", border: "1px solid #e2e8f0" }}>
                 <div style={{ fontSize: 36, marginBottom: 12 }}>{item.icon}</div>
-                <h3 style={{ fontSize: 16, fontWeight: 700, marginBottom: 8, color: "#0f172a" }}>{item.propre ? item.title : tr(item.title)}</h3>
-                <p style={{ fontSize: 13, color: "#334155", lineHeight: 1.6, margin: 0 }}>{item.propre ? item.desc : tr(item.desc)}</p>
+                <h3 style={{ fontSize: 16, fontWeight: 700, marginBottom: 8, color: "#0f172a" }}>{item.title}</h3>
+                <p style={{ fontSize: 13, color: "#334155", lineHeight: 1.6, margin: 0 }}>{item.desc}</p>
               </div>
             ))}
           </div>
         </div>
       </section>
+      )}
 
       {/* ── ESPACE PATIENT CTA ────────────────────────────────────────────────── */}
       <section style={{ background: "white", padding: "60px 20px", textAlign: "center" }}>
@@ -513,7 +507,7 @@ export default function CliniqueVitrine() {
                   <select value={quickForm.service} onChange={e => setQuickForm(f => ({ ...f, service: e.target.value }))}
                     style={{ border: "1px solid #e2e8f0", borderRadius: 8, padding: "9px 12px", fontSize: 13, outline: "none", background: "white" }}>
                     <option value="">{tr("Service souhaité")}</option>
-                    {services.map(s => <option key={s} value={s}>{s}</option>)}
+                    {services.map(s => <option key={s} value={s}>{tr(s)}</option>)}
                   </select>
                   <input type="date" min={new Date().toISOString().slice(0, 10)} value={quickForm.date_souhaitee} onChange={e => setQuickForm(f => ({ ...f, date_souhaitee: e.target.value }))}
                     style={{ border: "1px solid #e2e8f0", borderRadius: 8, padding: "9px 12px", fontSize: 13, outline: "none" }} />

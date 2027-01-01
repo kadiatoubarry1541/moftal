@@ -1,4 +1,4 @@
-﻿import { trHors } from "../i18n/traduction";
+﻿import { trHors, localeDate } from "../i18n/traduction";
 import { useState, useEffect } from "react";
 import { useTraduction } from "../i18n/traduction";
 import AccesRefuseGestion from "../components/AccesRefuseGestion";
@@ -24,7 +24,7 @@ const BASE = (code: string) => `/api/enterprise-mgmt/${code}`;
 const auth = () => ({ Authorization: `Bearer ${localStorage.getItem("token")}`, "Content-Type": "application/json" });
 
 type Tab = "dashboard" | "employees" | "clients" | "contracts" | "announcements" | "settings";
-function fmtDate(d: string) { return d ? new Date(d).toLocaleDateString("fr-FR") : "—"; }
+function fmtDate(d: string) { return d ? new Date(d).toLocaleDateString(localeDate()) : "—"; }
 
 const INDIGO = "#4f46e5";
 const INDIGO_BG = "#eef2ff";
@@ -162,7 +162,7 @@ export default function GestionEntreprise() {
     <div style={{ maxWidth: 900, margin: "0 auto", padding: "24px 16px", fontFamily: "system-ui,sans-serif" }}>
       <DynamicAppManifest
         name={tenant?.name || "Gestion"}
-        description={`Gestion entreprise — ${tenant?.name || ""}`}
+        description={trHors("Gestion entreprise — {a}", { a: tenant?.name || "" })}
         startUrl={`/gestion-entreprise/${tenantCode}`}
         themeColor={INDIGO}
       />

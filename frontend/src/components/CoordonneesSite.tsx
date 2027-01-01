@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { config } from "../config/api";
-import { useTraduction } from "../i18n/traduction";
+import { useTraduction, trHors } from "../i18n/traduction";
 
 // « Coordonnées du site » : le responsable écrit ce que son site affiche
 // (présentation, téléphone, e-mail, adresse, horaires) et le publie d'un clic.
@@ -26,7 +26,7 @@ export default function CoordonneesSite({ tenantCode, couleur, lienSite }: { ten
     fetch(base, { headers: entetes() })
       .then(async r => ({ ok: r.ok, d: await r.json().catch(() => ({})) }))
       .then(({ ok, d }) => {
-        if (!ok || !d.success) { setErreur(d.message || tr("Impossible de charger vos coordonnées.")); return; }
+        if (!ok || !d.success) { setErreur(trHors(d.message) || tr("Impossible de charger vos coordonnées.")); return; }
         const c = d.coordonnees || {};
         setForm(Object.fromEntries(CHAMPS.map(ch => [ch.cle, c[ch.cle] || ""])));
       })
@@ -39,7 +39,7 @@ export default function CoordonneesSite({ tenantCode, couleur, lienSite }: { ten
     try {
       const r = await fetch(base, { method: "PUT", headers: entetes(), body: JSON.stringify(form) });
       const d = await r.json().catch(() => ({}));
-      if (!r.ok || !d.success) { setErreur(d.message || tr("Rien n'a été publié. Réessayez.")); setEtat(""); return; }
+      if (!r.ok || !d.success) { setErreur(trHors(d.message) || tr("Rien n'a été publié. Réessayez.")); setEtat(""); return; }
       setEtat("publie");
       setTimeout(() => setEtat(""), 4000);
     } catch { setErreur(tr("Pas de connexion : rien n'a été publié. Réessayez.")); setEtat(""); }

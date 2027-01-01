@@ -1,4 +1,4 @@
-import { trHors } from "../i18n/traduction";
+import { trHors, localeDate } from "../i18n/traduction";
 import { useEffect, useState } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 import { getSessionUser } from "../utils/auth";
@@ -6,6 +6,8 @@ import { AddPersonModal } from "./AddPersonModal";
 import ParametresEspacePro from "./ParametresEspacePro";
 import PhotosSite from "./ecole/PhotosSite";
 import CoordonneesSite from "./CoordonneesSite";
+import LiensEtablissement from "./LiensEtablissement";
+import PaiementsRecus from "./PaiementsRecus";
 import { TenantCodeCard } from "./GestionBrand";
 import ParametreLangue from "./ParametreLangue";
 import { useTraduction } from "../i18n/traduction";
@@ -58,7 +60,7 @@ function MessagesDuSite({ tenantCode, onRetour, onNombre }: { tenantCode: string
           <div key={d.id} style={{ border: `1.5px solid ${d.statut === "nouveau" ? "#fca5a5" : "#e2e8f0"}`, borderRadius: 12, padding: "10px 12px", background: d.statut === "nouveau" ? "#fff7f7" : "white" }}>
             <div style={{ display: "flex", justifyContent: "space-between", gap: 8, alignItems: "baseline" }}>
               <div style={{ fontWeight: 800, fontSize: 14, color: "#0f172a", minWidth: 0 }}>{d.objet || tr("Message")} · {d.nom}</div>
-              <div style={{ fontSize: 11, color: "#94a3b8", flexShrink: 0 }}>{new Date(d.created_at).toLocaleString("fr-FR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })}</div>
+              <div style={{ fontSize: 11, color: "#94a3b8", flexShrink: 0 }}>{new Date(d.created_at).toLocaleString(localeDate(), { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })}</div>
             </div>
             <div style={{ fontSize: 13, color: "#334155", whiteSpace: "pre-wrap", margin: "6px 0" }}>{d.message}</div>
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
@@ -75,7 +77,7 @@ function MessagesDuSite({ tenantCode, onRetour, onNombre }: { tenantCode: string
   );
 }
 
-export default function PanneauEspacePro({ tenantCode, onClose, vueInitiale }: { tenantCode: string; onClose: () => void; vueInitiale?: "messages" }) {
+export default function PanneauEspacePro({ tenantCode, onClose, vueInitiale }: { tenantCode: string; onClose: () => void; vueInitiale?: "messages" | "paiements" }) {
   const navigate = useNavigate();
   const { tr } = useTraduction();
   const { pathname } = useLocation();
@@ -85,6 +87,8 @@ export default function PanneauEspacePro({ tenantCode, onClose, vueInitiale }: {
   const [voirMessages, setVoirMessages] = useState(vueInitiale === "messages");
   const [voirPhotos, setVoirPhotos] = useState(false);
   const [voirCoordonnees, setVoirCoordonnees] = useState(false);
+  const [voirLiens, setVoirLiens] = useState(false);
+  const [voirPaiements, setVoirPaiements] = useState(vueInitiale === "paiements");
   const [nouveauxMessages, setNouveauxMessages] = useState(0);
   // Nombre de messages du site non traités, sur le bouton
   useEffect(() => {
@@ -232,6 +236,16 @@ export default function PanneauEspacePro({ tenantCode, onClose, vueInitiale }: {
 
             {voirMessages ? (
               <MessagesDuSite tenantCode={tenantCode} onRetour={() => setVoirMessages(false)} onNombre={setNouveauxMessages} />
+            ) : voirPaiements ? (
+              <div>
+                <button onClick={() => setVoirPaiements(false)} style={{ background: "none", border: "none", padding: "0 0 10px", cursor: "pointer", fontSize: 13, color: "#475569", fontWeight: 700 }}>‹ {tr("Retour")}</button>
+                <PaiementsRecus chemin={tenantCode} couleur={info?.color || "#1a8f1a"} />
+              </div>
+            ) : voirLiens ? (
+              <div>
+                <button onClick={() => setVoirLiens(false)} style={{ background: "none", border: "none", padding: "0 0 10px", cursor: "pointer", fontSize: 13, color: "#475569", fontWeight: 700 }}>‹ {tr("Retour")}</button>
+                <LiensEtablissement tenantCode={tenantCode} couleur={info?.color || "#1a8f1a"} />
+              </div>
             ) : voirCoordonnees ? (
               <div>
                 <button onClick={() => setVoirCoordonnees(false)} style={{ background: "none", border: "none", padding: "0 0 10px", cursor: "pointer", fontSize: 13, color: "#475569", fontWeight: 700 }}>‹ {tr("Retour")}</button>
@@ -245,6 +259,9 @@ export default function PanneauEspacePro({ tenantCode, onClose, vueInitiale }: {
                   lienSite={info?.vitrinePath ? `/${info.vitrinePath}/${tenantCode}` : undefined} />
               </div>
             ) : (<>
+            {bouton(tr("💰  Paiements et commandes reçus"), () => setVoirPaiements(true), { background: "#f0fdf4", color: "#166534", border: "1.5px solid #86efac", marginBottom: 8 })}
+            {bouton(tr("📢  Annonces de Moftal"), () => { onClose(); navigate("/annonces-moftal"); }, { background: "#fffbeb", color: "#92400e", border: "1.5px solid #fde68a", marginBottom: 8 })}
+            {bouton(tr("🔗  Mes liens et mon QR code"), () => setVoirLiens(true), { background: "#eff6ff", color: "#1d4ed8", border: "1.5px solid #bfdbfe", marginBottom: 8 })}
             {bouton(tr("📍  Coordonnées du site"), () => setVoirCoordonnees(true), { background: "#f0fdf4", color: "#166534", border: "1.5px solid #bbf7d0", marginBottom: 8 })}
             {bouton(tr("🖼️  Photos du site"), () => setVoirPhotos(true), { background: "#fff7ed", color: "#c2410c", border: "1.5px solid #fed7aa", marginBottom: 8 })}
             {bouton(`${tr("📩  Messages du site")}${nouveauxMessages ? ` (${nouveauxMessages})` : ""}`, () => setVoirMessages(true),

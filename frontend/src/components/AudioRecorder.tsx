@@ -1,4 +1,4 @@
-import { useTraduction } from "../i18n/traduction";
+import { useTraduction, trHors } from "../i18n/traduction";
 import { DUREE_MAX_AUDIO } from '../utils/dureesMedias';
 import { creerEnregistreurAudio, formatFichierAudio, messageErreurMicro } from '../utils/enregistrementAudio';
 import { useState, useRef, useEffect } from 'react';
@@ -149,7 +149,7 @@ export function AudioRecorder({ onAudioRecorded, maxDuration: maxDemande = 10, c
             </button>
           </>
         )}
-        {error && <p className="text-xs text-red-600">{error}</p>}
+        {error && <p className="text-xs text-red-600">{trHors(error)}</p>}
       </div>
     );
   }
@@ -194,7 +194,7 @@ export function AudioRecorder({ onAudioRecorded, maxDuration: maxDemande = 10, c
           </button>
         </>
       )}
-      {error && <p className="mt-2 text-sm text-red-600">{error}</p>}
+      {error && <p className="mt-2 text-sm text-red-600">{trHors(error)}</p>}
     </div>
   );
 }

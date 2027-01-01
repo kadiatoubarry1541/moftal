@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useTraduction } from "../i18n/traduction";
+import { useTraduction, localeDate } from "../i18n/traduction";
 import ErreurChargement from "./ErreurChargement";
 
 const API = (import.meta.env.VITE_API_URL || "http://localhost:5002").replace(/\/api\/?$/, "");
@@ -34,7 +34,7 @@ export default function PublicationsRegion({ region, version }: { region: string
     return () => { actif = false; };
   }, [region, version, essai]);
 
-  const jour = (d?: string | null) => { const x = d ? new Date(d) : null; return x && !isNaN(+x) ? x.toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" }) : ""; };
+  const jour = (d?: string | null) => { const x = d ? new Date(d) : null; return x && !isNaN(+x) ? x.toLocaleDateString(localeDate(), { day: "numeric", month: "long", year: "numeric" }) : ""; };
 
   if (erreur) return <ErreurChargement visible onRetry={() => setEssai((n) => n + 1)} />;
   if (!liste.length) return null;

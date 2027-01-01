@@ -14,6 +14,8 @@ export interface EtablissementPublic {
   description?: string | null;
   horaires?: string | null;
   phone_urgence?: string | null;
+  /** Services saisis par le professionnel (textes, ou plats d'un restaurant) */
+  services?: unknown;
   /** « Nos valeurs » écrites par l'établissement (3 au plus) */
   valeurs?: { titre: string; texte: string }[] | null;
 }

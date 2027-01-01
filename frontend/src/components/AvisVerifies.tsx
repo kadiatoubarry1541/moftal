@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { config } from "../config/api";
-import { trHors, useTraduction } from "../i18n/traduction";
+import { localeDate, trHors, useTraduction } from "../i18n/traduction";
 
 // Avis vérifiés : écrits seulement par de vrais clients, après un rendez-vous
 // accepté ou une commande livrée (contrôlé par le serveur).
@@ -34,7 +34,7 @@ export default function AvisVerifies({ tenantCode, proId }: { tenantCode?: strin
       <div style={{ maxWidth: 800, margin: "0 auto" }}>
         <h2 style={{ fontSize: 20, fontWeight: 800, margin: "0 0 4px" }}>{tr("Avis vérifiés")}</h2>
         <p style={{ margin: "0 0 16px", fontSize: 14, color: "#475569" }}>
-          <Etoiles note={d.moyenne} taille={18} /> <strong>{d.moyenne.toLocaleString("fr-FR")}/5</strong> · {tr("{n} avis de vrais clients", { n: d.total })}
+          <Etoiles note={d.moyenne} taille={18} /> <strong>{d.moyenne.toLocaleString(localeDate())}/5</strong> · {tr("{n} avis de vrais clients", { n: d.total })}
         </p>
         <div style={{ display: "grid", gap: 10 }}>
           {visibles.map(a => (
@@ -44,7 +44,7 @@ export default function AvisVerifies({ tenantCode, proId }: { tenantCode?: strin
               </div>
               {a.commentaire && <p style={{ margin: "6px 0 0", fontSize: 14, color: "#334155", whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}>{a.commentaire}</p>}
               <p style={{ margin: "6px 0 0", fontSize: 12, color: "#64748b" }}>
-                ✓ {a.source === "commande" ? tr("Achat vérifié") : tr("Rendez-vous vérifié")} · {new Date(a.created_at).toLocaleDateString("fr-FR")}
+                ✓ {a.source === "rendez_vous" ? tr("Rendez-vous vérifié") : tr("Achat vérifié")} · {new Date(a.created_at).toLocaleDateString(localeDate())}
               </p>
             </div>
           ))}
@@ -60,7 +60,7 @@ export default function AvisVerifies({ tenantCode, proId }: { tenantCode?: strin
 }
 
 /** « Donner mon avis », sous un rendez-vous passé ou une commande livrée. */
-export function DonnerAvis({ source, sourceId, mes }: { source: "rendez_vous" | "commande"; sourceId: string | number; mes: Record<string, number> | null }) {
+export function DonnerAvis({ source, sourceId, mes }: { source: "rendez_vous" | "commande" | "achat"; sourceId: string | number; mes: Record<string, number> | null }) {
   const { tr } = useTraduction();
   const [ouvert, setOuvert] = useState(false);
   const [note, setNote] = useState(0);

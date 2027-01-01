@@ -1,4 +1,4 @@
-import { trHors } from "../../i18n/traduction";
+import { trHors, localeDate } from "../../i18n/traduction";
 import { useTraduction } from "../../i18n/traduction";
 import { useState, useEffect, useRef, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
@@ -53,8 +53,8 @@ const formatPostDate = (d: string) => {
   if (isNaN(date.getTime())) return '';
   const sameDay = date.toDateString() === new Date().toDateString();
   return sameDay
-    ? date.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })
-    : date.toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' }) + ' · ' + date.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
+    ? date.toLocaleTimeString(localeDate(), { hour: '2-digit', minute: '2-digit' })
+    : date.toLocaleDateString(localeDate(), { day: 'numeric', month: 'short' }) + ' · ' + date.toLocaleTimeString(localeDate(), { hour: '2-digit', minute: '2-digit' });
 };
 
 
@@ -280,7 +280,7 @@ export default function Inspir() {
         }
       } else {
         const err = await res.json().catch(() => ({}));
-        alert(err.message || `Erreur ${res.status}`);
+        alert(trHors(err.message) || trHors("Erreur {a}", { a: res.status }));
       }
     } catch {
       alert(tr("Erreur réseau."));
@@ -425,7 +425,7 @@ export default function Inspir() {
         else alert(tr("Erreur lors de la publication."));
       } else {
         const err = await res.json().catch(() => ({}));
-        alert(err.message || `Erreur ${res.status}`);
+        alert(trHors(err.message) || trHors("Erreur {a}", { a: res.status }));
       }
     } catch { alert(tr("Connexion impossible. Vérifiez votre connexion internet, puis réessayez.")); }
     finally { setSending(false); }
@@ -778,7 +778,7 @@ export default function Inspir() {
                                   </a>
                                 )}
                                 <span className="text-xs text-gray-400">
-                                  {new Date(livre.createdAt).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', year: 'numeric' })}
+                                  {new Date(livre.createdAt).toLocaleDateString(localeDate(), { day: 'numeric', month: 'short', year: 'numeric' })}
                                 </span>
                               </div>
                             </div>

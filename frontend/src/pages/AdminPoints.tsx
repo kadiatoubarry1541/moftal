@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { getSessionUser, isAdmin } from '../utils/auth'
-import { useTraduction } from '../i18n/traduction'
+import { useTraduction, localeDate } from '../i18n/traduction'
 
 const API_BASE = (import.meta.env.VITE_API_URL || 'http://localhost:5002').replace(/\/api\/?$/, '')
 
@@ -163,7 +163,7 @@ export default function AdminPoints() {
             {TARIFS.map((t) => (
               <div key={t.montant} className="bg-gradient-to-br from-indigo-50 to-purple-50 border border-indigo-200 rounded-xl p-3 text-center">
                 <div className="text-lg font-bold text-indigo-700">{tr("{n} pts", { n: t.points })}</div>
-                <div className="text-xs text-gray-600 font-medium">{t.label}</div>
+                <div className="text-xs text-gray-600 font-medium">{tr(t.label)}</div>
                 <div className="text-xs text-gray-400 mt-1">{tr("1 photo = 1 pt · 1 vidéo = 2 pts")}</div>
               </div>
             ))}
@@ -385,7 +385,7 @@ export default function AdminPoints() {
                             <p className="text-xs text-gray-400 mt-1">{tr("Admin: {numeroH}", { numeroH: t.admin_numero_h })}</p>
                           </div>
                           <div className="text-xs text-gray-400 flex-shrink-0">
-                            {new Date(t.created_at).toLocaleDateString('fr-FR', { day: '2-digit', month: 'short', year: 'numeric' })}
+                            {new Date(t.created_at).toLocaleDateString(localeDate(), { day: '2-digit', month: 'short', year: 'numeric' })}
                           </div>
                         </div>
                       </div>

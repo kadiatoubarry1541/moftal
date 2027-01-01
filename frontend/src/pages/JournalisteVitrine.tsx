@@ -1,4 +1,4 @@
-﻿import { trHors } from "../i18n/traduction";
+﻿import { trHors, localeDate } from "../i18n/traduction";
 import AvisVerifies from "../components/AvisVerifies";
 import { useState, useEffect } from "react";
 import { useParams, useNavigate } from "react-router-dom";
@@ -8,6 +8,7 @@ import LogoEtablissement from "../components/LogoEtablissement";
 import { CouverturePhotoSite, GalerieVitrine } from "../components/PhotosVitrine";
 import { usePhotosSite } from "../utils/photosSite";
 import { useTraduction } from "../i18n/traduction";
+import { useEnteteEtablissement } from "../utils/entetePage";
 import type { EtablissementPublic, DonneesVitrine, ArticlePresseVitrine, JournalisteVitrine } from "../types/vitrine";
 import BoutonRetour from "../components/BoutonRetour";
 
@@ -17,7 +18,7 @@ const SLATE      = "#475569";
 const SLATE_DARK = "#1e293b";
 
 function scrollTo(id: string) { document.getElementById(id)?.scrollIntoView({ behavior: "smooth" }); }
-function fmtDate(d: string)   { return d ? new Date(d).toLocaleDateString("fr-FR") : ""; }
+function fmtDate(d: string)   { return d ? new Date(d).toLocaleDateString(localeDate()) : ""; }
 
 const CAT_COLORS: Record<string, string> = {
   "Politique": "#ef4444", "Économie": "#f59e0b", "Société": "#8b5cf6",
@@ -31,6 +32,7 @@ export default function JournalisteVitrine() {
   const navigate = useNavigate();
   const { tr } = useTraduction();
   const [media, setMedia]     = useState<EtablissementPublic | null>(null);
+  useEnteteEtablissement(media?.name, media?.description);
   const [data, setData]       = useState<DonneesVitrine<{ articles: ArticlePresseVitrine[]; reporters: JournalisteVitrine[] }> | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError]     = useState<string | null>(null);

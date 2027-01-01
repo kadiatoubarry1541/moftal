@@ -1,7 +1,7 @@
 // Rendez-vous de Services et commandes d'Échanges → gestion interne du pro.
 //
 // Dès que le pro accepte, la fiche se crée toute seule dans le bon onglet, et le
-// client dans sa liste de clients : rien à recopier. Un lien (gestion_liens) garde
+// client d'un rendez-vous dans sa liste de clients : rien à recopier. Un lien (gestion_liens) garde
 // la trace de ce qui a été créé : accepter deux fois ne crée jamais deux fiches, et
 // une annulation ou une livraison met à jour la fiche déjà créée.
 import { sequelize } from '../config/database.js';
@@ -207,13 +207,16 @@ export const commandeVersGestion = sansBloquer('Commande', async (commande, stat
   // Les montants des gestions sont en francs guinéens : une autre monnaie fausserait les comptes
   if (!code || !/^(fg|gnf)$/i.test(commande.currency || 'FG') || !(await compteAGestionInterne(compte))) return null;
 
-  const client = { nom: nomAcheteur(commande), telephone: commande.buyer_telephone };
+  // Commande passée par Moftal : le pro voit quoi préparer, jamais qui est le client (règle 8).
+  const prive = commande.par_moftal !== false;
+  const client = prive ? { nom: 'Client Moftal', telephone: '' } : { nom: nomAcheteur(commande), telephone: commande.buyer_telephone };
+  const fiche = (t) => (prive ? null : ficheClient(compte.type, code, client, t));
   const total = Math.round(+commande.total || 0);
-  const note = [`Commande Échanges n° ${commande.id} : ${commande.quantite} × ${commande.product_title}`, commande.adresse && `Adresse : ${commande.adresse}`, commande.message].filter(Boolean).join(' — ');
+  const note = [`Commande Échanges n° ${commande.id} : ${commande.quantite} × ${commande.product_title}`, !prive && commande.adresse && `Adresse : ${commande.adresse}`, !prive && commande.message].filter(Boolean).join(' — ');
 
   if (compte.type === 'supplier' || compte.type === 'producer') {
     await uneFois('commande', commande.id, code, async (t) => {
-      const clientId = await ficheClient(compte.type, code, client, t);
+      const clientId = await fiche(t);
       return compte.type === 'supplier'
         ? inserer('supplier_orders', { tenant_code: code, client_nom: client.nom, client_id: clientId, montant_total: total, statut: 'en_cours', notes: note }, t)
         : inserer('producer_orders', { tenant_code: code, client_nom: client.nom, client_telephone: client.telephone, product_id: produitId, quantite: commande.quantite, montant_total: total, statut: 'en_attente', notes: note }, t);
@@ -230,12 +233,11 @@ export const commandeVersGestion = sansBloquer('Commande', async (commande, stat
     return true;
   }
 
-  // Commerce et vendeur : le client dès l'acceptation, la vente (et le stock) à la livraison
-  await uneFois('commande_client', commande.id, code, async (t) => {
-    const id = await ficheClient(compte.type, code, client, t);
-    return { table: CLIENTS[compte.type].table, id };
-  });
-  if (statut !== 'livree') return true;
+  // Commerce et vendeur : le client connu dès l'acceptation, la vente (et le stock) à la livraison
+  if (!prive) {
+    await uneFois('commande_client', commande.id, code, async (t) => ({ table: CLIENTS[compte.type].table, id: await fiche(t) }));
+  }
+  if (statut !== 'livree') return prive ? null : true;
   const estCommerce = compte.type === 'commerce';
   if (estCommerce) await (await gestion('commerce')).ensureCommerceExtras(); else await (await gestion('retailer')).preparerSorties();
   const ligne = { nom: commande.product_title, product_id: produitId, prix_unitaire: +commande.unit_price || 0, quantite: commande.quantite };

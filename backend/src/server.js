@@ -48,6 +48,9 @@ import stateMessagesRoutes from './routes/stateMessages.js';
 import stateProductsRoutes from './routes/stateProducts.js';
 import userStoriesRoutes from './routes/userStories.js';
 import professionalRoutes from './routes/professionals.js';
+import liensRoutes from './routes/liens.js';
+import paiementProRoutes from './routes/paiementPro.js';
+import annoncesProRoutes from './routes/annoncesPro.js';
 import invitationsProRoutes from './routes/invitationsPro.js';
 import proVitrineRoutes from './routes/pro-vitrine.js';
 import proMembersRoutes from './routes/pro-members.js';
@@ -105,6 +108,7 @@ import sitemapRoutes from './routes/sitemap.js';
 import messageClientRoutes from './routes/messageClient.js';
 import { suivreErreursSql } from './utils/causeErreurSql.js';
 import { gestionStricte } from './middleware/gestionStricte.js';
+import { FORMULAIRES_PUBLICS, limiteParEtablissement, limiteTotale } from './middleware/limiteFormulaires.js';
 import { idempotence } from './middleware/idempotence.js';
 import { echecsSynchro } from './middleware/echecsSynchro.js';
 import quotasRoutes from './routes/quotas.js';
@@ -487,6 +491,8 @@ const limiteurCompte = rateLimit({
 app.post('/api/auth/login', limiteurConnexion, limiteurCompte);
 // Anti-robot (Cloudflare Turnstile) : création de compte et code « mot de passe oublié »
 app.post(['/api/auth/register', '/api/auth/register-quick', '/api/auth/forgot-password/verify'], verifierAntiRobot);
+// Formulaires sans compte (demandes, commandes, avis) : limités contre les robots
+app.post(FORMULAIRES_PUBLICS, limiteTotale, limiteParEtablissement);
 app.use('/api/auth', authRoutes);
 // Badges : gérés depuis l'espace admin (/api/admin/badges), réservés aux admins
 app.use('/api/admin/badges', badgeRoutes);
@@ -528,6 +534,7 @@ app.use('/api/state-messages', stateMessagesRoutes);
 app.use('/api/state-products', stateProductsRoutes);
 app.use('/api/user-stories', userStoriesRoutes);
 app.use('/api/professionals', professionalRoutes);
+app.use('/api/liens', liensRoutes); // liens officiels et QR code des établissements
 app.use('/api/invitations-pro', invitationsProRoutes);
 app.use('/api/pro-vitrine',   proVitrineRoutes);
 app.use('/api/pro-members',   proMembersRoutes);
@@ -585,6 +592,8 @@ app.use('/api/location-children', locationChildrenRoutes);
 app.use('/api/withdrawal-requests', withdrawalRequestsRoutes);
 app.use('/api/djomy', djomyPaymentRoutes);
 app.use('/api/moftal-pay', moftalPayRoutes);
+app.use('/api/annonces-pro', annoncesProRoutes); // annonces de Moftal aux professionnels
+app.use('/api/paiement-pro', paiementProRoutes); // payer un établissement depuis son site
 app.use('/api/racines', racinesRoutes);
 app.use('/api/zakat', zakatRoutes);
 app.use('/api/reseaux-admin', reseauxAdminRoutes);

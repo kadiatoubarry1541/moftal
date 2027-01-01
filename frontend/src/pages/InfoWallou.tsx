@@ -1,5 +1,5 @@
 ﻿import { useState, useRef, useCallback, useEffect } from "react";
-import { trHors, useTraduction } from "../i18n/traduction";
+import { trHors, useTraduction, localeDate } from "../i18n/traduction";
 import PartagerInfo from "../components/PartagerInfo";
 import { apercuFichier } from "../utils/apercuFichier";
 import { useNavigate } from "react-router-dom";
@@ -542,7 +542,7 @@ function CarreauSante({ card, setCard }: { card: CardState; setCard: React.Dispa
       <div className="px-4 py-3">
         <div className="flex items-center justify-between px-3 py-2 rounded-lg bg-white/15 border border-white/20">
           <span className="text-white/60 text-xs">{tr("Date (automatique)")}</span>
-          <span className="text-white text-sm font-bold">{new Date().toLocaleDateString("fr-FR")}</span>
+          <span className="text-white text-sm font-bold">{new Date().toLocaleDateString(localeDate())}</span>
         </div>
       </div>
     </div>
@@ -1283,7 +1283,7 @@ type TemplateGroup = { group: string; desc: string; items: { type: CardType; lab
 function generateShareText(card: CardState, type: CardType): string {
   const fmtDate = (d: string) => {
     if (!d) return '';
-    try { return new Date(d).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }); } catch { return d; }
+    try { return new Date(d).toLocaleDateString(localeDate(), { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }); } catch { return d; }
   };
   const lines: string[] = [];
   switch (type) {
@@ -1313,7 +1313,7 @@ function generateShareText(card: CardState, type: CardType): string {
     case 'demande_pardon': lines.push(`🤝 *${trHors("Demande de pardon").toUpperCase()}*`); if (card.prenomBebe) lines.push(`${trHors("De :")} ${card.prenomBebe}`); if (card.epoux) lines.push(`${trHors("À :")} ${card.epoux}`); break;
   }
   if (card.message) lines.push(`\n${card.message}`);
-  lines.push(`\n_Moftal Info · ${new Date().toLocaleDateString('fr-FR')}_`);
+  lines.push(`\n_Moftal Info · ${new Date().toLocaleDateString(localeDate())}_`);
   return lines.join('\n');
 }
 
@@ -1538,7 +1538,7 @@ function MiniCard({ saved, onView, onEdit, onDelete }: { saved: SavedCard; onVie
         <p className="text-white font-black text-sm leading-tight line-clamp-2 drop-shadow-md">{summary}</p>
         {date && (
           <p className="text-white/55 text-[10px] mt-1 font-medium">
-            {new Date(date).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" })}
+            {new Date(date).toLocaleDateString(localeDate(), { day: "numeric", month: "long", year: "numeric" })}
           </p>
         )}
         {/* Badges media petits */}
@@ -1577,7 +1577,7 @@ function CardViewModal({ saved, onClose }: { saved: SavedCard; onClose: () => vo
     ...(saved.card.entreprise ? [{ icon: "🏢", label: "Structure", value: saved.card.entreprise }] : []),
     ...(saved.card.titre    ? [{ icon: "📌", label: "Thème",    value: saved.card.titre }]    : []),
     ...(saved.card.but      ? [{ icon: "🎯", label: "Objectif", value: saved.card.but }]      : []),
-    ...(date ? [{ icon: "📅", label: "Date", value: new Date(date).toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long", year: "numeric" }) }] : []),
+    ...(date ? [{ icon: "📅", label: "Date", value: new Date(date).toLocaleDateString(localeDate(), { weekday: "long", day: "numeric", month: "long", year: "numeric" }) }] : []),
     ...(saved.card.lieuMarriage  ? [{ icon: "📍", label: "Lieu", value: saved.card.lieuMarriage }]  : []),
     ...(saved.card.lieuBapteme   ? [{ icon: "📍", label: "Lieu", value: saved.card.lieuBapteme }]   : []),
     ...(saved.card.lieuReunion   ? [{ icon: "📍", label: "Lieu", value: saved.card.lieuReunion }]   : []),
@@ -1622,7 +1622,7 @@ function CardViewModal({ saved, onClose }: { saved: SavedCard; onClose: () => vo
                 <h2 className="text-2xl font-black text-white leading-tight drop-shadow-md">{getCardSummary(saved.type, saved.card)}</h2>
                 {date && (
                   <p className="text-white/55 text-xs mt-0.5">
-                    {new Date(date).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" })}
+                    {new Date(date).toLocaleDateString(localeDate(), { day: "numeric", month: "long", year: "numeric" })}
                   </p>
                 )}
               </div>
@@ -1854,7 +1854,7 @@ export default function InfoWallou() {
       // Nouvelle carte sans assez de points : proposer d'en acheter
       if (res.status === 402) { setShowAcheterPoints(true); return; }
       if (!res.ok || !data.success) {
-        alert(data.message || tr("La carte n'a pas été enregistrée. Réessayez."));
+        alert(trHors(data.message) || tr("La carte n'a pas été enregistrée. Réessayez."));
         return;
       }
       if (editingId) {
@@ -1884,7 +1884,7 @@ export default function InfoWallou() {
     try {
       const res = await fetch(`${API_BASE}/api/info-cards/${id}`, { method: "DELETE", headers: { Authorization: `Bearer ${token}` } });
       const data = await res.json().catch(() => ({}));
-      if (!res.ok || !data.success) { alert(data.message || tr("La carte n'a pas été supprimée. Réessayez.")); return; }
+      if (!res.ok || !data.success) { alert(trHors(data.message) || tr("La carte n'a pas été supprimée. Réessayez.")); return; }
       setSavedCards(prev => prev.filter(s => s.id !== id));
     } catch {
       alert(tr("Erreur réseau. Vérifiez votre connexion et réessayez."));
@@ -2182,7 +2182,7 @@ export default function InfoWallou() {
         <div id="iw-card">{renderCard()}</div>
 
         <p className="text-center text-[9px] text-gray-800 mt-2 uppercase tracking-widest">
-          {tr("Moftal · Moftal Info ·")}{" "}{new Date().toLocaleDateString("fr-FR")}
+          {tr("Moftal · Moftal Info ·")}{" "}{new Date().toLocaleDateString(localeDate())}
         </p>
 
         {/* Actions */}

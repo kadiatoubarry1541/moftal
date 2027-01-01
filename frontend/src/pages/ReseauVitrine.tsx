@@ -1,5 +1,5 @@
+import { trHors, localeDate } from "../i18n/traduction";
 import AvisVerifies from "../components/AvisVerifies";
-import { trHors } from "../i18n/traduction";
 import { useState, useEffect } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { config } from "../config/api";
@@ -9,6 +9,7 @@ import { CouverturePhotoSite, GalerieVitrine } from "../components/PhotosVitrine
 import { usePhotosSite } from "../utils/photosSite";
 import EcrireAuSite from "../components/EcrireAuSite";
 import { useTraduction } from "../i18n/traduction";
+import { useEnteteEtablissement } from "../utils/entetePage";
 import type { EtablissementPublic, DonneesVitrine, MembreVitrine, AnnonceVitrine } from "../types/vitrine";
 import BoutonRetour from "../components/BoutonRetour";
 
@@ -19,7 +20,7 @@ const VIOLET_DARK = "#5b21b6";
 const VIOLET_LIGHT= "#8b5cf6";
 
 function scrollTo(id: string) { document.getElementById(id)?.scrollIntoView({ behavior: "smooth" }); }
-function fmtDate(d: string)   { return d ? new Date(d).toLocaleDateString("fr-FR") : ""; }
+function fmtDate(d: string)   { return d ? new Date(d).toLocaleDateString(localeDate()) : ""; }
 
 export default function ReseauVitrine() {
   const { tenantCode } = useParams<{ tenantCode: string }>();
@@ -27,6 +28,7 @@ export default function ReseauVitrine() {
   const navigate = useNavigate();
   const { tr } = useTraduction();
   const [reseau, setReseau]   = useState<EtablissementPublic | null>(null);
+  useEnteteEtablissement(reseau?.name, reseau?.description);
   const [data, setData]       = useState<DonneesVitrine<{ members: MembreVitrine[]; announcements: AnnonceVitrine[] }> | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError]     = useState<string | null>(null);

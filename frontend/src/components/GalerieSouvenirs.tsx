@@ -1,4 +1,4 @@
-import { useTraduction } from "../i18n/traduction";
+import { useTraduction, trHors } from "../i18n/traduction";
 import { useEffect, useRef, useState } from 'react';
 import { useI18n } from '../i18n/useI18n';
 import OffreGalerie from './OffreGalerie';
@@ -44,7 +44,7 @@ export default function GalerieSouvenirs({ linkId, moi, nomAmi, onClose }: {
         const data = await res.json();
         if (annule) return;
         if (data.success) { setSouvenirs(data.souvenirs || []); setOffre(data.offre || null); }
-        else setErreur(data.message || t('amitie.souvenirs.erreur'));
+        else setErreur(trHors(data.message) || t('amitie.souvenirs.erreur'));
       } catch {
         if (!annule) setErreur(t('amitie.souvenirs.erreur'));
       } finally {
@@ -72,7 +72,7 @@ export default function GalerieSouvenirs({ linkId, moi, nomAmi, onClose }: {
         if (data.offre) setOffre(data.offre);
       } else if (data.code === 'QUOTA_EXCEEDED') {
         avertirOffre(data, t('amitie.souvenirs.erreur'));
-      } else setErreur(data.message || t('amitie.souvenirs.erreur'));
+      } else setErreur(trHors(data.message) || t('amitie.souvenirs.erreur'));
     } catch {
       setErreur(t('amitie.souvenirs.erreur'));
     } finally {
@@ -98,7 +98,7 @@ export default function GalerieSouvenirs({ linkId, moi, nomAmi, onClose }: {
             photosRestantes: Math.max(0, o.photosLibres - photosUtilisees), videosRestantes: Math.max(0, o.videosLibres - videosUtilisees) };
         });
       } else {
-        alert(data.message || t('amitie.souvenirs.erreur'));
+        alert(trHors(data.message) || t('amitie.souvenirs.erreur'));
       }
     } catch {
       alert(t('amitie.souvenirs.erreur'));
@@ -142,7 +142,7 @@ export default function GalerieSouvenirs({ linkId, moi, nomAmi, onClose }: {
               ))}
             </div>
           )}
-          {erreur && <p className="text-sm text-red-600 text-center mt-3">{erreur}</p>}
+          {erreur && <p className="text-sm text-red-600 text-center mt-3">{trHors(erreur)}</p>}
         </div>
 
         <div className="p-3 border-t border-gray-100">

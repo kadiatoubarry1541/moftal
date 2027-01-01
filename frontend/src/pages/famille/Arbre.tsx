@@ -1,4 +1,4 @@
-import { trHors } from "../../i18n/traduction";
+import { trHors, localeDate } from "../../i18n/traduction";
 import { useTraduction } from "../../i18n/traduction";
 import GalerieAlbum from '../../components/GalerieAlbum'
 import OffreGalerie from '../../components/OffreGalerie'
@@ -133,7 +133,7 @@ function ActivationArbreCard({ treeId, apiBase }: { treeId: string; apiBase: str
           ))}
         </div>
         <p className="text-[10px] text-amber-600 mt-1.5 text-center">
-          {tr("Renouvelable tous les")}{" "}{dureeChoisie.ans}{" "}{tr("ans ·")}{" "}{prixBase !== null ? `${prixBase.toLocaleString()} GNF / 5 ans` : '…'}
+          {tr("Renouvelable tous les")}{" "}{dureeChoisie.ans}{" "}{tr("ans ·")}{" "}{prixBase !== null ? trHors("{a} GNF / 5 ans", { a: prixBase.toLocaleString() }) : '…'}
         </p>
       </div>
 
@@ -162,7 +162,7 @@ function ActivationArbreCard({ treeId, apiBase }: { treeId: string; apiBase: str
       >
         {montantTotal === null
           ? (erreurPrix ? tr("Prix indisponible — vérifiez votre connexion") : tr("Chargement du prix..."))
-          : `🩸 Activer mon arbre — ${dureeChoisie.ans} ans — ${montantTotal.toLocaleString()} GNF`}
+          : trHors("🩸 Activer mon arbre — {a} ans — {b} GNF", { a: dureeChoisie.ans, b: montantTotal.toLocaleString() })}
       </button>
       <p className="text-xs text-center text-amber-600 mt-1.5">
         Orange Money · MTN MoMo · Visa/Mastercard
@@ -843,8 +843,8 @@ const enhancedUser: UserData = useMemo(() => {
                 valeur: filtreArbre,
                 onChange: (cle) => setFiltreArbre(cle as 'vivants' | 'defunts' | 'tous'),
                 options: [
-                  { cle: 'vivants', libelle: `🌿 Vivants (${(treeInfo.members || []).length})` },
-                  { cle: 'defunts', libelle: `🕯️ Décédés (${(treeInfo.deceasedMembers || []).length})` },
+                  { cle: 'vivants', libelle: trHors("🌿 Vivants ({a})", { a: (treeInfo.members || []).length }) },
+                  { cle: 'defunts', libelle: trHors("🕯️ Décédés ({a})", { a: (treeInfo.deceasedMembers || []).length }) },
                   { cle: 'tous', libelle: '📋 Tous' },
                 ],
               } : undefined}
@@ -910,14 +910,14 @@ const enhancedUser: UserData = useMemo(() => {
                   {defuntDetail.dateNaissance && (
                     <div className="rounded-xl bg-gray-50 border border-gray-100 px-3 py-2">
                       <p className="text-gray-400 mb-0.5">{tr("Naissance")}</p>
-                      <p className="font-bold text-gray-800">{new Date(defuntDetail.dateNaissance).toLocaleDateString('fr-FR')}</p>
+                      <p className="font-bold text-gray-800">{new Date(defuntDetail.dateNaissance).toLocaleDateString(localeDate())}</p>
                     </div>
                   )}
                   {(defuntDetail.dateDeces || defuntDetail.anneeDeces) && (
                     <div className="rounded-xl bg-gray-50 border border-gray-100 px-3 py-2">
                       <p className="text-gray-400 mb-0.5">{tr("Décès")}</p>
                       <p className="font-bold text-gray-800">
-                        {defuntDetail.dateDeces ? new Date(defuntDetail.dateDeces).toLocaleDateString('fr-FR') : defuntDetail.anneeDeces}
+                        {defuntDetail.dateDeces ? new Date(defuntDetail.dateDeces).toLocaleDateString(localeDate()) : defuntDetail.anneeDeces}
                       </p>
                     </div>
                   )}

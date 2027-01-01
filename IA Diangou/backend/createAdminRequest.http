@@ -3,7 +3,7 @@ POST http://localhost:5003/api/education/create-admin
 Content-Type: application/json
 
 {
-  "email": "kadiatou1541.kb@gmail.com",
+  "email": "admin@exemple.gn",
   "password": "(celui défini dans ADMIN_PASSWORD)",
   "nomComplet": "Admin Diangou"
 }

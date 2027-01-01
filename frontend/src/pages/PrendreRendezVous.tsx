@@ -2,7 +2,7 @@ import { estLienMessagerie } from "../utils/lienMessagerie";
 import { useState, useEffect, useRef } from "react";
 import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 import LogoEtablissement from "../components/LogoEtablissement";
-import { useTraduction } from "../i18n/traduction";
+import { useTraduction, trHors } from "../i18n/traduction";
 import { avecLibellesServices } from "../utils/libellesServices";
 import AvisVerifies from "../components/AvisVerifies";
 import BoutonRetour from "../components/BoutonRetour";
@@ -304,7 +304,7 @@ export default function PrendreRendezVous() {
           </div>
         )}
 
-        {error && <div className="mb-4 p-3 bg-red-50 dark:bg-red-900/30 text-red-700 dark:text-red-300 rounded-lg text-sm">{error}</div>}
+        {error && <div className="mb-4 p-3 bg-red-50 dark:bg-red-900/30 text-red-700 dark:text-red-300 rounded-lg text-sm">{trHors(error)}</div>}
 
         {/* Choix du mode */}
         {token && mode === "choose" && (
@@ -348,7 +348,7 @@ export default function PrendreRendezVous() {
                   <select required value={service} onChange={e => setService(e.target.value)}
                     className="w-full min-h-[44px] px-4 py-2.5 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 focus:ring-2 focus:ring-blue-500">
                     <option value="">{tr("-- Choisir un service --")}</option>
-                    {account.services.map((s, i) => <option key={i} value={s}>{s}</option>)}
+                    {account.services.map((s, i) => <option key={i} value={s}>{tr(s)}</option>)}
                     <option value="autre">{tr("Autre")}</option>
                   </select>
                 ) : (

@@ -1,4 +1,4 @@
-import { trHors } from "../i18n/traduction";
+import { trHors, localeDate } from "../i18n/traduction";
 import { useTraduction } from "../i18n/traduction";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import BudgetPersonnel from "./BudgetPersonnel";
@@ -39,7 +39,7 @@ const BLOCS: { id: Bloc; titre: string; icone: string; vide: string; cadre: stri
 
 const dateCourte = (iso: string) => {
   const d = new Date(iso);
-  return isNaN(d.getTime()) ? "" : d.toLocaleDateString("fr-FR", { day: "numeric", month: "short", year: "numeric" });
+  return isNaN(d.getTime()) ? "" : d.toLocaleDateString(localeDate(), { day: "numeric", month: "short", year: "numeric" });
 };
 
 /**
@@ -201,7 +201,7 @@ export default function NotesPersonnelles({ onClose, genre }: { onClose: () => v
           <p className="p-8 text-center text-emerald-600">{tr("Chargement de vos notes…")}</p>
         ) : erreur ? (
           <div className="p-8 text-center">
-            <p className="text-red-600 text-sm mb-3">{erreur}</p>
+            <p className="text-red-600 text-sm mb-3">{trHors(erreur)}</p>
             <button type="button" onClick={charger} className="px-4 py-2 rounded-lg bg-emerald-600 text-white text-sm font-semibold">{tr("Réessayer")}</button>
           </div>
         ) : (

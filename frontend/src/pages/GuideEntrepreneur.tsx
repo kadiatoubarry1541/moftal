@@ -677,7 +677,7 @@ export default function GuideEntrepreneur() {
               </h3>
               <div className="bg-gradient-to-r from-yellow-100 to-orange-100 rounded-lg p-3 sm:p-5 border-2 border-yellow-400">
                 <p className="text-2xl text-yellow-900 font-bold mb-3 text-center">
-                  🎯 MINISTÈRE DE L'ÉCONOMIE = VOTRE PREMIER ET SEUL PAS NÉCESSAIRE
+                  {tr("🎯 MINISTÈRE DE L'ÉCONOMIE = VOTRE PREMIER ET SEUL PAS NÉCESSAIRE")}
                 </p>
                 <p className="text-lg text-yellow-900 font-semibold mb-3">
                   {tr("En allant directement au")} <strong>{tr("Ministère de l'Économie et des Finances")}</strong>{tr(", vous prenez le chemin le plus court.")}

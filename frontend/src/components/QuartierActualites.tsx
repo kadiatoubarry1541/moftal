@@ -1,4 +1,4 @@
-import { trHors } from "../i18n/traduction";
+import { trHors, localeDate } from "../i18n/traduction";
 import { apercuPhoto } from "../utils/apercuFichier";
 import { useTraduction } from "../i18n/traduction";
 import { useState, useEffect, useRef } from 'react'
@@ -302,7 +302,7 @@ export function QuartierActualites({ scope, location, locationName, isJournalist
                   <p className="text-gray-600 text-xs leading-relaxed">{actu.content}</p>
                   <div className="flex items-center justify-between mt-3">
                     <span className="text-xs text-gray-400">✍️ {actu.authorName}</span>
-                    <span className="text-xs text-gray-400">{new Date(actu.createdAt || actu.created_at || '').toLocaleDateString('fr-FR')}</span>
+                    <span className="text-xs text-gray-400">{new Date(actu.createdAt || actu.created_at || '').toLocaleDateString(localeDate())}</span>
                   </div>
                 </div>
               </div>

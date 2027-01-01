@@ -45,7 +45,7 @@ export default function RenseignementsEtablissement({ base, tenantCode, tenant, 
     const file = e.target.files?.[0];
     e.target.value = "";
     if (!file) return;
-    normaliserLogo(file).then(logo => setForm((f) => ({ ...f, logo_url: logo }))).catch(err => alert(err.message));
+    normaliserLogo(file).then(logo => setForm((f) => ({ ...f, logo_url: logo }))).catch(err => alert(trHors(err.message)));
   };
   const enregistrer = async () => {
     if (!(form.name || "").trim()) { alert(`${tr(nomLabel.replace(/ \*$/, ""))} : ${tr("ce champ est obligatoire.")}`); return; }

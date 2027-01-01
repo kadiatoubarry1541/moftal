@@ -1,5 +1,6 @@
 // Avis vérifiés : seul un vrai client peut noter un établissement, après un
-// rendez-vous accepté dont la date est arrivée, ou une commande livrée.
+// rendez-vous accepté dont la date est arrivée, une commande livrée, ou un achat payé
+// en ligne et confirmé par le client.
 // Un seul avis par rendez-vous ou commande. Publié tout de suite ; le pro ne peut pas
 // le retirer (l'avis resterait sinon choisi par lui), l'admin le peut.
 import express from 'express';
@@ -11,6 +12,7 @@ import { cleLimite, validationLimite } from '../utils/cleLimite.js';
 import { estLienMessagerie, trouverContact } from '../utils/filtreContacts.js';
 import { isGlobalAdmin } from '../utils/sectorAdmin.js';
 import { vendeurDeLaCommande } from '../services/versGestion.js';
+import { preparerPaiementsPro } from '../utils/paiementsPro.js';
 import Notification from '../models/Notification.js';
 import ProfessionalAccount from '../models/ProfessionalAccount.js';
 
@@ -86,6 +88,13 @@ async function etablissementANoter(source, sourceId, moi) {
     const compte = (await vendeurDeLaCommande(c)).compte
       || await ProfessionalAccount.findOne({ where: { ownerNumeroH: c.seller_numero_h, type: 'moftal_vendor', status: 'approved', ...(c.category ? { subSector: c.category } : {}) } });
     return compte ? { pro: compte.id } : { refus: [409, "Ce vendeur n'a pas de page où publier un avis."] };
+  }
+  if (source === 'achat' && UUID.test(sourceId)) {
+    await preparerPaiementsPro();
+    const [a] = await sequelize.query("SELECT pro_account_id AS pro, statut FROM paiements_pro WHERE id = :id AND payeur = :moi AND genre = 'commande' LIMIT 1", { replacements: { id: sourceId, moi }, type: SELECT });
+    if (!a) return { refus: [404, 'Commande introuvable.'] };
+    if (a.statut !== 'validee') return { refus: [409, 'Vous pourrez donner votre avis quand la commande sera livrée.'] };
+    return { pro: a.pro };
   }
   return { refus: [400, 'Avis invalide.'] };
 }

@@ -1,4 +1,4 @@
-import { useTraduction } from "../i18n/traduction";
+import { useTraduction, localeDate } from "../i18n/traduction";
 import { useState, useEffect } from "react";
 import { config } from "../config/api";
 
@@ -148,7 +148,7 @@ export default function ProPublicationsWidget({ tenantCode, accentColor = "#0891
 
                 {/* Date */}
                 <p style={{ fontSize: 11, color: "#94a3b8", margin: "8px 0 0" }}>
-                  {new Date(pub.created_at).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" })}
+                  {new Date(pub.created_at).toLocaleDateString(localeDate(), { day: "numeric", month: "long", year: "numeric" })}
                 </p>
               </div>
             </div>

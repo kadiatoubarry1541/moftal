@@ -1,5 +1,5 @@
+import { trHors, localeDate } from "../i18n/traduction";
 import AvisVerifies from "../components/AvisVerifies";
-import { trHors } from "../i18n/traduction";
 import { useState, useEffect } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { config } from "../config/api";
@@ -8,6 +8,7 @@ import LogoEtablissement from "../components/LogoEtablissement";
 import { CouverturePhotoSite, GalerieVitrine } from "../components/PhotosVitrine";
 import { usePhotosSite } from "../utils/photosSite";
 import { useTraduction } from "../i18n/traduction";
+import { useEnteteEtablissement } from "../utils/entetePage";
 import type { EtablissementPublic, DonneesVitrine, PublicationScienceVitrine, MembreVitrine } from "../types/vitrine";
 import BoutonRetour from "../components/BoutonRetour";
 
@@ -18,7 +19,7 @@ const INDIGO_DARK  = "#3730a3";
 const INDIGO_LIGHT = "#6366f1";
 
 function scrollTo(id: string) { document.getElementById(id)?.scrollIntoView({ behavior: "smooth" }); }
-function fmtDate(d: string)   { return d ? new Date(d).toLocaleDateString("fr-FR") : ""; }
+function fmtDate(d: string)   { return d ? new Date(d).toLocaleDateString(localeDate()) : ""; }
 
 const TYPE_ICONS: Record<string, string> = {
   "article": "📄", "these": "🎓", "rapport": "📋", "brevet": "🔒", "livre": "📚",
@@ -30,6 +31,7 @@ export default function ScientifiqueVitrine() {
   const navigate = useNavigate();
   const { tr } = useTraduction();
   const [lab, setLab]         = useState<EtablissementPublic | null>(null);
+  useEnteteEtablissement(lab?.name, lab?.description);
   const [data, setData]       = useState<DonneesVitrine<{ publications: PublicationScienceVitrine[]; members: MembreVitrine[] }> | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError]     = useState<string | null>(null);

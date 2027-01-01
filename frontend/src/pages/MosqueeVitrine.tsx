@@ -1,4 +1,4 @@
-﻿import { trHors } from "../i18n/traduction";
+﻿import { trHors, localeDate } from "../i18n/traduction";
 import AvisVerifies from "../components/AvisVerifies";
 import { useState, useEffect } from "react";
 import { useParams, useNavigate } from "react-router-dom";
@@ -8,6 +8,7 @@ import LogoEtablissement from "../components/LogoEtablissement";
 import { CouverturePhotoSite, GalerieVitrine } from "../components/PhotosVitrine";
 import { usePhotosSite } from "../utils/photosSite";
 import { useTraduction } from "../i18n/traduction";
+import { useEnteteEtablissement } from "../utils/entetePage";
 import type { EtablissementPublic, DonneesVitrine, ImamVitrine, AnnonceVitrine, PredicationVitrine } from "../types/vitrine";
 import BoutonRetour from "../components/BoutonRetour";
 
@@ -19,7 +20,7 @@ const EMERALD_LIGHT= "#22a722";
 function scrollTo(id: string) {
   document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
 }
-function fmtDate(d: string) { return d ? new Date(d).toLocaleDateString("fr-FR") : ""; }
+function fmtDate(d: string) { return d ? new Date(d).toLocaleDateString(localeDate()) : ""; }
 
 export default function MosqueeVitrine() {
   const { tenantCode } = useParams<{ tenantCode: string }>();
@@ -27,6 +28,7 @@ export default function MosqueeVitrine() {
   const navigate = useNavigate();
   const { tr } = useTraduction();
   const [mosque, setMosque]   = useState<EtablissementPublic | null>(null);
+  useEnteteEtablissement(mosque?.name, mosque?.description);
   const [data, setData]       = useState<DonneesVitrine<{ imams: ImamVitrine[]; announcements: AnnonceVitrine[]; predications: PredicationVitrine[] }> | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError]     = useState<string | null>(null);

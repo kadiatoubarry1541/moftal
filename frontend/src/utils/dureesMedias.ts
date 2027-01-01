@@ -1,3 +1,4 @@
+import { trHors } from "../i18n/traduction";
 /**
  * Durées maximum des vidéos et des audios — une seule règle pour tout Moftal.
  *
@@ -99,8 +100,8 @@ export function installerLimiteDureesMedias(): void {
           // Durée illisible : on ne bloque pas.
           if (Number.isFinite(duree) && duree > limite + 1) {
             refuses.push(f.type.startsWith('video/')
-              ? `La vidéo « ${f.name} » est trop longue : ${libelleDuree(limite)} au maximum.`
-              : `L'audio « ${f.name} » est trop long : ${libelleDuree(limite)} au maximum.`)
+              ? trHors("La vidéo « {a} » est trop longue : {b} au maximum.", { a: f.name, b: libelleDuree(limite) })
+              : trHors("L'audio « {a} » est trop long : {b} au maximum.", { a: f.name, b: libelleDuree(limite) }))
           } else {
             gardes.push(f)
           }

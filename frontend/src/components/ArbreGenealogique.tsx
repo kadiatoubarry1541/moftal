@@ -38,6 +38,12 @@ function photoSure(url?: string | null): string | undefined {
 type RelationAjout = 'pere' | 'mere' | 'enfant' | 'conjoint' | 'frere' | 'soeur'
   | 'grand-pere' | 'grand-mere' | 'oncle' | 'tante' | 'cousin' | 'cousine' | 'neveu' | 'niece'
 /** Relations pour lesquelles on précise le côté (famille du père ou de la mère) */
+// Nom affiché d'un lien de parenté (la valeur enregistrée est sans accent)
+const NOM_RELATION: Record<string, string> = {
+  pere: 'Père', mere: 'Mère', enfant: 'Enfant', conjoint: 'Conjoint', frere: 'Frère', soeur: 'Sœur',
+  oncle: 'Oncle', tante: 'Tante', cousin: 'Cousin', cousine: 'Cousine', neveu: 'Neveu', niece: 'Nièce',
+  'grand-pere': 'Grand-père', 'grand-mere': 'Grand-mère', 'petit-fils': 'Petit-fils', 'petite-fille': 'Petite-fille',
+}
 const COTE_REQUIS: string[] = ['grand-pere', 'grand-mere', 'oncle', 'tante', 'cousin', 'cousine']
 
 interface FamilyMember {
@@ -655,7 +661,7 @@ export function ArbreGenealogique({ userData, cercleCounts, treeHidden = [], onT
         body: JSON.stringify({ memberNumeroH, type: newDoc.type, description: newDoc.description.trim(), annee: newDoc.annee.trim() || undefined })
       })
       const data = await res.json()
-      if (!data.success) { alert(data.message || tr("Le document n'a pas été enregistré. Réessayez.")); return }
+      if (!data.success) { alert(trHors(data.message) || tr("Le document n'a pas été enregistré. Réessayez.")); return }
       const d = data.document
       setFamilyDocs(prev => ({ ...prev, [memberNumeroH]: [...(prev[memberNumeroH] || []), { id: d.id, type: d.type, description: d.description, annee: d.annee }] }))
       setNewDoc({ type: 'naissance', description: '', annee: '' })
@@ -669,7 +675,7 @@ export function ArbreGenealogique({ userData, cercleCounts, treeHidden = [], onT
     try {
       const res = await fetch(`${API_BASE}/api/family-data/documents/${docId}`, { method: 'DELETE', headers: familyDataHeaders() })
       const data = await res.json()
-      if (!data.success) { alert(data.message || tr("La suppression n'a pas été enregistrée.")); return }
+      if (!data.success) { alert(trHors(data.message) || tr("La suppression n'a pas été enregistrée.")); return }
       setFamilyDocs(prev => ({ ...prev, [memberNumeroH]: (prev[memberNumeroH] || []).filter(d => d.id !== docId) }))
     } catch {
       alert(tr("Erreur de connexion : la suppression n'a pas été enregistrée."))
@@ -1141,7 +1147,7 @@ export function ArbreGenealogique({ userData, cercleCounts, treeHidden = [], onT
                     {tr("NuméroH :")}{" "}<span style={{ fontWeight: 600, color: '#1a8f1a' }}>{inv.fromNumeroH}</span>
                   </div>
                   <div style={{ fontSize: 13, color: '#374151', marginTop: 2 }}>
-                    {tr("Vous invite en tant que")}{" "}<span style={{ fontWeight: 700, color: '#d97706' }}>{inv.relation}</span>
+                    {tr("Vous invite en tant que")}{" "}<span style={{ fontWeight: 700, color: '#d97706' }}>{tr(inv.relation)}</span>
                   </div>
                   {inv.message && (
                     <div style={{ fontSize: 12, color: '#6b7280', fontStyle: 'italic', marginTop: 2 }}>
@@ -1856,7 +1862,7 @@ export function ArbreGenealogique({ userData, cercleCounts, treeHidden = [], onT
               return (
                 <g key={`vide-${r}`}>
                   {renderSVGNode(r === 'frere' ? 'HOMME' : 'FEMME', x, 350, ' ', '', nom, undefined, undefined, undefined, `c-ph-${r}`, undefined)}
-                  {renderPlusButton(x+80, 375, tr(`Lier ${nom.toLowerCase()}`), r)}
+                  {renderPlusButton(x+80, 375, tr(trHors("Lier {a}", { a: nom.toLowerCase() })), r)}
                 </g>
               )
             })}
@@ -2208,11 +2214,11 @@ export function ArbreGenealogique({ userData, cercleCounts, treeHidden = [], onT
                       <>
                         <div className="info-item">
                           <span className="label">{tr("Genre:")}</span>
-                          <span className="value">{selectedMember.genre}</span>
+                          <span className="value">{tr(selectedMember.genre)}</span>
                         </div>
                         <div className="info-item">
                           <span className="label">{tr("Relation:")}</span>
-                          <span className="value">{isCurrentUser ? tr("⭐ Vous") : `${getRelationIcon(selectedMember.relation)} ${selectedMember.relation}`}</span>
+                          <span className="value">{isCurrentUser ? tr("⭐ Vous") : `${getRelationIcon(selectedMember.relation)} ${tr(NOM_RELATION[selectedMember.relation] || selectedMember.relation)}`}</span>
                         </div>
                         <div className="info-item">
                           <span className="label">{tr("Génération:")}</span>
