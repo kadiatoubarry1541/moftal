@@ -24,6 +24,8 @@ import { cheminAppEcole, type ModeEcole, type PageMembre } from "./utils/appEcol
 import { cheminVitrineDepuisGestion, lireRetourGestion, ecrireRetourGestion } from "./utils/gestionVitrines";
 import { InvitationInstallerMoftal, AvertissementDoubleInstallation } from "./components/InstallAppButton";
 import { LangButton } from "./components/LangButton";
+import BoutonRendezVous from "./components/BoutonRendezVous";
+import { useLienSite } from "./utils/liensEtablissement";
 import { useTraduction } from "./i18n/traduction";
 
 // Page d'accueil — chargée immédiatement (première vue de l'utilisateur)
@@ -42,6 +44,8 @@ const ReceptionAppels = lazy(() => import("./components/ReceptionAppels").then(m
 const FloatingMessenger = lazy(() => import("./components/FloatingMessenger").then(m => ({ default: m.FloatingMessenger })));
 
 // Pages secondaires — lazy loaded (chargées à la demande)
+const OuvrirGestion = lazy(() => import("./pages/OuvrirGestion"));
+const LienIntrouvable = lazy(() => import("./pages/OuvrirGestion").then(m => ({ default: m.LienIntrouvable })));
 const LivingWizard = lazy(() => import("./pages/living/LivingWizard").then(m => ({ default: m.LivingWizard })));
 const DeceasedWizard = lazy(() => import("./pages/deceased/DeceasedWizard").then(m => ({ default: m.DeceasedWizard })));
 const Moi = lazy(() => import("./pages/Moi").then(m => ({ default: m.Moi })));
@@ -222,7 +226,11 @@ function ZakaMuslimOnly() {
 function App() {
   const { lang, setLang, t } = useI18n();
   const { tr } = useTraduction();
-  const location = useLocation();
+  // Lien court d'un établissement (/clinique/cliniqueespoir) : la page de son site
+  // s'affiche, l'adresse courte reste dans la barre du navigateur
+  const adresse = useLocation();
+  const lienSite = useLienSite(adresse);
+  const location = lienSite.location;
   const { pathname } = location;
   const [guideReady, setGuideReady] = useState(false);
   const [langOpen, setLangOpen] = useState(false);
@@ -705,13 +713,15 @@ function App() {
           court (pas de grand vide à traverser en scrollant pour l'atteindre). */}
       {/* Sites publics : un seul bouton « Langue », en haut à droite */}
       {isVitrineMode && (
-        <div style={{ display: "flex", justifyContent: "flex-end", padding: "6px 28px 6px 12px", background: "white", borderBottom: "1px solid #f1f5f9" }}>
+        <div style={{ display: "flex", justifyContent: "flex-end", alignItems: "center", gap: 10, padding: "6px 28px 6px 12px", background: "white", borderBottom: "1px solid #f1f5f9" }}>
+          <BoutonRendezVous tenantCode={pathname.split("/")[2] || ""} />
           <LangButton />
         </div>
       )}
       <main className={`page-moftal w-full flex-1 flex flex-col${isAccueilConnecte && !isFullscreenPage ? " min-h-0" : ""}`} style={{ overflowX: 'clip' }}>
         <Suspense fallback={<LoadingBar />}>
-        <Routes>
+        {lienSite.etat === "chargement" ? <LoadingBar /> : lienSite.etat === "introuvable" ? <LienIntrouvable /> : (
+        <Routes location={location}>
           <Route path="/" element={<Home />} />
           <Route path="/inscription" element={<Navigate to="/vivant" replace />} />
           <Route path="/choix" element={<RegistrationChoice />} />
@@ -932,8 +942,10 @@ function App() {
           <Route path="/gestion-imam-pro/:tenantCode"   element={<GestionImam />} />
           <Route path="/gestion-madrasa-v2/:tenantCode" element={<GestionEnseignement mode="madrasa" />} />
           <Route path="/gestion-ecole-v1/:tenantCode"   element={<GestionEnseignement mode="school" />} />
+          <Route path="/gestion/:secteur/:nom/:jeton" element={<OuvrirGestion />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
+        )}
         </Suspense>
       </main>
 

@@ -208,12 +208,11 @@ export default function RestaurantVitrine() {
 
       {/* STATS */}
       <section style={{ background: "white", padding: "0 20px 48px" }}>
-        <div className="stats-g" style={{ maxWidth: 1100, margin: "0 auto", display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 20, transform: "translateY(-30px)" }}>
+        <div className="stats-g" style={{ maxWidth: 1100, margin: "0 auto", display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(150px, 1fr))", gap: 20, transform: "translateY(-30px)" }}>
           {[
             { icon: "🍽️", val: `${stats.dishes || 0}`, label: tr("Plats au menu") },
             { icon: "🪑", val: `${stats.tables || 0}`, label: tr("Tables disponibles") },
             { icon: "👨‍🍳", val: `${stats.staff || 0}`, label: tr("Équipe de cuisine") },
-            { icon: "⭐", val: tr("Saveur"), label: tr("Notre signature") },
           ].map((s, i) => (
             <div key={i} style={{ background: "white", borderRadius: 14, padding: "20px 16px", textAlign: "center", boxShadow: "0 8px 32px rgba(0,0,0,0.1)", border: "1px solid #f1f5f9" }}>
               <div style={{ fontSize: 32, marginBottom: 8 }}>{s.icon}</div>

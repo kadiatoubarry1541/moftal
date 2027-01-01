@@ -198,6 +198,8 @@ export const authenticate = async (req, res, next) => {
       // identifiant provisoire.
       if (isProvisionalNumeroH(user.numeroH) && req.method !== 'GET'
           && !PROVISIONAL_ALLOWED_PATHS.some((p) => (req.originalUrl || '').startsWith(p))
+          // Liens d'un établissement : la route vérifie elle-même qui a le droit
+          && !/^\/api\/liens\//.test(req.originalUrl || '')
           && !(PROVISIONAL_PRO_SPACE_ROUTES.some((r) => r.test(req.originalUrl || ''))
                && await ownsApprovedProAccount(user.numeroH))
           // Employé ajouté par le propriétaire : il travaille dans cette gestion

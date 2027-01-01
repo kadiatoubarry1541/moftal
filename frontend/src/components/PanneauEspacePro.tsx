@@ -6,6 +6,7 @@ import { AddPersonModal } from "./AddPersonModal";
 import ParametresEspacePro from "./ParametresEspacePro";
 import PhotosSite from "./ecole/PhotosSite";
 import CoordonneesSite from "./CoordonneesSite";
+import LiensEtablissement from "./LiensEtablissement";
 import { TenantCodeCard } from "./GestionBrand";
 import ParametreLangue from "./ParametreLangue";
 import { useTraduction } from "../i18n/traduction";
@@ -85,6 +86,7 @@ export default function PanneauEspacePro({ tenantCode, onClose, vueInitiale }: {
   const [voirMessages, setVoirMessages] = useState(vueInitiale === "messages");
   const [voirPhotos, setVoirPhotos] = useState(false);
   const [voirCoordonnees, setVoirCoordonnees] = useState(false);
+  const [voirLiens, setVoirLiens] = useState(false);
   const [nouveauxMessages, setNouveauxMessages] = useState(0);
   // Nombre de messages du site non traités, sur le bouton
   useEffect(() => {
@@ -232,6 +234,11 @@ export default function PanneauEspacePro({ tenantCode, onClose, vueInitiale }: {
 
             {voirMessages ? (
               <MessagesDuSite tenantCode={tenantCode} onRetour={() => setVoirMessages(false)} onNombre={setNouveauxMessages} />
+            ) : voirLiens ? (
+              <div>
+                <button onClick={() => setVoirLiens(false)} style={{ background: "none", border: "none", padding: "0 0 10px", cursor: "pointer", fontSize: 13, color: "#475569", fontWeight: 700 }}>‹ {tr("Retour")}</button>
+                <LiensEtablissement tenantCode={tenantCode} couleur={info?.color || "#1a8f1a"} />
+              </div>
             ) : voirCoordonnees ? (
               <div>
                 <button onClick={() => setVoirCoordonnees(false)} style={{ background: "none", border: "none", padding: "0 0 10px", cursor: "pointer", fontSize: 13, color: "#475569", fontWeight: 700 }}>‹ {tr("Retour")}</button>
@@ -245,6 +252,7 @@ export default function PanneauEspacePro({ tenantCode, onClose, vueInitiale }: {
                   lienSite={info?.vitrinePath ? `/${info.vitrinePath}/${tenantCode}` : undefined} />
               </div>
             ) : (<>
+            {bouton(tr("🔗  Mes liens et mon QR code"), () => setVoirLiens(true), { background: "#eff6ff", color: "#1d4ed8", border: "1.5px solid #bfdbfe", marginBottom: 8 })}
             {bouton(tr("📍  Coordonnées du site"), () => setVoirCoordonnees(true), { background: "#f0fdf4", color: "#166534", border: "1.5px solid #bbf7d0", marginBottom: 8 })}
             {bouton(tr("🖼️  Photos du site"), () => setVoirPhotos(true), { background: "#fff7ed", color: "#c2410c", border: "1.5px solid #fed7aa", marginBottom: 8 })}
             {bouton(`${tr("📩  Messages du site")}${nouveauxMessages ? ` (${nouveauxMessages})` : ""}`, () => setVoirMessages(true),

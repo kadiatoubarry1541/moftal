@@ -27,6 +27,7 @@ import {
 } from '../utils/sectorAdmin.js';
 import path from 'path';
 import { fileURLToPath } from 'url';
+import { assurerLiens } from '../utils/liensEtablissement.js';
 import { fillTenantsFromAccounts } from '../utils/tenantSync.js';
 import { mesAccesEmploye } from '../utils/accesEmployes.js';
 import { SECTEURS_ECHANGE, tousLesDroits, enregistrerDroits } from '../utils/droitsEchange.js';
@@ -178,6 +179,8 @@ export async function finalizeApproval(account, approverUserId) {
 
   // Logo (et contacts) choisis à l'inscription → gestion interne et site client
   if (tenantCode) await fillTenantsFromAccounts(tenantCode).catch(() => {});
+  // Ses liens (site, QR code, gestion) sont prêts dès la validation
+  if (tenantCode) await assurerLiens(tenantCode).catch((e) => console.error('liens:', e.message));
 
   return account;
 }
