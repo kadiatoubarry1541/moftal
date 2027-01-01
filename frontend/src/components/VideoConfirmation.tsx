@@ -6,6 +6,12 @@ import { appelCommandes, type CommandePayee } from "../utils/commandesMoftal";
 const DUREE_MS = 3000;
 const FORMATS = ["video/mp4", "video/webm;codecs=vp8,opus", "video/webm"];
 
+const TYPES = ["video/mp4", "video/quicktime", "video/webm", "video/3gpp"];
+const POIDS_MAX = 15 * 1024 * 1024; // même limite que le serveur
+
+/** Copie du fichier choisi, avec un type vidéo imposé : il ne peut être lu que comme une vidéo. */
+const commeVideo = async (f: File) => new Blob([await f.arrayBuffer()], { type: TYPES.find(t => t === f.type) ?? "video/mp4" });
+
 /** Durée d'une vidéo prise avec l'appareil photo du téléphone (secondes) ; 0 si elle est illisible. */
 const dureeDe = (f: Blob) => new Promise<number>(ok => {
   const v = document.createElement("video"), url = URL.createObjectURL(f);
@@ -61,9 +67,12 @@ export default function VideoConfirmation({ commande, onFermer, onConfirme }: { 
   };
   const choisir = async (f?: File) => {
     if (!f) return;
-    const d = await dureeDe(f);
+    if (f.type && !f.type.startsWith("video/")) { setErreur("Choisissez une vidéo."); return; }
+    if (f.size > POIDS_MAX) { setErreur("Vidéo trop lourde : filmez 3 secondes, en qualité normale."); return; }
+    const copie = await commeVideo(f);
+    const d = await dureeDe(copie);
     if (d > DUREE_MS / 1000 + 1) { setErreur("Vidéo trop longue : 3 secondes au maximum."); return; }
-    setErreur(""); setVideo(f); setEtat("fini");
+    setErreur(""); setVideo(copie); setEtat("fini");
   };
   const envoyer = async () => {
     if (!video || envoi) return;
