@@ -7,6 +7,7 @@ test('inscription fournisseur, tous secteurs', { skip: !process.env.TEST_DB && '
   const nh = 'TEST-FOURN-MARIAMA';
   mock.module(new URL('../src/middleware/auth.js', import.meta.url).href, {
     namedExports: {
+      MASTER_ADMIN_NUMEROS: [],
       authenticate: (req, _res, next) => { req.user = { numeroH: nh, role: 'user' }; next(); },
       requireAdmin: (_req, res) => res.status(403).end(),
       isProvisionalNumeroH: () => false,

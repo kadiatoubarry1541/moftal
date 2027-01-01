@@ -69,7 +69,7 @@ function applyCacheHeaders(response, url) {
     return new Response('Fichier introuvable', { status: 404, headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store' } });
   }
   // Applications des établissements : privées, jamais dans les résultats de recherche
-  if (isHtml && (url.hostname.startsWith('gestion') || pathname.startsWith('/gestion-'))) headers.set('X-Robots-Tag', 'noindex');
+  if (isHtml && (url.hostname.startsWith('gestion') || /^\/gestion[-/]/.test(pathname))) headers.set('X-Robots-Tag', 'noindex');
 
   return new Response(response.body, {
     status: introuvable ? 404 : response.status,

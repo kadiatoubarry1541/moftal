@@ -4,10 +4,13 @@ import { getPhotoUrl, getSessionUser, isAdmin, type UserData } from "../utils/au
 import type { CommandeEchange } from "../types/echange";
 import type { MessageDuSite } from "../types/vitrine";
 import { useTraduction } from "../i18n/traduction";
+import { useOptionsPaiement } from "../utils/optionsPaiement";
+import { FenetrePaiement } from "./PayerEtablissement";
+import PaiementsRecus from "./PaiementsRecus";
 
 // Commandes de l'Échange : « Commander » sur une publication → la commande est
-// enregistrée en base et arrive chez celui qui a publié (Espace Pro → Demandes,
-// gestion interne, cloche + téléphone). L'admin voit toutes les commandes.
+// payée en ligne quand le prix est fixé (voir PayerEtablissement), sinon envoyée à
+// Moftal, qui règle avec le client. Vendeur et acheteur ne voient pas leurs contacts.
 
 const API = `${config.API_BASE_URL}/exchange`;
 const entetes = () => ({ Authorization: `Bearer ${localStorage.getItem("token") || ""}`, "Content-Type": "application/json" });
@@ -76,8 +79,20 @@ export function BandeauLivraisonGratuite({ className = "" }: { className?: strin
   );
 }
 
-/** Fenêtre « Commander » : quantité, téléphone, adresse, message → au vendeur. */
-export function CommanderProduitModal({ product, couleur = "#16a34a", onClose }: { product: ProduitACommander; couleur?: string; onClose: () => void }) {
+interface PropsCommander { product: ProduitACommander; couleur?: string; onClose: () => void }
+
+/** « Commander » : paiement en ligne si possible, sinon commande envoyée à Moftal. */
+export function CommanderProduitModal({ product, couleur = "#16a34a", onClose }: PropsCommander) {
+  const o = useOptionsPaiement(`echange/${encodeURIComponent(product.id)}`);
+  const prix = Math.round(Number(product.price)) || 0;
+  if (o === undefined) return null;
+  if (!o || !(prix > 0)) return <CommandeSansPaiement product={product} couleur={couleur} onClose={onClose} />;
+  return <FenetrePaiement chemin={`echange/${encodeURIComponent(product.id)}`} livraison={o.livraison} genre="commande" couleur={couleur}
+    nomArticle={product.title} nomEtablissement={product.sellerName} articles={[{ id: product.id, quantite: 1 }]} total={prix} onFermer={onClose} />;
+}
+
+/** Prix dit à voix haute, ou paiement pas encore ouvert : quantité, téléphone, adresse → à Moftal. */
+function CommandeSansPaiement({ product, couleur = "#16a34a", onClose }: PropsCommander) {
   const { tr } = useTraduction();
   const moi: Partial<UserData> = getSessionUser() || {};
   const [quantite, setQuantite] = useState(1);
@@ -119,7 +134,7 @@ export function CommanderProduitModal({ product, couleur = "#16a34a", onClose }:
             <div className="text-6xl mb-3">✅</div>
             <h3 className="text-xl font-bold text-gray-900 dark:text-white mb-2">{tr("Commande envoyée !")}</h3>
             <p className="text-sm text-gray-600 dark:text-gray-300 mb-5">
-              {tr("Le vendeur a reçu votre commande dans son espace et va vous recontacter. Vous suivez votre commande dans « Mes commandes » de l'Échange.")}
+              {tr("Moftal a reçu votre commande et va vous recontacter. Vous suivez votre commande dans « Mes commandes » de l'Échange.")}
             </p>
             <button onClick={onClose} className="w-full py-3 text-white rounded-xl font-semibold" style={{ background: couleur }}>{tr("Fermer")}</button>
           </div>
@@ -197,7 +212,11 @@ function BadgeStatut({ statut }: { statut: string }) {
  * `tout` : l'admin voit toutes les commandes de tous les vendeurs.
  * Sans commande, le bloc ne s'affiche pas (sauf `toujoursVisible`).
  */
-export function CommandesRecues({ tout = false, toujoursVisible = false }: { tout?: boolean; toujoursVisible?: boolean }) {
+export function CommandesRecues(props: { tout?: boolean; toujoursVisible?: boolean }) {
+  return <>{!props.tout && <PaiementsRecus chemin="vendeur" couleur="#16a34a" discret />}<CommandesEchange {...props} /></>;
+}
+
+function CommandesEchange({ tout = false, toujoursVisible = false }: { tout?: boolean; toujoursVisible?: boolean }) {
   const { tr } = useTraduction();
   const voirTout = tout && isAdmin(getSessionUser());
   const [commandes, setCommandes] = useState<CommandeEchange[] | null>(null);
@@ -261,7 +280,8 @@ export function CommandesRecues({ tout = false, toujoursVisible = false }: { tou
                   <a href="/mes-comptes-pro" className="underline">{tr("Régler maintenant")}</a>
                 </p>
               )}
-              {!c.verrouillee && <p>👤 {c.buyer_nom || c.buyer_numero_h} · <a href={`tel:${c.buyer_telephone}`} className="text-blue-600 font-medium">📞 {c.buyer_telephone}</a></p>}
+              {!c.verrouillee && c.buyer_telephone && <p>👤 {c.buyer_nom || c.buyer_numero_h} · <a href={`tel:${c.buyer_telephone}`} className="text-blue-600 font-medium">📞 {c.buyer_telephone}</a></p>}
+              {!c.verrouillee && c.par_moftal && !voirTout && <p>🛵 {tr("Moftal s'occupe du client et de la livraison.")}</p>}
               {c.adresse && <p>📍 {c.adresse}</p>}
               {c.message && <p className="italic">« {c.message} »</p>}
               {voirTout && <p className="text-xs text-gray-500">{tr("Vendeur")} : {c.seller_nom || c.seller_numero_h}</p>}
@@ -270,7 +290,7 @@ export function CommandesRecues({ tout = false, toujoursVisible = false }: { tou
             {!c.verrouillee && c.statut !== "livree" && c.statut !== "annulee" && (
               <div className="flex gap-2 mt-3 flex-wrap">
                 {c.statut === "nouvelle" && <button onClick={() => changer(c.id, "acceptee")} className="px-3 py-1.5 bg-blue-600 text-white rounded-lg text-xs font-semibold">✓ {tr("Accepter")}</button>}
-                <button onClick={() => changer(c.id, "livree")} className="px-3 py-1.5 bg-green-600 text-white rounded-lg text-xs font-semibold">📦 {tr("Livrée")}</button>
+                {(!c.par_moftal || voirTout) && <button onClick={() => changer(c.id, "livree")} className="px-3 py-1.5 bg-green-600 text-white rounded-lg text-xs font-semibold">📦 {tr("Livrée")}</button>}
                 <button onClick={() => changer(c.id, "annulee")} className="px-3 py-1.5 bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-200 rounded-lg text-xs font-semibold">{tr("Annuler")}</button>
               </div>
             )}

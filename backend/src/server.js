@@ -48,6 +48,9 @@ import stateMessagesRoutes from './routes/stateMessages.js';
 import stateProductsRoutes from './routes/stateProducts.js';
 import userStoriesRoutes from './routes/userStories.js';
 import professionalRoutes from './routes/professionals.js';
+import liensRoutes from './routes/liens.js';
+import paiementProRoutes from './routes/paiementPro.js';
+import annoncesProRoutes from './routes/annoncesPro.js';
 import invitationsProRoutes from './routes/invitationsPro.js';
 import proVitrineRoutes from './routes/pro-vitrine.js';
 import proMembersRoutes from './routes/pro-members.js';
@@ -526,6 +529,7 @@ app.use('/api/state-messages', stateMessagesRoutes);
 app.use('/api/state-products', stateProductsRoutes);
 app.use('/api/user-stories', userStoriesRoutes);
 app.use('/api/professionals', professionalRoutes);
+app.use('/api/liens', liensRoutes); // liens officiels et QR code des établissements
 app.use('/api/invitations-pro', invitationsProRoutes);
 app.use('/api/pro-vitrine',   proVitrineRoutes);
 app.use('/api/pro-members',   proMembersRoutes);
@@ -582,6 +586,8 @@ app.use('/api/location-children', locationChildrenRoutes);
 app.use('/api/withdrawal-requests', withdrawalRequestsRoutes);
 app.use('/api/djomy', djomyPaymentRoutes);
 app.use('/api/moftal-pay', moftalPayRoutes);
+app.use('/api/annonces-pro', annoncesProRoutes); // annonces de Moftal aux professionnels
+app.use('/api/paiement-pro', paiementProRoutes); // payer un établissement depuis son site
 app.use('/api/racines', racinesRoutes);
 app.use('/api/zakat', zakatRoutes);
 app.use('/api/reseaux-admin', reseauxAdminRoutes);

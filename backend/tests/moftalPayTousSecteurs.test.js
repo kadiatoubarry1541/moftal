@@ -76,5 +76,5 @@ test('Moftal Pay Pro : tous les secteurs en formule Gestion Interne', { skip: !p
   moi = 'TEST-PAY-JEUNE';
   r = await appel('POST', '/withdrawal-requests', { proAccountId: salonJeune.id, montant: 1_000_000 });
   assert.equal(r.status, 403);
-  assert.match(r.d.message, /1 an/);
+  assert.match(r.d.message, /1 mois/);
 });

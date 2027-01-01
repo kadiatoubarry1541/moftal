@@ -319,26 +319,6 @@ export default function MaireVitrine() {
         </section>
       )}
 
-      {/* ── POURQUOI NOUS ── */}
-      <section style={{ background: "#f8fafc", padding: "60px 20px", color: "#0f172a" }}>
-        <div style={{ maxWidth: 1100, margin: "0 auto", textAlign: "center" }}>
-          <h2 style={{ fontSize: 30, fontWeight: 800, marginBottom: 12, color: "#0f172a" }}>{tr("Pourquoi passer par notre mairie ?")}</h2>
-          <p style={{ fontSize: 15, color: "#334155", marginBottom: 48, maxWidth: 500, margin: "0 auto 48px" }}>{tr("Une administration moderne, transparente et efficace au service de vos droits civiques.")}</p>
-          <div className="why-grid" style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 24, maxWidth: 900, margin: "0 auto" }}>
-            {[
-              { icon: "⚡", title: "Traitement rapide",      desc: "Vos dossiers sont traités dans les meilleurs délais. Nous respectons les délais légaux et souvent les dépassons." },
-              { icon: "🔒", title: "Sécurité & Officialité", desc: "Tous nos actes sont officiellement signés, tamponnés et enregistrés dans les registres nationaux." },
-              { icon: "🤝", title: "Accompagnement",         desc: "Nos agents vous guident dans chaque étape de vos démarches, avec respect et professionnalisme." },
-            ].map((item, i) => (
-              <div key={i} style={{ background: "white", borderRadius: 16, padding: "28px 24px", border: "1px solid #e2e8f0" }}>
-                <div style={{ fontSize: 36, marginBottom: 12 }}>{item.icon}</div>
-                <h3 style={{ fontSize: 16, fontWeight: 700, marginBottom: 8, color: "#0f172a" }}>{tr(item.title)}</h3>
-                <p style={{ fontSize: 13, color: "#334155", lineHeight: 1.6, margin: 0 }}>{tr(item.desc)}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
 
       {/* ── DOCUMENTS NÉCESSAIRES ── */}
       <section style={{ background: "white", padding: "60px 20px" }}>

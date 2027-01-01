@@ -24,6 +24,9 @@ import { cheminAppEcole, type ModeEcole, type PageMembre } from "./utils/appEcol
 import { cheminVitrineDepuisGestion, lireRetourGestion, ecrireRetourGestion } from "./utils/gestionVitrines";
 import { InvitationInstallerMoftal, AvertissementDoubleInstallation } from "./components/InstallAppButton";
 import { LangButton } from "./components/LangButton";
+import BoutonRendezVous from "./components/BoutonRendezVous";
+import { PayerService } from "./components/PayerEtablissement";
+import { useLienSite } from "./utils/liensEtablissement";
 import { useTraduction } from "./i18n/traduction";
 import { useEntetePage } from "./utils/entetePage";
 import DemandeAccordSuivi from "./components/DemandeAccordSuivi";
@@ -44,6 +47,11 @@ const ReceptionAppels = lazy(() => import("./components/ReceptionAppels").then(m
 const FloatingMessenger = lazy(() => import("./components/FloatingMessenger").then(m => ({ default: m.FloatingMessenger })));
 
 // Pages secondaires — lazy loaded (chargées à la demande)
+const AnnoncesMoftal = lazy(() => import("./pages/AnnoncesMoftal"));
+const MesAchats = lazy(() => import("./pages/MesAchats"));
+const AdminCommandes = lazy(() => import("./pages/AdminCommandes"));
+const OuvrirGestion = lazy(() => import("./pages/OuvrirGestion"));
+const LienIntrouvable = lazy(() => import("./pages/OuvrirGestion").then(m => ({ default: m.LienIntrouvable })));
 const LivingWizard = lazy(() => import("./pages/living/LivingWizard").then(m => ({ default: m.LivingWizard })));
 const DeceasedWizard = lazy(() => import("./pages/deceased/DeceasedWizard").then(m => ({ default: m.DeceasedWizard })));
 const Moi = lazy(() => import("./pages/Moi").then(m => ({ default: m.Moi })));
@@ -229,7 +237,11 @@ function ZakaMuslimOnly() {
 function App() {
   const { lang, setLang, t } = useI18n();
   const { tr } = useTraduction();
-  const location = useLocation();
+  // Lien court d'un établissement (/clinique/cliniqueespoir) : la page de son site
+  // s'affiche, l'adresse courte reste dans la barre du navigateur
+  const adresse = useLocation();
+  const lienSite = useLienSite(adresse);
+  const location = lienSite.location;
   const { pathname } = location;
   const [guideReady, setGuideReady] = useState(false);
   const [langOpen, setLangOpen] = useState(false);
@@ -363,14 +375,16 @@ function App() {
   const [panneauProOuvert, setPanneauProOuvert] = useState(false);
   useEffect(() => { setPanneauProOuvert(false); }, [pathname]);
   // Notification « Nouveau message du site » (?demandes=1) : l'Espace Pro s'ouvre sur les messages
-  const [panneauVue, setPanneauVue] = useState<"messages" | undefined>(undefined);
+  const [panneauVue, setPanneauVue] = useState<"messages" | "paiements" | undefined>(undefined);
   useEffect(() => {
     const params = new URLSearchParams(location.search);
-    if (params.get("demandes") !== "1" || !/^\/gestion-[^/]+\/[^/]+/.test(pathname)) return;
+    const vue = params.get("paiements") === "1" ? "paiements" : params.get("demandes") === "1" ? "messages" : null;
+    if (!vue || !/^\/gestion-[^/]+\/[^/]+/.test(pathname)) return;
     params.delete("demandes");
+    params.delete("paiements");
     const q = params.toString();
     navigate(pathname + (q ? `?${q}` : ""), { replace: true });
-    setPanneauVue("messages");
+    setPanneauVue(vue);
     setPanneauProOuvert(true);
   }, [pathname, location.search, navigate]);
   // Dans l'espace du pro : icône d'onglet et titre à son nom, pas ceux de Moftal
@@ -714,13 +728,16 @@ function App() {
           court (pas de grand vide à traverser en scrollant pour l'atteindre). */}
       {/* Sites publics : un seul bouton « Langue », en haut à droite */}
       {isVitrineMode && (
-        <div style={{ display: "flex", justifyContent: "flex-end", padding: "6px 28px 6px 12px", background: "white", borderBottom: "1px solid #f1f5f9" }}>
+        <div style={{ display: "flex", justifyContent: "flex-end", alignItems: "center", flexWrap: "wrap", gap: 8, padding: "6px 28px 6px 12px", background: "white", borderBottom: "1px solid #f1f5f9" }}>
+          <PayerService tenantCode={pathname.split("/")[2] || ""} />
+          <BoutonRendezVous tenantCode={pathname.split("/")[2] || ""} />
           <LangButton />
         </div>
       )}
       <main className={`page-moftal w-full flex-1 flex flex-col${isAccueilConnecte && !isFullscreenPage ? " min-h-0" : ""}`} style={{ overflowX: 'clip' }}>
         <Suspense fallback={<LoadingBar />}>
-        <Routes>
+        {lienSite.etat === "chargement" ? <LoadingBar /> : lienSite.etat === "introuvable" ? <LienIntrouvable /> : (
+        <Routes location={location}>
           <Route path="/" element={<Home />} />
           <Route path="/inscription" element={<Navigate to="/vivant" replace />} />
           <Route path="/choix" element={<RegistrationChoice />} />
@@ -768,6 +785,9 @@ function App() {
           <Route path="/admin/logos" element={<Navigate to="/admin/badges?tab=logos" replace />} />
           <Route path="/admin/governments" element={<AdminGovernments />} />
           <Route path="/admin/points" element={<AdminPoints />} />
+          <Route path="/admin/commandes" element={<AdminCommandes />} />
+          <Route path="/annonces-moftal" element={<AnnoncesMoftal />} />
+          <Route path="/mes-achats" element={<MesAchats />} />
           <Route path="/admin/retraits" element={<AdminRetraits />} />
           <Route path="/admin/reseaux" element={<AdminSeulement><AdminReseaux /></AdminSeulement>} />
           <Route path="/admin/professeurs" element={<AdminSeulement><AdminProfesseurs /></AdminSeulement>} />
@@ -941,8 +961,10 @@ function App() {
           <Route path="/gestion-imam-pro/:tenantCode"   element={<GestionImam />} />
           <Route path="/gestion-madrasa-v2/:tenantCode" element={<GestionEnseignement mode="madrasa" />} />
           <Route path="/gestion-ecole-v1/:tenantCode"   element={<GestionEnseignement mode="school" />} />
+          <Route path="/gestion/:secteur/:nom/:jeton" element={<OuvrirGestion />} />
           <Route path="*" element={<PageIntrouvable />} />
         </Routes>
+        )}
         </Suspense>
       </main>
 

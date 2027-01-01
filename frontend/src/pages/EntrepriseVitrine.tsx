@@ -11,6 +11,7 @@ import { useTraduction } from "../i18n/traduction";
 import { useEnteteEtablissement } from "../utils/entetePage";
 import type { EtablissementPublic, DonneesVitrine, EmployeVitrine, AnnonceVitrine } from "../types/vitrine";
 import BoutonRetour from "../components/BoutonRetour";
+import { libellesServices } from "../utils/libellesServices";
 
 const API = (config.API_BASE_URL || "http://localhost:7777/api").replace(/\/api\/?$/, "");
 
@@ -67,6 +68,8 @@ export default function EntrepriseVitrine() {
     </div>
   );
 
+  // Uniquement les services saisis par le professionnel (ou l'admin)
+  const services  = [...new Set(libellesServices(ent.services))];
   const stats     = data?.stats || {};
   const employees = data?.employees || [];
 
@@ -107,7 +110,7 @@ export default function EntrepriseVitrine() {
             </div>
           </div>
           <div style={{ display: "flex", gap: 20 }}>
-            {[["Accueil","hero"],["Services","services"],["Équipe","team"],["Contact","contact"]].map(([lbl,id]) => (
+            {[["Accueil","hero"],["Services","services"],["Équipe","team"],["Contact","contact"]].filter(([, id]) => id !== "services" || services.length > 0).map(([lbl,id]) => (
               <button key={id} className="vn-link" onClick={() => scrollTo(id)}>{tr(lbl)}</button>
             ))}
           </div>
@@ -128,9 +131,11 @@ export default function EntrepriseVitrine() {
             {ent.description || tr("Une entreprise dynamique et innovante au service de ses clients. Des solutions professionnelles adaptées à vos besoins.")}
           </p>
           <div style={{ display: "flex", gap: 14, justifyContent: "center", flexWrap: "wrap" }}>
+            {services.length > 0 && (
             <button onClick={() => scrollTo("services")} style={{ background: BLUE, color: "white", border: "none", borderRadius: 12, padding: "14px 32px", fontWeight: 700, fontSize: 15, cursor: "pointer", boxShadow: "0 4px 14px rgba(15,23,42,0.12)" }}>
               {tr("Nos Services")}
             </button>
+            )}
             <button onClick={() => scrollTo("contact")} style={{ background: "white", color: BLUE, border: `1.5px solid ${BLUE}`, borderRadius: 12, padding: "14px 32px", fontWeight: 700, fontSize: 15, cursor: "pointer" }}>
               {tr("Nous Contacter")}
             </button>
@@ -145,12 +150,11 @@ export default function EntrepriseVitrine() {
 
       {/* STATS */}
       <section style={{ background: "white", padding: "0 20px 48px" }}>
-        <div className="stats-g" style={{ maxWidth: 1100, margin: "0 auto", display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 20, transform: "translateY(-30px)" }}>
+        <div className="stats-g" style={{ maxWidth: 1100, margin: "0 auto", display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(150px, 1fr))", gap: 20, transform: "translateY(-30px)" }}>
           {[
             { icon: "👥", val: `${stats.employees || 0}`, label: "Employés" },
             { icon: "🤝", val: `${stats.clients || 0}`, label: "Clients partenaires" },
             { icon: "📋", val: `${stats.contracts || 0}`, label: "Contrats en cours" },
-            { icon: "🏆", val: tr("Excellence"), label: "Notre standard" },
           ].map((s, i) => (
             <div key={i} style={{ background: "white", borderRadius: 14, padding: "20px 16px", textAlign: "center", boxShadow: "0 8px 32px rgba(0,0,0,0.1)", border: "1px solid #f1f5f9" }}>
               <div style={{ fontSize: 32, marginBottom: 8 }}>{s.icon}</div>
@@ -162,6 +166,7 @@ export default function EntrepriseVitrine() {
       </section>
 
       {/* SERVICES */}
+      {services.length > 0 && (
       <section id="services" style={{ background: "#f8fafc", padding: "60px 20px" }}>
         <div style={{ maxWidth: 1100, margin: "0 auto" }}>
           <div style={{ textAlign: "center", marginBottom: 48 }}>
@@ -169,24 +174,14 @@ export default function EntrepriseVitrine() {
             <h2 style={{ fontSize: 32, fontWeight: 800, margin: "12px 0 12px", color: "#0f172a" }}>{tr("Nos Domaines d'Expertise")}</h2>
             <p style={{ color: "#64748b", fontSize: 15, maxWidth: 500, margin: "0 auto" }}>{tr("Des services sur-mesure pour accompagner votre croissance.")}</p>
           </div>
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 20 }}>
-            {[
-              { icon: "💼", title: "Conseil & Stratégie", desc: "Accompagnement stratégique pour optimiser votre activité." },
-              { icon: "⚡", title: "Solutions techniques", desc: "Expertise technique pour résoudre vos défis opérationnels." },
-              { icon: "📈", title: "Développement commercial", desc: "Expansion de votre marché et croissance de votre clientèle." },
-              { icon: "🔒", title: "Conformité & Gestion", desc: "Gestion administrative et mise en conformité réglementaire." },
-              { icon: "🌍", title: "Partenariats", desc: "Développement de partenariats locaux et internationaux." },
-              { icon: "📊", title: "Reporting & Analyse", desc: "Tableaux de bord et analyses pour piloter votre performance." },
-            ].map((item, i) => (
-              <div key={i} style={{ background: "white", borderRadius: 16, padding: "24px", border: "1px solid #e2e8f0", boxShadow: "0 2px 8px rgba(0,0,0,0.05)" }}>
-                <div style={{ width: 52, height: 52, borderRadius: 14, background: `${BLUE}12`, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 26, marginBottom: 14 }}>{item.icon}</div>
-                <h3 style={{ fontSize: 16, fontWeight: 700, color: "#0f172a", margin: "0 0 8px" }}>{tr(item.title)}</h3>
-                <p style={{ fontSize: 13, color: "#64748b", margin: 0, lineHeight: 1.6 }}>{tr(item.desc)}</p>
-              </div>
+          <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "center", gap: 14 }}>
+            {services.map(s => (
+              <div key={s} style={{ background: "white", borderRadius: 14, padding: "18px 22px", border: "1px solid #e2e8f0", fontSize: 15, fontWeight: 700, color: "#0f172a", maxWidth: "100%", overflowWrap: "anywhere" }}>{s}</div>
             ))}
           </div>
         </div>
       </section>
+      )}
 
       {/* ÉQUIPE */}
       {employees.length > 0 && (
@@ -211,25 +206,6 @@ export default function EntrepriseVitrine() {
         </section>
       )}
 
-      {/* POURQUOI NOUS */}
-      <section style={{ background: "#f8fafc", padding: "60px 20px", color: "#0f172a" }}>
-        <div style={{ maxWidth: 1100, margin: "0 auto", textAlign: "center" }}>
-          <h2 style={{ fontSize: 30, fontWeight: 800, marginBottom: 48 }}>{tr("Pourquoi nous choisir ?")}</h2>
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 24, maxWidth: 900, margin: "0 auto" }}>
-            {[
-              { icon: "🎯", title: "Expertise reconnue", desc: "Des années d'expérience dans notre domaine, des résultats prouvés." },
-              { icon: "🤝", title: "Partenariat durable", desc: "Nous construisons des relations long terme avec nos clients." },
-              { icon: "⚡", title: "Réactivité", desc: "Des équipes disponibles et réactives pour répondre à vos besoins." },
-            ].map((item, i) => (
-              <div key={i} style={{ background: "white", borderRadius: 16, padding: "28px 24px", border: "1px solid #e2e8f0" }}>
-                <div style={{ fontSize: 36, marginBottom: 12 }}>{item.icon}</div>
-                <h3 style={{ fontSize: 16, fontWeight: 700, marginBottom: 8 }}>{tr(item.title)}</h3>
-                <p style={{ fontSize: 13, color: "#334155", lineHeight: 1.6, margin: 0 }}>{tr(item.desc)}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
 
       {/* CONTACT */}
       <section id="contact" style={{ background: "white", padding: "60px 20px" }}>

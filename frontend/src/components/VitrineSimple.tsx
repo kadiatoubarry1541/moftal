@@ -6,6 +6,7 @@ import { config } from "../config/api";
 import ProPublicationsWidget from "./ProPublicationsWidget";
 import LogoEtablissement from "./LogoEtablissement";
 import EcrireAuSite from "./EcrireAuSite";
+import { PayerCommande } from "./PayerEtablissement";
 import { CouverturePhotoSite, GalerieVitrine } from "./PhotosVitrine";
 import { usePhotosSite } from "../utils/photosSite";
 import { getPhotoUrl } from "../utils/auth";
@@ -217,11 +218,15 @@ export default function VitrineSimple({ tenantCode, modele: m }: { tenantCode: s
                           {prix > 0 && <div style={{ fontWeight: 800, fontSize: 17, color: m.couleur }}>{fmtMoney(prix)}{a.unite ? <span style={{ fontSize: 12, color: "#94a3b8", fontWeight: 600 }}> / {a.unite}</span> : null}</div>}
                           {+a.prix_gros > 0 && <div style={{ fontSize: 12, color: "#64748b" }}>{tr("Gros : {prix}", { prix: fmtMoney(+a.prix_gros) })}</div>}
                         </div>
+                        <PayerCommande tenantCode={tenantCode} nomEtablissement={pro.name} couleur={m.couleur} total={prix} nomArticle={nom}
+                          articles={[{ id: a.id, quantite: 1 }]}
+                          style={{ background: m.couleur, color: "white", border: "none", borderRadius: 10, padding: "8px 12px", fontWeight: 700, fontSize: 13, cursor: "pointer" }}>
                         <EcrireAuSite tenantCode={tenantCode} nomEtablissement={pro.name} couleur={m.couleur} objet={m.objetDemande}
                           messageInitial={tr("Bonjour, je suis intéressé(e) par : {article}.", { article: `${nom}${prix > 0 ? ` (${fmtMoney(prix)})` : ""}` })}
                           style={{ background: `${m.couleur}14`, color: m.couleurFoncee, border: "none", borderRadius: 10, padding: "8px 12px", fontWeight: 700, fontSize: 13, cursor: "pointer" }}>
                           {tr(m.boutonArticle)}
                         </EcrireAuSite>
+                        </PayerCommande>
                       </div>
                     </div>
                   </div>

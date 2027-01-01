@@ -17,6 +17,8 @@ export interface AdresseEchange {
 export interface CommandeEchange {
   /** Abonnement non payé : le client n'est pas montré */
   verrouillee?: boolean;
+  /** Tout passe par Moftal : pas de contacts entre vendeur et acheteur */
+  par_moftal?: boolean;
   id: number;
   product_id?: string | null;
   product_title: string;

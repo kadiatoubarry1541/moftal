@@ -107,7 +107,8 @@ router.get('/:type/:tenantCode', async (req, res) => {
     await fillTenantsFromAccounts(tenantCode).catch(() => {});
     await ensureTenantExtraColumns();
     const [tenant] = await sequelize.query(
-      `SELECT mt.tenant_code, mt.type, mt.name, mt.logo_url, mt.address, mt.phone, mt.email, mt.description, mt.horaires, mt.phone_urgence, mt.valeurs
+      `SELECT mt.tenant_code, mt.type, mt.name, mt.logo_url, mt.address, mt.phone, mt.email, mt.description, mt.horaires, mt.phone_urgence, mt.valeurs,
+              (SELECT pa.services FROM professional_accounts pa WHERE pa.tenant_code = mt.tenant_code LIMIT 1) AS services
        FROM management_tenants mt
        WHERE mt.tenant_code = :code AND mt.type IN (:types) AND mt.is_active = true
          AND ${FILTRE_GESTION_INTERNE}
@@ -425,7 +426,7 @@ router.post('/school/:tenantCode/enroll-request', async (req, res) => {
 // Les prix viennent toujours du menu en base, jamais de l'écran du client.
 const TYPES_SERVICE_SITE = ['emporter', 'livraison', 'sur_place'];
 let colonnesCommandeSite = null;
-const preparerColonnesCommandeSite = () => (colonnesCommandeSite ||= sequelize.query(`
+export const preparerColonnesCommandeSite = () => (colonnesCommandeSite ||= sequelize.query(`
   ALTER TABLE resto_orders ADD COLUMN IF NOT EXISTS client_nom VARCHAR(255);
   ALTER TABLE resto_orders ADD COLUMN IF NOT EXISTS client_telephone VARCHAR(50);
   ALTER TABLE resto_orders ADD COLUMN IF NOT EXISTS adresse_livraison TEXT;

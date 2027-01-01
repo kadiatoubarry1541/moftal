@@ -202,13 +202,21 @@ export const ROUTES = [
   '/activite/tertiaire',
   '/inscription-formation',
   '/gestion-imam-pro/:tenantCode',
+  '/gestion/:secteur/:nom/:jeton',
+  '/admin/commandes',
+  '/annonces-moftal',
+  '/mes-achats',
   '/gestion-madrasa-v2/:tenantCode',
   '/gestion-ecole-v1/:tenantCode',
   '/famille/moi/arbre',
   '/famille/moi/arbre/membres',
 ];
 
-const motif = new RegExp(`^(${ROUTES.map((r) => r.replace(/\/\*$/, '(/.*)?').replace(/:\w+/g, '[^/]+')).join('|')})/*$`, 'i');
+// Liens courts des établissements (/medecin/nom) dont le mot n'est pas déjà une adresse
+// ci-dessus : src/utils/liensEtablissement.ts les ouvre, sans <Route> dans App.tsx.
+const LIENS_COURTS = ['/medecin/:nom', '/association/:nom', '/ong/:nom', '/beaute/:nom', '/avocat/:nom', '/juriste/:nom'];
+
+const motif = new RegExp(`^(${[...ROUTES, ...LIENS_COURTS].map((r) => r.replace(/\/\*$/, '(/.*)?').replace(/:\w+/g, '[^/]+')).join('|')})/*$`, 'i');
 
 /** Cette adresse est-elle une page du site ? */
 export const estPageConnue = (chemin) => chemin === '/' || motif.test(chemin);

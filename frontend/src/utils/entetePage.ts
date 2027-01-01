@@ -59,7 +59,7 @@ export function useEntetePage(pathname: string) {
       balise('link[rel="canonical"]', () => Object.assign(document.createElement("link"), { rel: "canonical" }))
         .setAttribute("href", SITE + chemin);
     } else document.head.querySelector('link[rel="canonical"]')?.remove();
-    if (chemin.startsWith("/gestion-")) return;
+    if (/^\/gestion[-/]/.test(chemin)) return;
     const [titre, description] = PAGES[chemin] || ["Moftal", DESCRIPTION_ACCUEIL];
     poser(titre, description);
   }, [pathname]);
