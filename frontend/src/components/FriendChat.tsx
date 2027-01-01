@@ -35,12 +35,17 @@ interface Props {
   linkId: string
   myNumeroH: string
   partnerLabel: string
+  /** 'pro' : discussion entre un client et un établissement */
+  messagerie?: 'friend' | 'pro'
 }
 
-export function FriendChat({ linkId, myNumeroH, partnerLabel }: Props) {
+export function FriendChat({ linkId, myNumeroH, partnerLabel, messagerie = 'friend' }: Props) {
+  const estPro = messagerie === 'pro'
+  const chemin = `${API_BASE}/api/${estPro ? 'conversations-pro' : 'friends'}/messages`
+  const [refus, setRefus] = useState('')
   const { tr } = useTraduction()
   const [messages, setMessages] = useState<FriendMessageItem[]>([])
-  useConversationLue(`friend:${linkId}`, messages.length)
+  useConversationLue(`${messagerie}:${linkId}`, messages.length)
   const [loading, setLoading] = useState(true)
   const [newMessage, setNewMessage] = useState('')
   const [category, setCategory] = useState('information')
@@ -57,41 +62,46 @@ export function FriendChat({ linkId, myNumeroH, partnerLabel }: Props) {
     if (!linkId) return
     setLoading(true)
     try {
-      const res = await fetch(`${API_BASE}/api/friends/messages?linkId=${encodeURIComponent(linkId)}`, {
+      const res = await fetch(`${chemin}?linkId=${encodeURIComponent(linkId)}`, {
         headers: { Authorization: `Bearer ${token()}` }
       })
       const data = await res.json()
       if (res.ok && data.success) {
         setMessages(data.messages || [])
         setTimeout(scrollToBottom, 150)
+      } else if (estPro) {
+        setRefus(data.message || 'Erreur serveur')
       }
     } catch { /* non bloquant */ } finally {
       setLoading(false)
     }
-  }, [linkId])
+  }, [linkId, chemin, estPro])
 
   useEffect(() => { loadMessages() }, [loadMessages])
 
   useEffect(() => {
     if (!linkId) return
     const socket = getSocket()
-    socket.emit('join-room', `friend-${linkId}`)
-    const onMsg = (msg: FriendMessageItem) => {
+    if (!estPro) socket.emit('join-room', `friend-${linkId}`)
+    const onMsg = (msg: FriendMessageItem & { linkId?: string }) => {
+      // Un message d'une autre discussion n'apparaît jamais dans celle-ci
+      if (msg.linkId && msg.linkId !== linkId) return
       setMessages(prev => {
         if (prev.find(m => m.id === msg.id)) return prev
         return [...prev, msg]
       })
       setTimeout(scrollToBottom, 100)
     }
-    socket.on('friend-message', onMsg)
-    return () => { socket.off('friend-message', onMsg) }
-  }, [linkId])
+    const evenement = estPro ? 'pro-message' : 'friend-message'
+    socket.on(evenement, onMsg)
+    return () => { socket.off(evenement, onMsg) }
+  }, [linkId, estPro])
 
   const sendMessage = async () => {
     if (!newMessage.trim() || isSending) return
     setIsSending(true)
     try {
-      const res = await fetch(`${API_BASE}/api/friends/messages`, {
+      const res = await fetch(chemin, {
         method: 'POST',
         headers: { Authorization: `Bearer ${token()}`, 'Content-Type': 'application/json' },
         body: JSON.stringify({ linkId, content: newMessage.trim(), category })
@@ -143,7 +153,7 @@ export function FriendChat({ linkId, myNumeroH, partnerLabel }: Props) {
       formData.append('media', file)
       formData.append('linkId', linkId)
       formData.append('category', category)
-      const res = await fetch(`${API_BASE}/api/friends/messages/upload`, {
+      const res = await fetch(`${chemin}/upload`, {
         method: 'POST',
         headers: { Authorization: `Bearer ${token()}` },
         body: formData
@@ -160,13 +170,15 @@ export function FriendChat({ linkId, myNumeroH, partnerLabel }: Props) {
     } finally {
       setIsSending(false)
     }
-  }, [linkId, category, tr])
+  }, [linkId, category, tr, chemin])
+
+  if (refus) return <p role="alert" className="m-3 rounded-lg bg-amber-50 border border-amber-200 p-4 text-sm text-amber-900">{tr(refus)}</p>
 
   const toMediaUrl = (url: string) => url.startsWith('http') || url.startsWith('data:') ? url : `${API_BASE}${url}`
 
   return (
     <div className="flex flex-col border border-slate-200 rounded-xl overflow-hidden" style={{ minHeight: 420, maxHeight: '75vh' }}>
-      {messages.length > 0 && (
+      {!estPro && messages.length > 0 && (
         <div className="flex gap-1.5 overflow-x-auto px-3 py-2 bg-white border-b border-gray-100 flex-shrink-0">
           <button
             onClick={() => setFeedFilter('all')}
@@ -255,21 +267,21 @@ export function FriendChat({ linkId, myNumeroH, partnerLabel }: Props) {
           </label>
 
           <div className="flex-1 min-w-0 relative">
-            <button
+            {!estPro && <button
               type="button"
               onClick={() => setShowCategoryGrid(v => !v)}
               title={tr("Choisir le type d'information")}
               className={`absolute left-1 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full overflow-hidden flex items-center justify-center transition-colors ${showCategoryGrid ? 'bg-violet-100' : 'hover:bg-gray-100'}`}
             >
               <span className="text-base leading-none">{FRIEND_CATEGORIES.find(c => c.id === category)?.icon}</span>
-            </button>
+            </button>}
             <input
               type="text"
               value={newMessage}
               onChange={(e) => setNewMessage(e.target.value)}
               onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMessage() } }}
               placeholder={`${tr("Écrivez à")} ${partnerLabel}...`}
-              className="w-full min-w-0 pl-10 pr-4 py-2 rounded-full border border-gray-300 focus:outline-none focus:ring-2 focus:ring-violet-500 bg-white text-sm"
+              className={`w-full min-w-0 ${estPro ? 'pl-4' : 'pl-10'} pr-4 py-2 rounded-full border border-gray-300 focus:outline-none focus:ring-2 focus:ring-violet-500 bg-white text-sm`}
             />
             {showCategoryGrid && (
               <div className="absolute bottom-11 left-0 z-20 bg-white rounded-xl shadow-lg border border-gray-200 p-2 grid grid-cols-4 gap-1 w-56">

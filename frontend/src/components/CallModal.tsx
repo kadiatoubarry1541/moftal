@@ -9,7 +9,7 @@ interface CallModalProps {
   socket: Socket
   currentUser: { numeroH: string; prenom: string; nomFamille: string }
   // Appel sortant
-  outgoingCall?: { to: string; toName: string; callType: 'audio' | 'video' } | null
+  outgoingCall?: { to: string; toName: string; callType: 'audio' | 'video'; conversationPro?: string } | null
   // Appel entrant
   incomingCall?: { from: string; callerName: string; offer: RTCSessionDescriptionInit; callType: 'audio' | 'video' } | null
   // Adresses de connexion déjà reçues avant l'ouverture de cette fenêtre
@@ -150,6 +150,7 @@ export default function CallModal({ socket, currentUser, outgoingCall, incomingC
           to: outgoingCall.to,
           offer,
           callType,
+          conversationPro: outgoingCall.conversationPro,
           callerName: `${currentUser.prenom} ${currentUser.nomFamille}`
         })
       } catch {

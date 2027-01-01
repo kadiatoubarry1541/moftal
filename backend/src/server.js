@@ -26,6 +26,7 @@ import regionRoutes from './routes/regions.js';
 import organizationRoutes from './routes/organizations.js';
 import faithRoutes from './routes/faith.js';
 import friendsRoutes from './routes/friends.js';
+import conversationsProRoutes from './routes/conversationsPro.js';
 import additionalRoutes from './routes/additional.js';
 import exchangeRoutes from './routes/exchange.js';
 import documentRoutes from './routes/documents.js';
@@ -501,6 +502,7 @@ app.use('/api/regions', regionRoutes);
 app.use('/api/organizations', organizationRoutes);
 app.use('/api/faith', faithRoutes);
 app.use('/api/friends', friendsRoutes);
+app.use('/api/conversations-pro', conversationsProRoutes); // client ↔ établissement
 app.use('/api/exchange', exchangeRoutes);
 app.use('/api/documents', documentRoutes);
 app.use('/api/defi-educatif', defiEducatifRoutes);
