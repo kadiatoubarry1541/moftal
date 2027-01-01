@@ -76,7 +76,7 @@ export default function LiensEtablissement({ tenantCode, couleur }: { tenantCode
         <p style={{ fontSize: 13, color: "#475569", margin: "4px 0 10px" }}>{tr("Partagez ce lien ou affichez le QR code dans votre établissement.")}</p>
         <LigneLien lien={SITE + liens.vitrine} couleur={couleur} />
         <div ref={cadre} style={{ textAlign: "center", padding: "16px 0 12px" }}>
-          <QRCodeCanvas value={SITE + liens.vitrine} size={900} level="M" marginSize={4} style={{ width: 200, height: 200 }} />
+          <QRCodeCanvas value={SITE + liens.vitrine} size={900} level="M" marginSize={4} style={{ width: 200, height: 200, display: "block", margin: "0 auto" }} />
         </div>
         <button onClick={telecharger} style={{ width: "100%", padding: 13, background: couleur, color: "white", border: "none", borderRadius: 10, fontWeight: 800, fontSize: 14, cursor: "pointer" }}>
           {tr("⬇️ Télécharger le QR code à imprimer")}
