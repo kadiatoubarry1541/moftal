@@ -1,3 +1,4 @@
+import { trHors } from "../../i18n/traduction";
 import { useTraduction } from "../../i18n/traduction";
 import { useState, useEffect, useRef, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
@@ -275,7 +276,7 @@ export default function Inspir() {
           setLivreFile(null);
           await loadLivres();
         } else {
-          alert(data.message || 'Erreur lors de la publication.');
+          alert(trHors(data.message || 'Erreur lors de la publication.'));
         }
       } else {
         const err = await res.json().catch(() => ({}));
@@ -384,7 +385,7 @@ export default function Inspir() {
     el.onloadedmetadata = () => {
       URL.revokeObjectURL(el.src);
       if (isFinite(el.duration) && el.duration > max) {
-        alert(type === 'video' ? 'La vidéo ne doit pas dépasser 1 minute.' : tr("L'audio ne doit pas dépasser {n} secondes.", { n: DUREE_MAX_AUDIO }));
+        alert(type === 'video' ? trHors('La vidéo ne doit pas dépasser 1 minute.') : tr("L'audio ne doit pas dépasser {n} secondes.", { n: DUREE_MAX_AUDIO }));
         return;
       }
       setMediaFile(file);

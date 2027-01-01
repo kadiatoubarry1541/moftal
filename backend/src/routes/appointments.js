@@ -8,6 +8,7 @@ import User from '../models/User.js';
 import { sendAppointmentAcceptedEmail, sendAppointmentRejectedEmail } from '../services/emailService.js';
 import { contactsDe } from '../utils/contactsPro.js';
 import { abonnementAJour } from '../middleware/gestionAccessGuard.js';
+import { refusDateRendezVous } from '../utils/dateRendezVous.js';
 import { positionDe } from '../utils/positionPro.js';
 
 const router = express.Router();
@@ -41,6 +42,9 @@ router.post('/book', authenticate, async (req, res) => {
     if (type === 'video' && !videoUrl) {
       return res.status(400).json({ success: false, message: 'Vidéo requise pour un rendez-vous vidéo' });
     }
+
+    const refusDate = refusDateRendezVous(appointmentDate);
+    if (refusDate) return res.status(400).json({ success: false, message: refusDate });
 
     const user = req.user;
     const appointment = await Appointment.create({
@@ -248,6 +252,11 @@ router.post('/reject/:id', authenticate, async (req, res) => {
     }
 
     if (!(await abonnementAJour(proAccount))) return refusImpaye(res);
+
+    // Déjà refusé (double appui) : le client n'est pas prévenu deux fois
+    if (appointment.status === 'rejected') {
+      return res.status(409).json({ success: false, message: 'Ce rendez-vous est déjà refusé.' });
+    }
 
     const { responseMessage } = req.body;
     await appointment.update({

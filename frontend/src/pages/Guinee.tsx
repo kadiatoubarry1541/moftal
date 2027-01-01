@@ -1,3 +1,4 @@
+import { trHors } from "../i18n/traduction";
 import { useTraduction } from "../i18n/traduction";
 import BoutonRetour from '../components/BoutonRetour';
 import PublicationsRegion from "../components/PublicationsRegion";
@@ -171,7 +172,7 @@ export default function Guinee() {
         alert(tr("Vous avez rejoint le Organisation !"));
         loadGroups();
       } else {
-        alert(data.message || 'Erreur lors de l\'adhésion au Organisation');
+        alert(trHors(data.message || 'Erreur lors de l\'adhésion au Organisation'));
       }
     } catch (error) {
       console.error('Erreur:', error);
@@ -210,7 +211,7 @@ export default function Guinee() {
         setNewPost({ content: '', type: 'text', mediaFile: null, location: '', tags: [''] });
         loadGroups();
       } else {
-        alert(data.message || 'Erreur lors de la création de la publication');
+        alert(trHors(data.message || 'Erreur lors de la création de la publication'));
       }
     } catch (error) {
       console.error('Erreur:', error);
@@ -242,7 +243,7 @@ export default function Guinee() {
         setNewEvent({ title: '', description: '', date: '', time: '', location: '', maxParticipants: 50, type: 'cultural' });
         loadGroups();
       } else {
-        alert(data.message || 'Erreur lors de la création de l\'événement');
+        alert(trHors(data.message || 'Erreur lors de la création de l\'événement'));
       }
     } catch (error) {
       console.error('Erreur:', error);
@@ -274,7 +275,7 @@ export default function Guinee() {
         setNewAnnouncement({ title: '', content: '', priority: 'normal', category: 'general' });
         loadGroups();
       } else {
-        alert(data.message || 'Erreur lors de la création de l\'annonce');
+        alert(trHors(data.message || 'Erreur lors de la création de l\'annonce'));
       }
     } catch (error) {
       console.error('Erreur:', error);

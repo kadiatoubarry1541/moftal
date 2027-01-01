@@ -1,4 +1,5 @@
-﻿import { useState, useEffect } from "react";
+﻿import { trHors } from "../i18n/traduction";
+import { useState, useEffect } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { config } from "../config/api";
 import ProPublicationsWidget from "../components/ProPublicationsWidget";
@@ -43,9 +44,9 @@ export default function JournalisteVitrine() {
       fetch(`${API}/api/pro-public/journalist/${code}/data`).then(r => r.json()),
     ]).then(([t, d]) => {
       if (t.success) setMedia(t.tenant);
-      else setError((t.message || "Média introuvable"));
+      else setError(trHors((t.message || "Média introuvable")));
       if (d.success) setData(d);
-    }).catch(() => setError(("Impossible de charger ce média.")))
+    }).catch(() => setError(trHors("Impossible de charger ce média.")))
       .finally(() => setLoading(false));
   }, [tenantCode]);
 

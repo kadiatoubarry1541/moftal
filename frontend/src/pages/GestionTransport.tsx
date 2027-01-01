@@ -4,6 +4,8 @@ import { useParams, useNavigate } from "react-router-dom";
 import { config } from "../config/api";
 import DynamicAppManifest from "../components/DynamicAppManifest";
 import { TenantLogo, MoftalMark, TenantCodeCard } from "../components/GestionBrand";
+import ActionsFiche from "../components/ActionsFiche";
+import { libelle } from "../utils/libelles";
 import { goToMoftal } from "../utils/goToMoftal";
 import ParametreLangue from "../components/ParametreLangue";
 import ParametresEspacePro from "../components/ParametresEspacePro";
@@ -103,9 +105,9 @@ export default function GestionTransport() {
 
   // VEHICLES
   const addVehicle = async () => {
-    if (!vForm.immatriculation) return flash("Immatriculation requise");
+    if (!vForm.immatriculation) return flash(trHors("Immatriculation requise"));
     const r = await api(`/${code}/vehicles`, { method: "POST", body: JSON.stringify(vForm) });
-    if (r.success) { flash("Véhicule ajouté ✓"); setVForm({ immatriculation: "", type_vehicule: "voiture", marque: "", capacite: "4", driver_id: "", description: "" }); loadAll(); }
+    if (r.success) { flash(trHors("Véhicule ajouté ✓")); setVForm({ immatriculation: "", type_vehicule: "voiture", marque: "", capacite: "4", driver_id: "", description: "" }); loadAll(); }
     else flash("Erreur : " + r.message);
   };
   const patchVehicle = async (id: number, statut: string) => { const r = await api(`/${code}/vehicles/${id}`, { method: "PATCH", body: JSON.stringify({ statut }) }); if (r.success === false) flash("Erreur : " + (r.message || "rien n'a été enregistré")); loadAll(); };
@@ -113,9 +115,9 @@ export default function GestionTransport() {
 
   // DRIVERS
   const addDriver = async () => {
-    if (!dForm.nom) return flash("Nom requis");
+    if (!dForm.nom) return flash(trHors("Nom requis"));
     const r = await api(`/${code}/drivers`, { method: "POST", body: JSON.stringify(dForm) });
-    if (r.success) { flash("Chauffeur ajouté ✓"); setDForm({ nom: "", prenom: "", telephone: "", permis: "", type_permis: "B", salaire: "", notes: "" }); loadAll(); }
+    if (r.success) { flash(trHors("Chauffeur ajouté ✓")); setDForm({ nom: "", prenom: "", telephone: "", permis: "", type_permis: "B", salaire: "", notes: "" }); loadAll(); }
     else flash("Erreur : " + r.message);
   };
   const patchDriver = async (id: number, statut: string) => { const r = await api(`/${code}/drivers/${id}`, { method: "PATCH", body: JSON.stringify({ statut }) }); if (r.success === false) flash("Erreur : " + (r.message || "rien n'a été enregistré")); loadAll(); };
@@ -123,9 +125,9 @@ export default function GestionTransport() {
 
   // TRIPS
   const addTrip = async () => {
-    if (!tForm.lieu_depart || !tForm.lieu_arrivee || !tForm.date_depart) return flash("Départ, arrivée et date requis");
+    if (!tForm.lieu_depart || !tForm.lieu_arrivee || !tForm.date_depart) return flash(trHors("Départ, arrivée et date requis"));
     const r = await api(`/${code}/trips`, { method: "POST", body: JSON.stringify(tForm) });
-    if (r.success) { flash("Trajet ajouté ✓"); setTForm({ lieu_depart: "", lieu_arrivee: "", date_depart: "", heure_depart: "", prix: "", places_total: "4", driver_id: "", vehicle_id: "", notes: "" }); loadAll(); }
+    if (r.success) { flash(trHors("Trajet ajouté ✓")); setTForm({ lieu_depart: "", lieu_arrivee: "", date_depart: "", heure_depart: "", prix: "", places_total: "4", driver_id: "", vehicle_id: "", notes: "" }); loadAll(); }
     else flash("Erreur : " + r.message);
   };
   const patchTrip = async (id: number, statut: string) => { const r = await api(`/${code}/trips/${id}`, { method: "PATCH", body: JSON.stringify({ statut }) }); if (r.success === false) flash("Erreur : " + (r.message || "rien n'a été enregistré")); loadAll(); };
@@ -133,18 +135,18 @@ export default function GestionTransport() {
 
   // BOOKINGS
   const addBooking = async () => {
-    if (!bForm.client_nom) return flash("Nom client requis");
+    if (!bForm.client_nom) return flash(trHors("Nom client requis"));
     const r = await api(`/${code}/bookings`, { method: "POST", body: JSON.stringify(bForm) });
-    if (r.success) { flash("Réservation ajoutée ✓"); setBForm({ trip_id: "", client_nom: "", client_telephone: "", places: "1", montant: "", notes: "" }); loadAll(); }
+    if (r.success) { flash(trHors("Réservation ajoutée ✓")); setBForm({ trip_id: "", client_nom: "", client_telephone: "", places: "1", montant: "", notes: "" }); loadAll(); }
     else flash("Erreur : " + r.message);
   };
   const patchBooking = async (id: number, statut: string) => { const r = await api(`/${code}/bookings/${id}`, { method: "PATCH", body: JSON.stringify({ statut }) }); if (r.success === false) flash("Erreur : " + (r.message || "rien n'a été enregistré")); loadAll(); };
 
   // DELIVERIES
   const addDelivery = async () => {
-    if (!livForm.client_nom || !livForm.adresse_collecte || !livForm.adresse_livraison) return flash("Nom client, adresse collecte et livraison requis");
+    if (!livForm.client_nom || !livForm.adresse_collecte || !livForm.adresse_livraison) return flash(trHors("Nom client, adresse collecte et livraison requis"));
     const r = await api(`/${code}/deliveries`, { method: "POST", body: JSON.stringify(livForm) });
-    if (r.success) { flash("Livraison créée ✓"); setLivForm({ client_nom: "", client_telephone: "", adresse_collecte: "", adresse_livraison: "", description: "", poids: "", montant: "", driver_id: "", vehicle_id: "", notes: "" }); loadAll(); }
+    if (r.success) { flash(trHors("Livraison créée ✓")); setLivForm({ client_nom: "", client_telephone: "", adresse_collecte: "", adresse_livraison: "", description: "", poids: "", montant: "", driver_id: "", vehicle_id: "", notes: "" }); loadAll(); }
     else flash("Erreur : " + r.message);
   };
   const patchDelivery = async (id: number, statut: string) => { const r = await api(`/${code}/deliveries/${id}`, { method: "PATCH", body: JSON.stringify({ statut }) }); if (r.success === false) flash("Erreur : " + (r.message || "rien n'a été enregistré")); loadAll(); };
@@ -152,9 +154,9 @@ export default function GestionTransport() {
 
   // ANNOUNCEMENTS
   const addAnnouncement = async () => {
-    if (!aForm.titre || !aForm.contenu) return flash("Titre et contenu requis");
+    if (!aForm.titre || !aForm.contenu) return flash(trHors("Titre et contenu requis"));
     const r = await api(`/${code}/announcements`, { method: "POST", body: JSON.stringify(aForm) });
-    if (r.success) { flash("Annonce publiée ✓"); setAForm({ titre: "", contenu: "", type: "general" }); loadAll(); }
+    if (r.success) { flash(trHors("Annonce publiée ✓")); setAForm({ titre: "", contenu: "", type: "general" }); loadAll(); }
     else flash("Erreur : " + r.message);
   };
   const deleteAnnouncement = async (id: number) => { const r = await api(`/${code}/announcements/${id}`, { method: "DELETE" }); if (r.success === false) flash("Erreur : " + (r.message || "rien n'a été enregistré")); loadAll(); };
@@ -282,7 +284,7 @@ export default function GestionTransport() {
               <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
                 <input style={inp} placeholder={tr("Immatriculation *")} value={vForm.immatriculation} onChange={e => setVForm(p => ({ ...p, immatriculation: e.target.value }))} />
                 <select style={inp} value={vForm.type_vehicule} onChange={e => setVForm(p => ({ ...p, type_vehicule: e.target.value }))}>
-                  {["voiture","minibus","bus","camion","moto","taxi","camionnette"].map(v => <option key={v} value={v}>{tr(v)}</option>)}
+                  {["voiture","minibus","bus","camion","moto","taxi","camionnette"].map(v => <option key={v} value={v}>{libelle(tr, v)}</option>)}
                 </select>
                 <input style={inp} placeholder={tr("Marque")} value={vForm.marque} onChange={e => setVForm(p => ({ ...p, marque: e.target.value }))} />
                 <input style={inp} type="number" placeholder={tr("Capacité (places)")} value={vForm.capacite} onChange={e => setVForm(p => ({ ...p, capacite: e.target.value }))} />
@@ -304,16 +306,16 @@ export default function GestionTransport() {
                   {filtrer(vehicles, recherche).map(v => (
                     <tr key={v.id} style={{ borderTop: "1px solid #f1f5f9" }}>
                       <td style={{ padding: "10px 14px", fontWeight: 600 }}>{v.immatriculation}</td>
-                      <td style={{ padding: "10px 14px", fontSize: 13 }}>{v.type_vehicule}</td>
+                      <td style={{ padding: "10px 14px", fontSize: 13 }}>{libelle(tr, v.type_vehicule)}</td>
                       <td style={{ padding: "10px 14px", fontSize: 13 }}>{v.marque || "—"}</td>
                       <td style={{ padding: "10px 14px", fontSize: 13 }}>{v.capacite}</td>
                       <td style={{ padding: "10px 14px", fontSize: 13 }}>{v.chauffeur_nom ? `${v.chauffeur_nom} ${v.chauffeur_prenom || ""}` : "—"}</td>
                       <td style={{ padding: "10px 14px" }}>
                         <select value={v.statut} onChange={e => patchVehicle(v.id, e.target.value)} style={{ fontSize: 12, border: `1px solid ${BLUE_BORDER}`, borderRadius: 6, padding: "3px 6px" }}>
-                          {["actif","en_maintenance","inactif"].map(s => <option key={s} value={s}>{tr(s)}</option>)}
+                          {["actif","en_maintenance","inactif"].map(s => <option key={s} value={s}>{libelle(tr, s)}</option>)}
                         </select>
                       </td>
-                      <td style={{ padding: "10px 14px" }}><button style={btnSm("#ef4444")} onClick={() => deleteVehicle(v.id)}>{tr("Suppr.")}</button></td>
+                      <td style={{ padding: "10px 14px" }}><ActionsFiche url={`${config.API_BASE_URL}/transport-mgmt/${code}/vehicles/${v.id}`} fiche={v} colonnes={["immatriculation", "type_vehicule", "marque", "capacite", "description"]} choix={{ type_vehicule: ["voiture", "minibus", "bus", "camion", "moto", "taxi", "camionnette"] }} couleur={BLUE} apres={() => { loadAll(); }} /> <button style={btnSm("#ef4444")} onClick={() => deleteVehicle(v.id)}>{tr("Suppr.")}</button></td>
                     </tr>
                   ))}
                 </tbody>
@@ -356,10 +358,10 @@ export default function GestionTransport() {
                       <td style={{ padding: "10px 14px", fontSize: 13 }}>{d.salaire ? d.salaire.toLocaleString() + " GNF" : "—"}</td>
                       <td style={{ padding: "10px 14px" }}>
                         <select value={d.statut} onChange={e => patchDriver(d.id, e.target.value)} style={{ fontSize: 12, border: `1px solid ${BLUE_BORDER}`, borderRadius: 6, padding: "3px 6px" }}>
-                          {["disponible","en_service","conge","inactif"].map(s => <option key={s} value={s}>{tr(s)}</option>)}
+                          {["disponible","en_service","conge","inactif"].map(s => <option key={s} value={s}>{libelle(tr, s)}</option>)}
                         </select>
                       </td>
-                      <td style={{ padding: "10px 14px" }}><button style={btnSm("#ef4444")} onClick={() => deleteDriver(d.id)}>{tr("Suppr.")}</button></td>
+                      <td style={{ padding: "10px 14px" }}><ActionsFiche url={`${config.API_BASE_URL}/transport-mgmt/${code}/drivers/${d.id}`} fiche={d} colonnes={["nom", "prenom", "telephone", "permis", "type_permis", "salaire", "notes"]} couleur={BLUE} apres={() => { loadAll(); }} /> <button style={btnSm("#ef4444")} onClick={() => deleteDriver(d.id)}>{tr("Suppr.")}</button></td>
                     </tr>
                   ))}
                 </tbody>
@@ -387,7 +389,7 @@ export default function GestionTransport() {
                 </select>
                 <select style={inp} value={tForm.vehicle_id} onChange={e => setTForm(p => ({ ...p, vehicle_id: e.target.value }))}>
                   <option value="">{tr("— Véhicule —")}</option>
-                  {vehicles.map(v => <option key={v.id} value={v.id}>{v.immatriculation} ({v.type_vehicule})</option>)}
+                  {vehicles.map(v => <option key={v.id} value={v.id}>{v.immatriculation} ({libelle(tr, v.type_vehicule)})</option>)}
                 </select>
                 <input style={{ ...inp, gridColumn: "span 2" }} placeholder={tr("Notes")} value={tForm.notes} onChange={e => setTForm(p => ({ ...p, notes: e.target.value }))} />
               </div>
@@ -410,9 +412,9 @@ export default function GestionTransport() {
                   </div>
                   <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
                     <select value={t.statut} onChange={e => patchTrip(t.id, e.target.value)} style={{ fontSize: 12, border: `1px solid ${BLUE_BORDER}`, borderRadius: 6, padding: "4px 8px" }}>
-                      {["prevu","en_cours","termine","annule"].map(s => <option key={s} value={s}>{tr(s)}</option>)}
+                      {["prevu","en_cours","termine","annule"].map(s => <option key={s} value={s}>{libelle(tr, s)}</option>)}
                     </select>
-                    <button style={btnSm("#ef4444")} onClick={() => deleteTrip(t.id)}>{tr("Suppr.")}</button>
+                    <ActionsFiche url={`${config.API_BASE_URL}/transport-mgmt/${code}/trips/${t.id}`} fiche={t} colonnes={["lieu_depart", "lieu_arrivee", "date_depart", "heure_depart", "prix", "places_total", "notes"]} couleur={BLUE} apres={() => { loadAll(); }} /> <button style={btnSm("#ef4444")} onClick={() => deleteTrip(t.id)}>{tr("Suppr.")}</button>
                   </div>
                 </div>
               ))}
@@ -454,7 +456,7 @@ export default function GestionTransport() {
                       <td style={{ padding: "10px 14px", fontSize: 13 }}>{b.montant ? b.montant.toLocaleString() + " GNF" : "—"}</td>
                       <td style={{ padding: "10px 14px" }}>
                         <select value={b.statut} onChange={e => patchBooking(b.id, e.target.value)} style={{ fontSize: 12, border: `1px solid ${BLUE_BORDER}`, borderRadius: 6, padding: "3px 6px" }}>
-                          {["en_attente","confirme","annule"].map(s => <option key={s} value={s}>{tr(s)}</option>)}
+                          {["en_attente","confirme","annule"].map(s => <option key={s} value={s}>{libelle(tr, s)}</option>)}
                         </select>
                       </td>
                       <td style={{ padding: "10px 14px", fontSize: 11, color: "#94a3b8" }}>
@@ -467,6 +469,7 @@ export default function GestionTransport() {
                           lignes: [{ libelle: tr("Place(s)"), quantite: b.places, prixUnitaire: b.places ? Math.round((+b.montant || 0) / +b.places) : undefined, montant: +b.montant || 0 }],
                           total: +b.montant || 0, note: b.notes,
                         })} style={{ display: "block", marginTop: 4, fontSize: 11, border: "1px solid #e2e8f0", background: "#f8fafc", borderRadius: 6, padding: "3px 8px", cursor: "pointer", fontWeight: 600 }}>🖨 {tr("Billet")}</button>
+                        <ActionsFiche url={`${config.API_BASE_URL}/transport-mgmt/${code}/bookings/${b.id}`} fiche={b} colonnes={["client_nom", "client_telephone", "montant", "notes"]} couleur={BLUE} apres={() => { loadAll(); }} supprimer="Supprimer cette réservation ? Ses places reviennent au trajet." style={{ display: "flex", marginTop: 6 }} />
                       </td>
                     </tr>
                   ))}
@@ -496,7 +499,7 @@ export default function GestionTransport() {
                 </select>
                 <select style={inp} value={livForm.vehicle_id} onChange={e => setLivForm(p => ({ ...p, vehicle_id: e.target.value }))}>
                   <option value="">{tr("— Véhicule assigné —")}</option>
-                  {vehicles.map(v => <option key={v.id} value={v.id}>{v.immatriculation} ({v.type_vehicule})</option>)}
+                  {vehicles.map(v => <option key={v.id} value={v.id}>{v.immatriculation} ({libelle(tr, v.type_vehicule)})</option>)}
                 </select>
                 <input style={{ ...inp, gridColumn: "span 2" }} placeholder={tr("Notes internes")} value={livForm.notes} onChange={e => setLivForm(p => ({ ...p, notes: e.target.value }))} />
               </div>
@@ -542,9 +545,9 @@ export default function GestionTransport() {
                     </div>
                     <div style={{ display: "flex", gap: 8, alignItems: "center", flexShrink: 0 }}>
                       <select value={liv.statut} onChange={e => patchDelivery(liv.id, e.target.value)} style={{ fontSize: 12, border: `1px solid ${BLUE_BORDER}`, borderRadius: 6, padding: "4px 8px" }}>
-                        {["en_attente","en_livraison","livre","annule"].map(s => <option key={s} value={s}>{tr(s.replace("_", " "))}</option>)}
+                        {["en_attente","en_livraison","livre","annule"].map(s => <option key={s} value={s}>{libelle(tr, s)}</option>)}
                       </select>
-                      <button style={btnSm("#ef4444")} onClick={() => deleteDelivery(liv.id)}>{tr("Suppr.")}</button>
+                      <ActionsFiche url={`${config.API_BASE_URL}/transport-mgmt/${code}/deliveries/${liv.id}`} fiche={liv} colonnes={["client_nom", "client_telephone", "adresse_collecte", "adresse_livraison", "description", "poids", "montant", "notes"]} couleur={BLUE} apres={() => { loadAll(); }} /> <button style={btnSm("#ef4444")} onClick={() => deleteDelivery(liv.id)}>{tr("Suppr.")}</button>
                     </div>
                   </div>
                   <div style={{ fontSize: 11, color: "#94a3b8", marginTop: 6 }}>{liv.created_at?.slice(0, 10)}</div>
@@ -564,7 +567,7 @@ export default function GestionTransport() {
                 <input style={inp} placeholder={tr("Titre *")} value={aForm.titre} onChange={e => setAForm(p => ({ ...p, titre: e.target.value }))} />
                 <textarea style={{ ...inp, minHeight: 90, resize: "vertical" }} placeholder={tr("Contenu *")} value={aForm.contenu} onChange={e => setAForm(p => ({ ...p, contenu: e.target.value }))} />
                 <select style={inp} value={aForm.type} onChange={e => setAForm(p => ({ ...p, type: e.target.value }))}>
-                  {["general","trajet","livraison","promo","urgent"].map(t => <option key={t} value={t}>{tr(t)}</option>)}
+                  {["general","trajet","livraison","promo","urgent"].map(t => <option key={t} value={t}>{libelle(tr, t)}</option>)}
                 </select>
               </div>
               <button style={{ ...btnP, marginTop: 14 }} onClick={addAnnouncement}>{tr("Publier")}</button>
@@ -575,10 +578,10 @@ export default function GestionTransport() {
                 <div key={a.id} style={{ background: "white", border: `1px solid ${BLUE_BORDER}`, borderRadius: 12, padding: "14px 18px" }}>
                   <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
                     <div>
-                      <span style={{ background: BLUE_LIGHT, color: BLUE, borderRadius: 20, padding: "2px 10px", fontSize: 11, fontWeight: 600, marginRight: 8 }}>{tr(a.type)}</span>
+                      <span style={{ background: BLUE_LIGHT, color: BLUE, borderRadius: 20, padding: "2px 10px", fontSize: 11, fontWeight: 600, marginRight: 8 }}>{libelle(tr, a.type)}</span>
                       <span style={{ fontWeight: 700, fontSize: 14 }}>{a.titre}</span>
                     </div>
-                    <button style={btnSm("#ef4444")} onClick={() => deleteAnnouncement(a.id)}>{tr("Suppr.")}</button>
+                    <ActionsFiche url={`${config.API_BASE_URL}/transport-mgmt/${code}/announcements/${a.id}`} fiche={a} colonnes={["titre", "contenu", "type"]} choix={{ type: ["general", "trajet", "livraison", "promo", "urgent"] }} couleur={BLUE} apres={() => { loadAll(); }} /> <button style={btnSm("#ef4444")} onClick={() => deleteAnnouncement(a.id)}>{tr("Suppr.")}</button>
                   </div>
                   <p style={{ margin: "8px 0 4px", fontSize: 13, color: "#475569" }}>{a.contenu}</p>
                   <div style={{ fontSize: 11, color: "#94a3b8" }}>{a.created_at?.slice(0, 10)}</div>

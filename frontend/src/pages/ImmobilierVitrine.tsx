@@ -55,9 +55,9 @@ export default function ImmobilierVitrine() {
       fetch(`${API}/api/pro-public/immobilier/${code}/data`).then(r => r.json()),
     ]).then(([t, d]) => {
       if (t.success) setAgency(t.tenant);
-      else setError((t.message || "Agence introuvable"));
+      else setError(trHors((t.message || "Agence introuvable")));
       if (d.success) setData(d);
-    }).catch(() => setError(("Impossible de charger l'agence.")))
+    }).catch(() => setError(trHors("Impossible de charger l'agence.")))
       .finally(() => setLoading(false));
   }, [tenantCode]);
 
@@ -293,7 +293,7 @@ export default function ImmobilierVitrine() {
             ))}
           </div>
           <div style={{ textAlign: "center" }}>
-              <EcrireAuSite tenantCode={tenantCode!} nomEtablissement={agency.name} couleur={ORANGE} objet={"Demande immobilière"}
+              <EcrireAuSite tenantCode={tenantCode!} nomEtablissement={agency.name} couleur={ORANGE} objet={trHors("Demande immobilière")}
                 messageInitial={tr("Bonjour, je suis intéressé par un bien immobilier. Pouvez-vous m'aider ?")}
                 style={{ background: ORANGE, color: "white", border: "none", borderRadius: 12, padding: "14px 36px", fontWeight: 700, fontSize: 15, cursor: "pointer" }}>
                 ✉️ {tr("Nous écrire")}

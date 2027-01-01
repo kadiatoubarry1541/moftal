@@ -9,6 +9,7 @@ import { authenticate } from '../middleware/auth.js';
 import { sequelize } from '../config/database.js';
 import { enforceGestionAccess } from '../middleware/gestionAccessGuard.js';
 import { ajouterRouteRapport } from '../utils/routeRapport.js';
+import { ajouterRoutesModifier, ajouterRoutesSupprimer } from '../utils/routeModifier.js';
 import { avecAccesEmployes, ajouterRoutesAccesEmployes } from '../utils/accesEmployes.js';
 import { ajouterRouteParametres } from '../utils/routeParametres.js';
 
@@ -84,17 +85,6 @@ router.post('/:tenantCode/services', authenticate, verifyTenant, async (req, res
   } catch (e) { res.status(500).json({ success: false, message: e.message }); }
 });
 
-router.put('/:tenantCode/services/:id', authenticate, verifyTenant, async (req, res) => {
-  try {
-    const { nom, categorie, prix, duree_min, description } = req.body;
-    await sequelize.query(
-      `UPDATE beauty_services SET nom=COALESCE(:nom,nom),categorie=COALESCE(:cat,categorie),prix=COALESCE(:prix,prix),duree_min=COALESCE(:duree,duree_min),description=COALESCE(:desc,description) WHERE id=:id AND tenant_code=:code`,
-      { replacements: { id: req.params.id, code: req.params.tenantCode, nom:nom||null, cat:categorie||null, prix:prix?+prix:null, duree:duree_min?+duree_min:null, desc:description||null } }
-    );
-    res.json({ success: true });
-  } catch (e) { res.status(500).json({ success: false, message: e.message }); }
-});
-
 router.delete('/:tenantCode/services/:id', authenticate, verifyTenant, async (req, res) => {
   try {
     await sequelize.query(`UPDATE beauty_services SET is_active=false WHERE id=:id AND tenant_code=:code`, { replacements: { id: req.params.id, code: req.params.tenantCode } });
@@ -133,7 +123,7 @@ router.delete('/:tenantCode/staff/:id', authenticate, verifyTenant, async (req, 
 router.get('/:tenantCode/bookings', authenticate, verifyTenant, async (req, res) => {
   try {
     const rows = await sequelize.query(
-      `SELECT bb.*, bs.nom as service_nom, bs.prix as service_prix, bst.nom as staff_nom FROM beauty_bookings bb LEFT JOIN beauty_services bs ON bb.service_id=bs.id AND bs.tenant_code=bb.tenant_code LEFT JOIN beauty_staff bst ON bb.staff_id=bst.id AND bst.tenant_code=bb.tenant_code WHERE bb.tenant_code=:code ORDER BY bb.date_rdv DESC LIMIT 100`,
+      `SELECT bb.*, bs.nom as service_nom, bs.prix as service_prix, bst.nom as staff_nom FROM beauty_bookings bb LEFT JOIN beauty_services bs ON bb.service_id=bs.id AND bs.tenant_code=bb.tenant_code LEFT JOIN beauty_staff bst ON bb.staff_id=bst.id AND bst.tenant_code=bb.tenant_code WHERE bb.tenant_code=:code ORDER BY bb.date_rdv DESC LIMIT 2000`,
       { replacements: { code: req.params.tenantCode }, type: sequelize.QueryTypes.SELECT }
     );
     res.json({ success: true, bookings: rows });
@@ -183,7 +173,7 @@ router.post('/:tenantCode/clients', authenticate, verifyTenant, async (req, res)
 // ─── ANNONCES ─────────────────────────────────────────────────────────────────
 router.get('/:tenantCode/announcements', authenticate, verifyTenant, async (req, res) => {
   try {
-    const rows = await sequelize.query(`SELECT * FROM beauty_announcements WHERE tenant_code=:code ORDER BY created_at DESC LIMIT 30`, { replacements: { code: req.params.tenantCode }, type: sequelize.QueryTypes.SELECT });
+    const rows = await sequelize.query(`SELECT * FROM beauty_announcements WHERE tenant_code=:code ORDER BY created_at DESC LIMIT 500`, { replacements: { code: req.params.tenantCode }, type: sequelize.QueryTypes.SELECT });
     res.json({ success: true, announcements: rows });
   } catch (e) { res.status(500).json({ success: false, message: e.message }); }
 });
@@ -207,6 +197,20 @@ router.delete('/:tenantCode/announcements/:id', authenticate, verifyTenant, asyn
   } catch (e) { res.status(500).json({ success: false, message: e.message }); }
 });
 
+
+// ── Modifier une fiche ──
+ajouterRoutesModifier(router, [authenticate, verifyTenant], {
+  'services': { table: 'beauty_services', colonnes: ['nom', 'categorie', 'prix', 'duree_min', 'description'], obligatoires: ['nom', 'prix'] },
+  'bookings': { table: 'beauty_bookings', colonnes: ['client_nom', 'client_telephone', 'date_rdv', 'heure_rdv', 'notes'], obligatoires: ['client_nom', 'date_rdv'] },
+  'staff': { table: 'beauty_staff', colonnes: ['nom', 'prenom', 'poste', 'telephone', 'specialite', 'salaire'], obligatoires: ['nom'] },
+  'clients': { table: 'beauty_clients', colonnes: ['nom', 'telephone', 'email', 'notes'], obligatoires: ['nom'] },
+  'announcements': { table: 'beauty_announcements', colonnes: ['titre', 'contenu', 'type'], obligatoires: ['titre', 'contenu'] },
+});
+
+// ── Supprimer une fiche ──
+ajouterRoutesSupprimer(router, [authenticate, verifyTenant], {
+  'clients': { table: 'beauty_clients', masquer: 'is_active=false' },
+});
 
 // ── Rapport du mois (recettes, dépenses, bénéfice) ──
 ajouterRouteRapport(router, [authenticate, verifyTenant], {

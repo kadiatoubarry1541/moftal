@@ -96,6 +96,7 @@ export const ROUTES = [
   '/mon-espace-pro',
   '/rendez-vous/:id',
   '/mes-rendez-vous',
+  '/personnes-a-aider',
   '/installer-app/:id',
   '/mes-cours',
   '/galerie-famille',

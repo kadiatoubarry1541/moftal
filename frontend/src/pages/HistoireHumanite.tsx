@@ -1,3 +1,4 @@
+import { trHors } from "../i18n/traduction";
 import { useState, useEffect, useRef, useMemo } from 'react';
 import { useMarquerVu } from '../utils/nouveautes';
 import { useNavigate } from 'react-router-dom';
@@ -666,8 +667,8 @@ export default function HistoireHumanite({ estAbonne = true }: { estAbonne?: boo
       });
       const data = await res.json();
       if (res.ok) { toast.success('Témoignage enregistré !'); setStories(p => p.map(s => s.id === storyId ? { ...s, witnesses: data.witnesses } : s)); }
-      else toast.error(data.message || 'Erreur');
-    } catch { toast.error('Erreur de connexion'); }
+      else toast.error(trHors(data.message || 'Erreur'));
+    } catch { toast.error(trHors('Erreur de connexion')); }
     finally { setTestifyingId(null); }
   };
 

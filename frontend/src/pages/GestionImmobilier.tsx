@@ -1,10 +1,14 @@
-﻿import { useState, useEffect } from "react";
+﻿import { trHors } from "../i18n/traduction";
+import { useState, useEffect } from "react";
 import { useTraduction } from "../i18n/traduction";
 import AccesRefuseGestion from "../components/AccesRefuseGestion";
 import { useParams, useNavigate } from "react-router-dom";
 import { getSessionUser, getPhotoUrl } from "../utils/auth";
 import DynamicAppManifest from "../components/DynamicAppManifest";
 import { TenantLogo, MoftalMark, TenantCodeCard } from "../components/GestionBrand";
+import ActionsFiche from "../components/ActionsFiche";
+import { envoyerGestion } from "../utils/envoyerGestion";
+import { libelle } from "../utils/libelles";
 import { goToMoftal } from "../utils/goToMoftal";
 import ParametreLangue from "../components/ParametreLangue";
 import ParametresEspacePro from "../components/ParametresEspacePro";
@@ -22,6 +26,7 @@ import { compressImage } from "../utils/compressImage";
 import { uploadMedia } from "../utils/uploadMedia";
 import type { EtablissementGestion } from "../types/pro";
 import type { ImmoAnnouncement, ImmoDemande, ImmoMaintenance, ImmoPayment, ImmoProperty, ImmoTenant, TableauImmo, BienDemande } from "../types/gestion-immo";
+import { ParPage } from "../components/ParPage";
 
 const BASE = (code: string) => `/api/immo-mgmt/${code}`;
 const auth = () => ({ Authorization: `Bearer ${localStorage.getItem("token")}`, "Content-Type": "application/json" });
@@ -134,7 +139,7 @@ export default function GestionImmobilier() {
       fetch(`${BASE(tenantCode)}/info`, { headers: h }).then(r => r.json()),
       fetch(`${BASE(tenantCode)}/dashboard`, { headers: h }).then(r => r.json()),
     ]).then(([info, d]) => {
-      if (!info.success) { setError(info.message || "Accès refusé."); return; }
+      if (!info.success) { setError(trHors(info.message || "Accès refusé.")); return; }
       setTenant(info.tenant);
       setDash(d);
     }).catch(() => setError(tr("Erreur de connexion."))).finally(() => setLoading(false));
@@ -168,8 +173,8 @@ export default function GestionImmobilier() {
       setSaving(false);
     }
   };
-  const del = (url: string) => fetch(url, { method: "DELETE", headers: auth() }).then(r => { if (!r.ok) r.clone().json().catch(() => ({})).then((d) => alert(d.message || "Erreur : rien n'a été enregistré")); return r; }, e => { alert(tr("Connexion coupée : rien n'a été enregistré")); throw e; });
-  const patch = (url: string, body: object) => fetch(url, { method: "PATCH", headers: auth(), body: JSON.stringify(body) }).then(r => { if (!r.ok) r.clone().json().catch(() => ({})).then((d) => alert(d.message || "Erreur : rien n'a été enregistré")); return r; }, e => { alert(tr("Connexion coupée : rien n'a été enregistré")); throw e; });
+  const del = (url: string) => fetch(url, { method: "DELETE", headers: auth() }).then(r => { if (!r.ok) r.clone().json().catch(() => ({})).then((d) => alert(trHors(d.message || "Erreur : rien n'a été enregistré"))); return r; }, e => { alert(tr("Connexion coupée : rien n'a été enregistré")); throw e; });
+  const patch = (url: string, body: object) => fetch(url, { method: "PATCH", headers: auth(), body: JSON.stringify(body) }).then(r => { if (!r.ok) r.clone().json().catch(() => ({})).then((d) => alert(trHors(d.message || "Erreur : rien n'a été enregistré"))); return r; }, e => { alert(tr("Connexion coupée : rien n'a été enregistré")); throw e; });
 
   const reloadTab = (t: Tab) => {
     const h = { Authorization: `Bearer ${localStorage.getItem("token")}` };
@@ -218,7 +223,7 @@ export default function GestionImmobilier() {
       <div className="gestion-entete" style={{ background: "linear-gradient(135deg,#92400e,#b45309)", borderRadius: 16, padding: "20px 24px", marginBottom: 24, display: "flex", alignItems: "center", gap: 16 }}>
         <TenantLogo tenantCode={tenantCode} logoUrl={tenant?.logo_url} fallback="🏠" size={52} radius={12} style={{ background: "rgba(255,255,255,0.15)" }} />
         <div style={{ flex: 1, minWidth: 0, overflow: "hidden" }}>
-          <div style={{ fontWeight: 800, color: "white", fontSize: 20, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{tenant?.name || "Gestion Immobilière"}</div>
+          <div style={{ fontWeight: 800, color: "white", fontSize: 20, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{tenant?.name || trHors("Gestion Immobilière")}</div>
           <div style={{ fontSize: 12, color: "rgba(255,255,255,0.8)", marginTop: 4 }}>{tr("Gestion Interne")}</div>
         </div>
         <div className="gestion-entete-actions" style={{ display: "flex", gap: 8, flexShrink: 0 }}>
@@ -359,7 +364,7 @@ export default function GestionImmobilier() {
                 <input style={inp} placeholder={tr("📍 Lieu (quartier, ville)")} value={prForm.adresse} onChange={e => setPrForm(p => ({ ...p, adresse: e.target.value }))} />
                 <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>
                   <select style={inp} value={prForm.type_bien} onChange={e => setPrForm(p => ({ ...p, type_bien: e.target.value }))}>
-                    {TYPES_BIEN.map(t => <option key={t} value={t}>{t.charAt(0).toUpperCase() + t.slice(1)}</option>)}
+                    {TYPES_BIEN.map(t => <option key={t} value={t}>{libelle(tr, t)}</option>)}
                   </select>
                   <input style={inp} placeholder={tr("Prix (GNF)")} type="number" inputMode="numeric" value={prForm.loyer_mensuel} onChange={e => setPrForm(p => ({ ...p, loyer_mensuel: e.target.value }))} />
                 </div>
@@ -368,7 +373,7 @@ export default function GestionImmobilier() {
                 if (media.envoi) { alert(tr("Attendez la fin de l'envoi de la vidéo.")); return; }
                 if (!media.images.length && !media.video_url) { alert(tr("Ajoutez au moins une photo (ou une vidéo) du bien.")); return; }
                 const d = await post(`${BASE(tenantCode!)}/properties`, { ...prForm, loyer_mensuel: +prForm.loyer_mensuel || 0, images: media.images, video_url: media.video_url || undefined });
-                if (d.success) { setShowAddProp(false); setPrForm(BIEN_VIDE); setMedia(MEDIA_VIDE); reloadTab("properties"); } else alert(d.message || "Erreur : rien n'a été enregistré");
+                if (d.success) { setShowAddProp(false); setPrForm(BIEN_VIDE); setMedia(MEDIA_VIDE); reloadTab("properties"); } else alert(trHors(d.message || "Erreur : rien n'a été enregistré"));
               }} disabled={saving || media.envoi} style={{ ...btn(AMBER), marginTop: 10, width: "100%" }}>{saving ? tr("Enregistrement…") : tr("Enregistrer le bien")}</button>
             </div>
           )}
@@ -390,7 +395,7 @@ export default function GestionImmobilier() {
                     <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "flex-start" }}>
                       <div>
                         <div style={{ fontWeight: 700, fontSize: 15, color: "#0f172a" }}>{p.nom}</div>
-                        <div style={{ fontSize: 12, color: "#64748b", marginTop: 3 }}>{p.type_bien} · {p.adresse}{p.ville ? ` · ${p.ville}` : ""}</div>
+                        <div style={{ fontSize: 12, color: "#64748b", marginTop: 3 }}>{libelle(tr, p.type_bien)} · {p.adresse}{p.ville ? ` · ${p.ville}` : ""}</div>
                         {(p.surface || p.nb_pieces) && <div style={{ fontSize: 12, color: "#94a3b8", marginTop: 2 }}>{p.surface ? `${p.surface} m²` : ""}{p.surface && p.nb_pieces ? " · " : ""}{p.nb_pieces ? tr("{n} pièces", { n: p.nb_pieces }) : ""}</div>}
                         {+p.loyer_mensuel > 0 && <div style={{ fontSize: 13, fontWeight: 700, color: AMBER, marginTop: 6 }}>{fmtMoney(+p.loyer_mensuel)}</div>}
                       </div>
@@ -399,6 +404,7 @@ export default function GestionImmobilier() {
                           style={{ fontSize: 11, fontWeight: 700, background: sc.bg, color: sc.color, border: "none", borderRadius: 6, padding: "4px 8px", cursor: "pointer" }}>
                           {Object.entries(STATUT_PROP).map(([k, v]) => <option key={k} value={k}>{tr(v.label)}</option>)}
                         </select>
+                        <ActionsFiche url={`${BASE(tenantCode!)}/properties/${p.id}`} fiche={p} colonnes={["nom", "type_bien", "adresse", "ville", "surface", "nb_pieces", "loyer_mensuel", "charges", "description"]} choix={{ type_bien: TYPES_BIEN }} couleur={AMBER} apres={() => { reloadTab("properties"); }} />
                         <button onClick={async () => { if (confirm(tr("Supprimer ce bien ?"))) { await del(`${BASE(tenantCode!)}/properties/${p.id}`); reloadTab("properties"); } }}
                           style={{ padding: "5px 12px", background: "#fff1f2", color: "#be123c", border: "1px solid #fecdd3", borderRadius: 6, cursor: "pointer", fontSize: 12, fontWeight: 600 }}>{tr("Supprimer")}</button>
                       </div>
@@ -422,7 +428,7 @@ export default function GestionImmobilier() {
           <p style={{ margin: "0 0 14px", fontSize: 13, color: "#64748b" }}>{tr("Les visiteurs de votre site choisissent des biens et vous envoient leur demande. Appelez-les puis marquez la demande comme traitée.")}</p>
           <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
             {demandes.length === 0 ? <div style={{ textAlign: "center", padding: "40px 0", color: "#94a3b8" }}>{tr("Aucune demande pour l'instant")}</div> :
-              filtrer(demandes, recherche).map(dm => {
+              <ParPage lignes={filtrer(demandes, recherche)}>{dm => {
                 const sc = STATUT_DEMANDE[dm.statut] || STATUT_DEMANDE.nouvelle;
                 const biens: BienDemande[] = Array.isArray(dm.biens) ? dm.biens : [];
                 return (
@@ -453,7 +459,7 @@ export default function GestionImmobilier() {
                     </div>
                   </div>
                 );
-              })}
+              }}</ParPage>}
           </div>
         </div>
       )}
@@ -483,9 +489,9 @@ export default function GestionImmobilier() {
                 <input style={inp} type="date" value={ltForm.date_entree} onChange={e => setLtForm(p => ({ ...p, date_entree: e.target.value }))} />
               </div>
               <button onClick={async () => {
-                if (!ltForm.nom) return;
+                if (!ltForm.nom) { alert(tr("Remplissez le nom.")); return; }
                 const d = await post(`${BASE(tenantCode!)}/tenants`, { ...ltForm, loyer: +ltForm.loyer || 0, caution: +ltForm.caution || 0, property_id: ltForm.property_id || null });
-                if (d.success) { setShowAddTenant(false); setLtForm({ nom: "", prenom: "", telephone: "", email: "", cni: "", property_id: "", date_entree: new Date().toISOString().split("T")[0], loyer: "", caution: "" }); reloadTab("tenants"); } else alert(d.message || "Erreur : rien n'a été enregistré");
+                if (d.success) { setShowAddTenant(false); setLtForm({ nom: "", prenom: "", telephone: "", email: "", cni: "", property_id: "", date_entree: new Date().toISOString().split("T")[0], loyer: "", caution: "" }); reloadTab("tenants"); } else alert(trHors(d.message || "Erreur : rien n'a été enregistré"));
               }} disabled={saving} style={btn(AMBER)}>{saving ? tr("Enregistrement…") : tr("Enregistrer")}</button>
             </div>
           )}
@@ -500,8 +506,19 @@ export default function GestionImmobilier() {
                       {t.property_nom && <div style={{ fontSize: 12, color: "#64748b" }}>🏠 {t.property_nom}</div>}
                       {+t.loyer > 0 && <div style={{ fontSize: 13, fontWeight: 700, color: AMBER, marginTop: 4 }}>{fmtMoney(+t.loyer)}{tr("/mois")}</div>}
                     </div>
+                    <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
+                    <select aria-label={tr("Changer de bien")} value={t.property_id ?? ""} style={{ ...inp, width: "auto", maxWidth: 170, padding: "4px 8px", fontSize: 12 }}
+                      onChange={async e => {
+                        const ok = await envoyerGestion(`${BASE(tenantCode!)}/tenants/${t.id}/bien`, { method: "PUT", headers: auth(), body: JSON.stringify({ property_id: e.target.value || null }) });
+                        if (ok) { reloadTab("tenants"); reloadTab("properties"); }
+                      }}>
+                      <option value="">{tr("-- Bien associé --")}</option>
+                      {properties.filter(p => p.statut !== "occupe" || p.id === t.property_id).map(p => <option key={p.id} value={p.id}>{p.nom}</option>)}
+                    </select>
+                    <ActionsFiche url={`${BASE(tenantCode!)}/tenants/${t.id}`} fiche={t} colonnes={["nom", "prenom", "telephone", "email", "cni", "date_entree", "loyer", "caution"]} couleur={AMBER} apres={() => { reloadTab("tenants"); }} />
                     <button onClick={async () => { if (confirm(tr("Retirer ce locataire ?"))) { await del(`${BASE(tenantCode!)}/tenants/${t.id}`); reloadTab("tenants"); } }}
                       style={{ padding: "5px 12px", background: "#fff1f2", color: "#be123c", border: "1px solid #fecdd3", borderRadius: 6, cursor: "pointer", fontSize: 12, fontWeight: 600 }}>{tr("Retirer")}</button>
+                    </div>
                   </div>
                 </div>
               ))}
@@ -531,7 +548,7 @@ export default function GestionImmobilier() {
                 <input style={inp} placeholder={tr("Montant (GNF)")} type="number" value={pyForm.montant} onChange={e => setPyForm(p => ({ ...p, montant: e.target.value }))} />
                 <input style={inp} type="month" value={pyForm.mois_concerne} onChange={e => setPyForm(p => ({ ...p, mois_concerne: e.target.value }))} />
                 <select style={inp} value={pyForm.type_paiement} onChange={e => setPyForm(p => ({ ...p, type_paiement: e.target.value }))}>
-                  {["especes","virement","mobile_money","orange_money","cheque"].map(m => <option key={m} value={m}>{m}</option>)}
+                  {["especes","virement","mobile_money","orange_money","cheque"].map(m => <option key={m} value={m}>{libelle(tr, m)}</option>)}
                 </select>
                 <select style={inp} value={pyForm.statut} onChange={e => setPyForm(p => ({ ...p, statut: e.target.value }))}>
                   <option value="paye">{tr("Payé")}</option>
@@ -540,15 +557,15 @@ export default function GestionImmobilier() {
                 </select>
               </div>
               <button onClick={async () => {
-                if (!pyForm.montant) return;
+                if (!pyForm.montant) { alert(tr("Remplissez le montant.")); return; }
                 const d = await post(`${BASE(tenantCode!)}/payments`, { ...pyForm, montant: +pyForm.montant, tenant_id: pyForm.tenant_id || null, property_id: pyForm.property_id || null });
-                if (d.success) { setShowAddPayment(false); setPyForm({ tenant_id: "", property_id: "", montant: "", mois_concerne: new Date().toISOString().slice(0, 7), type_paiement: "especes", statut: "paye", notes: "" }); reloadTab("payments"); } else alert(d.message || "Erreur : rien n'a été enregistré");
+                if (d.success) { setShowAddPayment(false); setPyForm({ tenant_id: "", property_id: "", montant: "", mois_concerne: new Date().toISOString().slice(0, 7), type_paiement: "especes", statut: "paye", notes: "" }); reloadTab("payments"); } else alert(trHors(d.message || "Erreur : rien n'a été enregistré"));
               }} disabled={saving} style={btn(AMBER)}>{saving ? tr("Enregistrement…") : tr("Enregistrer")}</button>
             </div>
           )}
           <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
             {payments.length === 0 ? <div style={{ textAlign: "center", padding: "40px 0", color: "#94a3b8" }}>{tr("Aucun paiement enregistré")}</div> :
-              filtrer(payments, recherche).map(p => (
+              <ParPage lignes={filtrer(payments, recherche)}>{p => (
                 <div key={p.id} style={{ background: "white", border: `1px solid ${AMBER_BORDER}`, borderRadius: 10, padding: "14px 16px", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
                   <div>
                     <div style={{ fontWeight: 600, fontSize: 14, color: "#0f172a" }}>{p.locataire_nom || "—"}{p.locataire_prenom ? ` ${p.locataire_prenom}` : ""}</div>
@@ -556,18 +573,19 @@ export default function GestionImmobilier() {
                   </div>
                   <div style={{ textAlign: "right" }}>
                     <div style={{ fontWeight: 700, fontSize: 14, color: "#1a8f1a" }}>{fmtMoney(+p.montant)}</div>
+                    <ActionsFiche url={`${BASE(tenantCode!)}/payments/${p.id}`} fiche={p} colonnes={["montant", "mois_concerne", "type_paiement", "notes"]} choix={{ type_paiement: ["especes", "virement", "mobile_money", "orange_money", "cheque"] }} couleur={AMBER} apres={() => { reloadTab("payments"); }} supprimer="Supprimer ce loyer ?" style={{ margin: "4px 0" }} />
                     {p.statut !== "paye" && <button onClick={() => envoyerRappel(tenantCode, p.locataire_tel, `Bonjour ${[p.locataire_prenom, p.locataire_nom].filter(Boolean).join(" ")}, ${tenant?.name || "votre agence"} vous rappelle le loyer de ${p.mois_concerne || "ce mois"}${p.property_nom ? ` (${p.property_nom})` : ""} : ${gnfTexte(p.montant)}. Merci de régulariser dès que possible.`)} style={{ display: "block", marginLeft: "auto", marginBottom: 4, fontSize: 11, border: "1px solid #bbf7d0", background: "#f0fdf4", color: "#15803d", borderRadius: 6, padding: "3px 8px", cursor: "pointer", fontWeight: 600 }}>{tr("📲 Rappel")}</button>}
                     <button onClick={() => imprimerRecu({
                       titre: p.statut === "paye" ? "Quittance de loyer" : "Reçu de paiement", numero: p.id, date: p.date_paiement, etablissement: tenant || {}, couleur: AMBER,
                       client: [p.locataire_nom, p.locataire_prenom].filter(Boolean).join(" ") || "Locataire",
                       details: [{ label: "Bien loué", valeur: p.property_nom || "—" }, { label: "Période", valeur: p.mois_concerne || "—" }],
                       lignes: [{ libelle: `Loyer ${p.mois_concerne || ""}`.trim(), montant: p.montant }],
-                      total: p.montant, paye: p.statut === "paye" ? p.montant : null, modePaiement: p.type_paiement, note: p.notes,
+                      total: p.montant, paye: p.statut === "paye" ? p.montant : null, modePaiement: libelle(tr, p.type_paiement), note: p.notes,
                     })} style={{ display: "block", marginLeft: "auto", marginBottom: 4, fontSize: 11, border: "1px solid #e2e8f0", background: "#f8fafc", borderRadius: 6, padding: "3px 8px", cursor: "pointer", fontWeight: 600 }}>🖨 {p.statut === "paye" ? tr("Quittance") : tr("Reçu")}</button>
-                    <span style={{ fontSize: 10, fontWeight: 600, background: p.statut === "paye" ? "#f0fdf0" : "#fffbeb", color: p.statut === "paye" ? "#1a8f1a" : "#b45309", padding: "2px 8px", borderRadius: 6 }}>{p.statut}</span>
+                    <span style={{ fontSize: 10, fontWeight: 600, background: p.statut === "paye" ? "#f0fdf0" : "#fffbeb", color: p.statut === "paye" ? "#1a8f1a" : "#b45309", padding: "2px 8px", borderRadius: 6 }}>{libelle(tr, p.statut)}</span>
                   </div>
                 </div>
-              ))}
+              )}</ParPage>}
           </div>
         </div>
       )}
@@ -588,7 +606,7 @@ export default function GestionImmobilier() {
                   {properties.map(p => <option key={p.id} value={p.id}>{p.nom}</option>)}
                 </select>
                 <select style={inp} value={mtForm.type_intervention} onChange={e => setMtForm(p => ({ ...p, type_intervention: e.target.value }))}>
-                  {["reparation","peinture","plomberie","electricite","menuiserie","nettoyage","autre"].map(t => <option key={t} value={t}>{t.charAt(0).toUpperCase()+t.slice(1)}</option>)}
+                  {["reparation","peinture","plomberie","electricite","menuiserie","nettoyage","autre"].map(t => <option key={t} value={t}>{libelle(tr, t)}</option>)}
                 </select>
                 <input style={inp} placeholder={tr("Titre de l'intervention *")} value={mtForm.titre} onChange={e => setMtForm(p => ({ ...p, titre: e.target.value }))} />
                 <select style={inp} value={mtForm.priorite} onChange={e => setMtForm(p => ({ ...p, priorite: e.target.value }))}>
@@ -601,9 +619,9 @@ export default function GestionImmobilier() {
               </div>
               <textarea style={{ ...inp, minHeight: 64, resize: "vertical" }} placeholder={tr("Description")} value={mtForm.description} onChange={e => setMtForm(p => ({ ...p, description: e.target.value }))} />
               <button onClick={async () => {
-                if (!mtForm.titre) return;
+                if (!mtForm.titre) { alert(tr("Remplissez le titre.")); return; }
                 const d = await post(`${BASE(tenantCode!)}/maintenance`, { ...mtForm, property_id: mtForm.property_id || null, cout_estime: +mtForm.cout_estime || 0 });
-                if (d.success) { setShowAddMaint(false); setMtForm({ property_id: "", titre: "", description: "", type_intervention: "reparation", priorite: "normale", cout_estime: "" }); reloadTab("maintenance"); } else alert(d.message || "Erreur : rien n'a été enregistré");
+                if (d.success) { setShowAddMaint(false); setMtForm({ property_id: "", titre: "", description: "", type_intervention: "reparation", priorite: "normale", cout_estime: "" }); reloadTab("maintenance"); } else alert(trHors(d.message || "Erreur : rien n'a été enregistré"));
               }} disabled={saving} style={{ ...btn(AMBER), marginTop: 10 }}>{saving ? tr("Enregistrement…") : tr("Enregistrer")}</button>
             </div>
           )}
@@ -617,13 +635,14 @@ export default function GestionImmobilier() {
                       <div>
                         <div style={{ display: "flex", gap: 8, alignItems: "center", marginBottom: 4 }}>
                           <span style={{ fontWeight: 700, fontSize: 14, color: "#0f172a" }}>{m.titre}</span>
-                          <span style={{ fontSize: 10, fontWeight: 700, background: pr.bg, color: pr.color, padding: "2px 8px", borderRadius: 6 }}>{m.priorite}</span>
+                          <span style={{ fontSize: 10, fontWeight: 700, background: pr.bg, color: pr.color, padding: "2px 8px", borderRadius: 6 }}>{libelle(tr, m.priorite)}</span>
                         </div>
                         {m.property_nom && <div style={{ fontSize: 12, color: "#64748b" }}>🏠 {m.property_nom}</div>}
                         {m.description && <div style={{ fontSize: 12, color: "#94a3b8", marginTop: 2 }}>{m.description}</div>}
                         {+m.cout_estime > 0 && <div style={{ fontSize: 12, color: AMBER, marginTop: 4, fontWeight: 600 }}>{tr("Coût estimé :")}{" "}{fmtMoney(+m.cout_estime)}</div>}
                       </div>
-                      <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
+                      <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "flex-end", gap: 8, alignItems: "center" }}>
+                        <ActionsFiche url={`${BASE(tenantCode!)}/maintenance/${m.id}`} fiche={m} colonnes={["titre", "description", "type_intervention", "priorite", "cout_estime"]} choix={{ priorite: ["urgente", "haute", "normale", "basse"] }} couleur={AMBER} apres={() => { reloadTab("maintenance"); }} supprimer="Supprimer cette intervention ?" />
                         <select value={m.statut} onChange={async e => { await patch(`${BASE(tenantCode!)}/maintenance/${m.id}`, { statut: e.target.value }); reloadTab("maintenance"); }}
                           style={{ fontSize: 11, border: "1px solid #e2e8f0", borderRadius: 6, padding: "4px 8px", cursor: "pointer" }}>
                           <option value="en_cours">{tr("En cours")}</option>
@@ -652,14 +671,14 @@ export default function GestionImmobilier() {
               <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
                 <input style={inp} placeholder={tr("Titre *")} value={anForm.titre} onChange={e => setAnForm(p => ({ ...p, titre: e.target.value }))} />
                 <select style={inp} value={anForm.type} onChange={e => setAnForm(p => ({ ...p, type: e.target.value }))}>
-                  {["general","bien_disponible","hausse_loyer","travaux","avis_locataires"].map(t => <option key={t} value={t}>{t}</option>)}
+                  {["general","bien_disponible","hausse_loyer","travaux","avis_locataires"].map(t => <option key={t} value={t}>{libelle(tr, t)}</option>)}
                 </select>
                 <textarea style={{ ...inp, minHeight: 80, resize: "vertical" }} placeholder={tr("Contenu *")} value={anForm.contenu} onChange={e => setAnForm(p => ({ ...p, contenu: e.target.value }))} />
               </div>
               <button onClick={async () => {
-                if (!anForm.titre || !anForm.contenu) return;
+                if (!anForm.titre || !anForm.contenu) { alert(tr("Remplissez le titre et le contenu.")); return; }
                 const d = await post(`${BASE(tenantCode!)}/announcements`, anForm);
-                if (d.success) { setShowAddAnn(false); setAnForm({ titre: "", contenu: "", type: "general" }); reloadTab("announcements"); } else alert(d.message || "Erreur : rien n'a été enregistré");
+                if (d.success) { setShowAddAnn(false); setAnForm({ titre: "", contenu: "", type: "general" }); reloadTab("announcements"); } else alert(trHors(d.message || "Erreur : rien n'a été enregistré"));
               }} disabled={saving} style={{ ...btn(AMBER), marginTop: 10 }}>{saving ? tr("Publication…") : tr("Publier")}</button>
             </div>
           )}
@@ -673,8 +692,7 @@ export default function GestionImmobilier() {
                       <div style={{ fontSize: 13, color: "#64748b", marginTop: 4 }}>{a.contenu}</div>
                       <div style={{ fontSize: 11, color: "#94a3b8", marginTop: 6 }}>{fmtDate(a.created_at)}</div>
                     </div>
-                    <button onClick={async () => { await del(`${BASE(tenantCode!)}/announcements/${a.id}`); reloadTab("announcements"); }}
-                      style={{ padding: "5px 12px", background: "#fff1f2", color: "#be123c", border: "1px solid #fecdd3", borderRadius: 6, cursor: "pointer", fontSize: 12, fontWeight: 600 }}>{tr("Retirer")}</button>
+                    <ActionsFiche url={`${BASE(tenantCode!)}/announcements/${a.id}`} fiche={a} colonnes={["titre", "contenu", "type"]} choix={{ type: ["general", "bien_disponible", "hausse_loyer", "travaux", "avis_locataires"] }} couleur={AMBER} apres={() => { reloadTab("announcements"); }} supprimer="Supprimer cette annonce ?" texteSupprimer="Retirer" />
                   </div>
                 </div>
               ))}

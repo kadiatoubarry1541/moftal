@@ -1,4 +1,4 @@
-﻿import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from "react";
+﻿import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { Routes, Route, Navigate, useLocation, Link, useNavigate, useParams } from "react-router-dom";
 import { Toaster } from "react-hot-toast";
 import { useI18n } from "./i18n/useI18n";
@@ -81,7 +81,7 @@ const AdminPoints = lazy(() => import("./pages/AdminPoints"));
 const AdminRetraits = lazy(() => import("./pages/AdminRetraits"));
 const AdminReseaux = lazy(() => import("./pages/AdminReseaux"));
 const AdminProfesseurs = lazy(() => import("./pages/AdminProfesseurs"));
-const AdminZakat = lazy(() => import("./pages/AdminZakat"));
+const PersonnesAAider = lazy(() => import("./pages/PersonnesAAider"));
 const AdminVerification = lazy(() => import("./pages/AdminVerification"));
 const AdminAmitieMessages = lazy(() => import("./pages/AdminAmitieMessages"));
 const AcheterPoints = lazy(() => import("./pages/AcheterPoints"));
@@ -213,6 +213,10 @@ function VersAppEcole({ mode, page }: { mode: ModeEcole; page: PageMembre }) {
 
 // Échange est maintenant un filtre de Services : les anciens liens (/echange, publicités
 // « /echange?q=… ») y mènent, avec leur recherche.
+/** Secteur de Services : le visiteur sans compte voit la liste des établissements, jamais la page de connexion. */
+function SecteurOuListe({ cat, children }: { cat: string; children: ReactNode }) {
+  return getSessionUser() ? <>{children}</> : <Navigate to={`/services?cat=${cat}`} replace />;
+}
 function ZakaMuslimOnly() {
   const user = getSessionUser();
   if (!user) return <Navigate to="/login" replace />;
@@ -742,13 +746,13 @@ function App() {
           <Route path="/beaute" element={<Beaute />} />
           <Route path="/juridique" element={<Juridique />} />
           <Route path="/artisans" element={<Artisans />} />
-          <Route path="/sante" element={<Sante />} />
-          <Route path="/securite" element={<Securite />} />
+          <Route path="/sante" element={<SecteurOuListe cat="sante"><Sante /></SecteurOuListe>} />
+          <Route path="/securite" element={<SecteurOuListe cat="securite"><Securite /></SecteurOuListe>} />
           <Route path="/mes-amours" element={<Navigate to="/famille/mes-amours" replace />} />
           <Route path="/mes-amis" element={<Navigate to="/famille/mes-amours?tab=requests" replace />} />
           <Route path="/identite" element={<Identite />} />
           <Route path="/activite" element={<Activite />} />
-          <Route path="/education" element={<Education />} />
+          <Route path="/education" element={<SecteurOuListe cat="education"><Education /></SecteurOuListe>} />
           <Route path="/ecoles" element={<Ecoles />} />
           <Route path="/dokal" element={<Navigate to="/" replace />} />
           <Route path="/foi" element={<Navigate to="/" replace />} />
@@ -767,7 +771,8 @@ function App() {
           <Route path="/admin/retraits" element={<AdminRetraits />} />
           <Route path="/admin/reseaux" element={<AdminSeulement><AdminReseaux /></AdminSeulement>} />
           <Route path="/admin/professeurs" element={<AdminSeulement><AdminProfesseurs /></AdminSeulement>} />
-          <Route path="/admin/zakat" element={<AdminSeulement><AdminZakat /></AdminSeulement>} />
+          <Route path="/admin/zakat" element={<AdminSeulement><PersonnesAAider admin /></AdminSeulement>} />
+          <Route path="/personnes-a-aider" element={<Connecte><PersonnesAAider /></Connecte>} />
           <Route path="/admin/verification" element={<AdminVerification />} />
           <Route path="/acheter-points" element={<AcheterPoints />} />
           <Route path="/famille" element={<Famille />} />
@@ -800,7 +805,7 @@ function App() {
           <Route path="/recit/ma-tribu" element={<Racines />} />
           <Route path="/recit/mon-peuple" element={<Navigate to="/recit/ma-tribu" replace />} />
           <Route path="/a-retenir" element={<ARetenir />} />
-          <Route path="/science" element={<Science />} />
+          <Route path="/science" element={<SecteurOuListe cat="science"><Science /></SecteurOuListe>} />
             <Route path="/echange" element={<Services key="echanges" espace="echanges" />} />
           <Route path="/echange/primaire" element={<EchangePrimaire />} />
             <Route path="/echange/nourriture" element={<EchangeNourriture />} />
@@ -995,9 +1000,9 @@ function App() {
                     ? navigate("/famille", { state: { tab: item.id } })
                     : navigate(item.path)}
                   aria-current={actif ? "page" : undefined}
-                  // Le bouton actif : un fond vert clair qui entoure le dessin ET le nom
+                  // Le bouton actif : le même cadre vert (vert du logo) que la carte de l'arbre, sans fond
                   className={`relative min-w-0 flex flex-col items-center justify-center gap-0.5 py-1.5 rounded-2xl transition-colors active:scale-95 ${
-                    actif ? "bg-emerald-100 dark:bg-emerald-900/40" : "hover:bg-gray-50 dark:hover:bg-gray-800"
+                    actif ? "ring-[1.5px] ring-inset ring-[#22a722]" : "hover:bg-gray-50 dark:hover:bg-gray-800"
                   }`}
                 >
                   <Pastille className="absolute top-0 right-1" n={item.pastille} />
@@ -1009,9 +1014,9 @@ function App() {
                         ? <span aria-hidden="true" className="h-[34px] w-[34px] min-[350px]:h-10 min-[350px]:w-10 lg:h-11 lg:w-11 flex items-center justify-center text-[28px] min-[350px]:text-[33px] lg:text-[36px] leading-none">💞</span>
                         : <img src={`/icones/${item.id}.svg`} alt="" width={40} height={40} className="h-[34px] w-[34px] min-[350px]:h-10 min-[350px]:w-10 lg:h-11 lg:w-11 object-contain" />
                   }
-                  <span className={`max-w-full whitespace-nowrap text-center leading-tight ${
-                    item.id === "terre-adam" ? "text-[8px] min-[350px]:text-[9.5px] tracking-tight lg:text-[13px] lg:tracking-normal" : "text-[9.5px] min-[350px]:text-[10.5px] min-[380px]:text-[11px] lg:text-[13px]"
-                  } ${actif ? "font-extrabold text-emerald-800 dark:text-emerald-300" : "font-semibold text-gray-700 dark:text-gray-300"}`}
+                  <span className={`max-w-full whitespace-nowrap text-center leading-tight text-gray-900 dark:text-gray-100 ${
+                    item.id === "terre-adam" ? "text-[8px] tracking-tight min-[350px]:tracking-[-0.06em] min-[350px]:text-[10px] min-[380px]:text-[10.5px] min-[400px]:text-[11px] lg:text-[13px] lg:tracking-normal" : "text-[9.5px] min-[350px]:text-[10px] min-[380px]:text-[10.5px] min-[400px]:text-[11px] lg:text-[13px]"
+                  } ${actif ? "font-extrabold" : "font-semibold"}`}
                     // Autres langues : un nom plus long rétrécit (ou passe sur deux lignes) pour tenir sous son dessin, sans toucher le voisin
                     style={lang === "fr" ? undefined : item.label.includes(" ") ? { whiteSpace: "normal" }
                       : item.label.length > 8 ? { fontSize: `min(13px, ${Math.max(24.5 / item.label.length, 2.28).toFixed(2)}vw)` } : undefined}>

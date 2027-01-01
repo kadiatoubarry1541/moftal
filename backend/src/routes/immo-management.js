@@ -3,6 +3,7 @@ import { authenticate } from '../middleware/auth.js';
 import { sequelize } from '../config/database.js';
 import { enforceGestionAccess } from '../middleware/gestionAccessGuard.js';
 import { ajouterRouteRapport } from '../utils/routeRapport.js';
+import { ajouterRoutesModifier, ajouterRoutesSupprimer } from '../utils/routeModifier.js';
 import { avecAccesEmployes, ajouterRoutesAccesEmployes } from '../utils/accesEmployes.js';
 import { ajouterRouteParametres } from '../utils/routeParametres.js';
 import { photoDepuisFormulaire } from '../services/fichiersBase.js';
@@ -188,7 +189,7 @@ router.get('/:tenantCode/demandes', authenticate, verifyTenant, async (req, res)
   try {
     await preparerDemandesImmo();
     const rows = await sequelize.query(
-      `SELECT * FROM immo_demandes WHERE tenant_code=:code ORDER BY created_at DESC LIMIT 200`,
+      `SELECT * FROM immo_demandes WHERE tenant_code=:code ORDER BY created_at DESC LIMIT 2000`,
       { replacements: { code: req.params.tenantCode }, type: sequelize.QueryTypes.SELECT }
     );
     res.json({ success: true, demandes: rows });
@@ -238,6 +239,32 @@ router.post('/:tenantCode/tenants', authenticate, verifyTenant, async (req, res)
   } catch (e) { res.status(500).json({ success: false, message: e.message }); }
 });
 
+// Le locataire change de bien (ou n'en a plus) : l'ancien se libère, le nouveau devient occupé
+router.put('/:tenantCode/tenants/:id/bien', authenticate, verifyTenant, async (req, res) => {
+  try {
+    const code = req.params.tenantCode;
+    const bien = req.body?.property_id || null;
+    const erreur = await verifierAppartenance(code, { property_id: bien });
+    if (erreur) return res.status(400).json({ success: false, message: erreur });
+    const change = await sequelize.transaction(async (transaction) => {
+      const [loc] = await sequelize.query(`SELECT property_id FROM immo_tenants WHERE id=:id AND tenant_code=:code FOR UPDATE`, { replacements: { id: req.params.id, code }, type: sequelize.QueryTypes.SELECT, transaction });
+      if (!loc) return false;
+      await sequelize.query(`UPDATE immo_tenants SET property_id=:bien WHERE id=:id AND tenant_code=:code`, { replacements: { id: req.params.id, code, bien }, transaction });
+      if (loc.property_id && +loc.property_id !== +bien) {
+        await sequelize.query(
+          `UPDATE immo_properties SET statut='vacant' WHERE id=:id AND tenant_code=:code
+             AND NOT EXISTS (SELECT 1 FROM immo_tenants WHERE property_id=:id AND tenant_code=:code)`,
+          { replacements: { id: loc.property_id, code }, transaction }
+        );
+      }
+      if (bien) await sequelize.query(`UPDATE immo_properties SET statut='occupe' WHERE id=:id AND tenant_code=:code`, { replacements: { id: bien, code }, transaction });
+      return true;
+    });
+    if (!change) return res.status(404).json({ success: false, message: 'Locataire introuvable dans cet établissement.' });
+    res.json({ success: true });
+  } catch (e) { res.status(500).json({ success: false, message: e.message }); }
+});
+
 router.delete('/:tenantCode/tenants/:id', authenticate, verifyTenant, async (req, res) => {
   try {
     const [loc] = await sequelize.query(`SELECT property_id FROM immo_tenants WHERE id=:id AND tenant_code=:code`, { replacements: { id: req.params.id, code: req.params.tenantCode }, type: sequelize.QueryTypes.SELECT });
@@ -258,7 +285,7 @@ router.delete('/:tenantCode/tenants/:id', authenticate, verifyTenant, async (req
 router.get('/:tenantCode/payments', authenticate, verifyTenant, async (req, res) => {
   try {
     const rows = await sequelize.query(
-      `SELECT p.*, t.nom as locataire_nom, t.prenom as locataire_prenom, t.telephone as locataire_tel, pr.nom as property_nom FROM immo_payments p LEFT JOIN immo_tenants t ON p.tenant_id=t.id AND t.tenant_code=p.tenant_code LEFT JOIN immo_properties pr ON p.property_id=pr.id AND pr.tenant_code=p.tenant_code WHERE p.tenant_code=:code ORDER BY p.date_paiement DESC LIMIT 100`,
+      `SELECT p.*, t.nom as locataire_nom, t.prenom as locataire_prenom, t.telephone as locataire_tel, pr.nom as property_nom FROM immo_payments p LEFT JOIN immo_tenants t ON p.tenant_id=t.id AND t.tenant_code=p.tenant_code LEFT JOIN immo_properties pr ON p.property_id=pr.id AND pr.tenant_code=p.tenant_code WHERE p.tenant_code=:code ORDER BY p.date_paiement DESC LIMIT 2000`,
       { replacements: { code: req.params.tenantCode }, type: sequelize.QueryTypes.SELECT }
     );
     res.json({ success: true, payments: rows });
@@ -345,6 +372,21 @@ router.delete('/:tenantCode/announcements/:id', authenticate, verifyTenant, asyn
   } catch (e) { res.status(500).json({ success: false, message: e.message }); }
 });
 
+
+// ── Modifier une fiche ──
+ajouterRoutesModifier(router, [authenticate, verifyTenant], {
+  'properties': { table: 'immo_properties', colonnes: ['nom', 'type_bien', 'adresse', 'ville', 'surface', 'nb_pieces', 'loyer_mensuel', 'charges', 'description'], obligatoires: ['nom'] },
+  'tenants': { table: 'immo_tenants', colonnes: ['nom', 'prenom', 'telephone', 'email', 'cni', 'date_entree', 'loyer', 'caution'], obligatoires: ['nom'] },
+  'payments': { table: 'immo_payments', colonnes: ['montant', 'mois_concerne', 'type_paiement', 'statut', 'notes'], obligatoires: ['montant'] },
+  'maintenance': { table: 'immo_maintenance', colonnes: ['titre', 'description', 'type_intervention', 'priorite', 'cout_estime'], obligatoires: ['titre'] },
+  'announcements': { table: 'immo_announcements', colonnes: ['titre', 'contenu', 'type'], obligatoires: ['titre', 'contenu'] },
+});
+
+// ── Supprimer une fiche ──
+ajouterRoutesSupprimer(router, [authenticate, verifyTenant], {
+  'payments': { table: 'immo_payments' },
+  'maintenance': { table: 'immo_maintenance' },
+});
 
 // ── Rapport du mois (recettes, dépenses, bénéfice) ──
 ajouterRouteRapport(router, [authenticate, verifyTenant], {

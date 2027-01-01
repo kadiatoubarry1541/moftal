@@ -1,3 +1,4 @@
+import { trHors } from "../i18n/traduction";
 import { useTraduction } from "../i18n/traduction";
 import { useState, useEffect, useRef } from 'react'
 import { useNavigate } from 'react-router-dom'
@@ -98,7 +99,7 @@ export default function Publicite() {
         body: formData,
       })
       const d = await r.json()
-      if (!d.success) { setErreur(d.message || 'Erreur.'); return }
+      if (!d.success) { setErreur(trHors(d.message || 'Erreur.')); return }
 
       setImage(null)
       setLien('')
@@ -106,7 +107,7 @@ export default function Publicite() {
       setDescription('')
       setBoutonTexte('')
       if (fileRef.current) fileRef.current.value = ''
-      alert(d.message || 'Publicité envoyée ! Un administrateur va l\'examiner avant que vous puissiez payer.')
+      alert(trHors(d.message || 'Publicité envoyée ! Un administrateur va l\'examiner avant que vous puissiez payer.'))
       setOnglet('mes-publicites')
       chargerMesPublicites()
     } catch {
@@ -123,7 +124,7 @@ export default function Publicite() {
         headers: { Authorization: `Bearer ${token}` },
       })
       const d = await r.json()
-      if (!d.success) { alert(d.message || 'Erreur.'); return }
+      if (!d.success) { alert(trHors(d.message || 'Erreur.')); return }
       chargerMesPublicites()
     } catch {
       alert(tr("Erreur de connexion."))
@@ -171,7 +172,7 @@ export default function Publicite() {
       })
       const data = await res.json().catch(() => ({}))
       if (!res.ok || data.success === false) {
-        alert(data.message || 'Le retrait a échoué. Réessayez.')
+        alert(trHors(data.message || 'Le retrait a échoué. Réessayez.'))
       }
     } catch {
       alert(tr("Le retrait a échoué : vérifiez votre connexion."))

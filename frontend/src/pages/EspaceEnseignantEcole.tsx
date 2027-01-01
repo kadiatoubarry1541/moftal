@@ -1,3 +1,4 @@
+import { trHors } from "../i18n/traduction";
 import BoutonRetour from "../components/BoutonRetour";
 import { useCallback, useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
@@ -82,8 +83,8 @@ export default function EspaceEnseignantEcole({ mode = "school" }: { mode?: "sch
   const charger = useCallback(() => {
     fetch(`${base}/enseignant/mes-cours`, { headers: jeton() })
       .then(async (r) => ({ ok: r.ok, data: await r.json().catch(() => ({})) }))
-      .then(({ ok, data }) => { if (ok && data && data.success) { setD(normaliser(data)); setErreur(""); } else setErreur(data?.message || "Accès refusé."); })
-      .catch(() => setErreur("Erreur de connexion. Réessayez."));
+      .then(({ ok, data }) => { if (ok && data && data.success) { setD(normaliser(data)); setErreur(""); } else setErreur(trHors(data?.message || "Accès refusé.")); })
+      .catch(() => setErreur(trHors("Erreur de connexion. Réessayez.")));
   }, [base]);
 
   useEffect(() => {

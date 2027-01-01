@@ -866,8 +866,12 @@ export async function exporterDonneesLocales(base: string): Promise<DonneesLocal
     .map((item) => {
       const { form, ...q } = item;
       delete (q as Partial<QueueItem>).id;
+      // Jamais la clé de connexion dans le fichier : celui qui le reçoit entrerait
+      // dans le compte. Elle est remise à l'envoi, depuis la session ouverte.
+      const headers = Object.fromEntries(Object.entries(q.headers || {}).filter(([cle]) => cle.toLowerCase() !== "authorization"));
       return {
       ...q,
+      headers,
       form: form?.map((c) => ("texte" in c ? c : { nom: c.nom, type: c.type, nomFichier: c.nomFichier, base64: enBase64(c.fichier) })),
       };
     });
@@ -905,7 +909,8 @@ export async function importerDonneesLocales(base: string, donnees: DonneesLocal
     const form = Array.isArray(op.form)
       ? op.form.map((c: Json) => (c.base64 != null ? { nom: c.nom, type: c.type, nomFichier: c.nomFichier, fichier: depuisBase64(c.base64) } : c)) as ChampFormulaire[]
       : undefined;
-    const sansId = { ...op };
+    const token = localStorage.getItem("token");
+    const sansId: Json = { ...op, headers: { ...op.headers, ...(token ? { authorization: `Bearer ${token}` } : {}) } };
     delete sansId.id;
     await queueAdd({ ...sansId, form, proprietaire: qui, rejete: false, message: undefined, essais: 0 } as QueueItem);
     enFile.add(cleOp);

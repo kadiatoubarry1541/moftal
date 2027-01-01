@@ -1,3 +1,4 @@
+import { trHors } from "../i18n/traduction";
 import { useTraduction } from "../i18n/traduction";
 import BoutonRetour from '../components/BoutonRetour';
 import { useState, useEffect } from 'react';
@@ -209,7 +210,7 @@ export default function AdminGovernments() {
         setNewGovernment({ name: '', country: '', region: '', presidentNumeroH: '', startDate: '', description: '' });
         loadGovernments();
       } else {
-        alert('Erreur : ' + data.message);
+        alert(trHors(data.message || 'Erreur'));
       }
     } catch (error) {
       console.error('Erreur:', error);
@@ -246,7 +247,7 @@ export default function AdminGovernments() {
         setNewMember({ memberNumeroH: '', role: 'Ministre', ministry: '', rank: 3 });
         loadGovernmentDetails(selectedGovernment.id);
       } else {
-        alert('Erreur : ' + data.message);
+        alert(trHors(data.message || 'Erreur'));
       }
     } catch (error) {
       console.error('Erreur:', error);
@@ -275,7 +276,7 @@ export default function AdminGovernments() {
         alert(tr("Membre retiré du gouvernement avec succès !"));
         loadGovernmentDetails(selectedGovernment.id);
       } else {
-        alert('Erreur : ' + data.message);
+        alert(trHors(data.message || 'Erreur'));
       }
     } catch (error) {
       console.error('Erreur:', error);

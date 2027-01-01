@@ -1,3 +1,4 @@
+import { trHors } from "../i18n/traduction";
 import { useState, forwardRef, useImperativeHandle } from 'react';
 import { REGLES_LOCALITE, NUMERO_EMOJI } from '../utils/reglesLocalite';
 
@@ -33,7 +34,7 @@ const ReglesLocalite = forwardRef<ReglesLocaliteHandle, Props>(function ReglesLo
             {REGLES_LOCALITE.map((regle, i) => (
               <li key={i} className="flex gap-2">
                 <span className="flex-shrink-0">{NUMERO_EMOJI[i] || `${i + 1}.`}</span>
-                <span>{regle}</span>
+                <span>{trHors(regle)}</span>
               </li>
             ))}
           </ul>

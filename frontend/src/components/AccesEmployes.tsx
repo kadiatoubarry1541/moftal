@@ -1,3 +1,4 @@
+import { trHors } from "../i18n/traduction";
 import { useTraduction } from "../i18n/traduction";
 import { useEffect, useState } from "react";
 import { envoyerGestion } from "../utils/envoyerGestion";
@@ -38,7 +39,7 @@ export default function AccesEmployes({ base, couleur = "#1a8f1a", nomEtablissem
   const charger = () =>
     fetch(`${base}/acces-employes`, { headers: headers() })
       .then(r => r.json())
-      .then(d => { if (d.success) setEmployes(d.employes || []); else setErreur(d.message || "Liste indisponible."); })
+      .then(d => { if (d.success) setEmployes(d.employes || []); else setErreur(trHors(d.message || "Liste indisponible.")); })
       .catch(() => setErreur(tr("Connexion impossible : la liste n'a pas pu être chargée.")));
 
   useEffect(() => { charger(); }, [base]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -56,7 +57,7 @@ export default function AccesEmployes({ base, couleur = "#1a8f1a", nomEtablissem
       const identifiant = saisi;
       const r = await fetch(`${base}/acces-employes`, { method: "POST", headers: headers(), body: JSON.stringify({ identifiant, poste: form.poste, niveau: form.niveau }) });
       const d = await r.json().catch(() => ({}));
-      if (!r.ok || !d.success) { alert(d.message || "L'employé n'a pas été ajouté. Réessayez."); return; }
+      if (!r.ok || !d.success) { alert(trHors(d.message || "L'employé n'a pas été ajouté. Réessayez.")); return; }
       setForm({ numero_h: "", poste: "", niveau: "limite" });
       if (d.queued) {
         // Le lien ne sert qu'une fois l'accès créé sur le serveur
@@ -95,7 +96,7 @@ export default function AccesEmployes({ base, couleur = "#1a8f1a", nomEtablissem
     if (await envoyerGestion(`${base}/acces-employes/${e.id}`, { method: "PUT", headers: headers(), body: JSON.stringify({ niveau }) })) charger();
   };
   const retirer = async (e: Employe) => {
-    if (!confirm(`Retirer l'accès de ${e.nom || e.numero_h} ? Il ne pourra plus entrer dans votre gestion.`)) return;
+    if (!confirm(trHors("Retirer l'accès de {nom} ? Il ne pourra plus entrer dans votre gestion.", { nom: e.nom || e.numero_h }))) return;
     if (await envoyerGestion(`${base}/acces-employes/${e.id}`, { method: "DELETE", headers: headers() })) charger();
   };
 
@@ -146,7 +147,7 @@ export default function AccesEmployes({ base, couleur = "#1a8f1a", nomEtablissem
           {NIVEAUX.map(n => (
             <label key={n.v} style={{ display: "flex", gap: 10, alignItems: "flex-start", padding: "8px 10px", marginBottom: 6, borderRadius: 8, cursor: "pointer", border: `1.5px solid ${form.niveau === n.v ? couleur : "#e2e8f0"}`, background: "white" }}>
               <input type="radio" name="niveau" checked={form.niveau === n.v} onChange={() => setForm(f => ({ ...f, niveau: n.v }))} style={{ marginTop: 3 }} />
-              <span><b style={{ fontSize: 14 }}>{n.titre}</b><br /><span style={{ fontSize: 12, color: "#64748b" }}>{n.detail}</span></span>
+              <span><b style={{ fontSize: 14 }}>{tr(n.titre)}</b><br /><span style={{ fontSize: 12, color: "#64748b" }}>{tr(n.detail)}</span></span>
             </label>
           ))}
           <div style={{ fontSize: 11, color: "#64748b", marginTop: 4 }}>{tr("Sans connexion, l'ajout est gardé sur cet appareil et envoyé tout seul dès le retour de la connexion.")}</div>

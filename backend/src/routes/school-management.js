@@ -902,7 +902,7 @@ router.get('/:tenantCode/my-access', authenticate, verifyMember, async (req, res
           `SELECT s.*,c.nom as classe FROM school_students s LEFT JOIN school_classrooms c ON s.classroom_id=c.id AND c.tenant_code=s.tenant_code WHERE s.id=:sid AND s.tenant_code=:code LIMIT 1`, rep
         );
         const grades = await sequelize.query(
-          `SELECT * FROM school_grades WHERE student_id=:sid AND tenant_code=:code ORDER BY created_at DESC LIMIT 50`, rep
+          `SELECT * FROM school_grades WHERE student_id=:sid AND tenant_code=:code ORDER BY created_at DESC LIMIT 1000`, rep
         );
         const attendance = await sequelize.query(
           `SELECT * FROM school_attendance WHERE student_id=:sid AND tenant_code=:code ORDER BY date_presence DESC LIMIT 30`, rep
@@ -1052,7 +1052,9 @@ router.put('/:tenantCode/enroll-requests/:id/convert', authenticate, verifyTenan
 
 router.put('/:tenantCode/enroll-requests/:id/reject', authenticate, verifyTenant, async (req, res) => {
   try {
-    await sequelize.query(`UPDATE school_enroll_requests SET statut='rejetee' WHERE id=:id AND tenant_code=:code`, { replacements: { id: req.params.id, code: req.params.tenantCode } });
+    // Une demande déjà acceptée ne se refuse plus : sa fiche existe
+    const [refusees] = await sequelize.query(`UPDATE school_enroll_requests SET statut='rejetee' WHERE id=:id AND tenant_code=:code AND statut IS DISTINCT FROM 'converti' RETURNING id`, { replacements: { id: req.params.id, code: req.params.tenantCode } });
+    if (!refusees.length) return res.status(409).json({ success: false, message: 'Demande introuvable ou déjà traitée.' });
     res.json({ success: true });
   } catch (e) { res.status(500).json({ success: false, message: e.message }); }
 });

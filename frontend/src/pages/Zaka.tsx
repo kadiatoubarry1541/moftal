@@ -1,3 +1,5 @@
+import { trHors } from "../i18n/traduction";
+import PresenterPersonne from "../components/PresenterPersonne";
 import { useTraduction } from "../i18n/traduction";
 import LectureCours, { type ContenuCours } from "../components/LectureCours";
 import { imprimerCertificat, type Certificat } from "../utils/certificat";
@@ -33,7 +35,7 @@ interface PoorPerson {
     email?: string;
     address: string;
   };
-  verifiedBy: string;
+  presentePar: string | null;
   verifiedAt: string;
   isActive: boolean;
   donations: unknown[];
@@ -510,7 +512,7 @@ export default function Zaka() {
         setRegistrationForm({ numeroH: '', motivation: '' });
         loadMyRegistrations();
       } else {
-        alert((await response.json().catch((): null => null))?.message || 'Erreur lors de l\'inscription');
+        alert(trHors((await response.json().catch((): null => null))?.message || 'Erreur lors de l\'inscription'));
       }
     } catch (error) {
       console.error('Erreur lors de l\'inscription:', error);
@@ -540,7 +542,7 @@ export default function Zaka() {
         setStageRequestForm({ numeroH: '', subject: '', message: '' });
         loadMyStageRequests();
       } else {
-        alert((await response.json().catch((): null => null))?.message || 'Erreur lors de l\'envoi de la demande');
+        alert(trHors((await response.json().catch((): null => null))?.message || 'Erreur lors de l\'envoi de la demande'));
       }
     } catch (error) {
       console.error('Erreur lors de l\'envoi de la demande:', error);
@@ -766,6 +768,7 @@ export default function Zaka() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         {activeTab === 'pauvres' && (
           <div className="space-y-6">
+            <PresenterPersonne />
             {/* Search and Filters */}
             <div className="bg-white rounded-lg shadow-sm p-6">
               <div className="flex flex-col md:flex-row gap-4">
@@ -862,6 +865,7 @@ export default function Zaka() {
                         <span className="mr-2">👥</span>
                         <span>{person.familySize} {t('zaka.family_size_suffix')}</span>
                       </div>
+                      {person.presentePar && <p className="text-sm text-gray-600">🤝 {tr("Présentée par : {nom}", { nom: person.presentePar })}</p>}
                       {person.occupation && (
                         <div className="flex items-center text-sm text-gray-600">
                           <span className="mr-2">💼</span>

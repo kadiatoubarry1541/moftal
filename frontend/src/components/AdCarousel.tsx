@@ -33,7 +33,7 @@ export function AdCarousel({ fill = false, compact = false }: { fill?: boolean; 
     if (pubs.length <= 1) return
     timerRef.current = setInterval(() => {
       setActive(prev => (prev + 1) % pubs.length)
-    }, 2000) // 2 secondes par annonce
+    }, 3000) // 3 secondes par annonce
     return () => { if (timerRef.current) clearInterval(timerRef.current) }
   }, [pubs.length])
 
@@ -173,17 +173,17 @@ export function AdCarousel({ fill = false, compact = false }: { fill?: boolean; 
               type="button"
               aria-label={tr("Publicité précédente")}
               onClick={goPrev}
-              className="absolute left-2 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-black/35 hover:bg-black/50 flex items-center justify-center transition-colors"
+              className="group absolute left-0 inset-y-0 w-9 flex items-center justify-start pl-0.5"
             >
-              <svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="#ffffff" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M15 6l-6 6 6 6" /></svg>
+              <span className="w-5 h-5 sm:w-7 sm:h-7 rounded-full bg-black/35 group-hover:bg-black/50 flex items-center justify-center transition-colors"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="#ffffff" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M15 6l-6 6 6 6" /></svg></span>
             </button>
             <button
               type="button"
               aria-label={tr("Publicité suivante")}
               onClick={goNext}
-              className="absolute right-2 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-black/35 hover:bg-black/50 flex items-center justify-center transition-colors"
+              className="group absolute right-0 inset-y-0 w-9 flex items-center justify-end pr-0.5"
             >
-              <svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="#ffffff" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M9 6l6 6-6 6" /></svg>
+              <span className="w-5 h-5 sm:w-7 sm:h-7 rounded-full bg-black/35 group-hover:bg-black/50 flex items-center justify-center transition-colors"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="#ffffff" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M9 6l6 6-6 6" /></svg></span>
             </button>
           </>
         )}

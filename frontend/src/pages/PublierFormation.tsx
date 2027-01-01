@@ -1,3 +1,4 @@
+import { trHors } from "../i18n/traduction";
 import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { getSessionUser } from '../utils/auth'
@@ -116,7 +117,7 @@ export default function PublierFormation() {
   }
 
   async function supprimerAnnonce(id: string) {
-    if (!confirm('Supprimer cette annonce ?')) return
+    if (!confirm(trHors('Supprimer cette annonce ?'))) return
     try {
       const res = await fetch(`${API}/api/formations/${id}`, {
         method: 'DELETE',
@@ -124,10 +125,10 @@ export default function PublierFormation() {
       })
       const data = await res.json().catch(() => ({}))
       if (!res.ok || data.success === false) {
-        alert(data.message || 'La suppression a échoué. Réessayez.')
+        alert(trHors(data.message || 'La suppression a échoué. Réessayez.'))
       }
     } catch {
-      alert('La suppression a échoué : vérifiez votre connexion.')
+      alert(trHors('La suppression a échoué : vérifiez votre connexion.'))
     }
     chargerMesAnnonces()
   }
@@ -358,7 +359,7 @@ export default function PublierFormation() {
           onClose={() => setShowPayment(false)}
           onSuccess={() => {
             setShowPayment(false)
-            alert('Paiement confirmé ! Votre formation est maintenant publiée.')
+            alert(trHors('Paiement confirmé ! Votre formation est maintenant publiée.'))
             setOnglet('mes-annonces')
             chargerMesAnnonces()
           }}

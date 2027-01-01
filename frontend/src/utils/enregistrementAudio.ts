@@ -1,3 +1,4 @@
+import { trHors } from "../i18n/traduction";
 /**
  * Enregistrement au micro — commun à toute l'application.
  *
@@ -55,18 +56,18 @@ function dansApplicationInstallee(): boolean {
 export function messageErreurMicro(err: unknown): string {
   const name = (err as { name?: string })?.name
   if (typeof window !== 'undefined' && !window.isSecureContext) {
-    return "Le micro ne peut fonctionner que sur une adresse sécurisée (https)."
+    return trHors("Le micro ne peut fonctionner que sur une adresse sécurisée (https).")
   }
   if (typeof navigator === 'undefined' || !navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === 'undefined') {
-    return "Ce navigateur ne permet pas d'enregistrer la voix. Ouvrez Moftal dans le navigateur principal du téléphone."
+    return trHors("Ce navigateur ne permet pas d'enregistrer la voix. Ouvrez Moftal dans le navigateur principal du téléphone.")
   }
-  if (name === 'NotFoundError' || name === 'DevicesNotFoundError') return 'Aucun micro trouvé sur cet appareil.'
-  if (name === 'NotReadableError' || name === 'TrackStartError') return 'Le micro est déjà utilisé par une autre application. Fermez-la puis réessayez.'
+  if (name === 'NotFoundError' || name === 'DevicesNotFoundError') return trHors('Aucun micro trouvé sur cet appareil.')
+  if (name === 'NotReadableError' || name === 'TrackStartError') return trHors('Le micro est déjà utilisé par une autre application. Fermez-la puis réessayez.')
   if (name === 'NotAllowedError' || name === 'PermissionDeniedError' || name === 'SecurityError') {
     // Court et en images : beaucoup d'utilisateurs lisent peu.
     return dansApplicationInstallee()
-      ? '🎤 Micro fermé. Ouvrez : ⚙️ Paramètres → Applications → Moftal → Autorisations → 🎤 Micro → Autoriser.'
-      : '🎤 Micro fermé. Touchez 🔒 à côté de l\'adresse, puis 🎤 Micro → Autoriser.'
+      ? trHors('🎤 Micro fermé. Ouvrez : ⚙️ Paramètres → Applications → Moftal → Autorisations → 🎤 Micro → Autoriser.')
+      : trHors('🎤 Micro fermé. Touchez 🔒 à côté de l\'adresse, puis 🎤 Micro → Autoriser.')
   }
-  return "Le micro n'a pas pu démarrer. Réessayez ; si cela continue, redémarrez l'application."
+  return trHors("Le micro n'a pas pu démarrer. Réessayez ; si cela continue, redémarrez l'application.")
 }

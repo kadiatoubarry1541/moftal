@@ -23,6 +23,7 @@ const DONNEES_PERSONNELLES = {
   friends: ['user_numero_h', 'friend_numero_h'],
   friend_requests: ['from_user', 'to_user'],
   friend_messages: ['numero_h'],
+  conversations_pro: ['client_numero_h'],
   friend_souvenirs: ['numero_h'],
   couple_links: ['numero_h1', 'numero_h2', 'husband_numero_h', 'wife_numero_h'],
   couple_messages: ['numero_h'],

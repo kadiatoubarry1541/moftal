@@ -1,3 +1,4 @@
+import { trHors } from "../i18n/traduction";
 import { useTraduction } from "../i18n/traduction";
 import { voirDernierMessage } from "../utils/dernierMessage";
 import { useState, useEffect, useRef } from 'react'
@@ -114,7 +115,7 @@ export function ResidenceGroupChat({ group, myNumeroH, userData }: Props) {
       })
       const data = await response.json().catch(() => ({}))
       if (!response.ok || !data.success) {
-        alert(data.message || "Votre participation n'a pas pu être enregistrée. Réessayez.")
+        alert(trHors(data.message || "Votre participation n'a pas pu être enregistrée. Réessayez."))
         return
       }
       setMessages(prev => prev.map(m => m.id === msg.id ? { ...m, participants: data.participants, jeParticipe: data.jeParticipe } : m))
@@ -217,11 +218,11 @@ export function ResidenceGroupChat({ group, myNumeroH, userData }: Props) {
         await loadMessages()
       } else {
         const error = await response.json().catch(() => ({ message: "Erreur lors de l'envoi du message" }))
-        alert(error.message || "Erreur lors de l'envoi du message")
+        alert(trHors(error.message || "Erreur lors de l'envoi du message"))
       }
     } catch (error) {
       console.error('Erreur lors de l\'envoi du message:', error)
-      alert(error instanceof Error ? error.message : "Erreur lors de l'envoi du message")
+      alert(error instanceof Error ? error.message : trHors("Erreur lors de l'envoi du message"))
     }
   }
 
@@ -264,7 +265,7 @@ export function ResidenceGroupChat({ group, myNumeroH, userData }: Props) {
       if (d.success) {
         setShareMsg(null)
       } else {
-        alert(d.message || 'Erreur lors du partage.')
+        alert(trHors(d.message || 'Erreur lors du partage.'))
       }
     } catch {
       alert(tr("Impossible de contacter le serveur."))
@@ -496,7 +497,7 @@ export function ResidenceGroupChat({ group, myNumeroH, userData }: Props) {
                       videoEl.onloadedmetadata = () => {
                         URL.revokeObjectURL(url)
                         if (videoEl.duration > MAX_VIDEO_SECONDS + 0.5) {
-                          alert(`Vidéo trop longue : ${Math.round(videoEl.duration)} secondes.\nMaximum autorisé : ${libelleDuree(MAX_VIDEO_SECONDS)}.`)
+                          alert(trHors("Vidéo trop longue : {n} secondes.\nMaximum autorisé : {max}.", { n: Math.round(videoEl.duration), max: libelleDuree(MAX_VIDEO_SECONDS) }))
                           return
                         }
                         setNewMessage(prev => ({ ...prev, messageType: 'video', mediaFile: file }))

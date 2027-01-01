@@ -1,3 +1,4 @@
+import { trHors } from "../i18n/traduction";
 import { useTraduction } from "../i18n/traduction";
 import { useCallback, useEffect, useState } from "react";
 
@@ -44,7 +45,7 @@ export default function EmploiDuTemps() {
       const res = await fetch(API, { headers: entetes() });
       const data = await res.json().catch(() => ({}));
       if (res.ok && data.success) setActivites(data.activites || []);
-      else setErreur(data.message || "Impossible de charger votre emploi du temps.");
+      else setErreur(trHors(data.message || "Impossible de charger votre emploi du temps."));
     } catch {
       setErreur(tr("Impossible de charger votre emploi du temps : vérifiez votre connexion."));
     } finally {
@@ -65,7 +66,7 @@ export default function EmploiDuTemps() {
       const res = await fetch(API + chemin, { method: methode, headers: entetes(), body: corps ? JSON.stringify(corps) : undefined });
       const data = await res.json().catch(() => ({}));
       if (res.ok && data.success) { setActivites(data.activites || []); return true; }
-      alert(data.message || "L'enregistrement a échoué. Réessayez.");
+      alert(trHors(data.message || "L'enregistrement a échoué. Réessayez."));
     } catch {
       alert(tr("L'enregistrement a échoué : vérifiez votre connexion."));
     } finally {
@@ -88,7 +89,7 @@ export default function EmploiDuTemps() {
     if (ok) setEdition(null);
   };
   const supprimer = async (a: Activite) => {
-    if (!confirm(`Supprimer « ${a.texte} » du ${JOURS[a.jour].toLowerCase()} ?`)) return;
+    if (!confirm(trHors("Supprimer « {texte} » ({jour}) ?", { texte: a.texte, jour: trHors(JOURS[a.jour]) }))) return;
     await envoyer("DELETE", `/${encodeURIComponent(a.id)}`);
   };
   const basculerJour = (j: number) => setJours((l) => (l.includes(j) ? l.filter((x) => x !== j) : [...l, j].sort()));

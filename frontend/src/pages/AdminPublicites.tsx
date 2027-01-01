@@ -1,3 +1,4 @@
+import { trHors } from "../i18n/traduction";
 import { useTraduction } from "../i18n/traduction";
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
@@ -86,7 +87,7 @@ export default function AdminPublicites() {
       const d1 = await r1.json();
       const d2 = await r2.json();
       if (d1.success) setEnAttente(d1.publicites);
-      else setError(d1.message || "Impossible de charger les publicités en attente.");
+      else setError(trHors(d1.message || "Impossible de charger les publicités en attente."));
       if (d2.success) setToutes(d2.publicites);
       else setError(prev => prev || d2.message || "Impossible de charger les publicités.");
     } catch {
@@ -101,7 +102,7 @@ export default function AdminPublicites() {
     try {
       const res = await fetch(`${API}/publicites/admin/${id}/approuver`, { method: "POST", headers });
       const data = await res.json().catch(() => ({}));
-      if (!res.ok || data.success === false) alert(data.message || "L'approbation a échoué. Réessayez.");
+      if (!res.ok || data.success === false) alert(trHors(data.message || "L'approbation a échoué. Réessayez."));
       chargerTout();
     } catch {
       alert(tr("L'approbation a échoué : vérifiez votre connexion."));
@@ -111,7 +112,7 @@ export default function AdminPublicites() {
   }
 
   async function refuser(id: string) {
-    const raison = prompt("Raison du refus (optionnel) :") || "";
+    const raison = prompt(trHors("Raison du refus (optionnel) :")) || "";
     setBusyId(id);
     try {
       const res = await fetch(`${API}/publicites/admin/${id}/refuser`, {
@@ -120,7 +121,7 @@ export default function AdminPublicites() {
         body: JSON.stringify({ raison }),
       });
       const data = await res.json().catch(() => ({}));
-      if (!res.ok || data.success === false) alert(data.message || "Le refus n'a pas été enregistré. Réessayez.");
+      if (!res.ok || data.success === false) alert(trHors(data.message || "Le refus n'a pas été enregistré. Réessayez."));
       chargerTout();
     } catch {
       alert(tr("Le refus n'a pas été enregistré : vérifiez votre connexion."));

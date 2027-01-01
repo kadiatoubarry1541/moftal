@@ -1,3 +1,4 @@
+import { trHors } from "../i18n/traduction";
 import { useTraduction } from "../i18n/traduction";
 import { useState, useEffect } from 'react';
 import ErreurChargement from './ErreurChargement';
@@ -85,7 +86,7 @@ export default function LivresSaints() {
         loadHolyBooks();
       } else {
         const err = await response.json().catch(() => ({}));
-        alert(err.message || 'Erreur lors de la publication');
+        alert(trHors(err.message || 'Erreur lors de la publication'));
       }
     } catch {
       alert(tr("Erreur de connexion"));

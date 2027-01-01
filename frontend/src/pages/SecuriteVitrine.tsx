@@ -1,3 +1,4 @@
+import { trHors } from "../i18n/traduction";
 import { useState, useEffect } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { config } from "../config/api";
@@ -36,9 +37,9 @@ export default function SecuriteVitrine() {
       fetch(`${API}/api/pro-public/security_agency/${code}/data`).then(r => r.json()),
     ]).then(([t, d]) => {
       if (t.success) setAgency(t.tenant);
-      else setError((t.message || "Agence introuvable"));
+      else setError(trHors((t.message || "Agence introuvable")));
       if (d.success) setData(d);
-    }).catch(() => setError(("Impossible de charger l'agence.")))
+    }).catch(() => setError(trHors("Impossible de charger l'agence.")))
       .finally(() => setLoading(false));
   }, [tenantCode]);
 

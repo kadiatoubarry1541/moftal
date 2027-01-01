@@ -1,12 +1,15 @@
 name: Vérifier puis mettre en ligne
 
-# 1. « verifier » contrôle le serveur et le site à chaque envoi de code
-#    (toutes les branches et les demandes de fusion).
+# 1. « serveur » et « site » contrôlent le code de chaque demande de fusion, puis
+#    encore une fois sur main. Une branche sans demande de fusion n'est pas contrôlée
+#    toute seule (bouton « Run workflow » pour le demander) : les minutes sont comptées
+#    quand le dépôt est privé, et chaque envoi était contrôlé deux fois.
 # 2. « deploy » ne met le site en ligne que depuis main, et SEULEMENT
 #    si toutes les vérifications ont réussi.
 
 on:
   push:
+    branches: [main]
   pull_request:
   # Bouton « Run workflow » (onglet Actions) pour remettre le site en ligne à la main
   workflow_dispatch:
@@ -17,15 +20,6 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  secrets:
-    name: Aucune clé dans le code
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    steps:
-      - uses: actions/checkout@v7
-      - name: Chercher des clés ou mots de passe publiés par erreur
-        run: bash scripts/verifier-secrets.sh
-
   serveur:
     name: Serveur — tests avec une base de test
     runs-on: ubuntu-latest
@@ -46,25 +40,42 @@ jobs:
           --health-retries 10
     steps:
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 2
+
+      # Demande de fusion qui ne touche pas au serveur : ses tests sont sautés.
+      # Sur main, ils sont TOUJOURS lancés avant la mise en ligne.
+      - name: Le serveur est-il concerné ?
+        id: concerne
+        run: |
+          if [ "${{ github.event_name }}" != "pull_request" ] \
+            || ! fichiers=$(git diff --name-only HEAD^1 HEAD) \
+            || grep -qE '^(backend/|\.github/workflows/|frontend/(routes-connues\.js|worker\.js|src/App\.tsx)$)' <<< "$fichiers"; then
+            echo "oui=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "Aucun fichier du serveur modifié : tests du serveur sautés."
+          fi
 
       - uses: actions/setup-node@v7
+        if: steps.concerne.outputs.oui == 'true'
         with:
           node-version: '22'
           cache: npm
           cache-dependency-path: backend/package-lock.json
 
       - name: Installer les dépendances du serveur
+        if: steps.concerne.outputs.oui == 'true'
         working-directory: backend
         run: npm ci --no-audit --no-fund
 
       - name: Lancer les tests du serveur
+        if: steps.concerne.outputs.oui == 'true'
         working-directory: backend
-        run: npm test
+        run: bash scripts/tests-paralleles.sh
         env:
           TEST_DB: '1'
           DB_HOST: localhost
           DB_PORT: '5432'
-          DB_NAME: moftal_test
           DB_USER: postgres
           DB_PASSWORD: postgres
           JWT_SECRET: secret-de-test-uniquement
@@ -72,6 +83,7 @@ jobs:
       # Le démarrage du serveur met la base à jour : vérifié sur une base VIDE,
       # deux fois de suite (rien d'ajouté ni de perdu au 2e démarrage)
       - name: Vérifier la mise à jour de la base au démarrage
+        if: steps.concerne.outputs.oui == 'true'
         working-directory: backend
         run: |
           PGPASSWORD=postgres psql -h localhost -U postgres -c "CREATE DATABASE moftal_vide"
@@ -93,6 +105,9 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
+
+      - name: Chercher des clés ou mots de passe publiés par erreur
+        run: bash scripts/verifier-secrets.sh
 
       - uses: actions/setup-node@v7
         with:
@@ -133,7 +148,7 @@ jobs:
 
   deploy:
     name: Mise en ligne (Cloudflare)
-    needs: [secrets, serveur, site]
+    needs: [serveur, site]
     if: (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 10

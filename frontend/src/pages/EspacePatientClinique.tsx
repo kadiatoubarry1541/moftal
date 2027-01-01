@@ -1,4 +1,5 @@
-﻿import { useState, useEffect } from "react";
+﻿import { trHors } from "../i18n/traduction";
+import { useState, useEffect } from "react";
 import { useTraduction } from "../i18n/traduction";
 import { useParams, useNavigate } from "react-router-dom";
 import { config } from "../config/api";
@@ -123,7 +124,7 @@ export default function EspacePatientClinique() {
             .then(c => c.success && setClinic(c.clinic))
             .catch(() => {});
         } else {
-          setError(d.message || "Accès refusé.");
+          setError(trHors(d.message || "Accès refusé."));
         }
       })
       .catch(() => setError(tr("Impossible de joindre le serveur.")))
@@ -131,7 +132,7 @@ export default function EspacePatientClinique() {
   }, [tenantCode, token, navigate, tr]);
 
   const handleRdvSubmit = async () => {
-    if (!rdvForm.date_rdv) { showToast("Veuillez choisir une date", false); return; }
+    if (!rdvForm.date_rdv) { showToast(trHors("Veuillez choisir une date"), false); return; }
     setRdvSaving(true);
     try {
       const r = await fetch(`${API_BASE}/clinic-public/${tenantCode}/request-appointment`, {
@@ -144,13 +145,13 @@ export default function EspacePatientClinique() {
         setAppointments(prev => [d.appointment, ...prev]);
         setRdvForm({ service: "", date_rdv: "", heure: "", motif: "" });
         setRdvSuccess(true);
-        showToast("Demande de rendez-vous envoyée !");
+        showToast(trHors("Demande de rendez-vous envoyée !"));
         setTimeout(() => { setRdvSuccess(false); setTab("appointments"); }, 2000);
       } else {
-        showToast(d.message || "Erreur", false);
+        showToast(trHors(d.message || "Erreur"), false);
       }
     } catch {
-      showToast("Erreur de connexion", false);
+      showToast(trHors("Erreur de connexion"), false);
     } finally {
       setRdvSaving(false);
     }
@@ -234,7 +235,7 @@ export default function EspacePatientClinique() {
       {/* Toast */}
       {toast && (
         <div style={{ position: "fixed", top: 20, right: 20, zIndex: 9999, padding: "12px 20px", borderRadius: 10, background: toast.ok ? TEAL : "#ef4444", color: "white", fontSize: 13, fontWeight: 600, boxShadow: "0 4px 20px rgba(0,0,0,0.15)", animation: "fadeIn 0.2s ease" }}>
-          {toast.ok ? "✓ " : "⚠ "}{toast.msg}
+          {toast.ok ? "✓ " : "⚠ "}{tr(toast.msg)}
         </div>
       )}
 
@@ -370,9 +371,9 @@ export default function EspacePatientClinique() {
                         try {
                           const r = await fetch(`${API_BASE}/clinic-public/${tenantCode}/my-portal/exams/${e.document!.id}/fichier`, { headers: { Authorization: `Bearer ${token}` } });
                           const d = await r.json();
-                          if (!d.success) { showToast(d.message || "Fichier introuvable", false); return; }
+                          if (!d.success) { showToast(trHors(d.message || "Fichier introuvable"), false); return; }
                           const a = document.createElement("a"); a.href = d.fichier; a.download = `resultat-${e.document!.id}`; a.target = "_blank"; a.click();
-                        } catch { showToast("Connexion impossible. Réessayez.", false); }
+                        } catch { showToast(trHors("Connexion impossible. Réessayez."), false); }
                       }} style={{ padding: "8px 16px", background: TEAL, color: "white", border: "none", borderRadius: 8, cursor: "pointer", fontSize: 13, fontWeight: 700 }}>{tr("📄 Ouvrir le document")}</button>
                     )}
                   </>
@@ -593,8 +594,8 @@ export default function EspacePatientClinique() {
                       });
                       const d = await r.json();
                       if (d.success) setReviewSent(true);
-                      else showToast(d.message || "Erreur", false);
-                    } catch { showToast("Erreur de connexion", false); }
+                      else showToast(trHors(d.message || "Erreur"), false);
+                    } catch { showToast(trHors("Erreur de connexion"), false); }
                     finally { setReviewSaving(false); }
                   }} disabled={reviewSaving}
                     style={{ background: reviewSaving ? "#94a3b8" : TEAL, color: "white", border: "none", borderRadius: 10, padding: "12px 24px", fontWeight: 700, fontSize: 14, cursor: reviewSaving ? "not-allowed" : "pointer" }}>

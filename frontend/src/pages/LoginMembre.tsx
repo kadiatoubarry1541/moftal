@@ -1,3 +1,4 @@
+import { trHors } from "../i18n/traduction";
 import { useTraduction } from "../i18n/traduction";
 import { useState, useEffect } from 'react'
 import { useNavigate, useLocation } from 'react-router-dom'
@@ -70,7 +71,7 @@ export function LoginMembre() {
       const data = await res.json()
 
       if (!res.ok || !data.success) {
-        setError(data.message || "Identifiants incorrects. Vérifiez votre NuméroH et mot de passe.")
+        setError(trHors(data.message || "Identifiants incorrects. Vérifiez votre NuméroH et mot de passe."))
         return
       }
 

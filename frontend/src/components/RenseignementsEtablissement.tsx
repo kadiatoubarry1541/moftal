@@ -1,3 +1,4 @@
+import { trHors } from "../i18n/traduction";
 import { useTraduction } from "../i18n/traduction";
 import { useEffect, useState, type CSSProperties } from "react";
 import { TenantLogo } from "./GestionBrand";
@@ -53,7 +54,7 @@ export default function RenseignementsEtablissement({ base, tenantCode, tenant, 
       const r = await fetch(`${base}/settings`, { method: "PUT", headers: { Authorization: `Bearer ${localStorage.getItem("token")}`, "Content-Type": "application/json" }, body: JSON.stringify(form) });
       const d = await r.json().catch(() => ({ success: false, message: tr("Erreur du serveur ({code}) : rien n'a été enregistré.", { code: r.status }) }));
       if (d.success && d.tenant) { onSaved(d.tenant); alert(tr("Renseignements enregistrés. Ils apparaissent sur votre site.")); }
-      else alert(d.message || "Erreur : rien n'a été enregistré.");
+      else alert(trHors(d.message || "Erreur : rien n'a été enregistré."));
     } catch {
       alert(tr("Connexion coupée : rien n'a été enregistré. Réessayez."));
     } finally { setEnvoi(false); }
@@ -72,15 +73,15 @@ export default function RenseignementsEtablissement({ base, tenantCode, tenant, 
           <p style={{ margin: "6px 0 0", fontSize: 11, color: "#94a3b8" }}>{tr("Affiché partout : votre gestion, votre site, les listes et les rendez-vous.")}</p>
         </div>
       </div>
-      <div><label style={etiquette}>{nomLabel}</label><input style={champ} value={form.name} onChange={set("name")} /></div>
-      <div><label style={etiquette}>{tr("Description")}</label><textarea style={{ ...champ, height: 80, resize: "vertical" }} placeholder={descriptionAide} value={form.description} onChange={set("description")} /></div>
+      <div><label style={etiquette}>{tr(nomLabel)}</label><input style={champ} value={form.name} onChange={set("name")} /></div>
+      <div><label style={etiquette}>{tr("Description")}</label><textarea style={{ ...champ, height: 80, resize: "vertical" }} placeholder={tr(descriptionAide || "")} value={form.description} onChange={set("description")} /></div>
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))", gap: 10 }}>
         <div><label style={etiquette}>{tr("Téléphone")}</label><input style={champ} type="tel" value={form.phone} onChange={set("phone")} /></div>
         <div><label style={etiquette}>{tr("E-mail")}</label><input style={champ} type="email" value={form.email} onChange={set("email")} /></div>
       </div>
       <div><label style={etiquette}>{tr("Adresse")}</label><input style={champ} placeholder={tr("Quartier, rue, repère…")} value={form.address} onChange={set("address")} /></div>
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))", gap: 10 }}>
-        <div><label style={etiquette}>{tr("Horaires d'ouverture")}</label><input style={champ} placeholder={horairesAide} value={form.horaires} onChange={set("horaires")} /></div>
+        <div><label style={etiquette}>{tr("Horaires d'ouverture")}</label><input style={champ} placeholder={tr(horairesAide || "")} value={form.horaires} onChange={set("horaires")} /></div>
         <div><label style={etiquette}>{tr("Téléphone d'urgence")}</label><input style={champ} type="tel" value={form.phone_urgence} onChange={set("phone_urgence")} /></div>
       </div>
       <p style={{ margin: 0, fontSize: 11, color: "#94a3b8" }}>{tr("Ces renseignements sont enregistrés sur le serveur et affichés sur votre site.")}</p>

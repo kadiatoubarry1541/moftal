@@ -1,3 +1,4 @@
+import { trHors } from "../i18n/traduction";
 import MediasPublics from "../components/MediasPublics";
 import { useState, useEffect, useMemo } from "react";
 import { useParams, useNavigate } from "react-router-dom";
@@ -53,9 +54,9 @@ export default function RestaurantVitrine() {
       fetch(`${API}/api/pro-public/restaurant/${code}/data`).then(r => r.json()),
     ]).then(([t, d]) => {
       if (t.success) setResto(t.tenant);
-      else setError((t.message || "Restaurant introuvable"));
+      else setError(trHors((t.message || "Restaurant introuvable")));
       if (d.success) setData(d);
-    }).catch(() => setError(("Impossible de charger le restaurant.")))
+    }).catch(() => setError(trHors("Impossible de charger le restaurant.")))
       .finally(() => setLoading(false));
   }, [tenantCode]);
 

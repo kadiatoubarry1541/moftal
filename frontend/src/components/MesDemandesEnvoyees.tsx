@@ -1,3 +1,4 @@
+import { trHors } from "../i18n/traduction";
 import { useTraduction } from "../i18n/traduction";
 import { useEffect, useState } from 'react'
 import { getNumeroHForDisplay } from '../utils/auth'
@@ -27,7 +28,7 @@ export default function MesDemandesEnvoyees() {
   const lire = async (url: string) => {
     const r = await fetch(`${API_BASE}${url}`, { headers: entetes() })
     const d = await r.json().catch(() => ({}))
-    if (!r.ok || !d.success) throw new Error(d.message || 'Erreur')
+    if (!r.ok || !d.success) throw new Error(trHors(d.message || 'Erreur'))
     return d
   }
 
@@ -43,10 +44,10 @@ export default function MesDemandesEnvoyees() {
       const del = (url: string) => () => fetch(`${API_BASE}${url}`, { method: 'DELETE', headers: entetes() })
       setEnvoyees([
         ...(parents.demandes || []).map((d: { id: string; parentType: string; parent: Personne | null }) => ({
-          cle: `p-${d.id}`, titre: d.parentType === 'mere' ? 'Votre mère' : 'Votre père', personne: d.parent,
+          cle: `p-${d.id}`, titre: d.parentType === 'mere' ? trHors('Votre mère') : trHors('Votre père'), personne: d.parent,
           annuler: post(`/api/family-tree/mes-demandes-envoyees/${d.id}/annuler`) })),
         ...(fratrie.invitations || []).map((d: { id: string; target: Personne | null }) => ({
-          cle: `s-${d.id}`, titre: d.target?.genre === 'FEMME' ? 'Votre sœur' : 'Votre frère', personne: d.target,
+          cle: `s-${d.id}`, titre: d.target?.genre === 'FEMME' ? trHors('Votre sœur') : trHors('Votre frère'), personne: d.target,
           annuler: del(`/api/sibling/link/${d.id}`) })),
         ...(elargie.demandes || []).map((d: { id: string; relation: string; cote?: string | null; personne: Personne | null }) => ({
           cle: `e-${d.id}`, titre: `Votre ${LIBELLES[d.relation] || d.relation}${cote(d.cote)}`, personne: d.personne,
@@ -68,7 +69,7 @@ export default function MesDemandesEnvoyees() {
     try {
       const r = await l.annuler()
       const d = await r.json().catch(() => ({}))
-      if (!r.ok || !d.success) alert(d.message || "L'action n'a pas été enregistrée.")
+      if (!r.ok || !d.success) alert(trHors(d.message || "L'action n'a pas été enregistrée."))
       await charger()
     } catch {
       alert(tr("Erreur de connexion au serveur"))

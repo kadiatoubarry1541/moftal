@@ -1,3 +1,4 @@
+import { trHors } from "../../i18n/traduction";
 import { useTraduction } from "../../i18n/traduction";
 import GalerieAlbum from '../../components/GalerieAlbum'
 import OffreGalerie from '../../components/OffreGalerie'
@@ -560,7 +561,7 @@ const enhancedUser: UserData = useMemo(() => {
         const d = await r.json()
         if (!d.success) { setMsgChefs(d.message); setSavingChefs(false); return }
       }
-      setMsgChefs('✅ Chefs désignés avec succès !')
+      setMsgChefs(trHors('✅ Chefs désignés avec succès !'))
       setNewGerant1(''); setNewGerant2(''); setNewConseiller('')
       // Recharger le fonds
       const res = await fetch(`${API_BASE}/api/family-fund/mon-compte`, {
@@ -569,7 +570,7 @@ const enhancedUser: UserData = useMemo(() => {
       const data = await res.json()
       if (data.success && data.existe) setFund(data.compte)
     } catch {
-      setMsgChefs('Erreur de connexion.')
+      setMsgChefs(trHors('Erreur de connexion.'))
     } finally {
       setSavingChefs(false)
     }
@@ -652,10 +653,10 @@ const enhancedUser: UserData = useMemo(() => {
           setMsgDeces('')
         }, 2000)
       } else {
-        setMsgDeces(data.message || 'Erreur')
+        setMsgDeces(trHors(data.message || 'Erreur'))
       }
     } catch {
-      setMsgDeces('Erreur de connexion.')
+      setMsgDeces(trHors('Erreur de connexion.'))
     } finally {
       setSubmittingDeces(false)
     }

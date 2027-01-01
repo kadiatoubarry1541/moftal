@@ -1,4 +1,5 @@
-﻿import { useState, useEffect } from "react";
+﻿import { trHors } from "../i18n/traduction";
+import { useState, useEffect } from "react";
 import { useTraduction } from "../i18n/traduction";
 import AccesRefuseGestion from "../components/AccesRefuseGestion";
 import { useParams, useNavigate } from "react-router-dom";
@@ -6,6 +7,7 @@ import { config } from "../config/api";
 import { getSessionUser } from "../utils/auth";
 import DynamicAppManifest from "../components/DynamicAppManifest";
 import { TenantLogo, MoftalMark, TenantCodeCard } from "../components/GestionBrand";
+import { libelle } from "../utils/libelles";
 import { goToMoftal } from "../utils/goToMoftal";
 import ParametreLangue from "../components/ParametreLangue";
 import ParametresEspacePro from "../components/ParametresEspacePro";
@@ -74,7 +76,7 @@ export default function GestionScientifique() {
   useEffect(() => {
     if (!tenantCode || !tenant) return;
     if (tab === "members") loadMembers();
-    else if (tab === "publications") loadPublications();
+    else if (tab === "publications") { loadPublications(); loadMembers(); }
     else if (tab === "projects") loadProjects();
     else if (tab === "announcements") loadAnnouncements();
   // eslint-disable-next-line react-hooks/exhaustive-deps -- relancé seulement quand ces valeurs changent (voulu)
@@ -85,7 +87,7 @@ export default function GestionScientifique() {
     try {
       const [tRes, dRes] = await Promise.all([fetch(`${BASE(tenantCode!)}/info`, { headers: auth() }), fetch(`${BASE(tenantCode!)}/dashboard`, { headers: auth() })]);
       const tData = await tRes.json();
-      if (!tData.success) { setError(tData.message || "Accès refusé"); setLoading(false); return; }
+      if (!tData.success) { setError(trHors(tData.message || "Accès refusé")); setLoading(false); return; }
       setTenant(tData.tenant);
       const dData = await dRes.json();
       if (dData.success) setDash(dData);
@@ -99,7 +101,7 @@ export default function GestionScientifique() {
   async function loadAnnouncements() { const r = await fetch(`${BASE(tenantCode!)}/announcements`, { headers: auth() }); const d = await r.json(); if (d.success) setAnnouncements(d.announcements); }
 
   async function addMember() {
-    if (!mForm.nom.trim()) return; setSaving(true);
+    if (!mForm.nom.trim()) { alert(tr("Remplissez le nom.")); return; } setSaving(true);
     if (!(await envoyerGestion(`${BASE(tenantCode!)}/members`, { method: "POST", headers: auth(), body: JSON.stringify(mForm) }))) { setSaving(false); return; }
     setSaving(false); setShowAddMember(false); setMForm({ nom: "", prenom: "", telephone: "", numero_h: "", titre: "Chercheur", domaine: "", institution: "" });
     loadMembers(); loadAll();
@@ -107,7 +109,7 @@ export default function GestionScientifique() {
   async function deleteMember(id: number) { if (!confirm(tr("Retirer ce chercheur ?"))) return; if (!(await envoyerGestion(`${BASE(tenantCode!)}/members/${id}`, { method: "DELETE", headers: auth() }))) return; loadMembers(); loadAll(); }
 
   async function addPublication() {
-    if (!pForm.titre.trim()) return; setSaving(true);
+    if (!pForm.titre.trim()) { alert(tr("Remplissez le titre.")); return; } setSaving(true);
     const sel = members.find((m) => String(m.id) === pForm.auteur_id);
     if (!(await envoyerGestion(`${BASE(tenantCode!)}/publications`, { method: "POST", headers: auth(), body: JSON.stringify({ ...pForm, auteur_nom: sel ? `${sel.nom} ${sel.prenom||""}`.trim() : pForm.auteur_nom }) }))) { setSaving(false); return; }
     setSaving(false); setShowAddPub(false); setPForm({ auteur_id: "", auteur_nom: "", titre: "", type_pub: "article", domaine: "", statut: "en_cours", date_pub: new Date().toISOString().split("T")[0], resume: "" });
@@ -117,7 +119,7 @@ export default function GestionScientifique() {
   async function deletePub(id: number) { if (!confirm(tr("Supprimer cette publication ?"))) return; if (!(await envoyerGestion(`${BASE(tenantCode!)}/publications/${id}`, { method: "DELETE", headers: auth() }))) return; loadPublications(); loadAll(); }
 
   async function addProject() {
-    if (!prjForm.titre.trim()) return; setSaving(true);
+    if (!prjForm.titre.trim()) { alert(tr("Remplissez le titre.")); return; } setSaving(true);
     if (!(await envoyerGestion(`${BASE(tenantCode!)}/projects`, { method: "POST", headers: auth(), body: JSON.stringify(prjForm) }))) { setSaving(false); return; }
     setSaving(false); setShowAddProject(false); setPrjForm({ titre: "", description: "", responsable: "", statut: "en_cours", date_debut: new Date().toISOString().split("T")[0], date_fin: "", budget: "" });
     loadProjects(); loadAll();
@@ -126,7 +128,7 @@ export default function GestionScientifique() {
   async function deleteProject(id: number) { if (!confirm(tr("Supprimer ce projet ?"))) return; if (!(await envoyerGestion(`${BASE(tenantCode!)}/projects/${id}`, { method: "DELETE", headers: auth() }))) return; loadProjects(); loadAll(); }
 
   async function addAnn() {
-    if (!aForm.titre.trim() || !aForm.contenu.trim()) return; setSaving(true);
+    if (!aForm.titre.trim() || !aForm.contenu.trim()) { alert(tr("Remplissez le titre et le contenu.")); return; } setSaving(true);
     if (!(await envoyerGestion(`${BASE(tenantCode!)}/announcements`, { method: "POST", headers: auth(), body: JSON.stringify(aForm) }))) { setSaving(false); return; }
     setSaving(false); setShowAddAnn(false); setAForm({ titre: "", contenu: "", type: "general" });
     loadAnnouncements(); loadAll();
@@ -253,7 +255,7 @@ export default function GestionScientifique() {
                       </div>
                       <div style={{ flex:1, minWidth:0 }}>
                         <div style={{ fontWeight:600, color:"#0f172a", fontSize:13, overflow:"hidden", textOverflow:"ellipsis", whiteSpace:"nowrap" }}>{p.titre}</div>
-                        <div style={{ fontSize:11, color:"#64748b" }}>{p.auteur_nom||"Auteur"} · {fmtDate(p.date_pub)} · {p.type_pub}</div>
+                        <div style={{ fontSize:11, color:"#64748b" }}>{p.auteur_nom||"Auteur"} · {fmtDate(p.date_pub)} · {libelle(tr, p.type_pub)}</div>
                       </div>
                       <span style={{ padding:"3px 10px", background:sc.bg, color:sc.color, borderRadius:20, fontSize:11, fontWeight:600, flexShrink:0 }}>{tr(sc.label)}</span>
                     </div>
@@ -352,8 +354,8 @@ export default function GestionScientifique() {
                       </div>
                     </div>
                     <div style={{ fontSize:12, color:"#64748b", marginBottom:4 }}>
-                      <span style={{ padding:"1px 8px", background:INDIGO_BG, color:INDIGO, borderRadius:12, fontSize:11, fontWeight:600, marginRight:6 }}>{p.type_pub}</span>
-                      {p.auteur_nom||"Auteur non précisé"} · {fmtDate(p.date_pub)} {p.domaine ? `· ${p.domaine}` : ""}
+                      <span style={{ padding:"1px 8px", background:INDIGO_BG, color:INDIGO, borderRadius:12, fontSize:11, fontWeight:600, marginRight:6 }}>{libelle(tr, p.type_pub)}</span>
+                      {p.auteur_nom||trHors("Auteur non précisé")} · {fmtDate(p.date_pub)} {p.domaine ? `· ${p.domaine}` : ""}
                     </div>
                     {p.resume && <div style={{ fontSize:13, color:"#374151", lineHeight:1.5, maxHeight:50, overflow:"hidden" }}>{p.resume}</div>}
                   </div>
@@ -439,7 +441,7 @@ export default function GestionScientifique() {
                   <div style={{ display: "flex", flexWrap: "wrap", justifyContent:"space-between", marginBottom:8 }}>
                     <div><div style={{ fontWeight:700, color:"#0f172a", fontSize:15 }}>{a.titre}</div><div style={{ fontSize:11, color:"#94a3b8" }}>{fmtDate(a.created_at)}</div></div>
                     <div style={{ display: "flex", flexWrap: "wrap", gap:8 }}>
-                      <span style={{ padding:"2px 10px", background:INDIGO_BG, color:INDIGO, borderRadius:20, fontSize:11, fontWeight:600 }}>{a.type}</span>
+                      <span style={{ padding:"2px 10px", background:INDIGO_BG, color:INDIGO, borderRadius:20, fontSize:11, fontWeight:600 }}>{libelle(tr, a.type)}</span>
                       {peutGerer && <button onClick={() => deleteAnn(a.id)} style={{ background:"#fee2e2", color:"#dc2626", border:"none", borderRadius:6, padding:"4px 10px", cursor:"pointer", fontSize:12 }}>{tr("Suppr.")}</button>}
                     </div>
                   </div>

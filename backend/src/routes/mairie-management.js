@@ -1,3 +1,4 @@
+import crypto from 'node:crypto';
 import express from 'express';
 import { syncAccountFromTenant } from '../utils/tenantSync.js';
 import { authenticate } from '../middleware/auth.js';
@@ -37,16 +38,16 @@ async function verifyTenantProprietaire(req, res, next) {
 }
 
 // ── Numéro de dossier sans collision ──
-// Format : PRE-<code établissement complet>-0001. On part du plus grand suffixe
+// Format : PRE-<6 caractères propres à la mairie>-0001 (ex. MAR-4F2A9C-0001), court
+// et facile à dicter ; deux mairies ne peuvent jamais avoir le même. On part du plus grand suffixe
 // numérique déjà utilisé avec ce préfixe (pas du COUNT, qui recule après une
 // suppression) et on réessaie si un autre enregistrement a pris le numéro
-// entre-temps (colonne UNIQUE). Les anciens numéros (PRE-<4 derniers>-NNNN)
-// restent valides : ils ne sont jamais modifiés.
+// entre-temps (colonne UNIQUE). Les anciens numéros, plus longs, restent valides : ils ne sont jamais modifiés.
 const TABLES_DOSSIER = { mairie_mariages: 'MAR', mairie_naissances: 'NAI', mairie_deces: 'DEC', mairie_residences: 'RES' };
 
 async function prochainNumero(table, code, decalage = 0) {
-  // numero_dossier est un VARCHAR(50) : on borne la longueur du code.
-  const prefixe = `${TABLES_DOSSIER[table]}-${String(code).slice(0, 36)}-`;
+  const court = crypto.createHash('sha256').update(String(code)).digest('hex').slice(0, 6).toUpperCase();
+  const prefixe = `${TABLES_DOSSIER[table]}-${court}-`;
   const [row] = await sequelize.query(
     `SELECT COALESCE(MAX(CAST(SUBSTRING(numero_dossier FROM :len) AS BIGINT)), 0) AS m
        FROM ${table}

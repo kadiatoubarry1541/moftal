@@ -9,6 +9,7 @@ import { authenticate } from '../middleware/auth.js';
 import { sequelize } from '../config/database.js';
 import { enforceGestionAccess } from '../middleware/gestionAccessGuard.js';
 import { ajouterRouteRapport } from '../utils/routeRapport.js';
+import { ajouterRoutesModifier, ajouterRoutesSupprimer } from '../utils/routeModifier.js';
 import { avecAccesEmployes, ajouterRoutesAccesEmployes } from '../utils/accesEmployes.js';
 import { ajouterRouteParametres } from '../utils/routeParametres.js';
 
@@ -97,7 +98,7 @@ router.get('/:tenantCode/interventions', authenticate, verifyTenant, async (req,
     const { statut } = req.query;
     let q = `SELECT ai.*, ac.nom as client_nom, ac.telephone as client_telephone, ase.nom as service_nom FROM artisan_interventions ai LEFT JOIN artisan_clients ac ON ai.client_id=ac.id AND ac.tenant_code=ai.tenant_code LEFT JOIN artisan_services ase ON ai.service_id=ase.id AND ase.tenant_code=ai.tenant_code WHERE ai.tenant_code=:code`;
     if (statut) q += ` AND ai.statut=:statut`;
-    q += ` ORDER BY ai.date_debut DESC LIMIT 100`;
+    q += ` ORDER BY ai.date_debut DESC LIMIT 2000`;
     const rows = await sequelize.query(q, { replacements: { code: req.params.tenantCode, statut: statut||null }, type: sequelize.QueryTypes.SELECT });
     res.json({ success: true, interventions: rows });
   } catch (e) { res.status(500).json({ success: false, message: e.message }); }
@@ -153,7 +154,7 @@ router.post('/:tenantCode/clients', authenticate, verifyTenant, async (req, res)
 // ─── ANNONCES ─────────────────────────────────────────────────────────────────
 router.get('/:tenantCode/announcements', authenticate, verifyTenant, async (req, res) => {
   try {
-    const rows = await sequelize.query(`SELECT * FROM artisan_announcements WHERE tenant_code=:code ORDER BY created_at DESC LIMIT 30`, { replacements: { code: req.params.tenantCode }, type: sequelize.QueryTypes.SELECT });
+    const rows = await sequelize.query(`SELECT * FROM artisan_announcements WHERE tenant_code=:code ORDER BY created_at DESC LIMIT 500`, { replacements: { code: req.params.tenantCode }, type: sequelize.QueryTypes.SELECT });
     res.json({ success: true, announcements: rows });
   } catch (e) { res.status(500).json({ success: false, message: e.message }); }
 });
@@ -177,6 +178,19 @@ router.delete('/:tenantCode/announcements/:id', authenticate, verifyTenant, asyn
   } catch (e) { res.status(500).json({ success: false, message: e.message }); }
 });
 
+
+// ── Modifier une fiche ──
+ajouterRoutesModifier(router, [authenticate, verifyTenant], {
+  'services': { table: 'artisan_services', colonnes: ['nom', 'categorie', 'prix_base', 'zone_intervention', 'description'], obligatoires: ['nom'] },
+  'interventions': { table: 'artisan_interventions', colonnes: ['titre', 'description', 'adresse', 'date_debut', 'cout_estime', 'cout_reel', 'priorite', 'notes'], obligatoires: ['titre'] },
+  'clients': { table: 'artisan_clients', colonnes: ['nom', 'telephone', 'adresse', 'email'], obligatoires: ['nom'] },
+  'announcements': { table: 'artisan_announcements', colonnes: ['titre', 'contenu', 'type'], obligatoires: ['titre', 'contenu'] },
+});
+
+// ── Supprimer une fiche ──
+ajouterRoutesSupprimer(router, [authenticate, verifyTenant], {
+  'clients': { table: 'artisan_clients', masquer: 'is_active=false' },
+});
 
 // ── Rapport du mois (recettes, dépenses, bénéfice) ──
 ajouterRouteRapport(router, [authenticate, verifyTenant], {

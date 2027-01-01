@@ -100,17 +100,8 @@ export default function Famille() {
           </div>
 
           <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexShrink: 0 }}>
-            {/* Page de l'arbre complet : Caisse et Mairie en haut
+            {/* Page de l'arbre complet : Mairie en haut, Caisse dans la carte de l'arbre
                 (Noyau, Galerie, Inspir et Récit sont sur l'accueil) */}
-            {activeTab === 'heritage' && (
-              <button
-                type="button"
-                onClick={() => navigate('/probleme')}
-                className="inline-flex items-center gap-1 px-2.5 py-1 bg-green-600 hover:bg-green-500 text-white text-xs font-bold rounded-lg transition-colors flex-shrink-0"
-              >
-                {tr("💰 Caisse")}
-              </button>
-            )}
             {activeTab === 'heritage' && (
               <button
                 type="button"

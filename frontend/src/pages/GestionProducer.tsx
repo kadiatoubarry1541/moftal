@@ -1,10 +1,13 @@
-﻿import { useState, useEffect } from "react";
+﻿import { trHors } from "../i18n/traduction";
+import { useState, useEffect } from "react";
 import { useTraduction } from "../i18n/traduction";
 import AccesRefuseGestion from "../components/AccesRefuseGestion";
 import { useParams, useNavigate } from "react-router-dom";
 import { getSessionUser } from "../utils/auth";
 import DynamicAppManifest from "../components/DynamicAppManifest";
 import { TenantLogo, MoftalMark, TenantCodeCard } from "../components/GestionBrand";
+import ActionsFiche from "../components/ActionsFiche";
+import { libelle } from "../utils/libelles";
 import { goToMoftal } from "../utils/goToMoftal";
 import ParametreLangue from "../components/ParametreLangue";
 import ParametresEspacePro from "../components/ParametresEspacePro";
@@ -20,6 +23,7 @@ import CarreauPhoto from "../components/CarreauPhoto";
 import MediasArticle from "../components/MediasArticle";
 import type { EtablissementGestion, ReponseServeur } from "../types/pro";
 import type { ProductionAnnouncement, ProductionLot, ProductionOrder, ProductionProduct, ProductionStaff, TableauProduction } from "../types/gestion-producer";
+import { ParPage } from "../components/ParPage";
 
 const BASE = (code: string) => `/api/producer-mgmt/${code}`;
 const auth = () => ({ Authorization: `Bearer ${localStorage.getItem("token")}`, "Content-Type": "application/json" });
@@ -98,6 +102,12 @@ export default function GestionProducer() {
   // eslint-disable-next-line react-hooks/exhaustive-deps -- relancé seulement quand ces valeurs changent (voulu)
   }, [tab, tenantCode, loading]);
 
+  // Chiffres du tableau de bord, sans recharger toute la page
+  async function loadDash() {
+    const d = await fetch(`${BASE(tenantCode!)}/dashboard`, { headers: auth() }).then(r => r.json()).catch((): null => null);
+    if (d?.success) setDash(d);
+  }
+
   async function loadAll() {
     setLoading(true);
     try {
@@ -106,7 +116,7 @@ export default function GestionProducer() {
         fetch(`${b(tenantCode!)}/dashboard`, { headers: auth() }),
       ]);
       const info = await infoRes.json();
-      if (!info.success) { setError(info.message || "Accès refusé"); setLoading(false); return; }
+      if (!info.success) { setError(trHors(info.message || "Accès refusé")); setLoading(false); return; }
       setTenant(info.tenant);
       const d = await dashRes.json();
       if (d.success) setDash(d);
@@ -138,7 +148,7 @@ export default function GestionProducer() {
     if (!prodForm.nom) return alert(tr("Nom requis"));
     const d = await envoyer(`/products`, prodForm);
     if (d.success) { setShowAddProd(false); setProdForm({ nom: "", categorie: "", unite: "kg", prix_unitaire: "", stock: "0", description: "" }); loadProducts(); loadAll(); }
-    else alert(d.message || "Erreur : rien n'a été enregistré.");
+    else alert(trHors(d.message || "Erreur : rien n'a été enregistré."));
   }
 
   async function adjustStock(id: number, delta: number) {
@@ -156,13 +166,13 @@ export default function GestionProducer() {
     if (!lotForm.product_id || !lotForm.quantite_prevue) return alert(tr("Produit et quantité requis"));
     const d = await envoyer(`/lots`, lotForm);
     if (d.success) { setShowAddLot(false); setLotForm({ product_id: "", quantite_prevue: "", date_debut: "", date_fin_prevue: "", notes: "" }); loadLots(); loadAll(); }
-    else alert(d.message || "Erreur : rien n'a été enregistré.");
+    else alert(trHors(d.message || "Erreur : rien n'a été enregistré."));
   }
 
   async function patchLot(id: number, statut: string) {
     let qte: string | null = null;
     if (statut === "termine") {
-      const q = prompt("Quantité réellement produite :", "0");
+      const q = prompt(trHors("Quantité réellement produite :"), "0");
       if (q === null) return;
       qte = q;
     }
@@ -174,7 +184,7 @@ export default function GestionProducer() {
     if (!ordForm.client_nom || !ordForm.product_id || !ordForm.quantite) return alert(tr("Client, produit et quantité requis"));
     const d = await envoyer(`/orders`, ordForm);
     if (d.success) { setShowAddOrder(false); setOrdForm({ client_nom: "", client_telephone: "", product_id: "", quantite: "", montant_total: "", date_livraison_prevue: "", notes: "" }); loadOrders(); loadAll(); }
-    else alert(d.message || "Erreur : rien n'a été enregistré.");
+    else alert(trHors(d.message || "Erreur : rien n'a été enregistré."));
   }
 
   async function patchOrder(id: number, statut: string) {
@@ -186,7 +196,7 @@ export default function GestionProducer() {
     if (!stForm.nom) return alert(tr("Nom requis"));
     const d = await envoyer(`/staff`, stForm);
     if (d.success) { setShowAddStaff(false); setStForm({ nom: "", prenom: "", poste: "Ouvrier", telephone: "", salaire: "" }); loadStaff(); loadAll(); }
-    else alert(d.message || "Erreur : rien n'a été enregistré.");
+    else alert(trHors(d.message || "Erreur : rien n'a été enregistré."));
   }
 
   async function deleteStaff(id: number) {
@@ -199,7 +209,7 @@ export default function GestionProducer() {
     if (!annForm.titre || !annForm.contenu) return alert(tr("Titre et contenu requis"));
     const d = await envoyer(`/announcements`, annForm);
     if (d.success) { setShowAddAnn(false); setAnnForm({ titre: "", contenu: "", type: "general" }); loadAnnouncements(); }
-    else alert(d.message || "Erreur : rien n'a été enregistré.");
+    else alert(trHors(d.message || "Erreur : rien n'a été enregistré."));
   }
 
   if (loading) return (
@@ -308,7 +318,7 @@ export default function GestionProducer() {
                 <div><label style={{ fontSize: 12, color: "#64748b" }}>{tr("Catégorie")}</label><input style={inp} value={prodForm.categorie} onChange={e => setProdForm(f => ({ ...f, categorie: e.target.value }))} /></div>
                 <div><label style={{ fontSize: 12, color: "#64748b" }}>{tr("Unité")}</label>
                   <select style={inp} value={prodForm.unite} onChange={e => setProdForm(f => ({ ...f, unite: e.target.value }))}>
-                    {["kg", "tonne", "litre", "pièce", "carton", "sac", "m²", "m³"].map(u => <option key={u}>{u}</option>)}
+                    {["kg", "tonne", "litre", "pièce", "carton", "sac", "m²", "m³"].map(u => <option key={u} value={u}>{libelle(tr, u)}</option>)}
                   </select>
                 </div>
                 <div><label style={{ fontSize: 12, color: "#64748b" }}>{tr("Prix unitaire (GNF)")}</label><input style={inp} type="number" value={prodForm.prix_unitaire} onChange={e => setProdForm(f => ({ ...f, prix_unitaire: e.target.value }))} /></div>
@@ -336,12 +346,15 @@ export default function GestionProducer() {
                     <div style={{ fontSize: 13, color: COLOR, fontWeight: 700, marginTop: 4 }}>{fmtMoney(p.prix_unitaire)} / {p.unite}</div>
                     <div style={{ fontSize: 13, marginTop: 4 }}>{tr("Stock:")}{" "}<strong>{p.stock} {p.unite}</strong></div>
                   </div>
-                  <button onClick={() => deleteProd(p.id)} style={{ background: "none", border: "none", cursor: "pointer", color: "#dc2626", fontSize: 18 }}>🗑</button>
+                  <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
+                    <ActionsFiche url={`${BASE(tenantCode!)}/products/${p.id}`} fiche={p} colonnes={["nom", "categorie", "unite", "prix_unitaire", "stock", "description"]} couleur={COLOR} apres={() => { loadProducts(); }} />
+                    <button onClick={() => deleteProd(p.id)} style={{ background: "none", border: "none", cursor: "pointer", color: "#dc2626", fontSize: 18 }}>🗑</button>
+                  </div>
                 </div>
                 <div style={{ display: "flex", gap: 6, marginTop: 10 }}>
                   <button onClick={() => adjustStock(p.id, -1)} style={btn("#fef2f2", "#dc2626")}>−1</button>
                   <button onClick={() => adjustStock(p.id, 1)} style={btn("#f0fdf0", "#1a8f1a")}>+1</button>
-                  <button onClick={() => { const n = prompt(`Ajuster le stock (+/−) :`, "10"); if (n) adjustStock(p.id, +n); }} style={btn(COLOR_BG, COLOR)}>±N</button>
+                  <button onClick={() => { const n = prompt(trHors(`Ajuster le stock (+/−) :`), "10"); if (n) adjustStock(p.id, +n); }} style={btn(COLOR_BG, COLOR)}>±N</button>
                 </div>
                 {/* Vidéo et message vocal : montrés sur le site avec la photo */}
                 <div style={{ clear: "both", paddingTop: 10 }}>
@@ -382,7 +395,7 @@ export default function GestionProducer() {
             </div>
           )}
           {lots.length === 0 && <p style={{ color: "#94a3b8", fontStyle: "italic" }}>{tr("Aucun lot encore.")}</p>}
-          {filtrer(lots, recherche).map(lot => {
+          <ParPage lignes={filtrer(lots, recherche)}>{lot => {
             const st = STATUT_LOT[lot.statut] || STATUT_LOT.en_attente;
             return (
               <div key={lot.id} style={{ background: "white", border: "1px solid #e2e8f0", borderRadius: 10, padding: 14, marginBottom: 10 }}>
@@ -395,6 +408,7 @@ export default function GestionProducer() {
                   </div>
                   <span style={{ background: st.bg, color: st.color, padding: "4px 10px", borderRadius: 12, fontSize: 12, fontWeight: 600, whiteSpace: "nowrap", marginLeft: 12 }}>{tr(st.label)}</span>
                 </div>
+                {(lot.statut === "en_attente" || lot.statut === "en_cours") && <ActionsFiche url={`${BASE(tenantCode!)}/lots/${lot.id}`} fiche={lot} colonnes={["quantite_prevue", "date_debut", "date_fin_prevue", "notes"]} couleur={COLOR} apres={() => { loadLots(); }} style={{ marginTop: 10 }} />}
                 {lot.statut === "en_attente" && (
                   <div style={{ display: "flex", gap: 6, marginTop: 10 }}>
                     <button onClick={() => patchLot(lot.id, "en_cours")} style={btn("#eff6ff", "#2563eb")}>{tr("Démarrer")}</button>
@@ -409,7 +423,7 @@ export default function GestionProducer() {
                 )}
               </div>
             );
-          })}
+          }}</ParPage>
         </div>
       )}
 
@@ -444,7 +458,7 @@ export default function GestionProducer() {
             </div>
           )}
           {orders.length === 0 && <p style={{ color: "#94a3b8", fontStyle: "italic" }}>{tr("Aucune commande encore.")}</p>}
-          {filtrer(orders, recherche).map(ord => {
+          <ParPage lignes={filtrer(orders, recherche)}>{ord => {
             const st = STATUT_ORDER[ord.statut] || STATUT_ORDER.en_attente;
             return (
               <div key={ord.id} style={{ background: "white", border: "1px solid #e2e8f0", borderRadius: 10, padding: 14, marginBottom: 10 }}>
@@ -466,6 +480,7 @@ export default function GestionProducer() {
                     })} style={{ fontSize: 11, border: "1px solid #e2e8f0", background: "#f8fafc", borderRadius: 6, padding: "3px 8px", cursor: "pointer", fontWeight: 600 }}>🖨 {ord.statut === "livre" ? tr("Bon de livraison") : tr("Bon de commande")}</button>
                   </div>
                 </div>
+                <ActionsFiche url={`${BASE(tenantCode!)}/orders/${ord.id}`} fiche={ord} colonnes={["client_nom", "client_telephone", "quantite", "montant_total", "date_livraison_prevue", "notes"]} couleur={COLOR} apres={() => { loadOrders(); loadDash(); }} style={{ marginTop: 10 }} />
                 {ord.statut !== "livre" && ord.statut !== "annule" && (
                   <div style={{ display: "flex", gap: 6, marginTop: 10, flexWrap: "wrap" }}>
                     {ord.statut === "en_attente"    && <button onClick={() => patchOrder(ord.id, "en_production")} style={btn("#eff6ff", "#2563eb")}>{tr("En production")}</button>}
@@ -476,7 +491,7 @@ export default function GestionProducer() {
                 )}
               </div>
             );
-          })}
+          }}</ParPage>
         </div>
       )}
 
@@ -495,7 +510,7 @@ export default function GestionProducer() {
                 <div><label style={{ fontSize: 12, color: "#64748b" }}>{tr("Prénom")}</label><input style={inp} value={stForm.prenom} onChange={e => setStForm(f => ({ ...f, prenom: e.target.value }))} /></div>
                 <div><label style={{ fontSize: 12, color: "#64748b" }}>{tr("Poste")}</label>
                   <select style={inp} value={stForm.poste} onChange={e => setStForm(f => ({ ...f, poste: e.target.value }))}>
-                    {["Ouvrier", "Chef d'atelier", "Technicien", "Contrôleur qualité", "Magasinier", "Directeur production"].map(p => <option key={p}>{p}</option>)}
+                    {["Ouvrier", "Chef d'atelier", "Technicien", "Contrôleur qualité", "Magasinier", "Directeur production"].map(p => <option key={p} value={p}>{libelle(tr, p)}</option>)}
                   </select>
                 </div>
                 <div><label style={{ fontSize: 12, color: "#64748b" }}>{tr("Téléphone")}</label><input style={inp} value={stForm.telephone} onChange={e => setStForm(f => ({ ...f, telephone: e.target.value }))} /></div>
@@ -518,7 +533,10 @@ export default function GestionProducer() {
                     {s.telephone && <div style={{ fontSize: 12, color: "#64748b" }}>📞 {s.telephone}</div>}
                     {s.salaire > 0 && <div style={{ fontSize: 12, color: "#64748b" }}>{tr("Salaire:")}{" "}{fmtMoney(s.salaire)}</div>}
                   </div>
-                  <button onClick={() => deleteStaff(s.id)} style={{ background: "none", border: "none", cursor: "pointer", color: "#dc2626", fontSize: 18 }}>🗑</button>
+                  <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
+                    <ActionsFiche url={`${BASE(tenantCode!)}/staff/${s.id}`} fiche={s} colonnes={["nom", "prenom", "poste", "telephone", "salaire"]} choix={{ poste: ["Ouvrier", "Chef d'atelier", "Technicien", "Contrôleur qualité", "Magasinier", "Directeur production"] }} couleur={COLOR} apres={() => { loadStaff(); }} />
+                    <button onClick={() => deleteStaff(s.id)} style={{ background: "none", border: "none", cursor: "pointer", color: "#dc2626", fontSize: 18 }}>🗑</button>
+                  </div>
                 </div>
               </div>
             ))}
@@ -541,7 +559,7 @@ export default function GestionProducer() {
                 <div><label style={{ fontSize: 12, color: "#64748b" }}>{tr("Contenu *")}</label><textarea style={{ ...inp, minHeight: 80, resize: "vertical" }} value={annForm.contenu} onChange={e => setAnnForm(f => ({ ...f, contenu: e.target.value }))} /></div>
                 <div><label style={{ fontSize: 12, color: "#64748b" }}>{tr("Type")}</label>
                   <select style={inp} value={annForm.type} onChange={e => setAnnForm(f => ({ ...f, type: e.target.value }))}>
-                    {["general", "recrutement", "appel_offre", "evenement"].map(t => <option key={t}>{t}</option>)}
+                    {["general", "recrutement", "appel_offre", "evenement"].map(t => <option key={t} value={t}>{libelle(tr, t)}</option>)}
                   </select>
                 </div>
               </div>
@@ -556,7 +574,8 @@ export default function GestionProducer() {
             <div key={a.id} style={{ background: "white", border: "1px solid #e2e8f0", borderRadius: 10, padding: 14, marginBottom: 10 }}>
               <div style={{ fontWeight: 600 }}>{a.titre}</div>
               <div style={{ fontSize: 13, color: "#64748b", marginTop: 4 }}>{a.contenu}</div>
-              <div style={{ fontSize: 11, color: "#94a3b8", marginTop: 6 }}>{a.type} · {fmtDate(a.created_at)}</div>
+              <div style={{ fontSize: 11, color: "#94a3b8", marginTop: 6 }}>{libelle(tr, a.type)} · {fmtDate(a.created_at)}</div>
+              <ActionsFiche url={`${BASE(tenantCode!)}/announcements/${a.id}`} fiche={a} colonnes={["titre", "contenu", "type"]} choix={{ type: ["general", "recrutement", "appel_offre", "evenement"] }} couleur={COLOR} apres={() => { loadAnnouncements(); }} supprimer="Supprimer cette annonce ?" style={{ marginTop: 10 }} />
             </div>
           ))}
         </div>

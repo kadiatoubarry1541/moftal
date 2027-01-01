@@ -1,3 +1,4 @@
+import { trHors } from "../i18n/traduction";
 import { useTraduction } from "../i18n/traduction";
 import { useState, useCallback, forwardRef, useImperativeHandle } from 'react';
 
@@ -60,7 +61,7 @@ const LivreQuartier = forwardRef<LivreQuartierHandle, Props>(function LivreQuart
       );
       const d = await r.json();
       if (d.success) setDocuments(d.documents || []);
-      else setErreur(d.message || 'Erreur.');
+      else setErreur(trHors(d.message || 'Erreur.'));
     } catch {
       setErreur(tr("Impossible de contacter le serveur."));
     } finally {
@@ -93,7 +94,7 @@ const LivreQuartier = forwardRef<LivreQuartierHandle, Props>(function LivreQuart
         setTitre(''); setDescription(''); setFichier(null); setShowAjouter(false);
         charger();
       } else {
-        alert(d.message || 'Erreur lors de l\'envoi.');
+        alert(trHors(d.message || 'Erreur lors de l\'envoi.'));
       }
     } catch {
       alert(tr("Impossible de contacter le serveur."));
@@ -111,7 +112,7 @@ const LivreQuartier = forwardRef<LivreQuartierHandle, Props>(function LivreQuart
       });
       const d = await r.json();
       if (d.success) charger();
-      else alert(d.message || 'Erreur.');
+      else alert(trHors(d.message || 'Erreur.'));
     } catch {
       alert(tr("Impossible de contacter le serveur."));
     }

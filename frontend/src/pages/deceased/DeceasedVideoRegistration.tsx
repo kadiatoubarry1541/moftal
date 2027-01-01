@@ -1,3 +1,4 @@
+import { trHors } from "../../i18n/traduction";
 import { useTraduction } from "../../i18n/traduction";
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
@@ -91,7 +92,7 @@ export function DeceasedVideoRegistration() {
     new Promise((resolve, reject) => {
       const reader = new FileReader()
       reader.onloadend = () =>
-        typeof reader.result === 'string' ? resolve(reader.result) : reject(new Error('Conversion impossible'))
+        typeof reader.result === 'string' ? resolve(reader.result) : reject(new Error(trHors('Conversion impossible')))
       reader.onerror = reject
       reader.readAsDataURL(blob)
     })
@@ -168,7 +169,7 @@ export function DeceasedVideoRegistration() {
 
         setCurrentStep('complete')
       } else {
-        alert('Erreur : ' + (result.message || 'Erreur inconnue'))
+        alert(trHors(result.message || 'Erreur inconnue'))
       }
     } catch (error) {
       console.error('Erreur enregistrement défunt:', error)

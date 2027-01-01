@@ -1,4 +1,5 @@
-﻿import { useState, useEffect } from 'react';
+﻿import { trHors } from "../i18n/traduction";
+import { useState, useEffect } from 'react';
 import { useTraduction } from "../i18n/traduction";
 import BoutonRetour from '../components/BoutonRetour';
 import { useNavigate, useSearchParams } from 'react-router-dom';
@@ -606,7 +607,7 @@ export default function AdminBadges() {
       const data = await response.json();
       
       if (response.ok) {
-        alert(data.message || 'Badge attribué avec succès !');
+        alert(trHors(data.message || 'Badge attribué avec succès !'));
         setShowAssignBadge(false);
         setSelectedUserForBadge('');
         setSelectedBadgeToAssign('');
@@ -643,14 +644,14 @@ export default function AdminBadges() {
       const data = await response.json();
 
       if (response.ok) {
-        alert(data.message || 'Logo attribué avec succès !');
+        alert(trHors(data.message || 'Logo attribué avec succès !'));
         setShowAssignLogo(false);
         setSelectedLogoForAssign(null);
         setAssignLogoNumeroH('');
         setAssignLogoNote('');
         loadLogos();
       } else {
-        alert('Erreur : ' + (data.message || 'Impossible d\'attribuer le logo'));
+        alert(trHors(data.message || 'Impossible d\'attribuer le logo'));
       }
     } catch (error) {
       console.error('Erreur:', error);
@@ -683,7 +684,7 @@ export default function AdminBadges() {
         setNewPageAdmin({ pagePath: '', pageName: '', adminNumeroH: '' });
         loadPageAdmins();
       } else {
-        alert('Erreur : ' + data.message);
+        alert(trHors(data.message || 'Erreur'));
       }
     } catch (error) {
       console.error('Erreur:', error);
@@ -712,7 +713,7 @@ export default function AdminBadges() {
         alert(tr("Chef de page retiré avec succès !"));
         loadPageAdmins();
       } else {
-        alert('Erreur : ' + data.message);
+        alert(trHors(data.message || 'Erreur'));
       }
     } catch (error) {
       console.error('Erreur:', error);

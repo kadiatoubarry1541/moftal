@@ -2,7 +2,7 @@ import express from 'express';
 import { authenticate } from '../middleware/auth.js';
 import { sequelize } from '../config/database.js';
 import { enforceGestionAccess } from '../middleware/gestionAccessGuard.js';
-import { ajouterRoutesModifier } from '../utils/routeModifier.js';
+import { ajouterRoutesModifier, ajouterRoutesSupprimer } from '../utils/routeModifier.js';
 import { ajouterRouteRapport } from '../utils/routeRapport.js';
 import { avecAccesEmployes, ajouterRoutesAccesEmployes } from '../utils/accesEmployes.js';
 import { ajouterRouteParametres } from '../utils/routeParametres.js';
@@ -115,7 +115,7 @@ router.delete('/:tenantCode/projets/:id', authenticate, verifyTenant, async (req
 // ─── COTISATIONS ──────────────────────────────────────────────────────────────
 router.get('/:tenantCode/cotisations', authenticate, verifyTenant, async (req, res) => {
   try {
-    const rows = await sequelize.query(`SELECT * FROM reseau_cotisations WHERE tenant_code=:code ORDER BY created_at DESC LIMIT 200`, { replacements: { code: req.params.tenantCode }, type: sequelize.QueryTypes.SELECT });
+    const rows = await sequelize.query(`SELECT * FROM reseau_cotisations WHERE tenant_code=:code ORDER BY created_at DESC LIMIT 2000`, { replacements: { code: req.params.tenantCode }, type: sequelize.QueryTypes.SELECT });
     res.json({ success: true, cotisations: rows });
   } catch (e) { res.status(500).json({ success: false, message: e.message }); }
 });
@@ -168,6 +168,11 @@ ajouterRoutesModifier(router, [authenticate, verifyTenant], {
   'announcements': { table: 'reseau_announcements', colonnes: ['titre', 'contenu', 'type'] },
 });
 
+
+// ── Supprimer une fiche ──
+ajouterRoutesSupprimer(router, [authenticate, verifyTenant], {
+  'cotisations': { table: 'reseau_cotisations' },
+});
 
 // ── Rapport du mois (recettes, dépenses, bénéfice) ──
 ajouterRouteRapport(router, [authenticate, verifyTenant], {

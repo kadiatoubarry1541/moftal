@@ -1,3 +1,4 @@
+import { trHors } from "../i18n/traduction";
 import { apercuFichier, photoEnregistree } from "../utils/apercuFichier";
 import { useTraduction } from "../i18n/traduction";
 import { useState, useEffect, useRef, useMemo } from "react";
@@ -211,7 +212,7 @@ export default function EditProfileModal({
     probe.preload = "metadata";
     probe.onloadedmetadata = () => {
       if (probe.duration > 5.5) {
-        setVitrineVideoError(`Cette vidéo dure ${probe.duration.toFixed(1)}s — elle doit durer 5 secondes maximum.`);
+        setVitrineVideoError(trHors("Cette vidéo dure {n}s — elle doit durer 5 secondes maximum.", { n: probe.duration.toFixed(1) }));
         URL.revokeObjectURL(url);
         return;
       }
@@ -281,7 +282,7 @@ export default function EditProfileModal({
           !formData.region?.trim() && "Région",
           !formData.ethnie?.trim() && "Ethnie",
         ].filter(Boolean);
-        if (manque.length) throw new Error(`À remplir pour recevoir votre NuméroH : ${manque.join(", ")}.`);
+        if (manque.length) throw new Error(trHors("À remplir pour recevoir votre NuméroH : {champs}.", { champs: manque.map((x) => trHors(x)).join(", ") }));
         const nouveauNumeroH = await genererNumeroH({
           dateNaissance: formData.dateNaissance!,
           paysCode: geo.paysCode,
@@ -313,7 +314,7 @@ export default function EditProfileModal({
           }),
         });
         const result = await res.json().catch(() => ({}));
-        if (!res.ok || !result.success) throw new Error(result.message || "Erreur lors de la mise à jour du profil.");
+        if (!res.ok || !result.success) throw new Error(trHors(result.message || "Erreur lors de la mise à jour du profil."));
         numeroH = result.user.numeroH;
         token = result.token;
         completedUser = result.user;
@@ -339,7 +340,7 @@ export default function EditProfileModal({
 
         if (!photoResponse.ok) {
           const photoError = await photoResponse.json().catch(() => ({}));
-          throw new Error(photoError.message || "Erreur lors de l'upload de la photo");
+          throw new Error(trHors(photoError.message || "Erreur lors de l'upload de la photo"));
         }
 
         const photoData = await photoResponse.json();
@@ -357,7 +358,7 @@ export default function EditProfileModal({
         fd.append("numeroH", numeroH);
         const r = await apiFetch("/auth/profile/vitrine-photo1", { method: "POST", headers: token ? { Authorization: `Bearer ${token}` } : {}, body: fd });
         const d = await r.json().catch(() => ({}));
-        if (!r.ok) throw new Error(d.message || "Une photo de la vitrine n'a pas pu être enregistrée. Réessayez.");
+        if (!r.ok) throw new Error(trHors(d.message || "Une photo de la vitrine n'a pas pu être enregistrée. Réessayez."));
         uploadedVitrinePhoto1Url = d.photoUrl || uploadedVitrinePhoto1Url;
       }
       if (vitrinePhoto2File) {
@@ -366,7 +367,7 @@ export default function EditProfileModal({
         fd.append("numeroH", numeroH);
         const r = await apiFetch("/auth/profile/vitrine-photo2", { method: "POST", headers: token ? { Authorization: `Bearer ${token}` } : {}, body: fd });
         const d = await r.json().catch(() => ({}));
-        if (!r.ok) throw new Error(d.message || "Une photo de la vitrine n'a pas pu être enregistrée. Réessayez.");
+        if (!r.ok) throw new Error(trHors(d.message || "Une photo de la vitrine n'a pas pu être enregistrée. Réessayez."));
         uploadedVitrinePhoto2Url = d.photoUrl || uploadedVitrinePhoto2Url;
       }
       if (vitrineVideoFile) {
@@ -375,7 +376,7 @@ export default function EditProfileModal({
         fd.append("numeroH", numeroH);
         const r = await apiFetch("/auth/profile/vitrine-video", { method: "POST", headers: token ? { Authorization: `Bearer ${token}` } : {}, body: fd });
         const d = await r.json().catch(() => ({}));
-        if (!r.ok) throw new Error(d.message || "La vidéo de la vitrine n'a pas pu être enregistrée. Réessayez.");
+        if (!r.ok) throw new Error(trHors(d.message || "La vidéo de la vitrine n'a pas pu être enregistrée. Réessayez."));
         uploadedVitrineVideoUrl = d.videoUrl || uploadedVitrineVideoUrl;
       }
 
@@ -443,8 +444,8 @@ export default function EditProfileModal({
         const data = await response.json().catch(() => ({}));
         if (!response.ok) {
           throw new Error(
-            (data && data.message) ||
-              (photoFile ? "La photo est enregistrée, mais les autres informations n'ont pas pu l'être." : "Erreur lors de la mise à jour du profil")
+            trHors((data && data.message) ||
+              (photoFile ? "La photo est enregistrée, mais les autres informations n'ont pas pu l'être." : "Erreur lors de la mise à jour du profil"))
           );
         }
         serverUser = (data && data.user) ? data.user : {};
@@ -507,14 +508,14 @@ export default function EditProfileModal({
           telephone: completedUser.tel1 ?? completedUser.telephone };
         onUpdate(profil);
         window.dispatchEvent(new Event("session-updated"));
-        setAvertissement(`${msg || "Un élément n'a pas pu être enregistré."} Vous pourrez le refaire depuis votre profil.`);
+        setAvertissement(`${trHors(msg || "Un élément n'a pas pu être enregistré.")} Vous pourrez le refaire depuis votre profil.`);
         terminer(true, completedUser.numeroH || numeroH);
         return;
       }
       if (msg.includes("Failed to fetch") || msg.includes("NetworkError") || msg.includes("Load failed")) {
         setError(tr("La connexion a été coupée pendant l'envoi. Vérifiez votre connexion internet puis réessayez."));
       } else {
-        setError(msg || "Une erreur est survenue");
+        setError(trHors(msg || "Une erreur est survenue"));
       }
       modalRef.current?.scrollTo({ top: 0, behavior: "smooth" });
     } finally {
@@ -527,7 +528,7 @@ export default function EditProfileModal({
     setError(null);
     setSuccess(nouveauNumeroH && numero
       ? `Félicitations, votre profil est à jour ! Votre NuméroH : ${numero}`
-      : "Félicitations, votre profil est à jour !");
+      : trHors("Félicitations, votre profil est à jour !"));
     modalRef.current?.scrollTo({ top: 0, behavior: "smooth" });
     // Après chaque enregistrement réussi : le message vert, puis on sort vers l'accueil
     setTimeout(() => {

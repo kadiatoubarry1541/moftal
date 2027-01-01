@@ -565,6 +565,31 @@ router.put('/:tenantCode/fees/:id/pay', authenticate, verifyTenant, async (req, 
   res.json({ success: true });
 });
 
+// Frais mal saisi : corrigé ou supprimé. Déjà payé, son montant ne change plus.
+router.put('/:tenantCode/fees/:id', authenticate, verifyTenant, async (req, res) => {
+  try {
+    const montant = Math.round(+req.body?.montant);
+    if (!(montant > 0)) return res.status(400).json({ success: false, message: 'Montant obligatoire.' });
+    const rep = { id: req.params.id, tc: req.params.tenantCode };
+    const [avant] = await sequelize.query(`SELECT montant, est_paye FROM madrasa_fees WHERE id = :id AND tenant_code = :tc`, { replacements: rep, type: sequelize.QueryTypes.SELECT });
+    if (!avant) return res.status(404).json({ success: false, message: 'Frais introuvable.' });
+    if (avant.est_paye && +avant.montant !== montant) return res.status(400).json({ success: false, message: 'Ce frais est déjà payé : son montant ne peut plus changer.' });
+    const [rows] = await sequelize.query(
+      `UPDATE madrasa_fees SET montant = :montant, type_frais = COALESCE(:type, type_frais), echeance = :ech WHERE id = :id AND tenant_code = :tc RETURNING *`,
+      { replacements: { ...rep, montant, type: req.body.type_frais || null, ech: req.body.echeance ? String(req.body.echeance).slice(0, 10) : null } }
+    );
+    res.json({ success: true, fee: rows[0] });
+  } catch (e) { res.status(500).json({ success: false, message: e.message }); }
+});
+
+router.delete('/:tenantCode/fees/:id', authenticate, verifyTenant, async (req, res) => {
+  try {
+    const [rows] = await sequelize.query(`DELETE FROM madrasa_fees WHERE id = :id AND tenant_code = :tc RETURNING id`, { replacements: { id: req.params.id, tc: req.params.tenantCode } });
+    if (!rows.length) return res.status(404).json({ success: false, message: 'Frais introuvable.' });
+    res.json({ success: true });
+  } catch (e) { res.status(500).json({ success: false, message: e.message }); }
+});
+
 // ── Membres (accès app par numeroH) ──────────────────────────────────────────
 router.get('/:tenantCode/members', authenticate, verifyTenant, async (req, res) => {
   await ensureLiensParentsMadrasa();

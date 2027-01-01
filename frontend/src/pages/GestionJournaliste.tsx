@@ -1,10 +1,12 @@
-﻿import { useState, useEffect } from "react";
+﻿import { trHors } from "../i18n/traduction";
+import { useState, useEffect } from "react";
 import { useTraduction } from "../i18n/traduction";
 import AccesRefuseGestion from "../components/AccesRefuseGestion";
 import { useParams, useNavigate } from "react-router-dom";
 import { getSessionUser } from "../utils/auth";
 import DynamicAppManifest from "../components/DynamicAppManifest";
 import { TenantLogo, MoftalMark, TenantCodeCard } from "../components/GestionBrand";
+import { libelle } from "../utils/libelles";
 import { goToMoftal } from "../utils/goToMoftal";
 import ParametreLangue from "../components/ParametreLangue";
 import ParametresEspacePro from "../components/ParametresEspacePro";
@@ -80,7 +82,7 @@ export default function GestionJournaliste() {
   useEffect(() => {
     if (!tenantCode || !tenant) return;
     if (tab === "reporters") loadReporters();
-    else if (tab === "articles") loadArticles();
+    else if (tab === "articles") { loadArticles(); loadReporters(); }
     else if (tab === "subscribers") loadSubscribers();
     else if (tab === "announcements") loadAnnouncements();
   // eslint-disable-next-line react-hooks/exhaustive-deps -- relancé seulement quand ces valeurs changent (voulu)
@@ -94,7 +96,7 @@ export default function GestionJournaliste() {
         fetch(`${BASE(tenantCode!)}/dashboard`, { headers: auth() })
       ]);
       const tData = await tRes.json();
-      if (!tData.success) { setError(tData.message || "Accès refusé"); setLoading(false); return; }
+      if (!tData.success) { setError(trHors(tData.message || "Accès refusé")); setLoading(false); return; }
       setTenant(tData.tenant);
       const dData = await dRes.json();
       if (dData.success) setDash(dData);
@@ -108,7 +110,7 @@ export default function GestionJournaliste() {
   async function loadAnnouncements() { const r = await fetch(`${BASE(tenantCode!)}/announcements`, { headers: auth() }); const d = await r.json(); if (d.success) setAnnouncements(d.announcements); }
 
   async function addReporter() {
-    if (!rForm.nom.trim()) return;
+    if (!rForm.nom.trim()) { alert(tr("Remplissez le nom.")); return; }
     setSaving(true);
     if (!(await envoyerGestion(`${BASE(tenantCode!)}/reporters`, { method: "POST", headers: auth(), body: JSON.stringify(rForm) }))) { setSaving(false); return; }
     setSaving(false); setShowAddReporter(false);
@@ -122,7 +124,7 @@ export default function GestionJournaliste() {
   }
 
   async function addArticle() {
-    if (!aForm.titre.trim()) return;
+    if (!aForm.titre.trim()) { alert(tr("Remplissez le titre.")); return; }
     setSaving(true);
     const sel = reporters.find((r) => String(r.id) === aForm.reporter_id);
     const payload = { ...aForm, reporter_nom: sel ? `${sel.nom} ${sel.prenom||""}`.trim() : aForm.reporter_nom };
@@ -142,7 +144,7 @@ export default function GestionJournaliste() {
   }
 
   async function addSubscriber() {
-    if (!sForm.nom.trim()) return;
+    if (!sForm.nom.trim()) { alert(tr("Remplissez le nom.")); return; }
     setSaving(true);
     if (!(await envoyerGestion(`${BASE(tenantCode!)}/subscribers`, { method: "POST", headers: auth(), body: JSON.stringify(sForm) }))) { setSaving(false); return; }
     setSaving(false); setShowAddSub(false);
@@ -156,7 +158,7 @@ export default function GestionJournaliste() {
   }
 
   async function addAnn() {
-    if (!annForm.titre.trim() || !annForm.contenu.trim()) return;
+    if (!annForm.titre.trim() || !annForm.contenu.trim()) { alert(tr("Remplissez le titre et le contenu.")); return; }
     setSaving(true);
     if (!(await envoyerGestion(`${BASE(tenantCode!)}/announcements`, { method: "POST", headers: auth(), body: JSON.stringify(annForm) }))) { setSaving(false); return; }
     setSaving(false); setShowAddAnn(false);
@@ -360,7 +362,7 @@ export default function GestionJournaliste() {
                   <div style={{ flex: "1 1 150px" }}>
                     <div style={{ fontWeight: 700, color: "#0f172a", fontSize: 14 }}>{r.nom} {r.prenom}</div>
                     <div style={{ fontSize: 12, color: "#64748b", marginTop: 2 }}>
-                      <span style={{ padding: "1px 8px", background: RED_BG, color: RED, borderRadius: 12, fontSize: 11, fontWeight: 600, marginRight: 6 }}>{r.role}</span>
+                      <span style={{ padding: "1px 8px", background: RED_BG, color: RED, borderRadius: 12, fontSize: 11, fontWeight: 600, marginRight: 6 }}>{libelle(tr, r.role)}</span>
                       {r.specialite} {r.telephone ? `· ${r.telephone}` : ""}
                     </div>
                   </div>
@@ -432,7 +434,7 @@ export default function GestionJournaliste() {
                     </div>
                     <div style={{ fontSize: 12, color: "#64748b", marginBottom: 6 }}>
                       <span style={{ padding: "1px 8px", background: RED_BG, color: RED, borderRadius: 12, fontSize: 11, fontWeight: 600, marginRight: 6 }}>{tr(a.categorie || "")}</span>
-                      {a.reporter_nom || "Journaliste non précisé"} · {fmtDate(a.date_pub)}
+                      {a.reporter_nom || trHors("Journaliste non précisé")} · {fmtDate(a.date_pub)}
                     </div>
                     {a.contenu && <div style={{ fontSize: 13, color: "#374151", lineHeight: 1.5, maxHeight: 60, overflow: "hidden" }}>{a.contenu}</div>}
                   </div>
@@ -481,7 +483,7 @@ export default function GestionJournaliste() {
                       {s.telephone} {s.email ? `· ${s.email}` : ""}
                     </div>
                   </div>
-                  <span style={{ padding: "2px 10px", background: RED_BG, color: RED, borderRadius: 20, fontSize: 11, fontWeight: 600 }}>{s.type_abo}</span>
+                  <span style={{ padding: "2px 10px", background: RED_BG, color: RED, borderRadius: 20, fontSize: 11, fontWeight: 600 }}>{libelle(tr, s.type_abo)}</span>
                   {peutGerer && <button onClick={() => setEdition({ titre: "Modifier", url: `${BASE(tenantCode!)}/subscribers/${s.id}`, item: s, colonnes: ["nom", "telephone", "email", "type_abo"], onSaved: () => { loadSubscribers(); loadAll(); } })} style={{ background: "none", border: "1px solid #e2e8f0", borderRadius: 6, padding: "3px 8px", cursor: "pointer", fontSize: 12, color: "#475569", marginRight: 6 }}>{tr("✏️ Modifier")}</button>}
                   {peutGerer && <button onClick={() => deleteSubscriber(s.id)} style={{ background: "#fee2e2", color: "#dc2626", border: "none", borderRadius: 6, padding: "5px 10px", cursor: "pointer", fontSize: 12, fontWeight: 600 }}>{tr("Retirer")}</button>}
                 </div>
@@ -527,7 +529,7 @@ export default function GestionJournaliste() {
                       <div style={{ fontSize: 11, color: "#94a3b8", marginTop: 2 }}>{fmtDate(a.created_at)}</div>
                     </div>
                     <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
-                      <span style={{ padding: "2px 10px", background: RED_BG, color: RED, borderRadius: 20, fontSize: 11, fontWeight: 600 }}>{a.type}</span>
+                      <span style={{ padding: "2px 10px", background: RED_BG, color: RED, borderRadius: 20, fontSize: 11, fontWeight: 600 }}>{libelle(tr, a.type)}</span>
                       {peutGerer && <button onClick={() => setEdition({ titre: "Modifier", url: `${BASE(tenantCode!)}/announcements/${a.id}`, item: a, colonnes: ["titre", "contenu", "type"], onSaved: () => { loadAnnouncements(); loadAll(); } })} style={{ background: "none", border: "1px solid #e2e8f0", borderRadius: 6, padding: "3px 8px", cursor: "pointer", fontSize: 12, color: "#475569", marginRight: 6 }}>{tr("✏️ Modifier")}</button>}
                       {peutGerer && <button onClick={() => deleteAnn(a.id)} style={{ background: "#fee2e2", color: "#dc2626", border: "none", borderRadius: 6, padding: "4px 10px", cursor: "pointer", fontSize: 12 }}>{tr("Suppr.")}</button>}
                     </div>

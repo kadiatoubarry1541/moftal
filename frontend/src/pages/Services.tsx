@@ -1,3 +1,4 @@
+import { trHors } from "../i18n/traduction";
 import { Navigate, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import { BoutonAide } from '../components/AideMoftal'
 import { lazy, Suspense, useEffect, useMemo, useState, type ComponentType, type LazyExoticComponent } from 'react'
@@ -12,6 +13,7 @@ import { libelleDistance } from '../utils/distance'
 import { avecLibellesServices } from '../utils/libellesServices'
 import { GESTION_VITRINE_PATHS } from '../utils/gestionVitrines'
 import LogoEtablissement from '../components/LogoEtablissement'
+import BoutonEcrirePro from '../components/BoutonEcrirePro'
 import ErreurChargement from '../components/ErreurChargement'
 import { SalesIcon } from '../components/icons/SalesIcon'
 import { ServicesIntegreContext } from '../components/ServicesIntegre'
@@ -52,6 +54,8 @@ interface Categorie {
   Page: LazyExoticComponent<ComponentType> | ComponentType
   /** Page qui a sa propre recherche (Échange) : pas de recherche ni « Autour de moi » de Services */
   rechercheDansLaPage?: boolean
+  /** Page réservée aux membres : le visiteur sans compte voit la liste des établissements */
+  membres?: boolean
 }
 
 // Les 18 secteurs de Services, plus Mairie et ONG (venus de la liste des professionnels)
@@ -59,16 +63,16 @@ interface Categorie {
 // Échanges, Santé, Transport, puis Éducation. Les favoris de chacun passent devant.
 const CATEGORIES: Categorie[] = [
   { id: 'echange', emoji: '🔄', cle: 'nav.echanges', types: [], Page: Echange, rechercheDansLaPage: true },
-  { id: 'sante', emoji: '🏥', cle: 'services.cat_sante', types: ['clinic', 'health_worker'], Page: Sante },
+  { id: 'sante', emoji: '🏥', cle: 'services.cat_sante', types: ['clinic', 'health_worker'], Page: Sante, membres: true },
   { id: 'transport', emoji: '🚌', cle: 'services.cat_transport', types: ['transport'], Page: Transport },
-  { id: 'education', emoji: '🎓', cle: 'services.cat_education', types: ['school', 'madrasa'], Page: Education },
-  { id: 'securite', emoji: '🛡️', cle: 'services.cat_securite', types: ['security_agency'], Page: Securite },
+  { id: 'education', emoji: '🎓', cle: 'services.cat_education', types: ['school', 'madrasa'], Page: Education, membres: true },
+  { id: 'securite', emoji: '🛡️', cle: 'services.cat_securite', types: ['security_agency'], Page: Securite, membres: true },
   { id: 'juridique', emoji: '⚖️', cle: 'services.cat_juridique', types: ['lawyer', 'legal_advisor'], Page: Juridique },
   { id: 'immobilier', emoji: '🏠', cle: 'services.cat_immobilier', types: ['broker'], Page: Immobilier },
   { id: 'commerce', emoji: '🏪', cle: 'services.cat_commerce', types: ['commerce'], Page: Commerce },
   { id: 'entreprise', emoji: '🏢', cle: 'services.cat_entreprise', types: ['enterprise'], Page: Entreprise },
   { id: 'journalistes', emoji: '📰', cle: 'services.cat_journalistes', types: ['journalist'], Page: Journalistes },
-  { id: 'science', emoji: '🔬', cle: 'services.cat_science', types: ['scientist'], Page: Science },
+  { id: 'science', emoji: '🔬', cle: 'services.cat_science', types: ['scientist'], Page: Science, membres: true },
   { id: 'fournisseurs', emoji: '🚚', cle: 'services.cat_fournisseurs', types: ['supplier'], Page: Fournisseurs },
   { id: 'restaurants', emoji: '🍽️', cle: 'services.cat_restaurant', types: ['restaurant'], Page: Restaurants },
   { id: 'beaute', emoji: '💈', cle: 'services.cat_beaute', types: ['beauty'], Page: Beaute },
@@ -140,12 +144,12 @@ type EtatAutour =
 /** Position du visiteur, demandée seulement quand il touche « Autour de moi ». */
 function maPosition(): Promise<{ lat: number; lng: number }> {
   return new Promise((resolve, reject) => {
-    if (!navigator.geolocation) { reject(new Error('Votre appareil ne donne pas sa position.')); return }
+    if (!navigator.geolocation) { reject(new Error(trHors('Votre appareil ne donne pas sa position.'))); return }
     navigator.geolocation.getCurrentPosition(
       (p) => resolve({ lat: p.coords.latitude, lng: p.coords.longitude }),
       (e) => reject(new Error(e.code === 1
-        ? 'Localisation refusée. Autorisez-la dans les réglages du navigateur pour voir ce qui est autour de vous.'
-        : 'Position introuvable pour le moment. Sortez à découvert ou réessayez.')),
+        ? trHors('Localisation refusée. Autorisez-la dans les réglages du navigateur pour voir ce qui est autour de vous.')
+        : trHors('Position introuvable pour le moment. Sortez à découvert ou réessayez.'))),
       { enableHighAccuracy: true, timeout: 15000, maximumAge: 60000 }
     )
   })
@@ -187,7 +191,8 @@ export default function Services({ espace = 'services' }: { espace?: Espace }) {
 
   const mairieDeMaVille = categorie?.id === 'mairie' && !!ville
   // Sans recherche ni « Autour de moi », un secteur montre sa propre page
-  const modeListe = !categorie?.rechercheDansLaPage && (!categorie || !!recherche || !!autour || mairieDeMaVille)
+  const visiteur = !getSessionUser()
+  const modeListe = !categorie?.rechercheDansLaPage && (!categorie || (visiteur && !!categorie.membres) || !!recherche || !!autour || mairieDeMaVille)
 
   // Favoris lus sur le serveur ; ceux qu'un ancien téléphone gardait y sont
   // enregistrés une fois, puis oubliés du téléphone.
@@ -201,7 +206,7 @@ export default function Services({ espace = 'services' }: { espace?: Espace }) {
     ;(async () => {
       const r = await api.lireFavorisServices().catch(() => ({ success: false, message: 'Connexion coupée : favoris indisponibles.' }) as Awaited<ReturnType<typeof api.lireFavorisServices>>)
       if (annule) return
-      if (!r.success) { setErreurFavoris(r.message || 'Favoris indisponibles.'); return }
+      if (!r.success) { setErreurFavoris(trHors(r.message || 'Favoris indisponibles.')); return }
       if (r.favoris) {
         setFavoriteIds(r.favoris)
         oublierAnciensFavoris(user.numeroH)
@@ -220,7 +225,7 @@ export default function Services({ espace = 'services' }: { espace?: Espace }) {
   // message s'affiche (jamais un faux succès gardé seulement dans le téléphone)
   const toggleFavorite = async (id: string) => {
     if (!localStorage.getItem('token')) {
-      setErreurFavoris('Connectez-vous pour enregistrer vos favoris.')
+      setErreurFavoris(trHors('Connectez-vous pour enregistrer vos favoris.'))
       return
     }
     // Seuls les secteurs de Services restent en favoris
@@ -235,7 +240,7 @@ export default function Services({ espace = 'services' }: { espace?: Espace }) {
     const r = await api.enregistrerFavorisServices(apres)
     if (!r.success) {
       setFavoriteIds(ancien)
-      setErreurFavoris(r.message || "Vos favoris n'ont pas pu être enregistrés.")
+      setErreurFavoris(trHors(r.message || "Vos favoris n'ont pas pu être enregistrés."))
     }
   }
 
@@ -311,10 +316,10 @@ export default function Services({ espace = 'services' }: { espace?: Espace }) {
       if (categorie && categorie.types.length === 1) params.set('type', categorie.types[0])
       const res = await fetch(`${API_BASE}/api/professionals/autour?${params}`)
       const data = await res.json().catch(() => ({}))
-      if (!res.ok || !data.success) throw new Error(data.message || 'Recherche impossible pour le moment. Réessayez.')
+      if (!res.ok || !data.success) throw new Error(trHors(data.message || 'Recherche impossible pour le moment. Réessayez.'))
       setAutour({ etape: 'ok', lat, lng, rayonKm: data.rayonKm, accounts: (data.accounts || []).map(avecLibellesServices) })
     } catch (e) {
-      setAutour({ etape: 'erreur', message: e instanceof Error && e.message !== 'Failed to fetch' ? e.message : 'Connexion impossible. Vérifiez votre internet et réessayez.' })
+      setAutour({ etape: 'erreur', message: e instanceof Error && e.message !== 'Failed to fetch' ? e.message : trHors('Connexion impossible. Vérifiez votre internet et réessayez.') })
     }
   }
 
@@ -624,6 +629,7 @@ export default function Services({ espace = 'services' }: { espace?: Espace }) {
                         >
                           📅 {tr('Prendre rendez-vous')}
                         </button>
+                        <BoutonEcrirePro id={pro.id} nom={pro.name} icone className="flex-shrink-0 min-h-[40px] w-11" />
                         {/* Urgences seulement : le serveur n'envoie le numéro que pour elles */}
                         {pro.phone && (
                           <a href={`tel:${pro.phone}`} aria-label={tr('Appeler')} className="flex-shrink-0 min-h-[40px] w-11 flex items-center justify-center bg-green-600 hover:bg-green-700 text-white rounded-xl">

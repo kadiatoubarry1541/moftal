@@ -1,3 +1,4 @@
+import { trHors } from "../i18n/traduction";
 import { useState } from "react";
 import { config } from "../config/api";
 import { lienAppGestion, copierTexte } from "../utils/lienAppGestion";
@@ -26,14 +27,14 @@ export default function BoutonLienAppGestion({ accountId, type, tenantCode, clas
           method: "POST", headers: { Authorization: `Bearer ${localStorage.getItem("token") || ""}` },
         });
         const d = await r.json().catch(() => ({}));
-        if (!r.ok || !d.tenantCode) { setErreur(d.message || "Impossible de préparer l'application."); setEtat(""); return; }
+        if (!r.ok || !d.tenantCode) { setErreur(trHors(d.message || "Impossible de préparer l'application.")); setEtat(""); return; }
         code = d.tenantCode;
       }
       await copierTexte(lienAppGestion(type, code));
       setEtat("copie");
       setTimeout(() => setEtat(""), 2500);
     } catch {
-      setErreur("Erreur de connexion. Vérifiez internet puis réessayez.");
+      setErreur(trHors("Erreur de connexion. Vérifiez internet puis réessayez."));
       setEtat("");
     }
   };

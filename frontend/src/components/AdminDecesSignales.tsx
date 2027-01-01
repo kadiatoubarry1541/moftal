@@ -1,3 +1,4 @@
+import { trHors } from "../i18n/traduction";
 import { useTraduction } from "../i18n/traduction";
 import { useCallback, useEffect, useState } from "react";
 import { config } from "../config/api";
@@ -42,9 +43,9 @@ export default function AdminDecesSignales() {
       const r = await fetch(`${config.API_BASE_URL}/family-tree/signalements-deces?status=${f}`, { headers: entetes() });
       const d = await r.json().catch(() => ({}));
       if (r.ok && d.success) setListe(d.signalements || []);
-      else { setListe([]); setMessage(d.message || "Impossible de charger les signalements."); }
+      else { setListe([]); setMessage(trHors(d.message || "Impossible de charger les signalements.")); }
     } catch {
-      setMessage("Erreur de connexion.");
+      setMessage(trHors("Erreur de connexion."));
     } finally {
       setChargement(false);
     }
@@ -73,7 +74,7 @@ export default function AdminDecesSignales() {
       setMessage(r.ok && d.success ? `✅ ${d.message}` : `❌ ${d.message || tr("Erreur : rien n'a été enregistré.")}`);
       if (r.ok && d.success) await charger(filtre);
     } catch {
-      setMessage("❌ Erreur de connexion : rien n'a été enregistré.");
+      setMessage(trHors("❌ Erreur de connexion : rien n'a été enregistré."));
     } finally {
       setEnCours(null);
     }

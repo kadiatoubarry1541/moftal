@@ -1,4 +1,5 @@
-﻿import { useState, useEffect } from "react";
+﻿import { trHors } from "../i18n/traduction";
+import { useState, useEffect } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { config } from "../config/api";
 import ProPublicationsWidget from "../components/ProPublicationsWidget";
@@ -37,9 +38,9 @@ export default function NgoVitrine() {
       fetch(`${API}/api/pro-public/ngo/${code}/data`).then(r => r.json()),
     ]).then(([t, d]) => {
       if (t.success) setNgo(t.tenant);
-      else setError(t.message || "ONG introuvable");
+      else setError(trHors(t.message || "ONG introuvable"));
       if (d.success) setData(d);
-    }).catch(() => setError("Impossible de charger l'ONG."))
+    }).catch(() => setError(trHors("Impossible de charger l'ONG.")))
       .finally(() => setLoading(false));
   }, [tenantCode]);
 
@@ -215,7 +216,7 @@ export default function NgoVitrine() {
           <p style={{ fontSize: 15, color: "#334155", lineHeight: 1.7, marginBottom: 32 }}>
             {tr("Ensemble, nous pouvons changer des vies. Contactez-nous pour devenir membre, bénévole ou partenaire de notre organisation.")}
           </p>
-          <EcrireAuSite tenantCode={tenantCode!} nomEtablissement={ngo.name} couleur={ROSE} objet={"Demande pour rejoindre l'ONG"}
+          <EcrireAuSite tenantCode={tenantCode!} nomEtablissement={ngo.name} couleur={ROSE} objet={trHors("Demande pour rejoindre l'ONG")}
                 messageInitial={"Bonjour, je souhaite rejoindre votre ONG et m'engager pour la cause."}
                 style={{ background: ROSE, color: "white", border: "none", borderRadius: 12, padding: "14px 36px", fontWeight: 700, fontSize: 15, cursor: "pointer" }}>
                 {tr("✉️ Nous écrire")}

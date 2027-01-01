@@ -1,3 +1,4 @@
+import { trHors } from "../i18n/traduction";
 import { useTraduction } from "../i18n/traduction";
 import { useCallback, useEffect, useState } from "react";
 import { config } from "../config/api";
@@ -32,9 +33,9 @@ export default function AdminResponsables() {
       const r = await fetch(`${config.API_BASE_URL}/responsables/admin?statut=${statut}`, { headers: entetes() });
       const d = await r.json();
       if (d.success) setDemandes(d.demandes || []);
-      else setMessage(d.message || "Erreur.");
+      else setMessage(trHors(d.message || "Erreur."));
     } catch {
-      setMessage("Le serveur ne répond pas.");
+      setMessage(trHors("Le serveur ne répond pas."));
     } finally { setChargement(false); }
   }, [statut]);
 
@@ -53,10 +54,10 @@ export default function AdminResponsables() {
         method: "POST", headers: entetes(), body: JSON.stringify({ motif }),
       });
       const res = await r.json().catch((): null => null);
-      setMessage(res?.message || (r.ok ? "Fait." : "Erreur."));
+      setMessage(trHors(res?.message || (r.ok ? "Fait." : "Erreur.")));
       if (res?.success) await charger();
     } catch {
-      setMessage("Connexion coupée : rien n'a été enregistré.");
+      setMessage(trHors("Connexion coupée : rien n'a été enregistré."));
     } finally { setEnCours(null); }
   };
 

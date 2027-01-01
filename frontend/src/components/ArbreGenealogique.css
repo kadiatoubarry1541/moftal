@@ -1,6 +1,6 @@
 ﻿/* Styles pour l'Arbre Généalogique */
 .arbre-genealogique {
-  /* Pas de marge en haut : le rectangle bleu se colle à la barre du haut */
+  /* Pas de marge en haut : la carte de l'arbre se colle à la barre du haut */
   padding: 0 20px 20px;
   max-width: 1200px;
   margin: 0 auto;
@@ -11,11 +11,12 @@
   text-align: center;
 }
 
-/* Rectangle bleu : titre + nombre de membres + Ajouter, puis les boutons */
+/* Carte de l'arbre, aux couleurs du logo (blanc, vert #22a722) :
+   titre + nombre de membres + Ajouter, puis les boutons */
 .tree-progress {
   padding: 8px 10px;
-  background-color: #E0F2FE;
-  border: 1px solid #0284C7;
+  background-color: #ffffff;
+  border: 1.5px solid #22a722;
   border-radius: 10px;
   display: flex;
   flex-direction: column;
@@ -31,7 +32,7 @@
 }
 
 .tree-progress-titre {
-  color: #2c5530;
+  color: #111827;
   font-weight: 700;
   font-size: 1rem;
   display: inline-flex;
@@ -51,7 +52,7 @@
   align-items: center;
   gap: 8px;
   white-space: nowrap;
-  color: #0C4A6E;
+  color: #111827;
   font-size: 0.95rem;
 }
 
@@ -59,7 +60,7 @@
   padding: 0;
   border: none;
   background: none;
-  color: #0C4A6E;
+  color: #111827;
   font-size: 0.95rem;
   font-weight: 700;
   cursor: pointer;
@@ -74,7 +75,7 @@
   line-height: 1.4;
   border: none;
   border-radius: 999px;
-  background: #0284C7;
+  background: #1a7f1a;
   color: white;
   font-size: 0.75rem;
   font-weight: 700;
@@ -82,21 +83,24 @@
 }
 
 .tree-progress-ajouter:active {
-  background: #0369A1;
+  background: #146414;
 }
 
-/* Accueil : le titre à gauche, « Voir plus » à droite */
-.tree-progress-ligne-accueil {
-  justify-content: space-between;
-  flex-wrap: nowrap;
-}
-
-.tree-progress-ligne-accueil .tree-progress-titre {
+/* Accueil : « 200 membres » puis « Voir plus », au milieu, entre la carte et l'arbre */
+.arbre-voir-plus {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin: 6px 0;
+  color: #111827;
+  font-size: 0.9rem;
+  font-weight: 700;
   white-space: nowrap;
-  font-size: clamp(0.85rem, 4.2vw, 1rem);
 }
 
-/* Accueil : les 4 boutons sur une seule ligne, le dessin et le mot côte à côte */
+/* Accueil : les 4 boutons ont le même style que la barre des 6 boutons du bas —
+   dessin au-dessus, nom en noir dessous, sans fond ni bord : posés sur la carte */
 .tree-progress .view-controls-accueil {
   flex-wrap: nowrap;
 }
@@ -105,9 +109,41 @@
   flex: 1 1 0;
   min-width: 0;
   max-width: none;
-  padding: 4px 2px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  padding: 5px 2px;
+  border: none;
+  background: transparent;
+  border-radius: 14px;
+  color: #111827;
+  font-weight: 600;
+  line-height: 1.2;
   white-space: nowrap;
-  font-size: clamp(0.66rem, 3.1vw, 0.78rem);
+  font-size: clamp(0.66rem, 3.1vw, 0.75rem);
+}
+
+.tree-progress .view-controls-accueil .view-btn:hover {
+  transform: none;
+  box-shadow: none;
+  background: #f9fafb;
+}
+
+.tree-progress .view-controls-accueil .view-btn:active {
+  transform: scale(0.95);
+}
+
+.view-btn-dessin {
+  font-size: 1.5rem;
+  line-height: 1;
+}
+
+/* Écran court : dessin et nom côte à côte, pour laisser l'arbre visible */
+@media (max-height: 735px) {
+  .tree-progress .view-controls-accueil .view-btn { flex-direction: row; gap: 4px; }
+  .view-btn-dessin { font-size: 1.15em; }
 }
 
 .tree-progress-voir-plus {
@@ -116,7 +152,7 @@
   line-height: 1.4;
   border: none;
   border-radius: 999px;
-  background: #0284C7;
+  background: #1a7f1a;
   color: white;
   font-size: 0.8rem;
   font-weight: 700;
@@ -125,18 +161,7 @@
 }
 
 .tree-progress-voir-plus:active {
-  background: #0369A1;
-}
-
-/* Inspir garde sa couleur orange, Récit son brun de parchemin */
-.view-btn.view-btn-inspir {
-  border-color: #f59e0b;
-  color: #c2410c;
-}
-
-.view-btn.view-btn-recit {
-  border-color: #b45309;
-  color: #92400e;
+  background: #146414;
 }
 
 .tree-progress .view-controls {
@@ -348,14 +373,14 @@
 /* Accueil : pas de vide sous l'arbre, l'annonce se place au milieu de la place libre */
 .arbre-genealogique-accueil { padding-bottom: 0; }
 
-/* Très petit téléphone : le titre et « Voir plus » ne se touchent pas */
+/* Très petit téléphone : tout reste sur sa ligne */
 @media (max-width: 349px) {
   .arbre-genealogique-accueil .tree-progress-titre { font-size: 0.75rem; }
   .arbre-genealogique-accueil .tree-progress-voir-plus { font-size: 0.7rem; padding: 3px 8px; }
   .arbre-genealogique-accueil .view-controls-accueil .view-btn { font-size: 0.6rem; letter-spacing: -0.02em; }
 }
 
-/* Accueil sur ordinateur : toute la largeur de l'écran, et le rectangle bleu sur une
+/* Accueil sur ordinateur : toute la largeur de l'écran, et la carte de l'arbre sur une
    seule ligne — la place gagnée en hauteur va à l'arbre. */
 @media (min-width: 1024px) {
   .arbre-genealogique-accueil {
@@ -374,10 +399,6 @@
     padding: 8px 14px;
   }
 
-  .arbre-genealogique-accueil .tree-progress-ligne-accueil {
-    display: contents;
-  }
-
   .arbre-genealogique-accueil .tree-progress-titre {
     font-size: 1.1rem;
   }
@@ -387,23 +408,13 @@
   }
 
   .arbre-genealogique-accueil .view-controls-accueil .view-btn {
+    flex-direction: row;
+    gap: 8px;
     padding: 6px 8px;
     font-size: 0.9rem;
   }
 
-  .arbre-genealogique-accueil .tree-progress-voir-plus {
-    order: 1;
-    font-size: 0.9rem;
-  }
-
-  /* Le bouton Zoom se pose au-dessus de l'arbre, à droite, sans prendre une ligne */
-  .arbre-genealogique-accueil .arbre-zoom {
-    height: 0;
-    margin: 0;
-    z-index: 5;
-    align-items: flex-start;
-    top: 6px;
-  }
+  .arbre-genealogique-accueil .view-btn-dessin { font-size: 1.3em; }
 }
 
 .tree-svg {
@@ -424,7 +435,7 @@
 }
 
 .tree-svg .current-user {
-  filter: drop-shadow(0 6px 16px rgba(102, 126, 234, 0.4));
+  filter: drop-shadow(0 2px 5px rgba(102, 126, 234, 0.4));
 }
 
 .tree-svg line {

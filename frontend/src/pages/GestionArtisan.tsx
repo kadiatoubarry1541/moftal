@@ -1,10 +1,13 @@
-﻿import { useState, useEffect } from "react";
+﻿import { trHors } from "../i18n/traduction";
+import { useState, useEffect } from "react";
 import { useTraduction } from "../i18n/traduction";
 import AccesRefuseGestion from "../components/AccesRefuseGestion";
 import { useParams, useNavigate } from "react-router-dom";
 import { getSessionUser } from "../utils/auth";
 import DynamicAppManifest from "../components/DynamicAppManifest";
 import { TenantLogo, MoftalMark, TenantCodeCard } from "../components/GestionBrand";
+import ActionsFiche from "../components/ActionsFiche";
+import { libelle } from "../utils/libelles";
 import { goToMoftal } from "../utils/goToMoftal";
 import ParametreLangue from "../components/ParametreLangue";
 import ParametresEspacePro from "../components/ParametresEspacePro";
@@ -20,6 +23,7 @@ import CarreauPhoto from "../components/CarreauPhoto";
 import MediasArticle from "../components/MediasArticle";
 import type { EtablissementGestion, ReponseServeur } from "../types/pro";
 import type { ArtisanAnnouncement, ArtisanClient, ArtisanIntervention, ArtisanService, TableauArtisan } from "../types/gestion-artisan";
+import { ParPage } from "../components/ParPage";
 
 const BASE = (code: string) => `/api/artisan-mgmt/${code}`;
 const auth = () => ({ Authorization: `Bearer ${localStorage.getItem("token")}`, "Content-Type": "application/json" });
@@ -102,6 +106,12 @@ export default function GestionArtisan() {
   // eslint-disable-next-line react-hooks/exhaustive-deps -- relancé seulement quand ces valeurs changent (voulu)
   }, [tab, tenantCode, loading, filterStatut]);
 
+  // Chiffres du tableau de bord, sans recharger toute la page
+  async function loadDash() {
+    const d = await fetch(`${BASE(tenantCode!)}/dashboard`, { headers: auth() }).then(r => r.json()).catch((): null => null);
+    if (d?.success) setDash(d);
+  }
+
   async function loadAll() {
     setLoading(true);
     try {
@@ -110,7 +120,7 @@ export default function GestionArtisan() {
         fetch(`${b(tenantCode!)}/dashboard`, { headers: auth() }),
       ]);
       const info = await infoRes.json();
-      if (!info.success) { setError(info.message || "Accès refusé"); setLoading(false); return; }
+      if (!info.success) { setError(trHors(info.message || "Accès refusé")); setLoading(false); return; }
       setTenant(info.tenant);
       const d = await dashRes.json();
       if (d.success) setDash(d);
@@ -147,7 +157,7 @@ export default function GestionArtisan() {
     if (!intForm.titre) return alert(tr("Titre requis"));
     const d = await poster(`${b(tenantCode!)}/interventions`, intForm);
     if (d.success) { setShowAddInt(false); setIntForm({ client_id: "", service_id: "", titre: "", description: "", adresse: "", date_debut: "", cout_estime: "", priorite: "normale", notes: "" }); loadInterventions(); loadAll(); }
-    else alert(d.message || "Erreur : rien n'a été enregistré.");
+    else alert(trHors(d.message || "Erreur : rien n'a été enregistré."));
   }
 
   async function patchIntervention(id: number, statut: string, cout_reel?: string) {
@@ -160,7 +170,7 @@ export default function GestionArtisan() {
   async function terminerIntervention(id: number) {
     // Pré-rempli avec le coût estimé : l'artisan n'a qu'à confirmer ou corriger.
     const estime = interventions.find(i => i.id === id)?.cout_estime;
-    const cout = prompt("Coût réel de l'intervention (GNF) :", String(estime ?? 0));
+    const cout = prompt(trHors("Coût réel de l'intervention (GNF) :"), String(estime ?? 0));
     if (cout === null) return;
     await patchIntervention(id, "terminee", cout);
   }
@@ -169,7 +179,7 @@ export default function GestionArtisan() {
     if (!svcForm.nom) return alert(tr("Nom requis"));
     const d = await poster(`${b(tenantCode!)}/services`, svcForm);
     if (d.success) { setShowAddSvc(false); setSvcForm({ nom: "", categorie: "Plomberie", prix_base: "", description: "", zone_intervention: "" }); loadServices(); }
-    else alert(d.message || "Erreur : rien n'a été enregistré.");
+    else alert(trHors(d.message || "Erreur : rien n'a été enregistré."));
   }
 
   async function deleteService(id: number) {
@@ -182,14 +192,14 @@ export default function GestionArtisan() {
     if (!cliForm.nom) return alert(tr("Nom requis"));
     const d = await poster(`${b(tenantCode!)}/clients`, cliForm);
     if (d.success) { setShowAddCli(false); setCliForm({ nom: "", telephone: "", adresse: "", email: "" }); loadClients(); }
-    else alert(d.message || "Erreur : rien n'a été enregistré.");
+    else alert(trHors(d.message || "Erreur : rien n'a été enregistré."));
   }
 
   async function saveAnn() {
     if (!annForm.titre || !annForm.contenu) return alert(tr("Titre et contenu requis"));
     const d = await poster(`${b(tenantCode!)}/announcements`, annForm);
     if (d.success) { setShowAddAnn(false); setAnnForm({ titre: "", contenu: "", type: "general" }); loadAnnouncements(); }
-    else alert(d.message || "Erreur : rien n'a été enregistré.");
+    else alert(trHors(d.message || "Erreur : rien n'a été enregistré."));
   }
 
   if (loading) return (
@@ -311,7 +321,7 @@ export default function GestionArtisan() {
                 <div><label style={{ fontSize: 12, color: "#64748b" }}>{tr("Titre *")}</label><input style={inp} value={intForm.titre} onChange={e => setIntForm(f => ({ ...f, titre: e.target.value }))} placeholder={tr("Ex: Réparation fuite")} /></div>
                 <div><label style={{ fontSize: 12, color: "#64748b" }}>{tr("Priorité")}</label>
                   <select style={inp} value={intForm.priorite} onChange={e => setIntForm(f => ({ ...f, priorite: e.target.value }))}>
-                    {["urgente", "haute", "normale", "basse"].map(p => <option key={p}>{p}</option>)}
+                    {["urgente", "haute", "normale", "basse"].map(p => <option key={p} value={p}>{libelle(tr, p)}</option>)}
                   </select>
                 </div>
                 <div><label style={{ fontSize: 12, color: "#64748b" }}>{tr("Client")}</label>
@@ -338,7 +348,7 @@ export default function GestionArtisan() {
             </div>
           )}
           {interventions.length === 0 && <p style={{ color: "#94a3b8", fontStyle: "italic" }}>{tr("Aucune intervention.")}</p>}
-          {filtrer(interventions, recherche).map(int => {
+          <ParPage lignes={filtrer(interventions, recherche)}>{int => {
             const st = STATUT_INT[int.statut] || STATUT_INT.en_attente;
             const pr = PRIORITE[int.priorite] || PRIORITE.normale;
             return (
@@ -366,6 +376,7 @@ export default function GestionArtisan() {
                     })} style={{ fontSize: 11, border: "1px solid #e2e8f0", background: "#f8fafc", borderRadius: 6, padding: "3px 8px", cursor: "pointer", fontWeight: 600 }}>🖨 {int.statut === "terminee" ? tr("Facture") : tr("Devis")}</button>
                   </div>
                 </div>
+                <ActionsFiche url={`${BASE(tenantCode!)}/interventions/${int.id}`} fiche={int} colonnes={["titre", "description", "adresse", "date_debut", "cout_estime", "cout_reel", "priorite", "notes"]} choix={{ priorite: ["urgente", "haute", "normale", "basse"] }} couleur={COLOR} apres={() => { loadInterventions(); loadDash(); }} style={{ marginTop: 10 }} />
                 {(int.statut === "en_attente" || int.statut === "confirmee" || int.statut === "en_cours") && (
                   <div style={{ display: "flex", gap: 6, marginTop: 10, flexWrap: "wrap" }}>
                     {int.statut === "en_attente" && <button onClick={() => patchIntervention(int.id, "confirmee")} style={btn("#eff6ff", "#2563eb")}>{tr("Confirmer")}</button>}
@@ -376,7 +387,7 @@ export default function GestionArtisan() {
                 )}
               </div>
             );
-          })}
+          }}</ParPage>
         </div>
       )}
 
@@ -394,7 +405,7 @@ export default function GestionArtisan() {
                 <div><label style={{ fontSize: 12, color: "#64748b" }}>{tr("Service *")}</label><input style={inp} value={svcForm.nom} onChange={e => setSvcForm(f => ({ ...f, nom: e.target.value }))} placeholder={tr("Ex: Réparation plomberie")} /></div>
                 <div><label style={{ fontSize: 12, color: "#64748b" }}>{tr("Catégorie")}</label>
                   <select style={inp} value={svcForm.categorie} onChange={e => setSvcForm(f => ({ ...f, categorie: e.target.value }))}>
-                    {["Plomberie", "Électricité", "Menuiserie", "Maçonnerie", "Peinture", "Soudure", "Climatisation", "Jardinage", "Autre"].map(c => <option key={c}>{c}</option>)}
+                    {["Plomberie", "Électricité", "Menuiserie", "Maçonnerie", "Peinture", "Soudure", "Climatisation", "Jardinage", "Autre"].map(c => <option key={c} value={c}>{libelle(tr, c)}</option>)}
                   </select>
                 </div>
                 <div><label style={{ fontSize: 12, color: "#64748b" }}>{tr("Prix de base (GNF)")}</label><input style={inp} type="number" value={svcForm.prix_base} onChange={e => setSvcForm(f => ({ ...f, prix_base: e.target.value }))} /></div>
@@ -423,7 +434,10 @@ export default function GestionArtisan() {
                     {s.prix_base > 0 && <div style={{ fontSize: 13, marginTop: 4, fontWeight: 700 }}>{tr("À partir de")}{" "}{fmtMoney(s.prix_base)}</div>}
                     {s.description && <div style={{ fontSize: 12, color: "#64748b", marginTop: 4 }}>{s.description}</div>}
                   </div>
-                  <button onClick={() => deleteService(s.id)} style={{ background: "none", border: "none", cursor: "pointer", color: "#dc2626", fontSize: 18 }}>🗑</button>
+                  <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
+                    <ActionsFiche url={`${BASE(tenantCode!)}/services/${s.id}`} fiche={s} colonnes={["nom", "categorie", "prix_base", "zone_intervention", "description"]} choix={{ categorie: ["Plomberie", "Électricité", "Menuiserie", "Maçonnerie", "Peinture", "Soudure", "Climatisation", "Jardinage", "Autre"] }} couleur={COLOR} apres={() => { loadServices(); }} />
+                    <button onClick={() => deleteService(s.id)} style={{ background: "none", border: "none", cursor: "pointer", color: "#dc2626", fontSize: 18 }}>🗑</button>
+                  </div>
                 </div>
                 {/* Vidéo et message vocal : montrés sur le site avec la photo */}
                 <div style={{ clear: "both", paddingTop: 10 }}>
@@ -465,6 +479,7 @@ export default function GestionArtisan() {
                 {c.telephone && <div style={{ fontSize: 13, color: "#64748b" }}>📞 {c.telephone}</div>}
                 {c.adresse && <div style={{ fontSize: 13, color: "#64748b" }}>📍 {c.adresse}</div>}
                 {c.email && <div style={{ fontSize: 13, color: "#64748b" }}>✉️ {c.email}</div>}
+                <ActionsFiche url={`${BASE(tenantCode!)}/clients/${c.id}`} fiche={c} colonnes={["nom", "telephone", "adresse", "email"]} couleur={COLOR} apres={() => { loadClients(); loadDash(); }} supprimer="Supprimer ce client ?" style={{ marginTop: 10 }} />
               </div>
             ))}
           </div>
@@ -486,7 +501,7 @@ export default function GestionArtisan() {
                 <div><label style={{ fontSize: 12, color: "#64748b" }}>{tr("Contenu *")}</label><textarea style={{ ...inp, minHeight: 80, resize: "vertical" }} value={annForm.contenu} onChange={e => setAnnForm(f => ({ ...f, contenu: e.target.value }))} /></div>
                 <div><label style={{ fontSize: 12, color: "#64748b" }}>{tr("Type")}</label>
                   <select style={inp} value={annForm.type} onChange={e => setAnnForm(f => ({ ...f, type: e.target.value }))}>
-                    {["general", "promotion", "fermeture", "evenement"].map(t => <option key={t}>{t}</option>)}
+                    {["general", "promotion", "fermeture", "evenement"].map(t => <option key={t} value={t}>{libelle(tr, t)}</option>)}
                   </select>
                 </div>
               </div>
@@ -501,7 +516,8 @@ export default function GestionArtisan() {
             <div key={a.id} style={{ background: "white", border: "1px solid #e2e8f0", borderRadius: 10, padding: 14, marginBottom: 10 }}>
               <div style={{ fontWeight: 600 }}>{a.titre}</div>
               <div style={{ fontSize: 13, color: "#64748b", marginTop: 4 }}>{a.contenu}</div>
-              <div style={{ fontSize: 11, color: "#94a3b8", marginTop: 6 }}>{a.type} · {fmtDate(a.created_at)}</div>
+              <div style={{ fontSize: 11, color: "#94a3b8", marginTop: 6 }}>{libelle(tr, a.type)} · {fmtDate(a.created_at)}</div>
+              <ActionsFiche url={`${BASE(tenantCode!)}/announcements/${a.id}`} fiche={a} colonnes={["titre", "contenu", "type"]} choix={{ type: ["general", "promotion", "fermeture", "evenement"] }} couleur={COLOR} apres={() => { loadAnnouncements(); }} supprimer="Supprimer cette annonce ?" style={{ marginTop: 10 }} />
             </div>
           ))}
         </div>

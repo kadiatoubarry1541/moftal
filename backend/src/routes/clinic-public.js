@@ -1,10 +1,11 @@
+import { refusDateRendezVous } from '../utils/dateRendezVous.js';
 import express from 'express';
 import { fillTenantsFromAccounts } from '../utils/tenantSync.js';
 import { notifierMembreEtablissement } from '../utils/notificationsEtablissement.js';
 import { authenticate } from '../middleware/auth.js';
 import { sansContacts } from '../utils/contactsPro.js';
 import { sequelize } from '../config/database.js';
-import { texteCourt, telephoneValide, dateValide } from '../utils/champsFormulaire.js';
+import { texteCourt, telephoneValide } from '../utils/champsFormulaire.js';
 import { ensurePharmacyTable, ensureAppointmentRequestsTable, ensureTenantExtraColumns, ensureReviewsTable, preparerEnvoisPatient, ensureExamsTable } from './clinic-management.js';
 
 const router = express.Router();
@@ -205,6 +206,8 @@ router.post('/:tenantCode/request-appointment', authenticate, async (req, res) =
     if (!patient) return res.status(403).json({ success: false, message: 'Non enregistré dans cette clinique.' });
 
     if (!date_rdv) return res.status(400).json({ success: false, message: 'Date du rendez-vous requise.' });
+    const refusDate = refusDateRendezVous(date_rdv);
+    if (refusDate) return res.status(400).json({ success: false, message: refusDate });
 
     const [rows] = await sequelize.query(
       `INSERT INTO clinic_appointments_mgmt (tenant_code, patient_id, service, date_rdv, heure, motif, statut)
@@ -232,7 +235,8 @@ router.post('/:tenantCode/quick-request', async (req, res) => {
     const motif = texteCourt(req.body?.motif, 2000);
     if (!nom || !telephone) return res.status(400).json({ success: false, message: 'Nom et téléphone requis.' });
     if (!telephoneValide(telephone)) return res.status(400).json({ success: false, message: 'Numéro de téléphone invalide.' });
-    if (date_souhaitee && !dateValide(date_souhaitee)) return res.status(400).json({ success: false, message: 'Date invalide.' });
+    const refusDate = refusDateRendezVous(date_souhaitee);
+    if (refusDate) return res.status(400).json({ success: false, message: refusDate });
     // Seulement pour une clinique qui existe et est active (pas de demandes vers un code inventé)
     const [clinique] = await sequelize.query(
       `SELECT tenant_code FROM management_tenants WHERE tenant_code = :code AND is_active = true LIMIT 1`,

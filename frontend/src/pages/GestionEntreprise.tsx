@@ -1,10 +1,12 @@
-﻿import { useState, useEffect } from "react";
+﻿import { trHors } from "../i18n/traduction";
+import { useState, useEffect } from "react";
 import { useTraduction } from "../i18n/traduction";
 import AccesRefuseGestion from "../components/AccesRefuseGestion";
 import { useParams, useNavigate } from "react-router-dom";
 import { getSessionUser } from "../utils/auth";
 import DynamicAppManifest from "../components/DynamicAppManifest";
 import { TenantLogo, MoftalMark, TenantCodeCard } from "../components/GestionBrand";
+import { libelle } from "../utils/libelles";
 import { goToMoftal } from "../utils/goToMoftal";
 import ParametreLangue from "../components/ParametreLangue";
 import ParametresEspacePro from "../components/ParametresEspacePro";
@@ -75,7 +77,7 @@ export default function GestionEntreprise() {
       fetch(`${BASE(tenantCode)}/info`, { headers: h }).then(r => r.json()),
       fetch(`${BASE(tenantCode)}/dashboard`, { headers: h }).then(r => r.json()),
     ]).then(([info, d]) => {
-      if (!info.success) { setError(info.message || "Accès refusé."); return; }
+      if (!info.success) { setError(trHors(info.message || "Accès refusé.")); return; }
       setTenant(info.tenant);
       setDash(d);
     }).catch(() => setError(tr("Erreur de connexion."))).finally(() => setLoading(false));
@@ -114,24 +116,24 @@ export default function GestionEntreprise() {
   };
 
   const handleAddEmployee = async () => {
-    if (!emForm.nom) return;
+    if (!emForm.nom) { alert(tr("Remplissez le nom.")); return; }
     const d = await post(`${BASE(tenantCode!)}/employees`, emForm);
-    if (d.success) { setShowAddEmployee(false); setEmForm({ nom: "", prenom: "", telephone: "", numero_h: "", poste: "Employé", departement: "" }); reload("employees", setEmployees, "employees"); } else alert(d.message || "Erreur : rien n'a été enregistré");
+    if (d.success) { setShowAddEmployee(false); setEmForm({ nom: "", prenom: "", telephone: "", numero_h: "", poste: "Employé", departement: "" }); reload("employees", setEmployees, "employees"); } else alert(trHors(d.message || "Erreur : rien n'a été enregistré"));
   };
   const handleAddClient = async () => {
-    if (!clForm.nom) return;
+    if (!clForm.nom) { alert(tr("Remplissez le nom.")); return; }
     const d = await post(`${BASE(tenantCode!)}/clients`, clForm);
-    if (d.success) { setShowAddClient(false); setClForm({ nom: "", telephone: "", adresse: "", secteur: "" }); reload("clients", setClients, "clients"); } else alert(d.message || "Erreur : rien n'a été enregistré");
+    if (d.success) { setShowAddClient(false); setClForm({ nom: "", telephone: "", adresse: "", secteur: "" }); reload("clients", setClients, "clients"); } else alert(trHors(d.message || "Erreur : rien n'a été enregistré"));
   };
   const handleAddContract = async () => {
-    if (!ctForm.titre) return;
+    if (!ctForm.titre) { alert(tr("Remplissez le titre.")); return; }
     const d = await post(`${BASE(tenantCode!)}/contracts`, { ...ctForm, budget: +ctForm.budget });
-    if (d.success) { setShowAddContract(false); setCtForm({ titre: "", client_nom: "", budget: "", statut: "en_cours", date_debut: new Date().toISOString().split("T")[0], date_fin: "", description: "" }); reload("contracts", setContracts, "contracts"); } else alert(d.message || "Erreur : rien n'a été enregistré");
+    if (d.success) { setShowAddContract(false); setCtForm({ titre: "", client_nom: "", budget: "", statut: "en_cours", date_debut: new Date().toISOString().split("T")[0], date_fin: "", description: "" }); reload("contracts", setContracts, "contracts"); } else alert(trHors(d.message || "Erreur : rien n'a été enregistré"));
   };
   const handleAddAnn = async () => {
-    if (!anForm.titre || !anForm.contenu) return;
+    if (!anForm.titre || !anForm.contenu) { alert(tr("Remplissez le titre et le contenu.")); return; }
     const d = await post(`${BASE(tenantCode!)}/announcements`, anForm);
-    if (d.success) { setShowAddAnn(false); setAnForm({ titre: "", contenu: "", type: "general" }); reload("announcements", setAnnouncements, "announcements"); } else alert(d.message || "Erreur : rien n'a été enregistré");
+    if (d.success) { setShowAddAnn(false); setAnForm({ titre: "", contenu: "", type: "general" }); reload("announcements", setAnnouncements, "announcements"); } else alert(trHors(d.message || "Erreur : rien n'a été enregistré"));
   };
 
   if (loading) return (
@@ -478,7 +480,7 @@ export default function GestionEntreprise() {
                   <div style={{ fontWeight: 700, fontSize: 15, color: "#0f172a", marginBottom: 4 }}>{a.titre}</div>
                   <div style={{ fontSize: 13, color: "#334155", lineHeight: 1.6, marginBottom: 8 }}>{a.contenu}</div>
                   <div style={{ display: "flex", gap: 8, fontSize: 11, color: "#94a3b8" }}>
-                    <span style={{ background: INDIGO_BG, color: INDIGO, padding: "2px 8px", borderRadius: 6, fontWeight: 600 }}>{a.type}</span>
+                    <span style={{ background: INDIGO_BG, color: INDIGO, padding: "2px 8px", borderRadius: 6, fontWeight: 600 }}>{libelle(tr, a.type)}</span>
                     <span>{fmtDate(a.created_at)}</span>
                   </div>
                 </div>

@@ -198,7 +198,7 @@ router.delete('/:tenantCode/members/:id', authenticate, verifyTenant, async (req
 // ─── DONS ─────────────────────────────────────────────────────────────────────
 router.get('/:tenantCode/donations', authenticate, verifyTenant, async (req, res) => {
   try {
-    const rows = await sequelize.query(`SELECT * FROM imam_network_donations WHERE tenant_code=:code ORDER BY date_don DESC LIMIT 50`, { replacements: { code: req.params.tenantCode }, type: sequelize.QueryTypes.SELECT });
+    const rows = await sequelize.query(`SELECT * FROM imam_network_donations WHERE tenant_code=:code ORDER BY date_don DESC LIMIT 2000`, { replacements: { code: req.params.tenantCode }, type: sequelize.QueryTypes.SELECT });
     res.json({ success: true, donations: rows });
   } catch (e) { res.status(500).json({ success: false, message: e.message }); }
 });

@@ -1,3 +1,4 @@
+import { trHors } from "../i18n/traduction";
 import { apercuPhoto } from "../utils/apercuFichier";
 import { useTraduction } from "../i18n/traduction";
 import { lazy, Suspense, useMemo, useState } from "react";
@@ -52,7 +53,7 @@ export default function PositionEtablissement({ compte, onEnregistre }: { compte
   const localiser = () => {
     setMessage(null);
     if (!navigator.geolocation) {
-      setMessage({ ok: false, texte: "Ce téléphone ne permet pas de se localiser. Touchez la carte à l'endroit de votre établissement." });
+      setMessage({ ok: false, texte: trHors("Ce téléphone ne permet pas de se localiser. Touchez la carte à l'endroit de votre établissement.") });
       return;
     }
     setGps(true);
@@ -84,8 +85,8 @@ export default function PositionEtablissement({ compte, onEnregistre }: { compte
         clearTimeout(minuteur);
         setGps(false);
         setMessage({ ok: false, texte: e.code === 1
-          ? "📍 Localisation refusée. Autorisez la position pour Moftal dans les réglages du téléphone, ou touchez la carte à l'endroit de votre établissement."
-          : "Position introuvable pour le moment. Sortez devant votre établissement et réessayez, ou touchez la carte." });
+          ? trHors("📍 Localisation refusée. Autorisez la position pour Moftal dans les réglages du téléphone, ou touchez la carte à l'endroit de votre établissement.")
+          : trHors("Position introuvable pour le moment. Sortez devant votre établissement et réessayez, ou touchez la carte.") });
       },
       { enableHighAccuracy: true, timeout: 20000, maximumAge: 5000 },
     );
@@ -95,7 +96,7 @@ export default function PositionEtablissement({ compte, onEnregistre }: { compte
         fini = true;
         navigator.geolocation.clearWatch(id);
         setGps(false);
-        setMessage({ ok: false, texte: "Position introuvable pour le moment. Sortez devant votre établissement et réessayez, ou touchez la carte." });
+        setMessage({ ok: false, texte: trHors("Position introuvable pour le moment. Sortez devant votre établissement et réessayez, ou touchez la carte.") });
       }
     }, 15000);
   };
@@ -109,14 +110,14 @@ export default function PositionEtablissement({ compte, onEnregistre }: { compte
       setPhoto(data);
       setApercu(data);
     } catch {
-      setMessage({ ok: false, texte: "Impossible de lire cette photo. Essayez une autre image." });
+      setMessage({ ok: false, texte: trHors("Impossible de lire cette photo. Essayez une autre image.") });
     }
   };
 
   const enregistrer = async () => {
     setMessage(null);
-    if (!point) return setMessage({ ok: false, texte: "Touchez « Je suis dans mon établissement » ou placez le point sur la carte." });
-    if (repere.trim().length < 5) return setMessage({ ok: false, texte: "Écrivez un repère pour vos clients (ex : portail bleu en face de la mosquée)." });
+    if (!point) return setMessage({ ok: false, texte: trHors("Touchez « Je suis dans mon établissement » ou placez le point sur la carte.") });
+    if (repere.trim().length < 5) return setMessage({ ok: false, texte: trHors("Écrivez un repère pour vos clients (ex : portail bleu en face de la mosquée).") });
     setEnvoi(true);
     try {
       const res = await fetch(`${API_BASE}/api/professionals/${compte.id}/position`, {
@@ -126,7 +127,7 @@ export default function PositionEtablissement({ compte, onEnregistre }: { compte
         body: JSON.stringify({ ...point, repere: repere.trim(), ...(photo ? { photoFacade: photo } : {}) }),
       });
       const d = await res.json().catch(() => ({}));
-      if (!res.ok || !d.success) throw new Error(d.message || "La position n'a pas pu être enregistrée. Réessayez.");
+      if (!res.ok || !d.success) throw new Error(trHors(d.message || "La position n'a pas pu être enregistrée. Réessayez."));
       setMessage({ ok: !d.aVerifier, texte: d.message });
       setPhoto(null);
       onEnregistre?.({ ...compte, ...point, repere: repere.trim(), photoFacade: d.account?.photoFacade ?? apercu, positionAVerifier: !!d.aVerifier });
@@ -180,7 +181,7 @@ export default function PositionEtablissement({ compte, onEnregistre }: { compte
         </label>
       </div>
 
-      {message && <p className={`text-sm rounded-lg px-3 py-2 mb-3 ${message.ok ? "bg-emerald-50 text-emerald-800" : "bg-amber-50 text-amber-800"}`}>{message.texte}</p>}
+      {message && <p className={`text-sm rounded-lg px-3 py-2 mb-3 ${message.ok ? "bg-emerald-50 text-emerald-800" : "bg-amber-50 text-amber-800"}`}>{trHors(message.texte)}</p>}
       <button type="button" onClick={() => void enregistrer()} disabled={envoi}
         className="w-full py-3 rounded-xl bg-gray-900 hover:bg-black text-white font-bold disabled:opacity-60">
         {envoi ? tr("Enregistrement…") : tr("✓ Enregistrer la position")}

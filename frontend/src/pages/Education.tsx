@@ -1,3 +1,4 @@
+import { trHors } from "../i18n/traduction";
 import ProfesseurIndependant from '../components/ProfesseurIndependant';
 import { getPhotoUrl } from '../utils/auth';
 import LectureCours, { type ContenuCours } from "../components/LectureCours";
@@ -294,14 +295,14 @@ export default function Education() {
       });
       const data = await response.json();
       if (data.success) {
-        setLinkChildMessage('Demande envoyée. L\'apprenant devra confirmer le lien depuis Famille.');
+        setLinkChildMessage(trHors('Demande envoyée. L\'apprenant devra confirmer le lien depuis Famille.'));
         setLinkChildNumeroH('');
         loadChildrenProgress();
       } else {
-        setLinkChildMessage(data.message || 'Erreur');
+        setLinkChildMessage(trHors(data.message || 'Erreur'));
       }
     } catch {
-      setLinkChildMessage('Erreur de connexion');
+      setLinkChildMessage(trHors('Erreur de connexion'));
     } finally {
       setLinkChildLoading(false);
     }
@@ -412,7 +413,7 @@ export default function Education() {
         });
         loadCourses();
       } else {
-        setPublishSuccess(data.message || 'Erreur lors de la publication');
+        setPublishSuccess(trHors(data.message || 'Erreur lors de la publication'));
       }
     } catch (err) {
       console.error(err);
@@ -526,16 +527,16 @@ export default function Education() {
       });
       
       if (response.ok) {
-        alert('Demande envoyée au professeur avec succès !');
+        alert(trHors('Demande envoyée au professeur avec succès !'));
         setShowProfessorRequestForm(false);
         loadMyRequests();
       } else {
         const d = await response.json().catch((): null => null);
-        alert(d?.message || 'Erreur lors de l\'envoi de la demande');
+        alert(trHors(d?.message || 'Erreur lors de l\'envoi de la demande'));
       }
     } catch (error) {
       console.error('Erreur lors de la demande:', error);
-      alert('Erreur lors de l\'envoi de la demande');
+      alert(trHors('Erreur lors de l\'envoi de la demande'));
     }
   };
 

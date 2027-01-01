@@ -1,3 +1,4 @@
+import { trHors } from "../i18n/traduction";
 export interface PixelCrop {
   x: number;
   y: number;
@@ -32,7 +33,7 @@ function rotatedSize(width: number, height: number, rotation: number) {
 async function drawRotatedCrop(canvas: HTMLCanvasElement, imageSrc: string, cropPixels: PixelCrop, rotation: number) {
   const image = await loadImage(imageSrc);
   const ctx = canvas.getContext('2d');
-  if (!ctx) throw new Error('Canvas non supporté');
+  if (!ctx) throw new Error(trHors('Canvas non supporté'));
 
   if (!rotation) {
     canvas.width = cropPixels.width;
@@ -53,7 +54,7 @@ async function drawRotatedCrop(canvas: HTMLCanvasElement, imageSrc: string, crop
   rotCanvas.width = bw;
   rotCanvas.height = bh;
   const rotCtx = rotCanvas.getContext('2d');
-  if (!rotCtx) throw new Error('Canvas non supporté');
+  if (!rotCtx) throw new Error(trHors('Canvas non supporté'));
   rotCtx.translate(bw / 2, bh / 2);
   rotCtx.rotate(getRadianAngle(rotation));
   rotCtx.translate(-image.width / 2, -image.height / 2);
@@ -86,13 +87,13 @@ export async function getCroppedImageFile(
     finalCanvas.width = outputWidth;
     finalCanvas.height = outputHeight;
     const ctx = finalCanvas.getContext('2d');
-    if (!ctx) throw new Error('Canvas non supporté');
+    if (!ctx) throw new Error(trHors('Canvas non supporté'));
     ctx.drawImage(cropCanvas, 0, 0, outputWidth, outputHeight);
   }
 
   return new Promise((resolve, reject) => {
     finalCanvas.toBlob((blob) => {
-      if (!blob) { reject(new Error('Échec du découpage de l\'image')); return; }
+      if (!blob) { reject(new Error(trHors('Échec du découpage de l\'image'))); return; }
       const baseName = fileName.replace(/\.[^.]+$/, '') || 'image';
       resolve(new File([blob], `${baseName}.jpg`, { type: 'image/jpeg' }));
     }, 'image/jpeg', 0.92);
@@ -114,7 +115,7 @@ export async function getCroppedPreviewDataUrl(
   previewCanvas.width = previewWidth;
   previewCanvas.height = previewHeight;
   const ctx = previewCanvas.getContext('2d');
-  if (!ctx) throw new Error('Canvas non supporté');
+  if (!ctx) throw new Error(trHors('Canvas non supporté'));
   ctx.drawImage(cropCanvas, 0, 0, previewWidth, previewHeight);
   return previewCanvas.toDataURL('image/jpeg', 0.85);
 }

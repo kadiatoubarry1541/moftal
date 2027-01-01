@@ -1,3 +1,4 @@
+import { trHors } from "../i18n/traduction";
 import { useState, useEffect } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { config } from "../config/api";
@@ -41,9 +42,9 @@ export default function ScientifiqueVitrine() {
       fetch(`${API}/api/pro-public/scientist/${code}/data`).then(r => r.json()),
     ]).then(([t, d]) => {
       if (t.success) setLab(t.tenant);
-      else setError(t.message || "Laboratoire introuvable");
+      else setError(trHors(t.message || "Laboratoire introuvable"));
       if (d.success) setData(d);
-    }).catch(() => setError("Impossible de charger ce laboratoire."))
+    }).catch(() => setError(trHors("Impossible de charger ce laboratoire.")))
       .finally(() => setLoading(false));
   }, [tenantCode]);
 

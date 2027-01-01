@@ -1,3 +1,4 @@
+import { trHors } from "../i18n/traduction";
 import { useEffect, useState } from "react";
 import { config } from "../config/api";
 import { useTraduction } from "../i18n/traduction";
@@ -28,8 +29,8 @@ export default function DonDirect({ personne, onClose, onFait }: Props) {
 
   useEffect(() => {
     appeler(`pauvre/${personne.id}/contact`)
-      .then((d) => { if (d.success) setContact(d.contact); else setErreur(d.message || "Erreur de connexion."); })
-      .catch(() => setErreur("Erreur de connexion."));
+      .then((d) => { if (d.success) setContact(d.contact); else setErreur(trHors(d.message || "Erreur de connexion.")); })
+      .catch(() => setErreur(trHors("Erreur de connexion.")));
     // Argent déposé avant sur Moftal : il reste utilisable
     appeler("mon-compte").then((d) => { if (d.success) setSolde(Number(d.compte?.solde) || 0); }).catch(() => {});
   }, [personne.id]);
@@ -39,8 +40,8 @@ export default function DonDirect({ personne, onClose, onFait }: Props) {
     setErreur(""); setEnvoi(true);
     try {
       const d = await appeler(`${chemin}/${personne.id}`, { method: "POST", body: JSON.stringify({ montant: m }) });
-      if (d.success) { alert(tr(d.message)); onFait(); } else setErreur(d.message || "Erreur de connexion.");
-    } catch { setErreur("Erreur de connexion."); }
+      if (d.success) { alert(tr(d.message)); onFait(); } else setErreur(trHors(d.message || "Erreur de connexion."));
+    } catch { setErreur(trHors("Erreur de connexion.")); }
     setEnvoi(false);
   };
 

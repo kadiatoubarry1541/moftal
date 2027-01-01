@@ -1,3 +1,4 @@
+import { trHors } from "../i18n/traduction";
 import { useTraduction } from "../i18n/traduction";
 import { useCallback, useEffect, useState } from "react";
 import GalerieAlbum from "./GalerieAlbum";
@@ -36,7 +37,7 @@ export default function GaleriePersonnelle({ onClose }: { onClose: () => void })
       const res = await fetch(`${API_BASE}/api/family/personal-gallery`, { headers: entetes() });
       const data = await res.json();
       if (res.ok && data.success) appliquer(data);
-      else setErreur(data.message || "Impossible de charger votre galerie.");
+      else setErreur(trHors(data.message || "Impossible de charger votre galerie."));
     } catch {
       setErreur(tr("Impossible de charger votre galerie : vérifiez votre connexion."));
     } finally {

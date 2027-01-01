@@ -1,3 +1,4 @@
+import { trHors } from "../i18n/traduction";
 import { useTraduction } from "../i18n/traduction";
 import BoutonRetour from '../components/BoutonRetour';
 import { useState, useEffect } from 'react';
@@ -178,7 +179,7 @@ export default function Activite2() {
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok || data.success === false) {
-        alert(data.message || 'Impossible de rejoindre ce groupe. Réessayez.');
+        alert(trHors(data.message || 'Impossible de rejoindre ce groupe. Réessayez.'));
       }
       loadGroups();
     } catch (error) {

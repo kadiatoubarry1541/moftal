@@ -81,6 +81,9 @@ On montre uniquement ce que le modèle montre, rien de plus.
 - Jamais de lien qui envoie le client vers une autre application de cartes : le guidage
   jusqu'au lieu du rendez-vous se fait dans Moftal.
 
+- Écrire ou appeler un établissement : bouton « Écrire » (`BoutonEcrirePro`), dans la messagerie
+  Moftal (`backend/src/routes/conversationsPro.js`). Le client voit le nom et le logo de
+  l'établissement, jamais le nom de la personne derrière. Abonnement non payé : règle 6.
 - Rappels et messages d'un établissement à ses clients : toujours dans la messagerie Moftal
   (`envoyerRappel`, `frontend/src/utils/rappelMessage.ts` → `backend/src/routes/messageClient.js`),
   jamais par une autre application. Les appels se font dans la discussion Moftal (📞 / 📹).
@@ -96,3 +99,12 @@ On montre uniquement ce que le modèle montre, rien de plus.
 - **Le code ne bloque jamais un compte.** Après 3 mois d'impayé, l'admin est prévenu ;
   lui seul bloque ou débloque, à la main.
 - Le prix dû suit la formule choisie à l'inscription (`planType`).
+
+## 7. Zakat et Solidarité : les personnes à aider
+
+- La liste est alimentée par ceux qui connaissent les gens : chefs de famille (Patriarche,
+  Porte-parole, Délégué, seulement pour leur famille), imams validés par l'admin, chefs de
+  quartier (`groupesDuResponsable`, `backend/src/utils/responsablesAide.js`). L'admin peut aussi
+  ajouter, et retirer une fiche.
+- Le donateur choisit lui-même une personne et lui donne **directement** : l'argent ne passe ni
+  par l'admin ni par Moftal.

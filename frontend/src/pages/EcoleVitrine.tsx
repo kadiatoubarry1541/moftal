@@ -1,4 +1,5 @@
-﻿import { useState, useEffect } from "react";
+﻿import { trHors } from "../i18n/traduction";
+import { useState, useEffect } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { config } from "../config/api";
 import ProPublicationsWidget from "../components/ProPublicationsWidget";
@@ -61,15 +62,15 @@ export default function EcoleVitrine() {
       fetch(`${API}/api/pro-public/school/${code}/reviews`).then(r => r.json()),
     ]).then(([t, d, rv]) => {
       if (t.success) setSchool(t.tenant);
-      else setError(t.message || "École introuvable");
+      else setError(trHors(t.message || "École introuvable"));
       if (d.success) setData(d);
       if (rv.success) { setReviews(rv.reviews); setReviewStats({ moyenne: rv.moyenne, total: rv.total }); }
-    }).catch(() => setError("Impossible de charger l'école."))
+    }).catch(() => setError(trHors("Impossible de charger l'école.")))
       .finally(() => setLoading(false));
   }, [tenantCode]);
 
   const submitEnroll = async () => {
-    if (!enrollForm.nom_enfant.trim() || !enrollForm.telephone_parent.trim()) { setEnrollError("Nom de l'enfant et téléphone sont obligatoires."); return; }
+    if (!enrollForm.nom_enfant.trim() || !enrollForm.telephone_parent.trim()) { setEnrollError(trHors("Nom de l'enfant et téléphone sont obligatoires.")); return; }
     setEnrollError(""); setEnrollSending(true);
     try {
       const r = await fetch(`${API}/api/pro-public/school/${tenantCode}/enroll-request`, {
@@ -77,8 +78,8 @@ export default function EcoleVitrine() {
       });
       const d = await r.json();
       if (d.success) setEnrollSent(true);
-      else setEnrollError(d.message || "Erreur lors de l'envoi.");
-    } catch { setEnrollError("Impossible de joindre le serveur."); }
+      else setEnrollError(trHors(d.message || "Erreur lors de l'envoi."));
+    } catch { setEnrollError(trHors("Impossible de joindre le serveur.")); }
     finally { setEnrollSending(false); }
   };
 

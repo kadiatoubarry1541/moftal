@@ -1,3 +1,4 @@
+import { trHors } from "../i18n/traduction";
 import { useTraduction } from "../i18n/traduction";
 import { useEffect, useState } from 'react'
 import { getNumeroHForDisplay } from '../utils/auth'
@@ -32,7 +33,7 @@ export default function DemandesFratrie({ onChange }: { onChange?: () => void })
     try {
       const res = await fetch(`${API_BASE}/api/sibling/${action}/${id}`, { method: 'POST', headers: entetes() })
       const data = await res.json().catch(() => ({}))
-      if (!res.ok || !data.success) alert(data.message || "La réponse n'a pas été enregistrée.")
+      if (!res.ok || !data.success) alert(trHors(data.message || "La réponse n'a pas été enregistrée."))
       await charger()
       onChange?.()
     } catch {

@@ -1,10 +1,12 @@
-﻿import { useState, useEffect } from "react";
+﻿import { trHors } from "../i18n/traduction";
+import { useState, useEffect } from "react";
 import { useTraduction } from "../i18n/traduction";
 import AccesRefuseGestion from "../components/AccesRefuseGestion";
 import { useParams, useNavigate } from "react-router-dom";
 import { getSessionUser } from "../utils/auth";
 import DynamicAppManifest from "../components/DynamicAppManifest";
 import { TenantLogo, MoftalMark, TenantCodeCard } from "../components/GestionBrand";
+import { libelle } from "../utils/libelles";
 import { goToMoftal } from "../utils/goToMoftal";
 import ParametreLangue from "../components/ParametreLangue";
 import ParametresEspacePro from "../components/ParametresEspacePro";
@@ -82,7 +84,7 @@ export default function GestionNgo() {
     if (!tenantCode || !tenant) return;
     if (tab === "members") loadMembers();
     else if (tab === "projects") loadProjects();
-    else if (tab === "donations") loadDonations();
+    else if (tab === "donations") { loadDonations(); loadProjects(); }
     else if (tab === "announcements") loadAnnouncements();
   // eslint-disable-next-line react-hooks/exhaustive-deps -- relancé seulement quand ces valeurs changent (voulu)
   }, [tab]);
@@ -95,7 +97,7 @@ export default function GestionNgo() {
         fetch(`${BASE(tenantCode!)}/dashboard`, { headers: auth() })
       ]);
       const tData = await tRes.json();
-      if (!tData.success) { setError(tData.message || "Accès refusé"); setLoading(false); return; }
+      if (!tData.success) { setError(trHors(tData.message || "Accès refusé")); setLoading(false); return; }
       setTenant(tData.tenant);
       const dData = await dRes.json();
       if (dData.success) setDash(dData);
@@ -125,7 +127,7 @@ export default function GestionNgo() {
   }
 
   async function addMember() {
-    if (!mForm.nom.trim()) return;
+    if (!mForm.nom.trim()) { alert(tr("Remplissez le nom.")); return; }
     setSaving(true);
     if (!(await envoyerGestion(`${BASE(tenantCode!)}/members`, { method: "POST", headers: auth(), body: JSON.stringify(mForm) }))) { setSaving(false); return; }
     setSaving(false); setShowAddMember(false);
@@ -139,7 +141,7 @@ export default function GestionNgo() {
   }
 
   async function addProject() {
-    if (!pForm.titre.trim()) return;
+    if (!pForm.titre.trim()) { alert(tr("Remplissez le titre.")); return; }
     setSaving(true);
     if (!(await envoyerGestion(`${BASE(tenantCode!)}/projects`, { method: "POST", headers: auth(), body: JSON.stringify(pForm) }))) { setSaving(false); return; }
     setSaving(false); setShowAddProject(false);
@@ -157,7 +159,7 @@ export default function GestionNgo() {
   }
 
   async function addDonation() {
-    if (!dForm.montant) return;
+    if (!dForm.montant) { alert(tr("Remplissez le montant.")); return; }
     setSaving(true);
     const sel = projects.find((p) => String(p.id) === dForm.projet_id);
     const payload = { ...dForm, projet_titre: sel ? sel.titre : dForm.projet_titre };
@@ -173,7 +175,7 @@ export default function GestionNgo() {
   }
 
   async function addAnn() {
-    if (!aForm.titre.trim() || !aForm.contenu.trim()) return;
+    if (!aForm.titre.trim() || !aForm.contenu.trim()) { alert(tr("Remplissez le titre et le contenu.")); return; }
     setSaving(true);
     if (!(await envoyerGestion(`${BASE(tenantCode!)}/announcements`, { method: "POST", headers: auth(), body: JSON.stringify(aForm) }))) { setSaving(false); return; }
     setSaving(false); setShowAddAnn(false);
@@ -371,7 +373,7 @@ export default function GestionNgo() {
                   <div style={{ flex: "1 1 150px" }}>
                     <div style={{ fontWeight: 700, color: "#0f172a", fontSize: 14 }}>{m.nom} {m.prenom}</div>
                     <div style={{ fontSize: 12, color: "#64748b", marginTop: 2 }}>
-                      <span style={{ padding: "1px 8px", background: ROSE_BG, color: ROSE, borderRadius: 12, fontSize: 11, fontWeight: 600, marginRight: 6 }}>{m.role}</span>
+                      <span style={{ padding: "1px 8px", background: ROSE_BG, color: ROSE, borderRadius: 12, fontSize: 11, fontWeight: 600, marginRight: 6 }}>{libelle(tr, m.role)}</span>
                       {m.competence} {m.telephone ? `· ${m.telephone}` : ""}
                     </div>
                   </div>
@@ -489,7 +491,7 @@ export default function GestionNgo() {
                       {d.donateur_nom || "Anonyme"} · {fmtDate(d.date_don)} {d.projet_titre ? `· ${d.projet_titre}` : ""}
                     </div>
                   </div>
-                  <span style={{ padding: "2px 10px", background: ROSE_BG, color: ROSE, borderRadius: 20, fontSize: 11, fontWeight: 600 }}>{d.type_don}</span>
+                  <span style={{ padding: "2px 10px", background: ROSE_BG, color: ROSE, borderRadius: 20, fontSize: 11, fontWeight: 600 }}>{libelle(tr, d.type_don)}</span>
                   {peutGerer && <button onClick={() => setEdition({ titre: "Modifier", url: `${BASE(tenantCode!)}/donations/${d.id}`, item: d, colonnes: ["donateur_nom", "montant", "type_don", "projet_id", "projet_titre", "date_don"], onSaved: () => { loadDonations(); loadAll(); } })} style={{ background: "none", border: "1px solid #e2e8f0", borderRadius: 6, padding: "3px 8px", cursor: "pointer", fontSize: 12, color: "#475569", marginRight: 6 }}>{tr("✏️ Modifier")}</button>}
                   {peutGerer && <button onClick={() => deleteDonation(d.id)} style={{ background: "#fee2e2", color: "#dc2626", border: "none", borderRadius: 6, padding: "5px 10px", cursor: "pointer", fontSize: 12, fontWeight: 600 }}>{tr("Suppr.")}</button>}
                 </div>
@@ -535,7 +537,7 @@ export default function GestionNgo() {
                       <div style={{ fontSize: 11, color: "#94a3b8", marginTop: 2 }}>{fmtDate(a.created_at)}</div>
                     </div>
                     <div style={{ display: "flex", flexWrap: "wrap", gap: 8, alignItems: "center" }}>
-                      <span style={{ padding: "2px 10px", background: ROSE_BG, color: ROSE, borderRadius: 20, fontSize: 11, fontWeight: 600 }}>{a.type}</span>
+                      <span style={{ padding: "2px 10px", background: ROSE_BG, color: ROSE, borderRadius: 20, fontSize: 11, fontWeight: 600 }}>{libelle(tr, a.type)}</span>
                       {peutGerer && <button onClick={() => setEdition({ titre: "Modifier", url: `${BASE(tenantCode!)}/announcements/${a.id}`, item: a, colonnes: ["titre", "contenu", "type"], onSaved: () => { loadAnnouncements(); loadAll(); } })} style={{ background: "none", border: "1px solid #e2e8f0", borderRadius: 6, padding: "3px 8px", cursor: "pointer", fontSize: 12, color: "#475569", marginRight: 6 }}>{tr("✏️ Modifier")}</button>}
                       {peutGerer && <button onClick={() => deleteAnn(a.id)} style={{ background: "#fee2e2", color: "#dc2626", border: "none", borderRadius: 6, padding: "4px 10px", cursor: "pointer", fontSize: 12, fontWeight: 600 }}>{tr("Suppr.")}</button>}
                     </div>

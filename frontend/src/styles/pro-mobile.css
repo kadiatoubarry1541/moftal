@@ -25,6 +25,19 @@
   overflow-wrap: break-word;
 }
 
+/* Tous les écrans : une carte ou une ligne ne grandit jamais au-delà de sa place à cause
+   d'un mot ou d'un lien très long (sur tablette et ordinateur, ses boutons sortaient) */
+.pro-page [style*="display: grid"] > * {
+  min-width: 0;
+}
+@media (min-width: 641px) {
+  .pro-page [style*="justify-content: space-between"] > div:first-child,
+  .pro-page [style*="justify-content: space-between"] > div:first-child > div,
+  .pro-page [style*="justify-content: space-between"] > div:first-child > div > span:first-child {
+    min-width: 0;
+  }
+}
+
 /* En-tête d'une gestion : le nom de l'établissement s'affiche en entier, à la ligne si
    besoin, sur tablette et ordinateur comme sur téléphone */
 .pro-page .gestion-entete :is(h1, [style*="font-weight: 800"][style*="text-overflow: ellipsis"]) {

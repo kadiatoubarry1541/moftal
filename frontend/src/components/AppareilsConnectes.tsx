@@ -1,3 +1,4 @@
+import { trHors } from "../i18n/traduction";
 import { useTraduction } from "../i18n/traduction";
 import { useCallback, useEffect, useState } from "react";
 import { api, type AppareilConnecte } from "../utils/api";
@@ -37,18 +38,18 @@ export function AppareilsConnectes({ onClose }: { onClose: () => void }) {
     setErreur("");
     const r = await api.listerAppareils();
     if (r.success) setAppareils(r.sessions || []);
-    else setErreur(r.message || "Impossible de charger vos appareils.");
+    else setErreur(trHors(r.message || "Impossible de charger vos appareils."));
   }, []);
 
   useEffect(() => { charger(); }, [charger]);
 
   const deconnecter = async (a: AppareilConnecte) => {
-    if (!window.confirm(`Déconnecter « ${a.appareil} » ? Il devra se reconnecter avec le mot de passe.`)) return;
+    if (!window.confirm(trHors("Déconnecter « {nom} » ? Il devra se reconnecter avec le mot de passe.", { nom: a.appareil }))) return;
     setEnCours(a.id); setInfo(""); setErreur("");
     const r = await api.deconnecterAppareil(a.id);
     setEnCours(null);
     if (r.success) { setInfo(`« ${a.appareil} » a été déconnecté.`); charger(); }
-    else setErreur(r.message || "L'appareil n'a pas pu être déconnecté.");
+    else setErreur(trHors(r.message || "L'appareil n'a pas pu être déconnecté."));
   };
 
   const deconnecterAutres = async () => {
@@ -56,8 +57,8 @@ export function AppareilsConnectes({ onClose }: { onClose: () => void }) {
     setEnCours("autres"); setInfo(""); setErreur("");
     const r = await api.deconnecterAutresAppareils();
     setEnCours(null);
-    if (r.success) { setInfo("Tous vos autres appareils ont été déconnectés."); charger(); }
-    else setErreur(r.message || "Les autres appareils n'ont pas pu être déconnectés.");
+    if (r.success) { setInfo(trHors("Tous vos autres appareils ont été déconnectés.")); charger(); }
+    else setErreur(trHors(r.message || "Les autres appareils n'ont pas pu être déconnectés."));
   };
 
   const autres = (appareils || []).filter((a) => !a.actuel);

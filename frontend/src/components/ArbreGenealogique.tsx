@@ -1,3 +1,4 @@
+import { trHors } from "../i18n/traduction";
 import { ecrireA } from '../utils/ecrire'
 import { useState, useEffect, useLayoutEffect, useRef } from 'react'
 import { useTraduction } from "../i18n/traduction";
@@ -74,8 +75,22 @@ interface ArbreGenealogiqueProps {
   /** Signaler le décès d'un membre vivant de l'arbre (fiche ouverte en touchant sa case) */
   onSignalerDeces?: (membre: { numeroH: string; prenom: string; nomFamille: string }) => void
   /** « accueil » : l'arbre sur la page d'accueil (Voir plus, Noyau · Galerie · Inspir · Récit).
-   *  « complet » : la page de l'arbre complet (Caisse et Mairie sont dans l'en-tête de la page). */
+   *  « complet » : la page de l'arbre complet (nombre de membres, Ajouter, Caisse ; la Mairie est dans l'en-tête de la page). */
   vue?: 'accueil' | 'complet'
+}
+
+/** Case encore vide : le titre suffit, on n'écrit pas « Père » une deuxième fois */
+const prenomConnu = (prenom?: string) => (!prenom || /^(Grand-)?(père|mère)$/i.test(prenom.trim()) ? '' : prenom)
+
+/** Bouton de l'accueil : le dessin et le nom à part, comme dans la barre des 6 boutons */
+function DessinEtNom({ texte }: { texte: string }) {
+  const espace = texte.indexOf(' ')
+  return (
+    <>
+      <span className="view-btn-dessin" aria-hidden="true">{texte.slice(0, espace)}</span>
+      <span className="view-btn-nom">{texte.slice(espace + 1)}</span>
+    </>
+  )
 }
 
 export function ArbreGenealogique({ userData, cercleCounts, treeHidden = [], onTreeHiddenChange, onOpenGallery, filtres, onSignalerDeces, vue = 'complet' }: ArbreGenealogiqueProps) {
@@ -111,8 +126,13 @@ export function ArbreGenealogique({ userData, cercleCounts, treeHidden = [], onT
   const [pendingInvitations, setPendingInvitations] = useState<Invitation[]>([])
   const [newDoc, setNewDoc] = useState({ type: 'naissance', description: '', annee: '' })
   const [showAddDoc, setShowAddDoc] = useState(false)
-  // Arbre complet : 40 % par défaut. Accueil : 100 % = tout l'arbre tient à l'écran.
-  const zoomDepart = vue === 'accueil' ? 1 : 0.4
+  // Arbre complet : 40 % sur téléphone, plus grand sur tablette et ordinateur (toujours
+  // réduit ensuite s'il ne tient pas en largeur). Accueil : 100 % = tout l'arbre tient à l'écran.
+  const [zoomDepart] = useState(() => {
+    if (vue === 'accueil') return 1
+    const petitCote = Math.min(window.innerWidth, window.innerHeight)
+    return petitCote < 600 ? 0.4 : petitCote < 900 ? 0.8 : 1
+  })
   const [zoom, setZoom] = useState(zoomDepart)
   // Place disponible pour l'arbre (largeur du cadre ; accueil : aussi la hauteur jusqu'au bas visible)
   const [place, setPlace] = useState({ largeur: 0, hauteur: 0 })
@@ -147,13 +167,15 @@ export function ArbreGenealogique({ userData, cercleCounts, treeHidden = [], onT
       const accueil = zone?.closest<HTMLElement>('.user-dashboard')
       const annonce = accueil?.querySelector<HTMLElement>('.zone-annonce')
       const marges = annonce ? getComputedStyle(annonce) : null
+      // La place gardée autour de l'annonce : bouton message au-dessus, Guide IA en dessous
+      const boutons = annonce ? ['::before', '::after'].reduce((total, cote) => total + (parseFloat(getComputedStyle(annonce, cote).minHeight) || 0), 0) : 0
       const dispo = accueil && annonce && marges
-        ? accueil.clientHeight - parseFloat(marges.paddingTop) - parseFloat(marges.paddingBottom) - ((annonce.firstElementChild as HTMLElement | null)?.offsetHeight ?? 0)
+        ? accueil.clientHeight - parseFloat(marges.paddingTop) - parseFloat(marges.paddingBottom) - boutons - ((annonce.firstElementChild as HTMLElement | null)?.offsetHeight ?? 0)
         : zone ? zone.clientHeight : window.innerHeight
-      // Jamais plus petit que 180 (écran très court)
+      // Les cases rétrécissent pour que l'arbre entier reste visible, même sur un écran très court
       const hauteur = window.innerHeight <= 500 && window.innerWidth > window.innerHeight
         ? Math.max(180, window.innerHeight - 110) // téléphone couché : la page défile
-        : Math.max(180, dispo - haut - 2)
+        : Math.max(60, dispo - haut - 2)
       setPlace(p => (Math.abs(p.largeur - largeur) < 1 && Math.abs(p.hauteur - hauteur) < 1 ? p : { largeur, hauteur }))
     }
     mesurer()
@@ -299,7 +321,7 @@ export function ArbreGenealogique({ userData, cercleCounts, treeHidden = [], onT
       const res = await fetch(`${API_BASE}/api/family/shared-gallery?conjoint=${encodeURIComponent(conjoint)}`, { headers: { Authorization: `Bearer ${token}` } })
       const data = await res.json().catch(() => ({}))
       if (res.ok && data.success) setGalerieConjoint({ ouverte: true, chargement: false, items: data.items || [] })
-      else setGalerieConjoint({ ouverte: true, chargement: false, items: [], erreur: data?.message || 'Impossible de charger la galerie.' })
+      else setGalerieConjoint({ ouverte: true, chargement: false, items: [], erreur: trHors(data?.message || 'Impossible de charger la galerie.') })
     } catch {
       setGalerieConjoint({ ouverte: true, chargement: false, items: [], erreur: 'Erreur de connexion.' })
     }
@@ -715,9 +737,9 @@ export function ArbreGenealogique({ userData, cercleCounts, treeHidden = [], onT
           })
         })
         const data = await res.json()
-        alert(data.message || (data.success
+        alert(trHors(data.message || (data.success
           ? tr("Demande envoyée à {nom}. Elle apparaîtra dans son arbre dès qu'il/elle confirme.", { nom: toName })
-          : "Erreur lors de l'envoi de la demande."))
+          : "Erreur lors de l'envoi de la demande.")))
       } catch { alert(tr("Erreur réseau. Vérifiez votre connexion.")) }
       resetAddMemberForm()
       return
@@ -734,9 +756,9 @@ export function ArbreGenealogique({ userData, cercleCounts, treeHidden = [], onT
           })
         })
         const data = await res.json()
-        alert(data.message || (data.success
+        alert(trHors(data.message || (data.success
           ? tr("Demande envoyée à {nom}. Le lien apparaîtra dès sa confirmation.", { nom: toName })
-          : "Erreur lors de l'envoi de la demande."))
+          : "Erreur lors de l'envoi de la demande.")))
       } catch { alert(tr("Erreur réseau. Vérifiez votre connexion.")) }
       resetAddMemberForm()
       return
@@ -750,9 +772,9 @@ export function ArbreGenealogique({ userData, cercleCounts, treeHidden = [], onT
           body: JSON.stringify({ partnerNumeroH: newMember.numeroH.trim() })
         })
         const data = await res.json()
-        alert(data.message || (data.success
+        alert(trHors(data.message || (data.success
           ? tr("Demande envoyée à {nom}. Le lien apparaîtra dès sa confirmation.", { nom: toName })
-          : "Erreur lors de l'envoi de la demande."))
+          : "Erreur lors de l'envoi de la demande.")))
       } catch { alert(tr("Erreur réseau. Vérifiez votre connexion.")) }
       resetAddMemberForm()
       return
@@ -768,9 +790,9 @@ export function ArbreGenealogique({ userData, cercleCounts, treeHidden = [], onT
           body: JSON.stringify({ siblingNumeroH: newMember.numeroH.trim() })
         })
         const data = await res.json()
-        alert(data.message || (data.success
+        alert(trHors(data.message || (data.success
           ? tr("Demande envoyée à {nom}. Le lien apparaîtra dès sa confirmation.", { nom: toName })
-          : "Erreur lors de l'envoi de la demande."))
+          : "Erreur lors de l'envoi de la demande.")))
       } catch { alert(tr("Erreur réseau. Vérifiez votre connexion.")) }
       resetAddMemberForm()
       return
@@ -784,7 +806,7 @@ export function ArbreGenealogique({ userData, cercleCounts, treeHidden = [], onT
         body: JSON.stringify({ numeroH: newMember.numeroH.trim(), relation: newMember.relation, cote: newMember.cote || undefined })
       })
       const data = await res.json().catch(() => ({}))
-      alert(data.message || (res.ok ? tr('Demande envoyée à {nom}.', { nom: toName }) : "Erreur : la demande n'a pas été enregistrée."))
+      alert(trHors(data.message || (res.ok ? tr('Demande envoyée à {nom}.', { nom: toName }) : "Erreur : la demande n'a pas été enregistrée.")))
       if (res.ok && data.success) resetAddMemberForm()
     } catch { alert(tr("Erreur réseau. Vérifiez votre connexion.")) }
   }
@@ -1135,7 +1157,7 @@ export function ArbreGenealogique({ userData, cercleCounts, treeHidden = [], onT
                         await InvitationManager.acceptInvitation(inv.id)
                         window.location.reload()
                       } catch (err) {
-                        alert((err as Error)?.message || "Erreur : la réponse n'a pas été enregistrée.")
+                        alert(trHors((err as Error)?.message || "Erreur : la réponse n'a pas été enregistrée."))
                       }
                     }}
                     style={{
@@ -1152,7 +1174,7 @@ export function ArbreGenealogique({ userData, cercleCounts, treeHidden = [], onT
                         await InvitationManager.declineInvitation(inv.id)
                         window.location.reload()
                       } catch (err) {
-                        alert((err as Error)?.message || "Erreur : la réponse n'a pas été enregistrée.")
+                        alert(trHors((err as Error)?.message || "Erreur : la réponse n'a pas été enregistrée."))
                       }
                     }}
                     style={{
@@ -1171,23 +1193,15 @@ export function ArbreGenealogique({ userData, cercleCounts, treeHidden = [], onT
       )}
 
       {/* En-tête : un seul rectangle — titre + nombre de membres + Ajouter.
-          Sur l'accueil : « Voir plus » ouvre l'arbre complet, puis Noyau · Galerie · Inspir · Récit.
-          Sur la page de l'arbre complet : pas de boutons (Caisse et Mairie sont dans l'en-tête). */}
+          Sur l'accueil : le titre seul, puis Noyau · Galerie · Inspir · Récit ; le nombre de
+          membres et « Voir plus » (l'arbre complet) sont juste en dessous de la carte.
+          Sur la page de l'arbre complet : la Caisse de la famille est dans cette carte (la Mairie est dans l'en-tête). */}
       <div className="arbre-header">
         <div className="tree-progress">
-          <div className={`tree-progress-ligne${vue === 'accueil' ? ' tree-progress-ligne-accueil' : ''}`}>
-            <span className="tree-progress-titre"><img src="/icones/famille-arbre.svg" alt="" width={27} height={28} className="tree-progress-logo" />{tr("Arbre généalogique")}</span>
-            {vue === 'accueil' && (
-              <button
-                type="button"
-                className="tree-progress-voir-plus no-touch-target"
-                onClick={() => navigate('/famille', { state: { tab: 'heritage' } })}
-              >
-                {tr("Voir plus ›")}
-              </button>
-            )}
-          </div>
           <div className="tree-progress-ligne">
+            <span className="tree-progress-titre"><img src="/icones/famille-arbre.svg" alt="" width={27} height={28} className="tree-progress-logo" />{tr("Arbre généalogique")}</span>
+          </div>
+          {vue !== 'accueil' && <div className="tree-progress-ligne">
             <span className="tree-progress-compte">
               {/* Toucher le nombre ouvre la fenêtre « Aperçu » : nombres + liste des membres */}
               <button
@@ -1207,8 +1221,15 @@ export function ArbreGenealogique({ userData, cercleCounts, treeHidden = [], onT
               >
                 {tr("+ Ajouter")}
               </button>
+              <button
+                type="button"
+                className="tree-progress-ajouter no-touch-target"
+                onClick={() => navigate('/probleme')}
+              >
+                {tr("💰 Caisse")}
+              </button>
             </span>
-          </div>
+          </div>}
 
           {vue === 'accueil' && (
             <div className="view-controls view-controls-accueil">
@@ -1216,7 +1237,7 @@ export function ArbreGenealogique({ userData, cercleCounts, treeHidden = [], onT
                 className="view-btn no-touch-target"
                 onClick={() => navigate('/famille/noyau')}
               >
-                {tr("🧬 Noyau")}
+                <DessinEtNom texte={tr("🧬 Noyau")} />
               </button>
               {onOpenGallery && (
                 <button
@@ -1224,21 +1245,21 @@ export function ArbreGenealogique({ userData, cercleCounts, treeHidden = [], onT
                   onClick={onOpenGallery}
                 >
                   <Pastille className="absolute -top-3 -right-2.5" n={nouveautes.galerie} />
-                  {tr("📷 Galerie")}
+                  <DessinEtNom texte={tr("📷 Galerie")} />
                 </button>
               )}
               <button
-                className="view-btn view-btn-inspir no-touch-target"
+                className="view-btn no-touch-target"
                 onClick={() => navigate('/famille/inspir')}
               >
-                {tr("🤝 Inspir")}
+                <DessinEtNom texte={tr("🤝 Inspir")} />
               </button>
               <button
-                className="view-btn view-btn-recit no-touch-target relative"
+                className="view-btn no-touch-target relative"
                 onClick={() => navigate('/recit')}
               >
                 <Pastille className="absolute -top-3 -right-2.5" n={nouveautes.recit} />
-                {tr("📜 Récit")}
+                <DessinEtNom texte={tr("📜 Récit")} />
               </button>
             </div>
           )}
@@ -1356,12 +1377,26 @@ export function ArbreGenealogique({ userData, cercleCounts, treeHidden = [], onT
 
       {/* Vue arbre généalogique : couleurs par genre, dates, boutons "+" */}
 
-      {/* ── Zoom : au-dessus de l'arbre, à droite ── */}
-      <div ref={zoomMenuRef} className="arbre-zoom relative flex items-center justify-end mb-1">
+      {/* ── Accueil : le nombre de membres suivi de « Voir plus » (l'arbre complet), au milieu ── */}
+      {reduit && (
+        <div className="arbre-voir-plus">
+          <span>{tr(visibleMembers.length > 1 ? '{n} membres' : '{n} membre', { n: visibleMembers.length })}</span>
+          <button
+            type="button"
+            className="tree-progress-voir-plus no-touch-target"
+            onClick={() => navigate('/famille', { state: { tab: 'heritage' } })}
+          >
+            {tr("Voir plus ›")}
+          </button>
+        </div>
+      )}
+
+      {/* ── Zoom : au-dessus de l'arbre, à droite (arbre complet seulement) ── */}
+      {!reduit && <div ref={zoomMenuRef} className="arbre-zoom relative flex items-center justify-end mb-1">
         <button
           type="button"
           onClick={() => setShowZoomMenu(v => !v)}
-          className="no-touch-target shrink-0 h-7 px-3 rounded-full border border-gray-200 bg-white text-xs font-semibold text-gray-600 shadow-sm active:bg-gray-50"
+          className="no-touch-target shrink-0 h-7 px-3 rounded-full border border-gray-200 bg-white text-xs font-semibold text-gray-900 shadow-sm active:bg-gray-50"
         >
           {tr("🔍 Zoom (")}{Math.round(zoom * 100)}%)
         </button>
@@ -1389,11 +1424,11 @@ export function ArbreGenealogique({ userData, cercleCounts, treeHidden = [], onT
                 className="w-9 h-9 shrink-0 flex items-center justify-center text-emerald-600 font-bold text-lg leading-none active:bg-gray-100"
               >+</button>
             </div>
-            {!reduit && <button
+            <button
               type="button"
               onClick={() => setZoom(1.0)}
               className="shrink-0 h-9 px-3 rounded-full border border-gray-200 bg-white text-xs font-semibold text-gray-600 shadow-sm active:bg-gray-50"
-            >{tr("↺ Normal")}</button>}
+            >{tr("↺ Normal")}</button>
             <button
               type="button"
               onClick={() => setZoom(zoomDepart)}
@@ -1412,7 +1447,7 @@ export function ArbreGenealogique({ userData, cercleCounts, treeHidden = [], onT
             )}
           </div>
         )}
-      </div>
+      </div>}
 
       <div ref={arbreScrollRef} className={`tree-view-horizontal${reduit ? ' tree-view-accueil' : ''}`} style={{ overflowX: 'auto', overflowY: 'auto', maxHeight: '78vh' }}>
        {(() => {
@@ -1494,9 +1529,9 @@ export function ArbreGenealogique({ userData, cercleCounts, treeHidden = [], onT
         const SVG_W = Math.max(g1RowW + 2 * MARGIN, g2RowW + 2 * MARGIN, g3RowW + 2 * MARGIN, hasGP ? 1100 : reduit ? 0 : 600)
         // ── Hauteur SVG — grandit si G3 (petits-enfants) existe ──
         // Marge sous la dernière rangée (cases des conjoints comprises) : rien n'est coupé
-        const SVG_H = hasG3 ? 720 : g2Slots > 0 ? 600 : 460
+        const SVG_H = hasG3 ? 720 : g2Slots > 0 ? (reduit ? 572 : 600) : reduit ? 444 : 460
         // Sans grands-parents, la bande du haut (y < 160) est vide : on la coupe
-        // pour que l'arbre commence juste sous le bouton Zoom.
+        // pour que l'arbre commence juste sous la ligne du dessus.
         const SVG_TOP = hasGP ? 0 : 184
 
         // ── G1 : centré sur SVG_W ──
@@ -1687,7 +1722,7 @@ export function ArbreGenealogique({ userData, cercleCounts, treeHidden = [], onT
               {photoSure(gpp?.photo) && <image href={photoSure(gpp?.photo)} x={gppX+6} y={55} width={40} height={40} preserveAspectRatio="xMidYMid slice" clipPath="url(#c-gpp)"/>}
               <defs><clipPath id="c-gpp"><circle cx={gppX+26} cy={75} r={20}/></clipPath></defs>
               <text x={gppX+54} y={66} fontSize={11} fontWeight="bold" fill="#2c5530">{tr("Grand-père")}</text>
-              <text x={gppX+54} y={80} fontSize={11} fill="#555">{gpp?.isDeceased ? '† ' : ''}{tr(gpp?.prenom||'Grand-père')}</text>
+              <text x={gppX+54} y={80} fontSize={11} fill="#555">{gpp?.isDeceased ? '† ' : ''}{prenomConnu(gpp?.prenom)}</text>
               <text x={gppX+54} y={94} fontSize={10} fill={couleurNumero(gpp, '#A0522D')} fontWeight="bold">{numeroAffiche(gpp)}</text>
               <line x1={gppX+NW} y1={75} x2={gmpX} y2={75} stroke="#1a8f1a" strokeWidth={2}/>
 
@@ -1696,7 +1731,7 @@ export function ArbreGenealogique({ userData, cercleCounts, treeHidden = [], onT
               {photoSure(gmp?.photo) && <image href={photoSure(gmp?.photo)} x={gmpX+6} y={55} width={40} height={40} preserveAspectRatio="xMidYMid slice" clipPath="url(#c-gmp)"/>}
               <defs><clipPath id="c-gmp"><circle cx={gmpX+26} cy={75} r={20}/></clipPath></defs>
               <text x={gmpX+54} y={66} fontSize={11} fontWeight="bold" fill="#2c5530">{tr("Grand-mère")}</text>
-              <text x={gmpX+54} y={80} fontSize={11} fill="#555">{gmp?.isDeceased ? '† ' : ''}{tr(gmp?.prenom||'Grand-mère')}</text>
+              <text x={gmpX+54} y={80} fontSize={11} fill="#555">{gmp?.isDeceased ? '† ' : ''}{prenomConnu(gmp?.prenom)}</text>
               <text x={gmpX+54} y={94} fontSize={10} fill={couleurNumero(gmp, '#A0522D')} fontWeight="bold">{numeroAffiche(gmp)}</text>
               {/* Verticale couple paternel → père G0 : au centre du gap entre gpp et gmp */}
               <line x1={pMidX} y1={75} x2={pMidX} y2={190} stroke="#1a8f1a" strokeWidth={2}/>
@@ -1706,7 +1741,7 @@ export function ArbreGenealogique({ userData, cercleCounts, treeHidden = [], onT
               {photoSure(gpm?.photo) && <image href={photoSure(gpm?.photo)} x={gpmX+6} y={55} width={40} height={40} preserveAspectRatio="xMidYMid slice" clipPath="url(#c-gpm)"/>}
               <defs><clipPath id="c-gpm"><circle cx={gpmX+26} cy={75} r={20}/></clipPath></defs>
               <text x={gpmX+54} y={66} fontSize={11} fontWeight="bold" fill="#2c5530">{tr("Grand-père")}</text>
-              <text x={gpmX+54} y={80} fontSize={11} fill="#555">{gpm?.isDeceased ? '† ' : ''}{tr(gpm?.prenom||'Grand-père')}</text>
+              <text x={gpmX+54} y={80} fontSize={11} fill="#555">{gpm?.isDeceased ? '† ' : ''}{prenomConnu(gpm?.prenom)}</text>
               <text x={gpmX+54} y={94} fontSize={10} fill={couleurNumero(gpm, '#A0522D')} fontWeight="bold">{numeroAffiche(gpm)}</text>
               <line x1={gpmX+NW} y1={75} x2={gmmX} y2={75} stroke="#1a8f1a" strokeWidth={2}/>
 
@@ -1715,7 +1750,7 @@ export function ArbreGenealogique({ userData, cercleCounts, treeHidden = [], onT
               {photoSure(gmm?.photo) && <image href={photoSure(gmm?.photo)} x={gmmX+6} y={55} width={40} height={40} preserveAspectRatio="xMidYMid slice" clipPath="url(#c-gmm)"/>}
               <defs><clipPath id="c-gmm"><circle cx={gmmX+26} cy={75} r={20}/></clipPath></defs>
               <text x={gmmX+54} y={66} fontSize={11} fontWeight="bold" fill="#2c5530">{tr("Grand-mère")}</text>
-              <text x={gmmX+54} y={80} fontSize={11} fill="#555">{gmm?.isDeceased ? '† ' : ''}{tr(gmm?.prenom||'Grand-mère')}</text>
+              <text x={gmmX+54} y={80} fontSize={11} fill="#555">{gmm?.isDeceased ? '† ' : ''}{prenomConnu(gmm?.prenom)}</text>
               <text x={gmmX+54} y={94} fontSize={10} fill={couleurNumero(gmm, '#A0522D')} fontWeight="bold">{numeroAffiche(gmm)}</text>
               {/* Verticale couple maternel → mère G0 : au centre du gap entre gpm et gmm */}
               <line x1={mMidX} y1={75} x2={mMidX} y2={190} stroke="#1a8f1a" strokeWidth={2}/>
@@ -1736,7 +1771,7 @@ export function ArbreGenealogique({ userData, cercleCounts, treeHidden = [], onT
             {photoSure(pereMember?.photo) && <image href={photoSure(pereMember?.photo)} x={pX+6} y={205} width={40} height={40} preserveAspectRatio="xMidYMid slice" clipPath="url(#c-pere)"/>}
             <defs><clipPath id="c-pere"><circle cx={pX+26} cy={225} r={20}/></clipPath></defs>
             <text x={pX+54} y={216} fontSize={11} fontWeight="bold" fill="#2c5530">{tr("Mari / Père")}</text>
-            <text x={pX+54} y={230} fontSize={11} fill="#555">{pereMember?.isDeceased ? '† ' : ''}{tr(pereMember?.prenom||userData.prenomPere||'Père')}</text>
+            <text x={pX+54} y={230} fontSize={11} fill="#555">{pereMember?.isDeceased ? '† ' : ''}{prenomConnu(pereMember?.prenom||userData.prenomPere)}</text>
             <text x={pX+54} y={244} fontSize={10} fill={couleurNumero(pereMember, '#CD853F')} fontWeight="bold">{numeroAffiche(pereMember || { numeroH: userData.numeroHPere })}</text>
 
             <line x1={pX+NW} y1={225} x2={mX} y2={225} stroke="#1a8f1a" strokeWidth={2}/>
@@ -1747,7 +1782,7 @@ export function ArbreGenealogique({ userData, cercleCounts, treeHidden = [], onT
             {photoSure(mereMember?.photo) && <image href={photoSure(mereMember?.photo)} x={mX+6} y={205} width={40} height={40} preserveAspectRatio="xMidYMid slice" clipPath="url(#c-mere)"/>}
             <defs><clipPath id="c-mere"><circle cx={mX+26} cy={225} r={20}/></clipPath></defs>
             <text x={mX+54} y={216} fontSize={11} fontWeight="bold" fill="#2c5530">{tr("Femme / Mère")}</text>
-            <text x={mX+54} y={230} fontSize={11} fill="#555">{mereMember?.isDeceased ? '† ' : ''}{tr(mereMember?.prenom||userData.prenomMere||'Mère')}</text>
+            <text x={mX+54} y={230} fontSize={11} fill="#555">{mereMember?.isDeceased ? '† ' : ''}{prenomConnu(mereMember?.prenom||userData.prenomMere)}</text>
             <text x={mX+54} y={244} fontSize={10} fill={couleurNumero(mereMember, '#CD853F')} fontWeight="bold">{numeroAffiche(mereMember || { numeroH: userData.numeroHMere })}</text>
 
             {/* Part exactement de la ligne "Conjoints" (y=225, entre père et mère) — avant,
@@ -1755,10 +1790,11 @@ export function ArbreGenealogique({ userData, cercleCounts, treeHidden = [], onT
                 de 35px entre la ligne des conjoints et la descente vers les enfants. */}
             <line x1={pmMidX} y1={225} x2={pmMidX} y2={310} stroke="#1a8f1a" strokeWidth={2}/>
             {/* « + » seulement sur une case encore vide : un père / une mère déjà confirmé(e) ne se relie pas deux fois */}
-            {!pereMember?.id.startsWith('real-') && renderPlusButton(pX+80, 215, 'Lier père', 'pere')}
-            {!mereMember?.id.startsWith('real-') && renderPlusButton(mX+80, 215, 'Lier mère', 'mere')}
-            {/* Mère confirmée : on ouvre l'arbre de sa famille (l'enfant en est membre) */}
-            {mereMember?.id.startsWith('real-') && !mereMember.isDeceased && (
+            {!estRempli(pereMember) && renderPlusButton(pX+80, 215, 'Lier père', 'pere')}
+            {!estRempli(mereMember) && renderPlusButton(mX+80, 215, 'Lier mère', 'mere')}
+            {/* Mère confirmée : on ouvre l'arbre de sa famille (l'enfant en est membre).
+                Arbre complet seulement : l'accueil reste simple */}
+            {!reduit && mereMember?.id.startsWith('real-') && !mereMember.isDeceased && (
               <g style={{cursor:'pointer'}} onClick={()=>handleViewArbreParent(mereMember.numeroH, mereMember.prenom)}>
                 <rect x={mX+2} y={265} width={72} height={16} rx={6} fill="#CD853F" opacity="0.9"/>
                 <text x={mX+38} y={276} fontSize={9} textAnchor="middle" fill="white" fontWeight="bold">{tr("Voir arbre")}</text>
@@ -1819,7 +1855,7 @@ export function ArbreGenealogique({ userData, cercleCounts, treeHidden = [], onT
               const nom = r === 'frere' ? 'Frère' : 'Sœur'
               return (
                 <g key={`vide-${r}`}>
-                  {renderSVGNode(r === 'frere' ? 'HOMME' : 'FEMME', x, 350, nom, '', nom, undefined, undefined, undefined, `c-ph-${r}`, undefined)}
+                  {renderSVGNode(r === 'frere' ? 'HOMME' : 'FEMME', x, 350, ' ', '', nom, undefined, undefined, undefined, `c-ph-${r}`, undefined)}
                   {renderPlusButton(x+80, 375, tr(`Lier ${nom.toLowerCase()}`), r)}
                 </g>
               )
@@ -1839,7 +1875,8 @@ export function ArbreGenealogique({ userData, cercleCounts, treeHidden = [], onT
             <text x={vousX+54} y={391} fontSize={11} fill="#555">{userData.prenom}</text>
             <text x={vousX+54} y={405} fontSize={10} fill="#667eea" fontWeight="bold">{numeroAffiche(userData)}</text>
             <circle cx={vousX+NW-8} cy={358} r={5} fill="#FF9800"/>
-            {renderPlusButton(vousX+80, 375, 'Ajouter un enfant', 'enfant')}
+            {/* Pas de « + » sur une case occupée : un enfant s'ajoute sur une case vide
+                ou par « + Ajouter » dans l'arbre complet */}
 
             {/* Conjoint */}
             {hasConjoint && (
@@ -1871,8 +1908,8 @@ export function ArbreGenealogique({ userData, cercleCounts, treeHidden = [], onT
                 </text>
                 <text x={conjX+54} y={391} fontSize={11} fill="#555">{conjointAffiche?.prenom}</text>
                 <text x={conjX+54} y={405} fontSize={10} fill="#667eea" fontWeight="bold">{numeroAffiche(conjointAffiche)}</text>
-                {/* La famille du conjoint ne s'ouvre qu'avec un lien confirmé (chaque famille reste à part) */}
-                {realConjoint && (
+                {/* La famille du conjoint ne s'ouvre qu'avec un lien confirmé (chaque famille reste à part) — arbre complet seulement */}
+                {!reduit && realConjoint && (
                   <g style={{cursor:'pointer'}} onClick={()=>handleViewSpouseTree(conjointAffiche?.numeroH || '')}>
                     <rect x={conjX+2} y={425} width={72} height={16} rx={6} fill="#667eea" opacity="0.85"/>
                     <text x={conjX+38} y={436} fontSize={9} textAnchor="middle" fill="white" fontWeight="bold">{tr("Voir arbre")}</text>
@@ -1951,7 +1988,6 @@ export function ArbreGenealogique({ userData, cercleCounts, treeHidden = [], onT
                         label, child.photo, child.dateNaissance, child.dateDeces,
                         clipId, () => setSelectedMember(child)
                       )}
-                      {renderPlusButton(x+80, 515, label, 'enfant')}
                       {!reduit && renderCaseConjoint(child.numeroH, x, 563)}
                     </g>
                   )

@@ -1,3 +1,4 @@
+import { trHors } from "../i18n/traduction";
 import { useState, useEffect } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { config } from "../config/api";
@@ -51,10 +52,10 @@ export default function MaireVitrine() {
       fetch(`${API_BASE}/mairie-public/${code}/stats`).then(r => r.json()),
     ]).then(([m, a, s]) => {
       if (m.success) setMairie(m.mairie);
-      else setError((m.message || "Mairie introuvable"));
+      else setError(trHors((m.message || "Mairie introuvable")));
       if (a.success) setAgents(a.agents);
       if (s.success) setStats(s.stats);
-    }).catch(() => setError(("Impossible de charger la mairie.")))
+    }).catch(() => setError(trHors("Impossible de charger la mairie.")))
       .finally(() => setLoading(false));
   }, [tenantCode]);
 

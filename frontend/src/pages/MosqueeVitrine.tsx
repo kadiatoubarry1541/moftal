@@ -1,4 +1,5 @@
-﻿import { useState, useEffect } from "react";
+﻿import { trHors } from "../i18n/traduction";
+import { useState, useEffect } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { config } from "../config/api";
 import ProPublicationsWidget from "../components/ProPublicationsWidget";
@@ -42,9 +43,9 @@ export default function MosqueeVitrine() {
       fetch(`${API}/api/pro-public/${apiType}/${code}/data`).then(r => r.json()),
     ]).then(([t, d]) => {
       if (t.success) setMosque(t.tenant);
-      else setError((t.message || "Mosquée introuvable"));
+      else setError(trHors((t.message || "Mosquée introuvable")));
       if (d.success) setData(d);
-    }).catch(() => setError(("Impossible de charger la mosquée.")))
+    }).catch(() => setError(trHors("Impossible de charger la mosquée.")))
       .finally(() => setLoading(false));
   }, [tenantCode, apiType]);
 

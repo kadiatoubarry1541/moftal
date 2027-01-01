@@ -16,6 +16,7 @@ import { enforceGestionAccess } from '../middleware/gestionAccessGuard.js';
 import { noterEncaissement, preparerEncaissements, tableEncaissements } from '../utils/encaissements.js';
 import { ajouterRouteRapport } from '../utils/routeRapport.js';
 import { ajouterRouteParametres } from '../utils/routeParametres.js';
+import { ajouterRoutesModifier, ajouterRoutesSupprimer } from '../utils/routeModifier.js';
 import { avecAccesEmployes, ajouterRoutesAccesEmployes } from '../utils/accesEmployes.js';
 import { prochainNumero } from '../utils/prochainNumero.js';
 
@@ -300,7 +301,7 @@ router.delete('/:tenantCode/staff/:id', authenticate, verifyTenant, async (req, 
 router.get('/:tenantCode/bookings', authenticate, verifyTenant, async (req, res) => {
   try {
     const rows = await select(
-      `SELECT jb.*, js.nom as service_nom, js.prix as service_prix, st.nom as staff_nom FROM juridique_bookings jb LEFT JOIN juridique_services js ON jb.service_id=js.id AND js.tenant_code=jb.tenant_code LEFT JOIN juridique_staff st ON jb.staff_id=st.id AND st.tenant_code=jb.tenant_code WHERE jb.tenant_code=:code ORDER BY jb.date_rdv DESC LIMIT 200`,
+      `SELECT jb.*, js.nom as service_nom, js.prix as service_prix, st.nom as staff_nom FROM juridique_bookings jb LEFT JOIN juridique_services js ON jb.service_id=js.id AND js.tenant_code=jb.tenant_code LEFT JOIN juridique_staff st ON jb.staff_id=st.id AND st.tenant_code=jb.tenant_code WHERE jb.tenant_code=:code ORDER BY jb.date_rdv DESC LIMIT 2000`,
       { code: req.params.tenantCode }
     );
     res.json({ success: true, bookings: rows });
@@ -411,7 +412,7 @@ router.patch('/:tenantCode/dossiers/:id', authenticate, verifyTenant, async (req
 // ─── ANNONCES (affichées sur le site) ─────────────────────────────────────────
 router.get('/:tenantCode/announcements', authenticate, verifyTenant, async (req, res) => {
   try {
-    const rows = await select(`SELECT * FROM juridique_announcements WHERE tenant_code=:code ORDER BY created_at DESC LIMIT 30`, { code: req.params.tenantCode });
+    const rows = await select(`SELECT * FROM juridique_announcements WHERE tenant_code=:code ORDER BY created_at DESC LIMIT 500`, { code: req.params.tenantCode });
     res.json({ success: true, announcements: rows });
   } catch (e) { res.status(500).json({ success: false, message: e.message }); }
 });
@@ -433,6 +434,21 @@ router.delete('/:tenantCode/announcements/:id', authenticate, verifyTenant, asyn
     await sequelize.query(`DELETE FROM juridique_announcements WHERE id=:id AND tenant_code=:code`, { replacements: { id: req.params.id, code: req.params.tenantCode } });
     res.json({ success: true });
   } catch (e) { res.status(500).json({ success: false, message: e.message }); }
+});
+
+// ── Modifier une fiche ──
+ajouterRoutesModifier(router, [authenticate, verifyTenant], {
+  'services': { table: 'juridique_services', colonnes: ['nom', 'categorie', 'prix', 'duree_min', 'description'], obligatoires: ['nom'] },
+  'staff': { table: 'juridique_staff', colonnes: ['nom', 'prenom', 'poste', 'telephone', 'specialite', 'salaire'], obligatoires: ['nom'] },
+  'bookings': { table: 'juridique_bookings', colonnes: ['client_nom', 'client_telephone', 'date_rdv', 'heure_rdv', 'notes'], obligatoires: ['client_nom', 'date_rdv'] },
+  'clients': { table: 'juridique_clients', colonnes: ['nom', 'telephone', 'email', 'notes'], obligatoires: ['nom'] },
+  'dossiers': { table: 'juridique_dossiers', colonnes: ['titre', 'client_nom', 'client_telephone', 'domaine', 'prochaine_etape', 'date_echeance', 'honoraires', 'notes'], obligatoires: ['titre'] },
+  'announcements': { table: 'juridique_announcements', colonnes: ['titre', 'contenu', 'type'], obligatoires: ['titre', 'contenu'] },
+});
+
+// ── Supprimer une fiche ──
+ajouterRoutesSupprimer(router, [authenticate, verifyTenant], {
+  'clients': { table: 'juridique_clients', masquer: 'is_active=false' },
 });
 
 // ── Rapport du mois (honoraires encaissés) ──

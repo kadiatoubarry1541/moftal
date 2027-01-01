@@ -1,3 +1,4 @@
+import { trHors } from "../i18n/traduction";
 import { useTraduction } from "../i18n/traduction";
 import BoutonRetour from '../components/BoutonRetour';
 import { useState, useEffect } from 'react';
@@ -130,12 +131,12 @@ export default function Solidarite() {
       } else {
         // Jamais de personnes inventées affichées comme réelles
         setPoorPeople([]);
-        setLoadError(data.message || 'Impossible de charger la liste des bénéficiaires.');
+        setLoadError(trHors(data.message || 'Impossible de charger la liste des bénéficiaires.'));
       }
     } catch (error) {
       console.error('Erreur lors du chargement des pauvres:', error);
       setPoorPeople([]);
-      setLoadError('Impossible de charger la liste des bénéficiaires : vérifiez votre connexion.');
+      setLoadError(trHors('Impossible de charger la liste des bénéficiaires : vérifiez votre connexion.'));
     }
   };
 
@@ -211,12 +212,12 @@ export default function Solidarite() {
       const data = await response.json().catch(() => ({}));
 
       if (response.ok && data.success) {
-        alert(data.message || 'Don effectué avec succès !');
+        alert(trHors(data.message || 'Don effectué avec succès !'));
         setShowDonationForm(false);
         loadDonations();
         loadPoorPeople();
       } else {
-        alert(data.message || 'Erreur lors du don');
+        alert(trHors(data.message || 'Erreur lors du don'));
       }
     } catch (error) {
       console.error('Erreur lors du don:', error);

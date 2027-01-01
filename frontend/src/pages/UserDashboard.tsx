@@ -62,8 +62,8 @@ export function UserDashboard() {
   // eslint-disable-next-line react-hooks/exhaustive-deps -- relancé seulement quand ces valeurs changent (voulu)
   }, [navigate]);
 
-  // Le bouton message (qui monte et descend sur le bord droit) s'arrête toujours
-  // au-dessus du Guide IA : les deux ne se touchent jamais.
+  // Le bouton message monte et descend entre l'arbre et l'annonce ; le Guide IA est
+  // sous l'annonce : les deux ne se touchent jamais.
   const guideRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const el = guideRef.current;
@@ -71,18 +71,20 @@ export function UserDashboard() {
     const racine = document.documentElement;
     const placer = () => {
       const guide = el.getBoundingClientRect();
-      const haut = guide.top;
-      // Le bouton message est à gauche du Guide IA, sans bouger : au-dessus, il cachait
-      // la case « VOUS » de l'arbre. Téléphone couché (la page défile) : place habituelle.
-      const aCote = window.innerHeight > 500 && guide.height > 0;
-      racine.classList.toggle("messagerie-a-cote", aCote);
-      if (aCote) {
-        racine.style.setProperty("--bas-messagerie", `${Math.round(window.innerHeight - guide.bottom)}px`);
-        racine.style.setProperty("--droite-messagerie", `${Math.round(racine.clientWidth - guide.left + 8)}px`);
-        return;
-      }
-      racine.style.removeProperty("--droite-messagerie");
-      racine.style.setProperty("--bas-messagerie", `${Math.max(112, Math.round(window.innerHeight - haut + 12))}px`);
+      if (!guide.height) return; // le Guide IA se charge à part
+      // Même ligne verticale que le Guide IA : les deux boutons ont le même centre.
+      const centre = Math.round(racine.clientWidth - (guide.left + guide.width / 2));
+      racine.style.setProperty("--centre-messagerie", `${centre}px`);
+      // Il descend jusqu'à l'annonce et remonte jusqu'au bas de l'arbre (bouton de 48 px).
+      // Téléphone couché (la page défile) : place habituelle.
+      const auDessus = window.innerHeight > 500;
+      const hautAnnonce = (el.parentElement ?? el).getBoundingClientRect().top;
+      racine.classList.toggle("messagerie-au-dessus", auDessus);
+      racine.style.setProperty("--bas-messagerie", `${auDessus ? Math.round(window.innerHeight - hautAnnonce + 4) : 112}px`);
+      const basArbre = document.querySelector(".arbre-accueil")?.getBoundingClientRect().bottom ?? hautAnnonce;
+      const course = Math.min(120, Math.max(12, Math.round(hautAnnonce - 4 - 48 - basArbre - 2)));
+      if (auDessus) racine.style.setProperty("--flottement-messagerie", `-${course}px`);
+      else racine.style.removeProperty("--flottement-messagerie");
     };
     placer();
     // L'annonce arrive après coup : on suit sa taille pour replacer le bouton message
@@ -94,7 +96,7 @@ export function UserDashboard() {
     if (arbre) ro.observe(arbre);
     ro.observe(el); // le Guide IA se charge à part : sa hauteur arrive après
     window.addEventListener("resize", placer);
-    return () => { ro.disconnect(); window.removeEventListener("resize", placer); racine.style.removeProperty("--bas-messagerie"); racine.style.removeProperty("--droite-messagerie"); racine.classList.remove("messagerie-a-cote"); };
+    return () => { ro.disconnect(); window.removeEventListener("resize", placer); racine.style.removeProperty("--bas-messagerie"); racine.style.removeProperty("--centre-messagerie"); racine.style.removeProperty("--flottement-messagerie"); racine.classList.remove("messagerie-au-dessus"); };
   }, [userData]);
 
   if (!userData) {
@@ -111,7 +113,7 @@ export function UserDashboard() {
   }
 
   // L'accueil : la carte de l'arbre et l'arbre de la famille — c'est lui qui défile
-  // s'il est grand —, puis le Guide IA et l'annonce, juste au-dessus de la barre
+  // s'il est grand —, puis l'annonce et le Guide IA, juste au-dessus de la barre
   // des 6 boutons (tout en bas).
   return (
     <div className="user-dashboard bg-white dark:bg-gray-900 flex-1 min-h-0 flex flex-col">
@@ -120,12 +122,12 @@ export function UserDashboard() {
           <ArbreFamille accueil />
         </Suspense>
       </div>
-      {/* L'annonce est au milieu de la place libre : même distance avec l'arbre et avec
-          les 6 boutons. Le Guide IA et le bouton message la suivent. */}
+      {/* L'annonce est au milieu de la place libre, entre l'arbre et les 6 boutons. Le
+          bouton message flotte au-dessus d'elle, le Guide IA est en dessous. */}
       <div className="zone-annonce shrink-0 flex flex-col">
       <div className="flex flex-col relative">
-        {/* Guide IA : juste au-dessus de l'annonce, à droite, sans la cacher */}
-        <div ref={guideRef} className="absolute right-3 bottom-full z-10 mb-1">
+        {/* Guide IA : entre l'annonce et les 6 boutons, à droite */}
+        <div ref={guideRef} className="guide-accueil absolute right-3 z-10">
           <Suspense fallback={null}>
             <FloatingGuideIA />
           </Suspense>

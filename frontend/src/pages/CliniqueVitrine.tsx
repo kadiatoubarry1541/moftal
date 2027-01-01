@@ -1,4 +1,5 @@
-﻿import { useState, useEffect } from "react";
+﻿import { trHors } from "../i18n/traduction";
+import { useState, useEffect } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { config } from "../config/api";
 import ProPublicationsWidget from "../components/ProPublicationsWidget";
@@ -74,12 +75,12 @@ export default function CliniqueVitrine() {
       fetch(`${API_BASE}/clinic-public/${code}/reviews`).then(r => r.json()),
     ]).then(([c, s, sv, ph, rv]) => {
       if (c.success) setClinic(c.clinic);
-      else setError((c.message || "Clinique introuvable"));
+      else setError(trHors((c.message || "Clinique introuvable")));
       if (s.success) setStaff(s.staff);
       if (sv.success) setServices(sv.services);
       if (ph.success) setHasPharmacy(ph.hasPharmacy);
       if (rv.success) { setReviews(rv.reviews); setReviewStats({ moyenne: rv.moyenne, total: rv.total }); }
-    }).catch(() => setError(("Impossible de charger la clinique.")))
+    }).catch(() => setError(trHors("Impossible de charger la clinique.")))
       .finally(() => setLoading(false));
   }, [tenantCode]);
 
@@ -515,7 +516,7 @@ export default function CliniqueVitrine() {
                     <option value="">{tr("Service souhaité")}</option>
                     {services.map(s => <option key={s} value={s}>{s}</option>)}
                   </select>
-                  <input type="date" value={quickForm.date_souhaitee} onChange={e => setQuickForm(f => ({ ...f, date_souhaitee: e.target.value }))}
+                  <input type="date" min={new Date().toISOString().slice(0, 10)} value={quickForm.date_souhaitee} onChange={e => setQuickForm(f => ({ ...f, date_souhaitee: e.target.value }))}
                     style={{ border: "1px solid #e2e8f0", borderRadius: 8, padding: "9px 12px", fontSize: 13, outline: "none" }} />
                 </div>
                 <textarea placeholder={tr("Motif (optionnel)")} value={quickForm.motif} onChange={e => setQuickForm(f => ({ ...f, motif: e.target.value }))}

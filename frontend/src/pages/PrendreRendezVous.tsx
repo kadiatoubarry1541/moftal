@@ -1,10 +1,12 @@
 import { estLienMessagerie } from "../utils/lienMessagerie";
 import { useState, useEffect, useRef } from "react";
-import { useNavigate, useParams } from "react-router-dom";
+import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 import LogoEtablissement from "../components/LogoEtablissement";
 import { useTraduction } from "../i18n/traduction";
 import { avecLibellesServices } from "../utils/libellesServices";
 import BoutonRetour from "../components/BoutonRetour";
+import BoutonEcrirePro from "../components/BoutonEcrirePro";
+import { connexionPourPro, ecrireAuPro } from "../utils/ecrirePro";
 
 const API_BASE = import.meta.env.VITE_API_URL || "http://localhost:5002";
 
@@ -76,6 +78,14 @@ export default function PrendreRendezVous() {
     loadAccount();
   // eslint-disable-next-line react-hooks/exhaustive-deps -- relancé seulement quand ces valeurs changent (voulu)
   }, [id]);
+
+  // Retour de la connexion après « Écrire » : la discussion s'ouvre, une seule fois
+  const [params, setParams] = useSearchParams();
+  useEffect(() => {
+    if (!id || !token || params.get("ecrire") !== "1") return;
+    setParams({}, { replace: true });
+    ecrireAuPro(id);
+  }, [id, token, params, setParams]);
 
   const loadAccount = async () => {
     try {
@@ -277,10 +287,24 @@ export default function PrendreRendezVous() {
           )}
         </div>
 
+        <BoutonEcrirePro id={account.id} nom={account.name} className="w-full min-h-[48px] mb-6 px-4 text-sm" />
+
+        {/* Visiteur : prévenu avant de remplir quoi que ce soit */}
+        {!token && (
+          <div className="bg-white dark:bg-gray-800 rounded-xl shadow-md ring-1 ring-gray-200 dark:ring-gray-700 p-6 text-center">
+            <h2 className="text-lg font-bold text-gray-900 dark:text-gray-100 mb-1">📅 {tr("Connectez-vous pour prendre rendez-vous")}</h2>
+            <p className="text-sm text-gray-600 dark:text-gray-300 mb-4">{tr("L'établissement pourra vous répondre. Après la connexion, vous revenez ici.")}</p>
+            <div className="flex flex-col sm:flex-row gap-2">
+              <button onClick={() => navigate(connexionPourPro(account.id))} className="flex-1 min-h-[44px] px-4 bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-lg">{tr("Se connecter")}</button>
+              <button onClick={() => navigate("/vivant")} className="flex-1 min-h-[44px] px-4 bg-gray-900 hover:bg-black text-white font-semibold rounded-lg">{tr("Créer un compte")}</button>
+            </div>
+          </div>
+        )}
+
         {error && <div className="mb-4 p-3 bg-red-50 dark:bg-red-900/30 text-red-700 dark:text-red-300 rounded-lg text-sm">{error}</div>}
 
         {/* Choix du mode */}
-        {mode === "choose" && (
+        {token && mode === "choose" && (
           <div>
             <h2 className="text-lg font-bold text-gray-900 dark:text-gray-100 mb-4">{tr("Comment souhaitez-vous prendre rendez-vous ?")}</h2>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -307,7 +331,7 @@ export default function PrendreRendezVous() {
             <div className="space-y-4">
               <div>
                 <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">{tr("Jour *")}</label>
-                <input type="date" required value={date} onChange={e => setDate(e.target.value)}
+                <input type="date" required min={new Date().toISOString().slice(0, 10)} value={date} onChange={e => setDate(e.target.value)}
                   className="w-full min-h-[44px] px-4 py-2.5 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 focus:ring-2 focus:ring-blue-500" />
               </div>
               <div>

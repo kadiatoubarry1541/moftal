@@ -1,3 +1,4 @@
+import { trHors } from "../i18n/traduction";
 import { useState, useEffect } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { config } from "../config/api";
@@ -38,9 +39,9 @@ export default function ReseauVitrine() {
       fetch(`${API}/api/pro-public/reseau/${code}/data`).then(r => r.json()),
     ]).then(([t, d]) => {
       if (t.success) setReseau(t.tenant);
-      else setError((t.message || "Réseau introuvable"));
+      else setError(trHors((t.message || "Réseau introuvable")));
       if (d.success) setData(d);
-    }).catch(() => setError(("Impossible de charger ce réseau.")))
+    }).catch(() => setError(trHors("Impossible de charger ce réseau.")))
       .finally(() => setLoading(false));
   }, [tenantCode]);
 
@@ -213,7 +214,7 @@ export default function ReseauVitrine() {
           <p style={{ fontSize: 15, color: "#334155", lineHeight: 1.7, marginBottom: 32 }}>
             {tr("Vous êtes professionnel et souhaitez rejoindre notre réseau ? Contactez-nous pour intégrer notre communauté et accéder à des opportunités exclusives.")}
           </p>
-          <EcrireAuSite tenantCode={tenantCode!} nomEtablissement={reseau.name} couleur={VIOLET} objet={"Demande d'adhésion"}
+          <EcrireAuSite tenantCode={tenantCode!} nomEtablissement={reseau.name} couleur={VIOLET} objet={trHors("Demande d'adhésion")}
                 messageInitial={tr("Bonjour, je souhaite rejoindre votre réseau professionnel.")}
                 style={{ background: VIOLET, color: "white", border: "none", borderRadius: 12, padding: "14px 36px", fontWeight: 700, fontSize: 15, cursor: "pointer" }}>
                 {tr("✉️ Nous écrire")}

@@ -38,9 +38,9 @@ export default function TransportVitrine() {
       fetch(`${API}/api/pro-public/transport/${code}/data`).then(r => r.json()),
     ]).then(([t, d]) => {
       if (t.success) setCo(t.tenant);
-      else setError((t.message || "Compagnie introuvable"));
+      else setError(trHors((t.message || "Compagnie introuvable")));
       if (d.success) setData(d);
-    }).catch(() => setError(("Impossible de charger la compagnie.")))
+    }).catch(() => setError(trHors("Impossible de charger la compagnie.")))
       .finally(() => setLoading(false));
   }, [tenantCode]);
 
@@ -229,7 +229,7 @@ export default function TransportVitrine() {
             ))}
           </div>
           <div style={{ textAlign: "center" }}>
-              <EcrireAuSite tenantCode={tenantCode!} nomEtablissement={co.name} couleur={SKY} objet={"Réservation de place"}
+              <EcrireAuSite tenantCode={tenantCode!} nomEtablissement={co.name} couleur={SKY} objet={trHors("Réservation de place")}
                 messageInitial={tr("Bonjour, je souhaite réserver une place pour un trajet.")}
                 style={{ background: SKY, color: "white", border: "none", borderRadius: 12, padding: "14px 36px", fontWeight: 700, fontSize: 15, cursor: "pointer" }}>
                 {tr("✉️ Réserver une place")}

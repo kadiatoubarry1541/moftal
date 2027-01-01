@@ -1,3 +1,4 @@
+import { trHors } from "../i18n/traduction";
 import { Invitation, InvitationNotification } from '../types/invitation.ts'
 import { config } from '../config/api'
 
@@ -22,7 +23,7 @@ interface ReponseInvitations {
 async function call<T = ReponseInvitations>(path: string, init?: RequestInit): Promise<T> {
   const res = await fetch(`${config.API_BASE_URL}/family-data${path}`, { ...init, headers: authHeaders() })
   const data = await res.json().catch(() => ({}))
-  if (!res.ok || !data.success) throw new Error(data.message || "L'enregistrement a échoué. Réessayez.")
+  if (!res.ok || !data.success) throw new Error(trHors(data.message || "L'enregistrement a échoué. Réessayez."))
   return data
 }
 
