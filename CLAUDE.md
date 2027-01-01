@@ -81,6 +81,9 @@ On montre uniquement ce que le modèle montre, rien de plus.
 - Jamais de lien qui envoie le client vers une autre application de cartes : le guidage
   jusqu'au lieu du rendez-vous se fait dans Moftal.
 
+- Écrire ou appeler un établissement : bouton « Écrire » (`BoutonEcrirePro`), dans la messagerie
+  Moftal (`backend/src/routes/conversationsPro.js`). Le client voit le nom et le logo de
+  l'établissement, jamais le nom de la personne derrière. Abonnement non payé : règle 6.
 - Rappels et messages d'un établissement à ses clients : toujours dans la messagerie Moftal
   (`envoyerRappel`, `frontend/src/utils/rappelMessage.ts` → `backend/src/routes/messageClient.js`),
   jamais par une autre application. Les appels se font dans la discussion Moftal (📞 / 📹).

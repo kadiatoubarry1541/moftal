@@ -16,6 +16,8 @@ import LienBadge, { type Lien } from './LienBadge'
 import { chargerMessagesNonLus, marquerConversationLue, EVENEMENT_MESSAGES_LUS, type MessagesNonLus } from '../utils/messagesNonLus'
 import AvatarPersonne from './AvatarPersonne'
 import { EVENEMENT_ECRIRE, legendeMedia, type PersonneAEcrire } from '../utils/ecrire'
+import { EVENEMENT_ECRIRE_PRO, prendreProEnAttente } from '../utils/ecrirePro'
+import LogoEtablissement from './LogoEtablissement'
 import { texteCompteur } from '../utils/compteur'
 
 const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:5002'
@@ -44,9 +46,10 @@ interface Contact {
 }
 
 // Rayons de la messagerie : chaque lien a le sien, jamais mélangé avec un autre
-type Rayon = 'tout' | 'famille' | 'voisins' | 'amis' | 'groupes'
+type Rayon = 'tout' | 'pros' | 'famille' | 'voisins' | 'amis' | 'groupes'
 const RAYONS: { id: Rayon; emoji: string; titre: string }[] = [
   { id: 'tout', emoji: '💬', titre: 'Tout' },
+  { id: 'pros', emoji: '🏢', titre: 'Professionnels' },
   { id: 'famille', emoji: '🏠', titre: 'Famille' },
   { id: 'voisins', emoji: '🏘️', titre: 'Voisins' },
   { id: 'amis', emoji: '👥', titre: 'Amis' },
@@ -57,13 +60,14 @@ const rayonDuLien = (lien?: Lien | null): Rayon => (lien === 'famille' ? 'famill
 const MAX_CONTACTS = 60
 const sansAccent = (s: string) => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
 
-type ChatType = 'friend' | 'couple' | 'parent' | 'child' | 'family' | 'residence' | 'activity'
+type ChatType = 'friend' | 'pro' | 'couple' | 'parent' | 'child' | 'family' | 'residence' | 'activity'
 
 // La messagerie "Famille principal" (family_tree_messages) et les groupes de
 // quartier/activité n'ont pas de `?linkId=` : le premier est lié à l'arbre côté
 // serveur, les seconds ont leur propre id dans l'URL (/groups/:id/messages).
 const MESSAGES_PATH: Record<ChatType, string> = {
   friend: '/api/friends/messages',
+  pro: '/api/conversations-pro/messages',
   couple: '/api/couple/messages',
   parent: '/api/parent-child/messages',
   child: '/api/parent-child/messages',
@@ -74,6 +78,7 @@ const MESSAGES_PATH: Record<ChatType, string> = {
 
 const ICONS: Record<ChatType, string> = {
   friend: '👥',
+  pro: '🏢',
   couple: '💑',
   parent: '🧓',
   child: '👶',
@@ -92,6 +97,8 @@ interface Conversation {
   icon: string
   activityName?: string
   lien?: Lien
+  /** Discussion avec un établissement, ou client de mon établissement */
+  etablissement?: { nom: string; type: string; logo: string | null; cote: 'client' | 'pro' }
   lastMessage: string
   lastMessageAt: string | null
   lastMessageMine: boolean
@@ -111,6 +118,18 @@ interface FriendItem {
   nomFamille?: string
   profilePicture?: string | null
   lien?: Lien | null
+}
+
+interface ConversationProItem {
+  id: string
+  role: 'client' | 'pro'
+  nom: string
+  photo: string | null
+  etablissement: string
+  logo: string | null
+  typeEtablissement: string
+  numeroH: string | null
+  dernierMessage: RawMessage | null
 }
 
 interface WifeItem {
@@ -230,8 +249,8 @@ export function FloatingMessenger() {
   const [rayon, setRayon] = useState<Rayon>('tout')
   const [recherche, setRecherche] = useState('')
   const [starting, setStarting] = useState<string | null>(null)
-  const [chat, setChat] = useState<{ type: ChatType; linkId: string; label: string; numeroH?: string } | null>(null)
-  const [appel, setAppel] = useState<{ to: string; toName: string; callType: 'audio' | 'video' } | null>(null)
+  const [chat, setChat] = useState<{ type: ChatType; linkId: string; label: string; numeroH?: string; logo?: string | null; typeEtablissement?: string; sousTitre?: string } | null>(null)
+  const [appel, setAppel] = useState<{ to: string; toName: string; callType: 'audio' | 'video'; conversationPro?: string } | null>(null)
   const [nonLus, setNonLus] = useState<MessagesNonLus>({ total: 0, conversations: {} })
 
   // Bouton « retour » du téléphone : la messagerie occupe une entrée de
@@ -393,7 +412,8 @@ export function FloatingMessenger() {
       // quartier (même repli que Terre ADAM : liste sans filtre de lieu).
       const residenceLocs = quartierCodes.length > 0 ? quartierCodes.map(normalizeLoc) : (admin ? [''] : [])
 
-      const [friendsRes, wivesRes, partnerRes, childrenRes, parentsRes, ...residenceResList] = await Promise.all([
+      const [prosRes, friendsRes, wivesRes, partnerRes, childrenRes, parentsRes, ...residenceResList] = await Promise.all([
+        fetch(`${API_BASE}/api/conversations-pro/list`, { headers }).then(r => r.json()).catch((): null => null),
         fetch(`${API_BASE}/api/friends/list`, { headers }).then(r => r.json()).catch((): null => null),
         fetch(`${API_BASE}/api/couple/my-wives`, { headers }).then(r => r.json()).catch((): null => null),
         fetch(`${API_BASE}/api/couple/my-partner`, { headers }).then(r => r.json()).catch((): null => null),
@@ -503,6 +523,19 @@ export function FloatingMessenger() {
         })
       )
 
+      // Établissements à qui j'écris, et clients de mon établissement (le serveur
+      // donne déjà le dernier message)
+      if (prosRes?.success) {
+        (prosRes.conversations || []).forEach((c: ConversationProItem) => {
+          const d = c.dernierMessage
+          withLast.push({
+            key: `pro-${c.id}`, type: 'pro', linkId: c.id, numeroH: c.numeroH || '', label: c.nom, photo: c.photo, icon: ICONS.pro,
+            etablissement: { nom: c.etablissement, type: c.typeEtablissement, logo: c.logo, cote: c.role },
+            lastMessage: d ? previewForMessage(d) : '', lastMessageAt: d?.created_at || null, lastMessageMine: !!d && d.numeroH === myNumeroH,
+          })
+        })
+      }
+
       withLast.sort((a, b) => {
         if (!a.lastMessageAt && !b.lastMessageAt) return a.label.localeCompare(b.label)
         if (!a.lastMessageAt) return 1
@@ -572,7 +605,11 @@ export function FloatingMessenger() {
     marquerConversationLue(cleNonLus(conv.type, conv.linkId))
     depuisListe.current = true
     setOpen(false)
-    setChat({ type: conv.type, linkId: conv.linkId, label: conv.label, numeroH: conv.numeroH })
+    const e = conv.etablissement
+    setChat({
+      type: conv.type, linkId: conv.linkId, label: conv.label, numeroH: conv.numeroH,
+      ...(e ? { logo: e.logo, typeEtablissement: e.type, sousTitre: e.cote === 'pro' ? trHors('Votre établissement : {nom}', { nom: e.nom }) : undefined } : {}),
+    })
   }
 
   // Écrire à une personne vue ailleurs sur Moftal (quartier, arbre, groupe…)
@@ -585,6 +622,31 @@ export function FloatingMessenger() {
     window.addEventListener(EVENEMENT_ECRIRE, ecrire)
     return () => window.removeEventListener(EVENEMENT_ECRIRE, ecrire)
     // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [userData?.numeroH])
+
+  // Écrire à un établissement (liste des services, page de rendez-vous)
+  useEffect(() => {
+    if (!userData?.numeroH) return
+    const ouvrirPro = async () => {
+      const professionalAccountId = prendreProEnAttente()
+      if (!professionalAccountId) return
+      try {
+        const res = await fetch(`${API_BASE}/api/conversations-pro/ouvrir`, {
+          method: 'POST',
+          headers: { Authorization: `Bearer ${localStorage.getItem('token')}`, 'Content-Type': 'application/json' },
+          body: JSON.stringify({ professionalAccountId }),
+        })
+        const d = await res.json()
+        if (!d.success) { alert(trHors(d.message || "Impossible d'ouvrir cette conversation")); return }
+        setOpen(false)
+        setChat({ type: 'pro', linkId: d.linkId, label: d.nom, numeroH: d.numeroH || undefined, logo: d.photo, typeEtablissement: d.type })
+      } catch {
+        alert(trHors("Erreur de connexion au serveur"))
+      }
+    }
+    ouvrirPro()
+    window.addEventListener(EVENEMENT_ECRIRE_PRO, ouvrirPro)
+    return () => window.removeEventListener(EVENEMENT_ECRIRE_PRO, ouvrirPro)
   }, [userData?.numeroH])
 
   const startConversation = async (contact: Contact) => {
@@ -613,13 +675,13 @@ export function FloatingMessenger() {
   }
 
   // Contacts "nouvelle conversation" qui n'ont pas déjà une conversation existante affichée au-dessus
-  const conversationNumeroHs = new Set(conversations.map(c => c.numeroH))
+  const conversationNumeroHs = new Set(conversations.filter(c => c.type !== 'pro').map(c => c.numeroH))
   const relations = new Map(contacts.map(c => [c.numeroH, c.relation]))
   const cherche = sansAccent(recherche.trim())
   const garde = (r: Rayon, nom: string, relation?: string | null) =>
     (rayon === 'tout' || rayon === r) && (!cherche || sansAccent(`${nom} ${relation ? `${relation} ${tr(relation)}` : ''}`).includes(cherche))
   const conversationsVues = conversations.filter(c =>
-    garde(c.type === 'family' || c.type === 'residence' || c.type === 'activity' ? 'groupes' : rayonDuLien(c.lien), c.label, relations.get(c.numeroH)))
+    garde(c.type === 'pro' ? 'pros' : c.type === 'family' || c.type === 'residence' || c.type === 'activity' ? 'groupes' : rayonDuLien(c.lien), c.etablissement ? `${c.label} ${c.etablissement.nom}` : c.label, c.type === 'pro' ? null : relations.get(c.numeroH)))
   const newContacts = contacts.filter(c => !conversationNumeroHs.has(c.numeroH) && garde(rayonDuLien(c.lien), `${c.prenom || ''} ${c.nomFamille || ''}`, c.relation))
 
   return (
@@ -706,11 +768,14 @@ export function FloatingMessenger() {
                       <div className="relative w-11 h-11 rounded-full bg-emerald-100 flex items-center justify-center text-emerald-700 font-bold shrink-0">
                         {conv.type === 'activity' && conv.activityName
                           ? <ActivityIcon name={conv.activityName} size={22} />
+                          : conv.etablissement?.cote === 'client'
+                          ? <span className="w-11 h-11 rounded-full overflow-hidden ring-1 ring-gray-200"><LogoEtablissement src={conv.photo} name={conv.label} type={conv.etablissement.type} /></span>
                           : <AvatarPersonne nom={conv.label} photo={conv.photo} taille={44} />}
                         <span className="absolute -bottom-0.5 -right-0.5 text-[11px] leading-none">{conv.icon}</span>
                       </div>
                       <div className="flex-1 min-w-0">
-                        <p className="font-semibold text-gray-900 text-sm truncate">{tr(conv.label)}</p>
+                        <p className="font-semibold text-gray-900 text-sm truncate">{conv.type === 'pro' ? conv.label : tr(conv.label)}</p>
+                        {conv.etablissement?.cote === 'pro' && <p className="text-[11px] font-semibold text-teal-700 truncate">{tr("Votre établissement : {nom}", { nom: conv.etablissement.nom })}</p>}
                         {conv.lien && <LienBadge lien={conv.lien} relation={conv.lien === 'famille' ? relations.get(conv.numeroH) : null} className="mt-0.5" />}
                         <p className={`text-xs truncate ${nbNonLus > 0 ? 'text-gray-900 font-semibold' : 'text-gray-500'}`}>
                           {conv.lastMessage ? (conv.lastMessageMine ? `Vous : ${conv.lastMessage}` : conv.lastMessage) : tr("Dites bonjour 👋")}
@@ -770,11 +835,19 @@ export function FloatingMessenger() {
         <div className="fixed inset-0 z-50 flex items-center justify-center p-0 sm:p-4" onClick={fermerMessagerie}>
           <div className="bg-white rounded-none sm:rounded-lg w-full h-full sm:h-auto sm:max-w-lg overflow-hidden" onClick={e => e.stopPropagation()}>
             <div className="bg-violet-600 px-4 py-3 flex items-center justify-between">
-              <h3 className="text-white font-bold text-base flex items-center gap-1.5 min-w-0"><IconeMessage taille={20} /> <span className="truncate">{tr(chat.label)}</span></h3>
+              <h3 className="text-white font-bold text-base flex items-center gap-1.5 min-w-0">
+                {chat.type === 'pro'
+                  ? <span className="w-9 h-9 rounded-full overflow-hidden bg-white flex-shrink-0"><LogoEtablissement src={chat.logo} name={chat.label} type={chat.typeEtablissement} /></span>
+                  : <IconeMessage taille={20} />}{' '}
+                <span className="min-w-0">
+                  <span className="block truncate">{chat.type === 'pro' ? chat.label : tr(chat.label)}</span>
+                  {chat.sousTitre && <span className="block truncate text-[11px] font-medium text-white/80">{chat.sousTitre}</span>}
+                </span>
+              </h3>
               <div className="flex items-center gap-2 flex-shrink-0">
                 {/* Discussion à deux : appel audio ou vidéo, dans Moftal */}
                 {chat.numeroH && (['audio', 'video'] as const).map(callType => (
-                  <button key={callType} onClick={() => setAppel({ to: chat.numeroH!, toName: chat.label, callType })}
+                  <button key={callType} onClick={() => setAppel({ to: chat.numeroH!, toName: chat.label, callType, conversationPro: chat.type === 'pro' ? chat.linkId : undefined })}
                     aria-label={trHors(callType === 'audio' ? 'Appeler' : 'Appel vidéo')}
                     className="w-10 h-10 rounded-full bg-white/20 hover:bg-white/30 flex items-center justify-center text-lg">
                     {callType === 'audio' ? '📞' : '📹'}
@@ -785,6 +858,7 @@ export function FloatingMessenger() {
             </div>
             <div className="p-3">
               {chat.type === 'friend' && <FriendChat key={chat.linkId} linkId={chat.linkId} myNumeroH={userData.numeroH} partnerLabel={chat.label} />}
+              {chat.type === 'pro' && <FriendChat key={chat.linkId} messagerie="pro" linkId={chat.linkId} myNumeroH={userData.numeroH} partnerLabel={chat.label} />}
               {chat.type === 'couple' && <CoupleChat key={chat.linkId} linkId={chat.linkId} myNumeroH={userData.numeroH} partnerLabel={chat.label} />}
               {(chat.type === 'parent' || chat.type === 'child') && <ParentChildChat key={chat.linkId} linkId={chat.linkId} myNumeroH={userData.numeroH} partnerLabel={chat.label} />}
               {chat.type === 'family' && <FamilyGroupChat myNumeroH={userData.numeroH} prenom={userData.prenom} nomFamille={userData.nomFamille} />}

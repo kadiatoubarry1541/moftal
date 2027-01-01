@@ -1,4 +1,4 @@
-﻿import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from "react";
+﻿import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { Routes, Route, Navigate, useLocation, Link, useNavigate, useParams } from "react-router-dom";
 import { Toaster } from "react-hot-toast";
 import { useI18n } from "./i18n/useI18n";
@@ -210,6 +210,10 @@ function VersAppEcole({ mode, page }: { mode: ModeEcole; page: PageMembre }) {
 
 // Échange est maintenant un filtre de Services : les anciens liens (/echange, publicités
 // « /echange?q=… ») y mènent, avec leur recherche.
+/** Secteur de Services : le visiteur sans compte voit la liste des établissements, jamais la page de connexion. */
+function SecteurOuListe({ cat, children }: { cat: string; children: ReactNode }) {
+  return getSessionUser() ? <>{children}</> : <Navigate to={`/services?cat=${cat}`} replace />;
+}
 function ZakaMuslimOnly() {
   const user = getSessionUser();
   if (!user) return <Navigate to="/login" replace />;
@@ -737,13 +741,13 @@ function App() {
           <Route path="/beaute" element={<Beaute />} />
           <Route path="/juridique" element={<Juridique />} />
           <Route path="/artisans" element={<Artisans />} />
-          <Route path="/sante" element={<Sante />} />
-          <Route path="/securite" element={<Securite />} />
+          <Route path="/sante" element={<SecteurOuListe cat="sante"><Sante /></SecteurOuListe>} />
+          <Route path="/securite" element={<SecteurOuListe cat="securite"><Securite /></SecteurOuListe>} />
           <Route path="/mes-amours" element={<Navigate to="/famille/mes-amours" replace />} />
           <Route path="/mes-amis" element={<Navigate to="/famille/mes-amours?tab=requests" replace />} />
           <Route path="/identite" element={<Identite />} />
           <Route path="/activite" element={<Activite />} />
-          <Route path="/education" element={<Education />} />
+          <Route path="/education" element={<SecteurOuListe cat="education"><Education /></SecteurOuListe>} />
           <Route path="/ecoles" element={<Ecoles />} />
           <Route path="/dokal" element={<Navigate to="/" replace />} />
           <Route path="/foi" element={<Navigate to="/" replace />} />
@@ -796,7 +800,7 @@ function App() {
           <Route path="/recit/ma-tribu" element={<Racines />} />
           <Route path="/recit/mon-peuple" element={<Navigate to="/recit/ma-tribu" replace />} />
           <Route path="/a-retenir" element={<ARetenir />} />
-          <Route path="/science" element={<Science />} />
+          <Route path="/science" element={<SecteurOuListe cat="science"><Science /></SecteurOuListe>} />
             <Route path="/echange" element={<Services key="echanges" espace="echanges" />} />
           <Route path="/echange/primaire" element={<EchangePrimaire />} />
             <Route path="/echange/nourriture" element={<EchangeNourriture />} />
