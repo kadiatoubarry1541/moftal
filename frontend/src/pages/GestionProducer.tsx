@@ -221,7 +221,7 @@ export default function GestionProducer() {
   if (error) return <AccesRefuseGestion message={error} couleur={COLOR} emoji="🏭" />;
 
   const TABS: { id: Tab; label: string; emoji: string }[] = [
-    { id: "dashboard",     label: "Dashboard",  emoji: "📊" },
+    { id: "dashboard",     label: "Tableau de bord",  emoji: "📊" },
     { id: "products",      label: "Produits",   emoji: "📦" },
     { id: "lots",          label: "Production", emoji: "🏭" },
     { id: "orders",        label: "Commandes",  emoji: "📋" },

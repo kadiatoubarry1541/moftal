@@ -710,7 +710,7 @@ export default function GestionClinique() {
               )}
 
               {/* Stats grid - row 1 */}
-              <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 14 }}>
+              <div className="clinic-chiffres" style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 14 }}>
                 {[
                   { label: "Patients total",     val: stats?.patients ?? "—",           color: TEAL,      bg: "#f0fdfa", icon: "M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" },
                   { label: "Patients aujourd'hui",val: stats?.patientsToday ?? "—",      color: "#0369a1", bg: "#eff6ff", icon: "M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z" },
@@ -729,7 +729,7 @@ export default function GestionClinique() {
               </div>
 
               {/* Stats grid - row 2 */}
-              <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 14 }}>
+              <div className="clinic-chiffres" style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 14 }}>
                 {[
                   { label: "RDV aujourd'hui",   val: stats?.appointmentsToday ?? "—",  color: "#d97706", bg: "#fffbeb", icon: "M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" },
                   { label: "RDV en attente",    val: stats?.appointmentsPending ?? "—",color: "#6366f1", bg: "#eef2ff", icon: "M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" },
@@ -1275,7 +1275,7 @@ export default function GestionClinique() {
           {/* ── PAIEMENTS ── */}
           {section === "payments" && (
             <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
-              <div style={{ display: "grid", gridTemplateColumns: "repeat(3,1fr)", gap: 12 }}>
+              <div className="clinic-chiffres" style={{ display: "grid", gridTemplateColumns: "repeat(3,1fr)", gap: 12 }}>
                 {[
                   { label: "Total encaissé",  val: fmtMoney(payments.reduce((s, p) => s + +p.montant, 0)),  color: TEAL,      bg: "#f0fdfa" },
                   { label: "Ce mois",         val: fmtMoney(payments.filter(p => { const d = new Date(p.date_paiement), m = new Date(); return d.getMonth() === m.getMonth() && d.getFullYear() === m.getFullYear(); }).reduce((s, p) => s + +p.montant, 0)), color: "#0369a1", bg: "#eff6ff" },
@@ -1334,7 +1334,7 @@ export default function GestionClinique() {
           {/* ── FACTURES ── */}
           {section === "factures" && (
             <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
-              <div style={{ display: "grid", gridTemplateColumns: "repeat(3,1fr)", gap: 12 }}>
+              <div className="clinic-chiffres" style={{ display: "grid", gridTemplateColumns: "repeat(3,1fr)", gap: 12 }}>
                 {[
                   { label: "Total facturé",    val: fmtMoney(invoices.reduce((s, f) => s + +f.total, 0)),                         color: TEAL,      bg: "#f0fdfa" },
                   { label: "Payées",           val: invoices.filter(f => f.statut === "paye").length,                             color: "#1a8f1a", bg: "#f0fdf0" },
@@ -1439,7 +1439,7 @@ export default function GestionClinique() {
             <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
 
               {/* Stats pharmacie */}
-              <div style={{ display: "grid", gridTemplateColumns: "repeat(5,1fr)", gap: 12 }}>
+              <div className="clinic-chiffres" style={{ display: "grid", gridTemplateColumns: "repeat(5,1fr)", gap: 12 }}>
                 {[
                   { label: "Ordonnances en attente", val: pharmacyStats?.pending ?? "—",       color: "#d97706", bg: "#fffbeb", urgent: (pharmacyStats?.pending||0) > 0 },
                   { label: "Dispensées aujourd'hui", val: pharmacyStats?.dispensedToday ?? "—", color: TEAL,      bg: "#f0fdfa" },

@@ -190,7 +190,6 @@ const GestionImam = lazy(() => import("./pages/GestionImam"));
 const Commerce = lazy(() => import("./pages/Commerce"));
 const Entreprise = lazy(() => import("./pages/Entreprise"));
 const Fournisseurs = lazy(() => import("./pages/Fournisseurs"));
-const Mairie = lazy(() => import("./pages/Mairie"));
 const Reseau = lazy(() => import("./pages/Reseau"));
 const Vendeurs = lazy(() => import("./pages/Vendeurs"));
 const Producteurs = lazy(() => import("./pages/Producteurs"));
@@ -899,7 +898,6 @@ function App() {
           <Route path="/commerce" element={<Commerce />} />
           <Route path="/entreprise" element={<Entreprise />} />
           <Route path="/fournisseurs" element={<Fournisseurs />} />
-          <Route path="/mairie" element={<Mairie />} />
           <Route path="/reseau" element={<Reseau />} />
           <Route path="/vendeurs" element={<Vendeurs />} />
           <Route path="/producteurs" element={<Producteurs />} />

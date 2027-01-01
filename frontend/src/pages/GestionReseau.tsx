@@ -180,7 +180,7 @@ export default function GestionReseau() {
   const isAdminViewing = isAdmin(user) && tenant?.owner_numero_h !== "ADMIN-G7" && user?.numeroH !== tenant?.owner_numero_h;
 
   const TABS: { id: Tab; label: string; icon: string }[] = [
-    { id: "dashboard",   label: "Dashboard",    icon: "📊" },
+    { id: "dashboard",   label: "Tableau de bord",    icon: "📊" },
     { id: "membres",     label: "Membres",       icon: "👥" },
     { id: "projets",     label: "Projets",       icon: "📋" },
     { id: "cotisations", label: "Cotisations",   icon: "💰" },

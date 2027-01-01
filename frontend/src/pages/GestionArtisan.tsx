@@ -211,7 +211,7 @@ export default function GestionArtisan() {
   if (error) return <AccesRefuseGestion message={error} couleur={COLOR} emoji="🔧" />;
 
   const TABS: { id: Tab; label: string; emoji: string }[] = [
-    { id: "dashboard",     label: "Dashboard",      emoji: "📊" },
+    { id: "dashboard",     label: "Tableau de bord",      emoji: "📊" },
     { id: "interventions", label: "Interventions",  emoji: "🔧" },
     { id: "services",      label: "Services",       emoji: "⚙️" },
     { id: "clients",       label: "Clients",        emoji: "👤" },

@@ -202,7 +202,7 @@ export default function EcoleVitrine() {
 
       {/* STATS */}
       <section style={{ background: "white", padding: "0 20px 48px" }}>
-        <div className="stats-g" style={{ maxWidth: 1100, margin: "0 auto", display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 20, transform: "translateY(-30px)" }}>
+        <div className="stats-g" style={{ maxWidth: 1100, margin: "0 auto", display: "flex", flexWrap: "wrap", justifyContent: "center", gap: 20, transform: "translateY(-30px)" }}>
           {[
             { icon: "👨‍🏫", val: `${stats.staff || 0}`, label: tr("Enseignants qualifiés") },
             { icon: "👨‍🎓", val: `${stats.students || 0}`, label: tr("Élèves inscrits") },
@@ -210,8 +210,8 @@ export default function EcoleVitrine() {
             reviewStats.total > 0
               ? { icon: "🌟", val: `${reviewStats.moyenne}/5`, label: tr("{n} avis parents", { n: reviewStats.total }) }
               : { icon: "📚", val: `${stats.niveaux || 0}`, label: tr("Niveaux proposés") },
-          ].map((s, i) => (
-            <div key={i} style={{ background: "white", borderRadius: 14, padding: "20px 16px", textAlign: "center", boxShadow: "0 8px 32px rgba(0,0,0,0.1)", border: "1px solid #f1f5f9" }}>
+          ].filter(s => String(s.val) !== "0").map((s, i) => (
+            <div key={i} style={{ flex: "1 1 140px", maxWidth: 260, boxSizing: "border-box", background: "white", borderRadius: 14, padding: "20px 16px", textAlign: "center", boxShadow: "0 8px 32px rgba(0,0,0,0.1)", border: "1px solid #f1f5f9" }}>
               <div style={{ fontSize: 32, marginBottom: 8 }}>{s.icon}</div>
               <div style={{ fontSize: 22, fontWeight: 800, color: GREEN, marginBottom: 4 }}>{s.val}</div>
               <div style={{ fontSize: 12, color: "#64748b", fontWeight: 500 }}>{s.label}</div>

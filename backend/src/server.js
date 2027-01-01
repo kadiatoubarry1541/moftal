@@ -347,7 +347,11 @@ const limiter = rateLimit({
   validate: validationLimite,
   // Les logos des listes ont leur propre limite (routes/professionals.js)
   skip: (req) => /^\/api\/professionals\/logo(-gestion)?\//.test(req.originalUrl),
-  max: isDev ? 10000 : 500, // en dev: illimité pour tests, en prod: 500 par 15min
+  // Un membre actif ouvre des dizaines de listes ; un visiteur partage souvent son
+  // adresse avec beaucoup d'autres personnes (même opérateur mobile). À 500, tout le
+  // site se vidait après un moment d'utilisation normale. Les limites de connexion
+  // et d'envoi, plus strictes, restent dans leurs propres routes.
+  max: (req) => (isDev ? 10000 : cleLimite(req).startsWith('membre:') ? 3000 : 1500),
   standardHeaders: true,
   legacyHeaders: false,
   message: {

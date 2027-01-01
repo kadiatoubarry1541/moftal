@@ -32,7 +32,8 @@ test('messagerie des professionnels', { skip: !process.env.TEST_DB && 'TEST_DB n
   const { nomPourAppelPro, appelProPermis } = await import('../src/services/conversationsPro.js');
   const { rappelerRendezVous } = await import('../src/services/rappelsRendezVous.js');
   const { sequelize } = await import('../src/config/database.js');
-  for (const m of [User, ProfessionalAccount, Appointment, Notification]) await m.sync();
+  const { default: Payment } = await import('../src/models/Payment.js');
+  for (const m of [User, ProfessionalAccount, Appointment, Notification, Payment]) await m.sync();
   const nettoyer = async () => {
     for (const q of [
       "DELETE FROM friend_messages WHERE numero_h LIKE 'TEST-CP-%'", "DELETE FROM conversations_pro WHERE client_numero_h LIKE 'TEST-CP-%'",

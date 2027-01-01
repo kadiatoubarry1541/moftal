@@ -106,7 +106,7 @@ export default function VitrineSimple({ tenantCode, modele: m }: { tenantCode: s
         @keyframes fadeUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
         .vs-carte{transition:transform .2s, box-shadow .2s} .vs-carte:hover{transform:translateY(-3px);box-shadow:0 12px 28px rgba(15,23,42,.10)}
         .vs-desc{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
-        @media(max-width:640px){.vs-titre{font-size:26px !important}.vs-chiffres{grid-template-columns:repeat(3,1fr) !important}.vs-nom-barre{max-width:150px}}
+        @media(max-width:640px){.vs-titre{font-size:26px !important}.vs-nom-barre{max-width:150px}}
       `}</style>
 
       {/* BARRE DU HAUT */}
@@ -158,9 +158,9 @@ export default function VitrineSimple({ tenantCode, modele: m }: { tenantCode: s
 
       {/* CHIFFRES */}
       <section style={{ padding: "0 16px" }}>
-        <div className="vs-chiffres" style={{ maxWidth: 900, margin: "0 auto", display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 12 }}>
-          {m.chiffres(data?.stats || {}, articles, categories).map(c => (
-            <div key={c.libelle} style={{ background: "white", borderRadius: 14, padding: "16px 10px", textAlign: "center", border: "1px solid #f1f5f9", boxShadow: "0 4px 16px rgba(15,23,42,.06)" }}>
+        <div className="vs-chiffres" style={{ maxWidth: 900, margin: "0 auto", display: "flex", flexWrap: "wrap", justifyContent: "center", gap: 12 }}>
+          {m.chiffres(data?.stats || {}, articles, categories).filter(c => String(c.valeur) !== "0").map(c => (
+            <div key={c.libelle} style={{ flex: "1 1 90px", maxWidth: 280, boxSizing: "border-box", background: "white", borderRadius: 14, padding: "16px 10px", textAlign: "center", border: "1px solid #f1f5f9", boxShadow: "0 4px 16px rgba(15,23,42,.06)" }}>
               <div style={{ fontSize: 26 }}>{c.icone}</div>
               <div style={{ fontSize: 22, fontWeight: 800, color: m.couleur, margin: "4px 0 2px" }}>{c.valeur}</div>
               <div style={{ fontSize: 12, color: "#64748b", fontWeight: 600 }}>{tr(c.libelle)}</div>
@@ -260,13 +260,13 @@ export default function VitrineSimple({ tenantCode, modele: m }: { tenantCode: s
               { icone: "📞", libelle: "Téléphone", valeur: pro.phone, lien: pro.phone && `tel:${pro.phone}` },
               { icone: "✉️", libelle: "E-mail", valeur: pro.email, lien: pro.email && `mailto:${pro.email}` },
               { icone: "📍", libelle: "Adresse", valeur: pro.address || pro.city },
-            ].filter(c => c.valeur).map(c => (
-              <a key={c.libelle} href={c.lien || undefined} style={{ display: "block", padding: "20px 14px", border: "1px solid #e2e8f0", borderRadius: 14, background: "#f8fafc", color: "#0f172a", textDecoration: "none" }}>
+            ].filter(c => c.valeur).map(c => { const Carte = c.lien ? "a" : "div"; return (
+              <Carte key={c.libelle} {...(c.lien ? { href: c.lien } : {})} style={{ display: "block", padding: "20px 14px", border: "1px solid #e2e8f0", borderRadius: 14, background: "#f8fafc", color: "#0f172a", textDecoration: "none" }}>
                 <div style={{ fontSize: 30, marginBottom: 6 }}>{c.icone}</div>
                 <div style={{ fontSize: 11, fontWeight: 700, color: "#94a3b8", textTransform: "uppercase", letterSpacing: ".06em" }}>{tr(c.libelle)}</div>
                 <div style={{ fontSize: 14, fontWeight: 600, marginTop: 4, wordBreak: "break-word" }}>{c.valeur}</div>
-              </a>
-            ))}
+              </Carte>
+            ); })}
           </div>
           <EcrireAuSite tenantCode={tenantCode} nomEtablissement={pro.name} couleur={m.couleur} objet={m.objetDemande} style={{ ...boutonPlein, padding: "14px 36px" }}>
             {tr(m.boutonContact)}

@@ -202,14 +202,14 @@ export default function MaireVitrine() {
 
       {/* ── STATS ── */}
       <section style={{ background: "white", padding: "0 20px 48px" }}>
-        <div className="stats-grid" style={{ maxWidth: 1100, margin: "0 auto", display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 20, transform: "translateY(-30px)" }}>
+        <div className="stats-grid" style={{ maxWidth: 1100, margin: "0 auto", display: "flex", flexWrap: "wrap", justifyContent: "center", gap: 20, transform: "translateY(-30px)" }}>
           {[
             { icon: "💍", val: stats.mariages  || 0, label: "Mariages ce mois" },
             { icon: "👶", val: stats.naissances || 0, label: "Naissances ce mois" },
             { icon: "📋", val: stats.residences || 0, label: "Résidences délivrées" },
             { icon: "👔", val: stats.agents     || 0, label: "Agents en service" },
-          ].map((s, i) => (
-            <div key={i} style={{ background: "white", borderRadius: 14, padding: "20px 16px", textAlign: "center", boxShadow: "0 8px 32px rgba(0,0,0,0.1)", border: "1px solid #f1f5f9" }}>
+          ].filter(s => String(s.val) !== "0").map((s, i) => (
+            <div key={i} style={{ flex: "1 1 140px", maxWidth: 260, boxSizing: "border-box", background: "white", borderRadius: 14, padding: "20px 16px", textAlign: "center", boxShadow: "0 8px 32px rgba(0,0,0,0.1)", border: "1px solid #f1f5f9" }}>
               <div style={{ fontSize: 32, marginBottom: 8 }}>{s.icon}</div>
               <div style={{ fontSize: 26, fontWeight: 800, color: BLUE, marginBottom: 4 }}>{s.val}</div>
               <div style={{ fontSize: 12, color: "#64748b", fontWeight: 500 }}>{tr(s.label)}</div>

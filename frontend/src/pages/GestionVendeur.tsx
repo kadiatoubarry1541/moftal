@@ -191,7 +191,7 @@ export default function GestionVendeur() {
   if (error) return <AccesRefuseGestion message={error} couleur={COLOR} emoji="🛒" />;
 
   const TABS: { id: Tab; label: string; emoji: string }[] = [
-    { id: "dashboard", label: "Dashboard",  emoji: "📊" },
+    { id: "dashboard", label: "Tableau de bord",  emoji: "📊" },
     { id: "products",  label: "Produits",   emoji: "🛒" },
     { id: "sales",     label: "Ventes",     emoji: "💰" },
     { id: "clients",   label: "Clients",    emoji: "👤" },
