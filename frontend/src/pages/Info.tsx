@@ -1,4 +1,5 @@
-﻿import { useState } from "react";
+import { useTraduction } from "../i18n/traduction";
+import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { getSessionUser } from "../utils/auth";
 import { useI18n } from "../i18n/useI18n";
@@ -36,6 +37,7 @@ function getPagesNotif(t: (key: string) => string) {
 }
 
 export default function Info() {
+  const { tr } = useTraduction();
   const navigate = useNavigate();
   const { t } = useI18n();
   const CATEGORIES = getCategories(t);
@@ -124,7 +126,7 @@ export default function Info() {
                     </span>
                   )}
                   <div className="text-3xl">{cat.emoji}</div>
-                  <div className="font-semibold text-slate-800 text-xs leading-tight">{cat.label}</div>
+                  <div className="font-semibold text-slate-800 text-xs leading-tight">{tr(cat.label)}</div>
                 </button>
               ))}
             </div>
@@ -135,7 +137,7 @@ export default function Info() {
                 <div className="mt-5 bg-white rounded-2xl border p-5 shadow-sm" style={{ borderColor: cat.color + "44" }}>
                   <div className="flex items-center gap-3 mb-4">
                     <div className="text-3xl">{cat.emoji}</div>
-                    <h3 className="font-bold text-slate-800 text-lg">{cat.label}</h3>
+                    <h3 className="font-bold text-slate-800 text-lg">{tr(cat.label)}</h3>
                   </div>
                   <div className="bg-slate-50 rounded-xl p-6 text-center">
                     <div className="text-4xl mb-3">📝</div>

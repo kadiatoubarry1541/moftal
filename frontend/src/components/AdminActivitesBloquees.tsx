@@ -42,7 +42,7 @@ export default function AdminActivitesBloquees() {
       const r = await fetch(`${config.API_BASE_URL}/responsables/admin/personne/${encodeURIComponent(nh.trim())}`, { headers: entetes() });
       const d = await r.json();
       if (d.success) { setPersonne(d.personne); setSesBloquees(d.bloquees || []); }
-      else { setPersonne(null); setMessage(d.message || "Introuvable."); }
+      else { setPersonne(null); setMessage(trHors(d.message) || "Introuvable."); }
     } catch {
       setMessage(trHors("Le serveur ne répond pas."));
     } finally { setEnCours(false); }
@@ -87,7 +87,7 @@ export default function AdminActivitesBloquees() {
           className="px-4 py-2 rounded-lg bg-gray-900 text-white text-sm font-bold disabled:opacity-50">{tr("Chercher")}</button>
       </div>
 
-      {message && <p className="text-sm bg-blue-50 text-blue-800 rounded-lg px-3 py-2">{message}</p>}
+      {message && <p className="text-sm bg-blue-50 text-blue-800 rounded-lg px-3 py-2">{trHors(message)}</p>}
 
       {personne && (
         <div className="bg-white rounded-xl border p-4 space-y-3">
@@ -102,7 +102,7 @@ export default function AdminActivitesBloquees() {
           {personne.activites.length === 0 && <p className="text-sm text-gray-400">{tr("Aucune activité.")}</p>}
           {personne.activites.map((a) => (
             <div key={a} className="flex items-center justify-between gap-2 bg-gray-50 rounded-lg px-3 py-2">
-              <span className="text-sm font-semibold text-gray-800">{a}</span>
+              <span className="text-sm font-semibold text-gray-800">{tr(a)}</span>
               <button type="button" disabled={enCours} onClick={() => void action("bloquer", personne.numeroH, a)}
                 className="px-3 py-1.5 rounded-lg bg-red-600 text-white text-xs font-bold disabled:opacity-50">{tr("🚫 Bloquer")}</button>
             </div>

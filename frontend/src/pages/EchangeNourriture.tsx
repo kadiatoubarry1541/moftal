@@ -132,7 +132,7 @@ export default function EchangeNourriture() {
       });
       const data = await res.json();
       if (res.ok && data.success) {
-        alert(data.message);
+        alert(trHors(data.message));
         setShowVendorRegistration(false);
         setHasPendingRequest(true);
       } else {

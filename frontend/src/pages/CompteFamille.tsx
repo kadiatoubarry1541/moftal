@@ -1,4 +1,4 @@
-import { trHors } from "../i18n/traduction";
+import { trHors, localeDate } from "../i18n/traduction";
 import PresenterPersonne from "../components/PresenterPersonne";
 import { useState, useEffect } from 'react';
 import { useTraduction } from "../i18n/traduction";
@@ -165,7 +165,7 @@ export default function CompteFamille() {
         });
         charger();
       } else {
-        alert(d.message);
+        alert(trHors(d.message));
       }
     } finally { setLoadingRiz(false); }
   }
@@ -223,7 +223,7 @@ export default function CompteFamille() {
         });
         charger();
       } else {
-        alert(d.message);
+        alert(trHors(d.message));
       }
     } finally { setLoadingPayerPro(false); }
   }
@@ -617,7 +617,7 @@ export default function CompteFamille() {
                       disabled={loadingPayerPro || !proSelectionne}
                       className="w-full py-3 rounded-xl text-white font-bold text-sm disabled:opacity-50 transition-all"
                       style={{ background: 'linear-gradient(135deg,#0ea5e9,#2563eb)' }}>
-                      {loadingPayerPro ? tr("Traitement...") : `💸 Envoyer ${montantPayerPro ? parseInt(montantPayerPro).toLocaleString() + ' FG' : ''} → ${proSelectionne?.name || '...'}`}
+                      {loadingPayerPro ? tr("Traitement...") : trHors("💸 Envoyer {a} → {b}", { a: montantPayerPro ? parseInt(montantPayerPro).toLocaleString() + ' FG' : '', b: proSelectionne?.name || '...' })}
                     </button>
                   </div>
                 )}
@@ -700,7 +700,7 @@ export default function CompteFamille() {
                         {t.description && <p className="text-xs text-gray-400">{t.description}</p>}
                         <div className="flex items-center justify-between mt-0.5">
                           <p className="text-xs text-gray-300">
-                            {new Date(t.date).toLocaleDateString('fr-GN', { day: '2-digit', month: 'short', year: 'numeric' })}
+                            {new Date(t.date).toLocaleDateString(localeDate(), { day: '2-digit', month: 'short', year: 'numeric' })}
                           </p>
                           {/* Bouton reçu sur chaque transaction */}
                           <button

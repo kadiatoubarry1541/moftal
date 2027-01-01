@@ -1,4 +1,4 @@
-﻿import { trHors } from "../i18n/traduction";
+﻿import { trHors, localeDate } from "../i18n/traduction";
 import { useEffect, useState } from "react";
 import { useTraduction } from "../i18n/traduction";
 import BoutonRetour from "../components/BoutonRetour";
@@ -141,7 +141,7 @@ export default function Probleme() {
         setMoftalMontant(""); setMoftalBenef(""); setMoftalContact(""); setMoftalRaison("");
         setShowMoftalPay(false);
       } else {
-        alert(d.message);
+        alert(trHors(d.message));
       }
     } finally {
       setMoftalLoading(false);
@@ -415,7 +415,7 @@ export default function Probleme() {
                     <p className="font-semibold text-gray-900 mb-1">{m.authorName}</p>
                     {m.description && <p className="mb-1">{m.description}</p>}
                     <p className="text-xs text-gray-500">
-                      {tr("Partagé le")}{" "}{new Date(m.created_at).toLocaleString("fr-FR")}
+                      {tr("Partagé le")}{" "}{new Date(m.created_at).toLocaleString(localeDate())}
                     </p>
                   </div>
                 </div>

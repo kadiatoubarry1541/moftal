@@ -683,7 +683,7 @@ export default function Activite2() {
                 </div>
               </div>
               
-              <p className="text-gray-700 mb-4">{group.description}</p>
+              <p className="text-gray-700 mb-4">{(group.description || "").startsWith("Groupe des personnes ayant l'activité : ") ? tr("Groupe des personnes ayant la même activité :") + group.description.slice("Groupe des personnes ayant l'activité :".length) : group.description}</p>
               
               <div className="flex items-center gap-4 text-sm text-gray-600 mb-4">
                 {group.location && (

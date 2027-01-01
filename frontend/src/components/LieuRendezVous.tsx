@@ -117,7 +117,7 @@ export default function LieuRendezVous({ rdvId, nom, position }: { rdvId: string
       setIdx(1);
       annonces.current = new Set();
       setInfo(recalcul ? trHors("Nouveau chemin calculé.") : "");
-      if (iti.etapes[0]) dire(recalcul ? `Nouveau chemin. ${iti.etapes[0].consigne}` : iti.etapes[0].consigne);
+      if (iti.etapes[0]) dire(recalcul ? trHors("Nouveau chemin. {a}", { a: iti.etapes[0].consigne }) : iti.etapes[0].consigne);
       return true;
     } catch (e) {
       setInfo((e as Error).message);
@@ -145,7 +145,7 @@ export default function LieuRendezVous({ rdvId, nom, position }: { rdvId: string
     if (distanceMetres(moi, position) <= reg.arrivee) {
       setArrive(true);
       setGuidage(false);
-      dire(`Vous êtes arrivé. ${position.repere ? `Repère : ${position.repere}` : ""}`);
+      dire(`Vous êtes arrivé. ${position.repere ? trHors("Repère : {a}", { a: position.repere }) : ""}`);
       return;
     }
     if (distanceAuChemin(moi, itineraire.trace) > reg.ecart && Date.now() - dernierCalcul.current > 15000 && !calcul) {
@@ -161,7 +161,7 @@ export default function LieuRendezVous({ rdvId, nom, position }: { rdvId: string
     }
     if (d <= reg.annonce && !annonces.current.has(idx)) {
       annonces.current.add(idx);
-      dire(etape.type === "arrive" ? `Dans ${libelleDistance(d)}, vous êtes arrivé` : `Dans ${libelleDistance(d)}, ${minuscule(etape.consigne)}`);
+      dire(etape.type === "arrive" ? trHors("Dans {a}, vous êtes arrivé", { a: libelleDistance(d) }) : trHors("Dans {a}, {b}", { a: libelleDistance(d), b: minuscule(etape.consigne) }));
     }
   }, [moi, guidage, itineraire, idx, mode, position, calcul, calculer, dire]);
 
@@ -246,7 +246,7 @@ export default function LieuRendezVous({ rdvId, nom, position }: { rdvId: string
       )}
       {position.photoFacade && (
         <figure>
-          <img src={position.photoFacade} alt={`Façade de ${nom}`} className="w-full max-h-56 object-cover rounded-xl border border-gray-200" />
+          <img src={position.photoFacade} alt={trHors("Façade de {a}", { a: nom })} className="w-full max-h-56 object-cover rounded-xl border border-gray-200" />
           <figcaption className="text-xs text-gray-500 mt-1">{tr("La façade de l'établissement")}</figcaption>
         </figure>
       )}

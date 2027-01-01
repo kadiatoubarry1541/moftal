@@ -1,4 +1,4 @@
-import { useTraduction } from "../i18n/traduction";
+import { useTraduction, localeDate } from "../i18n/traduction";
 import { useState, useEffect } from 'react'
 import { useNavigate, Link } from 'react-router-dom'
 import { getSessionUser } from '../utils/auth'
@@ -115,7 +115,7 @@ export default function AcheterPoints() {
             {!pointsInfo.estExpire && pointsInfo.expiresAt && (
               <div className="mt-2 flex items-center gap-2">
                 <p className="text-indigo-300 text-xs">
-                  {tr("Valides jusqu'au")}{" "}{new Date(pointsInfo.expiresAt).toLocaleDateString('fr-GN', { day: '2-digit', month: 'long', year: 'numeric' })}
+                  {tr("Valides jusqu'au")}{" "}{new Date(pointsInfo.expiresAt).toLocaleDateString(localeDate(), { day: '2-digit', month: 'long', year: 'numeric' })}
                 </p>
               </div>
             )}
@@ -209,7 +209,7 @@ export default function AcheterPoints() {
             <div key={item.title} className="bg-white rounded-xl border border-gray-200 p-4 text-center">
               <div className="text-2xl mb-1">{item.icon}</div>
               <div className="font-bold text-gray-800 text-sm">{item.title}</div>
-              <div className="text-indigo-600 font-semibold text-xs mt-0.5">{item.free} <span className="text-gray-400 font-normal">{tr("gratuits")}</span></div>
+              <div className="text-indigo-600 font-semibold text-xs mt-0.5">{tr(item.free)} <span className="text-gray-400 font-normal">{tr("gratuits")}</span></div>
             </div>
           ))}
         </div>

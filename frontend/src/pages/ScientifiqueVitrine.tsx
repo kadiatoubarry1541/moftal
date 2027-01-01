@@ -1,4 +1,4 @@
-import { trHors } from "../i18n/traduction";
+import { trHors, localeDate } from "../i18n/traduction";
 import { useState, useEffect } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { config } from "../config/api";
@@ -17,7 +17,7 @@ const INDIGO_DARK  = "#3730a3";
 const INDIGO_LIGHT = "#6366f1";
 
 function scrollTo(id: string) { document.getElementById(id)?.scrollIntoView({ behavior: "smooth" }); }
-function fmtDate(d: string)   { return d ? new Date(d).toLocaleDateString("fr-FR") : ""; }
+function fmtDate(d: string)   { return d ? new Date(d).toLocaleDateString(localeDate()) : ""; }
 
 const TYPE_ICONS: Record<string, string> = {
   "article": "📄", "these": "🎓", "rapport": "📋", "brevet": "🔒", "livre": "📚",

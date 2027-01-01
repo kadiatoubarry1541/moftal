@@ -1,7 +1,7 @@
 import { useState, type CSSProperties, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { config } from "../config/api";
-import { useTraduction } from "../i18n/traduction";
+import { useTraduction, trHors } from "../i18n/traduction";
 
 const API = (config.API_BASE_URL || "http://localhost:7777/api").replace(/\/api\/?$/, "");
 
@@ -81,7 +81,7 @@ export default function EcrireAuSite({ tenantCode, nomEtablissement, couleur, ob
                 <input value={form.telephone} onChange={e => setForm(f => ({ ...f, telephone: e.target.value }))} placeholder={tr("Votre téléphone *")} type="tel" autoComplete="tel" style={champ} />
                 <textarea value={form.message} onChange={e => setForm(f => ({ ...f, message: e.target.value }))} rows={5} placeholder={tr("Votre message *")} style={{ ...champ, resize: "vertical" }} />
               </div>
-              {erreur && <p style={{ color: "#b91c1c", fontSize: 13, fontWeight: 600, margin: "12px 0 0" }}>{erreur}</p>}
+              {erreur && <p style={{ color: "#b91c1c", fontSize: 13, fontWeight: 600, margin: "12px 0 0" }}>{trHors(erreur)}</p>}
               <button type="button" onClick={envoyer} disabled={envoi}
                 style={{ width: "100%", marginTop: 14, padding: 14, background: couleur, color: "white", border: "none", borderRadius: 12, fontWeight: 800, fontSize: 15, cursor: "pointer", opacity: envoi ? 0.6 : 1 }}>
                 {envoi ? tr("⏳ Envoi…") : tr("Envoyer")}

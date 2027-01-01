@@ -1,4 +1,4 @@
-import { trHors } from "../i18n/traduction";
+import { trHors, localeDate, origine } from "../i18n/traduction";
 import { useTraduction } from "../i18n/traduction";
 import BoutonRetour from '../components/BoutonRetour';
 import { useState, useEffect } from 'react';
@@ -191,7 +191,7 @@ export default function WalletPro() {
       <div className="bg-white rounded-2xl shadow p-8 text-center max-w-sm w-full">
         <div className="text-4xl mb-3">⚠️</div>
         <p className="text-red-600 font-bold mb-2">{tr("Accès refusé")}</p>
-        <p className="text-gray-500 text-sm mb-4">{error}</p>
+        <p className="text-gray-500 text-sm mb-4">{trHors(error)}</p>
         <p className="text-gray-400 text-xs mb-4">
           {tr("Seuls les comptes professionnels enregistrés sur Moftal peuvent accéder à Moftal Pay.")}
         </p>
@@ -333,7 +333,7 @@ export default function WalletPro() {
               </div>
               {retraitMsg && (
                 <div className={`rounded-xl px-4 py-3 text-sm font-bold ${
-                  retraitMsg.includes('succès') || retraitMsg.includes('initié') ? 'bg-green-50 text-green-700' : 'bg-red-50 text-red-600'
+                  /succès|initié|envoyée/.test(origine(retraitMsg)) ? 'bg-green-50 text-green-700' : 'bg-red-50 text-red-600'
                 }`}>
                   {tr(retraitMsg)}
                 </div>
@@ -399,7 +399,7 @@ export default function WalletPro() {
                           {t.statut === 'confirme' ? tr("✓ Confirmé") : t.statut === 'en_attente' ? tr("⏳ En attente") : tr("✗ Échoué")}
                         </span>
                         <span className="text-xs text-gray-300">
-                          {new Date(t.createdAt).toLocaleDateString('fr-GN', { day: '2-digit', month: 'short', year: 'numeric' })}
+                          {new Date(t.createdAt).toLocaleDateString(localeDate(), { day: '2-digit', month: 'short', year: 'numeric' })}
                         </span>
                       </div>
                     </div>

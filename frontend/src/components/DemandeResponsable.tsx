@@ -99,7 +99,7 @@ export default function DemandeResponsable({ lieux }: { lieux: LieuResponsable[]
                   </div>
                 );
               })}
-              {message && <p className="text-sm bg-gray-50 rounded-lg px-3 py-2 text-gray-700">{message}</p>}
+              {message && <p className="text-sm bg-gray-50 rounded-lg px-3 py-2 text-gray-700">{trHors(message)}</p>}
             </div>
           </div>
         </div>

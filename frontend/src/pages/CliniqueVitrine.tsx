@@ -283,7 +283,7 @@ export default function CliniqueVitrine() {
             <div key={i} style={{ background: "white", borderRadius: 14, padding: "20px 16px", textAlign: "center", boxShadow: "0 8px 32px rgba(0,0,0,0.1)", border: "1px solid #f1f5f9" }}>
               <div style={{ fontSize: 32, marginBottom: 8 }}>{s.icon}</div>
               <div style={{ fontSize: 22, fontWeight: 800, color: TEAL, marginBottom: 4 }}>{s.val}</div>
-              <div style={{ fontSize: 12, color: "#64748b", fontWeight: 500 }}>{s.label}</div>
+              <div style={{ fontSize: 12, color: "#64748b", fontWeight: 500 }}>{tr(s.label)}</div>
             </div>
           ))}
         </div>
@@ -504,7 +504,7 @@ export default function CliniqueVitrine() {
                   <select value={quickForm.service} onChange={e => setQuickForm(f => ({ ...f, service: e.target.value }))}
                     style={{ border: "1px solid #e2e8f0", borderRadius: 8, padding: "9px 12px", fontSize: 13, outline: "none", background: "white" }}>
                     <option value="">{tr("Service souhaité")}</option>
-                    {services.map(s => <option key={s} value={s}>{s}</option>)}
+                    {services.map(s => <option key={s} value={s}>{tr(s)}</option>)}
                   </select>
                   <input type="date" min={new Date().toISOString().slice(0, 10)} value={quickForm.date_souhaitee} onChange={e => setQuickForm(f => ({ ...f, date_souhaitee: e.target.value }))}
                     style={{ border: "1px solid #e2e8f0", borderRadius: 8, padding: "9px 12px", fontSize: 13, outline: "none" }} />

@@ -6,6 +6,7 @@ import toast from 'react-hot-toast';
 import { hideIncrement } from '../utils/formatNumeroH';
 import { useI18n } from '../i18n/useI18n';
 import { useTraduction } from '../i18n/traduction';
+import { useTextesLongs } from '../i18n/longs/useTextesLongs';
 import LivresSaints from '../components/LivresSaints';
 import { getSessionUser, jetonSession } from '../utils/auth';
 
@@ -43,6 +44,11 @@ interface PublishedStory {
   region: string | null; country: string | null; publishedAt: string;
   likes: number; witnesses: WitnessProfile[];
 }
+
+// Les traductions des histoires (i18n/longs/histoires.ts) sont prêtes mais attendent la relecture,
+// surtout les passages sur les prophètes. Après l'accord de la propriétaire, remplacer par :
+// const chargerHistoires = () => import('../i18n/longs/histoires');
+const chargerHistoires = () => Promise.resolve({ default: {} });
 
 const HISTOIRES: HistoricalEntry[] = [
   { annee: -4004, title: "Adam — Le Premier Homme", era: "Origines", icon: "🌿",
@@ -196,9 +202,9 @@ const HISTOIRES: HistoricalEntry[] = [
     figures: ["Pierre/Kephas (apôtre fondateur — Palestine/Rome)", "Paul de Tarse (diffuseur de l'Évangile — Turquie actuelle/Rome)", "Marie de Magdala (première témoin de la Résurrection — Palestine)"] },
 
   { annee: 161, title: "Rome Impériale — Marc Aurèle et la Médecine", era: "Issa et le Christianisme", icon: "⚕️",
-    content: "Marc Aurèle, emperor philosophe stoïcien (121-180). Galien révolutionne la médecine romaine (129-216). Ptolémée écrit l'Almageste, base de l'astronomie médiévale. Le christianisme se répand dans tout l'Empire romain malgré les persécutions. L'Afrique du Nord produit ses premiers théologiens.",
-    keyEvents: ["Marc Aurèle, emperor philosophe (121-180)", "Galien révolutionne la médecine romaine (129-216)"],
-    figures: ["Marc Aurèle (emperor philosophe)", "Galien (père de la médecine romaine)", "Septime Sévère (premier emperor africain de Rome — Libye/Rome)", "Tertullien (père de la théologie chrétienne — Carthage/Tunisie actuelle)"] },
+    content: "Marc Aurèle, empereur philosophe stoïcien (121-180). Galien révolutionne la médecine romaine (129-216). Ptolémée écrit l'Almageste, base de l'astronomie médiévale. Le christianisme se répand dans tout l'Empire romain malgré les persécutions. L'Afrique du Nord produit ses premiers théologiens.",
+    keyEvents: ["Marc Aurèle, empereur philosophe (121-180)", "Galien révolutionne la médecine romaine (129-216)"],
+    figures: ["Marc Aurèle (empereur philosophe)", "Galien (père de la médecine romaine)", "Septime Sévère (premier empereur africain de Rome — Libye/Rome)", "Tertullien (père de la théologie chrétienne — Carthage/Tunisie actuelle)"] },
 
   { annee: 267, title: "Néoplatonisme et Zénobie de Palmyre", era: "Transitions Mondiales", icon: "🌙",
     content: "Plotin fonde le néoplatonisme (~205-270). Zénobie, reine de Palmyre, défia Rome avec intelligence (~267-274). Diophante d'Alexandrie fonde l'algèbre symbolique (~280). Mani fonde le manichéisme. Cette période vit la montée des femmes de pouvoir et des penseurs révolutionnaires.",
@@ -208,7 +214,7 @@ const HISTOIRES: HistoricalEntry[] = [
   { annee: 313, title: "Constantin et la Liberté Religieuse", era: "Transitions Mondiales", icon: "✝️",
     content: "L'Édit de Milan (313) accorda la liberté religieuse. Le Concile de Nicée (325) définit le Credo chrétien. Augustin d'Hippone naquit en Algérie (354). En 380, le christianisme devint religion d'État de l'Empire romain, changeant le destin du monde occidental.",
     keyEvents: ["Édit de Milan : liberté religieuse pour les chrétiens 313", "Concile de Nicée définit le Credo chrétien 325"],
-    figures: ["Constantin Ier (premier emperor chrétien)", "Augustin d'Hippone (théologien, Algérie)", "Lactance (apologiste chrétien — Afrique du Nord berbère)", "Pachôme le Grand (fondateur du monachisme cénobitique — Égypte/Thèbes)"] },
+    figures: ["Constantin Ier (premier empereur chrétien)", "Augustin d'Hippone (théologien, Algérie)", "Lactance (apologiste chrétien — Afrique du Nord berbère)", "Pachôme le Grand (fondateur du monachisme cénobitique — Égypte/Thèbes)"] },
 
   { annee: 410, title: "La Chute de Rome et Hypatia", era: "Transitions Mondiales", icon: "🕯️",
     content: "Alaric pille Rome (410). Hypatia d'Alexandrie, brillante mathématicienne et philosophe, est martyrisée (415). Augustin écrit La Cité de Dieu. Jérôme traduit la Bible en latin (Vulgate). La chute définitive de l'Empire romain d'Occident en 476 marque la fin de l'Antiquité.",
@@ -223,7 +229,7 @@ const HISTOIRES: HistoricalEntry[] = [
   { annee: 529, title: "Justinien — Le Droit et Sainte-Sophie", era: "Transitions Mondiales", icon: "🔵",
     content: "Justinien Ier codifa le droit romain (Code Justinien, 529). Théodora cofonda avec lui l'Empire byzantin. Sainte-Sophie à Constantinople fut érigée comme icône de la foi et du génie architectural. L'Empire byzantin préserva le savoir grec pendant des siècles. La Pax Romana semblait renaître.",
     keyEvents: ["Justinien Ier codifie le droit romain 529", "Construction de Sainte-Sophie à Constantinople"],
-    figures: ["Justinien Ier (emperor byzantin)", "Théodora (impératrice cofondatrice)", "Boèce (philosophe et martyr, dernier grand Romain — Italie)", "Khosrau Ier Anouchirvan (roi perse, mécène des sciences et des philosophes — Iran/Perse)"] },
+    figures: ["Justinien Ier (empereur byzantin)", "Théodora (impératrice cofondatrice)", "Boèce (philosophe et martyr, dernier grand Romain — Italie)", "Khosrau Ier Anouchirvan (roi perse, mécène des sciences et des philosophes — Iran/Perse)"] },
 
   { annee: 590, title: "Grégoire le Grand — Naissance de l'Islam en Préparation", era: "Naissance de l'Islam", icon: "🌙",
     content: "Grégoire le Grand réforme l'Église et crée la musique grégorienne (~590). Boèce écrit La Consolation de la Philosophie (524). C'est dans ce contexte que Muhammad ibn Abdullah naît à La Mecque (~570 ap. J.-C.), destiné à sceller le message des prophètes pour toute l'humanité.",
@@ -251,8 +257,8 @@ const HISTOIRES: HistoricalEntry[] = [
     figures: ["Omar ibn Abd al-Aziz (calife de justice)", "Al-Hasan al-Basri (fondateur du soufisme)", "Rabi'a al-Adawiyya (grande mystique soufie — Bassora/Irak)", "Wasil ibn Ata (fondateur du mutazilisme, raison et foi — Irak/Bassora)"] },
 
   { annee: 762, title: "Bagdad — Capitale Mondiale du Savoir", era: "Expansion Islamique", icon: "🔭",
-    content: "Les Abbassides fondèrent Bagdad (762). Haroun al-Rachid régna dans la splendeur (786-809). Jabir ibn Hayyan fonda la chimie expérimentale. La Maison de la Sagesse (Bayt al-Hikma) rassembla des savants de toutes origines. Charlemagne fut couronné Emperor d'Occident (800).",
-    keyEvents: ["Fondation de Bagdad par les Abbassides 762", "Charlemagne couronné Emperor d'Occident 800"],
+    content: "Les Abbassides fondèrent Bagdad (762). Haroun al-Rachid régna dans la splendeur (786-809). Jabir ibn Hayyan fonda la chimie expérimentale. La Maison de la Sagesse (Bayt al-Hikma) rassembla des savants de toutes origines. Charlemagne fut couronné Empereur d'Occident (800).",
+    keyEvents: ["Fondation de Bagdad par les Abbassides 762", "Charlemagne couronné Empereur d'Occident 800"],
     figures: ["Jabir ibn Hayyan (père de la chimie)", "Haroun al-Rachid (calife abbasside)", "Al-Kindi (premier philosophe arabe — Irak)", "Mansur al-Hallaj (mystique soufi, martyr de la vérité divine — Bagdad/Irak)"] },
 
   { annee: 830, title: "Al-Khwarizmi — L'Algèbre et l'Algorithmique", era: "Expansion Islamique", icon: "🔢",
@@ -288,7 +294,7 @@ const HISTOIRES: HistoricalEntry[] = [
   { annee: 1324, title: "Mansa Moussa — Le Pèlerinage du Siècle", era: "Empires Africains", icon: "🕋",
     content: "Mansa Moussa effectua en 1324 le pèlerinage à La Mecque avec 60 000 personnes et 80 chameaux chargés d'or, révélant au monde la richesse extraordinaire de l'Afrique. Marco Polo documenta la technologie chinoise. Dante écrit La Divine Comédie (1308). Tombouctou devenait capitale du savoir islamique africain.",
     keyEvents: ["Mansa Musa pèlerinage légendaire à La Mecque 1324", "Marco Polo voyage en Chine 1271-1295"],
-    figures: ["Mansa Musa (emperor du Mali, plus riche homme)", "Ibn Battuta (plus grand voyageur du Moyen Âge)", "Dante Alighieri (auteur de La Divine Comédie — Italie/Florence)", "Pétrarque (père de l'humanisme, sonnetiste universel — Italie/Avignon)"] },
+    figures: ["Mansa Musa (empereur du Mali, plus riche homme)", "Ibn Battuta (plus grand voyageur du Moyen Âge)", "Dante Alighieri (auteur de La Divine Comédie — Italie/Florence)", "Pétrarque (père de l'humanisme, sonnetiste universel — Italie/Avignon)"] },
 
   { annee: 1377, title: "Ibn Khaldoun — Le Père de la Sociologie", era: "Empires Africains", icon: "📚",
     content: "Ibn Khaldoun écrivit la Muqaddima (1377), fondation de la sociologie et de la philosophie de l'histoire. Askia Mohammed réforma l'Empire Songhaï. Les bibliothèques de Tombouctou rassemblaient des centaines de milliers de manuscrits. Hafez de Chiraz fut le grand poète mystique persan.",
@@ -303,7 +309,7 @@ const HISTOIRES: HistoricalEntry[] = [
   { annee: 1492, title: "Colomb, Vasco de Gama et les Grandes Découvertes", era: "Colonisation", icon: "🚢",
     content: "Christophe Colomb atteignit les Amériques en 1492. Vasco de Gama contourna l'Afrique pour atteindre l'Inde (1498). Michel-Ange peint la Sixtine (1508-1512). Ces 'découvertes' ouvrirent de nouvelles routes mais inaugurèrent aussi l'ère coloniale et la déportation des Africains.",
     keyEvents: ["Christophe Colomb atteint les Amériques 1492", "Vasco de Gama ouvre la route des Indes 1498"],
-    figures: ["Michel-Ange (artiste universel)", "Christophe Colomb (explorateur)", "Cuauhtémoc (dernier emperor aztèque, résistant héroïque contre l'invasion — Mexique/Tenochtitlan)", "Érasme de Rotterdam (prince des humanistes, Éloge de la Folie — Pays-Bas/Europe)"] },
+    figures: ["Michel-Ange (artiste universel)", "Christophe Colomb (explorateur)", "Cuauhtémoc (dernier empereur aztèque, résistant héroïque contre l'invasion — Mexique/Tenochtitlan)", "Érasme de Rotterdam (prince des humanistes, Éloge de la Folie — Pays-Bas/Europe)"] },
 
   { annee: 1517, title: "Luther et la Révolution Protestante", era: "Révolutions", icon: "📜",
     content: "Martin Luther publia ses 95 thèses (1517), lançant la Réforme protestante. Copernic révolutionna l'astronomie (1543). Soliman le Magnifique régna sur l'Empire ottoman. Érasme diffusa l'humanisme en Europe. La Bible fut traduite dans les langues nationales, démocratisant la foi.",
@@ -572,7 +578,8 @@ export default function HistoireHumanite({ estAbonne = true }: { estAbonne?: boo
   // Ouvrir Récit efface sa pastille de nouveautés (bouton de l'accueil)
   useMarquerVu('recit');
   const { t } = useI18n();
-  const { tr } = useTraduction();
+  const { tr, locale } = useTraduction();
+  const trHistoire = useTextesLongs(chargerHistoires);
   const [stories, setStories] = useState<PublishedStory[]>([]);
   const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState('');
@@ -666,7 +673,7 @@ export default function HistoireHumanite({ estAbonne = true }: { estAbonne?: boo
         headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) }
       });
       const data = await res.json();
-      if (res.ok) { toast.success('Témoignage enregistré !'); setStories(p => p.map(s => s.id === storyId ? { ...s, witnesses: data.witnesses } : s)); }
+      if (res.ok) { toast.success(trHors('Témoignage enregistré !')); setStories(p => p.map(s => s.id === storyId ? { ...s, witnesses: data.witnesses } : s)); }
       else toast.error(trHors(data.message || 'Erreur'));
     } catch { toast.error(trHors('Erreur de connexion')); }
     finally { setTestifyingId(null); }
@@ -694,7 +701,8 @@ export default function HistoireHumanite({ estAbonne = true }: { estAbonne?: boo
     if (parsedSearch.generation && e.generation !== parsedSearch.generation) return false;
     if (!parsedSearch.text) return true;
     const s = parsedSearch.text.toLowerCase();
-    return e.title.toLowerCase().includes(s) || e.content.toLowerCase().includes(s) || e.era.toLowerCase().includes(s);
+    // Le mot cherché peut être en français ou dans la langue choisie
+    return [e.title, e.content, e.era].some(x => x.toLowerCase().includes(s) || trHistoire(x).toLowerCase().includes(s));
   };
   const filteredHistorical = HISTORICAL_DATA.filter(correspond);
 
@@ -770,7 +778,7 @@ export default function HistoireHumanite({ estAbonne = true }: { estAbonne?: boo
     });
   };
 
-  const dateDe = (e: HistoricalEntry) => e.periode
+  const dateDe = (e: HistoricalEntry) => (e.periode && trHistoire(e.periode))
     || `${Math.abs(e.annee)} ${e.annee < 0 ? t('recit.bc') : t('recit.ad')}`;
 
   const carteHistoire = (entry: HistoricalEntry) => (
@@ -783,28 +791,28 @@ export default function HistoireHumanite({ estAbonne = true }: { estAbonne?: boo
         <div className="flex items-start justify-between mb-3">
           <div className="flex items-center gap-2 flex-wrap">
             <span className="text-xs font-bold bg-gray-100 text-gray-800 px-2 py-0.5 rounded-full">{entry.generation ? `G${entry.generation}` : '🦴'}</span>
-            <span className="text-xs text-gray-500 bg-gray-100 px-2 py-0.5 rounded-full">{entry.era}</span>
+            <span className="text-xs text-gray-500 bg-gray-100 px-2 py-0.5 rounded-full">{trHistoire(entry.era)}</span>
           </div>
           <span className="text-2xl">{entry.icon}</span>
         </div>
 
         {/* Title */}
-        <h3 className="text-base font-bold text-gray-900 mb-1 leading-snug">{entry.title}</h3>
+        <h3 className="text-base font-bold text-gray-900 mb-1 leading-snug">{trHistoire(entry.title)}</h3>
         <p className="text-xs text-gray-400 mb-3">{dateDe(entry)}</p>
 
         {/* Description courte */}
-        <p className={`text-gray-600 text-sm mb-4 flex-1 ${expandedGens.has(entry.title) ? '' : 'line-clamp-3'}`}>{entry.content}</p>
+        <p className={`text-gray-600 text-sm mb-4 flex-1 ${expandedGens.has(entry.title) ? '' : 'line-clamp-3'}`}>{trHistoire(entry.content)}</p>
 
         {/* Événements & figures */}
         <div className="space-y-1 border-t border-gray-100 pt-3">
           {(expandedGens.has(entry.title) ? entry.keyEvents : entry.keyEvents.slice(0, 2)).map((ev, i) => (
             <p key={i} className="text-xs text-gray-500 flex items-start gap-1.5">
-              <span>📅</span><span className={expandedGens.has(entry.title) ? '' : 'line-clamp-1'}>{ev}</span>
+              <span>📅</span><span className={expandedGens.has(entry.title) ? '' : 'line-clamp-1'}>{trHistoire(ev)}</span>
             </p>
           ))}
           {(expandedGens.has(entry.title) ? entry.figures : entry.figures.slice(0, 1)).map((fig, i) => (
             <p key={i} className="text-xs text-gray-700 flex items-start gap-1.5">
-              <span>👑</span><span className={expandedGens.has(entry.title) ? '' : 'line-clamp-1'}>{fig}</span>
+              <span>👑</span><span className={expandedGens.has(entry.title) ? '' : 'line-clamp-1'}>{trHistoire(fig)}</span>
             </p>
           ))}
           <button
@@ -1078,7 +1086,7 @@ export default function HistoireHumanite({ estAbonne = true }: { estAbonne?: boo
                               >
                                 🤝 {firstStory.witnesses?.length || 0}/4
                               </button>
-                              <span className="text-xs text-gray-400">{new Date(firstStory.publishedAt).toLocaleDateString('fr-FR')}</span>
+                              <span className="text-xs text-gray-400">{new Date(firstStory.publishedAt).toLocaleDateString(locale)}</span>
                             </div>
                           </div>
 
@@ -1184,24 +1192,24 @@ export default function HistoireHumanite({ estAbonne = true }: { estAbonne?: boo
                 <div>
                   <div className="flex items-center gap-2 mb-1 flex-wrap">
                     <span className="text-xs font-bold bg-white/25 text-white px-2 py-0.5 rounded-full">{selectedHistorical.generation ? `G${selectedHistorical.generation}` : '🦴'}</span>
-                    <span className="text-xs bg-white/20 text-white/90 px-2 py-0.5 rounded-full">{selectedHistorical.era}</span>
+                    <span className="text-xs bg-white/20 text-white/90 px-2 py-0.5 rounded-full">{trHistoire(selectedHistorical.era)}</span>
                     <span className="text-xs font-semibold bg-gray-100 text-gray-800 px-2 py-0.5 rounded-full">📜 {t('recit.heritage_short')}</span>
                   </div>
-                  <h2 className="text-xl font-bold text-white">{selectedHistorical.title}</h2>
+                  <h2 className="text-xl font-bold text-white">{trHistoire(selectedHistorical.title)}</h2>
                   <p className="text-white/80 text-sm">{dateDe(selectedHistorical)}</p>
                 </div>
               </div>
               <button onClick={() => setSelectedHistorical(null)} className="text-white/70 hover:text-white text-2xl font-bold ml-4 flex-shrink-0">✕</button>
             </div>
             <div className="overflow-y-auto flex-1 p-6 space-y-5">
-              <p className="text-gray-800 leading-relaxed text-base">{selectedHistorical.content}</p>
+              <p className="text-gray-800 leading-relaxed text-base">{trHistoire(selectedHistorical.content)}</p>
               <div className="border-t border-gray-100 pt-4 space-y-2">
                 <p className="text-xs font-semibold text-gray-800 uppercase tracking-wide mb-2">📅 {t('recit.key_events')}</p>
-                {selectedHistorical.keyEvents.map((ev, i) => <p key={i} className="text-sm text-gray-700 flex gap-2"><span>•</span>{ev}</p>)}
+                {selectedHistorical.keyEvents.map((ev, i) => <p key={i} className="text-sm text-gray-700 flex gap-2"><span>•</span>{trHistoire(ev)}</p>)}
               </div>
               <div className="border-t border-gray-100 pt-4 space-y-2">
                 <p className="text-xs font-semibold text-gray-800 uppercase tracking-wide mb-2">👑 {t('recit.important_figures')}</p>
-                {selectedHistorical.figures.map((fig, i) => <p key={i} className="text-sm text-gray-700 flex gap-2"><span>•</span>{fig}</p>)}
+                {selectedHistorical.figures.map((fig, i) => <p key={i} className="text-sm text-gray-700 flex gap-2"><span>•</span>{trHistoire(fig)}</p>)}
               </div>
             </div>
             <div className="flex items-center justify-between px-6 py-3 border-t border-gray-100 bg-gray-50 flex-shrink-0">
@@ -1242,7 +1250,7 @@ export default function HistoireHumanite({ estAbonne = true }: { estAbonne?: boo
               )}
             </div>
             <div className="flex items-center justify-between px-6 py-3 border-t bg-gray-50 flex-shrink-0">
-              <span className="text-sm text-gray-500">{t('recit.published_on')} {new Date(selectedStory.publishedAt).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })}</span>
+              <span className="text-sm text-gray-500">{t('recit.published_on')} {new Date(selectedStory.publishedAt).toLocaleDateString(locale, { day: 'numeric', month: 'long', year: 'numeric' })}</span>
               <button onClick={() => setSelectedStory(null)} className="px-4 py-2 bg-black text-white rounded-lg text-sm font-semibold hover:bg-gray-800">{t('btn.close')}</button>
             </div>
           </div>

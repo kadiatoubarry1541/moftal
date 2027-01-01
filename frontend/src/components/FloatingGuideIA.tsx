@@ -1,4 +1,5 @@
 import { useTraduction } from "../i18n/traduction";
+import { useTextesLongs } from "../i18n/longs/useTextesLongs";
 import { useState, useRef, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 
@@ -13,7 +14,7 @@ const SITE_KNOWLEDGE = [
       'explique', 'comment fonctionne', 'keskoze', 'c quoi', 'kc', 'pourquoi',
       'pour quoi', 'role', 'rôle', 'mission'
     ],
-    response: `**Moftal — La plateforme des Enfants d'Adam** 🌍\n\nMoftal est un **plateforme familiale et communautaire** qui permet à chaque être humain d'exister numériquement et de rester connecté à sa famille, ses proches et sa communauté.\n\n**Ce que vous pouvez faire sur Moftal :**\n\n🌳 **Construire votre arbre généalogique** — Ajoutez parents, enfants, conjoint et visualisez votre lignée familiale\n\n🆔 **Obtenir un Numéro H** — Votre identifiant unique sur la plateforme (pour les vivants) ou **Numéro HD** (pour les défunts)\n\n💬 **Messagerie privée** — Communiquez avec votre conjoint(e) via "Mes Amours"\n\n🏥 **Prendre des rendez-vous** — Avec des médecins, cliniques et professionnels de santé\n\n🎓 **Accéder à l'éducation** — Professeur IA spécialisé Maths & Français (CP → Terminale)\n\n🛒 **Faire des échanges** — Achat/vente de produits entre membres\n\n💼 **Créer un compte professionnel** — Pour médecins, entreprises, écoles, ONG...\n\n💰 **Moftal Pay** — Système de paiement intégré pour les services\n\n👨‍👩‍👧‍👦 **Compte Famille** — Créé automatiquement dès 5 membres dans l'arbre`,
+    response: `**Moftal — La plateforme des Enfants d'Adam** 🌍\n\nMoftal est une **plateforme familiale et communautaire** qui permet à chaque être humain d'exister numériquement et de rester connecté à sa famille, ses proches et sa communauté.\n\n**Ce que vous pouvez faire sur Moftal :**\n\n🌳 **Construire votre arbre généalogique** — Ajoutez parents, enfants, conjoint et visualisez votre lignée familiale\n\n🆔 **Obtenir un Numéro H** — Votre identifiant unique sur la plateforme (pour les vivants) ou **Numéro HD** (pour les défunts)\n\n💬 **Messagerie privée** — Communiquez avec votre conjoint(e) via "Mes Amours"\n\n🏥 **Prendre des rendez-vous** — Avec des médecins, cliniques et professionnels de santé\n\n🎓 **Accéder à l'éducation** — Professeur IA spécialisé Maths & Français (CP → Terminale)\n\n🛒 **Faire des échanges** — Achat/vente de produits entre membres\n\n💼 **Créer un compte professionnel** — Pour médecins, entreprises, écoles, ONG...\n\n💰 **Moftal Pay** — Système de paiement intégré pour les services\n\n👨‍👩‍👧‍👦 **Compte Famille** — Créé automatiquement dès 5 membres dans l'arbre`,
     links: [{ label: 'Créer un compte', path: '/choix' }, { label: 'Se connecter', path: '/login' }, { label: 'Ma Famille', path: '/famille' }]
   },
 
@@ -228,7 +229,7 @@ const SITE_KNOWLEDGE = [
       'association', 'benevole', 'bénévole', 'charité', 'charite', 'bénévolat',
       'benevolat', 'soutien', 'entraide', 'collecte'
     ],
-    response: `**La Page Solidarité** ❤️\n\nEspace dédié à l'entraide et à la solidarité communautaire :\n\n**Ce que vous pouvez faire :**\n🤝 Trouver des ONG et associations enregistrées sur Moftal\n💝 Faire des dons ou demander de l'aide\n🌍 Participer à des actions humanitaires et communautaires\n👥 Rejoindre des associations de bénévoles\n\n**Tarif spécial ONG :**\n💰 **10 000 GNF/an** (tarif humanitaire préférentiel)\n→ Au lieu du tarif normal des comptes professionnels\n\n**Comment créer un compte ONG :**\n→ Inscription Professionnelle → Type "Solidarité" (ONG)`,
+    response: `**La Page Solidarité** ❤️\n\nEspace dédié à l'entraide et à la solidarité communautaire :\n\n**Ce que vous pouvez faire :**\n🤝 Trouver des ONG et associations enregistrées sur Moftal\n💝 Faire des dons ou demander de l'aide\n🌍 Participer à des actions humanitaires et communautaires\n👥 Rejoindre des associations de bénévoles\n\n**Tarif spécial ONG :**\n💰 **1 000 GNF/mois** en Visibilité (tarif humanitaire)\n→ Au lieu du tarif normal des comptes professionnels\n\n**Comment créer un compte ONG :**\n→ Inscription Professionnelle → Type "Solidarité" (ONG)`,
     links: [{ label: 'Page Solidarité', path: '/solidarite' }, { label: 'Inscription ONG', path: '/inscription-pro' }]
   },
 
@@ -600,6 +601,29 @@ function findBestAnswer(question: string) {
   return null;
 }
 
+const chargerGuide = () => import('../i18n/longs/guide');
+
+/** Question posée en anglais, arabe, mandingue ou pular : cherchée dans les réponses traduites. */
+function chercherTraduit(question: string, trGuide: (fr: string) => string) {
+  const mots = [...new Set(normalize(question).split(' ').filter(w => w.length > 2))];
+  const textes = SITE_KNOWLEDGE.map(e => {
+    const lignes = e.response.split('\n').map(l => normalize(trGuide(l.trim())));
+    return { titre: lignes[0], tout: lignes.join(' ') };
+  });
+  // Un mot présent partout (« comment », « compte »…) compte peu, un mot rare compte beaucoup
+  const poids = mots.map(m => {
+    const n = textes.filter(t => t.tout.includes(m)).length;
+    return n ? Math.log(1 + textes.length / n) : 0;
+  });
+  let meilleur = -1, score = 0;
+  textes.forEach((t, i) => {
+    const s = mots.reduce((total, m, j) => total + poids[j] * (t.titre.includes(m) ? 3 : t.tout.includes(m) ? 1 : 0), 0);
+    if (s > score) { score = s; meilleur = i; }
+  });
+  if (meilleur < 0 || score < 2) return null;
+  return { response: SITE_KNOWLEDGE[meilleur].response, links: SITE_KNOWLEDGE[meilleur].links };
+}
+
 function RenderText({ text }: { text: string }) {
   return (
     <>
@@ -618,8 +642,11 @@ function RenderText({ text }: { text: string }) {
 }
 
 export function FloatingGuideIA() {
-  const { tr } = useTraduction()
+  const { tr, lang, locale } = useTraduction()
   const [open, setOpen] = useState(false);
+  // Réponses gardées en français, affichées ligne par ligne dans la langue choisie
+  const trGuide = useTextesLongs(chargerGuide, open);
+  const traduireReponse = (texte: string) => texte.split('\n').map(l => l.trim() ? trGuide(l.trim()) : '').join('\n');
   const [messages, setMessages] = useState<Message[]>([
     {
       id: ++_id,
@@ -657,7 +684,7 @@ export function FloatingGuideIA() {
     setMessages(prev => [...prev, { id: ++_id, text: q, isUser: true, links: [], timestamp: new Date() }]);
     setLoading(true);
 
-    const local = findBestAnswer(q);
+    const local = findBestAnswer(q) ?? (lang === 'fr' ? null : chercherTraduit(q, trGuide));
     if (local) {
       setTimeout(() => { addBot(local.response, local.links); setLoading(false); }, 400);
       return;
@@ -787,7 +814,7 @@ export function FloatingGuideIA() {
                       : { background: '#fff', border: '1px solid rgba(34,167,34,0.15)' }
                     }
                   >
-                    <RenderText text={msg.text} />
+                    <RenderText text={msg.isUser ? trGuide(msg.text) : traduireReponse(msg.text)} />
                   </div>
 
                   {msg.links && msg.links.length > 0 && (
@@ -810,7 +837,7 @@ export function FloatingGuideIA() {
                   )}
 
                   <p className={`text-[10px] px-1 text-gray-400 ${msg.isUser ? 'text-right' : ''}`}>
-                    {msg.timestamp.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}
+                    {msg.timestamp.toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit' })}
                   </p>
                 </div>
               </div>

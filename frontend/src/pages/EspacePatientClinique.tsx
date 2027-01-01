@@ -1,4 +1,4 @@
-﻿import { trHors } from "../i18n/traduction";
+﻿import { trHors, localeDate } from "../i18n/traduction";
 import { useState, useEffect } from "react";
 import { useTraduction } from "../i18n/traduction";
 import { useParams, useNavigate } from "react-router-dom";
@@ -49,7 +49,7 @@ const SERVICES = ["Médecine générale", "Chirurgie", "Maternité", "Pédiatrie
 
 function fmtDate(d: string) {
   if (!d) return "—";
-  return new Date(d).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" });
+  return new Date(d).toLocaleDateString(localeDate(), { day: "numeric", month: "long", year: "numeric" });
 }
 
 function StatusBadge({ statut }: { statut: string }) {
@@ -118,7 +118,7 @@ export default function EspacePatientClinique() {
           if ((d.envois || []).length) setTab("documents");
         } else if (d.not_registered) {
           setNotRegistered(true);
-          setError(d.message);
+          setError(trHors(d.message));
           fetch(`${API_BASE}/clinic-public/${tenantCode}`)
             .then(r => r.json())
             .then(c => c.success && setClinic(c.clinic))
@@ -212,7 +212,7 @@ export default function EspacePatientClinique() {
     <div style={{ display: "flex", alignItems: "center", justifyContent: "center", height: "100vh" }}>
       <div style={{ textAlign: "center", maxWidth: 400, padding: 24 }}>
         <h2 style={{ fontSize: 20, fontWeight: 700, color: "#0f172a", marginBottom: 8 }}>{tr("Erreur d'accès")}</h2>
-        <p style={{ color: "#64748b", marginBottom: 20 }}>{error}</p>
+        <p style={{ color: "#64748b", marginBottom: 20 }}>{trHors(error)}</p>
         <button onClick={() => navigate("/login-membre")} style={{ padding: "10px 24px", background: TEAL, color: "white", border: "none", borderRadius: 8, cursor: "pointer", fontWeight: 600 }}>{tr("Se connecter")}</button>
         <div style={{ marginTop: 12 }}><BoutonRetour secours={`/clinique/${tenantCode}`} /></div>
       </div>
@@ -525,7 +525,7 @@ export default function EspacePatientClinique() {
                     <select value={rdvForm.service} onChange={e => setRdvForm(f => ({ ...f, service: e.target.value }))}
                       style={{ width: "100%", border: "1px solid #e2e8f0", borderRadius: 8, padding: "9px 12px", fontSize: 13, color: "#0f172a", outline: "none" }}>
                       <option value="">{tr("Choisir un service...")}</option>
-                      {SERVICES.map(s => <option key={s} value={s}>{s}</option>)}
+                      {SERVICES.map(s => <option key={s} value={s}>{tr(s)}</option>)}
                     </select>
                   </div>
                   <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>

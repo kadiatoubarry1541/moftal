@@ -641,7 +641,7 @@ export default function ARetenir() {
                             <div key={index} className="relative group">
                               <img
                                 src={src}
-                                alt={`Photo ${index + 1}`}
+                                alt={trHors("Photo {a}", { a: index + 1 })}
                                 className="w-full h-48 object-cover rounded-lg shadow"
                               />
                               <button

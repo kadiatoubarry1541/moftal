@@ -157,7 +157,7 @@ export default function AccesEmployes({ base, couleur = "#1a8f1a", nomEtablissem
         </div>
 
         <div style={{ fontWeight: 700, fontSize: 14, marginBottom: 8 }}>{tr("Employés ayant accès")}</div>
-        {erreur && <p style={{ color: "#dc2626", fontSize: 13 }}>{erreur}</p>}
+        {erreur && <p style={{ color: "#dc2626", fontSize: 13 }}>{trHors(erreur)}</p>}
         {!employes && !erreur && <p style={{ color: "#64748b", fontSize: 13 }}>{tr("Chargement…")}</p>}
         {employes && employes.length === 0 && <p style={{ color: "#94a3b8", fontSize: 13 }}>{tr("Aucun employé pour l'instant.")}</p>}
         {employes?.map(e => {

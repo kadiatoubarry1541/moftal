@@ -1,4 +1,4 @@
-﻿import { trHors } from "../i18n/traduction";
+﻿import { trHors, localeDate } from "../i18n/traduction";
 import { useState, useEffect } from "react";
 import { useTraduction } from "../i18n/traduction";
 import AccesRefuseGestion from "../components/AccesRefuseGestion";
@@ -24,7 +24,7 @@ const BASE = (code: string) => `${config.API_BASE_URL}/scientist-mgmt/${code}`;
 const auth = () => ({ Authorization: `Bearer ${localStorage.getItem("token")}`, "Content-Type": "application/json" });
 
 type Tab = "dashboard" | "members" | "publications" | "projects" | "announcements" | "settings";
-function fmtDate(d: string) { return d ? new Date(d).toLocaleDateString("fr-FR") : "—"; }
+function fmtDate(d: string) { return d ? new Date(d).toLocaleDateString(localeDate()) : "—"; }
 
 const INDIGO = "#4338ca";
 const INDIGO_BG = "#eef2ff";
@@ -156,7 +156,7 @@ export default function GestionScientifique() {
     <div style={{ maxWidth:960, margin:"0 auto", padding:"0 0 60px" }}>
       <DynamicAppManifest
         name={tenant?.name || "Gestion"}
-        description={`Gestion scientifique — ${tenant?.name || ""}`}
+        description={trHors("Gestion scientifique — {a}", { a: tenant?.name || "" })}
         startUrl={`/gestion-scientifique/${tenantCode}`}
         themeColor={INDIGO}
       />

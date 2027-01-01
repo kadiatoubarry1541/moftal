@@ -99,7 +99,7 @@ export function AppelClasse({ base, classroomId, couleur }: { base: string; clas
             {etat === "envoi" ? tr("Enregistrement…") : tr("Enregistrer l'appel ({n} absent(s))", { n: absents })}
           </button>
         )}
-        {message && <p className={`text-sm rounded-xl p-3 ${message.startsWith("✅") ? "bg-green-50 text-green-800" : "bg-red-50 text-red-700"}`}>{message}</p>}
+        {message && <p className={`text-sm rounded-xl p-3 ${message.startsWith("✅") ? "bg-green-50 text-green-800" : "bg-red-50 text-red-700"}`}>{trHors(message)}</p>}
         <p className="text-xs text-slate-400">{tr("P = présent · R = en retard · A = absent. Le directeur voit l'appel dans la gestion de l'école.")}</p>
       </>)}
     </div>
@@ -173,7 +173,7 @@ export function NotesClasse({ base, classroomId, couleur, matieresClasse = [] }:
           className="w-full py-2.5 rounded-xl text-white font-bold text-sm disabled:opacity-60" style={{ background: couleur }}>
           {etat === "envoi" ? tr("Enregistrement…") : tr("Enregistrer la note")}
         </button>
-        {message && <p className={`text-sm rounded-lg p-2 ${message.startsWith("✅") ? "bg-green-50 text-green-800" : "bg-red-50 text-red-700"}`}>{message}</p>}
+        {message && <p className={`text-sm rounded-lg p-2 ${message.startsWith("✅") ? "bg-green-50 text-green-800" : "bg-red-50 text-red-700"}`}>{trHors(message)}</p>}
         {annee && <p className="text-xs text-slate-400">{tr("Année scolaire {annee}", { annee })}</p>}
       </div>
       <div className="bg-white rounded-xl border border-slate-100 divide-y divide-slate-100">

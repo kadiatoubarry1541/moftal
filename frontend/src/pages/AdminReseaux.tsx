@@ -53,7 +53,7 @@ export default function AdminReseaux() {
         if (!confirm(`${d.message}\n\n${tr("La limite normale est de {n}. Accepter quand même cette personne (très grande mosquée) ?", { n: maximum })}`)) { setEnCours(""); return; }
         d = await appeler(chemin, "PUT", { decision, exception: true });
       }
-      setMessage({ ok: true, texte: d.message });
+      setMessage({ ok: true, texte: trHors(d.message) });
       await charger();
     } catch (e) { setMessage({ ok: false, texte: (e as Error).message }); }
     setEnCours("");

@@ -1,4 +1,4 @@
-import { trHors } from "../i18n/traduction";
+import { trHors, localeDate } from "../i18n/traduction";
 import { useTraduction } from "../i18n/traduction";
 import { useState, useEffect } from "react";
 import AccesRefuseGestion from "../components/AccesRefuseGestion";
@@ -31,7 +31,7 @@ const BASE = (code: string) => `/api/juridique-mgmt/${code}`;
 const auth = () => ({ Authorization: `Bearer ${localStorage.getItem("token")}`, "Content-Type": "application/json" });
 
 type Tab = "dashboard" | "dossiers" | "bookings" | "clients" | "services" | "staff" | "announcements" | "settings";
-function fmtDate(d: string) { return d ? new Date(d).toLocaleDateString("fr-FR") : "—"; }
+function fmtDate(d: string) { return d ? new Date(d).toLocaleDateString(localeDate()) : "—"; }
 function fmtMoney(n: number) { return (Number(n) || 0).toLocaleString("fr-FR") + " GNF"; }
 
 const COLOR     = "#7f1d1d";
@@ -249,7 +249,7 @@ export default function GestionJuridique() {
     <div style={{ maxWidth: 1100, margin: "0 auto", padding: "16px", fontFamily: "system-ui,sans-serif" }}>
       <DynamicAppManifest
         name={tenant?.name || "Gestion"}
-        description={`Gestion du cabinet — ${tenant?.name || ""}`}
+        description={trHors("Gestion du cabinet — {a}", { a: tenant?.name || "" })}
         startUrl={`/gestion-juridique/${tenantCode}`}
         themeColor={COLOR}
       />
@@ -368,7 +368,7 @@ export default function GestionJuridique() {
                         <div style={{ fontSize: 13, color: COLOR, marginTop: 4, fontWeight: 600 }}>⏰ {d.prochaine_etape || "Échéance"}{d.date_echeance ? ` — ${fmtDate(d.date_echeance)}` : ""}</div>
                       )}
                       {Number(d.honoraires) > 0 && (
-                        <div style={{ fontSize: 12, color: "#64748b", marginTop: 4 }}>{tr("Honoraires :")}{" "}{fmtMoney(+d.honoraires)}{" "}{tr("· Payé :")}{" "}{fmtMoney(+d.montant_paye)}{reste > 0 ? ` · Reste : ${fmtMoney(reste)}` : " ✓"}</div>
+                        <div style={{ fontSize: 12, color: "#64748b", marginTop: 4 }}>{tr("Honoraires :")}{" "}{fmtMoney(+d.honoraires)}{" "}{tr("· Payé :")}{" "}{fmtMoney(+d.montant_paye)}{reste > 0 ? ` ${trHors("· Reste : {a}", { a: fmtMoney(reste) })}` : " ✓"}</div>
                       )}
                       {d.notes && <div style={{ fontSize: 12, color: "#64748b", marginTop: 4, fontStyle: "italic", whiteSpace: "pre-wrap" }}>{d.notes}</div>}
                     </div>

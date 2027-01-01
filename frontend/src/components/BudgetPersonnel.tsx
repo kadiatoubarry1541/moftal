@@ -1,4 +1,4 @@
-import { trHors } from "../i18n/traduction";
+import { trHors, localeDate } from "../i18n/traduction";
 import { useTraduction } from "../i18n/traduction";
 import { useCallback, useEffect, useMemo, useState } from "react";
 
@@ -28,7 +28,7 @@ const MODELE_CONSEILLE: Part[] = [
 /** Ce que contient chaque part du modèle conseillé. */
 const EXPLICATIONS: Record<string, string> = {
   quotidien: "Nourriture, loyer, transport, factures, école des enfants.",
-  reserve: `Pour un imprévu : perte de travail, réparation, accident. Objectif : ${MOIS_DE_RESERVE} mois de vie de côté.`,
+  reserve: trHors("Pour un imprévu : perte de travail, réparation, accident. Objectif : {a} mois de vie de côté.", { a: MOIS_DE_RESERVE }),
   sante: "Consultations, médicaments, hospitalisation : pour vous soigner sans vous endetter.",
   construire: "On n'y touche jamais pour vivre : terrain, maison, commerce, ce qui rapporte ou garde sa valeur.",
   vieillesse: "Pour avoir encore des revenus le jour où vous ne pourrez plus travailler.",
@@ -38,7 +38,7 @@ const EXPLICATIONS: Record<string, string> = {
 
 const CONSEILS: { titre: string; texte: string }[] = [
   { titre: "Payez-vous d'abord", texte: "Dès que l'argent arrive, répartissez-le dans vos parts, puis vivez avec la part « Vie de chaque jour ». Ce qui reste à la fin du mois ne se met presque jamais de côté." },
-  { titre: "La réserve avant tout", texte: `Remplissez d'abord la réserve : au moins 3 mois de dépenses, l'idéal ${MOIS_DE_RESERVE} mois. Une fois pleine, versez sa part dans « Construire ».` },
+  { titre: "La réserve avant tout", texte: trHors("Remplissez d'abord la réserve : au moins 3 mois de dépenses, l'idéal {a} mois. Une fois pleine, versez sa part dans « Construire ».", { a: MOIS_DE_RESERVE }) },
   { titre: "Construire ce qui rapporte", texte: "Terrain, maison à louer, boutique, bétail, outils de travail : achetez ce qui garde sa valeur ou vous rapporte chaque mois. Une maison louée, c'est un revenu pour toute la vie." },
   { titre: "Penser à la vieillesse tôt", texte: "Mettre un peu dès 25 ans vaut bien plus que beaucoup à 50 ans. Le but : à 60 ans, avoir des revenus qui arrivent sans travailler (loyers, commerce tenu par d'autres, épargne)." },
   { titre: "Plusieurs sources de revenus", texte: "Ne dépendez pas d'un seul revenu : une petite activité à côté, un loyer, un commerce. Si l'un s'arrête, les autres vous portent." },
@@ -54,7 +54,7 @@ const chiffres = (v: string) => Number(v.replace(/[^\d]/g, "")) || 0;
 const formater = (n: number) => new Intl.NumberFormat("fr-FR").format(Math.round(n));
 const dateCourte = (iso: string) => {
   const d = new Date(iso);
-  return isNaN(d.getTime()) ? "" : d.toLocaleDateString("fr-FR", { day: "numeric", month: "short", year: "numeric" });
+  return isNaN(d.getTime()) ? "" : d.toLocaleDateString(localeDate(), { day: "numeric", month: "short", year: "numeric" });
 };
 
 /** Même calcul que le serveur : les arrondis vont à la première part. */
@@ -310,7 +310,7 @@ export default function BudgetPersonnel() {
               <p className="text-xs text-gray-500 dark:text-gray-400">{tr("Salaire, vente, paiement… il est partagé tout de suite dans vos parts.")}</p>
             </div>
             <div className="flex gap-2">
-              <input type="text" inputMode="numeric" value={recu.montant ? formater(chiffres(recu.montant)) : ""} placeholder={`Montant en ${devise}`}
+              <input type="text" inputMode="numeric" value={recu.montant ? formater(chiffres(recu.montant)) : ""} placeholder={trHors("Montant en {a}", { a: devise })}
                 onChange={(e) => setRecu({ ...recu, montant: e.target.value })}
                 className="min-w-0 flex-1 rounded-xl border border-gray-200 dark:border-gray-600 dark:bg-gray-900 dark:text-white px-3 py-2 text-sm" />
               <input type="text" value={recu.libelle} maxLength={200} placeholder={tr("D'où ? (facultatif)")}
@@ -351,7 +351,7 @@ export default function BudgetPersonnel() {
                     <div className="min-w-0 flex-1">
                       <p className="font-semibold text-gray-900 dark:text-white">{tr(p.nom)}</p>
                       <p className="text-xs text-gray-500 dark:text-gray-400">
-                        {p.pourcentage} %{plan.revenu > 0 ? ` · ${argent(plan.revenu * p.pourcentage / 100)} / mois` : ""}
+                        {p.pourcentage} %{plan.revenu > 0 ? ` ${trHors("· {a} / mois", { a: argent(plan.revenu * p.pourcentage / 100) })}` : ""}
                       </p>
                       {p.intouchable && (
                         <span className="inline-block mt-1 text-[11px] font-semibold text-amber-800 bg-amber-100 dark:bg-amber-900/40 dark:text-amber-200 rounded-full px-2 py-0.5">{tr("🔒 À ne jamais toucher")}</span>
@@ -444,7 +444,7 @@ export default function BudgetPersonnel() {
               <p className="text-xs text-gray-500">{tr("Disponible :")}{" "}{argent(soldes[action.part.cle] || 0)}</p>
             )}
             <input type="text" inputMode="numeric" autoFocus value={saisie.montant ? formater(chiffres(saisie.montant)) : ""}
-              onChange={(e) => setSaisie({ ...saisie, montant: e.target.value })} placeholder={`Montant en ${devise}`}
+              onChange={(e) => setSaisie({ ...saisie, montant: e.target.value })} placeholder={trHors("Montant en {a}", { a: devise })}
               className="w-full rounded-xl border border-gray-200 dark:border-gray-600 dark:bg-gray-900 dark:text-white px-3 py-2 text-sm" />
             <input type="text" value={saisie.libelle} maxLength={200} onChange={(e) => setSaisie({ ...saisie, libelle: e.target.value })}
               placeholder={action.type === "depot" ? tr("D'où vient cet argent ? (facultatif)") : tr("Pour quoi ? (facultatif)")}

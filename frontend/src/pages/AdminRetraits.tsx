@@ -1,4 +1,4 @@
-import { trHors } from "../i18n/traduction";
+import { trHors, localeDate } from "../i18n/traduction";
 import { useTraduction } from "../i18n/traduction";
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
@@ -73,7 +73,7 @@ export default function AdminRetraits() {
       });
       const data = await res.json();
       if (data.success) {
-        setMessage({ type: "ok", texte: data.message });
+        setMessage({ type: "ok", texte: trHors(data.message) });
         charger();
       } else {
         setMessage({ type: "err", texte: trHors(data.message || "Erreur lors de la validation.") });
@@ -95,7 +95,7 @@ export default function AdminRetraits() {
       });
       const data = await res.json();
       if (data.success) {
-        setMessage({ type: "ok", texte: data.message });
+        setMessage({ type: "ok", texte: trHors(data.message) });
         setModalRejet(null);
         setRaisonRejet("");
         charger();
@@ -213,12 +213,12 @@ export default function AdminRetraits() {
                     </div>
                     <div className="flex justify-between">
                       <span className="text-gray-500">{tr("Demandé le")}</span>
-                      <span>{new Date(d.creeLe).toLocaleDateString("fr-FR")}</span>
+                      <span>{new Date(d.creeLe).toLocaleDateString(localeDate())}</span>
                     </div>
                     {d.statut === "valide" && (
                       <div className="flex justify-between text-emerald-600">
                         <span>{tr("Approuvé par")}</span>
-                        <span>{d.valideParNom} · {d.valideAt ? new Date(d.valideAt).toLocaleDateString("fr-FR") : ""}</span>
+                        <span>{d.valideParNom} · {d.valideAt ? new Date(d.valideAt).toLocaleDateString(localeDate()) : ""}</span>
                       </div>
                     )}
                     {d.statut === "rejete" && d.raisonRejet && (

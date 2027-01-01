@@ -1,4 +1,4 @@
-import { useTraduction } from "../i18n/traduction";
+import { useTraduction, localeDate } from "../i18n/traduction";
 import { useState, useEffect } from 'react'
 import { getAllUsers, toggleUserStatus, deleteUser, getStats, getAllFamilies } from '../utils/adminApi'
 import BadgeManager from './BadgeManager'
@@ -311,7 +311,7 @@ export function AdminPanel({ userData: _userData }: AdminPanelProps) {
                       <td className="px-4 py-3">{getRoleBadge(user.role)}</td>
                       <td className="px-4 py-3">{getStatusBadge(user.isActive)}</td>
                       <td className="px-4 py-3 text-sm text-gray-600">
-                        {user.lastLogin ? new Date(user.lastLogin).toLocaleDateString('fr-FR') : tr("Jamais")}
+                        {user.lastLogin ? new Date(user.lastLogin).toLocaleDateString(localeDate()) : tr("Jamais")}
                       </td>
                       <td className="px-4 py-3">
                         <div className="flex flex-wrap items-center gap-2">
@@ -516,7 +516,7 @@ export function AdminPanel({ userData: _userData }: AdminPanelProps) {
                   <div className="text-gray-700 flex items-center gap-2"><strong>{tr("Rôle :")}</strong> {getRoleBadge(selectedUser.role)}</div>
                   <div className="text-gray-700 flex items-center gap-2"><strong>{tr("Statut:")}</strong> {getStatusBadge(selectedUser.isActive)}</div>
                   <div className="text-gray-700"><strong>{tr("Enfants :")}</strong> {selectedUser.children?.length ?? 0}</div>
-                  <div className="text-gray-700"><strong>{tr("Membre depuis :")}</strong> {new Date(selectedUser.created_at).toLocaleDateString('fr-FR')}</div>
+                  <div className="text-gray-700"><strong>{tr("Membre depuis :")}</strong> {new Date(selectedUser.created_at).toLocaleDateString(localeDate())}</div>
                   <div className="text-gray-700"><strong>{tr("Type:")}</strong> {selectedUser.type === 'vivant' ? tr("Vivant") : tr("Défunt")}</div>
                   {selectedUser.email && <div className="text-gray-700 break-words min-w-0"><strong>{tr("E-mail :")}</strong> {selectedUser.email}</div>}
                 </div>

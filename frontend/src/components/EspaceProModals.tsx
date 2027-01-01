@@ -1,6 +1,6 @@
 import { useRef } from "react";
 import { normaliserLogo } from "../utils/logoImage";
-import { useTraduction } from "../i18n/traduction";
+import { useTraduction, localeDate } from "../i18n/traduction";
 import { PUB_TYPES, DEFAULT_PUB_FORM, DEFAULT_PROFIL_FORM } from "./espaceProTypes";
 import type { AccesGestionInterne, PublicationPro } from "../types/pro";
 
@@ -149,7 +149,7 @@ export function PublierModal({ modal, onChange, onSubmit, onDelete, onClose }: {
                       <span style={{ fontSize:16 }}>{PUB_TYPES.find(pt => pt.value === p.type)?.emoji || "📢"}</span>
                       <div style={{ flex:1, minWidth:0 }}>
                         <div style={{ fontWeight:700, fontSize:13, color:"#0f172a", overflow:"hidden", textOverflow:"ellipsis", whiteSpace:"nowrap" }}>{p.titre}</div>
-                        <div style={{ fontSize:11, color:"#94a3b8" }}>{new Date(p.created_at).toLocaleDateString("fr-FR")}</div>
+                        <div style={{ fontSize:11, color:"#94a3b8" }}>{new Date(p.created_at).toLocaleDateString(localeDate())}</div>
                       </div>
                       <button onClick={() => { if (confirm(tr("Supprimer cette publication ?"))) onDelete(p.id); }}
                         style={{ padding:"4px 10px", background:"#fef2f2", color:"#dc2626", border:"1px solid #fecaca", borderRadius:7, cursor:"pointer", fontSize:12, fontWeight:700, flexShrink:0 }}>

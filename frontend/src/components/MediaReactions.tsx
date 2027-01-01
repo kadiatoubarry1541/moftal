@@ -1,4 +1,4 @@
-import { useTraduction } from "../i18n/traduction";
+import { useTraduction, localeDate } from "../i18n/traduction";
 import { useState } from 'react'
 
 interface Reaction {
@@ -50,7 +50,7 @@ export function MediaReactions({ reactions, onAddReaction }: MediaReactionsProps
   }
 
   const formatDate = (dateString: string) => {
-    return new Date(dateString).toLocaleDateString('fr-FR', {
+    return new Date(dateString).toLocaleDateString(localeDate(), {
       day: 'numeric',
       month: 'short',
       hour: '2-digit',

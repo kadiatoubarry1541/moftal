@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { compressImage } from "../utils/compressImage";
 import { getAllLocationsForGroups } from "../utils/worldGeography";
-import { useTraduction } from "../i18n/traduction";
+import { useTraduction, trHors } from "../i18n/traduction";
 
 const API_BASE = import.meta.env.VITE_API_URL || "http://localhost:5002";
 
@@ -182,7 +182,7 @@ export default function AjouterEnfantModal({ user, fiche, onClose, onSaved }: Pr
           {tr("Pour un enfant sans compte Moftal (bébé, enfant mineur, enfant décédé). Seuls les champs avec * sont obligatoires.")}
         </p>
 
-        {erreur && <p className="mb-3 text-sm text-red-700 bg-red-50 border border-red-200 rounded-lg px-3 py-2">{erreur}</p>}
+        {erreur && <p className="mb-3 text-sm text-red-700 bg-red-50 border border-red-200 rounded-lg px-3 py-2">{trHors(erreur)}</p>}
 
         <div className="space-y-3">
           <div className="flex items-center gap-3">

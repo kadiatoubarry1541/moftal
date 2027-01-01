@@ -151,7 +151,7 @@ export function ForgotPassword() {
               />
               <span className="text-xs text-gray-400">{tr("Visible dans votre arbre généalogique (disponible dès 10 membres)")}</span>
             </div>
-            {error && <div className="error">{error}</div>}
+            {error && <div className="error">{trHors(error)}</div>}
             <div className="actions">
               <button
                 type="button"
@@ -191,7 +191,7 @@ export function ForgotPassword() {
                 style={{ letterSpacing: '0.3em', fontSize: '1.5rem', textAlign: 'center' }}
               />
             </div>
-            {error && <div className="error">{error}</div>}
+            {error && <div className="error">{trHors(error)}</div>}
             <div className="actions">
               <button
                 type="button"
@@ -235,7 +235,7 @@ export function ForgotPassword() {
                 placeholder="••••••••"
               />
             </div>
-            {error && <div className="error">{error}</div>}
+            {error && <div className="error">{trHors(error)}</div>}
             <div className="actions">
               <button
                 type="button"

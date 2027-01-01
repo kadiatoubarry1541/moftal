@@ -1,3 +1,4 @@
+import { localeDate, trHors } from "../i18n/traduction";
 import { config } from "../config/api";
 
 // Commandes payées (voir backend/src/utils/paiementsPro.js) : mêmes statuts partout.
@@ -27,10 +28,10 @@ export async function appelCommandes(chemin: string, corps?: unknown) {
     method: corps ? "POST" : "GET",
     headers: { ...(fichier ? {} : { "Content-Type": "application/json" }), Authorization: `Bearer ${localStorage.getItem("token") || ""}` },
     body: fichier ? corps : corps ? JSON.stringify(corps) : undefined,
-  }).catch(() => { throw new Error("Erreur de connexion. Réessayez."); });
+  }).catch(() => { throw new Error(trHors("Erreur de connexion. Réessayez.")); });
   const d = await r.json().catch(() => ({}));
-  if (!r.ok || !d.success) throw new Error(d.message || "Erreur serveur");
+  if (!r.ok || !d.success) throw new Error(trHors(d.message || "Erreur serveur"));
   return d;
 }
 export const gnf = (n: number) => `${(Number(n) || 0).toLocaleString("fr-FR")} GNF`;
-export const quand = (d: string) => new Date(d).toLocaleString("fr-FR", { dateStyle: "short", timeStyle: "short" });
+export const quand = (d: string) => new Date(d).toLocaleString(localeDate(), { dateStyle: "short", timeStyle: "short" });

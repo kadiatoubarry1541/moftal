@@ -2,7 +2,7 @@ import { useState, type CSSProperties, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { useNavigate } from "react-router-dom";
 import { config } from "../config/api";
-import { useTraduction } from "../i18n/traduction";
+import { useTraduction, trHors } from "../i18n/traduction";
 import { getSessionUser, type UserData } from "../utils/auth";
 import { cheminConnexion } from "../utils/connexionRetour";
 import { useOptionsPaiement, type OptionsPaiement } from "../utils/optionsPaiement";
@@ -119,7 +119,7 @@ export function FenetrePaiement({ chemin, livraison, nomEtablissement, couleur, 
             <div style={{ color: "#475569", fontSize: 12 }}>🔒 {tr("Moftal garde votre argent. Le vendeur est payé seulement quand vous confirmez avoir reçu la commande.")}</div>
           </div>
         )}
-        {erreur && <p role="alert" style={{ color: "#b91c1c", fontSize: 14, fontWeight: 600, margin: "12px 0 0" }}>{erreur}</p>}
+        {erreur && <p role="alert" style={{ color: "#b91c1c", fontSize: 14, fontWeight: 600, margin: "12px 0 0" }}>{trHors(erreur)}</p>}
         <button type="button" onClick={continuer} disabled={envoi}
           style={{ width: "100%", marginTop: 14, padding: 14, background: couleur, color: "white", border: "none", borderRadius: 12, fontWeight: 800, fontSize: 15, cursor: "pointer", opacity: envoi ? 0.6 : 1 }}>
           {envoi ? tr("Chargement…") : tr("Continuer vers le paiement")}
