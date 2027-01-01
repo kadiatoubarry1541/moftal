@@ -134,6 +134,10 @@ const lot: Lot = {
   "Remboursée": ["Refunded", "تمت إعادة المال", "Wari seginna", "Ruttaama"],
   "Payé": ["Paid", "مدفوع", "A sarala", "Yoɓaama"],
   "Conjoint": ["Spouse", "الزوج", "Furuɲɔgɔn", "Jom suudu"],
+  "En route": ["On the way", "في الطريق", "A bɛ sira la", "No e laawol"],
+  "À confirmer par le client": ["To be confirmed by the client", "بانتظار تأكيد الزبون", "Kiliyan ka kan k'a sɛmɛntiya", "Ko kiliyan on teeŋtinta"],
+  "Terminées": ["Finished", "منتهية", "A bannenw", "Gaynuɗe"],
+  "Services payés": ["Paid services", "خدمات مدفوعة", "Baara saralenw", "Golle yoɓaaɗe"],
 };
 
 export default lot;
