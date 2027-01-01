@@ -1,3 +1,4 @@
+import AvisVerifies from "../components/AvisVerifies";
 import { trHors } from "../i18n/traduction";
 import { useState, useEffect } from "react";
 import { useParams, useNavigate } from "react-router-dom";
@@ -244,6 +245,8 @@ export default function SecuriteVitrine() {
       <ProPublicationsWidget tenantCode={tenantCode!} accentColor="#334155" accentDark="#020617" />
 
       {/* FOOTER */}
+      <AvisVerifies tenantCode={tenantCode} />
+
       <footer style={{ background: "#f8fafc", color: "#64748b", borderTop: "1px solid #e2e8f0", padding: "28px 20px", textAlign: "center" }}>
         <div style={{ fontWeight: 700, fontSize: 16, color: "#0f172a", marginBottom: 8 }}>{agency.name}</div>
         <p style={{ fontSize: 12, margin: "0 0 8px" }}>{tr("Agence de Sécurité")}</p>

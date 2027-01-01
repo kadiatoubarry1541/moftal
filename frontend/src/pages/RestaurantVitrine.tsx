@@ -1,3 +1,4 @@
+import AvisVerifies from "../components/AvisVerifies";
 import { trHors } from "../i18n/traduction";
 import MediasPublics from "../components/MediasPublics";
 import { useState, useEffect, useMemo } from "react";
@@ -411,6 +412,8 @@ export default function RestaurantVitrine() {
       )}
 
       {/* FOOTER */}
+      <AvisVerifies tenantCode={tenantCode} />
+
       <footer style={{ background: "#f8fafc", borderTop: "1px solid #e2e8f0", color: "#64748b", padding: "32px 20px", textAlign: "center" }}>
         <div style={{ fontWeight: 700, fontSize: 16, color: "#0f172a", marginBottom: 8 }}>{resto.name}</div>
         <p style={{ fontSize: 12, margin: "0 0 8px" }}>{tr("Restaurant")}</p>

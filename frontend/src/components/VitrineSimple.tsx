@@ -1,3 +1,4 @@
+import AvisVerifies from "./AvisVerifies";
 import { trHors } from "../i18n/traduction";
 import MediasPublics from "./MediasPublics";
 import { useEffect, useMemo, useState } from "react";
@@ -275,6 +276,8 @@ export default function VitrineSimple({ tenantCode, modele: m }: { tenantCode: s
       </section>
 
       <ProPublicationsWidget tenantCode={tenantCode} accentColor={m.couleur} accentDark={m.couleurFoncee} />
+
+      <AvisVerifies tenantCode={tenantCode} />
 
       <footer style={{ background: "#f8fafc", borderTop: "1px solid #e2e8f0", color: "#64748b", padding: "28px 16px", textAlign: "center" }}>
         <div style={{ fontWeight: 700, fontSize: 15, color: "#0f172a", marginBottom: 4 }}>{pro.name}</div>

@@ -1,3 +1,4 @@
+import AvisVerifies from "../components/AvisVerifies";
 import { trHors } from "../i18n/traduction";
 import { useState, useEffect } from "react";
 import { useParams, useNavigate } from "react-router-dom";
@@ -410,6 +411,8 @@ export default function MaireVitrine() {
       <ProPublicationsWidget tenantCode={tenantCode!} accentColor="#1d4ed8" accentDark="#1e3a8a" />
 
       {/* ── FOOTER ── */}
+      <AvisVerifies tenantCode={tenantCode} />
+
       <footer style={{ background: "#f8fafc", color: "#64748b", borderTop: "1px solid #e2e8f0", padding: "32px 20px", textAlign: "center" }}>
         <div style={{ maxWidth: 1100, margin: "0 auto" }}>
           <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 10, marginBottom: 12 }}>

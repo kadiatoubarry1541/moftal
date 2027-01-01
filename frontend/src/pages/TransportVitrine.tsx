@@ -1,3 +1,4 @@
+import AvisVerifies from "../components/AvisVerifies";
 import { useState, useEffect } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { config } from "../config/api";
@@ -241,6 +242,8 @@ export default function TransportVitrine() {
       <ProPublicationsWidget tenantCode={tenantCode!} accentColor="#0284c7" accentDark="#0c4a6e" />
 
       {/* FOOTER */}
+      <AvisVerifies tenantCode={tenantCode} />
+
       <footer style={{ background: "#f8fafc", color: "#64748b", borderTop: "1px solid #e2e8f0", padding: "32px 20px", textAlign: "center" }}>
         <div style={{ fontWeight: 700, fontSize: 16, color: "#0f172a", marginBottom: 8 }}>{co.name}</div>
         <p style={{ fontSize: 12, margin: "0 0 8px" }}>{tr("Transport & Voyages")}</p>

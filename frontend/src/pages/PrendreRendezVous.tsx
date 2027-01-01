@@ -4,6 +4,7 @@ import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 import LogoEtablissement from "../components/LogoEtablissement";
 import { useTraduction } from "../i18n/traduction";
 import { avecLibellesServices } from "../utils/libellesServices";
+import AvisVerifies from "../components/AvisVerifies";
 import BoutonRetour from "../components/BoutonRetour";
 import BoutonEcrirePro from "../components/BoutonEcrirePro";
 import { connexionPourPro, ecrireAuPro } from "../utils/ecrirePro";
@@ -286,6 +287,8 @@ export default function PrendreRendezVous() {
             </div>
           )}
         </div>
+
+        <AvisVerifies proId={account.id} />
 
         <BoutonEcrirePro id={account.id} nom={account.name} className="w-full min-h-[48px] mb-6 px-4 text-sm" />
 

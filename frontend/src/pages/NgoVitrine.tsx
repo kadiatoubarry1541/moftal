@@ -1,4 +1,5 @@
 ﻿import { trHors } from "../i18n/traduction";
+import AvisVerifies from "../components/AvisVerifies";
 import { useState, useEffect } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { config } from "../config/api";
@@ -249,6 +250,8 @@ export default function NgoVitrine() {
       <ProPublicationsWidget tenantCode={tenantCode!} accentColor="#e11d48" accentDark="#9f1239" />
 
       {/* FOOTER */}
+      <AvisVerifies tenantCode={tenantCode} />
+
       <footer style={{ background: "#f8fafc", borderTop: "1px solid #e2e8f0", color: "#64748b", padding: "32px 20px", textAlign: "center" }}>
         <div style={{ fontWeight: 700, fontSize: 16, color: "#0f172a", marginBottom: 8 }}>{ngo.name}</div>
         <p style={{ fontSize: 12, margin: "0 0 8px" }}>{tr("ONG · Solidarité")}</p>

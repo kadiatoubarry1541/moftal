@@ -31,19 +31,19 @@ Non vérifié : vrais paiements, vrais envois de notifications et d'e-mails, app
 - `/ia-education` : adresse de paiement du Professeur IA qui n'existait pas → `/professeur-ia`.
 - `/mairie` : deux pages pour la même adresse, la seconde jamais affichée → une seule.
 
-**Pages qui existent mais qu'aucun bouton n'ouvre (à décider)**
+**Pages qui existaient sans bouton : ce qui a été fait**
 
 | Page | Mon avis |
 |---|---|
-| `/guinee`, `/basse-guinee`, `/haute-guinee`, `/fouta-djallon`, `/guinee-forestiere` | À relier, le contenu est intéressant |
-| `/guide-entrepreneur` | À relier depuis l'Espace Pro |
-| `/publier-formation`, `/inscription-formation` | À relier depuis Éducation |
-| `/echange/nourriture` | À relier dans Échanges, ou à retirer |
-| `/activite/primaire`, `/activite/secondaire`, `/activite/tertiaire` | À retirer, font double emploi |
-| `/liste-professionnels` | À retirer, double de `/professionnels` |
-| `/ia-sc` | À retirer, double de `/professeur-ia` |
-| `/reseau-imam` | À relier depuis la gestion Imam |
-| `/famille/femmes`, `/famille/mari` | À relier dans Famille |
+| `/guinee`, `/basse-guinee`, `/haute-guinee`, `/fouta-djallon`, `/guinee-forestiere` | ✅ Reliées : Récit → « Découvrir la Guinée », puis les quatre régions |
+| `/guide-entrepreneur` | ✅ Relié dans « Mes comptes professionnels » |
+| `/publier-formation`, `/inscription-formation` | ✅ Reliées dans Éducation → Cours & Inscription |
+| `/echange/nourriture` | ✅ Relié : les restaurants ont leur partie dans Échanges |
+| `/activite/primaire`, `/activite/secondaire`, `/activite/tertiaire` | ✅ Retirées ; l'ancien lien ouvre `/activite` |
+| `/liste-professionnels` | ✅ L'ancien lien ouvre `/professionnels` |
+| `/ia-sc` | ✅ L'ancien lien ouvre `/professeur-ia` |
+| `/reseau-imam` | ✅ Relié dans Services → Réseau (une gestion n'a qu'un seul chemin vers Moftal) |
+| `/famille/femmes`, `/famille/mari` | Rien à faire : même contenu déjà ouvert dans « Mon Noyau » |
 | `/famille/parents`, `/famille/enfants`, `/developpement` | Ouvertes seulement par une notification : normal, mais un bouton serait mieux |
 
 Les pages `/restaurants`, `/beaute`, `/artisans`, `/commerce`, etc. ne sont pas perdues : leur contenu s'affiche dans **Services**.
@@ -96,7 +96,7 @@ Dans chacune : ouverture en moins de 0,3 seconde sur ma machine de test (plus lo
 - À chaque nouvelle version, le téléphone télécharge environ 6,5 Mo. C'est lourd avec une petite connexion.
 - Transport sur téléphone : les tableaux défilent vers le côté, mais rien ne l'indique.
 
-## 7. Propositions pour relier les pros et leurs clients (rien n'est ajouté sans votre accord)
+## 7. Propositions pour relier les pros et leurs clients (1, 2 et 5 ajoutées)
 
 **Constat.** Les demandes faites sur le site d'une clinique, d'une école, d'un restaurant ou d'une agence immobilière arrivent déjà dans leur gestion. Mais un rendez-vous pris dans **Services** ou une commande passée dans **Échanges** reste dans l'Espace Pro : il n'entre **pas dans la gestion interne**, et le pro doit le recopier à la main.
 
@@ -113,4 +113,12 @@ Dans chacune : ouverture en moins de 0,3 seconde sur ma machine de test (plus lo
 | 9 | **Carte de fidélité** | Clients réguliers | Récompense | Petit |
 | 10 | **Réseau entre pros** : un commerce commande à un fournisseur, un restaurant à un producteur | Nouveaux acheteurs | Produits mieux suivis | Grand |
 
-**Mon conseil :** commencer par 1, 2 et 5. Ce sont eux qui créent le lien ; les autres s'appuient dessus.
+**Ajouté après votre accord : 1, 2 et 5.**
+
+- **1 et 2.** Dès que le pro accepte, la fiche se crée dans sa gestion, une seule fois :
+  - rendez-vous : clinique, beauté, juridique, artisan (interventions), immobilier (demandes) ; entreprise et sécurité : la fiche du client ;
+  - commandes d'Échanges : fournisseur et producteur (commandes), commerce et vendeur (le client à l'acceptation, la vente et le stock à la livraison).
+- **5.** Un client peut noter après un rendez-vous accepté dont le jour est arrivé, ou une commande livrée. Un seul avis par rendez-vous ou commande. Le pro ne peut pas retirer un avis ; l'admin le peut (il n'a pas encore de bouton pour cela).
+- **Limites.** Le rendez-vous ne donne pas le téléphone du client au pro. La clinique retrouve un dossier par le compte Moftal seulement : un patient déjà saisi à la main sans son numéro aura un second dossier. Chez le fournisseur, le stock ne baisse pas tout seul. Les autres métiers (école, transport, restaurant…) ne reçoivent pas encore les rendez-vous de Services dans leur gestion. Une commande dans une autre monnaie que le franc guinéen n'entre pas dans la gestion.
+
+**Mon conseil de départ :** commencer par 1, 2 et 5. Ce sont eux qui créent le lien ; les autres s'appuient dessus.

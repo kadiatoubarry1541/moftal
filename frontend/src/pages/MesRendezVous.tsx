@@ -2,6 +2,8 @@ import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import LogoEtablissement from "../components/LogoEtablissement";
 import LieuRendezVous, { type PositionPro } from "../components/LieuRendezVous";
+import { DonnerAvis } from "../components/AvisVerifies";
+import { useMesAvis } from "../utils/mesAvis";
 import { useTraduction } from "../i18n/traduction";
 
 const API_BASE = import.meta.env.VITE_API_URL || "http://localhost:5002";
@@ -48,6 +50,7 @@ export default function MesRendezVous() {
   const [liste, setListe] = useState<RendezVous[]>([]);
   const [chargement, setChargement] = useState(true);
   const [erreur, setErreur] = useState("");
+  const mesAvis = useMesAvis();
   const [lieuOuvert, setLieuOuvert] = useState<string | null>(null);
 
   useEffect(() => {
@@ -150,6 +153,10 @@ export default function MesRendezVous() {
                       </button>
                       {lieuOuvert === rdv.id && <LieuRendezVous rdvId={rdv.id} nom={pro.name} position={pro.position} />}
                     </div>
+                  )}
+                  {/* Le jour du rendez-vous est arrivé : le client peut donner son avis */}
+                  {accepte && (!rdv.appointmentDate || rdv.appointmentDate.slice(0, 10) <= new Date().toISOString().slice(0, 10)) && (
+                    <DonnerAvis source="rendez_vous" sourceId={rdv.id} mes={mesAvis} />
                   )}
                   {rdv.status === "pending" && (
                     <p className="mt-3 text-xs text-gray-500">{tr("Les contacts du professionnel s'afficheront ici dès qu'il aura accepté.")}</p>

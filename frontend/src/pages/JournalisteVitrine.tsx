@@ -1,4 +1,5 @@
 ﻿import { trHors } from "../i18n/traduction";
+import AvisVerifies from "../components/AvisVerifies";
 import { useState, useEffect } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { config } from "../config/api";
@@ -264,6 +265,8 @@ export default function JournalisteVitrine() {
       <ProPublicationsWidget tenantCode={tenantCode!} accentColor="#475569" accentDark="#1e293b" />
 
       {/* FOOTER */}
+      <AvisVerifies tenantCode={tenantCode} />
+
       <footer style={{ background: "#f8fafc", borderTop: "1px solid #e2e8f0", color: "#64748b", padding: "32px 20px", textAlign: "center" }}>
         <div style={{ fontWeight: 800, fontSize: 18, color: "#0f172a", marginBottom: 8, fontFamily: "'Georgia', serif" }}>{media.name}</div>
         <p style={{ fontSize: 12, margin: "0 0 8px" }}>{tr("Presse & Information")}</p>

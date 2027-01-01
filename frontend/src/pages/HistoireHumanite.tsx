@@ -894,6 +894,18 @@ export default function HistoireHumanite({ estAbonne = true }: { estAbonne?: boo
                 </span>
                 <span className="text-gray-400 text-xl flex-shrink-0" aria-hidden="true">›</span>
               </button>
+              <button
+                type="button"
+                onClick={() => navigate('/guinee')}
+                className="mt-4 w-full text-left bg-white rounded-xl border-l-4 border-blue-500 shadow-sm hover:shadow-md transition-all p-5 flex items-center gap-4"
+              >
+                <span className="text-3xl flex-shrink-0" aria-hidden="true">🇬🇳</span>
+                <span className="flex-1 min-w-0">
+                  <span className="block text-base font-bold text-gray-900 leading-snug">{tr("Découvrir la Guinée")}</span>
+                  <span className="block text-xs text-gray-500 mt-0.5">{tr("Les quatre régions, leurs habitants et leurs événements")}</span>
+                </span>
+                <span className="text-gray-400 text-xl flex-shrink-0" aria-hidden="true">›</span>
+              </button>
             </section>
           );
         })()}

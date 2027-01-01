@@ -16,6 +16,7 @@ import { notifierUtilisateur } from '../utils/notificationsEtablissement.js';
 import { abonnementAJour } from '../middleware/gestionAccessGuard.js';
 import { contactsDe } from '../utils/contactsPro.js';
 import { refusContact } from '../utils/filtreContacts.js';
+import { commandeVersGestion } from '../services/versGestion.js';
 
 preparerPageAdmin(sequelize);
 
@@ -1168,6 +1169,7 @@ router.patch('/orders/:id', async (req, res) => {
     if (!modifiee) {
       return res.status(409).json({ success: false, message: 'Cette commande est déjà terminée ou vient de changer. Rechargez la page.' });
     }
+    const dansGestion = await commandeVersGestion(commande, statut);
     const destinataire = estVendeur ? commande.buyer_numero_h : commande.seller_numero_h;
     if (destinataire !== moi) {
       // Commande acceptée : l'acheteur reçoit les contacts du vendeur
@@ -1180,7 +1182,7 @@ router.patch('/orders/:id', async (req, res) => {
         `Commande « ${commande.product_title} » (${commande.quantite}) : ${STATUTS_COMMANDE[statut]}.${contactsTexte}`,
         { titre: '🛒 Suivi de commande', url: estVendeur ? '/echange?mes-commandes=1' : '/mes-comptes-pro?commandes=1' });
     }
-    res.json({ success: true });
+    res.json({ success: true, dansGestion });
   } catch (e) {
     console.error('Suivi commande :', e);
     res.status(500).json({ success: false, message: 'La commande n\'a pas pu être mise à jour.' });

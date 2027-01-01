@@ -178,9 +178,6 @@ const BasseGuinee = lazy(() => import("./pages/BasseGuinee"));
 const HauteGuinee = lazy(() => import("./pages/HauteGuinee"));
 const FoutaDjallon = lazy(() => import("./pages/FoutaDjallon"));
 const GuineeForestiere = lazy(() => import("./pages/GuineeForestiere"));
-const Activite1 = lazy(() => import("./pages/Activite1"));
-const Activite2 = lazy(() => import("./pages/Activite2"));
-const Activite3 = lazy(() => import("./pages/Activite3"));
 const GuideEntrepreneur = lazy(() => import("./pages/GuideEntrepreneur"));
 const Reflechissons = lazy(() => import("./pages/Reflechissons"));
 const InscriptionFormation = lazy(() => import("./pages/InscriptionFormation"));
@@ -807,11 +804,11 @@ function App() {
           <Route path="/echange/tertiaire" element={<EchangeTertiaire />} />
           <Route path="/echange/quaternaire" element={<EchangeQuaternaire />} />
           <Route path="/echange/publier" element={<EchangePublier />} />
-          <Route path="/ia-sc" element={<ProfesseurIA />} />
+          <Route path="/ia-sc" element={<Navigate to="/professeur-ia" replace />} />
           <Route path="/professeur-ia" element={<ProfesseurIA />} />
           <Route path="/inscription-pro" element={<InscriptionPro />} />
           <Route path="/professionnels" element={<ListeProfessionnels />} />
-          <Route path="/liste-professionnels" element={<ListeProfessionnels />} />
+          <Route path="/liste-professionnels" element={<Navigate to="/professionnels" replace />} />
           <Route path="/mes-comptes-pro" element={<Connecte><MesComptesPro /></Connecte>} />
           <Route path="/espace-pro/:id" element={<EspacePro />} />
           <Route path="/mon-espace-pro" element={<MonEspacePro />} />
@@ -924,9 +921,9 @@ function App() {
           <Route path="/guide-entrepreneur"  element={<GuideEntrepreneur />} />
           <Route path="/tableau-de-bord"     element={<Navigate to="/compte" replace />} />
           {/* Activités (sous-pages) */}
-          <Route path="/activite/primaire"   element={<Activite1 />} />
-          <Route path="/activite/secondaire" element={<Activite2 />} />
-          <Route path="/activite/tertiaire"  element={<Activite3 />} />
+          <Route path="/activite/primaire" element={<Navigate to="/activite" replace />} />
+          <Route path="/activite/secondaire" element={<Navigate to="/activite" replace />} />
+          <Route path="/activite/tertiaire" element={<Navigate to="/activite" replace />} />
           {/* Inscription formation */}
           <Route path="/inscription-formation" element={<InscriptionFormation />} />
           {/* Lieux de résidence */}

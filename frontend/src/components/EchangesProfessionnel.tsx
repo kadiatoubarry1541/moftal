@@ -74,6 +74,15 @@ function getSections(t: (key: string) => string) {
       placeholder: '💻',
       path: '/echange/quaternaire',
     },
+    {
+      id: 'nourriture',
+      label: t('echange.sub_sector_restaurants'),
+      subtitle: '',
+      icons: ['🍽️'],
+      color: 'orange',
+      placeholder: '🍽️',
+      path: '/echange/nourriture',
+    },
   ] as const;
 }
 
@@ -96,7 +105,7 @@ export function EchangesProfessionnel() {
   const navigate = useNavigate();
   const [productsBySection, setProductsBySection] = useState<Record<string, ExchangeProduct[]>>({});
   const [loadingBySection, setLoadingBySection] = useState<Record<string, boolean>>({
-    primaire: true, secondaire: true, tertiaire: true, quaternaire: true,
+    primaire: true, secondaire: true, tertiaire: true, quaternaire: true, nourriture: true,
   });
   const [selectedProduct, setSelectedProduct] = useState<ExchangeProduct | null>(null);
   // ?q=… (ex. une publicité « essence ») ouvre la page déjà filtrée sur ce produit.
@@ -264,7 +273,7 @@ export function EchangesProfessionnel() {
         </div>
       )}
 
-      {/* Une seule page qui défile — les 4 catégories se suivent, jamais besoin de sortir */}
+      {/* Une seule page qui défile — les 5 catégories se suivent, jamais besoin de sortir */}
       <div className="w-full max-w-3xl lg:max-w-6xl mx-auto px-3 sm:px-4 pb-8">
         {/* Commandes : celles reçues (vendeur) et celles passées (acheteur) — vides, rien ne s'affiche */}
         <div className="pt-3">

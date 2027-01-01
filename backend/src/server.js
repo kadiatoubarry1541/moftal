@@ -82,6 +82,7 @@ import transportMgmtRoutes  from './routes/transport-management.js';
 import imamNetworkRoutes from './routes/imam-network.js';
 import proNetworkRoutes from './routes/professional-network.js';
 import appointmentRoutes from './routes/appointments.js';
+import avisRoutes from './routes/avis.js';
 import itineraireRoutes from './routes/itineraire.js';
 import geoRoutes from './routes/geo.js';
 import notificationRoutes from './routes/notifications.js';
@@ -562,6 +563,7 @@ app.use('/api/transport-mgmt',   transportMgmtRoutes);
 app.use('/api/imam-network',     imamNetworkRoutes);
 app.use('/api/pro-network',   proNetworkRoutes);
 app.use('/api/appointments', appointmentRoutes);
+app.use('/api/avis', avisRoutes); // avis vérifiés (après un vrai rendez-vous ou achat)
 app.use('/api/itineraire', itineraireRoutes);
 app.use('/api/geo', geoRoutes);
 app.use('/api/notifications', notificationRoutes);

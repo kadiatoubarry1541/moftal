@@ -144,7 +144,7 @@ async function ensureSuppliersTables() {
 const ouNul = (v) => (v === undefined || v === '' ? null : v);
 
 // Avec une transaction, une erreur fait tout annuler (rien de perdu en silence).
-async function logStockMovement(code, productId, delta, reason, transaction) {
+export async function logStockMovement(code, productId, delta, reason, transaction) {
   if (!delta) return;
   const q = sequelize.query(
     `INSERT INTO commerce_stock_movements (tenant_code, product_id, delta, reason) VALUES (:code,:pid,:delta,:reason)`,

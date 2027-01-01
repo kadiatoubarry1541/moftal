@@ -1094,6 +1094,7 @@ export default function EspacePro() {
       if (res.ok && data.success) {
         if (account) await loadAppointments(account.id);
         setTab("history");
+        if (data.dansGestion === false) alert(tr("C'est bien enregistré, mais la fiche n'a pas pu être créée dans votre gestion. Ajoutez-la à la main."));
         if (data.positionManquante) {
           alert(tr("Rendez-vous accepté.\n\n📍 Votre client ne peut pas encore être guidé jusqu'à vous : indiquez la position de votre établissement dans « Paramètres » (bouton « Je suis dans mon établissement »)."));
         }

@@ -4,6 +4,8 @@ import { getPhotoUrl, getSessionUser, isAdmin, type UserData } from "../utils/au
 import type { CommandeEchange } from "../types/echange";
 import type { MessageDuSite } from "../types/vitrine";
 import { useTraduction } from "../i18n/traduction";
+import { DonnerAvis } from "./AvisVerifies";
+import { useMesAvis } from "../utils/mesAvis";
 
 // Commandes de l'Échange : « Commander » sur une publication → la commande est
 // enregistrée en base et arrive chez celui qui a publié (Espace Pro → Demandes,
@@ -219,6 +221,7 @@ export function CommandesRecues({ tout = false, toujoursVisible = false }: { tou
       const d = await r.json().catch(() => ({}));
       if (!r.ok || !d.success) throw new Error(d.message || tr("La commande n'a pas pu être mise à jour."));
       setCommandes(cs => (cs || []).map(c => c.id === id ? { ...c, statut } : c));
+      if (d.dansGestion === false) alert(tr("C'est bien enregistré, mais la fiche n'a pas pu être créée dans votre gestion. Ajoutez-la à la main."));
     } catch (e) { alert((e as Error).message); }
   };
 
@@ -285,6 +288,7 @@ export function CommandesRecues({ tout = false, toujoursVisible = false }: { tou
 export function MesCommandes() {
   const { tr } = useTraduction();
   const [commandes, setCommandes] = useState<CommandeEchange[] | null>(null);
+  const mesAvis = useMesAvis();
   const charger = () => {
     fetch(`${API}/orders/mine`, { headers: entetes() })
       .then(r => r.json()).then(d => setCommandes(d.success ? d.commandes || [] : [])).catch(() => setCommandes([]));
@@ -304,7 +308,8 @@ export function MesCommandes() {
       <h3 className="font-bold text-gray-900 mb-3">📦 {tr("Mes commandes")}</h3>
       <div className="space-y-2">
         {commandes.map(c => (
-          <div key={c.id} className="flex justify-between items-center gap-2 border border-gray-100 rounded-xl p-3">
+          <div key={c.id} className="border border-gray-100 rounded-xl p-3">
+          <div className="flex justify-between items-center gap-2">
             <div className="min-w-0">
               <p className="font-semibold text-gray-900 text-sm truncate">{c.quantite} × {c.product_title}</p>
               <p className="text-xs text-gray-500">{montant(c.total, c.currency)}{c.seller_nom ? ` · ${c.seller_nom}` : ""}</p>
@@ -319,6 +324,8 @@ export function MesCommandes() {
               <BadgeStatut statut={c.statut} />
               {c.statut === "nouvelle" && <button onClick={() => annuler(c.id)} className="text-xs text-red-600 font-semibold">{tr("Annuler")}</button>}
             </div>
+          </div>
+          {c.statut === "livree" && <DonnerAvis source="commande" sourceId={c.id} mes={mesAvis} />}
           </div>
         ))}
       </div>
