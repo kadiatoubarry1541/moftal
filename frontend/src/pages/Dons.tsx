@@ -363,7 +363,7 @@ export default function Solidarite() {
                 </p>
               </div>
               {loadError && (
-                <div className="mb-4 p-4 bg-red-50 text-red-700 rounded-lg text-sm">{loadError}</div>
+                <div className="mb-4 p-4 bg-red-50 text-red-700 rounded-lg text-sm">{trHors(loadError)}</div>
               )}
               {!loadError && filteredPoorPeople.length === 0 && (
                 <div className="mb-4 p-4 bg-gray-50 text-gray-600 rounded-lg text-sm">{tr("Aucun bénéficiaire pour le moment.")}</div>

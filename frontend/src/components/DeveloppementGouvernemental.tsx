@@ -1,4 +1,4 @@
-import { trHors } from "../i18n/traduction";
+import { trHors, localeDate } from "../i18n/traduction";
 import { apercuPhoto } from "../utils/apercuFichier";
 import { useTraduction } from "../i18n/traduction";
 import { useState, useEffect, useRef } from 'react';
@@ -339,7 +339,7 @@ export default function DeveloppementGouvernemental({ scope, location, locationN
         <button type="button" onClick={() => setShowInfos(true)} className="w-full flex items-center gap-2 text-left">
           <div className="relative w-10 h-10 rounded-full bg-gray-200 flex items-center justify-center overflow-hidden flex-shrink-0">
             {logoUrl ? (
-              <img src={logoUrl.startsWith('http') ? logoUrl : `${API_BASE}${logoUrl}`} alt={`Logo de ${locationName}`} className="w-full h-full object-cover" />
+              <img src={logoUrl.startsWith('http') ? logoUrl : `${API_BASE}${logoUrl}`} alt={trHors("Logo de {a}", { a: locationName })} className="w-full h-full object-cover" />
             ) : (
               <span className="text-lg">🏛️</span>
             )}
@@ -420,7 +420,7 @@ export default function DeveloppementGouvernemental({ scope, location, locationN
                       <p className="text-gray-600 text-xs leading-relaxed">{actu.content}</p>
                       <div className="flex items-center justify-between mt-3">
                         <span className="text-xs text-gray-400">✍️ {actu.authorName}</span>
-                        <span className="text-xs text-gray-400">{new Date(actu.createdAt || actu.created_at).toLocaleDateString('fr-FR')}</span>
+                        <span className="text-xs text-gray-400">{new Date(actu.createdAt || actu.created_at).toLocaleDateString(localeDate())}</span>
                       </div>
                     </div>
                   </div>
@@ -607,7 +607,7 @@ export default function DeveloppementGouvernemental({ scope, location, locationN
           <div className="flex-1 overflow-y-auto p-5 flex flex-col items-center gap-5">
             <label className={`relative w-24 h-24 rounded-full bg-slate-100 border border-slate-200 flex items-center justify-center text-3xl overflow-hidden ${canPublish ? 'cursor-pointer' : ''}`}>
               {logoUrl ? (
-                <img src={logoUrl.startsWith('http') ? logoUrl : `${API_BASE}${logoUrl}`} alt={`Logo de ${locationName}`} className="w-full h-full object-cover" />
+                <img src={logoUrl.startsWith('http') ? logoUrl : `${API_BASE}${logoUrl}`} alt={trHors("Logo de {a}", { a: locationName })} className="w-full h-full object-cover" />
               ) : (
                 <span>🏛️</span>
               )}

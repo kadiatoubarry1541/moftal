@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { config } from "../config/api";
-import { useTraduction } from "../i18n/traduction";
+import { useTraduction, trHors } from "../i18n/traduction";
 
 // « Nos valeurs » : trois points au plus que le responsable écrit lui-même
 // (ce qui rend son établissement différent). Le site les montre à la place du
@@ -20,7 +20,7 @@ export default function ValeursSite({ tenantCode, couleur }: { tenantCode: strin
     fetch(base, { headers: entetes() })
       .then(async r => ({ ok: r.ok, d: await r.json().catch(() => ({})) }))
       .then(({ ok, d }) => {
-        if (!ok || !d.success) { setErreur(d.message || tr("Impossible de charger vos valeurs.")); return; }
+        if (!ok || !d.success) { setErreur(trHors(d.message) || tr("Impossible de charger vos valeurs.")); return; }
         const l: Valeur[] = Array.isArray(d.valeurs) ? d.valeurs : [];
         setValeurs([0, 1, 2].map(i => l[i] || VIDE));
       })
@@ -53,7 +53,7 @@ export default function ValeursSite({ tenantCode, couleur }: { tenantCode: strin
                 onChange={e => setValeurs(l => l && l.map((x, j) => j === i ? { ...x, texte: e.target.value } : x))} />
             </div>
           ))}
-          {erreur && <p style={{ margin: 0, fontSize: 12, color: "#dc2626" }}>{erreur}</p>}
+          {erreur && <p style={{ margin: 0, fontSize: 12, color: "#dc2626" }}>{trHors(erreur)}</p>}
           <button onClick={publier} disabled={etat === "envoi"}
             style={{ alignSelf: "flex-start", padding: "9px 18px", border: "none", borderRadius: 8, background: couleur, color: "white", fontWeight: 700, fontSize: 13, cursor: "pointer" }}>
             {etat === "envoi" ? "…" : etat === "publie" ? tr("✅ Publié sur votre site") : tr("Publier sur mon site")}

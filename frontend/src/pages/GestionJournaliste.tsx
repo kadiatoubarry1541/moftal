@@ -1,4 +1,4 @@
-﻿import { trHors } from "../i18n/traduction";
+﻿import { trHors, localeDate } from "../i18n/traduction";
 import { useState, useEffect } from "react";
 import { useTraduction } from "../i18n/traduction";
 import AccesRefuseGestion from "../components/AccesRefuseGestion";
@@ -26,7 +26,7 @@ const auth = () => ({ Authorization: `Bearer ${localStorage.getItem("token")}`, 
 
 type Tab = "dashboard" | "reporters" | "articles" | "subscribers" | "announcements" | "settings";
 
-function fmtDate(d: string) { return d ? new Date(d).toLocaleDateString("fr-FR") : "—"; }
+function fmtDate(d: string) { return d ? new Date(d).toLocaleDateString(localeDate()) : "—"; }
 
 const RED = "#dc2626";
 const RED_BG = "#fff1f2";
@@ -198,7 +198,7 @@ export default function GestionJournaliste() {
     <div style={{ maxWidth: 960, margin: "0 auto", padding: "0 0 60px" }}>
       <DynamicAppManifest
         name={tenant?.name || "Gestion"}
-        description={`Gestion journaliste — ${tenant?.name || ""}`}
+        description={trHors("Gestion journaliste — {a}", { a: tenant?.name || "" })}
         startUrl={`/gestion-journaliste/${tenantCode}`}
         themeColor={RED}
       />

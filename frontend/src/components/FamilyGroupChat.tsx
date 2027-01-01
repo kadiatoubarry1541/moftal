@@ -1,4 +1,4 @@
-import { trHors } from "../i18n/traduction";
+import { trHors, localeDate } from "../i18n/traduction";
 import AvatarPersonne, { NomPersonne } from './AvatarPersonne'
 import { legendeMedia } from '../utils/ecrire'
 import { useTraduction } from "../i18n/traduction";
@@ -304,7 +304,7 @@ export function FamilyGroupChat({ myNumeroH, prenom, nomFamille }: Props) {
                 key={g.conjoint || 'moi'}
                 disabled={!g.ouvert}
                 onClick={() => choisirGroupe(g.conjoint)}
-                title={g.ouvert ? g.titre : `S'ouvre après un an de couple (dans ${g.joursRestants || 0} jour(s))`}
+                title={g.ouvert ? g.titre : trHors("S'ouvre après un an de couple (dans {a} jour(s))", { a: g.joursRestants || 0 })}
                 className={`flex-shrink-0 px-3 py-1 rounded-full text-xs font-semibold border ${g.conjoint === groupeConjoint ? 'bg-gray-800 text-white border-gray-800' : g.ouvert ? 'bg-white text-gray-700 border-gray-300' : 'bg-gray-100 text-gray-400 border-gray-200'}`}
               >
                 {g.ouvert ? '' : '🔒 '}{g.titre}{!g.ouvert && g.joursRestants ? ` · ${g.joursRestants} j` : ''}
@@ -392,7 +392,7 @@ export function FamilyGroupChat({ myNumeroH, prenom, nomFamille }: Props) {
                         )}
                         {legendeMedia(msg) && <p className="mt-2 text-sm leading-relaxed text-gray-800 whitespace-pre-line break-words">{legendeMedia(msg)}</p>}
                         <p className="text-[10px] text-gray-400 mt-2 text-right">
-                          {new Date(createdAt).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}
+                          {new Date(createdAt).toLocaleTimeString(localeDate(), { hour: '2-digit', minute: '2-digit' })}
                         </p>
                       </div>
                     </div>

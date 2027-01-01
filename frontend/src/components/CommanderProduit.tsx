@@ -3,7 +3,7 @@ import { config } from "../config/api";
 import { getPhotoUrl, getSessionUser, isAdmin, type UserData } from "../utils/auth";
 import type { CommandeEchange } from "../types/echange";
 import type { MessageDuSite } from "../types/vitrine";
-import { useTraduction } from "../i18n/traduction";
+import { useTraduction, localeDate, trHors } from "../i18n/traduction";
 import { useOptionsPaiement } from "../utils/optionsPaiement";
 import { FenetrePaiement } from "./PayerEtablissement";
 import PaiementsRecus from "./PaiementsRecus";
@@ -187,7 +187,7 @@ function CommandeSansPaiement({ product, couleur = "#16a34a", onClose }: PropsCo
               🚚 {tr("Plus que {n} produit(s) et la livraison est gratuite — même produit ou produits différents.", { n: SEUIL_LIVRAISON_GRATUITE - quantite })}
             </p>
           )}
-          {erreur && <p className="mt-3 text-sm text-red-600">{erreur}</p>}
+          {erreur && <p className="mt-3 text-sm text-red-600">{trHors(erreur)}</p>}
 
           <div className="flex flex-wrap gap-3 mt-5">
             <button onClick={commander} disabled={envoi} className="flex-1 py-3 text-white rounded-xl font-semibold disabled:opacity-60" style={{ background: couleur }}>
@@ -228,7 +228,7 @@ function CommandesEchange({ tout = false, toujoursVisible = false }: { tout?: bo
     fetch(`${API}/orders/received${voirTout ? "?tout=1" : ""}`, { headers: entetes() })
       .then(r => r.json())
       .then(d => { if (!d.success) throw new Error(d.message); setCommandes(d.commandes || []); })
-      .catch((e) => { setErreur(e.message || tr("Impossible de charger les commandes.")); setCommandes([]); });
+      .catch((e) => { setErreur(trHors(e.message) || tr("Impossible de charger les commandes.")); setCommandes([]); });
   };
   useEffect(charger, [tr, voirTout]);
 
@@ -261,7 +261,7 @@ function CommandesEchange({ tout = false, toujoursVisible = false }: { tout?: bo
           <button onClick={charger} className="text-xs text-gray-500 hover:text-gray-800 dark:text-gray-400">🔄</button>
         </div>
       </div>
-      {erreur && <p className="text-sm text-red-600 mb-2">{erreur}</p>}
+      {erreur && <p className="text-sm text-red-600 mb-2">{trHors(erreur)}</p>}
       {!visibles.length && !erreur && <p className="text-sm text-gray-500 dark:text-gray-400 py-4 text-center">{tr("Aucune commande pour le moment.")}</p>}
       <div className="space-y-3">
         {visibles.map(c => (
@@ -285,7 +285,7 @@ function CommandesEchange({ tout = false, toujoursVisible = false }: { tout?: bo
               {c.adresse && <p>📍 {c.adresse}</p>}
               {c.message && <p className="italic">« {c.message} »</p>}
               {voirTout && <p className="text-xs text-gray-500">{tr("Vendeur")} : {c.seller_nom || c.seller_numero_h}</p>}
-              <p className="text-xs text-gray-400">{new Date(c.created_at).toLocaleString("fr-FR")}</p>
+              <p className="text-xs text-gray-400">{new Date(c.created_at).toLocaleString(localeDate())}</p>
             </div>
             {!c.verrouillee && c.statut !== "livree" && c.statut !== "annulee" && (
               <div className="flex gap-2 mt-3 flex-wrap">
@@ -314,7 +314,7 @@ export function MesCommandes() {
   const annuler = async (id: number) => {
     const r = await fetch(`${API}/orders/${id}`, { method: "PATCH", headers: entetes(), body: JSON.stringify({ statut: "annulee" }) }).catch((): null => null);
     const d = await r?.json().catch(() => ({})) || {};
-    if (!r?.ok || !d.success) { alert(d.message || tr("La commande n'a pas pu être annulée.")); return; }
+    if (!r?.ok || !d.success) { alert(trHors(d.message) || tr("La commande n'a pas pu être annulée.")); return; }
     charger();
   };
 
@@ -360,7 +360,7 @@ export function MessagesTousLesSites() {
     fetch(`${config.API_BASE_URL}/site-mgmt/admin/toutes-demandes`, { headers: entetes() })
       .then(r => r.json())
       .then(d => { if (!d.success) throw new Error(d.message); setDemandes(d.demandes || []); })
-      .catch((e) => { setErreur(e.message || tr("Impossible de charger les messages.")); setDemandes([]); });
+      .catch((e) => { setErreur(trHors(e.message) || tr("Impossible de charger les messages.")); setDemandes([]); });
   };
   useEffect(charger, [tr]);
   if (demandes === null) return null;
@@ -379,7 +379,7 @@ export function MessagesTousLesSites() {
           <button onClick={charger} className="text-xs text-gray-500 hover:text-gray-800 dark:text-gray-400">🔄</button>
         </div>
       </div>
-      {erreur && <p className="text-sm text-red-600 mb-2">{erreur}</p>}
+      {erreur && <p className="text-sm text-red-600 mb-2">{trHors(erreur)}</p>}
       {!visibles.length && !erreur && <p className="text-sm text-gray-500 dark:text-gray-400 py-4 text-center">{tr("Aucun message pour le moment.")}</p>}
       <div className="space-y-3">
         {visibles.map(d => (
@@ -394,7 +394,7 @@ export function MessagesTousLesSites() {
             <p className="text-sm text-gray-700 dark:text-gray-300 whitespace-pre-wrap my-2">{d.message}</p>
             <div className="flex justify-between items-center text-sm flex-wrap gap-2">
               <a href={`tel:${d.telephone}`} className="text-blue-600 font-medium">📞 {d.telephone}</a>
-              <span className="text-xs text-gray-400">{new Date(d.created_at).toLocaleString("fr-FR")}</span>
+              <span className="text-xs text-gray-400">{new Date(d.created_at).toLocaleString(localeDate())}</span>
             </div>
           </div>
         ))}

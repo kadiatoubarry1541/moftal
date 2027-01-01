@@ -1,4 +1,4 @@
-﻿import { trHors } from "../i18n/traduction";
+﻿import { trHors, localeDate } from "../i18n/traduction";
 import { useState, useEffect } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { config } from "../config/api";
@@ -18,7 +18,7 @@ const ROSE       = "#e11d48";
 const ROSE_DARK  = "#be123c";
 
 function scrollTo(id: string) { document.getElementById(id)?.scrollIntoView({ behavior: "smooth" }); }
-function fmtDate(d: string)   { return d ? new Date(d).toLocaleDateString("fr-FR") : ""; }
+function fmtDate(d: string)   { return d ? new Date(d).toLocaleDateString(localeDate()) : ""; }
 
 export default function NgoVitrine() {
   const { tenantCode } = useParams<{ tenantCode: string }>();

@@ -1,4 +1,4 @@
-﻿import { trHors } from "../i18n/traduction";
+﻿import { trHors, localeDate } from "../i18n/traduction";
 import { useState, useEffect } from "react";
 import BoutonRetour from "../components/BoutonRetour";
 import { useNavigate } from "react-router-dom";
@@ -65,7 +65,7 @@ const API = (config.API_BASE_URL || "").replace(/\/api\/?$/, "") || "http://loca
 const BASE = `${API}/api/imam-network`;
 const auth = () => ({ Authorization: `Bearer ${localStorage.getItem("token")}`, "Content-Type": "application/json" });
 type Tab = "profile" | "connections" | "community" | "friday";
-const fmtDate = (d: string) => d ? new Date(d).toLocaleDateString("fr-FR") : "—";
+const fmtDate = (d: string) => d ? new Date(d).toLocaleDateString(localeDate()) : "—";
 const C = "#4f46e5", CBG = "#eef2ff";
 
 export default function ReseauImam() {
@@ -137,7 +137,7 @@ export default function ReseauImam() {
     try {
       const r = await fetch(`${BASE}/friday`, { method: "POST", headers: auth(), body: JSON.stringify(fForm) });
       const d = await r.json().catch(() => ({}));
-      if (!d.success) { alert(d.message || tr("Le message n'a pas été enregistré. Réessayez.")); return; }
+      if (!d.success) { alert(trHors(d.message) || tr("Le message n'a pas été enregistré. Réessayez.")); return; }
       const s = await (await fetch(`${BASE}/friday/${d.announcement.id}/send`, { method: "POST", headers: auth() })).json();
       if (!s.success) { alert(s.message || tr("Le message est enregistré, mais il n'a pas pu être envoyé.")); return; }
       setShowFriday(false);

@@ -1,4 +1,4 @@
-﻿import { trHors } from "../i18n/traduction";
+﻿import { trHors, localeDate } from "../i18n/traduction";
 import BoutonRetour from '../components/BoutonRetour';
 import { useTraduction } from "../i18n/traduction";
 import { useState, useRef, useEffect } from 'react';
@@ -507,7 +507,7 @@ export default function ProfesseurIA() {
             <div className="px-3 py-2 rounded-xl bg-emerald-50 border border-emerald-200">
               <p className="text-[11px] font-bold text-emerald-700">{tr("✅ Abonné (")}{iaAcces.type})</p>
               {iaAcces.expireAt && (
-                <p className="text-[10px] text-emerald-600">{tr("Jusqu'au")}{" "}{new Date(iaAcces.expireAt).toLocaleDateString('fr-FR')}</p>
+                <p className="text-[10px] text-emerald-600">{tr("Jusqu'au")}{" "}{new Date(iaAcces.expireAt).toLocaleDateString(localeDate())}</p>
               )}
             </div>
           ) : (
@@ -847,7 +847,7 @@ export default function ProfesseurIA() {
                           </div>
                         )}
                         <div className={`text-[10px] mt-1 ${message.isUser ? 'text-cyan-100' : 'text-gray-400'}`}>
-                          {message.timestamp.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}
+                          {message.timestamp.toLocaleTimeString(localeDate(), { hour: '2-digit', minute: '2-digit' })}
                         </div>
                       </div>
                     </div>
@@ -966,7 +966,7 @@ export default function ProfesseurIA() {
                         <div className="flex-1 min-w-0">
                           <p className="text-sm font-semibold text-purple-900 break-words">{conv.userMessage}</p>
                           <p className="text-xs text-purple-400 mt-1">
-                            {new Date(conv.created_at).toLocaleDateString('fr-FR', {
+                            {new Date(conv.created_at).toLocaleDateString(localeDate(), {
                               day: '2-digit', month: 'long', year: 'numeric',
                               hour: '2-digit', minute: '2-digit'
                             })}

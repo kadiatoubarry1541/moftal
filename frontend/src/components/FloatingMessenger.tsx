@@ -1,7 +1,7 @@
 import { IconeMessage } from './IconeMessage'
 import CallModal from './CallModal'
 import { getSocket } from '../services/socket'
-import { trHors, useTraduction } from '../i18n/traduction'
+import { trHors, useTraduction, localeDate } from '../i18n/traduction'
 import { useState, useEffect, useRef } from 'react'
 import { FriendChat } from './FriendChat'
 import { CoupleChat } from './CoupleChat'
@@ -193,14 +193,14 @@ function formatConvTime(iso: string | null): string {
   const d = new Date(iso)
   const now = new Date()
   if (d.toDateString() === now.toDateString()) {
-    return d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })
+    return d.toLocaleTimeString(localeDate(), { hour: '2-digit', minute: '2-digit' })
   }
   const yesterday = new Date(now)
   yesterday.setDate(now.getDate() - 1)
   if (d.toDateString() === yesterday.toDateString()) return 'Hier'
   const diffDays = Math.floor((now.getTime() - d.getTime()) / 86400000)
-  if (diffDays < 7) return d.toLocaleDateString('fr-FR', { weekday: 'short' })
-  return d.toLocaleDateString('fr-FR', { day: '2-digit', month: '2-digit' })
+  if (diffDays < 7) return d.toLocaleDateString(localeDate(), { weekday: 'short' })
+  return d.toLocaleDateString(localeDate(), { day: '2-digit', month: '2-digit' })
 }
 
 interface SessionUser {
@@ -778,7 +778,7 @@ export function FloatingMessenger() {
                         {conv.etablissement?.cote === 'pro' && <p className="text-[11px] font-semibold text-teal-700 truncate">{tr("Votre établissement : {nom}", { nom: conv.etablissement.nom })}</p>}
                         {conv.lien && <LienBadge lien={conv.lien} relation={conv.lien === 'famille' ? relations.get(conv.numeroH) : null} className="mt-0.5" />}
                         <p className={`text-xs truncate ${nbNonLus > 0 ? 'text-gray-900 font-semibold' : 'text-gray-500'}`}>
-                          {conv.lastMessage ? (conv.lastMessageMine ? `Vous : ${conv.lastMessage}` : conv.lastMessage) : tr("Dites bonjour 👋")}
+                          {conv.lastMessage ? (conv.lastMessageMine ? trHors("Vous : {a}", { a: conv.lastMessage }) : conv.lastMessage) : tr("Dites bonjour 👋")}
                         </p>
                       </div>
                       <div className="flex flex-col items-end gap-1 shrink-0 self-start pt-0.5">

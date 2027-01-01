@@ -1,4 +1,4 @@
-﻿import { trHors } from "../i18n/traduction";
+﻿import { trHors, localeDate } from "../i18n/traduction";
 import { useState, useEffect } from "react";
 import { useTraduction } from "../i18n/traduction";
 import AccesRefuseGestion from "../components/AccesRefuseGestion";
@@ -25,7 +25,7 @@ const BASE = (code: string) => `/api/security-mgmt/${code}`;
 const auth = () => ({ Authorization: `Bearer ${localStorage.getItem("token")}`, "Content-Type": "application/json" });
 
 type Tab = "dashboard" | "agents" | "missions" | "clients" | "announcements" | "settings";
-function fmtDate(d: string) { return d ? new Date(d).toLocaleDateString("fr-FR") : "—"; }
+function fmtDate(d: string) { return d ? new Date(d).toLocaleDateString(localeDate()) : "—"; }
 
 const SLATE = "#475569";
 const SLATE_BG = "#f8fafc";
@@ -165,7 +165,7 @@ export default function GestionSecurite() {
     <div style={{ maxWidth: 900, margin: "0 auto", padding: "24px 16px", fontFamily: "system-ui,sans-serif" }}>
       <DynamicAppManifest
         name={tenant?.name || "Gestion"}
-        description={`Gestion sécurité — ${tenant?.name || ""}`}
+        description={trHors("Gestion sécurité — {a}", { a: tenant?.name || "" })}
         startUrl={`/gestion-securite/${tenantCode}`}
         themeColor={SLATE}
       />

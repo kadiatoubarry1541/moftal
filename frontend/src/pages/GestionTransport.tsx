@@ -17,7 +17,7 @@ import { filtrer } from "../utils/filtrer";
 import { BoutonRapport } from "../components/RapportMois";
 import { envoyerRappel, gnfTexte } from "../utils/rappelMessage";
 import { cheminConnexion } from "../utils/connexionRetour";
-import { useTraduction, trHors } from "../i18n/traduction";
+import { useTraduction, trHors, localeDate } from "../i18n/traduction";
 import type { EtablissementGestion } from "../types/pro";
 import type { TableauTransport, TransportAnnouncement, TransportBooking, TransportDelivery, TransportDriver, TransportTrip, TransportVehicle } from "../types/gestion-transport";
 
@@ -461,11 +461,11 @@ export default function GestionTransport() {
                       </td>
                       <td style={{ padding: "10px 14px", fontSize: 11, color: "#94a3b8" }}>
                         {b.created_at?.slice(0, 10)}
-                        {b.statut !== "annule" && <button onClick={() => { const vars = { nom: b.client_nom || "", etablissement: tenant?.name || tr("votre transporteur"), trajet: b.lieu_depart ? ` ${b.lieu_depart} → ${b.lieu_arrivee}` : "", places: b.places || 1, montant: +b.montant ? `, ${gnfTexte(b.montant)}` : "" }; envoyerRappel(tenantCode, b.client_telephone, b.date_depart ? tr("Bonjour {nom}, {etablissement} vous rappelle votre voyage{trajet} le {date} ({places} place(s){montant}). Bon voyage !", { ...vars, date: new Date(b.date_depart).toLocaleString("fr-FR", { day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" }) }) : tr("Bonjour {nom}, {etablissement} vous rappelle votre voyage{trajet} ({places} place(s){montant}). Bon voyage !", vars)); }} style={{ display: "block", marginTop: 4, fontSize: 11, border: "1px solid #bbf7d0", background: "#f0fdf4", color: "#15803d", borderRadius: 6, padding: "3px 8px", cursor: "pointer", fontWeight: 600 }}>📲 {tr("Rappel")}</button>}
+                        {b.statut !== "annule" && <button onClick={() => { const vars = { nom: b.client_nom || "", etablissement: tenant?.name || tr("votre transporteur"), trajet: b.lieu_depart ? ` ${b.lieu_depart} → ${b.lieu_arrivee}` : "", places: b.places || 1, montant: +b.montant ? `, ${gnfTexte(b.montant)}` : "" }; envoyerRappel(tenantCode, b.client_telephone, b.date_depart ? tr("Bonjour {nom}, {etablissement} vous rappelle votre voyage{trajet} le {date} ({places} place(s){montant}). Bon voyage !", { ...vars, date: new Date(b.date_depart).toLocaleString(localeDate(), { day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" }) }) : tr("Bonjour {nom}, {etablissement} vous rappelle votre voyage{trajet} ({places} place(s){montant}). Bon voyage !", vars)); }} style={{ display: "block", marginTop: 4, fontSize: 11, border: "1px solid #bbf7d0", background: "#f0fdf4", color: "#15803d", borderRadius: 6, padding: "3px 8px", cursor: "pointer", fontWeight: 600 }}>📲 {tr("Rappel")}</button>}
                         <button onClick={() => imprimerRecu({
                           titre: tr("Billet de voyage"), numero: b.id, date: b.created_at, etablissement: tenant || {}, couleur: BLUE,
                           client: b.client_nom, clientTelephone: b.client_telephone,
-                          details: [...(b.lieu_depart ? [{ label: tr("Trajet"), valeur: `${b.lieu_depart} → ${b.lieu_arrivee}` }] : []), ...(b.date_depart ? [{ label: tr("Départ"), valeur: new Date(b.date_depart).toLocaleString("fr-FR") }] : [])],
+                          details: [...(b.lieu_depart ? [{ label: tr("Trajet"), valeur: `${b.lieu_depart} → ${b.lieu_arrivee}` }] : []), ...(b.date_depart ? [{ label: tr("Départ"), valeur: new Date(b.date_depart).toLocaleString(localeDate()) }] : [])],
                           lignes: [{ libelle: tr("Place(s)"), quantite: b.places, prixUnitaire: b.places ? Math.round((+b.montant || 0) / +b.places) : undefined, montant: +b.montant || 0 }],
                           total: +b.montant || 0, note: b.notes,
                         })} style={{ display: "block", marginTop: 4, fontSize: 11, border: "1px solid #e2e8f0", background: "#f8fafc", borderRadius: 6, padding: "3px 8px", cursor: "pointer", fontWeight: 600 }}>🖨 {tr("Billet")}</button>

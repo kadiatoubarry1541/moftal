@@ -1,4 +1,4 @@
-import { trHors } from "../../i18n/traduction";
+import { trHors, localeDate } from "../../i18n/traduction";
 import { BoutonEcrire } from '../../components/AvatarPersonne'
 import { useTraduction } from "../../i18n/traduction";
 import { useState, useEffect, useCallback, useMemo, lazy, Suspense } from 'react'
@@ -236,7 +236,7 @@ function EntryCard({
   const { tr } = useTraduction()
   const [busy, setBusy] = useState(false)
   const typeIcon = entry.type === 'audio' ? '🎙️' : entry.type === 'video' ? '🎥' : '📝'
-  const date = new Date(entry.createdAt).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })
+  const date = new Date(entry.createdAt).toLocaleDateString(localeDate(), { day: 'numeric', month: 'long', year: 'numeric' })
 
   const toggleVisibility = async () => {
     setBusy(true)
@@ -263,7 +263,7 @@ function EntryCard({
         <div className="flex items-center gap-2">
           <span className="text-xl">{typeIcon}</span>
           <div>
-            <p className="font-semibold text-gray-900 dark:text-white">{entry.title || 'Sans titre'}</p>
+            <p className="font-semibold text-gray-900 dark:text-white">{entry.title ? (entry.id.startsWith('demo-') ? tr(entry.title) : entry.title) : tr('Sans titre')}</p>
             <p className="text-xs text-gray-400">{date}</p>
           </div>
         </div>
@@ -417,7 +417,7 @@ function AddEntryModal({ onClose, onSave }: {
           </div>
         </div>
 
-        {error && <p className="text-sm text-red-600 mb-3">{error}</p>}
+        {error && <p className="text-sm text-red-600 mb-3">{trHors(error)}</p>}
 
         <div className="flex flex-wrap gap-2">
           <button

@@ -804,7 +804,7 @@ export function syncNow(): Promise<void> {
       if (res.status === 409 && data?.enCours) break;
       if (!res.ok || data?.success === false) {
         // Refusée : gardée et montrée, jamais effacée en silence
-        const message = data?.message || `Opération refusée par le serveur (${res.status})`;
+        const message = data?.message || trHors("Opération refusée par le serveur ({a})", { a: res.status });
         errors.push(message);
         await queuePut({ ...item, rejete: true, message });
         continue;

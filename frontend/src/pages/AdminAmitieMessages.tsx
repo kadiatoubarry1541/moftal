@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
-import { useTraduction } from "../i18n/traduction";
+import { useTraduction, trHors } from "../i18n/traduction";
 import ApercuPrecieux from "../components/ApercuPrecieux";
 
 /**
@@ -89,7 +89,7 @@ export default function AdminAmitieMessages() {
         {loading ? (
           <p className="text-center text-gray-500 py-8">{tr("Chargement...")}</p>
         ) : error ? (
-          <p className="text-center text-red-600 py-8">{error}</p>
+          <p className="text-center text-red-600 py-8">{trHors(error)}</p>
         ) : filteredLinks.length === 0 ? (
           <p className="text-center text-gray-500 py-8">{tr("Aucune relation trouvée.")}</p>
         ) : (

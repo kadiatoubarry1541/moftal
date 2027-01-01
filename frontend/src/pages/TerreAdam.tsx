@@ -627,8 +627,8 @@ export default function TerreAdam() {
         return;
       }
       setExemplesMsg(action === 'publier'
-        ? `✅ ${d.crees} publications d'exemple ajoutées, du quartier jusqu'au Monde.`
-        : `✅ ${d.retires} publications d'exemple retirées.`);
+        ? trHors("✅ {a} publications d'exemple ajoutées, du quartier jusqu'au Monde.", { a: d.crees })
+        : trHors("✅ {a} publications d'exemple retirées.", { a: d.retires }));
       setExemplesCle(k => k + 1); // recharge les fils affichés
     } catch {
       setExemplesMsg(trHors('❌ Erreur réseau : rien n\'a été enregistré.'));

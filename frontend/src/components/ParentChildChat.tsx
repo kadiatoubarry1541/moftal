@@ -1,4 +1,4 @@
-import { trHors } from "../i18n/traduction";
+import { trHors, localeDate } from "../i18n/traduction";
 import { legendeMedia } from '../utils/ecrire'
 import { useTraduction } from "../i18n/traduction";
 import { voirDernierMessage } from "../utils/dernierMessage";
@@ -228,7 +228,7 @@ export function ParentChildChat({ linkId, myNumeroH, partnerLabel }: Props) {
                         <div className="mt-1"><LecteurVocal src={toMediaUrl(msg.mediaUrl)} couleur="#2563eb" moi={isMe} /></div>
                       )}
                       <p className={`text-[10px] mt-1 ${isMe ? 'text-blue-100' : 'text-gray-500'}`}>
-                        {new Date(createdAt).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}
+                        {new Date(createdAt).toLocaleTimeString(localeDate(), { hour: '2-digit', minute: '2-digit' })}
                       </p>
                     </div>
                   </div>

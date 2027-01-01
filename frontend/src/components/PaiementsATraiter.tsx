@@ -1,4 +1,4 @@
-import { trHors } from "../i18n/traduction";
+import { trHors, localeDate } from "../i18n/traduction";
 import { useCallback, useEffect, useState } from "react";
 import { config } from "../config/api";
 import { useTraduction } from "../i18n/traduction";
@@ -78,7 +78,7 @@ export default function PaiementsATraiter() {
                 {Number(p.amount).toLocaleString("fr-GN")} GNF · {p.payer_numero_h}
               </p>
               <p className="text-xs text-gray-500 mt-0.5 break-words">
-                {p.purpose} · {new Date(p.created_at).toLocaleString("fr-GN")} · {p.tx_ref}
+                {p.purpose} · {new Date(p.created_at).toLocaleString(localeDate())} · {p.tx_ref}
               </p>
               <p className="text-xs text-red-700 mt-1 break-words">{p.deblocage_erreur}</p>
               <div className="flex flex-wrap gap-2 mt-2">

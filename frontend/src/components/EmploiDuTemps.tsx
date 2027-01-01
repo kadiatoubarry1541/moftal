@@ -98,7 +98,7 @@ export default function EmploiDuTemps() {
   if (erreur) {
     return (
       <div className="p-8 text-center">
-        <p className="text-red-600 text-sm mb-3">{erreur}</p>
+        <p className="text-red-600 text-sm mb-3">{trHors(erreur)}</p>
         <button type="button" onClick={charger} className="px-4 py-2 rounded-lg bg-emerald-600 text-white text-sm font-semibold">{tr("Réessayer")}</button>
       </div>
     );
@@ -157,7 +157,7 @@ export default function EmploiDuTemps() {
             <button key={c} type="button" onClick={() => setJour(j)}
               className={`shrink-0 w-12 py-1.5 rounded-xl border text-center transition-all ${
                 actif ? "bg-emerald-600 text-white border-emerald-600 shadow-sm" : "bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-200 border-gray-200 dark:border-gray-700"}`}>
-              <span className="block text-xs font-bold">{c}</span>
+              <span className="block text-xs font-bold">{tr(c)}</span>
               <span className={`block text-[10px] ${actif ? "text-emerald-100" : "text-gray-400"}`}>{j === aujourdhui() ? tr("auj.") : n || "·"}</span>
             </button>
           );
@@ -222,7 +222,7 @@ export default function EmploiDuTemps() {
                 {COURTS.map((c, j) => (
                   <button key={c} type="button" onClick={() => basculerJour(j)}
                     className={`w-11 h-9 rounded-lg border text-xs font-bold ${jours.includes(j) ? "bg-emerald-600 text-white border-emerald-600" : "bg-white dark:bg-gray-900 text-gray-600 dark:text-gray-300 border-gray-200 dark:border-gray-600"}`}>
-                    {c}
+                    {tr(c)}
                   </button>
                 ))}
               </div>
@@ -234,7 +234,7 @@ export default function EmploiDuTemps() {
             </div>
             <button type="submit" disabled={envoi || !form.heureDebut || !form.texte.trim() || !jours.length}
               className="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold disabled:opacity-50">
-              {envoi ? tr("Enregistrement…") : jours.length > 1 ? `Ajouter sur ${jours.length} jours` : tr("Ajouter")}
+              {envoi ? tr("Enregistrement…") : jours.length > 1 ? trHors("Ajouter sur {a} jours", { a: jours.length }) : tr("Ajouter")}
             </button>
           </form>
         </>

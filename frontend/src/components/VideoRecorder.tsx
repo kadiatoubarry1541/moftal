@@ -1,3 +1,4 @@
+import { trHors } from "../i18n/traduction";
 import { useTraduction } from "../i18n/traduction";
 import { DUREE_MAX_VIDEO } from '../utils/dureesMedias'
 import { useState, useRef, useEffect } from 'react'
@@ -177,7 +178,7 @@ export function VideoRecorder({ onVideoRecorded, maxDuration: maxDemande = 30, c
 
       {error && (
         <div style={{ gridColumn: '1 / -1', whiteSpace: 'pre-line', padding: '12px', background: '#fee2e2', border: '1px solid #fca5a5', borderRadius: '8px', color: '#991b1b', fontSize: '0.9rem', lineHeight: '1.6' }}>
-          {error}
+          {trHors(error)}
         </div>
       )}
     </div>

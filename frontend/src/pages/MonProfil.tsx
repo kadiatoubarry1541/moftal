@@ -1,4 +1,4 @@
-﻿import { trHors } from "../i18n/traduction";
+﻿import { trHors, localeDate } from "../i18n/traduction";
 import { useState, useEffect } from "react";
 import { useTraduction } from "../i18n/traduction";
 import { useNavigate, useSearchParams } from "react-router-dom";
@@ -405,7 +405,7 @@ export default function MonProfil() {
                   )}
                   {/* Date d'attribution */}
                   <span className="text-xs text-slate-400">
-                    {new Date(userLogo.assignedAt).toLocaleDateString("fr-FR", { month: "short", year: "numeric" })}
+                    {new Date(userLogo.assignedAt).toLocaleDateString(localeDate(), { month: "short", year: "numeric" })}
                   </span>
                 </div>
               );

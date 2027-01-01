@@ -1,4 +1,4 @@
-﻿import { trHors } from "../i18n/traduction";
+﻿import { trHors, localeDate } from "../i18n/traduction";
 import MediasArticle from "../components/MediasArticle";
 import { useTraduction } from "../i18n/traduction";
 import { useState, useEffect } from "react";
@@ -29,9 +29,9 @@ const BASE = (code: string) => `/api/restaurant-mgmt/${code}`;
 const auth = () => ({ Authorization: `Bearer ${localStorage.getItem("token")}`, "Content-Type": "application/json" });
 
 type Tab = "dashboard" | "dishes" | "tables" | "orders" | "staff" | "announcements" | "settings";
-function fmtDate(d: string) { return d ? new Date(d).toLocaleDateString("fr-FR") : "—"; }
+function fmtDate(d: string) { return d ? new Date(d).toLocaleDateString(localeDate()) : "—"; }
 function fmtMoney(n: number) { return (Number(n) || 0).toLocaleString("fr-FR") + " GNF"; }
-function fmtTime(d: string) { return d ? new Date(d).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" }) : "—"; }
+function fmtTime(d: string) { return d ? new Date(d).toLocaleTimeString(localeDate(), { hour: "2-digit", minute: "2-digit" }) : "—"; }
 
 const ORANGE = "#ea580c";
 const ORANGE_LIGHT = "#fff7ed";
@@ -188,7 +188,7 @@ export default function GestionRestaurant() {
     <div style={{ maxWidth: 960, margin: "0 auto", padding: "24px 16px", fontFamily: "system-ui,sans-serif" }}>
       <DynamicAppManifest
         name={tenant?.name || "Gestion"}
-        description={`Gestion restaurant — ${tenant?.name || ""}`}
+        description={trHors("Gestion restaurant — {a}", { a: tenant?.name || "" })}
         startUrl={`/gestion-restaurant/${tenantCode}`}
         themeColor={ORANGE}
       />
@@ -330,7 +330,7 @@ export default function GestionRestaurant() {
                         <input type="file" accept="image/*" hidden onChange={async e => { const f = e.target.files?.[0]; e.target.value = ""; if (!f) return; try { maj({ image: await lirePhoto(f) }); } catch { alert(tr("Cette photo n'a pas pu être lue. Essayez une autre image.")); } }} />
                       </label>
                       <div style={{ flex: "1 1 220px", display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8 }}>
-                        <input style={{ ...inp, gridColumn: "1 / -1" }} placeholder={`Nom du plat ${i + 1} *`} value={l.nom} onChange={e => maj({ nom: e.target.value })} />
+                        <input style={{ ...inp, gridColumn: "1 / -1" }} placeholder={trHors("Nom du plat {a} *", { a: i + 1 })} value={l.nom} onChange={e => maj({ nom: e.target.value })} />
                         <input style={inp} placeholder={tr("Prix (GNF) *")} type="number" min="0" inputMode="numeric" value={l.prix} onChange={e => maj({ prix: e.target.value })} />
                         <select style={inp} value={l.categorie} onChange={e => maj({ categorie: e.target.value })}>
                           {CATEGORIES.map(c => <option key={c} value={c}>{libelle(tr, c)}</option>)}
@@ -404,7 +404,7 @@ export default function GestionRestaurant() {
             if (catDishes.length === 0) return null;
             return (
               <div key={cat} style={{ marginBottom: 20 }}>
-                <div style={{ fontSize: 13, fontWeight: 700, color: ORANGE, marginBottom: 8, textTransform: "uppercase", letterSpacing: "0.05em" }}>{cat}</div>
+                <div style={{ fontSize: 13, fontWeight: 700, color: ORANGE, marginBottom: 8, textTransform: "uppercase", letterSpacing: "0.05em" }}>{tr(cat)}</div>
                 <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
                   {catDishes.map(d => (
                     <div key={d.id} style={{ background: "white", border: `1px solid ${ORANGE_BORDER}`, borderRadius: 10, padding: "12px 16px", display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "center", gap: 12 }}>

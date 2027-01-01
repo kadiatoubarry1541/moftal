@@ -171,7 +171,7 @@ export function LoginMembre() {
           
           {error && (
             <div className="error">
-              {error}
+              {trHors(error)}
             </div>
           )}
           

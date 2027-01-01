@@ -1,7 +1,7 @@
 import { useState, useEffect, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
 import { config } from "../config/api";
-import { useTraduction } from "../i18n/traduction";
+import { useTraduction, localeDate, trHors } from "../i18n/traduction";
 import PaiementsATraiter from "../components/PaiementsATraiter";
 import LogoArbreFamille from "../components/LogoArbreFamille";
 
@@ -107,7 +107,7 @@ export default function AdminDiagnostic() {
   }, [verifier, chargerJournal]);
 
   const fmtDate = (iso: string) =>
-    iso ? new Date(iso).toLocaleString("fr-GN", { day: "2-digit", month: "long", year: "numeric", hour: "2-digit", minute: "2-digit" }) : "";
+    iso ? new Date(iso).toLocaleString(localeDate(), { day: "2-digit", month: "long", year: "numeric", hour: "2-digit", minute: "2-digit" }) : "";
 
   return (
     <div className="min-h-screen bg-gray-50">
@@ -142,7 +142,7 @@ export default function AdminDiagnostic() {
 
         {erreur && (
           <div className="bg-red-50 border border-red-200 rounded-xl p-4 text-sm text-red-700 font-semibold">
-            ⚠️ {erreur}
+            ⚠️ {trHors(erreur)}
           </div>
         )}
 
@@ -279,7 +279,7 @@ export default function AdminDiagnostic() {
                     <div className="flex-1 min-w-0">
                       <p className="text-sm font-semibold text-gray-800 break-words">{e.message}</p>
                       <p className="text-xs text-gray-500 mt-0.5 break-words">
-                        {[e.adresse, `${e.occurrences} ${tr("fois")}`, `${tr("dernière :")} ${new Date(e.derniere_fois).toLocaleString("fr-GN")}`, e.numero_h].filter(Boolean).join(" · ")}
+                        {[e.adresse, `${e.occurrences} ${tr("fois")}`, `${tr("dernière :")} ${new Date(e.derniere_fois).toLocaleString(localeDate())}`, e.numero_h].filter(Boolean).join(" · ")}
                       </p>
                       {e.pile && (
                         <button onClick={() => setOuverte(ouverte === e.id ? null : e.id)} className="text-xs text-gray-400 hover:text-gray-600 mt-1">
