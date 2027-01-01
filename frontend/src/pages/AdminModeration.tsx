@@ -1,4 +1,4 @@
-import { trHors } from "../i18n/traduction";
+import { trHors, origine } from "../i18n/traduction";
 import { useTraduction } from "../i18n/traduction";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
@@ -312,7 +312,7 @@ export default function AdminModeration() {
           {tr("ℹ️ Contrôle automatique et gratuit, fiable à environ 93 % : vérifiez toujours l'image avant de supprimer.")}
         </div>
 
-        {error?.includes("HF_TOKEN") && (
+        {error && origine(error).includes("HF_TOKEN") && (
           <div className="bg-yellow-50 border border-yellow-200 rounded-xl p-4 text-sm text-yellow-800">
             <strong>{tr("⚠️ Clé du contrôle manquante :")}</strong>{" "}{tr("demandez au technicien d'ajouter HF_TOKEN dans la configuration du serveur, puis de le relancer.")}
           </div>

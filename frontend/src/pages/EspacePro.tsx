@@ -1056,11 +1056,11 @@ export default function EspacePro() {
       });
       const d = await r.json();
       if (d.success) {
-        setRetraitMsg('✅ ' + d.message);
+        setRetraitMsg('✅ ' + trHors(d.message));
         setRetraitMontant(''); setRetraitMotif(''); setRetraitCoord('');
         loadMesDemandes();
       } else {
-        setRetraitMsg('❌ ' + d.message);
+        setRetraitMsg('❌ ' + trHors(d.message));
       }
     } finally { setRetraitLoading(false); }
   };

@@ -1,4 +1,4 @@
-import { trHors, localeDate } from "../i18n/traduction";
+import { trHors, localeDate, origine } from "../i18n/traduction";
 import { useState, useEffect } from 'react';
 import { useTraduction } from '../i18n/traduction';
 import type { CompteFamilleAdmin, TotauxFamilles, TransactionFamille } from "../types/compteFamille";
@@ -196,7 +196,7 @@ export function AdminCompteFamille({ token, apiBase }: Props) {
                   </button>
                 </div>
                 {testMsg && (
-                  <p className={`text-xs mt-2 font-semibold ${testMsg.includes('TEST') || testMsg.includes('crédités') ? 'text-green-700' : 'text-red-600'}`}>
+                  <p className={`text-xs mt-2 font-semibold ${/TEST|crédités/.test(origine(testMsg)) ? 'text-green-700' : 'text-red-600'}`}>
                     {tr(testMsg)}
                   </p>
                 )}

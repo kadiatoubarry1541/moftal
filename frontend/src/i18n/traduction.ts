@@ -58,7 +58,16 @@ export function traduire(lang: string, fr: string, vars?: Record<string, string 
   // Sans traduction connue, le français s'affiche
   const dico = DICOS[lang];
   const base = dico ? (dico[fr] ?? dico[fr.trim()] ?? secours(dico, fr)) : fr;
-  return remplir(base, vars);
+  const texte = remplir(base, vars);
+  if (base !== fr) ORIGINES.set(texte, fr);
+  return texte;
+}
+
+// Texte affiché → texte français d'où il vient (le dernier traduit ainsi)
+const ORIGINES = new Map<string, string>();
+/** Pour reconnaître un message (succès, abonnement, logo…) même quand il est déjà traduit. */
+export function origine(texte: string): string {
+  return ORIGINES.get(texte) ?? texte;
 }
 
 /** Langue choisie hors React (impression, messages…). */

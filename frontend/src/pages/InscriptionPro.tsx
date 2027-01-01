@@ -1,4 +1,4 @@
-import { trHors } from "../i18n/traduction";
+import { trHors, origine } from "../i18n/traduction";
 import { useTraduction } from "../i18n/traduction";
 import { useRef, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
@@ -236,7 +236,7 @@ export default function InscriptionPro() {
       .then(logo => {
         if (seq !== logoPickerSeq.current) return;
         setForm(f => ({ ...f, mediaUrl: logo }));
-        setError(e => (e.includes("logo") ? "" : e));
+        setError(e => (/logo/.test(origine(e)) ? "" : e));
       })
       .catch(err => { if (seq === logoPickerSeq.current) setError(trHors(err.message)); });
   };
@@ -594,7 +594,7 @@ export default function InscriptionPro() {
                   </button>
                 )}
               </div>
-              {!form.mediaUrl && error.includes("logo") && (
+              {!form.mediaUrl && /logo/.test(origine(error)) && (
                 <p className="mt-1.5 text-sm font-semibold text-red-600">{trHors(error)}</p>
               )}
               {!form.mediaUrl && (

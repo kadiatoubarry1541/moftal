@@ -1,4 +1,4 @@
-import { trHors, localeDate } from "../i18n/traduction";
+import { trHors, localeDate, origine } from "../i18n/traduction";
 import { useTraduction } from "../i18n/traduction";
 import BoutonRetour from '../components/BoutonRetour';
 import { useState, useEffect } from 'react';
@@ -333,7 +333,7 @@ export default function WalletPro() {
               </div>
               {retraitMsg && (
                 <div className={`rounded-xl px-4 py-3 text-sm font-bold ${
-                  retraitMsg.includes('succès') || retraitMsg.includes('initié') ? 'bg-green-50 text-green-700' : 'bg-red-50 text-red-600'
+                  /succès|initié|envoyée/.test(origine(retraitMsg)) ? 'bg-green-50 text-green-700' : 'bg-red-50 text-red-600'
                 }`}>
                   {tr(retraitMsg)}
                 </div>

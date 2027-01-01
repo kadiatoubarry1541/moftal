@@ -45,7 +45,10 @@ interface PublishedStory {
   likes: number; witnesses: WitnessProfile[];
 }
 
-const chargerHistoires = () => import('../i18n/longs/histoires');
+// Les traductions des histoires (i18n/longs/histoires.ts) sont prêtes mais attendent la relecture,
+// surtout les passages sur les prophètes. Après l'accord de la propriétaire, remplacer par :
+// const chargerHistoires = () => import('../i18n/longs/histoires');
+const chargerHistoires = () => Promise.resolve({ default: {} });
 
 const HISTOIRES: HistoricalEntry[] = [
   { annee: -4004, title: "Adam — Le Premier Homme", era: "Origines", icon: "🌿",
