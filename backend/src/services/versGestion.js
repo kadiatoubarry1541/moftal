@@ -45,7 +45,7 @@ const CLIENTS = {
 };
 
 /** Le client dans la liste du pro : retrouvé par téléphone puis par nom, sinon créé. */
-async function ficheClient(type, code, { nom, telephone }, transaction) {
+export async function ficheClient(type, code, { nom, telephone }, transaction) {
   const c = CLIENTS[type];
   if (!c || !nom) return null;
   const tel = String(telephone || '').slice(0, 50);
@@ -274,33 +274,36 @@ export const preparerVenteMoftal = (type) => horsOperation(async () => {
 
 /**
  * La vente dans la gestion, avec le paiement (même transaction) : tout, ou rien.
- * `articles` : { nom, prix, quantite, sorti, stock: { id } } ; `total` : la part du pro, sans la livraison.
+ * `articles` : { nom, prix, quantite, montant?, sorti, stock: { id } } ; `total` : la part du pro, sans la livraison.
+ * Commande d'un confrère (commandesConfreres.js) : même chemin, au nom de l'établissement qui achète.
  */
-export async function venteMoftalVersGestion(p, compte, { numero, total }) {
+export async function venteMoftalVersGestion(p, compte, {
+  numero, total, source = 'paiement_pro', client_nom = 'Client Moftal', client_id = null, type_paiement = 'moftal_pay', recu = total, titre = 'Commande Moftal',
+}) {
   const metier = VENTES_MOFTAL[compte.type];
   const code = compte.tenant_code;
   if (!metier || !code) return;
   const [etablissement] = await sequelize.query('SELECT 1 FROM management_tenants WHERE tenant_code = :code', { replacements: { code }, type: SELECT });
   if (!etablissement) return;
   const liste = p.articles.map((a) => `${a.quantite} × ${a.nom}`).join(', ');
-  const note = [`Commande Moftal N° ${numero}`, p.motif].filter(Boolean).join(' — ');
-  const client_nom = 'Client Moftal';
+  const note = [`${titre} N° ${numero}`, p.motif].filter(Boolean).join(' — ');
+  const montant = (a) => a.montant ?? a.prix * a.quantite;
   const fiches = [];
   const ligne = (a) => ({ nom: String(a.nom).slice(0, 200), product_id: a.stock?.id || null, prix_unitaire: a.prix, quantite: a.quantite, sorti: a.sorti || 0 });
 
   if (metier === 'commerce') {
-    fiches.push(await inserer('commerce_sales', { tenant_code: code, client_nom, total, montant_recu: total, type_paiement: 'moftal_pay', notes: note, items: JSON.stringify(p.articles.map(ligne)) }));
+    fiches.push(await inserer('commerce_sales', { tenant_code: code, client_nom, total, montant_recu: recu, type_paiement, notes: note, items: JSON.stringify(p.articles.map(ligne)) }));
   } else if (metier === 'retailer') {
-    const vente = await inserer('retailer_sales', { tenant_code: code, client_nom, total, type_paiement: 'moftal_pay', notes: note });
-    for (const a of p.articles) await inserer('retailer_sale_items', { sale_id: vente.id, tenant_code: code, ...ligne(a), sous_total: a.prix * a.quantite });
+    const vente = await inserer('retailer_sales', { tenant_code: code, client_nom, total, type_paiement, notes: note });
+    for (const a of p.articles) await inserer('retailer_sale_items', { sale_id: vente.id, tenant_code: code, ...ligne(a), sous_total: montant(a) });
     fiches.push(vente);
   } else if (metier === 'producer') {
     // Une fiche par produit : chaque commande du producteur ne porte que sur un produit
     for (const a of p.articles) {
-      fiches.push(await inserer('producer_orders', { tenant_code: code, client_nom, client_telephone: '', product_id: a.stock?.id || null, quantite: a.quantite, montant_total: a.prix * a.quantite, statut: 'en_attente', notes: `${note} — ${a.nom}`, sorti: a.sorti || 0 }));
+      fiches.push(await inserer('producer_orders', { tenant_code: code, client_nom, client_telephone: '', product_id: a.stock?.id || null, quantite: a.quantite, montant_total: montant(a), statut: 'en_attente', notes: `${note} — ${a.nom}`, sorti: a.sorti || 0 }));
     }
   } else if (metier === 'supplier') {
-    fiches.push(await inserer('supplier_orders', { tenant_code: code, client_nom, montant_total: total, statut: 'en_attente', notes: `${note} — ${liste}` }));
+    fiches.push(await inserer('supplier_orders', { tenant_code: code, client_nom, client_id, montant_total: total, statut: 'en_attente', notes: `${note} — ${liste}` }));
   } else {
     fiches.push(await inserer('resto_orders', {
       tenant_code: code, items: JSON.stringify(p.articles.map(({ nom, prix, quantite }) => ({ nom, prix, quantite }))), total,
@@ -310,7 +313,7 @@ export async function venteMoftalVersGestion(p, compte, { numero, total }) {
   }
   for (const [i, f] of fiches.entries()) {
     await sequelize.query('INSERT INTO gestion_liens (source, source_id, tenant_code, cible_table, cible_id) VALUES (:source, :sid, :code, :table, :id)',
-      { replacements: { source: 'paiement_pro', sid: `${p.id}:${i}`, code, table: f.table, id: f.id } });
+      { replacements: { source, sid: `${p.id}:${i}`, code, table: f.table, id: f.id } });
   }
 }
 
@@ -323,11 +326,11 @@ const STATUT_FICHE = {
 };
 
 /** La fiche suit la commande. À appeler dans l'opération qui change l'étape. */
-export async function suivreVenteMoftal(p, statut) {
+export async function suivreVenteMoftal(p, statut, source = 'paiement_pro') {
   const etape = statut === 'prete' ? 'prete' : PARTIE.includes(statut) ? 'partie' : statut === 'a_rembourser' ? 'annulee' : null;
   if (!etape) return;
-  const liens = await sequelize.query("SELECT cible_table AS table, cible_id AS id FROM gestion_liens WHERE source = 'paiement_pro' AND source_id LIKE :debut",
-    { replacements: { debut: `${p.id}:%` }, type: SELECT });
+  const liens = await sequelize.query("SELECT cible_table AS table, cible_id AS id FROM gestion_liens WHERE source = :source AND source_id LIKE :debut",
+    { replacements: { source, debut: `${p.id}:%` }, type: SELECT });
   for (const { table, id } of liens) {
     const replacements = { id, code: p.tenant_code };
     if (STATUT_FICHE[table]) {
@@ -343,17 +346,25 @@ export async function suivreVenteMoftal(p, statut) {
   }
 }
 
-/** La commande payée derrière une fiche de gestion, ou null. */
-export async function commandeDeLaFiche(table, id, code) {
+/** La commande Moftal derrière une fiche de gestion : { source, id }, ou null. */
+async function commandeDeLaFiche(table, id, code) {
   if (!/^\d{1,9}$/.test(String(id))) return null;
   await preparer();
   const [lien] = await sequelize.query(
-    "SELECT source_id FROM gestion_liens WHERE source = 'paiement_pro' AND cible_table = :table AND cible_id = :id AND tenant_code = :code LIMIT 1",
+    "SELECT source, source_id FROM gestion_liens WHERE source IN ('paiement_pro', 'commande_confrere') AND cible_table = :table AND cible_id = :id AND tenant_code = :code LIMIT 1",
     { replacements: { table, id: Number(id), code }, type: SELECT });
-  return lien ? lien.source_id.split(':')[0] : null;
+  return lien ? { source: lien.source, id: lien.source_id.split(':')[0] } : null;
 }
 
-export const VENTE_MOFTAL = 'Cette vente vient d\'une commande payée sur Moftal : elle se met à jour toute seule. Ouvrez « Paiements et commandes reçus » pour la traiter.';
+const VENTE_MOFTAL = 'Cette vente vient d\'une commande payée sur Moftal : elle se met à jour toute seule. Ouvrez « Paiements et commandes reçus » pour la traiter.';
+
+const VENTE_CONFRERE = 'Cette vente vient de la commande d\'un confrère : elle se met à jour toute seule. Ouvrez « Mes confrères », puis « Commandes », pour la traiter.';
+const messageVente = (c) => (c.source === 'commande_confrere' ? VENTE_CONFRERE : VENTE_MOFTAL);
+/** Message de refus si cette fiche suit une commande Moftal, sinon null. */
+export async function refusVenteMoftal(table, id, code) {
+  const c = await commandeDeLaFiche(table, id, code);
+  return c && messageVente(c);
+}
 
 /**
  * À placer après la vérification d'accès, sur ce qui change une vente. Une vente Moftal ne se
@@ -361,14 +372,14 @@ export const VENTE_MOFTAL = 'Cette vente vient d\'une commande payée sur Moftal
  */
 export const garderVenteMoftal = (table) => async (req, res, next) => {
   try {
-    const id = await commandeDeLaFiche(table, req.params.id, req.params.tenantCode);
-    if (!id) return next();
+    const c = await commandeDeLaFiche(table, req.params.id, req.params.tenantCode);
+    if (!c) return next();
     const statut = req.method === 'PATCH' ? req.body?.statut : null;
     if (['en_production', 'en_preparation'].includes(statut)) return next();
-    if (statut && statut === STATUT_FICHE[table]?.prete) {
+    if (c.source === 'paiement_pro' && statut && statut === STATUT_FICHE[table]?.prete) {
       const { commandePrete } = await import('../utils/paiementsPro.js');
-      if (await commandePrete({ id })) return res.json({ success: true });
+      if (await commandePrete({ id: c.id })) return res.json({ success: true });
     }
-    return res.status(409).json({ success: false, message: VENTE_MOFTAL });
+    return res.status(409).json({ success: false, message: messageVente(c) });
   } catch (e) { console.error('Vente Moftal :', e.message); return res.status(500).json({ success: false, message: 'Erreur serveur' }); }
 };
