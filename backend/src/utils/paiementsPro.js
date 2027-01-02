@@ -110,7 +110,7 @@ async function ligneDeStock(compte, idArticle) {
   const source = /^([a-z_]+):(\d+)$/.exec(e?.source || '');
   return source?.[1] === c.table ? { table: c.table, id: Number(source[2]) } : null;
 }
-async function mouvementCommerce(table, code, id, delta, reason) {
+export async function mouvementCommerce(table, code, id, delta, reason) {
   if (table !== 'commerce_products') return;
   // Table créée à la première ouverture de la gestion : absente, on ne bloque pas le paiement
   const [{ t }] = await sequelize.query("SELECT to_regclass('commerce_stock_movements') AS t", { type: SELECT });
@@ -131,13 +131,15 @@ async function sortirArticles(p, compte) {
     if (!ligne) continue;
     a.sorti = await sortirDuStock(ligne.table, { id: ligne.id, code: compte.tenant_code, quantite: a.quantite });
     a.stock = ligne;
+    // Deux clients ont payé le dernier au même instant : le pro et l'admin sont prévenus
+    if (a.sorti < a.quantite) a.manque = a.quantite - a.sorti;
     if (a.sorti) await mouvementCommerce(ligne.table, compte.tenant_code, ligne.id, -a.sorti, 'commande Moftal');
   }
   if (!lignes.some((l) => l.ligne)) return;
   await sequelize.query('UPDATE paiements_pro SET articles = CAST(:articles AS JSONB) WHERE id = :id', { replacements: { id: p.id, articles: JSON.stringify(p.articles) } });
   apresEnregistrement(() => synchroniserStock(CATALOGUES[compte.type].table, compte.tenant_code));
 }
-async function rendreArticles(p, compte) {
+export async function rendreArticles(p, compte) {
   const tables = Object.values(CATALOGUES).filter((c) => c.stock).map((c) => c.table);
   const rendus = p.articles.filter((a) => a.sorti > 0 && tables.includes(a.stock?.table)).sort((x, y) => x.stock.id - y.stock.id);
   for (const { sorti, stock } of rendus) {
@@ -176,6 +178,7 @@ export async function chiffrerCommande(compte, demandes) {
     if (!a) return { erreur: 'Un article n\'est plus disponible. Rechargez la page et vérifiez votre commande.' };
     const prix = Math.round(Number(a.prix));
     if (!(prix > 0)) return { erreur: `Le prix de « ${a.nom} » n'est pas encore fixé : écrivez à l'établissement.` };
+    if (a.stock != null && Number(a.stock) <= 0) return { erreur: 'Un article de votre commande vient d\'être vendu : il n\'en reste plus.' };
     if (a.stock != null && Number(a.stock) < quantite) return { erreur: `Il ne reste que ${Number(a.stock)} « ${a.nom} ».` };
     articles.push({ id, nom: a.nom, prix, quantite });
   }
@@ -201,7 +204,13 @@ export async function montantPaiementPro(id, numeroH) {
   const [p] = await sequelize.query('SELECT * FROM paiements_pro WHERE id = :id', { replacements: { id }, type: SELECT });
   if (!p || p.payeur !== numeroH) return { error: 'Paiement introuvable.' };
   if (p.statut !== 'a_payer') return { error: 'Ce paiement est déjà fait.' };
-  if (!peutRecevoir(await compteDe(p))) return { error: 'Cet établissement ne reçoit pas de paiement pour le moment.' };
+  const compte = await compteDe(p);
+  if (!peutRecevoir(compte)) return { error: 'Cet établissement ne reçoit pas de paiement pour le moment.' };
+  // Un article a pu être vendu depuis la préparation de la commande : on ne fait pas payer pour rien
+  if (p.genre === 'commande') {
+    const { erreur } = await chiffrerCommande(compte, p.articles);
+    if (erreur) return { error: erreur };
+  }
   return { amount: Number(p.montant) };
 }
 
@@ -271,6 +280,11 @@ export async function annoncerPaiement(p, compte, recu) {
   const livraison = p.mode_service === 'livraison';
   await prevenirPro(p, compte, '📦 Commande payée',
     `Commande ${numeroCommande(p)} payée (${gnf(partDuPro(p))}) : ${contenu(p)}. Préparez-la : ${livraison ? 'Moftal vient la chercher.' : 'le client vient la prendre avec son code.'}`);
+  const manques = p.articles.filter((a) => a.manque).map((a) => `${a.manque} × ${a.nom}`).join(', ');
+  if (manques) {
+    await prevenirPro(p, compte, '⚠️ Stock insuffisant', `Commande ${numeroCommande(p)} : il manque ${manques} dans votre stock. Trouvez l'article, ou touchez « Indisponible » : le client sera remboursé.`);
+    await prevenirAdmins(`${compte.name}, commande ${numeroCommande(p)} : il manque ${manques}. À suivre avec le professionnel, ou à rembourser.`, '⚠️ Commande payée, stock insuffisant');
+  }
   await prevenirClient(p, '✅ Commande payée', `Commande ${numeroCommande(p)} payée : ${somme(p)}.${livraison ? '' : ` Votre code : ${p.code}. Donnez-le seulement quand vous avez la commande en main.`}`);
   await prevenirAdmins(`${compte.name} — ${contenu(p)} — ${somme(p)}. ${livraison ? `À livrer : ${p.adresse}` : 'Le client vient chercher.'} Voir Admin → Outils → Commandes.`, '📦 Nouvelle commande payée');
 }

@@ -14,7 +14,7 @@ const lot: Lot = {
   "Gestion immobilier — {a}": ["Property management — {a}", "إدارة العقارات — {a}", "Bonlu ɲɛnabɔli — {a}", "Toppitagol cuuɗi — {a}"],
   "Gestion sécurité — {a}": ["Security management — {a}", "إدارة الأمن — {a}", "Lakanali ɲɛnabɔli — {a}", "Toppitagol kisal — {a}"],
   "Gestion beauté — {a}": ["Beauty management — {a}", "إدارة التجميل — {a}", "Cɛɲa ɲɛnabɔli — {a}", "Toppitagol labaaka — {a}"],
-  "Gestion imam — {a}": ["Imam management — {a}", "إدارة الإمام — {a}", "Imamu ɲɛnabɔli — {a}", "Toppitagol almaami — {a}"],
+  "Gestion imam — {a}": ["Imam management — {a}", "إدارة الإمام — {a}", "Almami ɲɛnabɔli — {a}", "Toppitagol almaami — {a}"],
   "Gestion producteur — {a}": ["Producer management — {a}", "إدارة المنتج — {a}", "Sɛnɛkɛla ɲɛnabɔli — {a}", "Toppitagol feewnoowo — {a}"],
   "Gestion scientifique — {a}": ["Science management — {a}", "إدارة العلوم — {a}", "Siyansi ɲɛnabɔli — {a}", "Toppitagol ganndal — {a}"],
   "Gestion vendeur — {a}": ["Seller management — {a}", "إدارة البائع — {a}", "Ferelikɛla ɲɛnabɔli — {a}", "Toppitagol yeeyoowo — {a}"],

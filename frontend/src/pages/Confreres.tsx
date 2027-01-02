@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
-import { useNavigate, useParams } from "react-router-dom";
+import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 import BoutonRetour from "../components/BoutonRetour";
+import { Bouton, Catalogue, Commandes, Section } from "../components/CommandesConfreres";
 import LogoEtablissement from "../components/LogoEtablissement";
 import { ADMIN_SERVICES, getTypeInfo } from "../components/espaceProTypes";
 import { config } from "../config/api";
@@ -14,11 +15,12 @@ import { ecrireAuConfrere } from "../utils/ecrirePro";
 const API = (config.API_BASE_URL || "").replace(/\/api\/?$/, "");
 
 interface Etablissement { id: string; nom: string; type: string; ville: string; pays: string; logo: string | null }
-interface Lien extends Etablissement { lienId: string }
+interface Lien extends Etablissement { lienId: string; catalogue?: boolean }
 interface Trouve extends Etablissement { lienId: string | null; etat: "confrere" | "recue" | "envoyee" | null }
 interface Reseau {
   compte: { id: string; nom: string; type: string; ville: string };
   visible: boolean;
+  commandesAVoir: number;
   confreres: Lien[]; recues: Lien[]; envoyees: Lien[]; bloques: Lien[];
 }
 interface Reponse { success?: boolean; message?: string; code?: string; enAttente?: number }
@@ -33,15 +35,17 @@ const SECTEURS = [
 const secteurDe = (type: string) => (SECTEURS.find(s => s.includes(type)) || [type]).join(",");
 const metier = (type: string) => (type === "moftal_vendor" ? "Vendeur / Détaillant" : type === "mosque" ? "Mosquée" : getTypeInfo(type).label);
 
-type Onglet = "confreres" | "chercher" | "protection";
+type Onglet = "confreres" | "chercher" | "commandes" | "protection";
 
 export default function Confreres() {
   const { tr } = useTraduction();
   const navigate = useNavigate();
   const { id = "" } = useParams<{ id: string }>();
+  const [params] = useSearchParams();
   const [reseau, setReseau] = useState<Reseau | null>(null);
   const [refus, setRefus] = useState<Reponse | null>(null);
-  const [onglet, setOnglet] = useState<Onglet>("confreres");
+  const [onglet, setOnglet] = useState<Onglet>(params.get("onglet") === "commandes" ? "commandes" : "confreres");
+  const [catalogue, setCatalogue] = useState("");
   const [info, setInfo] = useState<{ texte: string; erreur?: boolean } | null>(null);
   const [enCours, setEnCours] = useState("");
 
@@ -97,8 +101,9 @@ export default function Confreres() {
   );
 
   const onglets: { cle: Onglet; titre: string; nb?: number }[] = [
-    { cle: "confreres", titre: tr("Mes confrères"), nb: reseau.recues.length },
+    { cle: "confreres", titre: tr("Confrères"), nb: reseau.recues.length },
     { cle: "chercher", titre: tr("Chercher") },
+    { cle: "commandes", titre: tr("Commandes"), nb: reseau.commandesAVoir },
     { cle: "protection", titre: tr("Protection") },
   ];
 
@@ -115,9 +120,9 @@ export default function Confreres() {
       </div>
 
       <div className="bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700">
-        <div role="tablist" className="max-w-3xl mx-auto flex">
+        <div role="tablist" className="max-w-3xl mx-auto flex overflow-x-auto">
           {onglets.map(o => (
-            <button key={o.cle} role="tab" aria-selected={onglet === o.cle} onClick={() => { setOnglet(o.cle); setInfo(null); }}
+            <button key={o.cle} role="tab" aria-selected={onglet === o.cle} onClick={() => { setOnglet(o.cle); setCatalogue(""); setInfo(null); }}
               style={onglet === o.cle ? { borderColor: couleur } : undefined}
               className={`flex-1 min-h-[48px] px-1 text-[13px] sm:text-sm whitespace-nowrap font-semibold border-b-[3px] ${onglet === o.cle ? "text-gray-900 dark:text-gray-100" : "border-transparent text-gray-500 dark:text-gray-400"}`}>
               {o.titre}
@@ -132,7 +137,11 @@ export default function Confreres() {
           <p role="status" className={`mb-4 px-4 py-3 rounded-xl text-sm font-medium ${info.erreur ? "bg-red-50 text-red-800" : "bg-green-50 text-green-900"}`}>{info.texte}</p>
         )}
 
-        {onglet === "confreres" && (<>
+        {onglet === "confreres" && catalogue && (
+          <Catalogue lienId={catalogue} appeler={appeler} fermer={() => setCatalogue("")}
+            envoyee={() => { setCatalogue(""); setOnglet("commandes"); setInfo({ texte: tr("Commande envoyée. Vous serez prévenu de la réponse.") }); }} />
+        )}
+        {onglet === "confreres" && !catalogue && (<>
           {reseau.recues.length > 0 && (
             <Section titre={tr("Demandes reçues")}>
               {reseau.recues.map(e => (
@@ -148,7 +157,8 @@ export default function Confreres() {
             <Section titre={tr("Mes confrères ({n})", { n: reseau.confreres.length })}>
               {reseau.confreres.map(e => (
                 <Carte key={e.lienId} e={e}>
-                  <Bouton plein onClick={() => ecrireAuConfrere(e.lienId)}>{tr("Écrire")}</Bouton>
+                  {e.catalogue && <Bouton plein onClick={() => { setInfo(null); setCatalogue(e.lienId); }}>{tr("Commander")}</Bouton>}
+                  <Bouton plein={!e.catalogue} onClick={() => ecrireAuConfrere(e.lienId)}>{tr("Écrire")}</Bouton>
                   <PlusActions e={e} agir={agir} confirmer={confirmer} confrere />
                 </Carte>
               ))}
@@ -178,6 +188,8 @@ export default function Confreres() {
             voirDemandes={() => setOnglet("confreres")} dire={(texte, erreur) => setInfo({ texte, erreur })} />
         )}
 
+        {onglet === "commandes" && <Commandes appeler={appeler} apres={charger} />}
+
         {onglet === "protection" && (
           <Protection reseau={reseau} enCours={!!enCours} agir={agir} changer={async (visible) => {
             setInfo(null);
@@ -188,15 +200,6 @@ export default function Confreres() {
         )}
       </main>
     </div>
-  );
-}
-
-function Section({ titre, children }: { titre: string; children: React.ReactNode }) {
-  return (
-    <section className="mb-6">
-      <h2 className="font-bold text-gray-900 dark:text-gray-100 mb-2">{titre}</h2>
-      <div className="space-y-2">{children}</div>
-    </section>
   );
 }
 
@@ -212,10 +215,6 @@ function Carte({ e, children }: { e: Etablissement; children?: React.ReactNode }
       <div className="flex flex-wrap items-center gap-2">{children}</div>
     </div>
   );
-}
-
-function Bouton({ plein, ...p }: { plein?: boolean } & React.ButtonHTMLAttributes<HTMLButtonElement>) {
-  return <button type="button" {...p} className={`min-h-[44px] px-4 rounded-xl text-sm font-bold disabled:opacity-50 ${plein ? "bg-green-700 hover:bg-green-800 text-white" : "bg-gray-100 hover:bg-gray-200 text-gray-800 dark:bg-gray-700 dark:text-gray-100"}`} />;
 }
 
 /** Retirer, bloquer, signaler : derrière « ⋯ », pour ne pas y toucher par erreur. */
@@ -328,7 +327,7 @@ function Protection({ reseau, enCours, agir, changer }: {
   return (<>
     <div className={bloc}>
       <h2 className="font-bold text-gray-900 dark:text-gray-100 mb-2">{tr("Ce que vos confrères voient")}</h2>
-      <p className="text-sm text-gray-700 dark:text-gray-200">{tr("Seulement le nom, le logo, le métier et la ville de votre établissement.")}</p>
+      <p className="text-sm text-gray-700 dark:text-gray-200">{tr("Seulement le nom, le logo, le métier et la ville de votre établissement.")} {tr("Vos produits et vos prix : uniquement si vous ouvrez votre catalogue, et uniquement à vos confrères.")}</p>
       <h2 className="font-bold text-gray-900 dark:text-gray-100 mt-4 mb-2">{tr("Ce que le réseau ne leur montre jamais")}</h2>
       <ul className={liste}>
         <li>{tr("Vos patients, clients, élèves et leurs dossiers")}</li>

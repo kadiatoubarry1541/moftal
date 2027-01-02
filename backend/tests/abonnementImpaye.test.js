@@ -8,8 +8,10 @@ test('compte pro non payé : accès limité, jamais bloqué par le code', { skip
   const client = { numeroH: 'TEST-IMP-CLIENT', prenom: 'Awa', nomFamille: 'Secrète', role: 'user' };
   const pro = { numeroH: 'TEST-IMP-PRO', role: 'user' };
   let moi = client;
-  mock.module(new URL('../src/middleware/auth.js', import.meta.url).href, {
-    namedExports: { MASTER_ADMIN_NUMEROS: [], authenticate: (req, _res, next) => { req.user = moi; req.userId = moi.numeroH; next(); } },
+  const auth = new URL('../src/middleware/auth.js', import.meta.url).href;
+  const vraieAuth = await import(auth);
+  mock.module(auth, {
+    namedExports: { ...vraieAuth, MASTER_ADMIN_NUMEROS: [], authenticate: (req, _res, next) => { req.user = moi; req.userId = moi.numeroH; next(); } },
   });
   const { sequelize } = await import('../src/config/database.js');
   const { default: ProfessionalAccount } = await import('../src/models/ProfessionalAccount.js');

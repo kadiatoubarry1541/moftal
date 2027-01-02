@@ -116,7 +116,7 @@ export async function ensureCommerceExtras() {
 }
 
 // ─── FOURNISSEURS & ACHATS ──────────────────────────────────────────────────────
-async function ensureSuppliersTables() {
+export async function ensureSuppliersTables() {
   return uneSeuleFois('commerce-management:ensureSuppliersTables', async () => {
   await sequelize.query(`
     CREATE TABLE IF NOT EXISTS commerce_suppliers (
@@ -206,45 +206,6 @@ router.delete('/:tenantCode/staff/:id', authenticate, verifyTenant, pasCaissier,
 });
 
 // ─── AVIS CLIENTS ────────────────────────────────────────────────────────────────
-export async function ensureCommerceReviewsTable() {
-  return uneSeuleFois('commerce-management:ensureCommerceReviewsTable', async () => {
-  await sequelize.query(`
-    CREATE TABLE IF NOT EXISTS commerce_reviews (
-      id           SERIAL PRIMARY KEY,
-      tenant_code  VARCHAR(50) NOT NULL,
-      nom_auteur   VARCHAR(255),
-      note         INTEGER NOT NULL,
-      commentaire  TEXT,
-      statut       VARCHAR(20) DEFAULT 'en_attente',
-      created_at   TIMESTAMPTZ DEFAULT NOW()
-    );
-  `);
-  });
-}
-
-router.get('/:tenantCode/reviews', authenticate, verifyTenant, async (req, res) => {
-  try {
-    await ensureCommerceReviewsTable();
-    const rows = await sequelize.query(`SELECT * FROM commerce_reviews WHERE tenant_code=:code ORDER BY created_at DESC`, { replacements: { code: req.params.tenantCode }, type: sequelize.QueryTypes.SELECT });
-    res.json({ success: true, reviews: rows });
-  } catch (e) { res.status(500).json({ success: false, message: e.message }); }
-});
-
-router.put('/:tenantCode/reviews/:id', authenticate, verifyTenant, pasCaissier, async (req, res) => {
-  try {
-    const { statut } = req.body;
-    await sequelize.query(`UPDATE commerce_reviews SET statut=:statut WHERE id=:id AND tenant_code=:code`, { replacements: { statut, id: req.params.id, code: req.params.tenantCode } });
-    res.json({ success: true });
-  } catch (e) { res.status(500).json({ success: false, message: e.message }); }
-});
-
-router.delete('/:tenantCode/reviews/:id', authenticate, verifyTenant, pasCaissier, async (req, res) => {
-  try {
-    await sequelize.query(`DELETE FROM commerce_reviews WHERE id=:id AND tenant_code=:code`, { replacements: { id: req.params.id, code: req.params.tenantCode } });
-    res.json({ success: true });
-  } catch (e) { res.status(500).json({ success: false, message: e.message }); }
-});
-
 // ─── PARAMÈTRES (nom, logo, contact, horaires, urgence) ────────────────────────
 router.put('/:tenantCode/settings', authenticate, verifyTenant, pasCaissier, enregistrerParametres);
 

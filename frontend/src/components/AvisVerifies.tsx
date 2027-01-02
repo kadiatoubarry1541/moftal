@@ -3,12 +3,14 @@ import { config } from "../config/api";
 import { getSessionUser, isAdmin, isMasterAdmin } from "../utils/auth";
 import { localeDate, trHors, useTraduction } from "../i18n/traduction";
 
-// Avis vérifiés : écrits seulement par de vrais clients, après un rendez-vous
-// accepté ou une commande livrée (contrôlé par le serveur).
+// Avis vérifiés : écrits seulement par de vrais clients, après un rendez-vous, une visite,
+// une commande livrée, ou pour un élève inscrit (contrôlé par le serveur).
 const API = `${config.API_BASE_URL}/avis`;
 const entetes = () => ({ Authorization: `Bearer ${localStorage.getItem("token") || ""}`, "Content-Type": "application/json" });
 
 export interface Avis { id: number; auteur: string | null; source: string; note: number; commentaire: string | null; created_at: string }
+
+const VERIFIE: Record<string, string> = { rendez_vous: "Rendez-vous vérifié", patient: "Visite vérifiée", eleve: "Parent ou élève de l'école" };
 
 const Etoiles = ({ note, taille = 16 }: { note: number; taille?: number }) => (
   <span role="img" aria-label={`${note}/5`} style={{ fontSize: taille, letterSpacing: 1, color: "#f59e0b", whiteSpace: "nowrap" }}>
@@ -42,7 +44,7 @@ export function CarteAvis({ a, titre, onRetire }: { a: Avis; titre?: string | nu
       </div>
       {a.commentaire && <p style={{ margin: "6px 0 0", fontSize: 14, color: "#334155", whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}>{a.commentaire}</p>}
       <p style={{ margin: "6px 0 0", fontSize: 12, color: "#64748b" }}>
-        ✓ {a.source === "rendez_vous" ? tr("Rendez-vous vérifié") : tr("Achat vérifié")} · {new Date(a.created_at).toLocaleDateString(localeDate())}
+        ✓ {tr(VERIFIE[a.source] || "Achat vérifié")} · {new Date(a.created_at).toLocaleDateString(localeDate())}
       </p>
       {admin && (
         <button type="button" onClick={retirer} disabled={envoi} style={{ marginTop: 10, minHeight: 44, padding: "8px 16px", borderRadius: 10, border: "1px solid #fca5a5", background: "#fef2f2", color: "#b91c1c", fontWeight: 700, fontSize: 14, cursor: "pointer", opacity: envoi ? 0.6 : 1 }}>
@@ -54,8 +56,8 @@ export function CarteAvis({ a, titre, onRetire }: { a: Avis; titre?: string | nu
   );
 }
 
-/** Les avis d'un établissement (son site ou sa fiche). Sans avis, rien ne s'affiche. */
-export default function AvisVerifies({ tenantCode, proId }: { tenantCode?: string; proId?: string }) {
+/** Les avis d'un établissement (son site ou sa fiche). Sans avis, rien ne s'affiche, sauf dans sa gestion. */
+export default function AvisVerifies({ tenantCode, proId, gestion = false }: { tenantCode?: string; proId?: string; gestion?: boolean }) {
   const { tr } = useTraduction();
   const [d, setD] = useState<{ avis: Avis[]; total: number; moyenne: number } | null>(null);
   const [tout, setTout] = useState(false);
@@ -67,7 +69,8 @@ export default function AvisVerifies({ tenantCode, proId }: { tenantCode?: strin
   }, [adresse]);
   useEffect(charger, [charger]);
 
-  if (!d?.total) return null;
+  const regle = gestion && <p style={{ margin: "0 0 14px", fontSize: 14, color: "#475569" }}>{tr("Seuls de vrais clients, patients ou parents peuvent donner un avis. Il est publié tout de suite sur votre site. Un avis injurieux ? L'administration de Moftal peut le retirer.")}</p>;
+  if (!d?.total) return gestion ? <section style={{ background: "white", borderRadius: 12, border: "1px solid #e2e8f0", padding: 20, textAlign: "start" }}>{regle}<p style={{ margin: 0, color: "#64748b", fontSize: 14 }}>{tr("Aucun avis pour le moment.")}</p></section> : null;
   const visibles = tout ? d.avis : d.avis.slice(0, 3);
   return (
     <section style={{ background: "white", color: "#0f172a", padding: "28px 16px", borderRadius: proId ? 16 : 0, marginBottom: proId ? 24 : 0, textAlign: "start" }}>
@@ -76,6 +79,7 @@ export default function AvisVerifies({ tenantCode, proId }: { tenantCode?: strin
         <p style={{ margin: "0 0 16px", fontSize: 14, color: "#475569" }}>
           <Etoiles note={d.moyenne} taille={18} /> <strong>{d.moyenne.toLocaleString(localeDate())}/5</strong> · {tr("{n} avis de vrais clients", { n: d.total })}
         </p>
+        {regle}
         <div style={{ display: "grid", gap: 10 }}>
           {visibles.map(a => <CarteAvis key={a.id} a={a} onRetire={charger} />)}
         </div>
@@ -90,7 +94,7 @@ export default function AvisVerifies({ tenantCode, proId }: { tenantCode?: strin
 }
 
 /** « Donner mon avis », sous un rendez-vous passé ou une commande livrée. */
-export function DonnerAvis({ source, sourceId, mes }: { source: "rendez_vous" | "commande" | "achat"; sourceId: string | number; mes: Record<string, number> | null }) {
+export function DonnerAvis({ source, sourceId, mes }: { source: "rendez_vous" | "commande" | "achat" | "patient" | "eleve"; sourceId: string | number; mes: Record<string, number> | null }) {
   const { tr } = useTraduction();
   const [ouvert, setOuvert] = useState(false);
   const [note, setNote] = useState(0);

@@ -1,4 +1,5 @@
-﻿import { trHors, localeDate } from "../i18n/traduction";
+import RendezVousMoftal from "../components/RendezVousMoftal";
+import { trHors, localeDate } from "../i18n/traduction";
 import { useState, useEffect } from "react";
 import { useTraduction } from "../i18n/traduction";
 import AccesRefuseGestion from "../components/AccesRefuseGestion";
@@ -182,6 +183,7 @@ export default function GestionScientifique() {
 
       <div style={{ padding:"24px 28px" }}>
 
+          {tab === "dashboard" && tenantCode && <RendezVousMoftal tenantCode={tenantCode} couleur={INDIGO} />}
         {tab === "dashboard" && dash && (
           <div style={{ display:"flex", flexDirection:"column", gap:20, animation:"fadeIn 0.2s ease" }}>
             <BoutonRapport base={`${config.API_BASE_URL}/scientist-mgmt/${tenantCode}`} etablissement={tenant || undefined} couleur={INDIGO} rapport={false} />

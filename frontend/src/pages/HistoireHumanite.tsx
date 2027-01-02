@@ -46,7 +46,12 @@ interface PublishedStory {
 }
 
 // Traductions des histoires : chargées seulement à l'ouverture du Récit
-const chargerHistoires = () => import('../i18n/longs/histoires');
+const chargerHistoires = {
+  en: () => import('textes:histoires/en'),
+  ar: () => import('textes:histoires/ar'),
+  man: () => import('textes:histoires/man'),
+  pul: () => import('textes:histoires/pul'),
+};
 
 const HISTOIRES: HistoricalEntry[] = [
   { annee: -4004, title: "Adam — Le Premier Homme", era: "Origines", icon: "🌿",

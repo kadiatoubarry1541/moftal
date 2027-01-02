@@ -13,6 +13,14 @@ const appelsEnAttente = new Map();
 export const DUREE_SONNERIE_S = 60;
 const cleAppel = (de, a) => `${de}→${a}`;
 
+// Appels décrochés : « A|B » → les deux connexions (socket) en ligne. Quand les deux
+// téléphones n'arrivent pas à se joindre directement (réseaux d'opérateurs différents),
+// leur voix passe par ici, et seulement entre ces deux connexions.
+const appelsDecroches = new Map();
+const cleDuo = (a, b) => [a, b].sort().join('|');
+const VOIX_MAX_OCTETS = 4096;   // un morceau de voix fait environ 1 Ko
+const VOIX_MAX_PAR_SECONDE = 30;
+
 /** Fin de la sonnerie. manque = personne n'a répondu : gardé dans les notifications. */
 function finirSonnerie(de, a, manque) {
   const appel = appelsEnAttente.get(cleAppel(de, a));
@@ -168,7 +176,7 @@ export function initSocket(httpServer, corsOrigins) {
         finirSonnerie(numeroH, to, false); // rappel tout de suite : remplace le précédent
         const fin = setTimeout(() => finirSonnerie(numeroH, to, true), DUREE_SONNERIE_S * 1000);
         fin.unref?.();
-        appelsEnAttente.set(cleAppel(numeroH, to), { donnees, adresses: [], fin, a: to });
+        appelsEnAttente.set(cleAppel(numeroH, to), { donnees, adresses: [], fin, a: to, connexion: socket.id });
         envoyerA(to, 'incoming-call', donnees);
         import('./services/notificationMessages.js')
           .then(({ notifierAppel }) => notifierAppel({
@@ -199,6 +207,9 @@ export function initSocket(httpServer, corsOrigins) {
 
     // Réponse de l'appelé
     socket.on('call-answer', ({ to, answer }) => {
+      // Seulement un appel qui sonnait vraiment : sans cela, aucune voix n'est relayée
+      const sonne = appelsEnAttente.get(cleAppel(to, numeroH));
+      if (sonne) appelsDecroches.set(cleDuo(to, numeroH), { [to]: sonne.connexion, [numeroH]: socket.id });
       finirSonnerie(to, numeroH, false);
       siAutorise(to, () => envoyerA(to, 'call-answered', { from: numeroH, answer }));
       // Décroché ici : ses autres appareils arrêtent de sonner
@@ -214,8 +225,34 @@ export function initSocket(httpServer, corsOrigins) {
       });
     });
 
+    // Connexion directe impossible : la voix passe par Moftal
+    const correspondant = (to) => {
+      const appel = appelsDecroches.get(cleDuo(numeroH, String(to)));
+      if (!appel || !(numeroH in appel)) return null;
+      // Connexion coupée puis revenue (réseau mobile) : cette personne reprend sa place
+      if (!appel[numeroH]) { appel[numeroH] = socket.id; clearTimeout(appel.oubli); }
+      return appel[numeroH] === socket.id ? appel[to] : null;
+    };
+    socket.on('voix-relais', ({ to }) => {
+      const vers = correspondant(to);
+      if (vers) io.to(vers).emit('voix-relais', { from: numeroH });
+    });
+    let seconde = 0;
+    let morceaux = 0;
+    socket.on('voix', ({ to, son }) => {
+      const vers = correspondant(to);
+      if (!vers || !Buffer.isBuffer(son) || son.length > VOIX_MAX_OCTETS) return;
+      const t = Math.floor(Date.now() / 1000);
+      if (t !== seconde) { seconde = t; morceaux = 0; }
+      if ((morceaux += 1) > VOIX_MAX_PAR_SECONDE) return;
+      // « volatile » : sur un réseau lent, un morceau en retard est perdu, pas empilé
+      io.to(vers).volatile.emit('voix', { from: numeroH, son });
+    });
+
     // Fin d'appel
     socket.on('call-end', ({ to }) => {
+      const appel = appelsDecroches.get(cleDuo(numeroH, String(to)));
+      if (appel && [socket.id, null].includes(appel[numeroH])) appelsDecroches.delete(cleDuo(numeroH, String(to)));
       siAutorise(to, () => {
         finirSonnerie(numeroH, to, true); // raccroché avant la réponse : appel manqué
         finirSonnerie(to, numeroH, false);
@@ -232,6 +269,13 @@ export function initSocket(httpServer, corsOrigins) {
 
     // ──── Déconnexion ─────────────────────────────────────────────────────────
     socket.on('disconnect', () => {
+      for (const [cle, appel] of appelsDecroches) {
+        if (appel[numeroH] !== socket.id) continue;
+        appel[numeroH] = null;
+        clearTimeout(appel.oubli);
+        appel.oubli = setTimeout(() => { if (appelsDecroches.get(cle) === appel) appelsDecroches.delete(cle); }, 60_000);
+        appel.oubli.unref();
+      }
       // Un seul appareil fermé : la personne reste en ligne sur les autres
       const siens = onlineUsers.get(numeroH);
       siens?.delete(socket.id);

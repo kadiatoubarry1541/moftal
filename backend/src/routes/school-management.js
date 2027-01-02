@@ -171,6 +171,7 @@ export async function ensureLiensParentsEcole() {
 // direction, ou fiche élève portant son NuméroH (élève / parent).
 export async function elevesLiesEcole(code, numeroH) {
   if (!code || !numeroH) return [];
+  await ensureSchoolColumns();
   await ensureLiensParentsEcole();
   return sequelize.query(
     `SELECT s.id, s.prenom, s.nom, s.niveau, c.nom AS classe
@@ -1061,46 +1062,6 @@ router.put('/:tenantCode/enroll-requests/:id/reject', authenticate, verifyTenant
 
 // ─── AVIS PARENTS / ÉLÈVES ──────────────────────────────────────────────────
 
-export async function ensureSchoolReviewsTable() {
-  return uneSeuleFois('school-management:ensureSchoolReviewsTable', async () => {
-  await sequelize.query(`
-    CREATE TABLE IF NOT EXISTS school_reviews (
-      id SERIAL PRIMARY KEY,
-      tenant_code VARCHAR(50) NOT NULL,
-      nom_auteur VARCHAR(150),
-      numero_h VARCHAR(50),
-      note INTEGER NOT NULL,
-      commentaire TEXT,
-      statut VARCHAR(20) DEFAULT 'en_attente',
-      created_at TIMESTAMPTZ DEFAULT NOW()
-    )
-  `);
-  });
-}
-
-router.get('/:tenantCode/reviews', authenticate, verifyTenant, async (req, res) => {
-  try {
-    await ensureSchoolReviewsTable();
-    const rows = await sequelize.query(`SELECT * FROM school_reviews WHERE tenant_code=:code ORDER BY created_at DESC`, { replacements: { code: req.params.tenantCode }, type: sequelize.QueryTypes.SELECT });
-    res.json({ success: true, reviews: rows });
-  } catch (e) { res.status(500).json({ success: false, message: e.message }); }
-});
-
-router.put('/:tenantCode/reviews/:id', authenticate, verifyTenant, async (req, res) => {
-  try {
-    await ensureSchoolReviewsTable();
-    const { statut } = req.body;
-    await sequelize.query(`UPDATE school_reviews SET statut=:statut WHERE id=:id AND tenant_code=:code`, { replacements: { statut, id: req.params.id, code: req.params.tenantCode } });
-    res.json({ success: true });
-  } catch (e) { res.status(500).json({ success: false, message: e.message }); }
-});
-
-router.delete('/:tenantCode/reviews/:id', authenticate, verifyTenant, async (req, res) => {
-  try {
-    await sequelize.query(`DELETE FROM school_reviews WHERE id=:id AND tenant_code=:code`, { replacements: { id: req.params.id, code: req.params.tenantCode } });
-    res.json({ success: true });
-  } catch (e) { res.status(500).json({ success: false, message: e.message }); }
-});
 
 
 // ── Rapport du mois (recettes, dépenses, bénéfice) ──
