@@ -1,3 +1,4 @@
+import { commandesNonTerminees } from '../utils/paiementsPro.js';
 import { uneSeuleFois } from '../utils/uneSeuleFois.js';
 import express from 'express';
 import { sansContacts, estUrgence } from '../utils/contactsPro.js';
@@ -1517,6 +1518,10 @@ router.delete('/admin/:id/definitif', authenticate, requireAdmin, async (req, re
     if (code && code.startsWith('DEMO-')) {
       return res.status(400).json({ success: false, message: 'Les espaces de démonstration ne peuvent pas être supprimés.' });
     }
+
+    // Des clients ont payé et attendent : effacer le compte effacerait leurs commandes
+    const enCours = await commandesNonTerminees({ compteId: account.id });
+    if (enCours) return res.status(400).json({ success: false, message: `${enCours} commande(s) payée(s) ne sont pas terminées : livrez-les ou remboursez les clients avant de supprimer ce compte.` });
 
     // Argent Moftal Pay encore dû au pro : on prévient avant de l'effacer
     const [wallet] = await sequelize.query(

@@ -7,6 +7,7 @@ import { listerEchecsSynchro } from '../middleware/echecsSynchro.js';
 import { modePaiementDjomy } from './djomyPayment.js';
 import { telechargementsPlayStore } from '../utils/playStore.js';
 import { supprimerCompte, soldeMoftalPay } from '../services/suppressionCompte.js';
+import { commandesNonTerminees } from '../utils/paiementsPro.js';
 
 const router = express.Router();
 
@@ -316,6 +317,9 @@ router.delete('/users/:numeroH', async (req, res) => {
       });
     }
     
+    if (await commandesNonTerminees({ numeroH: user.numeroH })) {
+      return res.status(409).json({ success: false, message: 'Ce membre a une commande payée pas encore terminée : terminez-la ou remboursez-la avant de supprimer le compte.' });
+    }
     // Argent encore sur Moftal Pay : à retirer avant (sinon il serait perdu)
     const solde = await soldeMoftalPay(user.numeroH);
     if (solde > 0) {

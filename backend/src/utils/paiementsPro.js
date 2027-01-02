@@ -417,3 +417,14 @@ export async function commandeRemboursee(id) {
   await prevenirClient(r, '✅ Remboursement fait', `Commande ${numeroCommande(r)} : ${somme(r)} vous ont été rendus.`);
   return true;
 }
+
+/** Commandes payées pas encore terminées (à livrer, à confirmer ou à rembourser), d'un compte pro ou d'une personne. */
+export async function commandesNonTerminees({ compteId = null, numeroH = null }) {
+  await preparerPaiementsPro();
+  const [r] = await sequelize.query(
+    `SELECT COUNT(*)::int AS n FROM paiements_pro p LEFT JOIN professional_accounts a ON a.id = p.pro_account_id
+      WHERE p.genre = 'commande' AND p.statut IN ('paye', 'prete', 'recuperee', 'livree', 'a_rembourser')
+        AND (p.pro_account_id::text = :compteId OR p.payeur = :numeroH OR a.owner_numero_h = :numeroH)`,
+    { replacements: { compteId: compteId && String(compteId), numeroH }, type: SELECT });
+  return r.n;
+}

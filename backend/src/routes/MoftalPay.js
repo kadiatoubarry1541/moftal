@@ -7,7 +7,7 @@ import FamilyFundTransaction from '../models/FamilyFundTransaction.js';
 import { Op } from 'sequelize';
 import { sequelize } from '../../config/database.js';
 import { attraperErreursAsync } from '../utils/routerAsync.js';
-import { fondsDe } from '../utils/fondsFamille.js';
+import { fondsDe, estAdmin as estResponsable } from '../utils/fondsFamille.js';
 import { compteMoftalPayPro, comptesMoftalPayPro, formuleAvecMoftalPay } from '../utils/compteMoftalPayPro.js';
 
 // Commission prélevée par la plateforme sur chaque dépôt externe (via Djomy)
@@ -146,8 +146,8 @@ router.post('/paiement-interne', authenticate, async (req, res) => {
       // Compte de l'arbre familial de la personne (jamais celui d'un homonyme)
       const { fund } = await fondsDe(req.user, { transaction, lock: true });
       if (!fund) return { statut: 404, message: 'Compte famille introuvable.' };
-      if (fund.gerant1NumeroH !== numeroH && fund.gerant2NumeroH !== numeroH) {
-        return { statut: 403, message: 'Seuls les gérants peuvent effectuer ce paiement.' };
+      if (!estResponsable(fund, numeroH)) {
+        return { statut: 403, message: 'Seuls les responsables du compte famille peuvent effectuer ce paiement.' };
       }
       const soldeActuel = Number(fund[soldeChamp]);
       if (soldeActuel < montant) {
@@ -160,6 +160,7 @@ router.post('/paiement-interne', authenticate, async (req, res) => {
 
       await FamilyFundTransaction.create({
         fundId: fund.id, acteurNumeroH: numeroH,
+        acteurNom: `${req.user.prenom || ''} ${req.user.nomFamille || ''}`.trim(),
         type: typeTransaction, montant,
         beneficiaireNom: proAccountId,
         description: description || `Paiement interne Moftal Pay → Pro ${proAccountId}`,
@@ -210,6 +211,19 @@ router.get('/mes-transactions', authenticate, async (req, res) => {
     const comptePro = await ProfessionalWallet.findOne({ where: { proAccountId: proAccount.id } });
     if (!comptePro) return res.json({ success: true, transactions: [] });
 
+    // Frais payés en ligne par les parents (école, madrasa)
+    const tableFrais = { school: 'school_fees', madrasa: 'madrasa_fees' }[proAccount.type];
+    const fraisEnLigne = tableFrais && proAccount.tenant_code ? await sequelize.query(
+      `SELECT p.id, p.amount, p.tx_ref, p.updated_at, f.type_frais,
+              TRIM(CONCAT(u.prenom, ' ', u.nom_famille)) AS payeur
+         FROM payments p
+         JOIN ${tableFrais} f ON CAST(f.id AS TEXT) = p.related_id
+         LEFT JOIN users u ON u.numero_h = p.payer_numero_h
+        WHERE p.purpose = :objet AND p.status = 'completed' AND p.deblocage_erreur IS NULL AND f.tenant_code = :code
+        ORDER BY p.updated_at DESC LIMIT 30`,
+      { replacements: { objet: proAccount.type === 'madrasa' ? 'madrasa_fee' : 'school_fee', code: proAccount.tenant_code }, type: sequelize.QueryTypes.SELECT }
+    ) : [];
+
     // Transactions internes : où beneficiaireNom = proAccountId
     const txInternes = await FamilyFundTransaction.findAll({
       where: { beneficiaireNom: proAccount.id, statut: 'confirme' },
@@ -226,7 +240,10 @@ router.get('/mes-transactions', authenticate, async (req, res) => {
       statut:    t.statut,
       fedapayRef: t.fedapayRef,
       createdAt: t.created_at,
-    }));
+    })).concat(fraisEnLigne.map((f) => ({
+      id: f.id, type: 'paiement_interne', montant: Number(f.amount), payeurNom: f.payeur || null,
+      description: f.type_frais || 'Frais payé en ligne', statut: 'confirme', fedapayRef: f.tx_ref, createdAt: f.updated_at,
+    }))).sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt)).slice(0, 30);
 
     res.json({ success: true, transactions });
   } catch (err) {

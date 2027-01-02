@@ -517,7 +517,7 @@ const en: Record<string, string> = {
   "PDF trop lourd (25 Mo maximum).": "PDF too large (25 MB maximum).",
   "PNG, JPG ou SVG · appliqué partout dans votre gestion": "PNG, JPG or SVG · used everywhere in your management app",
   "Paiement enregistré": "Payment recorded",
-  "Paiement non confirmé. Réessayez si besoin.": "Payment not confirmed. Try again if needed.",
+  "Paiement pas encore confirmé. Ne payez pas une deuxième fois : rouvrez cette page dans 5 minutes pour voir si le frais est payé.": "Payment not confirmed yet. Do not pay a second time: reopen this page in 5 minutes to see if the fee is paid.",
   "Paiement refusé ou annulé. Vous pouvez réessayer.": "Payment declined or cancelled. You can try again.",
   "Paiement réussi !": "Payment successful!",
   "Paramètres": "Settings",

@@ -28,7 +28,7 @@ const ar: Record<string, string> = {
   "Confirmez le paiement sur votre téléphone...": "أكّد الدفع على هاتفك...",
   "Paiement réussi !": "تم الدفع بنجاح!",
   "Paiement refusé ou annulé. Vous pouvez réessayer.": "تم رفض الدفع أو إلغاؤه. يمكنك المحاولة مرة أخرى.",
-  "Paiement non confirmé. Réessayez si besoin.": "لم يتم تأكيد الدفع. أعد المحاولة إذا لزم الأمر.",
+  "Paiement pas encore confirmé. Ne payez pas une deuxième fois : rouvrez cette page dans 5 minutes pour voir si le frais est payé.": "لم يتم تأكيد الدفع بعد. لا تدفع مرة ثانية: أعد فتح هذه الصفحة بعد 5 دقائق لمعرفة ما إذا تم دفع الرسوم.",
   "Erreur de connexion": "خطأ في الاتصال",
   "Aucun bulletin publié pour le moment": "لم يُنشر أي كشف نقاط حتى الآن",
   "📚 Bibliothèque": "📚 المكتبة",

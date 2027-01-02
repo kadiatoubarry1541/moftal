@@ -13,6 +13,7 @@ import { FamilyTree } from '../models/additional.js';
 import { addUserToFamilyTree, addDeceasedToFamilyTree, defuntDejaDeclare } from './familyTree.js';
 import { normalizeNumeroH, prefixeNumeroH, avecNumeroHLibre, prochainNumeroH } from '../utils/numeroH.js';
 import { supprimerCompte, soldeMoftalPay } from '../services/suppressionCompte.js';
+import { commandesNonTerminees } from '../utils/paiementsPro.js';
 import ActivityGroup from '../models/ActivityGroup.js';
 import { config } from '../../config.js';
 import upload from '../middleware/upload.js';
@@ -1770,6 +1771,9 @@ router.delete('/account', authenticate, async (req, res) => {
       });
     }
 
+    if (await commandesNonTerminees({ numeroH: user.numeroH })) {
+      return res.status(409).json({ success: false, message: 'Vous avez une commande payée pas encore terminée : attendez sa fin avant de supprimer votre compte.' });
+    }
     // Argent encore sur Moftal Pay : à retirer avant (sinon il serait perdu)
     const solde = await soldeMoftalPay(user.numeroH);
     if (solde > 0) {
