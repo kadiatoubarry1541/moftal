@@ -601,7 +601,12 @@ function findBestAnswer(question: string) {
   return null;
 }
 
-const chargerGuide = () => import('../i18n/longs/guide');
+const chargerGuide = {
+  en: () => import('textes:guide/en'),
+  ar: () => import('textes:guide/ar'),
+  man: () => import('textes:guide/man'),
+  pul: () => import('textes:guide/pul'),
+};
 
 /** Question posée en anglais, arabe, mandingue ou pular : cherchée dans les réponses traduites. */
 function chercherTraduit(question: string, trGuide: (fr: string) => string) {

@@ -139,4 +139,32 @@ test('rendez-vous, commandes et avis', { skip: !process.env.TEST_DB && 'TEST_DB 
     assert.equal((await appel(client, 'DELETE', `/avis/${injure}`)).code, 404);
     assert.equal((await appel(client, 'POST', '/avis', { source: 'commande', sourceId: un, note: 1 })).code, 409, 'un avis retiré ne se republie pas');
   });
+
+  await t.test('école : rendez-vous lus dans la gestion ; patient et parent peuvent donner un avis', async () => {
+    for (const [c, type] of [['ECOLE', 'school'], ['CLINIQUE', 'clinic']]) {
+      await sequelize.query(`INSERT INTO management_tenants (tenant_code, type, name, owner_numero_h) VALUES ('TEST-VG-${c}', '${type}', 'TEST', 'TEST-VG-PRO')`);
+    }
+    const ecole = await compte('school', 'TEST-VG-ECOLE');
+    await compte('clinic', 'TEST-VG-CLINIQUE');
+    const a = await reserver(ecole, jour(5), '09:00');
+    assert.deepEqual((await appel(pro, 'GET', '/rdv/gestion/TEST-VG-ECOLE')).rendezVous, [], 'rien avant la réponse');
+    await appel(pro, 'POST', `/rdv/accept/${a}`, {});
+    const lus = (await appel(pro, 'GET', '/rdv/gestion/TEST-VG-ECOLE')).rendezVous;
+    assert.deepEqual(lus.map((r) => [r.patientName, r.appointmentTime, r.service]), [['Awa Test', '09:00', 'Tresses']]);
+    assert.equal((await appel(autre, 'GET', '/rdv/gestion/TEST-VG-ECOLE')).code, 403);
+
+    const [p] = await sql("INSERT INTO clinic_patients (tenant_code, nom, prenom, numero_h) VALUES ('TEST-VG-CLINIQUE', 'Test', 'Awa', 'TEST-VG-CLIENT') RETURNING id");
+    const [e] = await sql("INSERT INTO school_students (tenant_code, nom, prenom, parent_numero_h) VALUES ('TEST-VG-ECOLE', 'Test', 'Petit', 'TEST-VG-CLIENT') RETURNING id");
+    await sequelize.query("INSERT INTO school_members (tenant_code, numero_h, role, is_active) VALUES ('TEST-VG-ECOLE', 'TEST-VG-CLIENT', 'parent', true)");
+    assert.equal((await appel(client, 'POST', '/avis', { source: 'patient', sourceId: p.id, note: 5 })).code, 409, 'jamais venue');
+    await sequelize.query("INSERT INTO clinic_appointments_mgmt (tenant_code, patient_id, date_rdv, statut) VALUES ('TEST-VG-CLINIQUE', :id, CURRENT_DATE, 'confirmed')", { replacements: { id: p.id } });
+    for (const [source, sourceId, code] of [['patient', p.id, 'CLINIQUE'], ['eleve', e.id, 'ECOLE']]) {
+      assert.equal((await appel(autre, 'POST', '/avis', { source, sourceId, note: 1 })).code, 404, 'pas une inconnue');
+      const ok = await appel(client, 'POST', '/avis', { source, sourceId, note: 4 });
+      assert.ok(ok.success, ok.message);
+      assert.equal((await appel(client, 'GET', `/avis/site/TEST-VG-${code}`)).total, 1);
+    }
+    await sequelize.query('DELETE FROM clinic_appointments_mgmt WHERE patient_id = :id', { replacements: { id: p.id } });
+    await sequelize.query("DELETE FROM clinic_patients WHERE tenant_code = 'TEST-VG-CLINIQUE'"); await sequelize.query("DELETE FROM school_students WHERE tenant_code = 'TEST-VG-ECOLE'"); await sequelize.query("DELETE FROM school_members WHERE tenant_code = 'TEST-VG-ECOLE'");
+  });
 });

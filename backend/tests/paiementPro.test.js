@@ -16,7 +16,7 @@ test('payer un établissement depuis son site', { skip: !process.env.TEST_DB && 
   const { sequelize } = await import('../src/config/database.js');
   const M = async (n) => (await import(`../src/models/${n}.js`)).default;
   const [User, Compte, Wallet, Payment, Rdv] = await Promise.all(['User', 'ProfessionalAccount', 'ProfessionalWallet', 'Payment', 'Appointment'].map(M));
-  for (const m of [User, Compte, Wallet, Payment, Rdv, await M('Notification'), await M('ExchangeProduct')]) await m.sync();
+  for (const m of [User, Compte, Wallet, Payment, Rdv, await M('Supplier'), await M('Notification'), await M('ExchangeProduct')]) await m.sync();
   const { initAllTables, creerTablesManquantesSecondaires } = await import('../src/db/miseAJourBase.js');
   await creerTablesManquantesSecondaires();
   await initAllTables();
@@ -327,4 +327,19 @@ test('payer un établissement depuis son site', { skip: !process.env.TEST_DB && 
   moi = chef; assert.equal((await a2('/')).annonces.find((x) => x.id === ida).reponses[0].texte, 'Bien reçu');
   await sequelize.query("DELETE FROM annonces_pro WHERE titre = 'Test PP'");
   await Compte.destroy({ where: { ownerNumeroH: 'TEST-PP-PRO2' } });
+
+  // Le dernier article payé par deux clients au même instant : le pro et l'admin sont prévenus,
+  // et un troisième client ne peut plus payer
+  await sequelize.query('UPDATE commerce_products SET stock = 1 WHERE id = :id', { replacements: { id: riz.id } });
+  moi = client;
+  const derniers = [];
+  for (let n = 0; n < 3; n++) derniers.push((await appel('COM', { ...tel, articles: [{ id: riz.id, quantite: 1 }] })).id);
+  const payes = [await payer(derniers[0], 'TEST-PP-D1'), await payer(derniers[1], 'TEST-PP-D2')];
+  for (const p of payes) await paiements.debloquerPaiement(p);
+  assert.match((await paiements.computeAmountForPurpose('paiement_pro', derniers[2], moi)).error || '', /il n'en reste plus/);
+  const manques = (await sequelize.query('SELECT articles FROM paiements_pro WHERE id IN (:ids)', { replacements: { ids: derniers }, type: sequelize.QueryTypes.SELECT })).map((x) => x.articles[0].manque || 0);
+  assert.deepEqual(manques.sort(), [0, 0, 1]);
+  let alerte;
+  for (let n = 0; n < 30 && !alerte; n++) { await new Promise((r) => setTimeout(r, 100)); [alerte] = await sequelize.query("SELECT message FROM notifications WHERE recipient_numero_h = 'TEST-PP-PRO' AND message LIKE '%dans votre stock%'", { type: sequelize.QueryTypes.SELECT }); }
+  assert.match(alerte?.message || '', /il manque 1 × Riz/);
 });

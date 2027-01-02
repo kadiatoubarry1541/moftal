@@ -7,8 +7,10 @@ test('rendez-vous : contacts du pro seulement après acceptation', { skip: !proc
   const client = { numeroH: 'TEST-RDV-CLIENT', prenom: 'Awa', nomFamille: 'Test', role: 'user' };
   const pro = { numeroH: 'TEST-RDV-PRO', role: 'user' };
   let moi = client;
-  mock.module(new URL('../src/middleware/auth.js', import.meta.url).href, {
-    namedExports: { authenticate: (req, _res, next) => { req.user = moi; req.userId = moi.numeroH; next(); } },
+  const auth = new URL('../src/middleware/auth.js', import.meta.url).href;
+  const vraieAuth = await import(auth);
+  mock.module(auth, {
+    namedExports: { ...vraieAuth, authenticate: (req, _res, next) => { req.user = moi; req.userId = moi.numeroH; next(); } },
   });
   mock.module(new URL('../src/services/emailService.js', import.meta.url).href, {
     namedExports: { sendAppointmentAcceptedEmail: async () => {}, sendAppointmentRejectedEmail: async () => {} },

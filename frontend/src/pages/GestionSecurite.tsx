@@ -1,4 +1,5 @@
-﻿import { trHors, localeDate } from "../i18n/traduction";
+import RendezVousMoftal from "../components/RendezVousMoftal";
+import { trHors, localeDate } from "../i18n/traduction";
 import { useState, useEffect } from "react";
 import { useTraduction } from "../i18n/traduction";
 import AccesRefuseGestion from "../components/AccesRefuseGestion";
@@ -199,6 +200,7 @@ export default function GestionSecurite() {
       {tab === "dashboard" && !dash && dashError && (
         <div style={{ background: "#fff1f2", border: "1px solid #fecdd3", color: "#be123c", borderRadius: 10, padding: "14px 16px", fontSize: 13, fontWeight: 600 }}>{dashError}</div>
       )}
+          {tab === "dashboard" && tenantCode && <RendezVousMoftal tenantCode={tenantCode} couleur={SLATE} />}
       {tab === "dashboard" && dash && (
         <div style={{ animation: "fadeIn 0.2s ease" }}>
           <BoutonRapport base={`/api/security-mgmt/${tenantCode}`} etablissement={tenant || undefined} couleur={SLATE} rapport={false} />

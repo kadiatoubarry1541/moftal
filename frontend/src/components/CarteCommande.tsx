@@ -16,7 +16,7 @@ export default function CarteCommande({ c, titre, children }: { c: CommandePayee
         <span style={{ background: s.fond, color: s.couleur, borderRadius: 20, padding: "3px 10px", fontWeight: 700 }}>{tr(s.texte)}</span>
       </div>
       <div style={{ fontSize: 14, color: "#334155", overflowWrap: "anywhere", display: "grid", gap: 3 }}>
-        {c.articles.map((a, i) => <div key={i}>{a.quantite} × {a.nom}</div>)}
+        {c.articles.map((a, i) => <div key={i}>{a.quantite} × {a.nom}{!!a.manque && <b style={{ color: "#b91c1c" }}> — ⚠️ {tr("il en manque {n} en stock", { n: a.manque })}</b>}</div>)}
         {!!c.frais_livraison && <div>🛵 {tr("Livraison : {prix}", { prix: gnf(c.frais_livraison) })}</div>}
         {c.motif && <div>{c.motif}</div>}
         {c.raison && <div style={{ color: "#991b1b" }}>{c.raison}</div>}

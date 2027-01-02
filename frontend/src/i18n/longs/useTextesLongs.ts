@@ -1,23 +1,25 @@
 import { useCallback, useEffect, useState } from "react";
 import { useTraduction } from "../traduction";
-import type { Lot } from "../lots/type";
 
-const RANG: Record<string, number> = { en: 0, ar: 1, man: 2, pul: 3 };
+type Textes = Record<string, string>;
+/** Un fichier par langue. */
+export type Chargeurs = Record<string, () => Promise<{ default: Textes }>>;
 
 /**
  * Longs textes d'une seule page (histoires du Récit, réponses du Guide) : leurs traductions
- * ne sont téléchargées qu'à l'ouverture de cette page, et jamais en français.
- * « charger » doit être défini hors du composant.
+ * ne sont téléchargées qu'à l'ouverture de cette page, dans la langue choisie, et jamais en français.
+ * « chargeurs » doit être défini hors du composant.
  */
-export function useTextesLongs(charger: () => Promise<{ default: Lot }>, actif = true) {
+export function useTextesLongs(chargeurs: Chargeurs, actif = true) {
   const { tr, lang } = useTraduction();
-  const [textes, setTextes] = useState<Lot | null>(null);
+  const [textes, setTextes] = useState<{ lang: string; dico: Textes } | null>(null);
+  const pret = textes?.lang === lang;
   useEffect(() => {
-    if (!actif || lang === "fr" || textes) return;
+    if (!actif || pret || !chargeurs[lang]) return;
     let fini = false;
     // Sans réseau : le français reste affiché
-    charger().then((m) => { if (!fini) setTextes(m.default); }).catch(() => {});
+    chargeurs[lang]().then((m) => { if (!fini) setTextes({ lang, dico: m.default }); }).catch(() => {});
     return () => { fini = true; };
-  }, [actif, lang, textes, charger]);
-  return useCallback((fr: string) => textes?.[fr]?.[RANG[lang]] || tr(fr), [textes, lang, tr]);
+  }, [actif, lang, pret, chargeurs]);
+  return useCallback((fr: string) => (pret && textes?.dico[fr]) || tr(fr), [textes, pret, tr]);
 }

@@ -3,6 +3,7 @@ import { useTraduction } from "../i18n/traduction";
 import { useState, useEffect, useRef, useCallback } from 'react'
 import { createPortal } from 'react-dom'
 import type { Socket } from 'socket.io-client'
+import { relayerVoix } from '../utils/voixRelais'
 import { appelEnCours } from '../utils/appelEnCours'
 
 interface CallModalProps {
@@ -32,6 +33,9 @@ async function serveursAppel(socket: Socket): Promise<RTCIceServer[]> {
   }
 }
 
+// Sans connexion directe après ce délai (appel décroché), la voix passe par Moftal
+const DELAI_SECOURS_MS = 9000
+
 type CallState = 'calling' | 'receiving' | 'connected' | 'ended'
 
 export default function CallModal({ socket, currentUser, outgoingCall, incomingCall, adressesRecues, onClose }: CallModalProps) {
@@ -54,10 +58,20 @@ export default function CallModal({ socket, currentUser, outgoingCall, incomingC
   const pcRef = useRef<RTCPeerConnection | null>(null)
   const localStreamRef = useRef<MediaStream | null>(null)
   const durationRef = useRef<ReturnType<typeof setInterval> | null>(null)
+  const [parMoftal, setParMoftal] = useState(false) // voix relayée par le serveur
+  const arreterRelaisRef = useRef<(() => void) | null>(null)
+  const secoursRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   const remoteNameRef = useRef(outgoingCall?.toName || incomingCall?.callerName || 'Correspondant')
+
+  const arreterSecours = useCallback(() => {
+    if (secoursRef.current) clearTimeout(secoursRef.current)
+    arreterRelaisRef.current?.()
+    arreterRelaisRef.current = null
+  }, [])
 
   const endCall = useCallback((notify = true) => {
     if (durationRef.current) clearInterval(durationRef.current)
+    arreterSecours()
 
     if (notify) {
       const targetId = outgoingCall?.to || incomingCall?.from
@@ -70,7 +84,37 @@ export default function CallModal({ socket, currentUser, outgoingCall, incomingC
     localStreamRef.current = null
     setCallState('ended')
     setTimeout(onClose, 1000)
-  }, [socket, outgoingCall, incomingCall, onClose])
+  }, [socket, outgoingCall, incomingCall, onClose, arreterSecours])
+
+  const communicationEtablie = useCallback(() => {
+    setCallState('connected')
+    if (durationRef.current) clearInterval(durationRef.current)
+    durationRef.current = setInterval(() => setDuration(d => d + 1), 1000)
+  }, [])
+
+  // Les deux téléphones ne se joignent pas directement : la voix passe par Moftal.
+  // `prevenir` : l'autre téléphone passe en secours au même moment.
+  const passerParMoftal = useCallback((prevenir: boolean) => {
+    const to = outgoingCall?.to || incomingCall?.from
+    const micro = localStreamRef.current
+    if (!to || !micro || arreterRelaisRef.current) return
+    if (secoursRef.current) clearTimeout(secoursRef.current)
+    if (pcRef.current) { pcRef.current.onconnectionstatechange = null; pcRef.current.close(); pcRef.current = null }
+    micro.getVideoTracks().forEach(t => t.stop())
+    try {
+      arreterRelaisRef.current = relayerVoix(socket, to, micro)
+    } catch { endCall(true); return }
+    if (prevenir) socket.emit('voix-relais', { to })
+    setParMoftal(true)
+    communicationEtablie()
+  }, [socket, outgoingCall, incomingCall, endCall, communicationEtablie])
+
+  const lancerSecours = useCallback(() => {
+    if (secoursRef.current) clearTimeout(secoursRef.current)
+    secoursRef.current = setTimeout(() => {
+      if (pcRef.current && pcRef.current.connectionState !== 'connected') passerParMoftal(true)
+    }, DELAI_SECOURS_MS)
+  }, [passerParMoftal])
 
   // Rattache le son et l'image aux éléments de la page : ils n'y sont pas encore
   // quand le micro / la caméra démarre, d'où l'appel à chaque changement d'état.
@@ -122,18 +166,17 @@ export default function CallModal({ socket, currentUser, outgoingCall, incomingC
 
     pc.onconnectionstatechange = () => {
       if (pc.connectionState === 'connected') {
-        setCallState('connected')
-        if (durationRef.current) clearInterval(durationRef.current)
-        durationRef.current = setInterval(() => setDuration(d => d + 1), 1000)
+        if (secoursRef.current) clearTimeout(secoursRef.current)
+        communicationEtablie()
       }
       // « disconnected » = coupure passagère du réseau : l'appel reprend souvent seul
       if (pc.connectionState === 'failed') {
-        endCall(false)
+        passerParMoftal(true)
       }
     }
 
     return pc
-  }, [callType, socket, outgoingCall, incomingCall, endCall, rattacherFlux])
+  }, [callType, socket, outgoingCall, incomingCall, passerParMoftal, communicationEtablie, rattacherFlux])
 
   // ── Appel sortant ──────────────────────────────────────────────────────────
   useEffect(() => {
@@ -173,10 +216,11 @@ export default function CallModal({ socket, currentUser, outgoingCall, incomingC
       const answer = await pc.createAnswer()
       await pc.setLocalDescription(answer)
       socket.emit('call-answer', { to: incomingCall.from, answer })
+      lancerSecours()
     } catch {
       endCall(true) // micro refusé… : l'autre personne ne sonne pas dans le vide
     }
-  }, [incomingCall, setupPeerConnection, socket, endCall, viderIceEnAttente])
+  }, [incomingCall, setupPeerConnection, socket, endCall, viderIceEnAttente, lancerSecours])
 
   // ── Refuser l'appel entrant ────────────────────────────────────────────────
   const rejectCall = useCallback(() => {
@@ -190,6 +234,7 @@ export default function CallModal({ socket, currentUser, outgoingCall, incomingC
       if (pcRef.current) {
         await pcRef.current.setRemoteDescription(new RTCSessionDescription(answer))
         await viderIceEnAttente()
+        lancerSecours()
       }
     }
 
@@ -203,20 +248,23 @@ export default function CallModal({ socket, currentUser, outgoingCall, incomingC
     }
 
     const handleEnd = () => endCall(false)
+    const handleRelais = () => passerParMoftal(false)
     const handleRejected = () => endCall(false)
 
     socket.on('call-answered', handleAnswer)
     socket.on('ice-candidate', handleIce)
     socket.on('call-ended', handleEnd)
+    socket.on('voix-relais', handleRelais)
     socket.on('call-rejected', handleRejected)
 
     return () => {
       socket.off('call-answered', handleAnswer)
       socket.off('ice-candidate', handleIce)
       socket.off('call-ended', handleEnd)
+      socket.off('voix-relais', handleRelais)
       socket.off('call-rejected', handleRejected)
     }
-  }, [socket, endCall, viderIceEnAttente])
+  }, [socket, endCall, viderIceEnAttente, lancerSecours, passerParMoftal])
 
   // Personne ne décroche : l'appel s'arrête seul après une minute (le temps d'ouvrir
   // Moftal depuis la notification)
@@ -232,10 +280,11 @@ export default function CallModal({ socket, currentUser, outgoingCall, incomingC
     return () => {
       appelEnCours.ouvert = false
       if (durationRef.current) clearInterval(durationRef.current)
+      arreterSecours()
       localStreamRef.current?.getTracks().forEach(t => t.stop())
       pcRef.current?.close()
     }
-  }, [])
+  }, [arreterSecours])
 
   const toggleMute = () => {
     const audio = localStreamRef.current?.getAudioTracks()[0]
@@ -270,17 +319,20 @@ export default function CallModal({ socket, currentUser, outgoingCall, incomingC
           <p className="text-white text-xl font-bold">{remoteName}</p>
           <p className="text-gray-400 text-sm mt-1">
             {callState === 'calling' && (enCommunication ? tr("Connexion...") : tr("Appel en cours..."))}
-            {callState === 'receiving' && 'Appel entrant'}
+            {callState === 'receiving' && tr('Appel entrant')}
             {callState === 'connected' && formatDuration(duration)}
             {callState === 'ended' && trHors('Appel terminé')}
           </p>
+          {parMoftal && callType === 'video' && callState === 'connected' && (
+            <p className="text-amber-300 text-sm mt-2">{tr("Le réseau ne permet pas la vidéo : vous continuez avec la voix.")}</p>
+          )}
         </div>
 
         {/* Son de l'autre personne (appel audio ; en vidéo, il est dans la vidéo) */}
         {callType === 'audio' && <audio ref={remoteAudioRef} autoPlay />}
 
         {/* Vidéo (si appel vidéo) */}
-        {callType === 'video' && callState === 'connected' && (
+        {callType === 'video' && callState === 'connected' && !parMoftal && (
           <div className="relative bg-black" style={{ height: '200px' }}>
             <video ref={remoteVideoRef} autoPlay playsInline className="w-full h-full object-cover" />
             <video ref={localVideoRef} autoPlay playsInline muted
@@ -313,7 +365,7 @@ export default function CallModal({ socket, currentUser, outgoingCall, incomingC
                 {isMuted ? '🔇' : '🎤'}
               </button>
 
-              {callType === 'video' && (
+              {callType === 'video' && !parMoftal && (
                 <button aria-label={isVideoOff ? tr("Remettre la caméra") : tr("Couper la caméra")} onClick={toggleVideo}
                   className={`w-12 h-12 rounded-full flex items-center justify-center text-xl transition-all ${isVideoOff ? 'bg-red-500' : 'bg-gray-700 hover:bg-gray-600'}`}>
                   {isVideoOff ? '📷' : '📹'}

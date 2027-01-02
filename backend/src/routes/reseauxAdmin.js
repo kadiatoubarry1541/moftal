@@ -1,4 +1,5 @@
-// Admin → Réseaux : valider, refuser ou retirer un imam ou un professionnel.
+// Admin → Imams : valider, refuser ou retirer un imam. Les autres professionnels ont
+// « Mes confrères » (routes/confreres.js) : leur compte approuvé suffit.
 import express from 'express';
 import { sequelize } from '../config/database.js';
 import { authenticate, requireAdmin } from '../middleware/auth.js';
@@ -12,7 +13,7 @@ router.use(authenticate, requireAdmin);
 // Fixés dans le code : jamais choisis par la personne qui appelle
 const SOURCES = {
   imam: { table: 'imam_network_profiles', nom: 'nom_mosquee', type: "'imam'" },
-  pro: { table: 'pro_network_profiles', nom: 'nom_structure', type: 'p.pro_type' },
+  pro: { table: 'pro_network_profiles', nom: 'nom_structure', type: 'p.pro_type', filtre: "AND p.pro_type = 'imam'" },
 };
 
 router.get('/', async (req, res) => {
@@ -22,7 +23,7 @@ router.get('/', async (req, res) => {
       `SELECT p.id, p.numero_h, ${s.type} AS type, p.${s.nom} AS nom, p.adresse, p.quartier, p.ville, p.pays, p.bio, p.statut, p.motif, p.created_at,
               TRIM(CONCAT(u.prenom, ' ', u.nom_famille)) AS personne, u.photo, u.tel1 AS telephone
          FROM ${s.table} p LEFT JOIN users u ON u.numero_h = p.numero_h
-        WHERE p.is_active = true ORDER BY p.created_at DESC`);
+        WHERE p.is_active = true ${s.filtre || ''} ORDER BY p.created_at DESC`);
     inscriptions.push(...lignes.map((l) => ({ ...l, source })));
   }
   for (const i of inscriptions) {
@@ -42,7 +43,7 @@ router.put('/:source/:id', async (req, res) => {
     // Une seule décision à la fois : deux accords simultanés ne dépassent jamais la limite
     await sequelize.query("SELECT pg_advisory_xact_lock(hashtext('validation_reseaux'))", { transaction });
     const [[p]] = await sequelize.query(
-      `SELECT p.numero_h, ${s.type} AS type, p.${s.nom} AS nom, p.quartier, p.ville, p.pays FROM ${s.table} p WHERE p.id = :id AND p.is_active = true`,
+      `SELECT p.numero_h, ${s.type} AS type, p.${s.nom} AS nom, p.quartier, p.ville, p.pays FROM ${s.table} p WHERE p.id = :id AND p.is_active = true ${s.filtre || ''}`,
       { replacements: { id: req.params.id }, transaction });
     if (!p) return { code: 404, message: 'Inscription introuvable.' };
     if (ok && p.type === 'imam' && exception !== true) {

@@ -12,7 +12,6 @@ import { getPhotoUrl } from "../utils/auth";
 import { useTraduction } from "../i18n/traduction";
 import { useEnteteEtablissement } from "../utils/entetePage";
 import type { EtablissementPublic, DonneesVitrine, TarifEcole, EnseignantVitrine, ClasseVitrine } from "../types/vitrine";
-import type { AvisEnseignement } from "../types/enseignement";
 import BoutonRetour from "../components/BoutonRetour";
 
 const API = (config.API_BASE_URL || "http://localhost:7777/api").replace(/\/api\/?$/, "");
@@ -47,8 +46,6 @@ export default function EcoleVitrine() {
   const [data, setData]     = useState<DonneesVitrine<{ staff: EnseignantVitrine[]; classrooms: ClasseVitrine[]; feeTypes: TarifEcole[]; matieres: string[] }> | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError]   = useState<string | null>(null);
-  const [reviews, setReviews] = useState<AvisEnseignement[]>([]);
-  const [reviewStats, setReviewStats] = useState<{ moyenne: number; total: number }>({ moyenne: 0, total: 0 });
   const [enrollForm, setEnrollForm] = useState({ nom_enfant: "", date_naissance: "", niveau_souhaite: "", nom_parent: "", telephone_parent: "" });
   const [enrollSending, setEnrollSending] = useState(false);
   const [enrollSent, setEnrollSent] = useState(false);
@@ -60,12 +57,10 @@ export default function EcoleVitrine() {
     Promise.all([
       fetch(`${API}/api/pro-public/school/${code}`).then(r => r.json()),
       fetch(`${API}/api/pro-public/school/${code}/data`).then(r => r.json()),
-      fetch(`${API}/api/pro-public/school/${code}/reviews`).then(r => r.json()),
-    ]).then(([t, d, rv]) => {
+    ]).then(([t, d]) => {
       if (t.success) setSchool(t.tenant);
       else setError(trHors(t.message || "École introuvable"));
       if (d.success) setData(d);
-      if (rv.success) { setReviews(rv.reviews); setReviewStats({ moyenne: rv.moyenne, total: rv.total }); }
     }).catch(() => setError(trHors("Impossible de charger l'école.")))
       .finally(() => setLoading(false));
   }, [tenantCode]);
@@ -210,9 +205,7 @@ export default function EcoleVitrine() {
             { icon: "👨‍🏫", val: `${stats.staff || 0}`, label: tr("Enseignants qualifiés") },
             { icon: "👨‍🎓", val: `${stats.students || 0}`, label: tr("Élèves inscrits") },
             { icon: "🏫", val: `${stats.classes || 0}`, label: tr("Classes") },
-            reviewStats.total > 0
-              ? { icon: "🌟", val: `${reviewStats.moyenne}/5`, label: tr("{n} avis parents", { n: reviewStats.total }) }
-              : { icon: "📚", val: `${stats.niveaux || 0}`, label: tr("Niveaux proposés") },
+            { icon: "📚", val: `${stats.niveaux || 0}`, label: tr("Niveaux proposés") },
           ].filter(s => String(s.val) !== "0").map((s, i) => (
             <div key={i} style={{ flex: "1 1 140px", maxWidth: 260, boxSizing: "border-box", background: "white", borderRadius: 14, padding: "20px 16px", textAlign: "center", boxShadow: "0 8px 32px rgba(0,0,0,0.1)", border: "1px solid #f1f5f9" }}>
               <div style={{ fontSize: 32, marginBottom: 8 }}>{s.icon}</div>
@@ -318,27 +311,6 @@ export default function EcoleVitrine() {
                   <div style={{ fontSize: 16, fontWeight: 800, color: GREEN }}>
                     {(+f.min_montant).toLocaleString(locale)}{f.max_montant !== f.min_montant ? ` - ${(+f.max_montant).toLocaleString(locale)}` : ""} {tr("GNF")}
                   </div>
-                </div>
-              ))}
-            </div>
-          </div>
-        </section>
-      )}
-
-      {/* AVIS PARENTS/ÉLÈVES */}
-      {reviews.length > 0 && (
-        <section style={{ background: "white", padding: "60px 20px" }}>
-          <div style={{ maxWidth: 1000, margin: "0 auto" }}>
-            <div style={{ textAlign: "center", marginBottom: 40 }}>
-              <h2 style={{ fontSize: 30, fontWeight: 800, color: "#0f172a", marginBottom: 8 }}>{tr("Avis de nos parents")}</h2>
-              <p style={{ color: "#64748b", fontSize: 15 }}>{tr("Note moyenne : {moyenne}/5 sur {total} avis", { moyenne: reviewStats.moyenne, total: reviewStats.total })}</p>
-            </div>
-            <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 20 }} className="staff-g">
-              {reviews.slice(0, 6).map((r, i) => (
-                <div key={i} style={{ background: "#f8fafc", borderRadius: 16, padding: "22px 20px", border: "1px solid #e2e8f0" }}>
-                  <div style={{ color: "#f59e0b", fontSize: 15, marginBottom: 8 }}>{"★".repeat(r.note)}{"☆".repeat(5 - r.note)}</div>
-                  {r.commentaire && <p style={{ fontSize: 13, color: "#475569", lineHeight: 1.6, margin: "0 0 10px" }}>{r.commentaire}</p>}
-                  <div style={{ fontSize: 12, fontWeight: 700, color: "#0f172a" }}>{r.nom_auteur || tr("Parent")}</div>
                 </div>
               ))}
             </div>

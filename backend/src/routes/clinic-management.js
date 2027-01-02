@@ -1057,49 +1057,6 @@ router.put('/:tenantCode/admissions/:id/discharge', authenticate, verifyTenant, 
   } catch (e) { res.status(500).json({ success: false, message: e.message }); }
 });
 
-// ─── AVIS PATIENTS ──────────────────────────────────────────────────────────
-
-export async function ensureReviewsTable() {
-  return uneSeuleFois('clinic-management:ensureReviewsTable', async () => {
-  await sequelize.query(`
-    CREATE TABLE IF NOT EXISTS clinic_reviews (
-      id SERIAL PRIMARY KEY,
-      tenant_code VARCHAR(50) NOT NULL,
-      nom_patient VARCHAR(150),
-      numero_h VARCHAR(50),
-      note INTEGER NOT NULL,
-      commentaire TEXT,
-      statut VARCHAR(20) DEFAULT 'en_attente',
-      created_at TIMESTAMPTZ DEFAULT NOW()
-    )
-  `);
-  });
-}
-
-router.get('/:tenantCode/reviews', authenticate, verifyTenant, async (req, res) => {
-  try {
-    await ensureReviewsTable();
-    const rows = await sequelize.query(`SELECT * FROM clinic_reviews WHERE tenant_code=:code ORDER BY created_at DESC`, { replacements: { code: req.params.tenantCode }, type: sequelize.QueryTypes.SELECT });
-    res.json({ success: true, reviews: rows });
-  } catch (e) { res.status(500).json({ success: false, message: e.message }); }
-});
-
-router.put('/:tenantCode/reviews/:id', authenticate, verifyTenant, async (req, res) => {
-  try {
-    await ensureReviewsTable();
-    const { statut } = req.body; // 'approuve' | 'rejete'
-    await sequelize.query(`UPDATE clinic_reviews SET statut=:statut WHERE id=:id AND tenant_code=:code`, { replacements: { statut, id: req.params.id, code: req.params.tenantCode } });
-    res.json({ success: true });
-  } catch (e) { res.status(500).json({ success: false, message: e.message }); }
-});
-
-router.delete('/:tenantCode/reviews/:id', authenticate, verifyTenant, async (req, res) => {
-  try {
-    await sequelize.query(`DELETE FROM clinic_reviews WHERE id=:id AND tenant_code=:code`, { replacements: { id: req.params.id, code: req.params.tenantCode } });
-    res.json({ success: true });
-  } catch (e) { res.status(500).json({ success: false, message: e.message }); }
-});
-
 // ─── DEMANDES DE RDV EN LIGNE (vitrine publique, visiteurs non-patients) ────
 
 export async function ensureAppointmentRequestsTable() {

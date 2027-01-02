@@ -1,4 +1,5 @@
-﻿import { useState, useEffect, useCallback } from "react";
+import RendezVousMoftal from "../components/RendezVousMoftal";
+import { useState, useEffect, useCallback } from "react";
 import { trHors, useTraduction, localeDate } from "../i18n/traduction";
 import AccesRefuseGestion from "../components/AccesRefuseGestion";
 import { useParams, useNavigate } from "react-router-dom";
@@ -1176,6 +1177,7 @@ export default function GestionMairie() {
 
         {/* Page content */}
         <main style={{ flex: 1, padding: "28px 24px", maxWidth: 960, width: "100%" }}>
+          {section === "dashboard" && tenantCode && <RendezVousMoftal tenantCode={tenantCode} couleur={BLUE} />}
           {section === "dashboard"      && renderDashboard()}
           {section === "mariages"       && renderMariages()}
           {section === "naissances"     && renderNaissances()}

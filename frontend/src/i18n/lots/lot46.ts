@@ -3,9 +3,9 @@ import type { Lot } from "./type";
 // Avis vérifiés, arrivée automatique dans la gestion, pages reliées
 const lot: Lot = {
   "Achat vérifié": ["Verified purchase", "عملية شراء موثقة", "Sanni sɛgɛsɛgɛnɛn", "Soodugol ndaartaangol"],
-  "Rendez-vous vérifié": ["Verified appointment", "موعد موثق", "Kumabɛn sɛgɛsɛgɛnɛn", "Jamaa ndaartaaɗo"],
+  "Rendez-vous vérifié": ["Verified appointment", "موعد موثق", "Kunbɛn sɛgɛsɛgɛnɛn", "Hawritirde ndaartaaɗo"],
   "Avis vérifiés": ["Verified reviews", "آراء موثقة", "Hakilina sɛgɛsɛgɛnɛnnu", "Miijooji ndaartaaɗi"],
-  "{n} avis de vrais clients": ["{n} reviews from real customers", "{n} آراء من زبائن حقيقيين", "Kiliyan yɛrɛlu ka hakilina {n}", "Miijooji {n} immorde e kiliyanɓe goonga"],
+  "{n} avis de vrais clients": ["{n} reviews from real customers", "{n} آراء من زبائن حقيقيين", "Kiliyan yɛrɛlu ka hakilina {n}", "Miijooji {n} immorde e kiliyanaaɓe goonga"],
   "Votre avis": ["Your review", "رأيك", "I ka hakilina", "Miijo maa"],
   "Donner mon avis": ["Leave a review", "أعطِ رأيك", "Ka n ka hakilina di", "Rokku miijo am"],
   "Publier mon avis": ["Publish my review", "نشر رأيي", "Ka n ka hakilina bɔ", "Saaktu miijo am"],
@@ -19,10 +19,10 @@ const lot: Lot = {
   "N'écrivez pas de numéro ni d'e-mail dans votre avis : il est public.": ["Do not write a phone number or email in your review: it is public.", "لا تكتب رقمًا أو بريدًا إلكترونيًا في رأيك: فهو علني.", "Kana nimɔrɔ wala e-mail sɛbɛ i ka hakilina kɔnɔ: bɛɛ d'a ye.", "Wota windu nimero maa e-mail e miijo maa: no feeɲi."],
   "Vous avez déjà donné votre avis.": ["You have already left a review.", "لقد أعطيت رأيك من قبل.", "I y'i ka hakilina di kaban.", "A rokkii miijo maa ko ɓooyi."],
   "Vous ne pouvez pas noter votre propre établissement.": ["You cannot rate your own establishment.", "لا يمكنك تقييم مؤسستك.", "I tɛ se k'i yɛrɛ ka baarakɛyɔrɔ jateminɛ.", "A waawataa ɲaawude gollorde maa."],
-  "Vous pourrez donner votre avis après le rendez-vous.": ["You can leave a review after the appointment.", "يمكنك إعطاء رأيك بعد الموعد.", "I di se k'i ka hakilina di kumabɛn kɔfɛ.", "A waaway rokkude miijo maa ɓaawo jamaa on."],
+  "Vous pourrez donner votre avis après le rendez-vous.": ["You can leave a review after the appointment.", "يمكنك إعطاء رأيك بعد الموعد.", "I di se k'i ka hakilina di kunbɛn kɔfɛ.", "A waaway rokkude miijo maa ɓaawo hawritirde nden."],
   "Vous pourrez donner votre avis quand la commande sera livrée.": ["You can leave a review once the order is delivered.", "يمكنك إعطاء رأيك بعد تسليم الطلب.", "I di se k'i ka hakilina di ni komandi sera.", "A waaway rokkude miijo maa si komannde nden yettiima."],
   "Ce vendeur n'a pas de page où publier un avis.": ["This seller has no page to publish a review on.", "ليس لهذا البائع صفحة لنشر رأي.", "Ɲɛ tɛ nin ferekɛla la hakilina bɔyɔrɔ ye.", "Yeeyoowo on alaa hello ka miijo saaktee."],
-  "Rendez-vous introuvable.": ["Appointment not found.", "الموعد غير موجود.", "Kumabɛn ma ye.", "Jamaa on yiitaaka."],
+  "Rendez-vous introuvable.": ["Appointment not found.", "الموعد غير موجود.", "Kunbɛn ma ye.", "Hawritirde nden yiitaaka."],
   "Commande introuvable.": ["Order not found.", "الطلب غير موجود.", "Komandi ma ye.", "Komannde nden yiitaaka."],
   "Avis introuvable.": ["Review not found.", "الرأي غير موجود.", "Hakilina ma ye.", "Miijo ngon yiitaaka."],
   "Avis invalide.": ["Invalid review.", "رأي غير صالح.", "Hakilina tɛ bɛnnɛn ye.", "Miijo ngon moƴƴaa."],
@@ -34,7 +34,7 @@ const lot: Lot = {
   "Faites connaître votre formation aux familles": ["Let families know about your course", "عرّف العائلات بدورتك التكوينية", "I ka karan lase denbayalu ma", "Anndin ɓeynguuji jannde maa"],
   "Guide de l'entrepreneur": ["Entrepreneur's guide", "دليل رائد الأعمال", "Jagokɛla ka bilasirali", "Ardorde julankeejo"],
   "Conseils pour lancer et faire grandir votre activité": ["Advice to start and grow your business", "نصائح لإطلاق نشاطك وتنميته", "Ladilikannu i ka baara damina ni a yiriwali kama", "Wasiyaaji fii fuɗɗugol e mawninde golle maa"],
-  "Réseau des imams": ["Imams' network", "شبكة الأئمة", "Alimamilu ka jɛkulu", "Jokkondiral almameeɓe"],
+  "Réseau des imams": ["Imams' network", "شبكة الأئمة", "Almamilu ka jɛkulu", "Jokkondiral almaameeɓe"],
   "Les mosquées, les fidèles et le message du vendredi": ["Mosques, worshippers and the Friday message", "المساجد والمصلون ورسالة الجمعة", "Misirilu, silamɛlu ani juma cikan", "Julliɗe, juulɓe e nulal jumaare"],
 };
 

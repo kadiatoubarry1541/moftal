@@ -12,6 +12,7 @@ import { refusDateRendezVous } from '../utils/dateRendezVous.js';
 import { positionDe } from '../utils/positionPro.js';
 import { SECTEURS } from '../utils/liensEtablissement.js';
 import { lireReglages, enregistrerReglages, verifierReglages, joursLibres, estLibre, unParUn } from '../utils/creneaux.js';
+import { verifierGestion } from '../middleware/verifierGestion.js';
 import { rendezVousVersGestion, annulerRendezVousGestion } from '../services/versGestion.js';
 
 const router = express.Router();
@@ -84,6 +85,23 @@ router.post('/book', authenticate, async (req, res) => {
     res.status(201).json({ success: true, message: 'Rendez-vous envoyé', appointment });
   } catch (error) {
     console.error('Erreur prise rendez-vous:', error);
+    res.status(500).json({ success: false, message: 'Erreur serveur' });
+  }
+});
+
+// GET /api/appointments/gestion/:tenantCode - Rendez-vous acceptés, affichés dans la gestion
+// des métiers qui n'ont pas leur propre agenda : lus à la source, donc jamais à recopier.
+router.get('/gestion/:tenantCode', authenticate, verifierGestion, async (req, res) => {
+  try {
+    const compte = await ProfessionalAccount.findOne({ where: { tenant_code: req.params.tenantCode, status: 'approved' }, attributes: ['id'] });
+    const rendezVous = compte ? await Appointment.findAll({
+      where: { professionalAccountId: compte.id, status: 'accepted', [Op.or]: [{ appointmentDate: null }, { appointmentDate: { [Op.gte]: new Date().toISOString().slice(0, 10) } }] },
+      attributes: ['id', 'patientName', 'appointmentDate', 'appointmentTime', 'service'],
+      order: [['appointmentDate', 'ASC NULLS LAST'], ['appointmentTime', 'ASC']], limit: 100,
+    }) : [];
+    res.json({ success: true, rendezVous });
+  } catch (error) {
+    console.error('Rendez-vous, gestion :', error);
     res.status(500).json({ success: false, message: 'Erreur serveur' });
   }
 });

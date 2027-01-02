@@ -1,4 +1,4 @@
 import base from "../ar-ecole";
-import { lotsDe } from "../lots";
+import lots from "textes:lots/ar";
 
-export default { ...lotsDe(1), ...base } as Record<string, string>;
+export default { ...lots, ...base } as Record<string, string>;

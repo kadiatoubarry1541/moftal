@@ -1,6 +1,7 @@
 // Avis vérifiés : seul un vrai client peut noter un établissement, après un
-// rendez-vous accepté dont la date est arrivée, une commande livrée, ou un achat payé
-// en ligne et confirmé par le client.
+// rendez-vous accepté dont la date est arrivée, une commande livrée, un achat payé
+// en ligne et confirmé par le client, une visite notée par sa clinique, ou pour un
+// élève inscrit (lui-même ou son parent).
 // Un seul avis par rendez-vous ou commande. Publié tout de suite ; le pro ne peut pas
 // le retirer (l'avis resterait sinon choisi par lui), l'admin le peut : l'avis disparaît
 // partout et de la note, mais la ligne reste, pour que son auteur ne puisse pas le republier.
@@ -13,6 +14,7 @@ import { cleLimite, validationLimite } from '../utils/cleLimite.js';
 import { estLienMessagerie, trouverContact } from '../utils/filtreContacts.js';
 import { estCompteAdmin } from '../utils/compteAdmin.js';
 import { vendeurDeLaCommande } from '../services/versGestion.js';
+import { elevesLiesEcole } from './school-management.js';
 import { preparerPaiementsPro } from '../utils/paiementsPro.js';
 import Notification from '../models/Notification.js';
 import ProfessionalAccount from '../models/ProfessionalAccount.js';
@@ -91,6 +93,11 @@ router.get('/mes', authenticate, async (req, res) => {
   } catch (e) { echec(res, e); }
 });
 
+const compteDuCode = async (code) => {
+  const c = await ProfessionalAccount.findOne({ where: { tenant_code: code, status: 'approved' }, attributes: ['id'] });
+  return c ? { pro: c.id } : { refus: [404, 'Établissement introuvable.'] };
+};
+
 /** L'établissement à noter, ou { refus }. */
 async function etablissementANoter(source, sourceId, moi) {
   if (source === 'rendez_vous' && UUID.test(sourceId)) {
@@ -115,6 +122,20 @@ async function etablissementANoter(source, sourceId, moi) {
     if (!a) return { refus: [404, 'Commande introuvable.'] };
     if (a.statut !== 'validee') return { refus: [409, 'Vous pourrez donner votre avis quand la commande sera livrée.'] };
     return { pro: a.pro };
+  }
+  if (source === 'patient' && /^\d{1,9}$/.test(sourceId)) {
+    const [p] = await sequelize.query('SELECT id, tenant_code FROM clinic_patients WHERE id = :id AND LOWER(TRIM(numero_h)) = LOWER(:moi) LIMIT 1', { replacements: { id: +sourceId, moi }, type: SELECT });
+    if (!p) return { refus: [404, 'Dossier patient introuvable.'] };
+    const [visite] = await sequelize.query(
+      `SELECT 1 AS ok WHERE EXISTS (SELECT 1 FROM clinic_appointments_mgmt WHERE patient_id = :id AND date_rdv <= CURRENT_DATE AND COALESCE(statut, '') <> 'cancelled')
+          OR EXISTS (SELECT 1 FROM clinic_medical_records WHERE patient_id = :id) OR EXISTS (SELECT 1 FROM clinic_prescriptions WHERE patient_id = :id)`,
+      { replacements: { id: p.id }, type: SELECT });
+    return visite ? compteDuCode(p.tenant_code) : { refus: [409, 'Vous pourrez donner votre avis après votre première visite.'] };
+  }
+  if (source === 'eleve' && /^\d{1,9}$/.test(sourceId)) {
+    const [e] = await sequelize.query('SELECT tenant_code FROM school_students WHERE id = :id LIMIT 1', { replacements: { id: +sourceId }, type: SELECT });
+    if (!e || !(await elevesLiesEcole(e.tenant_code, moi)).some((x) => x.id === +sourceId)) return { refus: [404, 'Élève introuvable.'] };
+    return compteDuCode(e.tenant_code);
   }
   return { refus: [400, 'Avis invalide.'] };
 }
@@ -142,7 +163,7 @@ router.post('/', authenticate, limite, async (req, res) => {
     const [cree] = await sequelize.query(
       `INSERT INTO avis_verifies (pro_account_id, numero_h, auteur, source, source_id, note, commentaire)
        VALUES (:pro, :nh, :auteur, :source, :sid, :note, :com) ON CONFLICT (source, source_id) DO NOTHING RETURNING id`,
-      { replacements: { pro, nh: req.userId, auteur, source, sid: source === 'commande' ? String(+sourceId) : sourceId.toLowerCase(), note, com: commentaire || null }, type: SELECT });
+      { replacements: { pro, nh: req.userId, auteur, source, sid: /^\d+$/.test(sourceId) ? String(+sourceId) : sourceId.toLowerCase(), note, com: commentaire || null }, type: SELECT });
     if (!cree) return res.status(409).json({ success: false, message: 'Vous avez déjà donné votre avis.' });
     await Notification.createNotification({
       recipientNumeroH: compte.ownerNumeroH, type: 'avis_client', title: '⭐ Nouvel avis client',

@@ -28,6 +28,6 @@ const lot: Lot = {
   "Ex : Mariama Diallo": ["E.g. Mariama Diallo", "مثال: Mariama Diallo", "Misali : Mariama Diallo", "Misal : Mariama Diallo"],
   "⏳ Compte en attente d'approbation": ["⏳ Account awaiting approval", "⏳ الحساب في انتظار الموافقة", "⏳ Jatɔ ye makɔnɔni na", "⏳ Konte no habba jaɓeede"],
   "Votre compte commerçant est en attente d'approbation : dès qu'il est approuvé, le bouton Publier apparaît ici.": ["Your merchant account is awaiting approval: as soon as it is approved, the Publish button appears here.", "حساب التاجر الخاص بك في انتظار الموافقة: بمجرد الموافقة يظهر زر النشر هنا.", "I ka jagokɛla jatɔ ye makɔnɔni na : n'a sɔnna, « A yira » butɔn di bɔ yan.", "Konte njulaagu maa no habba jaɓeede : si jaɓaama, butoŋ « Bayyin » no feeɲa ɗoo."],
-  "🔄 Renouveler mon abonnement pour publier": ["🔄 Renew my subscription to publish", "🔄 تجديد اشتراكي للنشر", "🔄 N ka abonɛmannu kura kosa ka yira", "🔄 Hesɗitin abonemaa am fii bayyingol"],
+  "🔄 Renouveler mon abonnement pour publier": ["🔄 Renew my subscription to publish", "🔄 تجديد اشتراكي للنشر", "🔄 N ka abonɛmannu kura kosa ka yira", "🔄 Hesɗitin abonnemaa am fii bayyingol"],
 };
 export default lot;
