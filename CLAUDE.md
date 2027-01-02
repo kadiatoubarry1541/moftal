@@ -134,3 +134,8 @@ On montre uniquement ce que le modèle montre, rien de plus.
 - On ne s'écrit et on ne s'appelle qu'après l'accord des deux, au nom des établissements. Chacun peut
   refuser, retirer, bloquer, signaler à l'admin, ou ne plus apparaître dans la recherche.
 - Abonnement non payé : règle 6 (les demandes sont gardées, leur contenu est caché).
+- **Commandes entre confrères** (`backend/src/services/commandesConfreres.js`) : le vendeur (Gestion Interne)
+  choisit d'ouvrir son catalogue ; seuls ses confrères voient ses produits et ses prix de gros, jamais son stock.
+  À l'accord, la vente s'écrit dans sa gestion ; à la réception, l'acheteur range les articles dans son stock.
+  L'argent se règle directement entre les deux (souvent plus tard) : Moftal ne le touche pas, il note ce qui est
+  reçu et ce qui reste. La règle 8 (argent gardé par Moftal) concerne les clients, pas ces commandes.
