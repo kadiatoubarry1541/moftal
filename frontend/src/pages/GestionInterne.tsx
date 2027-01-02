@@ -310,7 +310,7 @@ export default function GestionInterne() {
 
   // ─── SOUS-COMPOSANTS LOCAUX ──────────────────────────────────────────────────
 
-  const BandeauRegularisation = () => {
+  const bandeauRegularisation = () => {
     if (accesGI?.mode !== "bloque") return null;
     return (
       <div style={{ background:"#fef2f2", border:"1px solid #fecaca", borderRadius:10, padding:"12px 16px", marginBottom:16 }}>
@@ -339,7 +339,7 @@ export default function GestionInterne() {
     );
   };
 
-  const BandeauAcces = () => {
+  const bandeauAcces = () => {
     if (userIsAdmin || !accesGI?.aAcces) return null;
     if (accesGI.mode === "vie") return (
       <>
@@ -411,7 +411,7 @@ export default function GestionInterne() {
     return null;
   };
 
-  const OffreVie = () => (
+  const offreVie = () => (
     <OffreGestionInterne accesGI={accesGI} disabled={payGILoading}
       onChoisir={payerGestionInterne} onVisibilite={() => navigate("/mes-comptes-pro")} />
   );
@@ -420,7 +420,7 @@ export default function GestionInterne() {
   const tab = tabOverride ?? defaultTab;
 
   // La page des outils a son propre titre ; depuis l'Espace Pro, un bouton y ramène
-  const TabButtons = () => tab === "activite" ? null : (
+  const tabButtons = () => tab === "activite" ? null : (
     <div style={{ marginBottom: 16 }}>
       <button onClick={() => setTabOverride("activite")}
         style={{ width:"100%", padding:"12px 0", borderRadius:10, border:"2px solid transparent", cursor:"pointer", fontSize:14, fontWeight:800, background:"#f1f5f9", color:"#475569" }}>
@@ -470,7 +470,7 @@ export default function GestionInterne() {
         <div style={{ maxWidth:1000, margin:"0 auto", padding:"6px 20px" }}>
           <style>{`@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}`}</style>
 
-          <TabButtons />
+          {tabButtons()}
 
           {tab === "pro" && <>
             {/* L'admin voit toutes les commandes de l'Échange, sans limite */}
@@ -761,7 +761,7 @@ export default function GestionInterne() {
         <div style={{ borderTop:"1.5px solid #e2e8f0", marginBottom: tab === "activite" ? 6 : 16 }} />
 
         <MesLieuxDeTravail />
-        <TabButtons />
+        {tabButtons()}
 
         {tab === "pro" && <>
           {/* Commandes reçues sur l'Échange */}
@@ -781,9 +781,9 @@ export default function GestionInterne() {
             </button>
           </div>
 
-          <BandeauRegularisation />
-          {showPaywall && sansAcces && accesGI?.mode !== "bloque" && <OffreVie />}
-          <BandeauAcces />
+          {bandeauRegularisation()}
+          {showPaywall && sansAcces && accesGI?.mode !== "bloque" && offreVie()}
+          {bandeauAcces()}
 
           {/* Liste des comptes — toujours visible dès qu'il y en a */}
           {accounts.length > 0 && (
