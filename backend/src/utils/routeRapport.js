@@ -12,6 +12,10 @@ function bornes(mois) {
   return { debut: d, fin, prec, mois: d.toISOString().slice(0, 7) };
 }
 
+// Soins, cours, prestations… payés sur Moftal : comptés tout seuls, dans toutes les gestions.
+// (Une commande d'articles est déjà une vente de la gestion : elle n'est pas comptée ici.)
+const PAIEMENTS_MOFTAL = { label: 'Paiements reçus sur Moftal', table: 'paiements_pro', montant: 'montant - frais_livraison', date: 'paye_le', where: "genre = 'service' AND verse_le IS NOT NULL" };
+
 async function somme(src, code, debut, fin) {
   const [r] = await sequelize.query(
     `SELECT COALESCE(SUM(${src.montant}),0)::float AS total, COUNT(*)::int AS n
@@ -39,6 +43,8 @@ export function ajouterRouteRapport(router, middlewares, { recettes = [], depens
       const calc = async (a, b) => {
         const rec = await Promise.all(recettes.map(s => somme(s, code, a, b)));
         const dep = await Promise.all(depenses.map(s => somme(s, code, a, b)));
+        const moftal = await somme(PAIEMENTS_MOFTAL, code, a, b);
+        if (moftal.n) rec.push(moftal);
         const totalRecettes = rec.reduce((t, x) => t + x.total, 0);
         const totalDepenses = dep.reduce((t, x) => t + x.total, 0);
         return { recettes: rec, depenses: dep, totalRecettes, totalDepenses, benefice: totalRecettes - totalDepenses };

@@ -7,6 +7,7 @@
 import { refusArticles, sortirDuStock } from '../utils/articlesVente.js';
 import { uneSeuleFois } from '../utils/uneSeuleFois.js';
 import express from 'express';
+import { garderVenteMoftal } from '../services/versGestion.js';
 import { suivreProduitsDansEchange, suivreStockDansEchange } from '../services/syncEchange.js';
 import { authenticate } from '../middleware/auth.js';
 import { sequelize } from '../config/database.js';
@@ -201,7 +202,7 @@ router.post('/:tenantCode/sales', authenticate, verifyTenant, async (req, res) =
 });
 
 // Vente supprimée : le stock revient et le crédit du client baisse, une seule fois
-router.delete('/:tenantCode/sales/:id', authenticate, verifyTenant, async (req, res) => {
+router.delete('/:tenantCode/sales/:id', authenticate, verifyTenant, garderVenteMoftal('retailer_sales'), async (req, res) => {
   try {
     const code = req.params.tenantCode;
     await preparerSorties();

@@ -4,7 +4,7 @@ import type { Tr } from "../i18n/traduction";
 const LIBELLES: Record<string, string> = {
   // Moyens de paiement
   especes: "Espèces", orange_money: "Orange Money", mobile_money: "Mobile Money", virement: "Virement",
-  carte: "Carte bancaire", cheque: "Chèque", credit: "Crédit",
+  carte: "Carte bancaire", cheque: "Chèque", credit: "Crédit", moftal_pay: "Moftal Pay",
   // Annonces
   general: "Général", promotion: "Promotion", fermeture: "Fermeture", evenement: "Événement", recrutement: "Recrutement",
   appel_offre: "Appel d'offres", plat_jour: "Plat du jour", bien_disponible: "Bien disponible", hausse_loyer: "Hausse de loyer",

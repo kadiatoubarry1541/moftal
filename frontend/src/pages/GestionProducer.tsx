@@ -1,4 +1,5 @@
-﻿import { trHors, localeDate } from "../i18n/traduction";
+﻿import VenteMoftal, { estVenteMoftal } from "../components/VenteMoftal";
+import { trHors, localeDate } from "../i18n/traduction";
 import { useState, useEffect } from "react";
 import { useTraduction } from "../i18n/traduction";
 import AccesRefuseGestion from "../components/AccesRefuseGestion";
@@ -480,13 +481,13 @@ export default function GestionProducer() {
                     })} style={{ fontSize: 11, border: "1px solid #e2e8f0", background: "#f8fafc", borderRadius: 6, padding: "3px 8px", cursor: "pointer", fontWeight: 600 }}>🖨 {ord.statut === "livre" ? tr("Bon de livraison") : tr("Bon de commande")}</button>
                   </div>
                 </div>
-                <ActionsFiche url={`${BASE(tenantCode!)}/orders/${ord.id}`} fiche={ord} colonnes={["client_nom", "client_telephone", "quantite", "montant_total", "date_livraison_prevue", "notes"]} couleur={COLOR} apres={() => { loadOrders(); loadDash(); }} style={{ marginTop: 10 }} />
+                {estVenteMoftal(ord) ? <VenteMoftal notes={ord.notes} /> : <ActionsFiche url={`${BASE(tenantCode!)}/orders/${ord.id}`} fiche={ord} colonnes={["client_nom", "client_telephone", "quantite", "montant_total", "date_livraison_prevue", "notes"]} couleur={COLOR} apres={() => { loadOrders(); loadDash(); }} style={{ marginTop: 10 }} />}
                 {ord.statut !== "livre" && ord.statut !== "annule" && (
                   <div style={{ display: "flex", gap: 6, marginTop: 10, flexWrap: "wrap" }}>
                     {ord.statut === "en_attente"    && <button onClick={() => patchOrder(ord.id, "en_production")} style={btn("#eff6ff", "#2563eb")}>{tr("En production")}</button>}
                     {ord.statut === "en_production" && <button onClick={() => patchOrder(ord.id, "pret")}          style={btn("#f0fdf0", "#1a8f1a")}>{tr("Prêt")}</button>}
-                    {ord.statut === "pret"          && <button onClick={() => patchOrder(ord.id, "livre")}         style={btn(COLOR)}>{tr("Livré ✓")}</button>}
-                    <button onClick={() => patchOrder(ord.id, "annule")} style={btn("#fef2f2", "#dc2626")}>{tr("Annuler")}</button>
+                    {ord.statut === "pret" && !estVenteMoftal(ord) && <button onClick={() => patchOrder(ord.id, "livre")}         style={btn(COLOR)}>{tr("Livré ✓")}</button>}
+                    {!estVenteMoftal(ord) && <button onClick={() => patchOrder(ord.id, "annule")} style={btn("#fef2f2", "#dc2626")}>{tr("Annuler")}</button>}
                   </div>
                 )}
               </div>

@@ -15,6 +15,9 @@ const lot: Lot = {
   "Nom à ajouter": ["Name to add", "الاسم المراد إضافته", "Tɔgɔ min bɛ fara a kan", "Innde ɓeydeteende"],
   "{n} minute": ["{n} minute", "{n} دقيقة", "miniti {n}", "hojomaare {n}"],
   "{n} secondes": ["{n} seconds", "{n} ثانية", "segɔni {n}", "leƴƴannde {n}"],
-  "Votre stock a déjà baissé : n'enregistrez pas cette vente une deuxième fois.": ["Your stock has already gone down: do not record this sale a second time.", "لقد انخفض مخزونك بالفعل: لا تسجّل هذا البيع مرة ثانية.", "I ka magasin minɛnw dɔgɔyara kaban : kana nin feereli sɛbɛn siɲɛ filanan.", "Resofo maa ustike ceɗen : wata windu yeeyugol ngol laawol ɗiɗaɓol."],
+  "Enregistrée toute seule dans votre gestion.": ["Recorded automatically in your management.", "سُجّل تلقائيًا في إدارتك.", "A sɛbɛnna a yɛrɛ ma i ka ɲɛnabɔli kɔnɔ.", "Winndii hoore-mun ka jiiloondiral maa."],
+  "Commande Moftal {n} · voir": ["Moftal order {n} · view", "طلب Moftal رقم {n} · عرض", "Moftal komandi {n} · a filɛ", "Yamiroore Moftal {n} · yi'u"],
+  "Paiements reçus sur Moftal": ["Payments received on Moftal", "مدفوعات مستلمة عبر Moftal", "Wari sɔrɔlenw Moftal kan", "Njoɓdi heɓaaɗi ka Moftal"],
+  "Cette vente vient d'une commande payée sur Moftal : elle se met à jour toute seule. Ouvrez « Paiements et commandes reçus » pour la traiter.": ["This sale comes from an order paid on Moftal: it updates by itself. Open “Payments and orders received” to handle it.", "هذا البيع من طلب مدفوع عبر Moftal: يتحدّث تلقائيًا. افتح «المدفوعات والطلبات المستلمة» لمعالجته.", "Nin feereli in bɔra komandi dɔ la min sarala Moftal kan : a bɛ kuraya a yɛrɛ ma. « Paiements et commandes reçus » dayɛlɛ walasa k'a ɲɛnabɔ.", "Yeeyugol ngol iwri ko e yamiroore yoɓaande ka Moftal : ngol hesɗitinoto hoore-mun. Udditee « Paiements et commandes reçus » fii jiiloodegol nde."],
 };
 export default lot;
