@@ -41,7 +41,7 @@
     "eslint": "^9.33.0",
     "eslint-plugin-react-hooks": "^7.1.1",
     "eslint-plugin-react-refresh": "^0.5.8",
-    "globals": "^16.3.0",
+    "globals": "^17.15.1",
     "postcss": "^8.5.35",
     "postcss-selector-parser": "^7.2.1",
     "sharp": "^0.35.6",
