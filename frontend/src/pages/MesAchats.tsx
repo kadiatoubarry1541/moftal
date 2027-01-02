@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { useTraduction } from "../i18n/traduction";
+import InvitationConnexion from "../components/InvitationConnexion";
 import BoutonRetour from "../components/BoutonRetour";
 import VideoConfirmation from "../components/VideoConfirmation";
 import { DonnerAvis } from "../components/AvisVerifies";
@@ -14,7 +15,8 @@ export default function MesAchats() {
   const mesAvis = useMesAvis();
   const [erreur, setErreur] = useState("");
   const charger = useCallback(() => appelCommandes("moi/achats").then(d => setAchats(d.achats)).catch((e: Error) => setErreur(e.message)), []);
-  useEffect(() => { charger(); }, [charger]);
+  const connecte = !!localStorage.getItem("token");
+  useEffect(() => { if (connecte) charger(); }, [charger, connecte]);
   const [aConfirmer, setAConfirmer] = useState<CommandePayee | null>(null);
   const signaler = async (id: string) => {
     const texte = window.prompt(tr("Qu'est-ce qui ne va pas avec cette commande ?"));
@@ -27,7 +29,8 @@ export default function MesAchats() {
       <BoutonRetour />
       <h1 className="text-2xl font-extrabold mt-4 mb-4 text-gray-900 dark:text-white">🛍️ {tr("Mes achats")}</h1>
       {erreur && <p role="alert" className="text-sm font-semibold text-red-600 mb-3">{tr(erreur)}</p>}
-      {!achats && !erreur && <p className="text-sm text-gray-500">{tr("Chargement…")}</p>}
+      {!connecte && <InvitationConnexion />}
+      {connecte && !achats && !erreur && <p className="text-sm text-gray-500">{tr("Chargement…")}</p>}
       {achats?.length === 0 && <p className="text-sm text-gray-500">{tr("Vous n'avez encore rien acheté sur Moftal.")}</p>}
       <div className="grid gap-3">
         {(achats || []).map(a => (

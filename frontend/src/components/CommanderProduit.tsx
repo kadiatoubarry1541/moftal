@@ -4,7 +4,7 @@ import { getPhotoUrl, getSessionUser, isAdmin, type UserData } from "../utils/au
 import type { CommandeEchange } from "../types/echange";
 import type { MessageDuSite } from "../types/vitrine";
 import { useTraduction, localeDate, trHors } from "../i18n/traduction";
-import { useOptionsPaiement } from "../utils/optionsPaiement";
+import { livraisonOfferte, useOptionsPaiement, useRegleLivraison } from "../utils/optionsPaiement";
 import { FenetrePaiement } from "./PayerEtablissement";
 import PaiementsRecus from "./PaiementsRecus";
 import { DonnerAvis } from "./AvisVerifies";
@@ -45,9 +45,6 @@ const premiereUrl = (l?: unknown[]) => {
   return u ? getPhotoUrl(u) : null;
 };
 
-/** Nombre de produits à partir duquel la livraison est offerte (même produit ou produits différents). */
-export const SEUIL_LIVRAISON_GRATUITE = 3;
-
 /** Petit bandeau qui motive à commander : livraison gratuite dès 3 produits. */
 // Il vient, reste quelques secondes, s'en va, puis revient — en boucle.
 const BANDEAU_VISIBLE_MS = 6000;
@@ -55,6 +52,7 @@ const BANDEAU_CACHE_MS = 4000;
 
 export function BandeauLivraisonGratuite({ className = "" }: { className?: string }) {
   const { tr } = useTraduction();
+  const regle = useRegleLivraison();
   const [visible, setVisible] = useState(false);
   useEffect(() => {
     // Mouvements réduits demandés par l'appareil : le message reste affiché, sans aller-retour
@@ -65,6 +63,7 @@ export function BandeauLivraisonGratuite({ className = "" }: { className?: strin
     minuteur = setTimeout(montrer, 600);
     return () => clearTimeout(minuteur);
   }, []);
+  if (!regle) return null; // jamais une promesse de livraison gratuite sans connaître la règle
   return (
     <div
       aria-live="polite"
@@ -73,8 +72,9 @@ export function BandeauLivraisonGratuite({ className = "" }: { className?: strin
     <div className="flex items-center gap-3 px-4 py-3 rounded-2xl bg-gradient-to-r from-emerald-500 to-green-600 text-white shadow-md">
       <span className="text-3xl leading-none" aria-hidden>🚚</span>
       <p className="min-w-0 text-sm sm:text-base leading-snug">
-        <span className="font-extrabold">{tr("{n} produits commandés = livraison gratuite", { n: SEUIL_LIVRAISON_GRATUITE })}</span>
+        <span className="font-extrabold">{tr("{n} produits commandés = livraison gratuite", { n: regle.offerteDes })}</span>
         {tr(", qu'ils soient pareils ou différents !")}
+        {regle.minimum > 0 && <> {tr("À partir de {montant} d'achats.", { montant: montant(regle.minimum) })}</>}
       </p>
     </div>
     </div>
@@ -106,6 +106,7 @@ function CommandeSansPaiement({ product, couleur = "#16a34a", onClose }: PropsCo
   const [erreur, setErreur] = useState("");
   const [envoyee, setEnvoyee] = useState(false);
   const prix = Number(product.price) || 0;
+  const regle = useRegleLivraison();
   const photo = premiereUrl(product.images);
   const video = premiereUrl(product.videos);
   const vocal = premiereUrl(product.audio);
@@ -180,15 +181,17 @@ function CommandeSansPaiement({ product, couleur = "#16a34a", onClose }: PropsCo
               <span className="font-bold text-gray-900 dark:text-white">{montant(prix * quantite, product.currency)}</span>
             </div>
           )}
-          {quantite >= SEUIL_LIVRAISON_GRATUITE ? (
+          {regle && (livraisonOfferte(regle, quantite, prix * quantite) ? (
             <p className="mt-3 p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-sm font-semibold text-emerald-800">
               🎉 {tr("Bravo ! Avec {n} produits, votre livraison est gratuite.", { n: quantite })}
             </p>
           ) : (
             <p className="mt-3 p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-sm text-emerald-800">
-              🚚 {tr("Plus que {n} produit(s) et la livraison est gratuite — même produit ou produits différents.", { n: SEUIL_LIVRAISON_GRATUITE - quantite })}
+              🚚 {regle.minimum > 0
+                ? tr("Livraison gratuite dès {n} produits et {montant} d'achats.", { n: regle.offerteDes, montant: montant(regle.minimum) })
+                : tr("Plus que {n} produit(s) et la livraison est gratuite — même produit ou produits différents.", { n: regle.offerteDes - quantite })}
             </p>
-          )}
+          ))}
           {erreur && <p className="mt-3 text-sm text-red-600">{trHors(erreur)}</p>}
 
           <div className="flex flex-wrap gap-3 mt-5">

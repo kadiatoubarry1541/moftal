@@ -114,11 +114,13 @@ On montre uniquement ce que le modèle montre, rien de plus.
 
 - Une commande payée (site d'un pro ou Échange) **passe par Moftal** : l'argent est gardé, puis versé
   au pro quand le client confirme par une vidéo de 3 secondes au plus (reçu et satisfait), ou quand
-  l'admin débloque lui-même avec une raison (`backend/src/utils/paiementsPro.js`). Le pro voit quoi
+  l'admin débloque lui-même avec une raison, ou 3 jours après la livraison si le client ne dit rien ;
+  un problème signalé garde toujours l'argent (`backend/src/utils/paiementsPro.js`). Le pro voit quoi
   préparer, jamais les contacts ni l'adresse du client ; l'admin suit tout (`/admin/commandes`).
 - Un rendez-vous ne se paie pas. Un service (soin, cours…) se paie après, par un client déjà connu.
 - Livraison : 10 000 GNF dans tout Conakry, payés par l'acheteur et gardés par Moftal ; gratuite
-  dès 3 produits, pareils ou différents.
+  dès 3 produits, pareils ou différents, et à partir du montant minimum écrit par l'admin dans
+  `/admin/commandes` (vide = pas de minimum).
 - Rien n'est pris à l'entrée. Au retrait : frais du service de paiement (écrits par l'admin) + 1 %.
 - Retrait : après 1 mois, minimum 100 000 GNF, un par semaine. Un compte pro ne dépasse pas
   20 000 000 GNF. Ces chiffres sont dans `backend/src/utils/reglesMoftalPay.js`.
