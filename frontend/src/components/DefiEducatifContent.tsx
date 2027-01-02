@@ -708,7 +708,7 @@ export default function DefiEducatifContent({ userData, defiInvite = '' }: DefiE
                 </button>
                 {defiInvite && (
                   <p role="status" className="mt-4 text-yellow-300 font-semibold">
-                    {tr("🏆 Vous êtes invité au défi n° {n}. Appuyez sur « Rejoindre ».", { n: defiInvite })}
+                    {tr("🏆 Vous êtes invité au défi n° {n}. Appuyez sur « {bouton} ».", { n: defiInvite, bouton: tr("Rejoindre") })}
                   </p>
                 )}
                 <div className="mt-3 flex gap-2">
