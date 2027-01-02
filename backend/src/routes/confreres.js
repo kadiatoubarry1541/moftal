@@ -8,9 +8,10 @@ import ProfessionalAccount, { STATUTS_VISIBLES } from '../models/ProfessionalAcc
 import { attraperErreursAsync } from '../utils/routerAsync.js';
 import { cleLimite, validationLimite } from '../utils/cleLimite.js';
 import { adresseSql, avecAdresseLogo, empreinteSql } from '../utils/logoPublic.js';
-import { notifierMembreEtablissement, notifierUtilisateur } from '../utils/notificationsEtablissement.js';
 import { prevenirAdmins } from '../utils/prevenirAdmins.js';
-import { ensureConfreres, lireLien } from '../services/confreres.js';
+import { ensureConfreres, lireLien, prevenirConfrere as prevenir } from '../services/confreres.js';
+import { ensureCommandesConfreres } from '../services/commandesConfreres.js';
+import commandesConfreres from './commandesConfreres.js';
 import { UUID_RE, estJoignable } from '../services/conversationsPro.js';
 
 /** Réseau « Mes confrères » : règles et protection des données dans services/confreres.js. */
@@ -40,9 +41,11 @@ router.param('compteId', async (req, res, next, id) => {
     if (!compte || compte.ownerNumeroH !== req.user.numeroH) return non(res, 403, 'Accès refusé.');
     if (!estJoignable(compte)) return non(res, 403, "Le réseau s'ouvre quand votre établissement est approuvé par l'administrateur.");
     await ensureConfreres();
+    await ensureCommandesConfreres();
     if (!(await abonnementAJour(compte))) {
       const [{ n }] = await sequelize.query(
-        "SELECT COUNT(*)::int AS n FROM confreres_pro WHERE vers_compte = :id AND statut = 'pending'",
+        `SELECT (SELECT COUNT(*) FROM confreres_pro WHERE vers_compte = :id AND statut = 'pending')::int
+              + (SELECT COUNT(*) FROM commandes_confreres WHERE vendeur = :id AND statut = 'envoyee')::int AS n`,
         { replacements: { id }, type: 'SELECT' }
       );
       return non(res, 402, 'Votre abonnement est terminé : réglez-le pour retrouver vos confrères. Tout est gardé.', { code: 'IMPAYE', enAttente: n });
@@ -52,21 +55,16 @@ router.param('compteId', async (req, res, next, id) => {
   } catch (e) { next(e); }
 });
 
-async function prevenir(compteId, message) {
-  const c = await ProfessionalAccount.findByPk(compteId, { attributes: ['id', 'ownerNumeroH', 'tenant_code', 'type', 'subscriptionStatus', 'subscriptionValidUntil', 'gestionInterneValidUntil'] });
-  if (!c) return;
-  const texte = (await abonnementAJour(c)) ? message : 'Un confrère vous attend dans votre réseau. Réglez votre abonnement pour le voir et lui répondre.';
-  const options = { titre: '🤝 Mes confrères', url: `/confreres/${c.id}` };
-  if (c.tenant_code) await notifierMembreEtablissement(c.tenant_code, c.ownerNumeroH, 'confrere', texte, options);
-  else await notifierUtilisateur(c.ownerNumeroH, 'confrere', texte, options);
-}
+// Commandes d'un confrère à l'autre (après la vérification de l'établissement ci-dessus)
+router.use('/:compteId/commandes', commandesConfreres);
 
 // GET /api/confreres/:compteId — mes confrères, les demandes, et suis-je visible ?
 router.get('/:compteId', async (req, res) => {
   const moi = req.compte.id;
   const liens = await sequelize.query(
-    `SELECT id, de_compte AS de, vers_compte AS vers, statut, bloque_par AS "bloquePar" FROM confreres_pro
-      WHERE :moi IN (de_compte, vers_compte) AND statut IN ('pending', 'accepted', 'blocked') ORDER BY updated_at DESC`,
+    `SELECT id, de_compte AS de, vers_compte AS vers, statut, bloque_par AS "bloquePar",
+            EXISTS (SELECT 1 FROM confreres_catalogues k WHERE k.professional_account_id IN (de_compte, vers_compte) AND k.professional_account_id <> :moi) AS catalogue
+       FROM confreres_pro WHERE :moi IN (de_compte, vers_compte) AND statut IN ('pending', 'accepted', 'blocked') ORDER BY updated_at DESC`,
     { replacements: { moi }, type: 'SELECT' }
   );
   const autre = (l) => (l.de === moi ? l.vers : l.de);
@@ -78,10 +76,12 @@ router.get('/:compteId', async (req, res) => {
     const etablissement = comptes.get(autre(l));
     if (!etablissement) continue;
     const ou = l.statut === 'accepted' ? 'confreres' : l.statut === 'pending' ? (l.vers === moi ? 'recues' : 'envoyees') : l.bloquePar === moi ? 'bloques' : null;
-    if (ou) listes[ou].push({ lienId: l.id, ...etablissement });
+    if (ou) listes[ou].push({ lienId: l.id, ...etablissement, ...(ou === 'confreres' ? { catalogue: l.catalogue } : {}) });
   }
   const [retire] = await sequelize.query('SELECT 1 FROM confreres_retires WHERE professional_account_id = :moi', { replacements: { moi }, type: 'SELECT' });
-  res.json({ success: true, compte: { id: moi, nom: req.compte.name, type: req.compte.type, ville: req.compte.city || '' }, visible: !retire, ...listes });
+  const [{ n: commandes }] = await sequelize.query(
+    "SELECT COUNT(*)::int AS n FROM commandes_confreres WHERE vendeur = :moi AND statut = 'envoyee'", { replacements: { moi }, type: 'SELECT' });
+  res.json({ success: true, commandesAVoir: commandes, compte: { id: moi, nom: req.compte.name, type: req.compte.type, ville: req.compte.city || '' }, visible: !retire, ...listes });
 });
 
 // GET /api/confreres/:compteId/annuaire?type=&nom=&ville=&page= — chercher un confrère

@@ -110,7 +110,7 @@ async function ligneDeStock(compte, idArticle) {
   const source = /^([a-z_]+):(\d+)$/.exec(e?.source || '');
   return source?.[1] === c.table ? { table: c.table, id: Number(source[2]) } : null;
 }
-async function mouvementCommerce(table, code, id, delta, reason) {
+export async function mouvementCommerce(table, code, id, delta, reason) {
   if (table !== 'commerce_products') return;
   // Table créée à la première ouverture de la gestion : absente, on ne bloque pas le paiement
   const [{ t }] = await sequelize.query("SELECT to_regclass('commerce_stock_movements') AS t", { type: SELECT });
@@ -137,7 +137,7 @@ async function sortirArticles(p, compte) {
   await sequelize.query('UPDATE paiements_pro SET articles = CAST(:articles AS JSONB) WHERE id = :id', { replacements: { id: p.id, articles: JSON.stringify(p.articles) } });
   apresEnregistrement(() => synchroniserStock(CATALOGUES[compte.type].table, compte.tenant_code));
 }
-async function rendreArticles(p, compte) {
+export async function rendreArticles(p, compte) {
   const tables = Object.values(CATALOGUES).filter((c) => c.stock).map((c) => c.table);
   const rendus = p.articles.filter((a) => a.sorti > 0 && tables.includes(a.stock?.table)).sort((x, y) => x.stock.id - y.stock.id);
   for (const { sorti, stock } of rendus) {

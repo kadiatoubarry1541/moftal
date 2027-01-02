@@ -1,5 +1,5 @@
 import express from 'express';
-import { garderVenteMoftal, commandeDeLaFiche, VENTE_MOFTAL } from '../services/versGestion.js';
+import { garderVenteMoftal, refusVenteMoftal } from '../services/versGestion.js';
 import { suivreProduitsDansEchange } from '../services/syncEchange.js';
 import { authenticate } from '../middleware/auth.js';
 import { sequelize } from '../config/database.js';
@@ -159,7 +159,7 @@ ajouterRoutesModifier(router, [authenticate, verifyTenant], {
   'products': { table: 'supplier_products', colonnes: ['nom', 'categorie', 'prix_gros', 'prix_detail', 'stock', 'unite'] },
   'clients': { table: 'supplier_clients', colonnes: ['nom', 'telephone', 'adresse', 'type_client'] },
   'orders': { table: 'supplier_orders', colonnes: ['client_nom', 'client_id', 'montant_total', 'statut', 'date_commande', 'notes'],
-    verifier: async ({ id, code }) => ((await commandeDeLaFiche('supplier_orders', id, code)) ? VENTE_MOFTAL : null) },
+    verifier: ({ id, code }) => refusVenteMoftal('supplier_orders', id, code) },
   'announcements': { table: 'supplier_announcements', colonnes: ['titre', 'contenu', 'type'] },
 });
 
