@@ -44,7 +44,7 @@ const lot: Lot = {
   "La commande n'a pas pu être mise à jour.": ["The order could not be updated.", "تعذر تحديث الطلب.", "Komandi ma se ka kura.", "Yamiroore nden waawaa hesɗitineede."],
   "Toutes les commandes de l'Échange": ["All Exchange orders", "جميع طلبات التبادل", "Falenni komandilu bɛɛ", "Yamirooje Lombondiral fow"],
   "Réglez votre abonnement pour voir le client et lui répondre.": ["Pay your subscription to see the customer and reply.", "سدّد اشتراكك لرؤية الزبون والرد عليه.", "", ""],
-  "Régler maintenant": ["Pay now", "سدّد الآن", "", ""],
+  "Régler maintenant": ["Pay now", "سدّد الآن", "A sara sisan", "Yoɓu jooni"],
   "Commandes reçues": ["Orders received", "الطلبات المستلمة", "Komandi sɔrɔnɛnnu", "Yamirooje heɓaaɗe"],
   "Aucune commande pour le moment.": ["No orders yet.", "لا توجد طلبات حاليًا.", "Komandi si tɛ yen sisan.", "Alaa yamiroore jooni."],
   "Livrée": ["Delivered", "تم التسليم", "A lasera", "Yettinaama"],
