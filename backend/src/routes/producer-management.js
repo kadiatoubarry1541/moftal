@@ -7,6 +7,7 @@
 import { uneSeuleFois } from '../utils/uneSeuleFois.js';
 import { sortirDuStock } from '../utils/articlesVente.js';
 import express from 'express';
+import { garderVenteMoftal, commandeDeLaFiche, VENTE_MOFTAL } from '../services/versGestion.js';
 import { suivreProduitsDansEchange, suivreStockDansEchange } from '../services/syncEchange.js';
 import { authenticate } from '../middleware/auth.js';
 import { sequelize } from '../config/database.js';
@@ -179,10 +180,12 @@ router.post('/:tenantCode/orders', authenticate, verifyTenant, async (req, res) 
   } catch (e) { res.status(500).json({ success: false, message: e.message }); }
 });
 
+export const preparerSortiCommande = () => uneSeuleFois('producer-management:sorti', () => sequelize.query('ALTER TABLE producer_orders ADD COLUMN IF NOT EXISTS sorti NUMERIC(12,2)'));
+
 /** Change le statut d'une commande et le stock avec ; faux si elle n'existe pas. */
 export async function changerStatutCommande(code, id, statut) {
   // Quantité vraiment sortie du stock à la livraison (vide sur les anciennes commandes)
-  await uneSeuleFois('producer-management:sorti', () => sequelize.query('ALTER TABLE producer_orders ADD COLUMN IF NOT EXISTS sorti NUMERIC(12,2)'));
+  await preparerSortiCommande();
   const rep = { id, code, statut };
   let q = `UPDATE producer_orders SET statut=:statut`;
   if (statut === 'livre') q += ",date_livraison=CASE WHEN statut='livre' THEN COALESCE(date_livraison,NOW()) ELSE NOW() END";
@@ -210,7 +213,7 @@ export async function changerStatutCommande(code, id, statut) {
   });
 }
 
-router.patch('/:tenantCode/orders/:id', authenticate, verifyTenant, async (req, res) => {
+router.patch('/:tenantCode/orders/:id', authenticate, verifyTenant, garderVenteMoftal('producer_orders'), async (req, res) => {
   try {
     const { statut } = req.body;
     if (!statut) return res.status(400).json({ success: false, message: 'Statut requis.' });
@@ -282,6 +285,7 @@ ajouterRoutesModifier(router, [authenticate, verifyTenant], {
   'orders': { table: 'producer_orders', colonnes: ['client_nom', 'client_telephone', 'quantite', 'montant_total', 'date_livraison_prevue', 'notes'], obligatoires: ['client_nom', 'quantite'],
     // Commande livrée : la quantité est déjà sortie du stock, elle ne change plus
     verifier: async ({ id, code, quantite }) => {
+      if (await commandeDeLaFiche('producer_orders', id, code)) return VENTE_MOFTAL;
       if (quantite === undefined) return null;
       const [c] = await sequelize.query('SELECT statut, quantite FROM producer_orders WHERE id=:id AND tenant_code=:code',
         { replacements: { id, code }, type: sequelize.QueryTypes.SELECT });

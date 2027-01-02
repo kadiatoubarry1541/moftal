@@ -38,7 +38,7 @@ const erreur = (res, e) => {
 async function ouvrirOuRefuser(req, res, linkId) {
   const c = await lireConversation(linkId, req.user.numeroH);
   if (!c) { res.status(403).json({ success: false, message: 'Accès refusé.' }); return null; }
-  if (c.role === 'pro' && !c.aJour) { res.status(402).json({ success: false, code: 'IMPAYE', message: IMPAYE }); return null; }
+  if (!c.moi.aJour) { res.status(402).json({ success: false, code: 'IMPAYE', message: IMPAYE }); return null; }
   await ensureFriendMessagesTable();
   return c;
 }
@@ -68,7 +68,7 @@ router.post('/ouvrir', limite(60), async (req, res) => {
       { replacements: { proId, moi: req.user.numeroH }, type: 'SELECT' }
     );
     const c = await lireConversation(conv.id, req.user.numeroH);
-    res.json({ success: true, linkId: conv.id, nom: compte.name, photo, type: compte.type, numeroH: c.aJour ? compte.ownerNumeroH : null });
+    res.json({ success: true, linkId: conv.id, nom: compte.name, photo, type: compte.type, numeroH: c.autre.aJour ? compte.ownerNumeroH : null });
   } catch (e) { erreur(res, e); }
 });
 
@@ -86,28 +86,29 @@ router.get('/list', async (req, res) => {
     );
     const dernier = new Map(derniers.map((d) => [d.id, d]));
     const clients = new Map((await User.findAll({
-      where: { numeroH: { [Op.in]: lignes.map((l) => l.client) } }, attributes: ['numeroH', 'prenom', 'nomFamille', 'photo'],
+      where: { numeroH: { [Op.in]: lignes.map((l) => l.client).filter(Boolean) } }, attributes: ['numeroH', 'prenom', 'nomFamille', 'photo'],
     })).map((u) => [u.numeroH, u]));
 
     const conversations = [];
     for (const l of lignes) {
       const d = dernier.get(l.id);
-      if (!d && l.client !== moi) continue; // ouverte par un client qui n'a encore rien écrit
+      if (!d && l.client && l.client !== moi) continue; // ouverte par un client qui n'a encore rien écrit
       const c = await lireConversation(l.id, moi);
       if (!c) continue;
-      const pro = c.role === 'pro';
-      const cache = pro && !c.aJour;
-      const client = clients.get(l.client);
+      const cache = !c.moi.aJour;
+      const client = c.autre.compte ? null : clients.get(l.client);
+      const etab = c.role === 'pro' ? c.moi : c.autre; // l'établissement de la discussion (entre confrères : le mien)
       conversations.push({
         id: l.id,
         role: c.role,
-        nom: pro ? (cache ? 'Un client' : nomDe(client)) : c.compte.name,
-        photo: pro ? (cache ? null : client?.photo || null) : c.photo,
-        etablissement: c.compte.name,
-        logo: c.photo,
-        typeEtablissement: c.compte.type,
-        // Pour appeler dans Moftal ; absent si l'abonnement est terminé
-        numeroH: !c.aJour || !estJoignable(c.compte) ? null : pro ? l.client : c.compte.ownerNumeroH,
+        confrere: c.confreres,
+        nom: cache ? (c.confreres ? 'Un confrère' : 'Un client') : c.autre.compte?.name || nomDe(client),
+        photo: cache ? null : c.autre.compte ? c.autre.photo : client?.photo || null,
+        etablissement: etab.compte.name,
+        logo: c.confreres && !cache ? c.autre.photo : etab.photo,
+        typeEtablissement: (c.confreres && !cache ? c.autre : etab).compte.type,
+        // Pour appeler dans Moftal ; absent si un abonnement est terminé ou le lien retiré
+        numeroH: c.ouverte && c.moi.aJour && c.autre.aJour ? c.autre.numeroH : null,
         dernierMessage: d ? { messageType: cache ? 'text' : d.message_type, content: cache ? 'Réglez votre abonnement pour lire ce message.' : d.content, numeroH: d.numero_h, created_at: d.created_at } : null,
       });
     }
@@ -116,35 +117,44 @@ router.get('/list', async (req, res) => {
 });
 
 /** Ce que l'autre voit : l'établissement signe de son nom, jamais de celui de la personne. */
-const avecAuteur = (c, client) => (m) => ({ ...m.toJSON(), authorName: m.numeroH === c.client ? nomDe(client) : c.compte.name });
+const avecAuteur = (c, client) => (m) => {
+  const cote = m.numeroH === c.moi.numeroH ? c.moi : c.autre;
+  return { ...m.toJSON(), authorName: cote.compte ? cote.compte.name : nomDe(client) };
+};
+const numeroClient = (c) => [c.moi, c.autre].find((x) => !x.compte)?.numeroH;
 
 // GET /api/conversations-pro/messages?linkId=
 router.get('/messages', async (req, res) => {
   try {
     const c = await ouvrirOuRefuser(req, res, req.query.linkId);
     if (!c) return;
-    const client = await User.findByNumeroH(c.client);
+    const client = numeroClient(c) ? await User.findByNumeroH(numeroClient(c)) : null;
     res.json({ success: true, messages: (await FriendMessage.getMessages(c.id)).reverse().map(avecAuteur(c, client)) });
   } catch (e) { erreur(res, e); }
 });
+
+/** Peut-on encore écrire ici ? Sinon répond et renvoie false. */
+function fermee(res, c) {
+  if (c.ouverte) return false;
+  res.status(403).json({ success: false, message: c.confreres ? "Vous n'êtes plus en relation avec cet établissement." : 'Cet établissement ne reçoit pas de messages pour le moment.' });
+  return true;
+}
 
 async function envoyer(req, res, c, contenu) {
   const moi = req.user;
   const message = await FriendMessage.create({ linkId: c.id, numeroH: moi.numeroH, category: 'information', ...contenu });
   const donnees = avecAuteur(c, moi)(message);
-  const versPro = c.role === 'client';
-  // Abonnement terminé : le pro sait qu'un client a écrit, sans voir le message
-  const cache = versPro && !c.aJour;
+  // Abonnement terminé : l'autre établissement sait qu'on lui a écrit, sans voir le message
+  const cache = !c.autre.aJour;
   // Chacun sur son salon personnel : le pro impayé ne reçoit jamais le texte en direct
   const io = getIO();
-  io?.to(`user-${c.client}`).emit('pro-message', donnees);
-  if (c.aJour) io?.to(`user-${c.compte.ownerNumeroH}`).emit('pro-message', donnees);
+  io?.to(`user-${c.moi.numeroH}`).emit('pro-message', donnees);
+  if (!cache) io?.to(`user-${c.autre.numeroH}`).emit('pro-message', donnees);
+  const auteur = c.moi.compte ? { prenom: c.moi.compte.name, photo: c.moi.photo } : { prenom: nomDe(moi), photo: moi.photo };
   notifierNouveauMessage({
-    destinataires: [versPro ? c.compte.ownerNumeroH : c.client],
-    expediteur: versPro
-      ? { numeroH: moi.numeroH, prenom: cache ? 'Un client' : nomDe(moi), photo: cache ? null : moi.photo }
-      : { numeroH: moi.numeroH, prenom: c.compte.name, photo: c.photo },
-    groupe: versPro ? c.compte.name : undefined,
+    destinataires: [c.autre.numeroH],
+    expediteur: { numeroH: moi.numeroH, ...(cache ? { prenom: c.confreres ? 'Un confrère' : 'Un client', photo: null } : auteur) },
+    groupe: c.autre.compte?.name,
     convKey: `pro:${c.id}`,
     message: cache ? { messageType: 'text', content: 'Réglez votre abonnement pour lire ce message.' } : message,
   });
@@ -159,7 +169,7 @@ router.post('/messages', limite(300), async (req, res) => {
     if (content.length > 4000) return res.status(400).json({ success: false, message: 'Message trop long.' });
     const c = await ouvrirOuRefuser(req, res, req.body.linkId);
     if (!c) return;
-    if (!estJoignable(c.compte)) return res.status(403).json({ success: false, message: 'Cet établissement ne reçoit pas de messages pour le moment.' });
+    if (fermee(res, c)) return;
     await envoyer(req, res, c, { messageType: 'text', content });
   } catch (e) { erreur(res, e); }
 });
@@ -169,7 +179,7 @@ router.post('/messages/upload', limite(100), envoiMedia.single('media'), async (
   try {
     const c = await ouvrirOuRefuser(req, res, req.body?.linkId);
     if (!c) return;
-    if (!estJoignable(c.compte)) return res.status(403).json({ success: false, message: 'Cet établissement ne reçoit pas de messages pour le moment.' });
+    if (fermee(res, c)) return;
     if (!req.file) return res.status(400).json({ success: false, message: 'Aucun fichier reçu.' });
     const { buffer, originalname, mimetype } = req.file;
     const messageType = mimetype.startsWith('video/') ? 'video' : mimetype.startsWith('audio/') ? 'audio' : mimetype.startsWith('image/') ? 'image' : null;

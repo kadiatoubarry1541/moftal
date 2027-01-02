@@ -1,12 +1,14 @@
 // Messagerie des professionnels : un client écrit à un établissement (jamais à la
 // personne derrière). Une discussion par client et par établissement, à part des
 // amis et de la famille : le client voit le nom et le logo de l'établissement.
+// Deux établissements confrères s'écrivent aussi ici (voir services/confreres.js).
 // Les messages sont dans friend_messages (link_id = id de la discussion).
 import { sequelize } from '../config/database.js';
 import ProfessionalAccount from '../models/ProfessionalAccount.js';
 import { uneSeuleFois } from '../utils/uneSeuleFois.js';
 import { COLONNES_LISTE, avecAdresseLogo } from '../utils/logoPublic.js';
 import { abonnementAJour } from '../middleware/gestionAccessGuard.js';
+import { lireLien, discussionsConfreresDe, ensureConfreres } from './confreres.js';
 
 export const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -34,9 +36,15 @@ export async function lireEtablissement(id) {
 export const estJoignable = (compte) =>
   !!compte && compte.status === 'approved' && compte.isActive && compte.subscriptionStatus !== 'blocked';
 
+const coteEtablissement = async ({ compte, photo }) => ({
+  numeroH: compte.ownerNumeroH, compte, photo, aJour: await abonnementAJour(compte),
+});
+
 /**
- * La discussion, vue par `numeroH` : role 'client' ou 'pro'. Null si cette
- * personne n'en fait pas partie.
+ * La discussion, vue par `numeroH`. Null si cette personne n'en fait pas partie.
+ *  - moi / autre : { numeroH, compte, photo, aJour } ; compte = null pour un client
+ *  - role : 'client' ou 'pro' (entre confrères, chacun est 'pro')
+ *  - ouverte : peut-on encore s'écrire ?
  */
 export async function lireConversation(id, numeroH) {
   if (!UUID_RE.test(String(id || '')) || !numeroH) return null;
@@ -45,23 +53,42 @@ export async function lireConversation(id, numeroH) {
     'SELECT id, professional_account_id AS "proId", client_numero_h AS client FROM conversations_pro WHERE id = :id',
     { replacements: { id }, type: 'SELECT' }
   );
-  if (!conv) return null;
+  if (!conv) return lireConversationConfreres(id, numeroH);
   const etab = await lireEtablissement(conv.proId);
   if (!etab) return null;
-  const role = conv.client === numeroH ? 'client' : etab.compte.ownerNumeroH === numeroH ? 'pro' : null;
+  const pro = await coteEtablissement(etab);
+  const client = { numeroH: conv.client, compte: null, photo: null, aJour: true };
+  const role = conv.client === numeroH ? 'client' : pro.numeroH === numeroH ? 'pro' : null;
   if (!role) return null;
-  return { id: conv.id, client: conv.client, role, ...etab, aJour: await abonnementAJour(etab.compte) };
+  const [moi, autre] = role === 'client' ? [client, pro] : [pro, client];
+  return { id: conv.id, confreres: false, role, moi, autre, ouverte: estJoignable(etab.compte) };
 }
 
-/** Les discussions de cette personne, comme cliente et comme professionnelle. */
+/** Entre deux établissements : chacun voit le nom et le logo de l'autre, jamais la personne. */
+async function lireConversationConfreres(id, numeroH) {
+  const lien = await lireLien(id);
+  if (!lien || !['accepted', 'ended'].includes(lien.statut)) return null;
+  const etabs = await Promise.all([lireEtablissement(lien.de), lireEtablissement(lien.vers)]);
+  if (etabs.some((e) => !e)) return null;
+  const cotes = await Promise.all(etabs.map(coteEtablissement));
+  const i = cotes.findIndex((c) => c.numeroH === numeroH);
+  if (i < 0) return null;
+  return {
+    id: lien.id, confreres: true, role: 'pro', moi: cotes[i], autre: cotes[1 - i],
+    ouverte: lien.statut === 'accepted' && etabs.every((e) => estJoignable(e.compte)),
+  };
+}
+
+/** Les discussions de cette personne, comme cliente, comme professionnelle et entre confrères. */
 export async function conversationsProDe(numeroH) {
   await ensureConversationsPro();
-  return sequelize.query(
-    `SELECT c.id, c.professional_account_id AS "proId", c.client_numero_h AS client
+  const clients = await sequelize.query(
+    `SELECT c.id, c.client_numero_h AS client
        FROM conversations_pro c JOIN professional_accounts p ON p.id = c.professional_account_id
       WHERE c.client_numero_h = :nh OR p.owner_numero_h = :nh`,
     { replacements: { nh: numeroH }, type: 'SELECT' }
   );
+  return [...clients, ...await discussionsConfreresDe(numeroH)];
 }
 
 /**
@@ -71,23 +98,24 @@ export async function conversationsProDe(numeroH) {
  */
 export async function nomPourAppelPro(conversationId, de, vers, nomPersonne) {
   const c = await lireConversation(conversationId, de);
-  if (!c || !c.aJour || !estJoignable(c.compte)) return null;
-  const autre = c.role === 'client' ? c.compte.ownerNumeroH : c.client;
-  if (autre !== vers) return null;
-  return c.role === 'pro' ? c.compte.name : `${nomPersonne} → ${c.compte.name}`;
+  if (!c || !c.ouverte || !c.moi.aJour || !c.autre.aJour || c.autre.numeroH !== vers) return null;
+  return c.moi.compte ? c.moi.compte.name : `${nomPersonne} → ${c.autre.compte.name}`;
 }
 
-/** Ces deux personnes ont-elles une discussion client ↔ établissement permettant l'appel ? */
+/** Ces deux personnes ont-elles une discussion d'établissement permettant l'appel ? */
 export async function appelProPermis(a, b) {
   await ensureConversationsPro();
+  await ensureConfreres();
   const lignes = await sequelize.query(
-    `SELECT p.id FROM conversations_pro c JOIN professional_accounts p ON p.id = c.professional_account_id
-      WHERE (c.client_numero_h = :a AND p.owner_numero_h = :b) OR (c.client_numero_h = :b AND p.owner_numero_h = :a)`,
+    `SELECT c.id FROM conversations_pro c JOIN professional_accounts p ON p.id = c.professional_account_id
+      WHERE (c.client_numero_h = :a AND p.owner_numero_h = :b) OR (c.client_numero_h = :b AND p.owner_numero_h = :a)
+     UNION
+     SELECT c.id FROM confreres_pro c
+       JOIN professional_accounts d ON d.id = c.de_compte JOIN professional_accounts v ON v.id = c.vers_compte
+      WHERE c.statut = 'accepted'
+        AND ((d.owner_numero_h = :a AND v.owner_numero_h = :b) OR (d.owner_numero_h = :b AND v.owner_numero_h = :a))`,
     { replacements: { a, b }, type: 'SELECT' }
   );
-  for (const { id } of lignes) {
-    const etab = await lireEtablissement(id);
-    if (estJoignable(etab?.compte) && await abonnementAJour(etab.compte)) return true;
-  }
+  for (const { id } of lignes) if (await nomPourAppelPro(id, a, b, '')) return true;
   return false;
 }

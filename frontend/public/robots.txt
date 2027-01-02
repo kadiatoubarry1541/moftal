@@ -3,5 +3,6 @@ Allow: /
 Disallow: /admin
 Disallow: /gestion-
 Disallow: /espace-pro/
+Disallow: /confreres/
 
 Sitemap: https://moftal.com/api/sitemap.xml

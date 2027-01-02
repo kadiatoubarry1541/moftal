@@ -712,19 +712,6 @@ export async function computeAmountForPurpose(purpose, relatedId, user) {
   return { amount };
 }
 
-async function commandeRestaurantPayee(p) {
-  const { preparerColonnesCommandeSite } = await import('./pro-public.js');
-  await preparerColonnesCommandeSite();
-  await sequelize.query(
-    `INSERT INTO resto_orders (tenant_code, items, total, type_service, type_paiement, notes, statut, client_nom, client_telephone, adresse_livraison, source)
-     VALUES (:code, CAST(:items AS JSONB), :total, :service, 'moftal_pay', :notes, 'nouvelle', :nom, :tel, :adresse, 'site')`,
-    { replacements: {
-      code: p.tenant_code, items: JSON.stringify(p.articles.map(({ nom, prix, quantite }) => ({ nom, prix, quantite }))), total: p.montant,
-      service: p.mode_service || 'emporter', notes: ['Déjà payé (Moftal Pay)', p.mode_service === 'livraison' && 'Moftal vient chercher', p.motif].filter(Boolean).join(' — '),
-      nom: `Commande Moftal ${p.id.slice(0, 6).toUpperCase()}`, tel: null, adresse: null,
-    } });
-}
-
 /** Marque posée en même temps que l'encaissement, effacée en même temps que le déblocage. */
 export const DEBLOCAGE_EN_COURS = 'Déblocage en cours';
 
@@ -1188,7 +1175,6 @@ export async function handlePostPayment(payment) {
     // Commande : Moftal garde l'argent jusqu'à la livraison ─────────────────
     if (payment.purpose === 'paiement_pro') {
       const { paiement: p, compte } = await encaisserPaiementPro(payment);
-      if (compte.type === 'restaurant') await commandeRestaurantPayee(p);
       apresEnregistrement(() => annoncerPaiement(p, compte, payment.txRef));
     }
 

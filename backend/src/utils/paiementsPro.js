@@ -18,6 +18,7 @@ import { SECTEURS } from './liensEtablissement.js';
 import { estMembreEcoleDeLaGestion } from './accesEmployes.js';
 import { abonnementAJour } from '../middleware/gestionAccessGuard.js';
 import { PLAFOND_COMPTE } from './reglesMoftalPay.js';
+import { preparerVenteMoftal, venteMoftalVersGestion, suivreVenteMoftal } from '../services/versGestion.js';
 import { toutOuRien, apresEnregistrement } from './transactionCommune.js';
 import { notifierMembreEtablissement, notifierUtilisateur } from './notificationsEtablissement.js';
 import { prevenirAdmins } from './prevenirAdmins.js';
@@ -252,7 +253,11 @@ export async function encaisserPaiementPro(payment) {
   const compte = await compteDe(p);
   if (!compte) throw new Error(`Établissement introuvable pour le paiement ${p.id}`);
   if (p.genre === 'service') await verserAuPro(p, compte);
-  else await sortirArticles(p, compte);
+  else {
+    await preparerVenteMoftal(compte.type);
+    await sortirArticles(p, compte);
+    await venteMoftalVersGestion(p, compte, { numero: numeroCommande(p), total: partDuPro(p) });
+  }
   return { paiement: p, compte };
 }
 
@@ -272,11 +277,15 @@ export async function annoncerPaiement(p, compte, recu) {
 
 /** Change l'étape d'une commande si elle est encore dans un des statuts `depuis`. Renvoie la commande, ou null. */
 async function changerStatut(id, depuis, vers, raison = null) {
-  const [[p]] = await sequelize.query(
-    `UPDATE paiements_pro SET statut = :vers, raison = COALESCE(:raison, raison), livre_le = CASE WHEN :vers IN ('livree', 'validee') THEN COALESCE(livre_le, NOW()) ELSE livre_le END
-      WHERE id = :id AND genre = 'commande' AND statut IN (:depuis) RETURNING *`,
-    { replacements: { id, depuis, vers, raison } });
-  return p || null;
+  await preparerVenteMoftal();
+  return toutOuRien(sequelize, async () => {
+    const [[p]] = await sequelize.query(
+      `UPDATE paiements_pro SET statut = :vers, raison = COALESCE(:raison, raison), livre_le = CASE WHEN :vers IN ('livree', 'validee') THEN COALESCE(livre_le, NOW()) ELSE livre_le END
+        WHERE id = :id AND genre = 'commande' AND statut IN (:depuis) RETURNING *`,
+      { replacements: { id, depuis, vers, raison } });
+    if (p) await suivreVenteMoftal(p, vers); // la vente, dans la gestion du pro, suit
+    return p || null;
+  });
 }
 
 /** Le pro a préparé la commande. */

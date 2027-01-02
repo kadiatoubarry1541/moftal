@@ -40,6 +40,7 @@ const TITRES = {
   bulletin: '📊 Bulletin disponible',
   school_member: '🏫 Votre établissement',
   pro_connection: '🤝 Réseau professionnel',
+  confrere: '🤝 Mes confrères',
   pro_announcement: '📢 Annonce',
   community_join: '👤 Nouveau membre',
   imam_connection: '🕌 Réseau des imams',

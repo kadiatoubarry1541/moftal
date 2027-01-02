@@ -5,6 +5,7 @@ function getNotifUrl(type) {
   switch (type) {
     case 'appointment_accepted':
     case 'appointment_rejected': return '/mes-rendez-vous';
+    case 'confrere':
     case 'new_appointment':
     case 'appointment_cancelled':
     case 'account_approved':

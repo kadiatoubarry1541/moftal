@@ -1,4 +1,5 @@
-﻿import { trHors, localeDate } from "../i18n/traduction";
+﻿import VenteMoftal, { estVenteMoftal } from "../components/VenteMoftal";
+import { trHors, localeDate } from "../i18n/traduction";
 import { useState, useEffect } from "react";
 import { useTraduction } from "../i18n/traduction";
 import AccesRefuseGestion from "../components/AccesRefuseGestion";
@@ -437,6 +438,7 @@ export default function GestionFournisseur() {
                   </div>
                   <div style={{ textAlign: "right", marginLeft: 12 }}>
                     <div style={{ fontWeight: 800, fontSize: 16, color: CYAN }}>{(Number(o.montant_total) || 0).toLocaleString("fr-FR")} GNF</div>
+                    {estVenteMoftal(o) ? <VenteMoftal notes={o.notes} /> : <>
                     <select
                       value={o.statut}
                       onChange={async e => { if (!(await patchStatut(`${BASE(tenantCode!)}/orders/${o.id}/statut`, e.target.value))) return; setOrders(os => os.map(x => x.id === o.id ? { ...x, statut: e.target.value } : x)); }}
@@ -452,6 +454,7 @@ export default function GestionFournisseur() {
                       style={{ marginTop: 6, padding: "4px 10px", background: "#fff1f2", color: "#be123c", border: "1px solid #fecdd3", borderRadius: 6, cursor: "pointer", fontSize: 11, fontWeight: 600 }}>
                       {tr("Supprimer")}
                     </button>
+                    </>}
                   </div>
                 </div>
               </div>

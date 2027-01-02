@@ -92,7 +92,7 @@ export const ROUTES = [
   '/professionnels',
   '/liste-professionnels',
   '/mes-comptes-pro',
-  '/espace-pro/:id',
+  '/confreres/:id', '/espace-pro/:id',
   '/mon-espace-pro',
   '/rendez-vous/:id',
   '/mes-rendez-vous',
