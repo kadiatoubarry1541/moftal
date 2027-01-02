@@ -83,6 +83,12 @@
     grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
   }
 
+  /* Chiffres clés de la clinique : 2 par ligne, comme les autres gestions */
+  .pro-page .clinic-chiffres[style] {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 10px !important;
+  }
+
   /* Coordonnées d'un site : une par ligne, l'e-mail et le téléphone ne sont plus coupés */
   .pro-page .grille-contacts {
     grid-template-columns: minmax(0, 1fr) !important;

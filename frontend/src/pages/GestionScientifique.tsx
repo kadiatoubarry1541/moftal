@@ -442,6 +442,7 @@ export default function GestionScientifique() {
                     <div><div style={{ fontWeight:700, color:"#0f172a", fontSize:15 }}>{a.titre}</div><div style={{ fontSize:11, color:"#94a3b8" }}>{fmtDate(a.created_at)}</div></div>
                     <div style={{ display: "flex", flexWrap: "wrap", gap:8 }}>
                       <span style={{ padding:"2px 10px", background:INDIGO_BG, color:INDIGO, borderRadius:20, fontSize:11, fontWeight:600 }}>{libelle(tr, a.type)}</span>
+                      {peutGerer && <button onClick={() => setEdition({ titre: "Modifier", url: `${BASE(tenantCode!)}/announcements/${a.id}`, item: a, colonnes: ["titre", "contenu", "type"], onSaved: loadAnnouncements })} style={{ background:"white", color:"#475569", border:"1px solid #e2e8f0", borderRadius:6, padding:"4px 10px", cursor:"pointer", fontSize:12 }}>✏️ {tr("Modifier")}</button>}
                       {peutGerer && <button onClick={() => deleteAnn(a.id)} style={{ background:"#fee2e2", color:"#dc2626", border:"none", borderRadius:6, padding:"4px 10px", cursor:"pointer", fontSize:12 }}>{tr("Suppr.")}</button>}
                     </div>
                   </div>

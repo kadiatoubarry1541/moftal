@@ -196,7 +196,7 @@ export default function GestionImmobilier() {
   if (error) return <AccesRefuseGestion message={error} couleur={AMBER} emoji="🏠" />;
 
   const TABS: { id: Tab; label: string; emoji: string }[] = [
-    { id: "dashboard",     label: "Dashboard",    emoji: "📊" },
+    { id: "dashboard",     label: "Tableau de bord",    emoji: "📊" },
     { id: "properties",   label: "Biens",         emoji: "🏠" },
     { id: "demandes",     label: "Demandes",      emoji: "📩" },
     { id: "tenants",      label: "Locataires",    emoji: "👤" },

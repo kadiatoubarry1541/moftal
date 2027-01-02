@@ -149,7 +149,7 @@ export default function GestionSecurite() {
   if (error) return <AccesRefuseGestion message={error} couleur={SLATE} emoji="🛡️" />;
 
   const TABS: { id: Tab; label: string; emoji: string }[] = [
-    { id: "dashboard",     label: "Dashboard",   emoji: "📊" },
+    { id: "dashboard",     label: "Tableau de bord",   emoji: "📊" },
     { id: "agents",        label: "Agents",       emoji: "👮" },
     { id: "missions",      label: "Missions",     emoji: "🎯" },
     { id: "clients",       label: "Clients",      emoji: "🏢" },
@@ -318,7 +318,7 @@ export default function GestionSecurite() {
                 <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 8 }}>
                   <span style={{ fontSize: 11, fontWeight: 700, background: SLATE_BG, color: SLATE, padding: "3px 10px", borderRadius: 6, border: `1px solid ${SLATE_BORDER}` }}>{a.grade}</span>
                   <button onClick={() => setEdition({ titre: "Modifier", url: `${BASE(tenantCode!)}/agents/${a.id}`, item: a, colonnes: ["nom", "prenom", "telephone", "numero_h", "grade", "zone"], onSaved: (it) => setAgents((xs) => xs.map(x => x.id === it.id ? { ...x, ...it } : x)) })} style={{ background: "none", border: "1px solid #e2e8f0", borderRadius: 6, padding: "3px 8px", cursor: "pointer", fontSize: 12, color: "#475569", marginRight: 6 }}>{tr("✏️ Modifier")}</button>
-                  <button onClick={async () => { if (!(await del(`${BASE(tenantCode!)}/agents/${a.id}`))) return; setAgents(as => as.filter(x => x.id !== a.id)); }}
+                  <button onClick={async () => { if (!confirm(tr("Supprimer cet agent ?"))) return; if (!(await del(`${BASE(tenantCode!)}/agents/${a.id}`))) return; setAgents(as => as.filter(x => x.id !== a.id)); }}
                     style={{ padding: "5px 12px", background: "#fff1f2", color: "#be123c", border: "1px solid #fecdd3", borderRadius: 6, cursor: "pointer", fontSize: 12, fontWeight: 600 }}>
                     {tr("Retirer")}
                   </button>
@@ -392,7 +392,7 @@ export default function GestionSecurite() {
                       <option value="annulee">{tr("Annulée")}</option>
                     </select>
                     <button onClick={() => setEdition({ titre: "Modifier", url: `${BASE(tenantCode!)}/missions/${m.id}`, item: m, colonnes: ["agent_id", "agent_nom", "titre", "client_nom", "lieu", "date_debut", "date_fin", "statut", "notes"], onSaved: (it) => setMissions((xs) => xs.map(x => x.id === it.id ? { ...x, ...it } : x)) })} style={{ background: "none", border: "1px solid #e2e8f0", borderRadius: 6, padding: "3px 8px", cursor: "pointer", fontSize: 12, color: "#475569", marginRight: 6 }}>{tr("✏️ Modifier")}</button>
-                    <button onClick={async () => { if (!(await del(`${BASE(tenantCode!)}/missions/${m.id}`))) return; setMissions(ms => ms.filter(x => x.id !== m.id)); }}
+                    <button onClick={async () => { if (!confirm(tr("Supprimer cette mission ?"))) return; if (!(await del(`${BASE(tenantCode!)}/missions/${m.id}`))) return; setMissions(ms => ms.filter(x => x.id !== m.id)); }}
                       style={{ padding: "4px 10px", background: "#fff1f2", color: "#be123c", border: "1px solid #fecdd3", borderRadius: 6, cursor: "pointer", fontSize: 11, fontWeight: 600 }}>
                       {tr("Supprimer")}
                     </button>
@@ -441,7 +441,7 @@ export default function GestionSecurite() {
                 <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 8 }}>
                   <span style={{ fontSize: 11, fontWeight: 700, background: SLATE_BG, color: SLATE, padding: "3px 10px", borderRadius: 6, border: `1px solid ${SLATE_BORDER}` }}>{libelle(tr, c.type_contrat)}</span>
                   <button onClick={() => setEdition({ titre: "Modifier", url: `${BASE(tenantCode!)}/clients/${c.id}`, item: c, colonnes: ["nom", "telephone", "adresse", "type_contrat"], onSaved: (it) => setClients((xs) => xs.map(x => x.id === it.id ? { ...x, ...it } : x)) })} style={{ background: "none", border: "1px solid #e2e8f0", borderRadius: 6, padding: "3px 8px", cursor: "pointer", fontSize: 12, color: "#475569", marginRight: 6 }}>{tr("✏️ Modifier")}</button>
-                  <button onClick={async () => { if (!(await del(`${BASE(tenantCode!)}/clients/${c.id}`))) return; setClients(cs => cs.filter(x => x.id !== c.id)); }}
+                  <button onClick={async () => { if (!confirm(tr("Supprimer ce client ?"))) return; if (!(await del(`${BASE(tenantCode!)}/clients/${c.id}`))) return; setClients(cs => cs.filter(x => x.id !== c.id)); }}
                     style={{ padding: "5px 12px", background: "#fff1f2", color: "#be123c", border: "1px solid #fecdd3", borderRadius: 6, cursor: "pointer", fontSize: 12, fontWeight: 600 }}>
                     {tr("Retirer")}
                   </button>
@@ -488,7 +488,7 @@ export default function GestionSecurite() {
                   </div>
                 </div>
                 <button onClick={() => setEdition({ titre: "Modifier", url: `${BASE(tenantCode!)}/announcements/${a.id}`, item: a, colonnes: ["titre", "contenu", "type"], onSaved: (it) => setAnnouncements((xs) => xs.map(x => x.id === it.id ? { ...x, ...it } : x)) })} style={{ background: "none", border: "1px solid #e2e8f0", borderRadius: 6, padding: "3px 8px", cursor: "pointer", fontSize: 12, color: "#475569", marginRight: 6 }}>{tr("✏️ Modifier")}</button>
-                <button onClick={async () => { if (!(await del(`${BASE(tenantCode!)}/announcements/${a.id}`))) return; setAnnouncements(as => as.filter(x => x.id !== a.id)); }}
+                <button onClick={async () => { if (!confirm(tr("Supprimer cette annonce ?"))) return; if (!(await del(`${BASE(tenantCode!)}/announcements/${a.id}`))) return; setAnnouncements(as => as.filter(x => x.id !== a.id)); }}
                   style={{ marginLeft: 12, padding: "5px 12px", background: "#fff1f2", color: "#be123c", border: "1px solid #fecdd3", borderRadius: 6, cursor: "pointer", fontSize: 12, fontWeight: 600 }}>
                   {tr("Archiver")}
                 </button>

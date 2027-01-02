@@ -1,3 +1,4 @@
+import AvisVerifies from "../components/AvisVerifies";
 import { trHors } from "../i18n/traduction";
 import MediasPublics from "../components/MediasPublics";
 import { useState, useEffect, useMemo } from "react";
@@ -466,6 +467,8 @@ export default function CommerceVitrine() {
       <ProPublicationsWidget tenantCode={tenantCode!} accentColor="#d97706" accentDark="#78350f" />
 
       {/* ── FOOTER ───────────────────────────────────────────────────────────── */}
+      <AvisVerifies tenantCode={tenantCode} />
+
       <footer style={{ background: "#f8fafc", borderTop: "1px solid #e2e8f0", color: "#64748b", padding: "32px 20px", textAlign: "center" }}>
         <div style={{ maxWidth: 1100, margin: "0 auto" }}>
           <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 10, marginBottom: 12 }}>

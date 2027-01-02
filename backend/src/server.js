@@ -85,6 +85,7 @@ import transportMgmtRoutes  from './routes/transport-management.js';
 import imamNetworkRoutes from './routes/imam-network.js';
 import proNetworkRoutes from './routes/professional-network.js';
 import appointmentRoutes from './routes/appointments.js';
+import avisRoutes from './routes/avis.js';
 import itineraireRoutes from './routes/itineraire.js';
 import geoRoutes from './routes/geo.js';
 import notificationRoutes from './routes/notifications.js';
@@ -351,7 +352,11 @@ const limiter = rateLimit({
   validate: validationLimite,
   // Les logos des listes ont leur propre limite (routes/professionals.js)
   skip: (req) => /^\/api\/professionals\/logo(-gestion)?\//.test(req.originalUrl),
-  max: isDev ? 10000 : 500, // en dev: illimité pour tests, en prod: 500 par 15min
+  // Un membre actif ouvre des dizaines de listes ; un visiteur partage souvent son
+  // adresse avec beaucoup d'autres personnes (même opérateur mobile). À 500, tout le
+  // site se vidait après un moment d'utilisation normale. Les limites de connexion
+  // et d'envoi, plus strictes, restent dans leurs propres routes.
+  max: (req) => (isDev ? 10000 : cleLimite(req).startsWith('membre:') ? 3000 : 1500),
   standardHeaders: true,
   legacyHeaders: false,
   message: {
@@ -565,6 +570,7 @@ app.use('/api/transport-mgmt',   transportMgmtRoutes);
 app.use('/api/imam-network',     imamNetworkRoutes);
 app.use('/api/pro-network',   proNetworkRoutes);
 app.use('/api/appointments', appointmentRoutes);
+app.use('/api/avis', avisRoutes); // avis vérifiés (après un vrai rendez-vous ou achat)
 app.use('/api/itineraire', itineraireRoutes);
 app.use('/api/geo', geoRoutes);
 app.use('/api/notifications', notificationRoutes);

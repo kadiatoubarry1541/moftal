@@ -170,7 +170,7 @@ export default function GestionRestaurant() {
   if (error) return <AccesRefuseGestion message={error} couleur={ORANGE} emoji="🍽️" />;
 
   const TABS: { id: Tab; label: string; emoji: string }[] = [
-    { id: "dashboard",     label: "Dashboard",   emoji: "📊" },
+    { id: "dashboard",     label: "Tableau de bord",   emoji: "📊" },
     { id: "dishes",        label: "Menu",         emoji: "🍽️" },
     { id: "tables",        label: "Tables",       emoji: "🪑" },
     { id: "orders",        label: "Commandes",    emoji: "📋" },

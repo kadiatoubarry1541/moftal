@@ -140,7 +140,7 @@ router.put('/:tenantCode/products/:id/stock', authenticate, verifyTenant, async 
 });
 
 // Quantité vraiment sortie du stock à la vente (vide sur les anciennes ventes)
-const preparerSorties = () => uneSeuleFois('retailer-management:preparerSorties', () =>
+export const preparerSorties = () => uneSeuleFois('retailer-management:preparerSorties', () =>
   sequelize.query('ALTER TABLE retailer_sale_items ADD COLUMN IF NOT EXISTS sorti NUMERIC(12,2)'));
 
 // ─── VENTES ───────────────────────────────────────────────────────────────────
