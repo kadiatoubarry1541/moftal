@@ -6,6 +6,8 @@ import { useTraduction, trHors } from "../i18n/traduction";
 import BarreAppMembre from "../components/ecole/BarreAppMembre";
 import { MoftalMark } from "../components/GestionBrand";
 import { cheminConnexion } from "../utils/connexionRetour";
+import { DonnerAvis } from "../components/AvisVerifies";
+import { useMesAvis } from "../utils/mesAvis";
 import type { SuiviParent } from "../types/enseignement";
 
 interface Props { mode: "school" | "madrasa"; }
@@ -19,6 +21,7 @@ export default function EspaceParentEcole({ mode }: Props) {
   const { tenantCode } = useParams<{ tenantCode: string }>();
   const navigate = useNavigate();
   const { tr, locale } = useTraduction();
+  const mesAvis = useMesAvis();
   const isMadrasa = mode === "madrasa";
   const apiName = isMadrasa ? "madrasa-mgmt" : "school-mgmt";
   const color = isMadrasa ? "#0891b2" : "#1a8f1a";
@@ -178,6 +181,7 @@ export default function EspaceParentEcole({ mode }: Props) {
           </div>
         ) : (
           <>
+            {!isMadrasa && <div style={{ marginBottom: 16 }}><DonnerAvis key={student.id} source="eleve" sourceId={student.id} mes={mesAvis} /></div>}
             <div style={{ display: "flex", gap: 4, background: "white", borderRadius: 10, padding: 5, border: "1px solid #e2e8f0", marginBottom: 20, overflowX: "auto" }}>
               {TABS.map(t => (
                 <button key={t.id} onClick={() => setTab(t.id)} style={{ flex: 1, minWidth: 90, display: "flex", alignItems: "center", justifyContent: "center", gap: 6, padding: "9px 10px", borderRadius: 7, border: "none", cursor: "pointer", fontSize: 12, fontWeight: tab === t.id ? 700 : 500, background: tab === t.id ? color : "transparent", color: tab === t.id ? "white" : "#64748b", whiteSpace: "nowrap" }}>

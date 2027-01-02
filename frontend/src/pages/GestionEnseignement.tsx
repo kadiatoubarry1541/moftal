@@ -1,4 +1,6 @@
-﻿import { useState, useEffect, useCallback, useRef } from "react";
+import RendezVousMoftal from "../components/RendezVousMoftal";
+import AvisVerifies from "../components/AvisVerifies";
+import { useState, useEffect, useCallback, useRef } from "react";
 import AccesRefuseGestion from "../components/AccesRefuseGestion";
 import { useParams, useNavigate } from "react-router-dom";
 import { useEcranTelephone } from "../hooks/useEcranTelephone";
@@ -29,7 +31,7 @@ import { useSauvegarde } from "../hooks/useSauvegarde";
 import { useTraduction, trHors, langueCourante } from "../i18n/traduction";
 import { cheminConnexion } from "../utils/connexionRetour";
 import type {
-  Apprenant, AvisEnseignement, Bulletin, ChampTexte, DemandeInscription, EtablissementEnseignement, FormEnseignement,
+  Apprenant, Bulletin, ChampTexte, DemandeInscription, EtablissementEnseignement, FormEnseignement,
   Frais, Groupe, LignePresence, ResumePresence, MembreEcole, MembreEquipe, Note, ParametresEnseignement, PresenceEnregistree,
   ReponseAjoutEquipe, ReponseEnseignement, StatsEnseignement,
 } from "../types/enseignement";
@@ -199,7 +201,6 @@ export default function GestionEnseignement({ mode }: Props) {
   const [enrollRequests, setEnrollRequests] = useState<DemandeInscription[]>([]);
   // Année scolaire affichée (notes et bulletins) — école seulement
   const [anneeVue, setAnneeVue] = useState(anneeScolaireEnCours());
-  const [reviews, setReviews] = useState<AvisEnseignement[]>([]);
   const [search, setSearch]       = useState("");
   const [niveauFilter, setNiveauFilter] = useState("");
   const [attendDate, setAttendDate] = useState(new Date().toISOString().split("T")[0]);
@@ -288,7 +289,7 @@ export default function GestionEnseignement({ mode }: Props) {
     const jourConakry = new Intl.DateTimeFormat("en-CA", { timeZone: "Africa/Conakry" }).format(new Date());
     const listes = ["/students", "/staff", "/grades", "/fees", "/bulletins", "/members", "/bibliotheque",
       `/attendance?date=${new Date().toISOString().split("T")[0]}`, `/pointages?jour=${jourConakry}`,
-      ...(isMadrasa ? [] : ["/enroll-requests", "/reviews"])];
+      ...(isMadrasa ? [] : ["/enroll-requests"])];
     listes.forEach(l => { void get(l); });
     get(`/${groupEP}`).then(d => {
       if (isMadrasa) return;
@@ -311,7 +312,6 @@ export default function GestionEnseignement({ mode }: Props) {
     if (s === "frais")       { get("/fees").then(d => d.fees && setFees(d.fees)); get("/students").then(d => d.students && setStudents(d.students)); }
     if (s === "bulletins")   { get("/bulletins").then(d => d.bulletins && setBulletins(d.bulletins)); }
     if (s === "inscriptions") { get("/enroll-requests").then(d => d.success && setEnrollRequests(d.requests)); }
-    if (s === "avis")        { get("/reviews").then(d => d.success && setReviews(d.reviews)); }
   }, [get, groupEP]);
 
   useEffect(() => {
@@ -1170,6 +1170,7 @@ export default function GestionEnseignement({ mode }: Props) {
         <div style={{ padding: isMobile ? 14 : 28, flex: 1 }}>
 
           {/* ── DASHBOARD ── */}
+          {section === "dashboard" && tenantCode && <RendezVousMoftal tenantCode={tenantCode} couleur={V.color} />}
           {section === "dashboard" && (
             <div style={{ display:"flex",flexDirection:"column",gap:20,animation:"fadeIn 0.2s ease" }}>
               <BoutonRapport base={`${config.API_BASE_URL}/${apiName}/${tenantCode}`} etablissement={tenant || undefined} couleur={V.color} onEmployes={() => loadSection("staff")} />
@@ -1746,35 +1747,7 @@ export default function GestionEnseignement({ mode }: Props) {
           )}
           {section === "notifications" && tenantCode && <NotificationsApp tenantCode={tenantCode} apiName={apiName} couleur={V.color} />}
 
-          {section === "avis" && (() => {
-            const approved = reviews.filter((r) => r.statut === "approuve");
-            const moyenne = approved.length ? (approved.reduce((s:number,r) => s + r.note, 0) / approved.length).toFixed(1) : "—";
-            return (
-              <div style={{ display:"flex",flexDirection:"column",gap:16,animation:"fadeIn 0.2s ease" }}>
-                <div style={{ background:"white",borderRadius:12,border:"1px solid #e2e8f0",padding:"16px 20px",display:"flex",alignItems:"center",gap:16 }}>
-                  <div style={{ fontSize:28,fontWeight:800,color:V.colorDark }}>{moyenne}<span style={{ fontSize:14,color:"#94a3b8",fontWeight:500 }}> / 5</span></div>
-                  <div style={{ fontSize:13,color:"#64748b" }}>{tr(approved.length>1 ? "{n} avis publiés · {m} en attente" : "{n} avis publié · {m} en attente", { n: approved.length, m: reviews.filter((r) =>r.statut==="en_attente").length })}</div>
-                </div>
-                {reviews.length===0 ? (
-                  <div style={{ background:"white",borderRadius:12,border:"1px solid #e2e8f0",padding:"60px 20px",textAlign:"center",color:"#94a3b8" }}>{tr("Aucun avis reçu")}</div>
-                ) : reviews.map((r) => (
-                  <div key={r.id} style={{ background:"white",borderRadius:12,border:"1px solid #e2e8f0",padding:18,boxShadow:"0 1px 3px rgba(0,0,0,0.06)" }}>
-                    <div style={{ display:"flex",alignItems:"flex-start",justifyContent:"space-between",gap:8,flexWrap:"wrap" }}>
-                      <div>
-                        <div style={{ color:"#f59e0b",fontSize:15,marginBottom:4 }}>{"★".repeat(r.note)}{"☆".repeat(5-r.note)}</div>
-                        <div style={{ fontWeight:700,color:"#0f172a",fontSize:14 }}>{r.nom_auteur || tr("Anonyme")}</div>
-                        {r.commentaire && <p style={{ fontSize:13,color:"#475569",marginTop:8 }}>{r.commentaire}</p>}
-                      </div>
-                      <div style={{ display:"flex",gap:6,flexShrink:0 }}>
-                        {r.statut==="en_attente" && <button onClick={async()=>{ const d=await put(`/reviews/${r.id}`,{statut:"approuve"}); if(d.success){ setReviews(rs=>rs.map((x) =>x.id===r.id?{...x,statut:"approuve"}:x)); showToast(tr("Avis publié")); } else showToast(tr(d.message||"Erreur"),false); }} style={{ padding:"5px 12px",background:"#f0fdf0",color:"#1a8f1a",border:"1px solid #bbf7bb",borderRadius:6,cursor:"pointer",fontSize:11,fontWeight:600 }}>{tr("Approuver")}</button>}
-                        <button onClick={async()=>{ if(confirm(tr("Supprimer cet avis ?"))){const d=await del(`/reviews/${r.id}`); if(d.success){ setReviews(rs=>rs.filter((x) =>x.id!==r.id)); showToast(tr("Avis supprimé")); } else showToast(tr(d.message||"Erreur"),false);} }} style={{ padding:"5px 12px",background:"#fef2f2",color:"#ef4444",border:"1px solid #fecaca",borderRadius:6,cursor:"pointer",fontSize:11,fontWeight:600 }}>{tr("Supprimer")}</button>
-                      </div>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            );
-          })()}
+          {section === "avis" && <AvisVerifies tenantCode={tenantCode} gestion />}
 
           {section === "sauvegarde" && <PanneauSauvegarde s={sauvegarde} couleur={V.color} />}
 

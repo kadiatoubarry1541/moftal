@@ -22,7 +22,10 @@ test('réserver une heure libre', { skip: !process.env.TEST_DB && 'TEST_DB non d
   const autre = { numeroH: 'TEST-CR-AUTRE', prenom: 'Binta', nomFamille: 'Test' };
   const pro = { numeroH: 'TEST-CR-PRO' };
   let moi = client;
-  mock.module(new URL('../src/middleware/auth.js', import.meta.url).href, { namedExports: { authenticate: (req, _res, next) => { const nh = req.headers['x-moi']; req.user = [client, autre, pro].find((u) => u.numeroH === nh) || moi; req.userId = req.user.numeroH; next(); } } });
+  const auth = new URL('../src/middleware/auth.js', import.meta.url).href;
+  const vraieAuth = await import(auth);
+  mock.module(auth, {
+    namedExports: { ...vraieAuth, authenticate: (req, _res, next) => { const nh = req.headers['x-moi']; req.user = [client, autre, pro].find((u) => u.numeroH === nh) || moi; req.userId = req.user.numeroH; next(); } } });
   mock.module(new URL('../src/services/emailService.js', import.meta.url).href, { namedExports: { sendAppointmentAcceptedEmail: async () => {}, sendAppointmentRejectedEmail: async () => {} } });
   const { default: router } = await import('../src/routes/appointments.js');
   const { default: ProfessionalAccount } = await import('../src/models/ProfessionalAccount.js');

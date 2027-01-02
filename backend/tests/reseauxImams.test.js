@@ -25,7 +25,6 @@ test('réseaux validés et points comptés une fois', { skip: !process.env.TEST_
   const app = express();
   app.use(express.json());
   app.use('/i', (await import('../src/routes/imam-network.js')).default);
-  app.use('/p', (await import('../src/routes/professional-network.js')).default);
   app.use('/a', (await import('../src/routes/reseauxAdmin.js')).default);
   app.use('/d', defi);
   const serveur = app.listen(0);
@@ -90,13 +89,9 @@ test('réseaux validés et points comptés une fois', { skip: !process.env.TEST_
   assert.equal((await api('TR-1', 'POST', '/i/register', { ...mosquee, bio: 'Nouvelle présentation' })).profile.statut, 'approved');
   assert.equal((await api('TR-1', 'POST', '/i/register', { ...mosquee, ville: 'Ailleurs' })).profile.statut, 'pending');
 
-  // Autres professionnels : même validation, sans la limite
-  assert.equal((await api('TR-2', 'POST', '/p/imam/register', { nom_structure: 'X', ville: 'Y' })).code, 400);
-  assert.equal((await api('TR-2', 'POST', '/p/journalist/register', { nom_structure: 'Radio Test', ville: 'Testville' })).code, 200);
-  assert.equal((await api('TR-F', 'GET', '/p/journalist/members?search=Radio%20Test')).members.length, 0);
-  const pro = (await api('TR-ADMIN', 'GET', '/a')).inscriptions.find((x) => x.numero_h === 'TR-2' && x.source === 'pro');
-  assert.equal((await api('TR-ADMIN', 'PUT', `/a/pro/${pro.id}`, { decision: 'approved' })).code, 200);
-  assert.equal((await api('TR-F', 'GET', '/p/journalist/members?search=Radio%20Test')).members.length, 1);
+  // Les autres professionnels (« Mes confrères ») n'ont rien à faire valider ici
+  await sequelize.query("INSERT INTO pro_network_profiles (numero_h, pro_type, nom_structure, ville) VALUES ('TR-2', 'journalist', 'Radio Test', 'Testville')");
+  assert.ok(!(await api('TR-ADMIN', 'GET', '/a')).inscriptions.some((x) => x.source === 'pro' && x.numero_h === 'TR-2'));
 
   // ── Défi éducatif ──
   const req = (m) => Object.fromEntries(Object.entries(M[m].rawAttributes).filter(([, a]) => a.allowNull === false && a.defaultValue === undefined && !a.primaryKey).map(([k, a]) => [k, ['STRING', 'TEXT'].includes(a.type.key) ? 'TR-1' : 1]));

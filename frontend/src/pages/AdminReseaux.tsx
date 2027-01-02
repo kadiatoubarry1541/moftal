@@ -11,10 +11,6 @@ interface Inscription {
   photo?: string | null; telephone?: string | null; dejaImams?: string[];
 }
 const ONGLETS = [["pending", "À valider"], ["approved", "Validés"], ["rejected", "Refusés ou retirés"]] as const;
-const METIERS: Record<string, string> = {
-  imam: "🕌 Imam", mosque: "🕌 Mosquée", clinic: "🏥 Clinique", school: "🏫 École", madrasa: "📖 Madrasa", enterprise: "🏢 Entreprise",
-  commerce: "🛍️ Commerce", ngo: "🤝 ONG", security_agency: "🛡️ Sécurité", supplier: "📦 Fournisseur", journalist: "📰 Journaliste", scientist: "🔬 Scientifique",
-};
 
 export default function AdminReseaux() {
   const { tr } = useTraduction()
@@ -65,7 +61,7 @@ export default function AdminReseaux() {
       <header className="bg-white border-b shadow-sm sticky top-0 z-10">
         <div className="max-w-3xl mx-auto px-4 min-h-14 py-1.5 flex items-center gap-3">
           <button onClick={() => navigate(-1)} aria-label={tr("Retour")} className="w-10 h-10 rounded-lg text-gray-600 hover:bg-gray-100">←</button>
-          <h1 className="font-bold text-gray-800">{tr("🕌 Réseaux : imams et professionnels")}</h1>
+          <h1 className="font-bold text-gray-800">{tr("🕌 Imams à valider")}</h1>
         </div>
       </header>
       <main className="max-w-3xl mx-auto px-4 py-6 space-y-4">
@@ -85,7 +81,7 @@ export default function AdminReseaux() {
                 {i.photo && <img src={getPhotoUrl(i.photo) || undefined} alt="" className="w-14 h-14 rounded-full object-cover border" />}
                 <div className="min-w-0">
                   <h2 className="font-bold text-gray-900 break-words">{i.personne || i.numero_h}</h2>
-                  <p className="text-sm text-indigo-700 break-words">{METIERS[i.type] || i.type} · {i.nom}</p>
+                  <p className="text-sm text-indigo-700 break-words">🕌 {i.nom}</p>
                 </div>
               </div>
               <p className="text-sm text-gray-600 break-words">{[i.adresse, i.quartier, i.ville, i.pays].filter(Boolean).join(", ")}</p>

@@ -266,7 +266,7 @@ const lot: Lot = {
   "Rares": ["Rare", "نادرة", "Dɔɔmannu", "Ŋakkuɗi"],
 
   // Boutique (site vitrine commerce)
-  "Avis clients": ["Customer reviews", "آراء العملاء", "Sannikɛlalu ka miiriyalu", "Miijooji kliyaaɓe"],
+  "Avis clients": ["Customer reviews", "آراء العملاء", "Kiliyannu ka miiriyalu", "Miijooji kliyaaɓe"],
   "Produits disponibles": ["Available products", "المنتجات المتاحة", "Fen mɛnnu ye yen", "Coodaaɗi heɓotoɗi"],
   "Livraison locale": ["Local delivery", "توصيل محلي", "Yɔrɔ kɔnɔ lase", "Nawgol nder nokku"],
   "Produits vérifiés": ["Verified products", "منتجات موثّقة", "Fen lajɛnɛnnu", "Coodaaɗi ndaartaaɗi"],

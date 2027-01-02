@@ -1,7 +1,35 @@
-import { defineConfig, loadEnv, type Plugin } from "vite";
+import { readdirSync, readFileSync } from "node:fs";
+import { defineConfig, loadEnv, transformWithEsbuild, type Plugin } from "vite";
 import react from "@vitejs/plugin-react";
 import viteCompression from "vite-plugin-compression";
 import { VitePWA } from "vite-plugin-pwa";
+
+// Les traductions sont écrites une ligne par phrase, avec les quatre langues ensemble
+// (src/i18n/lots, src/i18n/longs). Ici on les sépare : « textes:lots/man » ne contient
+// que le maninka, et chaque personne ne télécharge que sa langue.
+const LANGUES = ["en", "ar", "man", "pul"];
+const DOSSIER_TEXTES = new URL("./src/i18n/", import.meta.url).pathname;
+const textesParLangue: Plugin = {
+  name: "textes-par-langue",
+  resolveId: (id) => (id.startsWith("textes:") ? `\0${id}` : null),
+  async load(id) {
+    const [, source, langue] = id.match(/^\0textes:(\w+)\/(\w+)$/) || [];
+    const rang = LANGUES.indexOf(langue);
+    if (rang < 0) return null;
+    const fichiers = source === "lots"
+      ? readdirSync(`${DOSSIER_TEXTES}lots`).filter((f) => /^lot.*\.ts$/.test(f)).sort().map((f) => `${DOSSIER_TEXTES}lots/${f}`)
+      : [`${DOSSIER_TEXTES}longs/${source}.ts`];
+    const textes: Record<string, string> = {};
+    for (const f of fichiers) {
+      this.addWatchFile(f);
+      const { code } = await transformWithEsbuild(readFileSync(f, "utf8"), f, { format: "cjs", sourcemap: false });
+      const m = { exports: {} as { default: Record<string, string[]> } };
+      new Function("module", "exports", code)(m, m.exports);
+      for (const [fr, trad] of Object.entries(m.exports.default)) if (trad[rang]) textes[fr] = trad[rang];
+    }
+    return `export default JSON.parse(${JSON.stringify(JSON.stringify(textes))});`;
+  },
+};
 
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), "");
@@ -25,6 +53,7 @@ export default defineConfig(({ mode }) => {
   return {
     plugins: [
       react(),
+      textesParLangue,
       replaceLocalhostPlugin,
       viteCompression({ algorithm: "gzip", ext: ".gz" }),
       viteCompression({ algorithm: "brotliCompress", ext: ".br" }),
@@ -133,9 +162,8 @@ export default defineConfig(({ mode }) => {
           // → bundle initial plus petit → moins de JS à parser → TBT réduit
           manualChunks(id) {
             // Traductions : un fichier par langue, chargé seulement si elle est choisie
-            if (id.includes("/src/i18n/lots/")) return "langue-communes";
-            if (id.includes("/src/i18n/longs/histoires")) return "langue-histoires";
-            if (id.includes("/src/i18n/longs/guide")) return "langue-guide";
+            const textes = id.match(/textes:(\w+)\/(\w+)/);
+            if (textes) return textes[1] === "lots" ? `langue-${textes[2]}` : `langue-${textes[1]}-${textes[2]}`;
             const langue = id.match(/\/src\/i18n\/(?:langs\/|tr-)(en|ar|man|pul)\.ts/)?.[1] || (id.includes("/src/i18n/ar-ecole/") ? "ar" : null);
             if (langue) return `langue-${langue}`;
             if (!id.includes("node_modules")) return undefined;

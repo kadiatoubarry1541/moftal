@@ -1,4 +1,5 @@
-﻿import VenteMoftal, { estVenteMoftal } from "../components/VenteMoftal";
+import AvisVerifies from "../components/AvisVerifies";
+import VenteMoftal, { estVenteMoftal } from "../components/VenteMoftal";
 import { trHors, localeDate } from "../i18n/traduction";
 import { envoyerRappel } from "../utils/rappelMessage";
 import { useTraduction } from "../i18n/traduction";
@@ -23,7 +24,7 @@ import { cheminConnexion } from "../utils/connexionRetour";
 import ParametreLangue from "../components/ParametreLangue";
 import { ParPage } from "../components/ParPage";
 import type {
-  Achat, AvisCommerce, Montant, Client, Depense, EmployeCommerce, EtablissementCommerce, FormProduit, Fournisseur,
+  Achat, Montant, Client, Depense, EmployeCommerce, EtablissementCommerce, FormProduit, Fournisseur,
   MouvementStock, ParametresCommerce, Produit, ReponseCommerce, TableauCommerce, Vente,
 } from "../types/commerce";
 
@@ -36,7 +37,7 @@ function fmtMoney(n: Montant) { return (Number(n) || 0).toLocaleString("fr-FR") 
 function fmtDate(d: string) { return d ? new Date(d).toLocaleDateString(localeDate()) : "—"; }
 function downloadCsv(filename: string, rows: (string | number)[][]) {
   const csv = rows.map(r => r.map(c => `"${String(c ?? "").replace(/"/g, '""')}"`).join(";")).join("\n");
-  const blob = new Blob(["﻿" + csv], { type: "text/csv;charset=utf-8;" });
+  const blob = new Blob(["" + csv], { type: "text/csv;charset=utf-8;" });
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
   a.href = url; a.download = filename;
@@ -108,7 +109,6 @@ export default function GestionCommerce() {
   const [movements, setMovements] = useState<MouvementStock[]>([]);
   const [myRole, setMyRole] = useState<string>("Propriétaire");
   const [staff, setStaff] = useState<EmployeCommerce[]>([]);
-  const [reviews, setReviews] = useState<AvisCommerce[]>([]);
   const [showAddStaff, setShowAddStaff] = useState(false);
   const [editStaff, setEditStaff] = useState<EmployeCommerce | null>(null);
   const [stockAlertDismissed, setStockAlertDismissed] = useState(false);
@@ -146,7 +146,6 @@ export default function GestionCommerce() {
     if (tab === "expenses") loadExpenses();
     if (tab === "suppliers") { loadSuppliers(); loadPurchases(); loadProducts(); }
     if (tab === "staff") loadStaff();
-    if (tab === "avis") loadReviews();
   // eslint-disable-next-line react-hooks/exhaustive-deps -- relancé seulement quand ces valeurs changent (voulu)
   }, [tab, tenantCode]);
 
@@ -232,10 +231,6 @@ export default function GestionCommerce() {
     const d = await envoyer(`/staff`, "GET");
     if (d.success) setStaff(d.staff || []);
   }
-  async function loadReviews() {
-    const d = await envoyer(`/reviews`, "GET");
-    if (d.success) setReviews(d.reviews || []);
-  }
   async function saveStaff() {
     if (!stForm.nom) { alert(tr("Remplissez le nom.")); return; }
     setSaving(true);
@@ -252,18 +247,6 @@ export default function GestionCommerce() {
     if (!d.success) return echec(d);
     loadStaff();
   }
-  async function approveReview(id: number) {
-    const d = await envoyer(`/reviews/${id}`, "PUT", { statut: "approuve" });
-    if (!d.success) return echec(d);
-    setReviews(rs => rs.map(r => r.id === id ? { ...r, statut: "approuve" } : r));
-  }
-  async function deleteReview(id: number) {
-    if (!confirm(tr("Supprimer cet avis ?"))) return;
-    const d = await envoyer(`/reviews/${id}`, "DELETE");
-    if (!d.success) return echec(d);
-    setReviews(rs => rs.filter(r => r.id !== id));
-  }
-
   async function saveProduct() {
     if (!pForm.nom || !pForm.prix_vente) { alert(tr("Remplissez le nom et le prix de vente.")); return; }
     setSaving(true);
@@ -1039,31 +1022,7 @@ export default function GestionCommerce() {
       )}
 
       {/* ── AVIS CLIENTS ── */}
-      {tab === "avis" && (
-        <div style={{ animation: "fadeIn 0.2s ease" }}>
-          <BarreRecherche valeur={recherche} onChange={setRecherche} />
-          <div style={{ fontWeight: 700, fontSize: 16, marginBottom: 16 }}>{tr("Avis clients (")}{reviews.length})</div>
-          <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
-            {filtrer(reviews, recherche).map(r => (
-              <div key={r.id} style={{ background: "white", borderRadius: 12, border: "1px solid #f1f5f9", padding: 16 }}>
-                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 8, flexWrap: "wrap" }}>
-                  <div>
-                    <div style={{ color: "#f59e0b", fontSize: 14, marginBottom: 4 }}>{"★".repeat(r.note)}{"☆".repeat(5 - r.note)}</div>
-                    <div style={{ fontWeight: 700, fontSize: 13 }}>{r.nom_auteur || "Anonyme"}</div>
-                    {r.commentaire && <p style={{ fontSize: 13, color: "#475569", marginTop: 6 }}>{r.commentaire}</p>}
-                    {r.statut === "en_attente" && <span style={{ fontSize: 11, color: "#f59e0b", fontWeight: 600 }}>{tr("En attente de modération")}</span>}
-                  </div>
-                  <div style={{ display: "flex", flexWrap: "wrap", gap: 6, flexShrink: 0 }}>
-                    {r.statut === "en_attente" && <button onClick={() => approveReview(r.id)} style={{ padding: "5px 12px", background: "#f0fdf0", color: "#1a8f1a", border: "1px solid #bbf7bb", borderRadius: 6, cursor: "pointer", fontSize: 11, fontWeight: 600 }}>{tr("Approuver")}</button>}
-                    <button onClick={() => deleteReview(r.id)} style={{ padding: "5px 12px", background: "#fef2f2", color: "#ef4444", border: "1px solid #fecaca", borderRadius: 6, cursor: "pointer", fontSize: 11, fontWeight: 600 }}>{tr("Supprimer")}</button>
-                  </div>
-                </div>
-              </div>
-            ))}
-            {reviews.length === 0 && <div style={{ textAlign: "center", color: "#94a3b8", padding: 40 }}>{tr("Aucun avis pour le moment.")}</div>}
-          </div>
-        </div>
-      )}
+      {tab === "avis" && <AvisVerifies tenantCode={tenantCode} gestion />}
 
       {/* ── PARAMÈTRES ── */}
       {tab === "settings" && (
