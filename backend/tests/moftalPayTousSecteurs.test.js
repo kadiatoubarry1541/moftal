@@ -19,7 +19,7 @@ test('Moftal Pay Pro : tous les secteurs en formule Gestion Interne', { skip: !p
   await ProfessionalWallet.sync();
   await ProWithdrawalRequest.sync();
 
-  const proprietaires = ['TEST-PAY-SALON', 'TEST-PAY-RDV', 'TEST-PAY-JEUNE'];
+  const proprietaires = ['TEST-PAY-SALON', 'TEST-PAY-RDV', 'TEST-PAY-JEUNE', 'TEST-PAY-VENDEUR'];
   const nettoyer = async () => {
     const ids = (await ProfessionalAccount.findAll({ where: { ownerNumeroH: proprietaires } })).map((p) => p.id);
     await ProWithdrawalRequest.destroy({ where: { proAccountId: ids } });
@@ -70,6 +70,26 @@ test('Moftal Pay Pro : tous les secteurs en formule Gestion Interne', { skip: !p
   assert.equal(r.d.restricted, true);
   assert.match(r.d.message, /Gestion Interne/);
   r = await appel('POST', '/withdrawal-requests', { proAccountId: salonRdv.id, montant: 1_000_000 });
+  assert.equal(r.status, 403);
+
+  // Formule changée alors qu'il reste de l'argent : il peut le retirer
+  await ProfessionalWallet.create({ proAccountId: salonRdv.id, ownerNumeroH: moi, nomPro: 'Salon', typePro: 'beauty', solde: 300_000 });
+  r = await appel('GET', '/moftal-pay/mon-moftal-pay-pro');
+  assert.equal(r.d.comptePro?.solde, 300_000);
+  r = await appel('POST', '/withdrawal-requests', { proAccountId: salonRdv.id, montant: 300_000 });
+  assert.equal(r.status, 200, r.d.message);
+
+  // Vendeur de l'Échange, même en formule Visibilité : il voit son argent et le retire
+  moi = 'TEST-PAY-VENDEUR';
+  const vendeur = await ProfessionalAccount.create({ type: 'moftal_vendor', name: 'Vendeur test', ownerNumeroH: moi, status: 'approved', isActive: true, planType: 'visibility', subSector: 'primaire' });
+  await sequelize.query('UPDATE professional_accounts SET created_at = :d WHERE id = :id', { replacements: { d: ilYaDeuxAns, id: vendeur.id } });
+  r = await appel('GET', '/moftal-pay/mon-moftal-pay-pro');
+  assert.equal(r.status, 200, r.d.message);
+  await ProfessionalWallet.update({ solde: 150_000 }, { where: { proAccountId: vendeur.id } });
+  r = await appel('POST', '/withdrawal-requests', { proAccountId: vendeur.id, montant: 100_000 });
+  assert.equal(r.status, 200, r.d.message);
+  // … jamais l'argent d'un autre
+  r = await appel('POST', '/withdrawal-requests', { proAccountId: salon.id, montant: 100_000 });
   assert.equal(r.status, 403);
 
   // Établissement de moins d'un an : retrait toujours refusé

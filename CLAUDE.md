@@ -122,7 +122,8 @@ On montre uniquement ce que le modèle montre, rien de plus.
   dès 3 produits, pareils ou différents, et à partir du montant minimum écrit par l'admin dans
   `/admin/commandes` (vide = pas de minimum).
 - Rien n'est pris à l'entrée. Au retrait : frais du service de paiement (écrits par l'admin) + 1 %.
-- Retrait : après 1 mois, minimum 100 000 GNF, un par semaine. Un compte pro ne dépasse pas
+- Retrait : chaque pro qui reçoit de l'argent peut le retirer, vendeurs de l'Échange compris, même en
+  formule Visibilité (`avecAccesMoftalPay`, `backend/src/utils/compteMoftalPayPro.js`). Après 1 mois, minimum 100 000 GNF, un par semaine. Un compte pro ne dépasse pas
   20 000 000 GNF. Ces chiffres sont dans `backend/src/utils/reglesMoftalPay.js`.
 - Annonces de Moftal aux pros : chaque pro peut répondre, en privé, à l'administration seulement.
 
