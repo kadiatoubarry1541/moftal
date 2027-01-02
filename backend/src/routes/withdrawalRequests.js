@@ -4,7 +4,7 @@ import ProWithdrawalRequest from '../models/ProWithdrawalRequest.js';
 import ProfessionalAccount from '../models/ProfessionalAccount.js';
 import ProfessionalWallet from '../models/ProfessionalWallet.js';
 import { v4 as uuidv4 } from 'uuid';
-import { formuleAvecMoftalPay } from '../utils/compteMoftalPayPro.js';
+import { avecAccesMoftalPay } from '../utils/compteMoftalPayPro.js';
 import {
   RETRAIT_MIN, RETRAIT_MAX, RETRAIT_ANCIENNETE_MOIS, RETRAIT_DELAI_JOURS, COMMISSION_PCT,
   lireFraisPaiement, ecrireFraisPaiement, calculerRetrait, garderTaux, tauxDesDemandes,
@@ -65,8 +65,8 @@ router.post('/', async (req, res) => {
       return res.status(403).json({ success: false, message: 'Compte professionnel introuvable ou accès refusé.' });
     }
 
-    // ── RÈGLE 1 : Moftal Pay (donc les retraits) = formule Gestion Interne ────
-    if (!formuleAvecMoftalPay(pro.planType)) {
+    // ── RÈGLE 1 : formule Gestion Interne, vendeur de l'Échange, ou argent déjà reçu ────
+    if (!(await avecAccesMoftalPay([pro])).length) {
       return res.status(403).json({
         success: false,
         message: 'Les retraits font partie de Moftal Pay, inclus dans la formule Visibilité + Gestion Interne.'
