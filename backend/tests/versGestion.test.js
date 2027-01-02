@@ -129,5 +129,14 @@ test('rendez-vous, commandes et avis', { skip: !process.env.TEST_DB && 'TEST_DB 
     await sequelize.query("UPDATE paiements_pro SET statut = 'validee' WHERE id = :id", { replacements: { id: achat.id } });
     assert.equal((await noter()).code, 201);
     assert.equal((await appel(pro, 'DELETE', `/avis/${site.avis[0].id}`)).code, 404, 'le pro ne retire pas un avis');
+    assert.equal((await appel(pro, 'GET', '/avis/admin')).code, 403);
+    const liste = await appel(admin, 'GET', '/avis/admin?q=bon%20RIZ');
+    assert.deepEqual(liste.avis.map((a) => a.id), [site.avis.find((a) => a.commentaire).id]);
+    const injure = liste.avis[0].id;
+    assert.equal((await appel(admin, 'DELETE', `/avis/${injure}`)).code, 200);
+    const apres = await appel(autre, 'GET', '/avis/site/TEST-VG-BOUTIQUE');
+    assert.deepEqual([apres.total, apres.moyenne], [1, 5], 'retiré : plus affiché, plus compté dans la note');
+    assert.equal((await appel(client, 'DELETE', `/avis/${injure}`)).code, 404);
+    assert.equal((await appel(client, 'POST', '/avis', { source: 'commande', sourceId: un, note: 1 })).code, 409, 'un avis retiré ne se republie pas');
   });
 });

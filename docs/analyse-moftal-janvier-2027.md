@@ -119,7 +119,7 @@ Dans chacune : ouverture en moins de 0,3 seconde sur ma machine de test (plus lo
   - rendez-vous : clinique, beauté, juridique, artisan (interventions), immobilier (demandes) ; entreprise et sécurité : la fiche du client ;
   - commandes d'Échanges à régler avec Moftal : fournisseur et producteur (à l'acceptation), commerce et vendeur (la vente et le stock quand Moftal confirme la livraison). Elles sont au nom de « Client Moftal » : ni nom, ni téléphone, ni adresse du client (règle 8), donc pas de fiche client ;
   - commandes payées en ligne : elles arrivent déjà dans la gestion, avec les paiements reçus.
-- **5.** Un client peut noter après un rendez-vous accepté dont le jour est arrivé, une commande livrée, ou un achat payé qu'il a confirmé. Un seul avis à chaque fois. Le pro ne peut pas retirer un avis ; l'admin le peut (il n'a pas encore de bouton pour cela).
+- **5.** Un client peut noter après un rendez-vous accepté dont le jour est arrivé, une commande livrée, ou un achat payé qu'il a confirmé. Un seul avis à chaque fois. Le pro ne peut pas retirer un avis ; l'admin le peut, sur l'avis lui-même ou dans Admin → Outils → Avis clients.
 - **Limites.** Le rendez-vous ne donne pas le téléphone du client au pro. La clinique retrouve un dossier par le compte Moftal seulement : un patient déjà saisi à la main sans son numéro aura un second dossier. Chez le fournisseur, le stock ne baisse pas tout seul. Les autres métiers (école, transport, restaurant…) ne reçoivent pas encore les rendez-vous de Services dans leur gestion. Une commande dans une autre monnaie que le franc guinéen n'entre pas dans la gestion.
 
 **Mon conseil de départ :** commencer par 1, 2 et 5. Ce sont eux qui créent le lien ; les autres s'appuient dessus.

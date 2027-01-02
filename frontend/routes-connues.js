@@ -42,7 +42,7 @@ export const ROUTES = [
   '/zaka',
   '/admin',
   '/admin/badges',
-  '/admin/moderation',
+  '/admin/avis', '/admin/moderation',
   '/admin/amitie-messages',
   '/admin/logos',
   '/admin/governments',

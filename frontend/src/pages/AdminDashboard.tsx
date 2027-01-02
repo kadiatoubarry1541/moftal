@@ -2672,6 +2672,11 @@ export default function AdminDashboard() {
                   <div className="font-semibold text-purple-900">{tr("Logos")}</div>
                   <div className="text-xs text-purple-700">{tr("Créer et assigner des logos professionnels")}</div>
                 </button>
+                <button onClick={() => navigate("/admin/avis")} className="bg-amber-50 hover:bg-amber-100 border border-amber-200 rounded-xl p-5 text-left transition-colors">
+                  <div className="text-2xl mb-2">⭐</div>
+                  <div className="font-semibold text-amber-900">{tr("Avis clients")}</div>
+                  <div className="text-xs text-amber-700">{tr("Lire les avis et retirer ceux qui sont injurieux")}</div>
+                </button>
                 <button onClick={() => navigate("/admin/moderation")} className="bg-red-50 hover:bg-red-100 border border-red-200 rounded-xl p-5 text-left transition-colors">
                   <div className="text-2xl mb-2">🔍</div>
                   <div className="font-semibold text-red-900">{tr("Contrôle IA")}</div>

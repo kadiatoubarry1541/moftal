@@ -84,6 +84,7 @@ const Education = lazy(() => import("./pages/Education"));
 const Ecoles = lazy(() => import("./pages/Ecoles"));
 const AdminDashboard = lazy(() => import("./pages/AdminDashboard"));
 const AdminBadges = lazy(() => import("./pages/AdminBadges"));
+const AdminAvis = lazy(() => import("./pages/AdminAvis"));
 const AdminModeration = lazy(() => import("./pages/AdminModeration"));
 const AdminPoints = lazy(() => import("./pages/AdminPoints"));
 const AdminRetraits = lazy(() => import("./pages/AdminRetraits"));
@@ -776,6 +777,7 @@ function App() {
           <Route path="/zaka" element={<ZakaMuslimOnly />} />
           <Route path="/admin" element={<AdminDashboard />} />
           <Route path="/admin/badges" element={<AdminBadges />} />
+          <Route path="/admin/avis" element={<AdminSeulement><AdminAvis /></AdminSeulement>} />
           <Route path="/admin/moderation" element={<AdminSeulement><AdminModeration /></AdminSeulement>} />
           <Route path="/admin/amitie-messages" element={<AdminSeulement><AdminAmitieMessages /></AdminSeulement>} />
           <Route path="/admin/logos" element={<Navigate to="/admin/badges?tab=logos" replace />} />
