@@ -179,7 +179,7 @@ const RestaurantVitrine   = lazy(() => import("./pages/RestaurantVitrine"));
 const TransportVitrine    = lazy(() => import("./pages/TransportVitrine"));
 const ReseauVitrine       = lazy(() => import("./pages/ReseauVitrine"));
 const ReseauImam = lazy(() => import("./pages/ReseauImam"));
-const ReseauPro = lazy(() => import("./pages/ReseauPro"));
+const Confreres = lazy(() => import("./pages/Confreres"));
 const MoftalPay = lazy(() => import("./pages/MoftalPay"));
 const Quartier = lazy(() => import("./pages/Quartier"));
 const Info = lazy(() => import("./pages/Info"));
@@ -838,6 +838,7 @@ function App() {
           <Route path="/liste-professionnels" element={<Navigate to="/professionnels" replace />} />
           <Route path="/mes-comptes-pro" element={<Connecte><MesComptesPro /></Connecte>} />
           <Route path="/espace-pro/:id" element={<EspacePro />} />
+          <Route path="/confreres/:id" element={<Connecte><Confreres /></Connecte>} />
           <Route path="/mon-espace-pro" element={<MonEspacePro />} />
           <Route path="/rendez-vous/:id" element={<PrendreRendezVous />} />
           <Route path="/mes-rendez-vous" element={<MesRendezVous />} />
@@ -927,7 +928,7 @@ function App() {
           <Route path="/producteurs" element={<Producteurs />} />
           <Route path="/reseau-imam" element={<ReseauImam />} />
           <Route path="/reseau/imam" element={<Navigate to="/reseau-imam" replace />} />
-          <Route path="/reseau/:type" element={<ReseauPro />} />
+          <Route path="/reseau/:type" element={<Navigate to="/mes-comptes-pro" replace />} />
           <Route path="/quartier" element={<Quartier />} />
           <Route path="/info" element={<Info />} />
           <Route path="/developpement" element={<Developpement />} />
