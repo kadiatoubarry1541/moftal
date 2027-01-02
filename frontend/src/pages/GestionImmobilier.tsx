@@ -177,11 +177,11 @@ export default function GestionImmobilier() {
   const patch = (url: string, body: object) => fetch(url, { method: "PATCH", headers: auth(), body: JSON.stringify(body) }).then(r => { if (!r.ok) r.clone().json().catch(() => ({})).then((d) => alert(trHors(d.message || "Erreur : rien n'a été enregistré"))); return r; }, e => { alert(tr("Connexion coupée : rien n'a été enregistré")); throw e; });
 
   // Argent reçu pour un loyer en attente ou partiel
-  const encaisserLoyer = async (p: { id: number; montant: number | string; montant_paye?: number | string }) => {
-    const reste = +p.montant - (+p.montant_paye || 0);
+  const encaisserLoyer = async (p: ImmoPayment) => {
+    const reste = Number(p.montant || 0) - Number(p.montant_paye || 0);
     const v = prompt(tr("Somme reçue du locataire (GNF)"), String(reste));
     if (v === null) return;
-    const r = await fetch(`${BASE(tenantCode!)}/payments/${p.id}/encaisser`, { method: "PUT", headers: auth(), body: JSON.stringify({ montant: Number(v.replace(/\s/g, "")) }) }).then(x => x.json(), () => null);
+    const r = await fetch(`${BASE(tenantCode!)}/payments/${p.id}/encaisser`, { method: "PUT", headers: auth(), body: JSON.stringify({ montant: Number(v.replace(/\s/g, "")) }) }).then(x => x.json()).catch(() => ({ success: false }));
     if (!r?.success) alert(trHors(r?.message || "Erreur de connexion : rien n'a été enregistré."));
     reloadTab("payments");
   };
@@ -585,7 +585,7 @@ export default function GestionImmobilier() {
                   </div>
                   <div style={{ textAlign: "right" }}>
                     <div style={{ fontWeight: 700, fontSize: 14, color: "#1a8f1a" }}>{fmtMoney(+p.montant)}</div>
-                    {p.statut === "partiel" && <div style={{ fontSize: 11, color: "#b45309" }}>{tr("Reçu :")} {fmtMoney(+p.montant_paye)} · {tr("Reste :")} {fmtMoney(+p.montant - +p.montant_paye)}</div>}
+                    {p.statut === "partiel" && <div style={{ fontSize: 11, color: "#b45309" }}>{tr("Reçu :")} {fmtMoney(Number(p.montant_paye || 0))} · {tr("Reste :")} {fmtMoney(Number(p.montant || 0) - Number(p.montant_paye || 0))}</div>}
                     {p.statut !== "paye" && <button onClick={() => encaisserLoyer(p)} style={{ ...btn(AMBER), display: "block", marginLeft: "auto", marginTop: 4, fontSize: 11, padding: "4px 10px" }}>{tr("💰 Encaisser")}</button>}
                     <ActionsFiche url={`${BASE(tenantCode!)}/payments/${p.id}`} fiche={p} colonnes={["montant", "mois_concerne", "type_paiement", "notes"]} choix={{ type_paiement: ["especes", "virement", "mobile_money", "orange_money", "cheque"] }} couleur={AMBER} apres={() => { reloadTab("payments"); }} supprimer="Supprimer ce loyer ?" style={{ margin: "4px 0" }} />
                     {p.statut !== "paye" && <button onClick={() => envoyerRappel(tenantCode, p.locataire_tel, `Bonjour ${[p.locataire_prenom, p.locataire_nom].filter(Boolean).join(" ")}, ${tenant?.name || "votre agence"} vous rappelle le loyer de ${p.mois_concerne || "ce mois"}${p.property_nom ? ` (${p.property_nom})` : ""} : ${gnfTexte(+p.montant - (+p.montant_paye || 0))}. Merci de régulariser dès que possible.`)} style={{ display: "block", marginLeft: "auto", marginBottom: 4, fontSize: 11, border: "1px solid #bbf7d0", background: "#f0fdf4", color: "#15803d", borderRadius: 6, padding: "3px 8px", cursor: "pointer", fontWeight: 600 }}>{tr("📲 Rappel")}</button>}
