@@ -1,4 +1,5 @@
-﻿import { trHors, localeDate } from "../i18n/traduction";
+import AvisVerifies from "../components/AvisVerifies";
+import { trHors, localeDate } from "../i18n/traduction";
 import { Fragment, useState, useEffect, useCallback } from "react";
 import { useTraduction } from "../i18n/traduction";
 import AccesRefuseGestion from "../components/AccesRefuseGestion";
@@ -28,7 +29,7 @@ import { cheminConnexion } from "../utils/connexionRetour";
 import ParametreLangue from "../components/ParametreLangue";
 import {
   nomMedicament,
-  type Admission, type AvisPatient, type Consultation, type DemandeRendezVous, type Dispensation,
+  type Admission, type Consultation, type DemandeRendezVous, type Dispensation,
   type EtablissementClinique, type Examen, type Facture, type FormClinique, type LigneFacture, type Lit,
   type Montant, type Ordonnance, type Paiement, type ParametresClinique, type Patient, type Personnel,
   type RendezVous, type ReponseAjoutPersonnel, type ReponseClinique, type StatsClinique, type StatsPharmacie,
@@ -64,7 +65,7 @@ function fmtDate(d: string) { return d ? new Date(d).toLocaleDateString(localeDa
 function fmtMoney(n: Montant) { return (Number(n) || 0).toLocaleString("fr-FR") + " GNF"; }
 function downloadCsv(filename: string, rows: (string | number)[][]) {
   const csv = rows.map(r => r.map(c => `"${String(c ?? "").replace(/"/g, '""')}"`).join(";")).join("\n");
-  const blob = new Blob(["﻿" + csv], { type: "text/csv;charset=utf-8;" });
+  const blob = new Blob(["" + csv], { type: "text/csv;charset=utf-8;" });
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
   a.href = url; a.download = filename;
@@ -179,7 +180,6 @@ export default function GestionClinique() {
   const [beds, setBeds] = useState<Lit[]>([]);
   const [admissions, setAdmissions] = useState<Admission[]>([]);
   const [hospitalTab, setHospitalTab] = useState<"admissions"|"beds">("admissions");
-  const [reviews, setReviews] = useState<AvisPatient[]>([]);
   const [historyPatient, setHistoryPatient] = useState<Patient | null>(null);
   // Carte patient affichée (faite automatiquement depuis sa fiche)
   const [cartePatient, setCartePatient] = useState<Patient | null>(null);
@@ -341,9 +341,6 @@ export default function GestionClinique() {
       get("/beds").then(d => d.success && setBeds(d.beds));
       get("/patients").then(d => d.success && setPatients(d.patients));
       get("/staff").then(d => d.success && setStaff(d.staff));
-    }
-    if (s === "avis") {
-      get("/reviews").then(d => d.success && setReviews(d.reviews));
     }
     if (s === "payments") {
       get("/payments").then(d => d.success && setPayments(d.payments));
@@ -1236,41 +1233,7 @@ export default function GestionClinique() {
           )}
 
           {/* ── AVIS PATIENTS ── */}
-          {section === "avis" && (() => {
-            const approved = reviews.filter(r => r.statut === "approuve");
-            const moyenne = approved.length ? (approved.reduce((s, r) => s + r.note, 0) / approved.length).toFixed(1) : "—";
-            return (
-              <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
-                <div style={{ background: "white", borderRadius: 12, border: "1px solid #e2e8f0", padding: "16px 20px", display: "flex", alignItems: "center", gap: 16 }}>
-                  <div style={{ fontSize: 28, fontWeight: 800, color: TEAL_DARK }}>{moyenne}<span style={{ fontSize: 14, color: "#94a3b8", fontWeight: 500 }}> / 5</span></div>
-                  <div style={{ fontSize: 13, color: "#64748b" }}>{tr(approved.length > 1 ? "{n} avis publiés" : "{n} avis publié", { n: approved.length })}{" "}{tr("sur la vitrine ·")}{" "}{reviews.filter(r => r.statut === "en_attente").length}{" "}{tr("en attente de validation")}</div>
-                </div>
-                {reviews.length === 0 ? (
-                  <div style={{ background: "white", borderRadius: 12, border: "1px solid #e2e8f0", padding: "60px 20px", textAlign: "center" }}>
-                    <div style={{ fontSize: 13, color: "#94a3b8" }}>{tr("Aucun avis reçu pour le moment")}</div>
-                  </div>
-                ) : reviews.map(r => (
-                  <div key={r.id} style={{ background: "white", borderRadius: 12, border: "1px solid #e2e8f0", padding: 18, boxShadow: "0 1px 3px rgba(0,0,0,0.06)" }}>
-                    <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: 8, flexWrap: "wrap" }}>
-                      <div>
-                        <div style={{ color: "#f59e0b", fontSize: 15, marginBottom: 4 }}>{"★".repeat(r.note)}{"☆".repeat(5 - r.note)}</div>
-                        <div style={{ fontWeight: 700, color: "#0f172a", fontSize: 14 }}>{r.nom_patient || "Patient anonyme"}</div>
-                        <div style={{ fontSize: 11, color: "#94a3b8" }}>{new Date(r.created_at).toLocaleDateString(localeDate())}</div>
-                        {r.commentaire && <p style={{ fontSize: 13, color: "#475569", marginTop: 8 }}>{r.commentaire}</p>}
-                      </div>
-                      <div style={{ display: "flex", gap: 6, flexShrink: 0 }}>
-                        {r.statut === "en_attente" && (
-                          <button onClick={async () => { const d = await put(`/reviews/${r.id}`, { statut: "approuve" }); if (d.success) { setReviews(rs => rs.map(x => x.id === r.id ? { ...x, statut: "approuve" } : x)); } else showToast(trHors(d.message || "Erreur"), false); }} style={{ padding: "5px 12px", background: "#f0fdf0", color: "#1a8f1a", border: "1px solid #bbf7bb", borderRadius: 6, cursor: "pointer", fontSize: 11, fontWeight: 600 }}>{tr("Approuver")}</button>
-                        )}
-                        <button onClick={async () => { if (confirm(tr("Supprimer cet avis ?"))) { const d = await del(`/reviews/${r.id}`); if (d.success) { setReviews(rs => rs.filter(x => x.id !== r.id)); } else showToast(trHors(d.message || "Erreur"), false); }}} style={{ padding: "5px 12px", background: "#fef2f2", color: "#ef4444", border: "1px solid #fecaca", borderRadius: 6, cursor: "pointer", fontSize: 11, fontWeight: 600 }}>{tr("Supprimer")}</button>
-                      </div>
-                      {r.statut === "en_attente" && <span style={{ padding: "2px 8px", background: "#fffbeb", color: "#d97706", borderRadius: 20, fontSize: 10, fontWeight: 700, flexShrink: 0 }}>{tr("En attente")}</span>}
-                    </div>
-                  </div>
-                ))}
-              </div>
-            );
-          })()}
+          {section === "avis" && <AvisVerifies tenantCode={tenantCode} gestion />}
 
           {/* ── PAIEMENTS ── */}
           {section === "payments" && (

@@ -1,4 +1,4 @@
 import base from "../tr-pul";
-import { lotsDe } from "../lots";
+import lots from "textes:lots/pul";
 
-export default { ...lotsDe(3), ...base } as Record<string, string>;
+export default { ...lots, ...base } as Record<string, string>;

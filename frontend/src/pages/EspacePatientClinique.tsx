@@ -1,4 +1,6 @@
-﻿import { trHors, localeDate } from "../i18n/traduction";
+import { DonnerAvis } from "../components/AvisVerifies";
+import { useMesAvis } from "../utils/mesAvis";
+import { trHors, localeDate } from "../i18n/traduction";
 import { useState, useEffect } from "react";
 import { useTraduction } from "../i18n/traduction";
 import { useParams, useNavigate } from "react-router-dom";
@@ -75,6 +77,7 @@ export default function EspacePatientClinique() {
   const [error, setError] = useState<string | null>(null);
   const [notRegistered, setNotRegistered] = useState(false);
   const [clinic, setClinic] = useState<EtablissementPublic | null>(null);
+  const mesAvis = useMesAvis();
   const [patient, setPatient] = useState<Patient | null>(null);
   const [appointments, setAppointments] = useState<RendezVous[]>([]);
   const [prescriptions, setPrescriptions] = useState<Ordonnance[]>([]);
@@ -84,10 +87,6 @@ export default function EspacePatientClinique() {
   const [rdvForm, setRdvForm] = useState({ service: "", date_rdv: "", heure: "", motif: "" });
   const [rdvSaving, setRdvSaving] = useState(false);
   const [rdvSuccess, setRdvSuccess] = useState(false);
-  const [reviewNote, setReviewNote] = useState(5);
-  const [reviewComment, setReviewComment] = useState("");
-  const [reviewSaving, setReviewSaving] = useState(false);
-  const [reviewSent, setReviewSent] = useState(false);
   const [toast, setToast] = useState<{ msg: string; ok: boolean } | null>(null);
 
   const token = localStorage.getItem("token");
@@ -241,7 +240,7 @@ export default function EspacePatientClinique() {
 
       {/* ── HEADER ─────────────────────────────────────────────────────────────── */}
       <header style={{ background: `linear-gradient(135deg,${TEAL_DARK},${TEAL})`, padding: "0 24px", position: "sticky", top: 0, zIndex: 50, boxShadow: "0 2px 12px rgba(0,0,0,0.15)" }}>
-        <div style={{ maxWidth: 1100, margin: "0 auto", display: "flex", alignItems: "center", justifyContent: "space-between", height: 64 }}>
+        <div style={{ maxWidth: 1100, margin: "0 auto", display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: "6px 12px", minHeight: 64, padding: "8px 0", boxSizing: "border-box" }}>
           <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
             <button onClick={() => navigate(`/clinique/${tenantCode}`)}
               style={{ background: "rgba(255,255,255,0.15)", color: "white", border: "none", borderRadius: 8, padding: "6px 14px", cursor: "pointer", fontSize: 12, fontWeight: 600 }}>
@@ -562,47 +561,8 @@ export default function EspacePatientClinique() {
           <div style={{ maxWidth: 560, margin: "0 auto" }}>
             <div style={{ background: "white", borderRadius: 16, border: "1px solid #e2e8f0", padding: "32px 28px", boxShadow: "0 2px 12px rgba(0,0,0,0.06)" }}>
               <h2 style={{ margin: "0 0 6px", fontSize: 20, fontWeight: 700, color: "#0f172a" }}>{tr("Laisser un avis")}</h2>
-              <p style={{ margin: "0 0 28px", fontSize: 13, color: "#64748b" }}>{tr("Votre avis sera visible sur la page publique de")}{" "}{clinic?.name}{" "}{tr("après validation.")}</p>
-              {reviewSent ? (
-                <div style={{ textAlign: "center", padding: "32px 0" }}>
-                  <div style={{ fontSize: 56, marginBottom: 16 }}>✅</div>
-                  <div style={{ fontSize: 17, fontWeight: 700, color: "#1a8f1a", marginBottom: 8 }}>{tr("Merci pour votre avis !")}</div>
-                  <div style={{ fontSize: 13, color: "#64748b" }}>{tr("Il sera publié après validation par la clinique.")}</div>
-                </div>
-              ) : (
-                <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
-                  <div>
-                    <label style={{ fontSize: 11, fontWeight: 700, color: "#64748b", textTransform: "uppercase", letterSpacing: "0.05em", display: "block", marginBottom: 8 }}>{tr("Votre note")}</label>
-                    <div style={{ display: "flex", gap: 6 }}>
-                      {[1,2,3,4,5].map(n => (
-                        <button key={n} onClick={() => setReviewNote(n)} style={{ background: "none", border: "none", cursor: "pointer", fontSize: 32, color: n <= reviewNote ? "#f59e0b" : "#e2e8f0", lineHeight: 1 }}>★</button>
-                      ))}
-                    </div>
-                  </div>
-                  <div>
-                    <label style={{ fontSize: 11, fontWeight: 700, color: "#64748b", textTransform: "uppercase", letterSpacing: "0.05em", display: "block", marginBottom: 6 }}>{tr("Commentaire (optionnel)")}</label>
-                    <textarea value={reviewComment} onChange={e => setReviewComment(e.target.value)} rows={4}
-                      placeholder={tr("Partagez votre expérience...")}
-                      style={{ width: "100%", border: "1px solid #e2e8f0", borderRadius: 8, padding: "9px 12px", fontSize: 13, color: "#0f172a", outline: "none", resize: "vertical", boxSizing: "border-box" }} />
-                  </div>
-                  <button onClick={async () => {
-                    setReviewSaving(true);
-                    try {
-                      const r = await fetch(`${API_BASE}/clinic-public/${tenantCode}/reviews`, {
-                        method: "POST", headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
-                        body: JSON.stringify({ nom_patient: patient ? `${patient.prenom} ${patient.nom}` : undefined, note: reviewNote, commentaire: reviewComment })
-                      });
-                      const d = await r.json();
-                      if (d.success) setReviewSent(true);
-                      else showToast(trHors(d.message || "Erreur"), false);
-                    } catch { showToast(trHors("Erreur de connexion"), false); }
-                    finally { setReviewSaving(false); }
-                  }} disabled={reviewSaving}
-                    style={{ background: reviewSaving ? "#94a3b8" : TEAL, color: "white", border: "none", borderRadius: 10, padding: "12px 24px", fontWeight: 700, fontSize: 14, cursor: reviewSaving ? "not-allowed" : "pointer" }}>
-                    {reviewSaving ? tr("Envoi...") : tr("Envoyer mon avis →")}
-                  </button>
-                </div>
-              )}
+              <p style={{ margin: "0 0 28px", fontSize: 13, color: "#64748b" }}>{tr("Votre avis aide les autres patients. Il est publié tout de suite sur la page de la clinique.")}</p>
+              {patient && <DonnerAvis source="patient" sourceId={patient.id} mes={mesAvis} />}
             </div>
           </div>
         )}

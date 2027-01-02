@@ -8,7 +8,7 @@ import { sequelize } from '../config/database.js';
 import { texteCourt, telephoneValide, dateValide } from '../utils/champsFormulaire.js';
 import { authenticate } from '../middleware/auth.js';
 import { ensureTenantExtraColumns } from './clinic-management.js';
-import { ensureEnrollRequestsTable, ensureSchoolReviewsTable } from './school-management.js';
+import { ensureEnrollRequestsTable } from './school-management.js';
 import { preparerDemandesImmo, preparerMediaBien } from './immo-management.js';
 import { empreinteSql, adresseSql } from '../utils/logoPublic.js';
 import { masquerContacts } from '../utils/filtreContacts.js';
@@ -518,42 +518,6 @@ router.post('/immobilier/:tenantCode/demande', async (req, res) => {
         { url: `/gestion-immobilier/${code}` });
     }
     res.json({ success: true, demande: { id: rows?.[0]?.id } });
-  } catch (e) {
-    res.status(500).json({ success: false, message: e.message });
-  }
-});
-
-// ─── ÉCOLE : avis parents/élèves ────────────────────────────────────────────
-router.get('/school/:tenantCode/reviews', async (req, res) => {
-  try {
-    const { tenantCode } = req.params;
-    await ensureSchoolReviewsTable();
-    const reviews = await sequelize.query(
-      `SELECT nom_auteur, note, commentaire, created_at FROM school_reviews WHERE tenant_code=:code AND statut='approuve' ORDER BY created_at DESC LIMIT 30`,
-      { replacements: { code: tenantCode }, type: sequelize.QueryTypes.SELECT }
-    );
-    const [avg] = await sequelize.query(
-      `SELECT AVG(note)::numeric(10,1) as moyenne, COUNT(*) as total FROM school_reviews WHERE tenant_code=:code AND statut='approuve'`,
-      { replacements: { code: tenantCode }, type: sequelize.QueryTypes.SELECT }
-    );
-    res.json({ success: true, reviews, moyenne: +(avg?.moyenne || 0), total: +(avg?.total || 0) });
-  } catch (e) {
-    res.status(500).json({ success: false, message: e.message });
-  }
-});
-
-router.post('/school/:tenantCode/reviews', authenticate, async (req, res) => {
-  try {
-    const { tenantCode } = req.params;
-    await ensureSchoolReviewsTable();
-    const { nom_auteur, note, commentaire } = req.body;
-    const n = +note;
-    if (!n || n < 1 || n > 5) return res.status(400).json({ success: false, message: 'Note invalide (1 à 5).' });
-    const [rows] = await sequelize.query(
-      `INSERT INTO school_reviews (tenant_code, nom_auteur, numero_h, note, commentaire) VALUES (:code, :nom, :nh, :note, :com) RETURNING *`,
-      { replacements: { code: tenantCode, nom: nom_auteur || null, nh: req.userId, note: n, com: commentaire || null }, type: sequelize.QueryTypes.INSERT }
-    );
-    res.json({ success: true, review: rows[0], message: 'Merci ! Votre avis sera visible après validation.' });
   } catch (e) {
     res.status(500).json({ success: false, message: e.message });
   }

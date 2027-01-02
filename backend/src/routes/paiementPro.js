@@ -2,10 +2,10 @@ import express from 'express';
 import multer from 'multer';
 import { sequelize } from '../config/database.js';
 import { authenticate } from '../middleware/auth.js';
-import { abonnementAJour, enforceGestionAccess } from '../middleware/gestionAccessGuard.js';
+import { abonnementAJour } from '../middleware/gestionAccessGuard.js';
 import { priveDepuisFichier } from '../services/mediasPrives.js';
 import ProfessionalAccount from '../models/ProfessionalAccount.js';
-import { avecAccesEmployes } from '../utils/accesEmployes.js';
+import { verifierGestion } from '../middleware/verifierGestion.js';
 import { estCompteAdmin } from '../utils/compteAdmin.js';
 import {
   MONTANT_MIN, MONTANT_MAX, preparerPaiementsPro, compteQuiRecoit, chiffrerCommande, estDejaClient, numeroCommande,
@@ -204,17 +204,6 @@ async function preparerPaiement(req, res, compte, genre, demandes) {
     { replacements: { code: codeDuCompte(compte), compte: compte.id, moi, genre, montant, ...fiche, articles: JSON.stringify(fiche.articles) }, type: SELECT });
   return res.status(201).json({ success: true, id: p.id, montant: Number(p.montant), fraisLivraison: fiche.frais });
 }
-
-const verifierGestion = avecAccesEmployes(async (req, res, next) => {
-  try {
-    const [t] = await sequelize.query('SELECT * FROM management_tenants WHERE tenant_code = :code', { replacements: { code: req.params.tenantCode }, type: SELECT });
-    const proprietaire = t && String(t.owner_numero_h || '').toLowerCase() === String(req.userId || '').toLowerCase();
-    const admin = !req.employe && estCompteAdmin(req.user);
-    if (!t || (!proprietaire && !admin)) return res.status(403).json({ success: false, message: 'Accès refusé à cet établissement.' });
-    req.tenant = t;
-    return admin ? next() : enforceGestionAccess(req, res, next);
-  } catch (e) { erreur(res, e); }
-});
 
 // Ce qu'un pro voit : quoi préparer et sa part, jamais les contacts ni la vidéo du client
 // (un service est payé par un client qu'il connaît déjà : nom et téléphone visibles).

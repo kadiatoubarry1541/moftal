@@ -55,6 +55,40 @@ test('socket : message vide et plusieurs appareils', { skip: !process.env.TEST_D
   telephone.emit('call-answer', { to: ali, answer: { sdp: 'y' } });
   await suite;
 
+  // Réseaux qui ne se joignent pas : la voix passe par Moftal, entre ces deux connexions seulement
+  const passe = recu(telephone, 'voix-relais');
+  appelant.emit('voix-relais', { to: awa });
+  assert.equal((await passe).from, ali);
+  const son = recu(appelant, 'voix');
+  telephone.emit('voix', { to: ali, son: new Uint8Array([1, 2, 3]).buffer });
+  assert.deepEqual([...new Uint8Array((await son).son)], [1, 2, 3]);
+  const indiscret = [];
+  for (const c of [appelant, telephone]) c.on('voix', (d) => indiscret.push(d.from));
+  ordinateur.emit('voix', { to: ali, son: new Uint8Array([9]).buffer }); // l'autre appareil n'est pas dans l'appel
+  telephone.emit('voix', { to: ali, son: new Uint8Array(5000).buffer }); // trop gros
+  const curieux = await ouvrir(inconnu);
+  curieux.emit('call-answer', { to: ali, answer: {} }); // n'a jamais été appelé
+  curieux.emit('voix-relais', { to: ali });
+  curieux.emit('voix', { to: ali, son: new Uint8Array([9]).buffer });
+  await new Promise((r) => setTimeout(r, 300));
+  assert.deepEqual(indiscret, []);
+  // Internet coupé un instant : l'appel reprend avec la nouvelle connexion
+  appelant.disconnect();
+  await new Promise((r) => setTimeout(r, 200));
+  await new Promise((r) => { appelant.once('connect', r); appelant.connect(); });
+  appelant.emit('voix-relais', { to: awa });
+  const reprise = recu(telephone, 'voix');
+  await new Promise((r) => setTimeout(r, 100));
+  appelant.emit('voix', { to: awa, son: new Uint8Array([7]).buffer });
+  assert.equal((await reprise).from, ali);
+  // Raccroché : plus rien ne passe
+  appelant.emit('call-end', { to: awa });
+  await new Promise((r) => setTimeout(r, 100));
+  indiscret.length = 0;
+  telephone.emit('voix', { to: ali, son: new Uint8Array([1]).buffer });
+  await new Promise((r) => setTimeout(r, 200));
+  assert.deepEqual(indiscret, []);
+
   ordinateur.close();
   await new Promise((r) => setTimeout(r, 200));
   assert.equal(isUserOnline(awa), true);

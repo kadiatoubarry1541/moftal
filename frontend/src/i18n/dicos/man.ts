@@ -1,4 +1,4 @@
 import base from "../tr-man";
-import { lotsDe } from "../lots";
+import lots from "textes:lots/man";
 
-export default { ...lotsDe(2), ...base } as Record<string, string>;
+export default { ...lots, ...base } as Record<string, string>;

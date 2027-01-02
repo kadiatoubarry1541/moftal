@@ -1,4 +1,4 @@
 import base from "../tr-en";
-import { lotsDe } from "../lots";
+import lots from "textes:lots/en";
 
-export default { ...lotsDe(0), ...base } as Record<string, string>;
+export default { ...lots, ...base } as Record<string, string>;

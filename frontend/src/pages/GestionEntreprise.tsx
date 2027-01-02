@@ -1,4 +1,5 @@
-﻿import { trHors, localeDate } from "../i18n/traduction";
+import RendezVousMoftal from "../components/RendezVousMoftal";
+import { trHors, localeDate } from "../i18n/traduction";
 import { useState, useEffect } from "react";
 import { useTraduction } from "../i18n/traduction";
 import AccesRefuseGestion from "../components/AccesRefuseGestion";
@@ -193,6 +194,7 @@ export default function GestionEntreprise() {
       </div>
 
       {/* ── DASHBOARD ── */}
+          {tab === "dashboard" && tenantCode && <RendezVousMoftal tenantCode={tenantCode} couleur={INDIGO} />}
       {tab === "dashboard" && dash && (
         <div style={{ display: "flex", flexDirection: "column", gap: 20, animation: "fadeIn 0.2s ease" }}>
           <BoutonRapport base={`/api/enterprise-mgmt/${tenantCode}`} etablissement={tenant || undefined} couleur={INDIGO} rapport={false} />
