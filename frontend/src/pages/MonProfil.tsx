@@ -342,6 +342,20 @@ export default function MonProfil() {
             </button>
             <div className="w-full flex flex-wrap gap-2">
               <button
+                onClick={() => navigate('/mes-rendez-vous')}
+                className="flex-1 min-w-[140px] px-3 sm:px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold rounded-lg transition-colors duration-200 flex items-center justify-center gap-1 text-sm sm:text-base"
+              >
+                📅 {tr("Mes rendez-vous")}
+              </button>
+              <button
+                onClick={() => navigate('/mes-achats')}
+                className="flex-1 min-w-[140px] px-3 sm:px-4 py-2 bg-teal-600 hover:bg-teal-700 text-white font-semibold rounded-lg transition-colors duration-200 flex items-center justify-center gap-1 text-sm sm:text-base"
+              >
+                🛍️ {tr("Mes achats")}
+              </button>
+            </div>
+            <div className="w-full flex flex-wrap gap-2">
+              <button
                 onClick={() => navigate('/publicite')}
                 className="flex-1 min-w-[100px] px-3 sm:px-4 py-2 text-white font-semibold rounded-lg transition-colors duration-200 flex items-center justify-center gap-1 text-sm sm:text-base"
                 style={{ background: 'linear-gradient(135deg,#f59e0b,#ea580c)' }}

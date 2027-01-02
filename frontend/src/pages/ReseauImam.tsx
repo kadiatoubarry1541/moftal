@@ -1,4 +1,5 @@
-﻿import { trHors, localeDate } from "../i18n/traduction";
+﻿import TrouverImam from "../components/TrouverImam";
+import { trHors, localeDate } from "../i18n/traduction";
 import { useState, useEffect } from "react";
 import BoutonRetour from "../components/BoutonRetour";
 import { useNavigate } from "react-router-dom";
@@ -64,7 +65,7 @@ interface AnnonceImamEnvoyee {
 const API = (config.API_BASE_URL || "").replace(/\/api\/?$/, "") || "http://localhost:5002";
 const BASE = `${API}/api/imam-network`;
 const auth = () => ({ Authorization: `Bearer ${localStorage.getItem("token")}`, "Content-Type": "application/json" });
-type Tab = "profile" | "connections" | "community" | "friday";
+type Tab = "profile" | "trouver" | "connections" | "community" | "friday";
 const fmtDate = (d: string) => d ? new Date(d).toLocaleDateString(localeDate()) : "—";
 const C = "#4f46e5", CBG = "#eef2ff";
 
@@ -153,7 +154,7 @@ export default function ReseauImam() {
 
   if (loading) return <div style={{ position: "relative", display: "flex", justifyContent: "center", alignItems: "center", height: 300 }}><BoutonRetour forme="sombre" className="absolute top-3 left-2" /><div style={{ width: 32, height: 32, border: `3px solid #c7d2fe`, borderTopColor: C, borderRadius: "50%", animation: "spin .8s linear infinite" }} /><style>{`@keyframes spin{to{transform:rotate(360deg)}}`}</style></div>;
 
-  const TABS: { id: Tab; label: string; icon: string }[] = [{ id: "profile", label: "Profil", icon: "🕌" }, { id: "connections", label: "Connexions", icon: "🤝" }, { id: "community", label: "Communauté", icon: "👥" }, { id: "friday", label: "Vendredi", icon: "📜" }];
+  const TABS: { id: Tab; label: string; icon: string }[] = [{ id: "profile", label: "Profil", icon: "🕌" }, { id: "trouver", label: "Trouver", icon: "🔎" }, { id: "connections", label: "Connexions", icon: "🤝" }, { id: "community", label: "Communauté", icon: "👥" }, { id: "friday", label: "Vendredi", icon: "📜" }];
   const inp = { border: `1px solid #c7d2fe`, borderRadius: 6, padding: "8px 10px", fontSize: 13, outline: "none", width: "100%", boxSizing: "border-box" as const };
 
   return (
@@ -221,6 +222,8 @@ export default function ReseauImam() {
           )}
         </div>
       )}
+
+      {tab === "trouver" && <TrouverImam valide={profile?.statut === "approved"} moi={user?.numeroH} paysDefaut={profile?.pays || "Guinée"} />}
 
       {tab === "connections" && (
         <div style={{ animation: "fi .2s ease" }}>
