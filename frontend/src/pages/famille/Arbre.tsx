@@ -12,6 +12,7 @@ import { buildFamilyTree, getCercleDesRacinesCounts } from '../../services/Famil
 import { useI18n } from '../../i18n/useI18n'
 import type { ArbreConjoint, ChefsArbre, DefuntDetail, DefuntServeur, InfosArbre, PersonneLiee } from '../../types/arbre'
 import { marquerVu } from '../../utils/nouveautes'
+import { useContenuStable } from '../../utils/useContenuStable'
 
 interface UserData {
   numeroH: string
@@ -314,8 +315,10 @@ useEffect(() => {
         })
       ])
 
-      if (partnerRes.ok) {
-        const data = await partnerRes.json()
+      // Les deux réponses sont lues avant d'afficher : l'arbre ne se recharge qu'une fois
+      const [conjointLu, parentsLus] = await Promise.all([partnerRes, parentsRes].map(r => (r.ok ? r.json() : null)))
+      if (conjointLu) {
+        const data = conjointLu
         if (data.success && data.partner) {
           setPartner({
             numeroH: data.partner.numeroH,
@@ -329,8 +332,8 @@ useEffect(() => {
         }
       }
 
-      if (parentsRes.ok) {
-        const data = await parentsRes.json()
+      if (parentsLus) {
+        const data = parentsLus
         if (data.success && Array.isArray(data.parents)) {
           setParentsLinks(
             data.parents.map((p: ParentLinkInfo) => ({
@@ -379,7 +382,7 @@ useEffect(() => {
     if (effectiveUser.numeroH) loadFund()
   }, [effectiveUser.numeroH, effectiveUser.nomFamille, API_BASE])
 
-const enhancedUser: UserData = useMemo(() => {
+const utilisateurComplet: UserData = useMemo(() => {
   let base: UserData = { ...effectiveUser }
 
   // Conjoint(e) lié(e)
@@ -421,6 +424,7 @@ const enhancedUser: UserData = useMemo(() => {
   return base
 }, [effectiveUser, partner, parentsLinks])
 
+  const enhancedUser = useContenuStable(utilisateurComplet)
   const familyMembers = useMemo(() => buildFamilyTree(enhancedUser), [enhancedUser])
   const cercleCounts = useMemo(
     () => getCercleDesRacinesCounts(enhancedUser, familyMembers),

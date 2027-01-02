@@ -102,6 +102,23 @@ function EntourageBalancedGrid({
   return <div className={gridEven}>{items.map((item) => children(item))}</div>
 }
 
+function SectionHeader({ icon, title, subtitle }: { icon: ReactNode; title: string; subtitle?: string }) {
+  return (
+    <div className="mb-2 flex items-start gap-2.5 sm:mb-3">
+      <span
+        className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-white text-lg shadow-sm ring-1 ring-stone-200 dark:bg-gray-800 dark:ring-gray-600 sm:h-10 sm:w-10 sm:text-xl"
+        aria-hidden
+      >
+        {icon}
+      </span>
+      <div className="min-w-0 pt-0.5">
+        <h3 className="text-sm font-bold leading-tight text-gray-900 dark:text-white sm:text-base">{title}</h3>
+        {subtitle ? <p className="mt-0.5 text-xs leading-snug text-gray-600 dark:text-gray-400 sm:text-sm">{subtitle}</p> : null}
+      </div>
+    </div>
+  )
+}
+
 export function FamilleQuickNav({
   user,
   variant = 'bar',
@@ -164,23 +181,6 @@ export function FamilleQuickNav({
           {tr(item.label)}
         </span>
       </Link>
-    )
-  }
-
-  function SectionHeader({ icon, title, subtitle }: { icon: ReactNode; title: string; subtitle?: string }) {
-    return (
-      <div className="mb-2 flex items-start gap-2.5 sm:mb-3">
-        <span
-          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-white text-lg shadow-sm ring-1 ring-stone-200 dark:bg-gray-800 dark:ring-gray-600 sm:h-10 sm:w-10 sm:text-xl"
-          aria-hidden
-        >
-          {icon}
-        </span>
-        <div className="min-w-0 pt-0.5">
-          <h3 className="text-sm font-bold leading-tight text-gray-900 dark:text-white sm:text-base">{title}</h3>
-          {subtitle ? <p className="mt-0.5 text-xs leading-snug text-gray-600 dark:text-gray-400 sm:text-sm">{subtitle}</p> : null}
-        </div>
-      </div>
     )
   }
 

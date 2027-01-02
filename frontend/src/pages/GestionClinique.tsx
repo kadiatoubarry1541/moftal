@@ -157,6 +157,16 @@ ${f.notes?`<p style="font-size:12px;color:#64748b;margin-top:8px;font-style:ital
 
 // ── COMPONENT ────────────────────────────────────────────────────────────────
 
+function BtnAdd({ label, onClick }: { label: string; onClick: () => void }) {
+  const { tr } = useTraduction();
+  return (
+    <button onClick={onClick} style={{ display: "flex", alignItems: "center", gap: 6, padding: "8px 16px", background: TEAL, color: "white", border: "none", borderRadius: 8, cursor: "pointer", fontSize: 13, fontWeight: 600 }}>
+      <svg width="14" height="14" fill="none" stroke="currentColor" strokeWidth={2.5} viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M12 4v16m8-8H4" /></svg>
+      {tr(label)}
+    </button>
+  );
+}
+
 export default function GestionClinique() {
   const { tr } = useTraduction()
   const { tenantCode } = useParams<{ tenantCode: string }>();
@@ -491,13 +501,6 @@ export default function GestionClinique() {
     .filter(p => !search || `${p.nom} ${p.prenom} ${p.numero_matricule}`.toLowerCase().includes(search.toLowerCase()))
     .filter(p => !bloodFilter || p.groupe_sanguin === bloodFilter);
   const currentNav = NAV_ITEMS.find(n => n.id === section)!;
-
-  const BtnAdd = ({ label, onClick }: { label: string; onClick: () => void }) => (
-    <button onClick={onClick} style={{ display: "flex", alignItems: "center", gap: 6, padding: "8px 16px", background: TEAL, color: "white", border: "none", borderRadius: 8, cursor: "pointer", fontSize: 13, fontWeight: 600 }}>
-      <svg width="14" height="14" fill="none" stroke="currentColor" strokeWidth={2.5} viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M12 4v16m8-8H4" /></svg>
-      {tr(label)}
-    </button>
-  );
 
   return (
     <div className="hauteur-ecran" style={{ display: "flex", overflow: "hidden", background: "#f8fafc" }}>

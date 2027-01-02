@@ -27,7 +27,7 @@ if [ -n "$trouve" ]; then
 fi
 # Mots de passe écrits en clair dans un script ou une doc (const PASSWORD = '…',
 # « Mot de passe : `…` »). Les tests (valeurs factices) ne sont pas concernés.
-mdp="(const|let|var)\s+[A-Za-z_]*(PASSWORD|Password|password|MotDePasse|motDePasse)\s*=\s*['\"][^'\"\$ ]{6,}['\"]|Mot de passe\**\s*:\s*\`[^\`(]{6,}\`"
+mdp="(const|let|var)\s+[A-Za-z_]*(PASSWORD|Password|password|MotDePasse|motDePasse)\s*=\s*['\"][^'\"\$ ]{6,}['\"]|Mot de passe\**\s*:\s*\`[^\`(]{6,}\`|[Mm]ot de passe par défaut\s*:\s*[A-Za-z0-9]{4,}|[$]2[aby][$][0-9]{2}[$][./A-Za-z0-9]{53}"
 trouveMdp=$(git grep -nIE "$mdp" -- . ':!**/package-lock.json' ':!scripts/verifier-secrets.sh' ':!**/tests/**' ':!**/*.test.*' || true)
 if [ -n "$trouveMdp" ]; then
   echo "🚨 Mot de passe écrit en clair (valeurs masquées) — le lire depuis l'environnement (ADMIN_PASSWORD…) :"

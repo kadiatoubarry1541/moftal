@@ -47,7 +47,7 @@ Inscription d'un professeur
 {
   "nomComplet": "Amadou Diallo",
   "email": "amadou@example.com",
-  "password": "motdepasse123",
+  "password": "(votre mot de passe)",
   "matiere": "Mathématiques",
   "niveau": "lycee",
   "telephone": "+224 612 345 678"
@@ -62,7 +62,7 @@ Inscription d'un parent
 {
   "nomComplet": "Fatoumata Diallo",
   "email": "fatoumata@example.com",
-  "password": "motdepasse123",
+  "password": "(votre mot de passe)",
   "nomEnfant": "Mamadou Diallo",
   "ageEnfant": "12",
   "telephone": "+224 612 345 678"
@@ -77,7 +77,7 @@ Inscription d'un apprenant
 {
   "nomComplet": "Mamadou Diallo",
   "email": "mamadou@example.com",
-  "password": "motdepasse123",
+  "password": "(votre mot de passe)",
   "age": "15",
   "niveauScolaire": "college",
   "matierePreferee": "Mathématiques",

@@ -32,7 +32,7 @@ test('défi privé et demande de rendez-vous vérifiée', { skip: !process.env.T
   for (const numeroH of [jury, joueur, curieux]) await User.create({ numeroH, prenom: 'Test', nomFamille: 'Défi', password: 'x' });
   jeu = await Game.create({ juryNumeroH: jury, createdBy: jury });
   await GamePlayer.create({ gameId: jeu.id, numeroH: joueur, role: 'player2' });
-  await sequelize.query("INSERT INTO management_tenants (tenant_code, type, name) VALUES (:code, 'clinic', 'Clinique test')", { replacements: { code } });
+  await sequelize.query("INSERT INTO management_tenants (tenant_code, type, name, owner_numero_h) VALUES (:code, 'clinic', 'Clinique test', :jury)", { replacements: { code, jury } });
 
   const app = express(); app.use(express.json());
   app.use('/api/defi-educatif', defi); app.use('/api/clinic-public', clinique);

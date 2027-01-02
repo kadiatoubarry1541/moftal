@@ -84,7 +84,7 @@ export function AdCarousel({ fill = false, compact = false }: { fill?: boolean; 
               cursor: lienPublicite(pub) ? 'pointer' : 'default'
             }}
           >
-            {hasImage(pub) && <img src={imgUrl(pub.image_url)} alt="" className="absolute inset-0 w-full h-full object-cover" />}
+            {hasImage(pub) && <img src={imgUrl(pub.image_url)} alt="" onError={(e) => { e.currentTarget.style.visibility = "hidden" }} className="absolute inset-0 w-full h-full object-cover" />}
             {(pub.titre || pub.description || pub.bouton_texte) && (
               <div className="absolute inset-0 flex flex-col items-center justify-center text-center bg-black/50 px-8 py-1 gap-0.5">
                 {pub.titre && <p className="text-white font-extrabold leading-tight w-full break-words drop-shadow text-[11px] @min-[230px]:text-[clamp(12px,4.2cqw,18px)]">{pub.titre}</p>}
@@ -147,6 +147,7 @@ export function AdCarousel({ fill = false, compact = false }: { fill?: boolean; 
               <img
                 src={imgUrl(pub.image_url)}
                 alt=""
+                onError={(e) => { e.currentTarget.style.visibility = "hidden" }}
                 className="absolute inset-0 w-full h-full object-cover object-center"
               />
             )}

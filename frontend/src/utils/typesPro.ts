@@ -2,6 +2,7 @@
 // pour tous les écrans (un secteur oublié s'affichait en anglais : « beauty »).
 export const TYPE_LABELS: Record<string, { label: string; icon: string }> = {
   clinic:          { label: "Clinique / Hôpital",         icon: "🏥" },
+  health_worker:   { label: "Médecin / Agent de santé",   icon: "👨‍⚕️" },
   security_agency: { label: "Agence de sécurité",         icon: "🛡️" },
   journalist:      { label: "Journaliste / Média",        icon: "📰" },
   enterprise:      { label: "Entreprise",                 icon: "🏢" },

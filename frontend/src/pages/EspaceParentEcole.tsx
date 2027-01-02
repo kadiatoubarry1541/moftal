@@ -94,7 +94,7 @@ export default function EspaceParentEcole({ mode }: Props) {
         } else if (attempts >= 20) {
           clearInterval(poll);
           setPaying(false);
-          setPayMsg(tr("Paiement non confirmé. Réessayez si besoin."));
+          setPayMsg(tr("Paiement pas encore confirmé. Ne payez pas une deuxième fois : rouvrez cette page dans 5 minutes pour voir si le frais est payé."));
         }
       }, 4000);
     } catch {
@@ -264,7 +264,7 @@ export default function EspaceParentEcole({ mode }: Props) {
                         <input value={payPhone} onChange={e => setPayPhone(e.target.value)} placeholder={tr("Numéro de téléphone (622 00 00 00)")} style={{ border: "1px solid #e2e8f0", borderRadius: 8, padding: "9px 12px", fontSize: 13, outline: "none" }} />
                         {payMsg && <p style={{ fontSize: 12, color: "#d97706", margin: 0 }}>{payMsg}</p>}
                         <button onClick={() => payFee(f.id)} disabled={paying} style={{ padding: "10px", background: paying ? "#94a3b8" : color, color: "white", border: "none", borderRadius: 8, cursor: paying ? "not-allowed" : "pointer", fontSize: 13, fontWeight: 700 }}>
-                          {paying ? tr("Traitement...") : tr("Payer {montant}", { montant: fmtMoney(+f.montant, locale) })}
+                          {paying ? tr("Traitement...") : tr("Payer {montant}", { montant: fmtMoney(+f.montant - (+(f.montant_paye || 0)), locale) })}
                         </button>
                       </div>
                     )}

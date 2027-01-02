@@ -7,8 +7,24 @@ import { ajouterRoutesModifier, ajouterRoutesSupprimer } from '../utils/routeMod
 import { avecAccesEmployes, ajouterRoutesAccesEmployes } from '../utils/accesEmployes.js';
 import { ajouterRouteParametres } from '../utils/routeParametres.js';
 import { photoDepuisFormulaire } from '../services/fichiersBase.js';
+import { noterEncaissement, preparerEncaissements, tableEncaissements } from '../utils/encaissements.js';
+import { uneSeuleFois } from '../utils/uneSeuleFois.js';
 
 const router = express.Router();
+
+// « montant » = le loyer dû ; « montant_paye » = l'argent vraiment reçu (un loyer
+// « partiel » comptait pour 0, et un loyer en attente ne pouvait jamais être réglé).
+const preparerLoyers = () => uneSeuleFois('immo-management:montant_paye', async () => {
+  await preparerEncaissements();
+  await sequelize.query(`
+    ALTER TABLE immo_payments ADD COLUMN IF NOT EXISTS montant_paye NUMERIC(15,2);
+    UPDATE immo_payments SET montant_paye = CASE WHEN statut='paye' THEN montant ELSE 0 END WHERE montant_paye IS NULL;
+  `);
+});
+router.use(async (req, res, next) => {
+  try { await preparerLoyers(); next(); } catch (e) { res.status(500).json({ success: false, message: e.message }); }
+});
+const LOYERS_ENCAISSES = tableEncaissements('immo_payments', 'f.date_paiement');
 
 // Vérifie qu'un bien / un locataire appartient bien à CET établissement avant de
 // l'utiliser (sinon on pourrait rattacher les données d'une autre agence).
@@ -74,9 +90,9 @@ router.get('/:tenantCode/dashboard', authenticate, verifyTenant, async (req, res
     const [total, vacants, loyes, impayes, maintenance, annonces, recent] = await Promise.all([
       q(`SELECT COUNT(*) as c FROM immo_properties WHERE tenant_code=:code`, { code }),
       q(`SELECT COUNT(*) as c FROM immo_properties WHERE tenant_code=:code AND statut='vacant'`, { code }),
-      q(`SELECT COALESCE(SUM(montant),0) as t FROM immo_payments WHERE tenant_code=:code AND date_paiement >= date_trunc('month', CURRENT_DATE) AND date_paiement < date_trunc('month', CURRENT_DATE) + interval '1 month' AND statut='paye'`, { code }),
-      // Loyers non soldés : paiements enregistrés « partiel » ou « en attente »
-      q(`SELECT COUNT(*) as c, COALESCE(SUM(montant),0) as t FROM immo_payments WHERE tenant_code=:code AND statut <> 'paye'`, { code }),
+      q(`SELECT COALESCE(SUM(montant),0) as t FROM ${LOYERS_ENCAISSES} WHERE tenant_code=:code AND date_encaisse >= date_trunc('month', CURRENT_DATE) AND date_encaisse < date_trunc('month', CURRENT_DATE) + interval '1 month'`, { code }),
+      // Loyers non soldés (« partiel » ou « en attente ») : ce qui reste à recevoir
+      q(`SELECT COUNT(*) as c, COALESCE(SUM(montant-montant_paye),0) as t FROM immo_payments WHERE tenant_code=:code AND statut <> 'paye'`, { code }),
       q(`SELECT COUNT(*) as c FROM immo_maintenance WHERE tenant_code=:code AND statut='en_cours'`, { code }),
       q(`SELECT COUNT(*) as c FROM immo_announcements WHERE tenant_code=:code`, { code }),
       sequelize.query(`SELECT p.*, t.nom as locataire_nom FROM immo_payments p LEFT JOIN immo_tenants t ON p.tenant_id=t.id AND t.tenant_code=p.tenant_code WHERE p.tenant_code=:code ORDER BY p.date_paiement DESC LIMIT 5`, { replacements: { code }, type: sequelize.QueryTypes.SELECT }),
@@ -294,18 +310,69 @@ router.get('/:tenantCode/payments', authenticate, verifyTenant, async (req, res)
 
 router.post('/:tenantCode/payments', authenticate, verifyTenant, async (req, res) => {
   try {
-    const { tenant_id, property_id, montant, mois_concerne, type_paiement, statut, notes } = req.body;
-    if (!(Number(montant) > 0)) return res.status(400).json({ success: false, message: 'Indiquez le montant du paiement.' });
+    const { tenant_id, property_id, mois_concerne, type_paiement, notes } = req.body;
+    const montant = Number(req.body.montant);
+    if (!(montant > 0)) return res.status(400).json({ success: false, message: 'Indiquez le montant du paiement.' });
+    const statut = req.body.statut || 'paye';
+    if (!['paye', 'partiel', 'en_attente'].includes(statut)) return res.status(400).json({ success: false, message: 'Statut invalide.' });
+    const recu = statut === 'paye' ? montant : statut === 'partiel' ? Number(req.body.montant_recu) : 0;
+    if (statut === 'partiel' && !(recu > 0 && recu < montant)) return res.status(400).json({ success: false, message: 'Indiquez la somme déjà reçue (moins que le loyer).' });
     const code = req.params.tenantCode;
     const erreur = await verifierAppartenance(code, { property_id, tenant_id });
     if (erreur) return res.status(400).json({ success: false, message: erreur });
     await sequelize.query(
-      `INSERT INTO immo_payments (tenant_code,tenant_id,property_id,montant,mois_concerne,type_paiement,statut,notes) VALUES(:code,:tid,:pid,:montant,:mois,:type,:statut,:notes)`,
-      { replacements: { code, tid: tenant_id || null, pid: property_id || null, montant: montant || 0, mois: mois_concerne || null, type: type_paiement || 'especes', statut: statut || 'paye', notes: notes || null } }
+      `INSERT INTO immo_payments (tenant_code,tenant_id,property_id,montant,montant_paye,mois_concerne,type_paiement,statut,notes) VALUES(:code,:tid,:pid,:montant,:recu,:mois,:type,:statut,:notes)`,
+      { replacements: { code, tid: tenant_id || null, pid: property_id || null, montant, recu, mois: mois_concerne || null, type: type_paiement || 'especes', statut, notes: notes || null } }
     );
     res.json({ success: true });
   } catch (e) { res.status(500).json({ success: false, message: e.message }); }
 });
+
+// Change un loyer et note l'argent reçu à sa date : ensemble, ou rien.
+// `calcul(avant)` renvoie { refus } ou { montant, paye, champs }.
+async function changerLoyer(req, res, calcul) {
+  try {
+    const { id, tenantCode: code } = req.params;
+    const r = await sequelize.transaction(async (t) => {
+      const [avant] = await sequelize.query(`SELECT * FROM immo_payments WHERE id=:id AND tenant_code=:code FOR UPDATE`,
+        { replacements: { id, code }, type: sequelize.QueryTypes.SELECT, transaction: t });
+      if (!avant) return { statut: 404, refus: 'Élément introuvable.' };
+      const { refus, montant, paye, type, mois, notes } = calcul(avant);
+      if (refus) return { statut: 400, refus };
+      const nouveau = paye > +avant.montant_paye;
+      const [[item]] = await sequelize.query(
+        `UPDATE immo_payments SET montant=:montant, montant_paye=:paye, type_paiement=:type, mois_concerne=:mois, notes=:notes,
+           statut=:statut, date_paiement=CASE WHEN :nouveau AND statut<>'paye' THEN NOW() ELSE date_paiement END
+         WHERE id=:id AND tenant_code=:code RETURNING *`,
+        { replacements: { id, code, montant, paye, type, mois, notes, nouveau, statut: paye >= montant ? 'paye' : paye > 0 ? 'partiel' : 'en_attente' }, transaction: t });
+      const [note] = await sequelize.query(`SELECT 1 AS ok FROM gestion_encaissements WHERE tenant_code=:code AND source='immo_payments' AND source_id=:id LIMIT 1`,
+        { replacements: { id, code }, type: sequelize.QueryTypes.SELECT, transaction: t });
+      // Loyer payé en une fois, montant corrigé : la correction garde la date du paiement
+      if (note || avant.statut !== 'paye') await noterEncaissement(t, { code, source: 'immo_payments', id, avant: avant.montant_paye, dateAvant: avant.date_paiement, apres: paye });
+      return { item };
+    });
+    if (r.refus) return res.status(r.statut).json({ success: false, message: r.refus });
+    res.json({ success: true, item: r.item });
+  } catch (e) { res.status(500).json({ success: false, message: e.message }); }
+}
+
+// Argent reçu pour un loyer en attente ou partiel (jamais plus que ce qui reste)
+router.put('/:tenantCode/payments/:id/encaisser', authenticate, verifyTenant, (req, res) => changerLoyer(req, res, (p) => {
+  const reste = +p.montant - +p.montant_paye;
+  if (!(reste > 0)) return { refus: 'Ce loyer est déjà payé.' };
+  const recu = Number(req.body?.montant);
+  if (!(recu > 0)) return { refus: 'Indiquez la somme reçue.' };
+  return { montant: p.montant, paye: +p.montant_paye + Math.min(recu, reste), type: p.type_paiement, mois: p.mois_concerne, notes: p.notes };
+}));
+
+router.put('/:tenantCode/payments/:id', authenticate, verifyTenant, (req, res) => changerLoyer(req, res, (p) => {
+  const b = req.body || {};
+  const montant = b.montant === undefined ? +p.montant : Number(b.montant);
+  if (!(montant > 0)) return { refus: 'Remplissez le montant.' };
+  const paye = p.statut === 'paye' ? montant : +p.montant_paye;
+  if (paye > montant) return { refus: 'Le loyer ne peut pas être plus petit que la somme déjà reçue.' };
+  return { montant, paye, type: b.type_paiement || p.type_paiement, mois: b.mois_concerne === undefined ? p.mois_concerne : b.mois_concerne || null, notes: b.notes === undefined ? p.notes : b.notes || null };
+}));
 
 // ─── MAINTENANCE ──────────────────────────────────────────────────────────────
 router.get('/:tenantCode/maintenance', authenticate, verifyTenant, async (req, res) => {
@@ -377,7 +444,6 @@ router.delete('/:tenantCode/announcements/:id', authenticate, verifyTenant, asyn
 ajouterRoutesModifier(router, [authenticate, verifyTenant], {
   'properties': { table: 'immo_properties', colonnes: ['nom', 'type_bien', 'adresse', 'ville', 'surface', 'nb_pieces', 'loyer_mensuel', 'charges', 'description'], obligatoires: ['nom'] },
   'tenants': { table: 'immo_tenants', colonnes: ['nom', 'prenom', 'telephone', 'email', 'cni', 'date_entree', 'loyer', 'caution'], obligatoires: ['nom'] },
-  'payments': { table: 'immo_payments', colonnes: ['montant', 'mois_concerne', 'type_paiement', 'statut', 'notes'], obligatoires: ['montant'] },
   'maintenance': { table: 'immo_maintenance', colonnes: ['titre', 'description', 'type_intervention', 'priorite', 'cout_estime'], obligatoires: ['titre'] },
   'announcements': { table: 'immo_announcements', colonnes: ['titre', 'contenu', 'type'], obligatoires: ['titre', 'contenu'] },
 });
@@ -390,7 +456,7 @@ ajouterRoutesSupprimer(router, [authenticate, verifyTenant], {
 
 // ── Rapport du mois (recettes, dépenses, bénéfice) ──
 ajouterRouteRapport(router, [authenticate, verifyTenant], {
-  recettes: [{ label: 'Loyers encaissés', table: 'immo_payments', montant: 'montant', date: 'date_paiement', where: "statut = 'paye'" }],
+  recettes: [{ label: 'Loyers encaissés', table: LOYERS_ENCAISSES, montant: 'montant', date: 'date_encaisse' }],
   depenses: [{ label: 'Entretien et réparations', table: 'immo_maintenance', montant: 'cout_estime', date: 'created_at', where: "statut <> 'annule'" }],
 });
 

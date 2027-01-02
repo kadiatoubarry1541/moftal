@@ -734,7 +734,7 @@ export function FloatingMessenger() {
       <button
         aria-label={tr("Ouvrir la messagerie")}
         onClick={openPicker}
-        className="bouton-messagerie fixed z-50 rounded-full bg-gradient-to-r from-emerald-500 to-sky-500 text-white shadow-lg hover:shadow-xl active:scale-95 transition-shadow flex items-center justify-center text-2xl"
+        className="bouton-messagerie fixed z-[48] rounded-full bg-gradient-to-r from-emerald-500 to-sky-500 text-white shadow-lg hover:shadow-xl active:scale-95 transition-shadow flex items-center justify-center text-2xl"
         style={{ right: 'calc(var(--centre-messagerie, calc(max(1rem, env(safe-area-inset-right, 0px)) + var(--taille-messagerie, 56px) / 2)) - var(--taille-messagerie, 56px) / 2)', bottom: 'var(--bas-messagerie, clamp(4.5rem, 14dvh, 7rem))' }}
       >
         <IconeMessage taille={32} />

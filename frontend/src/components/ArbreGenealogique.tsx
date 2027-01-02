@@ -16,6 +16,7 @@ import type { UserData } from '../utils/auth'
 import type { ArbreConjoint, DefuntServeur, LienParent, PersonneLiee } from '../types/arbre'
 import Pastille from './Pastille'
 import { useNouveautes } from '../utils/nouveautes'
+import { useContenuStable } from '../utils/useContenuStable'
 
 const API_BASE = (import.meta.env.VITE_API_URL || 'http://localhost:5002').replace(/\/api\/?$/, '');
 
@@ -245,7 +246,8 @@ export function ArbreGenealogique({ userData, cercleCounts, treeHidden = [], onT
   const [realConjoint, setRealConjoint] = useState<{ numeroH: string; prenom: string; nomFamille: string; genre: string; photo?: string } | null>(null)
 
   // Défunts enregistrés en base (arbre familial côté serveur) — jamais lus du téléphone
-  const [deceasedServeur, setDeceasedServeur] = useState<DefuntServeur[]>([])
+  const [defuntsRecus, setDeceasedServeur] = useState<DefuntServeur[]>([])
+  const deceasedServeur = useContenuStable(defuntsRecus)
   useEffect(() => {
     if (!userData.numeroH) return
     let annule = false

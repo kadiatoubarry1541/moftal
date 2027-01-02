@@ -22,6 +22,8 @@ export default tseslint.config([
     rules: {
       'react-hooks/rules-of-hooks': 'error',
       'react-hooks/exhaustive-deps': 'warn',
+      // Un composant défini dans un autre est recréé à chaque lettre tapée : le champ perd le clavier
+      'react-hooks/static-components': 'error',
       // Un nom qui commence par « _ » est volontairement ignoré
       // (ex. retirer le mot de passe d'un objet : const { password: _pw, ...reste } = …)
       '@typescript-eslint/no-unused-vars': ['error', {

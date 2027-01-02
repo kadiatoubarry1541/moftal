@@ -51,6 +51,8 @@ export interface ImmoTenant {
 }
 
 export interface ImmoPayment {
+  /** Argent vraiment reçu (loyer partiel) */
+  montant_paye?: Montant | null;
   id: number;
   tenant_id?: number | null;
   property_id?: number | null;

@@ -1,5 +1,6 @@
 import express from 'express';
 import crypto from 'crypto';
+import { Op } from 'sequelize';
 import { authenticate } from '../middleware/auth.js';
 import Payment from '../models/Payment.js';
 import { computeAmountForPurpose, debloquerPaiement, DEBLOCAGE_EN_COURS } from './payment.js';
@@ -129,6 +130,16 @@ async function marquerEchoue(payment) {
 // Référence unique (deux personnes qui paient au même instant n'ont jamais la même)
 const nouvelleReference = (purpose) => `MF-${purpose}-${Date.now()}-${crypto.randomBytes(3).toString('hex')}`;
 
+// Frais d'école, commande ou service : un paiement ouvert il y a moins de 5 minutes attend peut-être encore
+// la confirmation sur le téléphone. Un deuxième ferait payer deux fois la même chose.
+async function paiementDejaEnCours(purpose, relatedId) {
+  if (!['school_fee', 'madrasa_fee', 'paiement_pro'].includes(purpose)) return false;
+  return !!(await Payment.findOne({
+    where: { purpose, relatedId: String(relatedId), status: 'pending', createdAt: { [Op.gt]: new Date(Date.now() - 5 * 60 * 1000) } },
+  }));
+}
+const PAIEMENT_EN_COURS = 'Ce paiement est déjà en cours. Confirmez-le sur votre téléphone, ou attendez 5 minutes avant de recommencer.';
+
 // Paiement enregistré AVANT d'appeler Djomy : une confirmation qui arrive tout de
 // suite, ou une panne juste après l'appel, retrouve toujours le paiement.
 const ouvrirPaiement = ({ ref, user, amount, purpose, relatedId, paymentMethod }) => Payment.create({
@@ -175,6 +186,9 @@ router.post('/initiate', authenticate, async (req, res) => {
       return res.status(400).json({ success: false, message: priced.error });
     }
     const amount = priced.amount;
+    if (await paiementDejaEnCours(purpose, relatedId)) {
+      return res.status(409).json({ success: false, message: PAIEMENT_EN_COURS });
+    }
 
     const token = await getBearerToken();
     const ref = nouvelleReference(purpose);
@@ -239,6 +253,9 @@ router.post('/gateway', authenticate, async (req, res) => {
       return res.status(400).json({ success: false, message: priced.error });
     }
     const amount = priced.amount;
+    if (await paiementDejaEnCours(purpose, relatedId)) {
+      return res.status(409).json({ success: false, message: PAIEMENT_EN_COURS });
+    }
 
     const token = await getBearerToken();
     const ref   = nouvelleReference(purpose);
