@@ -1,5 +1,6 @@
 import { refusArticles } from '../utils/articlesVente.js';
 import express from 'express';
+import { garderVenteMoftal } from '../services/versGestion.js';
 import { authenticate } from '../middleware/auth.js';
 import { sequelize } from '../config/database.js';
 import { enforceGestionAccess } from '../middleware/gestionAccessGuard.js';
@@ -208,7 +209,7 @@ router.post('/:tenantCode/orders', authenticate, verifyTenant, async (req, res) 
 });
 
 const STATUTS_COMMANDE = ['nouvelle', 'en_preparation', 'pret', 'servi', 'annule'];
-router.patch('/:tenantCode/orders/:id', authenticate, verifyTenant, async (req, res) => {
+router.patch('/:tenantCode/orders/:id', authenticate, verifyTenant, garderVenteMoftal('resto_orders'), async (req, res) => {
   try {
     const { statut } = req.body;
     const code = req.params.tenantCode;

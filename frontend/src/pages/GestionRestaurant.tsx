@@ -1,4 +1,5 @@
-﻿import { trHors, localeDate } from "../i18n/traduction";
+﻿import VenteMoftal, { estVenteMoftal } from "../components/VenteMoftal";
+import { trHors, localeDate } from "../i18n/traduction";
 import MediasArticle from "../components/MediasArticle";
 import { useTraduction } from "../i18n/traduction";
 import { useState, useEffect } from "react";
@@ -577,6 +578,7 @@ export default function GestionRestaurant() {
                           </div>
                         )}
                         {o.notes && <div style={{ fontSize: 12, color: "#64748b", marginTop: 2 }}>📝 {o.notes}</div>}
+                        {estVenteMoftal(o) && <VenteMoftal notes={o.notes} />}
                         <div style={{ fontSize: 11, color: "#94a3b8", marginTop: 2 }}>{fmtDate(o.created_at)} {fmtTime(o.created_at)}</div>
                       </div>
                       <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
@@ -592,7 +594,7 @@ export default function GestionRestaurant() {
                         })} style={{ fontSize: 11, border: "1px solid #e2e8f0", background: "#f8fafc", borderRadius: 6, padding: "4px 8px", cursor: "pointer", fontWeight: 600 }}>{tr("🖨 Reçu")}</button>
                         <select value={o.statut} onChange={async e => { await patch(`${BASE(tenantCode!)}/orders/${o.id}`, { statut: e.target.value }).catch((): null => null); reloadOrders(); reloadTables(); reloadDash(); }}
                           style={{ fontSize: 11, border: "1px solid #e2e8f0", borderRadius: 6, padding: "4px 8px", cursor: "pointer" }}>
-                          {Object.entries(ORDER_STATUS).map(([k, v]) => <option key={k} value={k}>{tr(v.label)}</option>)}
+                          {Object.entries(ORDER_STATUS).filter(([k]) => !estVenteMoftal(o) || k === o.statut || !["servi", "annule"].includes(k)).map(([k, v]) => <option key={k} value={k}>{tr(v.label)}</option>)}
                         </select>
                       </div>
                     </div>

@@ -1,4 +1,5 @@
-﻿import { trHors, localeDate } from "../i18n/traduction";
+﻿import VenteMoftal, { estVenteMoftal } from "../components/VenteMoftal";
+import { trHors, localeDate } from "../i18n/traduction";
 import { useState, useEffect } from "react";
 import { useTraduction } from "../i18n/traduction";
 import AccesRefuseGestion from "../components/AccesRefuseGestion";
@@ -399,6 +400,7 @@ export default function GestionVendeur() {
                 <div>
                   <div style={{ fontWeight: 600 }}>{s.client_nom || "Client"}</div>
                   <div style={{ fontSize: 12, color: "#64748b" }}>{fmtDate(s.date_vente)} · {libelle(tr, s.type_paiement)} {s.est_credit && "· crédit"}</div>
+                  {estVenteMoftal(s) && <VenteMoftal notes={s.notes} />}
                 </div>
                 <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
                   <div style={{ fontWeight: 700, color: COLOR }}>{fmtMoney(s.total)}</div>
@@ -408,7 +410,7 @@ export default function GestionVendeur() {
                     lignes: (s.items || []).map((i) => ({ libelle: i.nom, quantite: i.quantite, prixUnitaire: i.prix_unitaire, montant: +i.prix_unitaire * +i.quantite })),
                     total: s.total, paye: s.est_credit ? 0 : s.total, modePaiement: s.est_credit ? `${libelle(tr, s.type_paiement)} (${tr("crédit")})` : libelle(tr, s.type_paiement),
                   })} style={{ padding: "5px 10px", background: "#f8fafc", border: "1px solid #e2e8f0", borderRadius: 6, cursor: "pointer", fontSize: 12, fontWeight: 600, color: "#475569" }}>{tr("🖨 Reçu")}</button>
-                  <ActionsFiche url={`${BASE(tenantCode!)}/sales/${s.id}`} fiche={s} couleur={COLOR} apres={() => { loadSales(); loadAll(); }} supprimer="Supprimer cette vente ? Le stock revient et le crédit du client baisse." />
+                  {!estVenteMoftal(s) && <ActionsFiche url={`${BASE(tenantCode!)}/sales/${s.id}`} fiche={s} couleur={COLOR} apres={() => { loadSales(); loadAll(); }} supprimer="Supprimer cette vente ? Le stock revient et le crédit du client baisse." />}
                 </div>
               </div>
             )}</ParPage>

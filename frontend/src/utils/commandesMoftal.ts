@@ -5,7 +5,7 @@ import { config } from "../config/api";
 export type StatutCommande = "paye" | "prete" | "recuperee" | "livree" | "validee" | "a_rembourser" | "rembourse";
 export interface CommandePayee {
   id: string; numero: string; genre?: "commande" | "service"; montant: number; statut: StatutCommande; raison?: string | null;
-  articles: { nom: string; prix: number; quantite: number; sorti?: number }[]; motif?: string | null; adresse?: string | null;
+  articles: { nom: string; prix: number; quantite: number }[]; motif?: string | null; adresse?: string | null;
   mode_service?: string | null; paye_le: string; livre_le?: string | null; nom?: string | null; telephone?: string | null; code?: string | null;
   frais_livraison?: number; video?: string | null; probleme?: string | null; debloque_par?: string | null;
   etablissement?: string | null; pro_telephone?: string | null; pro_adresse?: string | null; pro_ville?: string | null;

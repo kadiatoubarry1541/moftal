@@ -1,6 +1,7 @@
 import { refusArticles, sortirDuStock } from '../utils/articlesVente.js';
 import { uneSeuleFois } from '../utils/uneSeuleFois.js';
 import express from 'express';
+import { garderVenteMoftal } from '../services/versGestion.js';
 import { suivreProduitsDansEchange, suivreStockDansEchange } from '../services/syncEchange.js';
 import { syncAccountFromTenant } from '../utils/tenantSync.js';
 import { authenticate } from '../middleware/auth.js';
@@ -434,7 +435,7 @@ router.post('/:tenantCode/sales', authenticate, verifyTenant, async (req, res) =
   } catch (e) { res.status(500).json({ success: false, message: e.message }); }
 });
 
-router.delete('/:tenantCode/sales/:id', authenticate, verifyTenant, async (req, res) => {
+router.delete('/:tenantCode/sales/:id', authenticate, verifyTenant, garderVenteMoftal('commerce_sales'), async (req, res) => {
   try {
     await ensureCommerceExtras();
     const code = req.params.tenantCode;
