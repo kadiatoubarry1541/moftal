@@ -116,7 +116,7 @@ export async function ensureCommerceExtras() {
 }
 
 // ─── FOURNISSEURS & ACHATS ──────────────────────────────────────────────────────
-async function ensureSuppliersTables() {
+export async function ensureSuppliersTables() {
   return uneSeuleFois('commerce-management:ensureSuppliersTables', async () => {
   await sequelize.query(`
     CREATE TABLE IF NOT EXISTS commerce_suppliers (

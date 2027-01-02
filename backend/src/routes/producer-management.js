@@ -7,7 +7,7 @@
 import { uneSeuleFois } from '../utils/uneSeuleFois.js';
 import { sortirDuStock } from '../utils/articlesVente.js';
 import express from 'express';
-import { garderVenteMoftal, commandeDeLaFiche, VENTE_MOFTAL } from '../services/versGestion.js';
+import { garderVenteMoftal, refusVenteMoftal } from '../services/versGestion.js';
 import { suivreProduitsDansEchange, suivreStockDansEchange } from '../services/syncEchange.js';
 import { authenticate } from '../middleware/auth.js';
 import { sequelize } from '../config/database.js';
@@ -285,7 +285,8 @@ ajouterRoutesModifier(router, [authenticate, verifyTenant], {
   'orders': { table: 'producer_orders', colonnes: ['client_nom', 'client_telephone', 'quantite', 'montant_total', 'date_livraison_prevue', 'notes'], obligatoires: ['client_nom', 'quantite'],
     // Commande livrée : la quantité est déjà sortie du stock, elle ne change plus
     verifier: async ({ id, code, quantite }) => {
-      if (await commandeDeLaFiche('producer_orders', id, code)) return VENTE_MOFTAL;
+      const refus = await refusVenteMoftal('producer_orders', id, code);
+      if (refus) return refus;
       if (quantite === undefined) return null;
       const [c] = await sequelize.query('SELECT statut, quantite FROM producer_orders WHERE id=:id AND tenant_code=:code',
         { replacements: { id, code }, type: sequelize.QueryTypes.SELECT });
