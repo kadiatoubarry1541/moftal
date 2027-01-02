@@ -85,6 +85,7 @@ type HistoryFilter = "all" | "accepted" | "rejected";
    ============================================= */
 const TYPE_TO_SERVICE: Record<string, string> = {
   clinic:           "sante",
+  health_worker:    "sante",
   enterprise:       "activite",
   school:           "education",
   scientist:        "science",
@@ -1395,7 +1396,7 @@ export default function EspacePro() {
         <div className="max-w-5xl mx-auto px-4 pt-4 pb-6">
 
           {/* Bouton retour + badge service */}
-          <div className="flex items-center gap-3 mb-5">
+          <div className="flex flex-wrap items-center gap-2 mb-5">
             <button
               onClick={() => navigate("/compte")}
               className="flex items-center gap-1.5 px-3 py-1.5 bg-white/20 hover:bg-white/30 rounded-lg text-sm font-medium transition-colors min-h-[36px] whitespace-nowrap shrink-0"

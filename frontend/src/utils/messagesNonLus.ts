@@ -11,7 +11,14 @@ export interface MessagesNonLus {
   conversations: Record<string, number>
 }
 
-export async function chargerMessagesNonLus(): Promise<MessagesNonLus | null> {
+// La cloche et le bouton 💬 demandent en même temps : une seule demande au serveur
+let enCours: Promise<MessagesNonLus | null> | null = null
+export function chargerMessagesNonLus(): Promise<MessagesNonLus | null> {
+  enCours ??= demanderNonLus().finally(() => { enCours = null })
+  return enCours
+}
+
+async function demanderNonLus(): Promise<MessagesNonLus | null> {
   const token = localStorage.getItem('token')
   if (!token) return null
   try {

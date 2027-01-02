@@ -610,9 +610,8 @@ app.get('/api/health', async (req, res) => {
   // ça empêchait la base de se mettre en veille (elle restait active 24h/24)
   // et ça épuisait le quota d'heures de calcul mensuel en quelques jours.
   // La base se réveille naturellement sur une vraie requête utilisateur.
-  const dbConnected = sequelize.connectionManager.pool
-    ? sequelize.connectionManager.pool.size > 0
-    : false;
+  const pool = sequelize.connectionManager.pool;
+  const dbConnected = (pool?.write || pool)?.size > 0;
   res.json({
     success: true,
     message: 'Serveur fonctionnel',

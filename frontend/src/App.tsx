@@ -294,10 +294,14 @@ function App() {
   const isLoggedIn = currentUser !== null;
   const [profileLogos, setProfileLogos] = useState<{ id: string; logo: { icon: string; name: string; color: string } }[]>([]);
 
+  const profilLu = useRef({ token: "", quand: 0 });
   // Charger le profil depuis la base de données à chaque connexion
   useEffect(() => {
     const token = localStorage.getItem("token");
     if (!token) return;
+    // « navigate » change à chaque page : le même compte n'est relu qu'une fois par minute
+    if (profilLu.current.token === token && Date.now() - profilLu.current.quand < 60_000) return;
+    profilLu.current = { token, quand: Date.now() };
     fetch(`${config.API_BASE_URL}/auth/me`, {
       headers: { Authorization: `Bearer ${token}` }
     })
@@ -324,6 +328,7 @@ function App() {
           // Sauvegarder le nouveau token renouvelé si le backend en fournit un
           if (data.token) {
             localStorage.setItem("token", data.token);
+            profilLu.current.token = data.token;
           }
           try {
             const raw = localStorage.getItem("session_user");
@@ -339,7 +344,7 @@ function App() {
           } catch {}
         }
       })
-      .catch(() => {});
+      .catch(() => { profilLu.current.quand = 0; });
   }, [navigate]);
 
   // Recharger le profil dès que la session change (ex: après modification dans EditProfileModal)

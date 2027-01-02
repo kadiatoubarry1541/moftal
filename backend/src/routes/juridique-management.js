@@ -98,6 +98,9 @@ export const preparerTablesJuridique = () => (tablesPretes ||= sequelize.query(`
     "type"         VARCHAR(30) DEFAULT 'general',
     "created_at"   TIMESTAMPTZ DEFAULT NOW()
   );
+  -- Prix gardé sur le rendez-vous terminé : les mois passés ne changent plus avec le tarif
+  ALTER TABLE juridique_bookings ADD COLUMN IF NOT EXISTS prix NUMERIC(15,2);
+  UPDATE juridique_bookings b SET prix=s.prix FROM juridique_services s WHERE b.prix IS NULL AND b.statut='termine' AND s.id=b.service_id AND s.tenant_code=b.tenant_code;
   CREATE INDEX IF NOT EXISTS "idx_juridique_services_tenant"  ON "juridique_services"  ("tenant_code");
   CREATE INDEX IF NOT EXISTS "idx_juridique_bookings_tenant"  ON "juridique_bookings"  ("tenant_code", "date_rdv" DESC);
   CREATE INDEX IF NOT EXISTS "idx_juridique_dossiers_tenant"  ON "juridique_dossiers"  ("tenant_code", "statut");
@@ -325,7 +328,9 @@ router.patch('/:tenantCode/bookings/:id', authenticate, verifyTenant, async (req
   try {
     const { statut } = req.body;
     if (!STATUTS_RDV.includes(statut)) return res.status(400).json({ success: false, message: 'Statut invalide.' });
-    await sequelize.query(`UPDATE juridique_bookings SET statut=:statut WHERE id=:id AND tenant_code=:code`, { replacements: { statut, id: req.params.id, code: req.params.tenantCode } });
+    await sequelize.query(`UPDATE juridique_bookings SET statut=:statut,
+        prix=CASE WHEN :statut <> 'termine' THEN NULL ELSE COALESCE(prix, (SELECT s.prix FROM juridique_services s WHERE s.id=service_id AND s.tenant_code=:code)) END
+       WHERE id=:id AND tenant_code=:code`, { replacements: { statut, id: req.params.id, code: req.params.tenantCode } });
     res.json({ success: true });
   } catch (e) { res.status(500).json({ success: false, message: e.message }); }
 });
@@ -454,7 +459,7 @@ ajouterRoutesSupprimer(router, [authenticate, verifyTenant], {
 // ── Rapport du mois (honoraires encaissés) ──
 ajouterRouteRapport(router, [authenticate, verifyTenant], {
   recettes: [
-    { label: 'Consultations terminées', table: 'juridique_bookings jb JOIN juridique_services js ON jb.service_id=js.id AND js.tenant_code=jb.tenant_code', alias: 'jb', montant: 'js.prix', date: 'jb.date_rdv', where: "jb.statut = 'termine'" },
+    { label: 'Consultations terminées', table: 'juridique_bookings', montant: 'COALESCE(prix, (SELECT s.prix FROM juridique_services s WHERE s.id=service_id), 0)', date: 'date_rdv', where: "statut = 'termine'" },
     { label: 'Honoraires des dossiers', table: tableEncaissements('juridique_dossiers', 'f.updated_at'), montant: 'montant', date: 'date_encaisse' },
   ],
 });

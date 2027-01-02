@@ -8,7 +8,7 @@ import { ficheIntrouvable } from '../utils/causeErreurSql.js';
  *    répondait « success: true » alors que rien n'était enregistré.
  */
 const GESTION = /^\/api\/[a-z]+-mgmt\//;
-const ARGENT = /^(montant|prix|salaire|loyer|tarif)/i;
+const ARGENT = /^(montant|prix|salaire|loyer|tarif|cout|honoraires|budget|remise|caution|versement)/i;
 
 export function gestionStricte(req, res, next) {
   if (!GESTION.test(req.originalUrl || '') || !['POST', 'PUT', 'PATCH'].includes(req.method)) return next();

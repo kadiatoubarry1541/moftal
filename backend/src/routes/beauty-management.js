@@ -11,9 +11,20 @@ import { enforceGestionAccess } from '../middleware/gestionAccessGuard.js';
 import { ajouterRouteRapport } from '../utils/routeRapport.js';
 import { ajouterRoutesModifier, ajouterRoutesSupprimer } from '../utils/routeModifier.js';
 import { avecAccesEmployes, ajouterRoutesAccesEmployes } from '../utils/accesEmployes.js';
+import { uneSeuleFois } from '../utils/uneSeuleFois.js';
 import { ajouterRouteParametres } from '../utils/routeParametres.js';
 
 const router = express.Router();
+
+// Prix gardé sur le rendez-vous terminé : changer le prix d'une prestation ne
+// change plus les recettes des mois passés.
+const preparerPrix = () => uneSeuleFois('beauty-management:prix', () => sequelize.query(`
+    ALTER TABLE beauty_bookings ADD COLUMN IF NOT EXISTS prix NUMERIC(15,2);
+    UPDATE beauty_bookings b SET prix=s.prix FROM beauty_services s WHERE b.prix IS NULL AND b.statut='termine' AND s.id=b.service_id AND s.tenant_code=b.tenant_code;
+  `));
+router.use(async (req, res, next) => {
+  try { await preparerPrix(); next(); } catch (e) { res.status(500).json({ success: false, message: e.message }); }
+});
 
 // Employés autorisés par le propriétaire (voir utils/accesEmployes.js)
 const verifyTenant = avecAccesEmployes(verifyTenantProprietaire);
@@ -145,7 +156,9 @@ router.post('/:tenantCode/bookings', authenticate, verifyTenant, async (req, res
 router.patch('/:tenantCode/bookings/:id', authenticate, verifyTenant, async (req, res) => {
   try {
     const { statut } = req.body;
-    await sequelize.query(`UPDATE beauty_bookings SET statut=:statut WHERE id=:id AND tenant_code=:code`, { replacements: { statut, id: req.params.id, code: req.params.tenantCode } });
+    await sequelize.query(`UPDATE beauty_bookings SET statut=:statut,
+        prix=CASE WHEN :statut <> 'termine' THEN NULL ELSE COALESCE(prix, (SELECT s.prix FROM beauty_services s WHERE s.id=service_id AND s.tenant_code=:code)) END
+       WHERE id=:id AND tenant_code=:code`, { replacements: { statut, id: req.params.id, code: req.params.tenantCode } });
     res.json({ success: true });
   } catch (e) { res.status(500).json({ success: false, message: e.message }); }
 });
@@ -214,7 +227,7 @@ ajouterRoutesSupprimer(router, [authenticate, verifyTenant], {
 
 // ── Rapport du mois (recettes, dépenses, bénéfice) ──
 ajouterRouteRapport(router, [authenticate, verifyTenant], {
-  recettes: [{ label: 'Prestations terminées', table: 'beauty_bookings bb JOIN beauty_services bs ON bb.service_id=bs.id AND bs.tenant_code=bb.tenant_code', alias: 'bb', montant: 'bs.prix', date: 'bb.date_rdv', where: "bb.statut = 'termine'" }],
+  recettes: [{ label: 'Prestations terminées', table: 'beauty_bookings', montant: 'COALESCE(prix, (SELECT s.prix FROM beauty_services s WHERE s.id=service_id), 0)', date: 'date_rdv', where: "statut = 'termine'" }],
 });
 
 // ── Accès des employés (géré par le propriétaire uniquement) ──

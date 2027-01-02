@@ -127,7 +127,7 @@ export default function GestionImmobilier() {
     });
   };
   const [ltForm, setLtForm] = useState({ nom: "", prenom: "", telephone: "", email: "", cni: "", property_id: "", date_entree: new Date().toISOString().split("T")[0], loyer: "", caution: "" });
-  const [pyForm, setPyForm] = useState({ tenant_id: "", property_id: "", montant: "", mois_concerne: new Date().toISOString().slice(0, 7), type_paiement: "especes", statut: "paye", notes: "" });
+  const [pyForm, setPyForm] = useState({ tenant_id: "", property_id: "", montant: "", mois_concerne: new Date().toISOString().slice(0, 7), type_paiement: "especes", statut: "paye", montant_recu: "", notes: "" });
   const [mtForm, setMtForm] = useState({ property_id: "", titre: "", description: "", type_intervention: "reparation", priorite: "normale", cout_estime: "" });
   const [anForm, setAnForm] = useState({ titre: "", contenu: "", type: "general" });
 
@@ -175,6 +175,16 @@ export default function GestionImmobilier() {
   };
   const del = (url: string) => fetch(url, { method: "DELETE", headers: auth() }).then(r => { if (!r.ok) r.clone().json().catch(() => ({})).then((d) => alert(trHors(d.message || "Erreur : rien n'a été enregistré"))); return r; }, e => { alert(tr("Connexion coupée : rien n'a été enregistré")); throw e; });
   const patch = (url: string, body: object) => fetch(url, { method: "PATCH", headers: auth(), body: JSON.stringify(body) }).then(r => { if (!r.ok) r.clone().json().catch(() => ({})).then((d) => alert(trHors(d.message || "Erreur : rien n'a été enregistré"))); return r; }, e => { alert(tr("Connexion coupée : rien n'a été enregistré")); throw e; });
+
+  // Argent reçu pour un loyer en attente ou partiel
+  const encaisserLoyer = async (p: { id: number; montant: number | string; montant_paye?: number | string }) => {
+    const reste = +p.montant - (+p.montant_paye || 0);
+    const v = prompt(tr("Somme reçue du locataire (GNF)"), String(reste));
+    if (v === null) return;
+    const r = await fetch(`${BASE(tenantCode!)}/payments/${p.id}/encaisser`, { method: "PUT", headers: auth(), body: JSON.stringify({ montant: Number(v.replace(/\s/g, "")) }) }).then(x => x.json(), () => null);
+    if (!r?.success) alert(trHors(r?.message || "Erreur de connexion : rien n'a été enregistré."));
+    reloadTab("payments");
+  };
 
   const reloadTab = (t: Tab) => {
     const h = { Authorization: `Bearer ${localStorage.getItem("token")}` };
@@ -279,6 +289,7 @@ export default function GestionImmobilier() {
             <div style={{ textAlign: "right", opacity: 0.9 }}>
               <div style={{ fontSize: 12, marginBottom: 2 }}>{tr("Loyers non soldés (partiels / en attente)")}</div>
               <div style={{ fontWeight: 700, fontSize: 20 }}>{dash.loyersNonPayes ?? 0}</div>
+              {dash.loyersNonPayesMontant > 0 && <div style={{ fontSize: 12 }}>{tr("Reste :")} {fmtMoney(dash.loyersNonPayesMontant)}</div>}
             </div>
           </div>
           {/* Quick Actions */}
@@ -555,11 +566,12 @@ export default function GestionImmobilier() {
                   <option value="partiel">{tr("Partiel")}</option>
                   <option value="en_attente">{tr("En attente")}</option>
                 </select>
+                {pyForm.statut === "partiel" && <input style={inp} placeholder={tr("Somme déjà reçue (GNF) *")} type="number" value={pyForm.montant_recu} onChange={e => setPyForm(p => ({ ...p, montant_recu: e.target.value }))} />}
               </div>
               <button onClick={async () => {
                 if (!pyForm.montant) { alert(tr("Remplissez le montant.")); return; }
-                const d = await post(`${BASE(tenantCode!)}/payments`, { ...pyForm, montant: +pyForm.montant, tenant_id: pyForm.tenant_id || null, property_id: pyForm.property_id || null });
-                if (d.success) { setShowAddPayment(false); setPyForm({ tenant_id: "", property_id: "", montant: "", mois_concerne: new Date().toISOString().slice(0, 7), type_paiement: "especes", statut: "paye", notes: "" }); reloadTab("payments"); } else alert(trHors(d.message || "Erreur : rien n'a été enregistré"));
+                const d = await post(`${BASE(tenantCode!)}/payments`, { ...pyForm, montant: +pyForm.montant, montant_recu: +pyForm.montant_recu || 0, tenant_id: pyForm.tenant_id || null, property_id: pyForm.property_id || null });
+                if (d.success) { setShowAddPayment(false); setPyForm({ tenant_id: "", property_id: "", montant: "", mois_concerne: new Date().toISOString().slice(0, 7), type_paiement: "especes", statut: "paye", montant_recu: "", notes: "" }); reloadTab("payments"); } else alert(trHors(d.message || "Erreur : rien n'a été enregistré"));
               }} disabled={saving} style={btn(AMBER)}>{saving ? tr("Enregistrement…") : tr("Enregistrer")}</button>
             </div>
           )}
@@ -573,14 +585,16 @@ export default function GestionImmobilier() {
                   </div>
                   <div style={{ textAlign: "right" }}>
                     <div style={{ fontWeight: 700, fontSize: 14, color: "#1a8f1a" }}>{fmtMoney(+p.montant)}</div>
+                    {p.statut === "partiel" && <div style={{ fontSize: 11, color: "#b45309" }}>{tr("Reçu :")} {fmtMoney(+p.montant_paye)} · {tr("Reste :")} {fmtMoney(+p.montant - +p.montant_paye)}</div>}
+                    {p.statut !== "paye" && <button onClick={() => encaisserLoyer(p)} style={{ ...btn(AMBER), display: "block", marginLeft: "auto", marginTop: 4, fontSize: 11, padding: "4px 10px" }}>{tr("💰 Encaisser")}</button>}
                     <ActionsFiche url={`${BASE(tenantCode!)}/payments/${p.id}`} fiche={p} colonnes={["montant", "mois_concerne", "type_paiement", "notes"]} choix={{ type_paiement: ["especes", "virement", "mobile_money", "orange_money", "cheque"] }} couleur={AMBER} apres={() => { reloadTab("payments"); }} supprimer="Supprimer ce loyer ?" style={{ margin: "4px 0" }} />
-                    {p.statut !== "paye" && <button onClick={() => envoyerRappel(tenantCode, p.locataire_tel, `Bonjour ${[p.locataire_prenom, p.locataire_nom].filter(Boolean).join(" ")}, ${tenant?.name || "votre agence"} vous rappelle le loyer de ${p.mois_concerne || "ce mois"}${p.property_nom ? ` (${p.property_nom})` : ""} : ${gnfTexte(p.montant)}. Merci de régulariser dès que possible.`)} style={{ display: "block", marginLeft: "auto", marginBottom: 4, fontSize: 11, border: "1px solid #bbf7d0", background: "#f0fdf4", color: "#15803d", borderRadius: 6, padding: "3px 8px", cursor: "pointer", fontWeight: 600 }}>{tr("📲 Rappel")}</button>}
+                    {p.statut !== "paye" && <button onClick={() => envoyerRappel(tenantCode, p.locataire_tel, `Bonjour ${[p.locataire_prenom, p.locataire_nom].filter(Boolean).join(" ")}, ${tenant?.name || "votre agence"} vous rappelle le loyer de ${p.mois_concerne || "ce mois"}${p.property_nom ? ` (${p.property_nom})` : ""} : ${gnfTexte(+p.montant - (+p.montant_paye || 0))}. Merci de régulariser dès que possible.`)} style={{ display: "block", marginLeft: "auto", marginBottom: 4, fontSize: 11, border: "1px solid #bbf7d0", background: "#f0fdf4", color: "#15803d", borderRadius: 6, padding: "3px 8px", cursor: "pointer", fontWeight: 600 }}>{tr("📲 Rappel")}</button>}
                     <button onClick={() => imprimerRecu({
                       titre: p.statut === "paye" ? "Quittance de loyer" : "Reçu de paiement", numero: p.id, date: p.date_paiement, etablissement: tenant || {}, couleur: AMBER,
                       client: [p.locataire_nom, p.locataire_prenom].filter(Boolean).join(" ") || "Locataire",
                       details: [{ label: "Bien loué", valeur: p.property_nom || "—" }, { label: "Période", valeur: p.mois_concerne || "—" }],
                       lignes: [{ libelle: trHors("Loyer {a}", { a: p.mois_concerne || "" }).trim(), montant: p.montant }],
-                      total: p.montant, paye: p.statut === "paye" ? p.montant : null, modePaiement: libelle(tr, p.type_paiement), note: p.notes,
+                      total: p.montant, paye: p.montant_paye, modePaiement: libelle(tr, p.type_paiement), note: p.notes,
                     })} style={{ display: "block", marginLeft: "auto", marginBottom: 4, fontSize: 11, border: "1px solid #e2e8f0", background: "#f8fafc", borderRadius: 6, padding: "3px 8px", cursor: "pointer", fontWeight: 600 }}>🖨 {p.statut === "paye" ? tr("Quittance") : tr("Reçu")}</button>
                     <span style={{ fontSize: 10, fontWeight: 600, background: p.statut === "paye" ? "#f0fdf0" : "#fffbeb", color: p.statut === "paye" ? "#1a8f1a" : "#b45309", padding: "2px 8px", borderRadius: 6 }}>{libelle(tr, p.statut)}</span>
                   </div>
