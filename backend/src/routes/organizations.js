@@ -259,7 +259,9 @@ router.post('/groups/:id/join', async (req, res) => {
 // @access  Authentifié
 router.post('/groups/:id/posts', async (req, res) => {
   try {
-    const { content, type, authorName } = req.body;
+    const { content, type } = req.body;
+    // Nom fixé par le serveur : personne ne publie sous le nom d'un autre
+    const authorName = [req.user.prenom, req.user.nomFamille].filter(Boolean).join(' ') || req.user.numeroH;
     const group = await OrganizationGroup.findByPk(req.params.id);
     
     if (!group) {

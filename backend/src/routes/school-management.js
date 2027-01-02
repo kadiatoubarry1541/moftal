@@ -171,6 +171,7 @@ export async function ensureLiensParentsEcole() {
 // direction, ou fiche élève portant son NuméroH (élève / parent).
 export async function elevesLiesEcole(code, numeroH) {
   if (!code || !numeroH) return [];
+  await ensureSchoolColumns(); // « niveau » est lu juste après
   await ensureLiensParentsEcole();
   return sequelize.query(
     `SELECT s.id, s.prenom, s.nom, s.niveau, c.nom AS classe

@@ -599,7 +599,6 @@ const man: Record<string, string> = {
   "PDF trop lourd (25 Mo maximum).": "PDF ka girin kojugu (25 Mo dan).",
   "PNG, JPG ou SVG · appliqué partout dans votre gestion": "PNG, JPG walima SVG · a bɛ i ka ɲɛnabɔli yɔrɔ bɛɛ la",
   "Paiement enregistré": "Sarali marala",
-  "Paiement non confirmé. Réessayez si besoin.": "Sarali ma sɛmɛntiya. A kɛ tugun ni a ka kan.",
   "Paiement refusé ou annulé. Vous pouvez réessayer.": "Sarali ma sɔn walima a dabilara. Aw bɛ se k'a kɛ tugun.",
   "Paiement réussi !": "Sarali ɲɛna !",
   "Paramètres": "Paramɛtiriw",

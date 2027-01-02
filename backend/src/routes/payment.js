@@ -23,8 +23,9 @@ import { compteMoftalPayPro } from '../utils/compteMoftalPayPro.js';
 import { finAbonnementPaye, DUREES_IA, DUREES_INFO, DUREES_GALERIE, DUREES_RECI } from '../utils/finAbonnement.js';
 import { assurerGestion } from '../utils/creerGestion.js';
 import { toutOuRien, apresEnregistrement } from '../utils/transactionCommune.js';
+import { noterEncaissement, preparerEncaissements } from '../utils/encaissements.js';
 import { montantPaiementPro, encaisserPaiementPro, annoncerPaiement } from '../utils/paiementsPro.js';
-import { PLAFOND_COMPTE, resteAvantPlafond } from '../utils/reglesMoftalPay.js';
+import { PLAFOND_COMPTE, MESSAGE_PLAFOND, resteAvantPlafond } from '../utils/reglesMoftalPay.js';
 import { enregistrerErreur } from '../services/journalErreurs.js';
 import { elevesLiesEcole } from './school-management.js';
 import { elevesLiesMadrasa } from './madrasa-management.js';
@@ -692,7 +693,13 @@ export async function computeAmountForPurpose(purpose, relatedId, user) {
       ? await elevesLiesMadrasa(fee.tenant_code, user?.numeroH)
       : await elevesLiesEcole(fee.tenant_code, user?.numeroH);
     if (!lies.some(e => e.id === fee.student_id)) return { error: 'Vous n\'êtes pas autorisé à payer ce frais.' };
-    amount = +fee.montant;
+    // Déjà réglé en partie au guichet : seul le reste est demandé au parent
+    amount = Math.round(+fee.montant - (+fee.montant_paye || 0));
+    if (amount <= 0) return { error: 'Ce frais est déjà payé.' };
+    // Vérifié AVANT de payer : l'argent doit pouvoir arriver chez l'établissement
+    const etablissement = await compteEtablissement(fee.tenant_code);
+    if (!etablissement) return { error: 'Cet établissement ne peut pas encore recevoir de paiement en ligne.' };
+    if (amount > await resteAvantPlafond(etablissement.id)) return { error: MESSAGE_PLAFOND };
   }
 
   // Don « Développement » préparé par /api/developpement/donate — relatedId = id
@@ -736,6 +743,8 @@ export const DEBLOCAGE_EN_COURS = 'Déblocage en cours';
  */
 export async function debloquerPaiement(payment) {
   try {
+    // Table créée avant l'opération commune (une annulation l'effacerait)
+    if (payment.purpose === 'school_fee') await preparerEncaissements();
     return await toutOuRien(sequelize, async () => {
       const [ligne] = await sequelize.query(
         `SELECT deblocage_erreur FROM payments WHERE id = :id AND status = 'completed' FOR UPDATE`,
@@ -868,6 +877,23 @@ async function enregistrerCommissionPlateforme(sourceType, sourceRef, montantBru
   );
 }
 
+// Argent payé en ligne par un client → Moftal Pay de l'établissement, en entier :
+// la commission de 1 % est prise une seule fois, au moment du retrait.
+const compteEtablissement = (tenantCode, transaction) =>
+  ProfessionalAccount.findOne({ where: { tenant_code: tenantCode }, order: [['created_at', 'ASC']], transaction });
+async function crediterEtablissement(tenantCode, montant, transaction) {
+  const compte = await compteEtablissement(tenantCode, transaction);
+  // Jamais d'argent perdu : sans compte, le paiement reste « à traiter » par l'admin
+  if (!compte) throw new Error(`Aucun compte professionnel pour l'établissement ${tenantCode}`);
+  await ProfessionalWallet.findOrCreate({
+    where: { proAccountId: compte.id },
+    defaults: { ownerNumeroH: compte.ownerNumeroH, nomPro: compte.name, typePro: compte.type },
+    transaction,
+  });
+  const somme = Math.round(Number(montant));
+  await ProfessionalWallet.increment({ solde: somme, totalRecu: somme }, { where: { proAccountId: compte.id }, transaction });
+}
+
 // Appelée dans l'opération « tout ou rien » de debloquerPaiement
 export async function handlePostPayment(payment) {
   try {
@@ -988,23 +1014,38 @@ export async function handlePostPayment(payment) {
     // ── Frais scolaire payé en ligne (école/madrasa) ──────────────────
     // Montant encaissé et date renseignés : le frais compte dans « Frais collectés
     // (mois) » et dans le rapport du mois, comme un encaissement au guichet.
+    // L'argent est crédité sur le Moftal Pay de l'établissement, qui peut le retirer
+    // (avant, le frais était marqué payé mais l'établissement ne recevait rien).
     if (payment.purpose === 'school_fee' && payment.relatedId) {
-      // Seulement s'il n'est pas déjà payé (deux parents peuvent payer en même temps)
-      const [lignes] = await sequelize.query(
-        `UPDATE school_fees SET est_paye=true, montant_paye=montant, date_paiement=CURRENT_DATE WHERE id=:id AND est_paye IS NOT TRUE RETURNING id`,
-        { replacements: { id: payment.relatedId } }
-      );
-      // Visible par l'admin dans « Paiements à traiter »
-      if (!lignes?.length) throw new Error(`DOUBLE PAIEMENT à rembourser : frais scolaire ${payment.relatedId} déjà payé`);
+      await toutOuRien(sequelize, async (transaction) => {
+        const [frais] = await sequelize.query(
+          `SELECT * FROM school_fees WHERE id=:id FOR UPDATE`,
+          { replacements: { id: payment.relatedId }, type: sequelize.QueryTypes.SELECT, transaction }
+        );
+        if (!frais) throw new Error(`Frais scolaire ${payment.relatedId} introuvable`);
+        // Deux parents peuvent payer en même temps : visible dans « Paiements à traiter »
+        if (frais.est_paye) throw new Error(`DOUBLE PAIEMENT à rembourser : frais scolaire ${payment.relatedId} déjà payé`);
+        const avant = +frais.montant_paye || 0;
+        const apres = Math.min(+frais.montant, avant + Number(payment.amount));
+        await sequelize.query(
+          `UPDATE school_fees SET montant_paye=:apres, est_paye=(:apres >= montant), date_paiement=CURRENT_DATE WHERE id=:id`,
+          { replacements: { id: frais.id, apres }, transaction }
+        );
+        await noterEncaissement(transaction, { code: frais.tenant_code, source: 'school_fees', id: frais.id, avant, dateAvant: frais.date_paiement, apres });
+        await crediterEtablissement(frais.tenant_code, payment.amount, transaction);
+      });
       console.log(`✅ Frais scolaire payé en ligne — frais ${payment.relatedId}`);
     }
     if (payment.purpose === 'madrasa_fee' && payment.relatedId) {
-      const [lignes] = await sequelize.query(
-        `UPDATE madrasa_fees SET est_paye=true, date_paiement=NOW() WHERE id=:id AND est_paye IS NOT TRUE RETURNING id`,
-        { replacements: { id: payment.relatedId } }
-      );
-      // Visible par l'admin dans « Paiements à traiter »
-      if (!lignes?.length) throw new Error(`DOUBLE PAIEMENT à rembourser : frais madrasa ${payment.relatedId} déjà payé`);
+      await toutOuRien(sequelize, async (transaction) => {
+        const [lignes] = await sequelize.query(
+          `UPDATE madrasa_fees SET est_paye=true, date_paiement=NOW() WHERE id=:id AND est_paye IS NOT TRUE RETURNING tenant_code`,
+          { replacements: { id: payment.relatedId }, transaction }
+        );
+        // Visible par l'admin dans « Paiements à traiter »
+        if (!lignes?.length) throw new Error(`DOUBLE PAIEMENT à rembourser : frais madrasa ${payment.relatedId} déjà payé`);
+        await crediterEtablissement(lignes[0].tenant_code, payment.amount, transaction);
+      });
       console.log(`✅ Frais madrasa payé en ligne — frais ${payment.relatedId}`);
     }
 
@@ -1096,9 +1137,10 @@ export async function handlePostPayment(payment) {
       }
     }
 
-    // ── Dépôt Moftal Pay — compte famille (commission plateforme 1%) ────
+    // ── Dépôt Moftal Pay — compte famille (rien à l'entrée : la commission est
+    // prise quand le professionnel payé retire son argent) ────
     if (payment.purpose === 'wallet_depot_famille') {
-      const { commission, montantNet } = calculerCommissionPlateforme(payment.amount);
+      const montantNet = Math.round(Number(payment.amount));
       const user = await User.findOne({ where: { numeroH: payment.payerNumeroH } });
       // Compte de l'arbre familial du payeur, verrouillé pendant le crédit
       const credite = await toutOuRien(sequelize, async (transaction) => {
@@ -1117,12 +1159,11 @@ export async function handlePostPayment(payment) {
           fundId: fund.id, acteurNumeroH: payment.payerNumeroH,
           acteurNom: `${user?.prenom || ''} ${user?.nomFamille || ''}`.trim(),
           type: 'depot', montant: montantNet, repartition, fedapayRef: payment.txRef, statut: 'confirme',
-          description: `Dépôt Moftal Pay — ${montantNet.toLocaleString()} GNF (${Number(payment.amount).toLocaleString()} - commission 1% : ${commission.toLocaleString()} GNF) — réf: ${payment.txRef}`
+          description: `Dépôt Moftal Pay — ${montantNet.toLocaleString()} GNF — réf: ${payment.txRef}`
         }, { transaction });
         return true;
       });
       if (credite) {
-        await enregistrerCommissionPlateforme('depot_famille', payment.txRef, payment.amount, commission, payment.payerNumeroH);
         console.log(`✅ Dépôt compte famille — ${montantNet.toLocaleString()} GNF crédités | ${payment.payerNumeroH} | txRef: ${payment.txRef}`);
       } else {
         // Encaissé sans compte à créditer : à traiter par l'admin (jamais oublié)

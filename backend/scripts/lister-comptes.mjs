@@ -8,51 +8,19 @@ dotenv.config({ path: path.join(__dirname, '..', 'config.env') });
 
 const { Client } = pg;
 
-// Essaie plusieurs mots de passe courants si le premier échoue
-const passwords = [
-  process.env.DB_PASSWORD || '',
-  '',
-  'postgres',
-  'admin',
-  'password',
-  '1234',
-  'root'
-];
-
-let client;
-let connected = false;
-
-for (const pwd of passwords) {
-  client = new Client({
-    host:     process.env.DB_HOST || 'localhost',
-    port:     process.env.DB_PORT || 5432,
-    database: process.env.DB_NAME || 'enfants_adam_eve',
-    user:     process.env.DB_USER || 'postgres',
-    password: pwd,
-  });
-  try {
-    await client.connect();
-    if (pwd) console.log(`✅ Connecté avec mot de passe : "${pwd}"`);
-    else      console.log('✅ Connecté sans mot de passe');
-    connected = true;
-
-    // Mémorise le bon mot de passe
-    const fs = await import('fs');
-    const envPath = path.join(__dirname, '..', 'config.env');
-    let envContent = fs.readFileSync(envPath, 'utf8');
-    envContent = envContent.replace(/^DB_PASSWORD=.*/m, `DB_PASSWORD=${pwd}`);
-    fs.writeFileSync(envPath, envContent);
-    console.log(`✅ config.env mis à jour avec DB_PASSWORD=${pwd || '(vide)'}`);
-    break;
-  } catch {
-    await client.end().catch(() => {});
-  }
-}
-
-if (!connected) {
-  console.error('❌ Impossible de se connecter à PostgreSQL.');
-  console.error('   Ouvre pgAdmin → clic droit sur PostgreSQL 18 → Properties → Connection');
-  console.error('   Dis-moi le mot de passe affiché dans le champ "Password"');
+// Le mot de passe vient de config.env (DB_PASSWORD) : jamais deviné, affiché ni écrit dans le code
+const client = new Client({
+  host:     process.env.DB_HOST || 'localhost',
+  port:     process.env.DB_PORT || 5432,
+  database: process.env.DB_NAME || 'enfants_adam_eve',
+  user:     process.env.DB_USER || 'postgres',
+  password: process.env.DB_PASSWORD || '',
+});
+try {
+  await client.connect();
+  console.log('✅ Connecté');
+} catch {
+  console.error('❌ Impossible de se connecter à PostgreSQL : vérifiez DB_PASSWORD dans backend/config.env.');
   process.exit(1);
 }
 

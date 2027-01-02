@@ -51,7 +51,8 @@ export default function CompteFamille() {
   const [showRepartition, setShowRepartition] = useState(false);
 
   // Paiement direct vers une clinique/hôpital vérifié (Moftal Pay interne, santé uniquement)
-  const [showPayerPro, setShowPayerPro] = useState(false);
+  // Ouvert directement depuis la Caisse (« Payer une clinique ou médecin »)
+  const [showPayerPro, setShowPayerPro] = useState(() => new URLSearchParams(window.location.search).get('payer') === 'clinique');
   const [rechercheProQ, setRechercheProQ] = useState('');
   const [proResults, setProResults] = useState<CompteProfessionnel[]>([]);
   const [proSelectionne, setProSelectionne] = useState<CompteProfessionnel | null>(null);

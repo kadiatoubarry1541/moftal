@@ -35,6 +35,23 @@ const registerUploadLimit = rateLimit({
   validate: validationLimite,
 });
 
+// Un envoi sans compte est gardé en mémoire (jusqu'à 200 Mo) : 250 Mo en tout à la
+// fois au plus, sinon quelques gros envois ensemble arrêtent le serveur pour tout
+// le monde. Les photos, petites, passent toujours à plusieurs en même temps.
+const MAX_MEMOIRE_SANS_COMPTE = 250 * 1024 * 1024;
+let memoireSansCompte = 0;
+export function placeEnvoiSansCompte(req, res, next) {
+  const taille = Math.min(Number(req.headers['content-length']) || Infinity, 200 * 1024 * 1024);
+  if (memoireSansCompte + taille > MAX_MEMOIRE_SANS_COMPTE) {
+    res.setHeader('Retry-After', '30');
+    return res.status(503).json({ success: false, message: 'Beaucoup d\'envois en même temps. Réessayez dans une minute.' });
+  }
+  memoireSansCompte += taille;
+  // Place rendue une seule fois, même si la personne coupe sa connexion
+  res.once('close', () => { memoireSansCompte -= taille; });
+  next();
+}
+
 async function handleUpload(req, res) {
   try {
     if (!req.file) {
@@ -65,7 +82,7 @@ async function handleUpload(req, res) {
 router.post('/', verifyToken, upload.single('file'), handleUpload);
 
 // POST /api/upload/register — upload pour inscription (sans token, limité)
-router.post('/register', registerUploadLimit, upload.single('file'), handleUpload);
+router.post('/register', registerUploadLimit, placeEnvoiSansCompte, upload.single('file'), handleUpload);
 
 function detectFolder(mimetype) {
   if (mimetype.startsWith('image/')) return 'photos';
