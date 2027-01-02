@@ -106,13 +106,19 @@ router.get('/imams/:pays', authenticate, async (req, res) => {
       `SELECT p.numero_h, p.nom_mosquee, p.quartier, p.ville, p.pays, p.bio,
               u.prenom, u.nom_famille, u.photo,
               (SELECT COUNT(*) FROM imam_community_members icm
-               WHERE icm.imam_numero_h = p.numero_h AND icm.is_active = true) AS nb_fideles
+               WHERE icm.imam_numero_h = p.numero_h AND icm.is_active = true) AS nb_fideles,
+              EXISTS (SELECT 1 FROM imam_community_members icm
+               WHERE icm.imam_numero_h = p.numero_h AND icm.fidele_numero_h = :moi AND icm.is_active = true) AS membre,
+              (SELECT c.statut FROM imam_connections c
+               WHERE c.imam_numero_h = :moi AND c.connected_numero_h = p.numero_h LIMIT 1) AS demande_envoyee,
+              (SELECT c.statut FROM imam_connections c
+               WHERE c.imam_numero_h = p.numero_h AND c.connected_numero_h = :moi LIMIT 1) AS demande_recue
        FROM imam_network_profiles p
        LEFT JOIN users u ON u.numero_h = p.numero_h
        WHERE p.pays ILIKE :pays AND p.is_active = true AND p.statut = 'approved'
        ${search ? "AND (p.nom_mosquee ILIKE :s OR p.quartier ILIKE :s OR p.ville ILIKE :s)" : ""}
        ORDER BY p.ville, p.nom_mosquee`,
-      { replacements: { pays: `%${req.params.pays}%`, s: `%${search}%` } }
+      { replacements: { pays: `%${req.params.pays}%`, s: `%${search}%`, moi: req.userId } }
     );
     res.json({ imams });
   } catch (err) { res.status(500).json({ message: err.message }); }
@@ -130,13 +136,14 @@ router.post('/connect/:targetNumeroH', authenticate, imamValide, async (req, res
       { replacements: { nh: to } }
     );
     if (!target.length) return res.status(404).json({ message: 'Imam introuvable.' });
-    await sequelize.query(
+    const [nouvelle] = await sequelize.query(
       `INSERT INTO imam_connections (imam_numero_h, connected_numero_h, statut)
        VALUES (:from, :to, 'pending')
-       ON CONFLICT (imam_numero_h, connected_numero_h) DO NOTHING`,
+       ON CONFLICT (imam_numero_h, connected_numero_h) DO NOTHING RETURNING id`,
       { replacements: { from, to } }
     );
-    await notifierUtilisateur(to, 'imam_connection', `🕌 Un imam souhaite se connecter avec vous dans le réseau.`);
+    // Une demande déjà envoyée ne prévient pas l'imam une deuxième fois
+    if (nouvelle.length) await notifierUtilisateur(to, 'imam_connection', `🕌 Un imam souhaite se connecter avec vous dans le réseau.`);
     res.json({ success: true, message: 'Demande de connexion envoyée.' });
   } catch (err) { res.status(500).json({ message: err.message }); }
 });
@@ -212,18 +219,20 @@ router.post('/community/join/:imamNumeroH', authenticate, async (req, res) => {
     { replacements: { nh: fideleNh } }
   );
   const u = user[0] || {};
-  await sequelize.query(
+  const [nouveau] = await sequelize.query(
     `INSERT INTO imam_community_members
        (imam_numero_h, fidele_numero_h, fidele_nom, fidele_telephone, quartier)
      VALUES (:inh, :fnh, :nom, :tel, :qrt)
-     ON CONFLICT (imam_numero_h, fidele_numero_h) DO UPDATE SET is_active = true`,
+     ON CONFLICT (imam_numero_h, fidele_numero_h) DO UPDATE SET is_active = true
+       WHERE imam_community_members.is_active = false
+     RETURNING id`,
     { replacements: {
         inh: imamNh, fnh: fideleNh,
         nom: `${u.prenom || ''} ${u.nom_famille || ''}`.trim() || fideleNh,
-        tel: u.tel1 || '', qrt: req.body.quartier || ''
+        tel: u.tel1 || '', qrt: req.body?.quartier || ''
     }}
   );
-  await notifierUtilisateur(imamNh, 'community_join', `👤 Un nouveau fidèle a rejoint votre communauté.`);
+  if (nouveau.length) await notifierUtilisateur(imamNh, 'community_join', `👤 Un nouveau fidèle a rejoint votre communauté.`);
   res.json({ success: true, message: `Vous avez rejoint la mosquée ${imam[0].nom_mosquee}.` });
 });
 

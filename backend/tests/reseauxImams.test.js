@@ -29,10 +29,10 @@ test('réseaux validés et points comptés une fois', { skip: !process.env.TEST_
   app.use('/d', defi);
   const serveur = app.listen(0);
   const gens = ['TR-ADMIN', 'TR-1', 'TR-2', 'TR-3', 'TR-4', 'TR-F'];
-  let jeu;
+  let jeu; let partie;
   const nettoyer = async () => {
-    if (jeu) { for (const m of ['GameTransaction', 'GameAnswer', 'GameQuestion', 'GameDeposit', 'GamePlayer']) await M[m].destroy({ where: { gameId: jeu.id } }); await jeu.destroy(); }
-    for (const [table, col] of [['imam_community_members', 'imam_numero_h'], ['imam_network_profiles', 'numero_h'], ['pro_network_profiles', 'numero_h'], ['users', 'numero_h']]) {
+    for (const j of [jeu, partie].filter(Boolean)) { for (const m of ['GameTransaction', 'GameAnswer', 'GameQuestion', 'GameDeposit', 'GamePlayer']) await M[m].destroy({ where: { gameId: j.id } }); await M.Game.destroy({ where: { id: j.id } }); }
+    for (const [table, col] of [['imam_connections', 'imam_numero_h'], ['imam_community_members', 'imam_numero_h'], ['imam_network_profiles', 'numero_h'], ['pro_network_profiles', 'numero_h'], ['users', 'numero_h']]) {
       await sequelize.query(`DELETE FROM ${table} WHERE ${col} IN (:gens)`, { replacements: { gens } });
     }
     await M.Notification.destroy({ where: { recipientNumeroH: gens } });
@@ -85,6 +85,23 @@ test('réseaux validés et points comptés une fois', { skip: !process.env.TEST_
   const com = await api('TR-1', 'GET', '/i/community');
   assert.equal(com.total, 1);
   assert.ok(!JSON.stringify(com).includes('699 00 22'));
+  // Fidèle : il se voit membre, et l'imam n'est prévenu qu'une fois
+  const vue = async (moi, nh) => (await api(moi, 'GET', '/i/imams/Guin%C3%A9e?search=testville')).imams.find((x) => x.numero_h === nh);
+  const avis = (nh, type) => M.Notification.count({ where: { recipientNumeroH: nh, type } });
+  await api('TR-F', 'POST', '/i/community/join/TR-1', {});
+  assert.equal(await avis('TR-1', 'community_join'), 1);
+  assert.equal((await vue('TR-F', 'TR-1')).membre, true);
+  await api('TR-F', 'DELETE', '/i/community/leave/TR-1');
+  assert.equal((await vue('TR-F', 'TR-1')).membre, false);
+  // Entre imams : demande (une seule notification), vue des deux côtés, puis acceptée
+  assert.equal((await api('TR-F', 'POST', '/i/connect/TR-3')).code, 403);
+  const avant = await avis('TR-3', 'imam_connection'); // la validation par l'admin en a déjà envoyé
+  for (let n = 0; n < 2; n++) assert.equal((await api('TR-2', 'POST', '/i/connect/TR-3')).code, 200);
+  assert.equal(await avis('TR-3', 'imam_connection'), avant + 1);
+  assert.equal((await vue('TR-2', 'TR-3')).demande_envoyee, 'pending');
+  assert.equal((await vue('TR-3', 'TR-2')).demande_recue, 'pending');
+  assert.equal((await api('TR-3', 'PUT', '/i/connect/TR-2/accept')).code, 200);
+  assert.equal((await vue('TR-2', 'TR-3')).demande_envoyee, 'accepted');
   // Changer de mosquée demande une nouvelle validation, corriger sa présentation non
   assert.equal((await api('TR-1', 'POST', '/i/register', { ...mosquee, bio: 'Nouvelle présentation' })).profile.statut, 'approved');
   assert.equal((await api('TR-1', 'POST', '/i/register', { ...mosquee, ville: 'Ailleurs' })).profile.statut, 'pending');
@@ -106,4 +123,37 @@ test('réseaux validés et points comptés une fois', { skip: !process.env.TEST_
   const v = await Promise.all([1, 2, 3].map(() => api('TR-1', 'POST', `/d/games/${jeu.id}/validate-answer`, { answerId, validation: 'correct' })));
   assert.deepEqual(v.map((r) => r.code).sort(), [200, 400, 400], JSON.stringify(v));
   assert.equal(await M.GameTransaction.count({ where: { gameId: jeu.id, playerId: joueur.id } }), 1);
+
+  // Partie complète sans jury : créer, rejoindre, démarrer, demander, répondre, juger
+  partie = (await api('TR-1', 'POST', '/d/games', {})).game;
+  const d = `/d/games/${partie.id}`;
+  const poser = (moi) => api(moi, 'POST', `${d}/questions`, { questionContent: '2 + 2 ?' });
+  const tour = async () => (await api('TR-1', 'GET', d)).game.currentPlayerTurn;
+  assert.equal((await api('TR-1', 'POST', `${d}/start`)).code, 400); // seul
+  assert.equal((await api('TR-2', 'POST', `${d}/join`)).code, 200);
+  assert.equal((await api('TR-2', 'POST', `${d}/join`)).dejaDansLeJeu, true);
+  assert.equal((await api('TR-2', 'POST', `${d}/start`)).code, 403); // pas le créateur
+  assert.equal((await api('TR-1', 'POST', `${d}/start`)).code, 200);
+  assert.equal((await api('TR-1', 'POST', `${d}/start`)).code, 400); // déjà commencé
+  const q1 = (await poser('TR-1')).question.id;
+  assert.equal((await api('TR-1', 'POST', `${d}/answers`, { questionId: q1, answerContent: '4' })).code, 400); // sa propre question
+  const r1 = (await api('TR-2', 'POST', `${d}/answers`, { questionId: q1, answerContent: '4' })).answer.id;
+  assert.equal((await api('TR-2', 'POST', `${d}/validate-answer`, { answerId: r1, validation: 'correct' })).code, 403); // on ne se juge pas soi-même
+  assert.equal((await api('TR-1', 'POST', `${d}/validate-answer`, { answerId: r1, validation: 'correct' })).allAnswersValidated, true);
+  assert.equal(await tour(), 'TR-2');
+  // Inviter : une vraie notification, jamais un ajout d'office
+  const inviter = async (moi, numeroH) => (await api(moi, 'POST', `${d}/inviter`, { numeroH })).code;
+  assert.equal(await inviter('TR-F', 'TR-3'), 403); // pas dans le défi
+  assert.equal(await inviter('TR-1', 'INCONNU 9'), 404);
+  assert.equal(await inviter('TR-1', 'TR-2'), 400); // déjà joueur
+  assert.equal(await inviter('TR-1', 'TR-3'), 200);
+  assert.equal(await inviter('TR-1', 'TR-3'), 400); // déjà invité
+  const invitation = await M.Notification.findAll({ where: { recipientNumeroH: 'TR-3', type: 'defi_invitation' } });
+  assert.equal(invitation.length, 1);
+  assert.ok(invitation[0].message.includes(`défi n° ${partie.id}.`)); // lu par la cloche
+  assert.equal(await M.GamePlayer.count({ where: { gameId: partie.id } }), 2);
+  // Refuser de répondre termine aussi la question
+  const q2 = (await poser('TR-2')).question.id;
+  assert.equal((await api('TR-1', 'POST', `${d}/answers`, { questionId: q2, isVoluntaryRefusal: true })).code, 200);
+  assert.equal(await tour(), 'TR-1');
 });

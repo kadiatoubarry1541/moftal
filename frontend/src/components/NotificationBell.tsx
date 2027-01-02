@@ -32,6 +32,7 @@ const TYPE_ICONS: Record<string, string> = {
   friend_request: "👥",
   friend_precieux: "💎",
   couple_request: "💑",
+  defi_invitation: "🏆",
   tree_request: "🌳",
   parent_request: "👨‍👩‍👧",
   sibling_request: "👫",
@@ -45,8 +46,9 @@ const TYPE_ICONS: Record<string, string> = {
 
 const ACTION_TYPES = ["friend_request", "couple_request", "tree_request", "parent_request", "sibling_request", "famille_request", "death_report"];
 
-function getNavigationPath(type: string): string | null {
+function getNavigationPath({ type, message }: Pick<Notification, "type" | "message">): string | null {
   switch (type) {
+    case "defi_invitation": return `/education?defi=${message.match(/défi n° (\d+)/)?.[1] ?? ""}`;
     case "appointment_accepted":
     case "appointment_rejected": return "/mes-rendez-vous";
     case "new_appointment":
@@ -278,14 +280,14 @@ export default function NotificationBell() {
         (t) => (
           <div className="flex gap-3 items-start cursor-pointer" onClick={() => {
             toast.dismiss(t.id);
-            const path = getNavigationPath(notif.type);
+            const path = getNavigationPath(notif);
             if (path) navigate(path);
           }}>
             <span className="text-2xl flex-shrink-0">{notif.type === "tree_request" ? <LogoArbreFamille size={30} /> : (TYPE_ICONS[notif.type] || "🔔")}</span>
             <div>
               <p className="font-bold text-sm text-gray-900">{notif.title}</p>
               <p className="text-sm text-gray-700 mt-0.5 leading-relaxed">{notif.message}</p>
-              {getNavigationPath(notif.type) && (
+              {getNavigationPath(notif) && (
                 <p className="text-xs text-blue-600 font-semibold mt-1">{tr("Appuyer pour voir →")}</p>
               )}
             </div>
@@ -368,7 +370,7 @@ export default function NotificationBell() {
         setUnreadCount(c => Math.max(0, c - 1));
       } catch { /* silently fail */ }
     }
-    const path = getNavigationPath(notif.type);
+    const path = getNavigationPath(notif);
     if (path) { setOpen(false); navigate(path); }
   };
 
@@ -542,7 +544,7 @@ interface NotifItemProps {
 function NotifItem({ notif, onNavigate, navigate, setOpen, setNotifications, setUnreadCount }: NotifItemProps) {
   const { tr } = useTraduction()
   const hasAction = ACTION_TYPES.includes(notif.type);
-  const hasNav = !!getNavigationPath(notif.type);
+  const hasNav = !!getNavigationPath(notif);
 
   const handleAccept = async (e: React.MouseEvent) => {
     e.stopPropagation();
@@ -555,7 +557,7 @@ function NotifItem({ notif, onNavigate, navigate, setOpen, setNotifications, set
       setNotifications(n => n.map(x => x.id === notif.id ? { ...x, isRead: true } : x));
       setUnreadCount(c => Math.max(0, c - 1));
     } catch { /* silently fail */ }
-    const path = getNavigationPath(notif.type);
+    const path = getNavigationPath(notif);
     if (path) { setOpen(false); navigate(path); }
   };
 

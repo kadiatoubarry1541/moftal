@@ -231,6 +231,11 @@ function ZakaMuslimOnly() {
   return <Zaka />;
 }
 
+/** Notification « Demande de lien de couple » : la page du partenaire, selon la personne connectée. */
+function VersPartenaire() {
+  return <Navigate to={getSessionUser()?.genre === "FEMME" ? "/famille/mari" : "/famille/femmes"} replace />;
+}
+
 function App() {
   const { lang, setLang, t } = useI18n();
   const { tr } = useTraduction();
@@ -796,6 +801,7 @@ function App() {
           <Route path="/famille" element={<Famille />} />
           <Route path="/famille/parents" element={<Connecte><Parents /></Connecte>} />
           <Route path="/famille/femmes" element={<Connecte><Partenaire /></Connecte>} />
+          <Route path="/couple" element={<Connecte><VersPartenaire /></Connecte>} />
           <Route path="/famille/mari" element={<Connecte><Partenaire /></Connecte>} />
           <Route path="/famille/enfants" element={<Connecte><Enfants /></Connecte>} />
           <Route path="/famille/moi" element={<Connecte><Moi /></Connecte>}>

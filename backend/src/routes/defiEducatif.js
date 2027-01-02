@@ -8,6 +8,8 @@ import { sequelize } from '../config/database.js';
 import { initGameModels } from '../models/initGameModels.js';
 import { uploadToR2 } from '../services/r2Storage.js';
 import { uploadToIDrive } from '../services/idriveStorage.js';
+import Notification from '../models/Notification.js';
+import { notifierUtilisateur } from '../utils/notificationsEtablissement.js';
 
 // Upload en mémoire pour les médias — jamais sur le disque du serveur
 // (effacé à chaque redémarrage/redéploiement), envoyé ensuite vers le cloud.
@@ -255,7 +257,8 @@ router.post('/games/:id/join', async (req, res) => {
     if (existingPlayer) {
       return res.status(400).json({
         success: false,
-        message: 'Vous êtes déjà dans ce jeu'
+        message: 'Vous êtes déjà dans ce jeu',
+        dejaDansLeJeu: true
       });
     }
 
@@ -293,6 +296,43 @@ router.post('/games/:id/join', async (req, res) => {
   }
 });
 
+// @route   POST /api/defi-educatif/games/:id/inviter
+// @desc    Inviter une personne : elle reçoit une notification et entre elle-même dans le défi
+//          (ajoutée d'office, elle bloquerait la partie en ne répondant pas)
+// @access  Participants du défi
+router.post('/games/:id/inviter', async (req, res) => {
+  const { id } = req.params;
+  const moi = req.user.numeroH;
+  const refus = (code, message) => res.status(code).json({ success: false, message });
+
+  const game = await Game.findByPk(id);
+  if (!game) return refus(404, 'Jeu non trouvé');
+  const participe = [game.createdBy, game.juryNumeroH].includes(moi)
+    || !!(await GamePlayer.findOne({ where: { gameId: id, numeroH: moi, isActive: true } }));
+  if (!participe) return refus(403, 'Réservé aux participants de ce défi.');
+  if (game.status === 'finished') return refus(400, 'Ce défi est terminé.');
+
+  const invite = await User.findByNumeroH(String(req.body?.numeroH ?? ''));
+  if (!invite) return refus(404, 'Aucun compte avec ce NuméroH.');
+  if (await GamePlayer.findOne({ where: { gameId: id, numeroH: invite.numeroH } })) {
+    return refus(400, 'Cette personne est déjà dans le défi.');
+  }
+
+  // Le numéro du défi est lu dans ce message par la cloche (« défi n° 12 »)
+  const nom = [req.user.prenom, req.user.nomFamille].filter(Boolean).join(' ') || moi;
+  const message = `${nom} vous invite au défi n° ${game.id}. Ouvrez-le pour le rejoindre.`;
+  const dejaInvite = await Notification.count({
+    where: { recipientNumeroH: invite.numeroH, type: 'defi_invitation', message, isRead: false, isActive: true }
+  });
+  if (dejaInvite) return refus(400, 'Cette personne a déjà reçu votre invitation.');
+
+  const envoyee = await notifierUtilisateur(invite.numeroH, 'defi_invitation', message, {
+    titre: '🏆 Invitation à un défi', url: `/education?defi=${game.id}`
+  });
+  if (!envoyee) return refus(500, "L'invitation n'a pas été envoyée. Réessayez.");
+  res.json({ success: true, message: 'Invitation envoyée.' });
+});
+
 // @route   POST /api/defi-educatif/games/:id/start
 // @desc    Démarrer un jeu
 // @access  Authentifié (créateur ou jury)
@@ -315,6 +355,11 @@ router.post('/games/:id/start', async (req, res) => {
         success: false,
         message: 'Vous n\'avez pas la permission de démarrer ce jeu'
       });
+    }
+
+    // Un défi déjà lancé ne recommence pas au premier joueur
+    if (game.status !== 'waiting') {
+      return res.status(400).json({ success: false, message: 'Ce défi a déjà commencé.' });
     }
 
     // Vérifier qu'il y a au moins 2 joueurs
@@ -466,6 +511,10 @@ router.post('/games/:id/answers', async (req, res) => {
       });
     }
 
+    if (question.askedBy === numeroH) {
+      return res.status(400).json({ success: false, message: 'Vous ne pouvez pas répondre à votre propre question.' });
+    }
+
     if (question.status === 'validated' || question.status === 'closed') {
       return res.status(400).json({
         success: false,
@@ -509,6 +558,7 @@ router.post('/games/:id/answers', async (req, res) => {
     // Si refus volontaire, appliquer immédiatement la pénalité
     if (isVoluntaryRefusal) {
       await applyVoluntaryRefusalPenalty(game.id, player.id, answer.id, numeroH);
+      await sequelize.transaction((transaction) => cloreQuestionSiTerminee(game.id, question.id, transaction));
     }
 
     res.json({
@@ -528,8 +578,8 @@ router.post('/games/:id/answers', async (req, res) => {
 // ========== VALIDATION PAR LE JURY ==========
 
 // @route   POST /api/defi-educatif/games/:id/validate-answer
-// @desc    Valider une réponse (jury uniquement)
-// @access  Jury uniquement
+// @desc    Valider une réponse
+// @access  Jury, ou celui qui a posé la question quand il n'y a pas de jury
 router.post('/games/:id/validate-answer', async (req, res) => {
   const transaction = await sequelize.transaction();
   try {
@@ -550,15 +600,6 @@ router.post('/games/:id/validate-answer', async (req, res) => {
       });
     }
 
-    // Vérifier que l'utilisateur est le jury
-    if (game.juryNumeroH !== juryNumeroH) {
-      await transaction.rollback();
-      return res.status(403).json({
-        success: false,
-        message: 'Seul le jury peut valider les réponses'
-      });
-    }
-
     // Récupérer la réponse
     const answer = await GameAnswer.findByPk(answerId, {
       include: [
@@ -575,6 +616,15 @@ router.post('/games/:id/validate-answer', async (req, res) => {
       return res.status(404).json({
         success: false,
         message: 'Réponse non trouvée'
+      });
+    }
+
+    // Sans jury, c'est celui qui a posé la question qui dit si la réponse est bonne
+    if ((game.juryNumeroH || answer.question?.askedBy) !== juryNumeroH) {
+      await transaction.rollback();
+      return res.status(403).json({
+        success: false,
+        message: 'Seul le jury peut valider les réponses'
       });
     }
 
@@ -621,49 +671,7 @@ router.post('/games/:id/validate-answer', async (req, res) => {
       );
     }
 
-    // Vérifier si toutes les réponses sont validées pour cette question
-    const question = answer.question;
-    
-    // Récupérer tous les joueurs actifs (sauf celui qui a posé la question)
-    const allPlayers = await GamePlayer.findAll({
-      where: {
-        gameId: game.id,
-        isActive: true,
-        numeroH: { [Op.ne]: question.askedBy } // Exclure celui qui a posé la question
-      },
-      transaction
-    });
-
-    const allAnswers = await GameAnswer.findAll({
-      where: {
-        questionId: question.id,
-        gameId: game.id
-      },
-      transaction
-    });
-
-    // Vérifier si toutes les réponses sont validées (pas en pending)
-    const allAnswered = allAnswers.every(a => a.status !== 'pending');
-    // Vérifier que tous les joueurs ont répondu (sauf celui qui pose la question)
-    const allPlayersAnswered = allAnswers.length >= allPlayers.length;
-
-    // Si toutes les réponses sont validées, marquer la question comme validée
-    if (allAnswered && allPlayersAnswered) {
-      await question.update({
-        status: 'validated'
-      }, { transaction });
-
-      // Passer au joueur suivant dans le cycle
-      await moveToNextPlayer(game.id, transaction);
-    } else {
-      // Sinon, marquer la question comme "answered" si au moins une réponse est validée
-      const hasValidatedAnswers = allAnswers.some(a => a.status !== 'pending');
-      if (hasValidatedAnswers && question.status === 'pending') {
-        await question.update({
-          status: 'answered'
-        }, { transaction });
-      }
-    }
+    const allAnswersValidated = await cloreQuestionSiTerminee(game.id, answer.questionId, transaction);
 
     await transaction.commit();
 
@@ -708,7 +716,7 @@ router.post('/games/:id/validate-answer', async (req, res) => {
       message: 'Réponse validée',
       answer,
       game: updatedGame,
-      allAnswersValidated: allAnswered && allPlayersAnswered
+      allAnswersValidated
     });
   } catch (error) {
     await transaction.rollback();
@@ -721,6 +729,28 @@ router.post('/games/:id/validate-answer', async (req, res) => {
 });
 
 // ========== FONCTIONS HELPER ==========
+
+// Quand tous les autres joueurs ont répondu et que tout est jugé, la question se ferme
+// et c'est au joueur suivant. Renvoie true si la question est terminée.
+async function cloreQuestionSiTerminee(gameId, questionId, transaction) {
+  const question = await GameQuestion.findByPk(questionId, { transaction, lock: transaction.LOCK.UPDATE });
+  if (['validated', 'closed'].includes(question.status)) return true;
+
+  const joueurs = await GamePlayer.count({
+    where: { gameId, isActive: true, numeroH: { [Op.ne]: question.askedBy } },
+    transaction
+  });
+  const reponses = await GameAnswer.findAll({ where: { questionId, gameId }, transaction });
+  const jugees = reponses.filter((r) => r.status !== 'pending').length;
+
+  if (jugees === reponses.length && reponses.length >= joueurs) {
+    await question.update({ status: 'validated' }, { transaction });
+    await moveToNextPlayer(gameId, transaction);
+    return true;
+  }
+  if (jugees > 0 && question.status === 'pending') await question.update({ status: 'answered' }, { transaction });
+  return false;
+}
 
 // Fonction pour passer au joueur suivant dans le cycle
 async function moveToNextPlayer(gameId, transaction) {

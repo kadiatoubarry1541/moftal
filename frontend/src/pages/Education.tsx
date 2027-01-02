@@ -5,7 +5,7 @@ import LectureCours, { type ContenuCours } from "../components/LectureCours";
 import { imprimerCertificat, type Certificat } from "../utils/certificat";
 import BoutonRetour from '../components/BoutonRetour';
 import { useState, useEffect, useMemo } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useLocation } from 'react-router-dom';
 import DefiEducatifContent from '../components/DefiEducatifContent';
 import { config } from '../config/api';
 import ProSection from '../components/ProSection';
@@ -114,6 +114,9 @@ export default function Education() {
   const [selectedCourse, setSelectedCourse] = useState<Course | null>(null);
   const [activeTab, setActiveTab] = useState<'ecoles' | 'inscription-suivi' | 'profs-disponibles' | 'defi-educatif'>(() =>
     new URLSearchParams(window.location.search).get('onglet') === 'professeurs' ? 'profs-disponibles' : 'ecoles');
+  // Invitation à un défi reçue par notification : /education?defi=12
+  const defiInvite = new URLSearchParams(useLocation().search).get('defi')?.replace(/\D/g, '') || '';
+  useEffect(() => { if (defiInvite) setActiveTab('defi-educatif'); }, [defiInvite]);
   const [rawProfessors, setRawProfessors] = useState<Professor[]>([]);
   const [, setRawSchoolsList] = useState<School[]>([]);
   const [userGeo, setUserGeo] = useState<UserGeoContext>(getUserGeoContext());
@@ -646,8 +649,20 @@ export default function Education() {
               </div>
             </div>
 
-            {/* Formations : s'inscrire ou publier la sienne */}
+            {/* Mes cours, puis les formations : s'inscrire ou publier la sienne */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <button
+                type="button"
+                onClick={() => navigate('/mes-cours')}
+                className="sm:col-span-2 w-full text-left bg-white rounded-xl border-l-4 border-blue-500 shadow-sm hover:shadow-md transition-all p-5 flex items-center gap-4"
+              >
+                <span className="text-3xl flex-shrink-0" aria-hidden="true">🎒</span>
+                <span className="flex-1 min-w-0">
+                  <span className="block text-base font-bold text-gray-900 leading-snug">{tr("Mes Cours")}</span>
+                  <span className="block text-xs text-gray-500 mt-0.5">{tr("Continuez votre apprentissage")}</span>
+                </span>
+                <span className="text-gray-400 text-xl flex-shrink-0" aria-hidden="true">›</span>
+              </button>
               <button
                 type="button"
                 onClick={() => navigate('/inscription-formation')}
@@ -1296,7 +1311,7 @@ export default function Education() {
 
 
         {activeTab === 'defi-educatif' && (
-          <DefiEducatifContent userData={userData} />
+          <DefiEducatifContent key={defiInvite} userData={userData} defiInvite={defiInvite} />
         )}
       </div>
 
