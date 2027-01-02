@@ -8,8 +8,10 @@ import { CouverturePhotoSite, GalerieVitrine } from "../components/PhotosVitrine
 import { usePhotosSite } from "../utils/photosSite";
 import EcrireAuSite from "../components/EcrireAuSite";
 import { useTraduction } from "../i18n/traduction";
+import { useEnteteEtablissement } from "../utils/entetePage";
 import type { EtablissementPublic, DonneesVitrine, AgentVitrine } from "../types/vitrine";
 import BoutonRetour from "../components/BoutonRetour";
+import { libellesServices } from "../utils/libellesServices";
 
 const API = (config.API_BASE_URL || "http://localhost:7777/api").replace(/\/api\/?$/, "");
 
@@ -24,6 +26,7 @@ export default function SecuriteVitrine() {
   const navigate = useNavigate();
   const { tr } = useTraduction();
   const [agency, setAgency]   = useState<EtablissementPublic | null>(null);
+  useEnteteEtablissement(agency?.name, agency?.description);
   const [data, setData]       = useState<DonneesVitrine<{ agents: AgentVitrine[] }> | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError]     = useState<string | null>(null);
@@ -64,6 +67,8 @@ export default function SecuriteVitrine() {
     </div>
   );
 
+  // Uniquement les services saisis par le professionnel (ou l'admin)
+  const services  = [...new Set(libellesServices(agency.services))];
   const stats  = data?.stats || {};
   const agents = data?.agents || [];
 
@@ -103,7 +108,7 @@ export default function SecuriteVitrine() {
             </div>
           </div>
           <div style={{ display: "flex", gap: 20 }}>
-            {[["Accueil","hero"],["Services","services"],["Équipe","team"],["Contact","contact"]].map(([lbl,id]) => (
+            {[["Accueil","hero"],["Services","services"],["Équipe","team"],["Contact","contact"]].filter(([, id]) => id !== "services" || services.length > 0).map(([lbl,id]) => (
               <button key={id} className="vn-link" onClick={() => scrollTo(id)}>{tr(lbl)}</button>
             ))}
           </div>
@@ -124,9 +129,11 @@ export default function SecuriteVitrine() {
             {agency.description || tr("Votre sécurité, notre priorité absolue. Des agents professionnels et une couverture sécuritaire de qualité pour protéger ce qui compte.")}
           </p>
           <div style={{ display: "flex", gap: 14, justifyContent: "center", flexWrap: "wrap" }}>
+            {services.length > 0 && (
             <button onClick={() => scrollTo("services")} style={{ background: DARK, color: "white", border: "none", borderRadius: 12, padding: "14px 32px", fontWeight: 700, fontSize: 15, cursor: "pointer", boxShadow: "0 4px 14px rgba(15,23,42,0.12)" }}>
               {tr("Nos Services")}
             </button>
+            )}
             {agency.phone && (
               <button onClick={() => window.open(`tel:${agency.phone}`, "_blank")}
                 style={{ background: "#dc2626", color: "white", border: "none", borderRadius: 12, padding: "14px 32px", fontWeight: 700, fontSize: 15, cursor: "pointer" }}>
@@ -144,12 +151,10 @@ export default function SecuriteVitrine() {
 
       {/* STATS */}
       <section style={{ background: "white", padding: "0 20px 48px" }}>
-        <div className="stats-g" style={{ maxWidth: 1100, margin: "0 auto", display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 20, transform: "translateY(-30px)" }}>
+        <div className="stats-g" style={{ maxWidth: 1100, margin: "0 auto", display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(150px, 1fr))", gap: 20, transform: "translateY(-30px)" }}>
           {[
             { icon: "👮", val: `${stats.agents || 0}`, label: "Agents qualifiés" },
             { icon: "🎯", val: `${stats.missions || 0}`, label: "Missions en cours" },
-            { icon: "⏰", val: "24h/24", label: "Disponibilité" },
-            { icon: "🛡️", val: "Certifié", label: "Agence agréée" },
           ].map((s, i) => (
             <div key={i} style={{ background: "white", borderRadius: 14, padding: "20px 16px", textAlign: "center", boxShadow: "0 8px 32px rgba(0,0,0,0.1)", border: "1px solid #f1f5f9" }}>
               <div style={{ fontSize: 32, marginBottom: 8 }}>{s.icon}</div>
@@ -161,30 +166,21 @@ export default function SecuriteVitrine() {
       </section>
 
       {/* SERVICES */}
+      {services.length > 0 && (
       <section id="services" style={{ background: "#f8fafc", padding: "60px 20px" }}>
         <div style={{ maxWidth: 1100, margin: "0 auto" }}>
           <div style={{ textAlign: "center", marginBottom: 48 }}>
             <h2 style={{ fontSize: 32, fontWeight: 800, color: "#0f172a" }}>{tr("Nos Services de Sécurité")}</h2>
             <p style={{ color: "#64748b", fontSize: 15, marginTop: 8 }}>{tr("Solutions de protection complètes pour particuliers et entreprises.")}</p>
           </div>
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 20 }}>
-            {[
-              { icon: "🏢", title: "Gardiennage", desc: "Protection de bâtiments, sites industriels et résidences privées." },
-              { icon: "👤", title: "Protection rapprochée", desc: "Agents d'élite pour la protection de personnes importantes." },
-              { icon: "📹", title: "Surveillance CCTV", desc: "Installation et monitoring de systèmes de vidéosurveillance." },
-              { icon: "🚗", title: "Escorte & Convoyage", desc: "Transport sécurisé de valeurs et de personnes." },
-              { icon: "🔍", title: "Audit de sécurité", desc: "Évaluation des risques et recommandations sécuritaires." },
-              { icon: "📱", title: "Télésurveillance", desc: "Surveillance à distance 24h/24, 7j/7 avec intervention rapide." },
-            ].map((item, i) => (
-              <div key={i} className="svc-card" style={{ background: "white", borderRadius: 16, padding: "24px", border: "1px solid #e2e8f0", boxShadow: "0 2px 8px rgba(0,0,0,0.05)" }}>
-                <div style={{ width: 52, height: 52, borderRadius: 14, background: `${DARK}08`, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 26, marginBottom: 14 }}>{item.icon}</div>
-                <h3 style={{ fontSize: 16, fontWeight: 700, color: "#0f172a", margin: "0 0 8px" }}>{tr(item.title)}</h3>
-                <p style={{ fontSize: 13, color: "#64748b", margin: 0, lineHeight: 1.6 }}>{tr(item.desc)}</p>
-              </div>
+          <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "center", gap: 14 }}>
+            {services.map(s => (
+              <div key={s} style={{ background: "white", borderRadius: 14, padding: "18px 22px", border: "1px solid #e2e8f0", fontSize: 15, fontWeight: 700, color: "#0f172a", maxWidth: "100%", overflowWrap: "anywhere" }}>{s}</div>
             ))}
           </div>
         </div>
       </section>
+      )}
 
       {/* AGENTS */}
       {agents.length > 0 && (

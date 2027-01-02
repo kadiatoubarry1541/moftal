@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { config } from '../../config/api'
-import { useTraduction } from '../../i18n/traduction'
+import { useTraduction, trHors } from '../../i18n/traduction'
 import { enTetesAntiRobot } from '../../utils/antiRobot'
 
 // Inscription rapide : un seul champ (téléphone ou e-mail, reconnu tout seul)
@@ -101,7 +101,7 @@ export function QuickSignup() {
             </p>
           )}
 
-          {error && <p className="text-sm text-red-600 bg-red-50 border border-red-100 rounded-xl px-3 py-2">{error}</p>}
+          {error && <p className="text-sm text-red-600 bg-red-50 border border-red-100 rounded-xl px-3 py-2">{trHors(error)}</p>}
 
           <button type="submit" disabled={!canSubmit}
             className="w-full py-3.5 rounded-xl font-bold text-white text-base disabled:opacity-50"

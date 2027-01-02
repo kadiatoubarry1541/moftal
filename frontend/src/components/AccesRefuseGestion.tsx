@@ -6,7 +6,7 @@ import { TenantLogo, MoftalMark } from "./GestionBrand";
 import { goToMoftal } from "../utils/goToMoftal";
 import InstallAppButton from "./InstallAppButton";
 import { getSessionUser } from "../utils/auth";
-import { useTraduction } from "../i18n/traduction";
+import { useTraduction, origine } from "../i18n/traduction";
 
 // Application de gestion ouverte par quelqu'un qui n'est ni le propriétaire ni
 // un employé : c'est un client. Il arrive sur le site de l'établissement — un
@@ -26,8 +26,8 @@ export default function AccesRefuseGestion({ message, couleur = "#0f172a", emoji
   // Ce n'est pas toujours une question de droits : abonnement à régler (le
   // propriétaire lui-même) ou serveur injoignable — on dit alors la vraie raison
   const texte = message || "";
-  const abonnement = /abonnement|formule/i.test(texte);
-  const reseau = !abonnement && /joindre le serveur|connexion|network|fetch/i.test(texte);
+  const abonnement = /abonnement|formule/i.test(origine(texte));
+  const reseau = !abonnement && /joindre le serveur|connexion|network|fetch/i.test(origine(texte));
 
   const [redirection, setRedirection] = useState(true);
   // Lien de l'application ouvert pour l'installer (?installer=1) : le client peut

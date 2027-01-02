@@ -26,6 +26,7 @@ import regionRoutes from './routes/regions.js';
 import organizationRoutes from './routes/organizations.js';
 import faithRoutes from './routes/faith.js';
 import friendsRoutes from './routes/friends.js';
+import conversationsProRoutes from './routes/conversationsPro.js';
 import additionalRoutes from './routes/additional.js';
 import exchangeRoutes from './routes/exchange.js';
 import documentRoutes from './routes/documents.js';
@@ -47,6 +48,9 @@ import stateMessagesRoutes from './routes/stateMessages.js';
 import stateProductsRoutes from './routes/stateProducts.js';
 import userStoriesRoutes from './routes/userStories.js';
 import professionalRoutes from './routes/professionals.js';
+import liensRoutes from './routes/liens.js';
+import paiementProRoutes from './routes/paiementPro.js';
+import annoncesProRoutes from './routes/annoncesPro.js';
 import invitationsProRoutes from './routes/invitationsPro.js';
 import proVitrineRoutes from './routes/pro-vitrine.js';
 import proMembersRoutes from './routes/pro-members.js';
@@ -103,6 +107,7 @@ import sitemapRoutes from './routes/sitemap.js';
 import messageClientRoutes from './routes/messageClient.js';
 import { suivreErreursSql } from './utils/causeErreurSql.js';
 import { gestionStricte } from './middleware/gestionStricte.js';
+import { FORMULAIRES_PUBLICS, limiteParEtablissement, limiteTotale } from './middleware/limiteFormulaires.js';
 import { idempotence } from './middleware/idempotence.js';
 import { echecsSynchro } from './middleware/echecsSynchro.js';
 import quotasRoutes from './routes/quotas.js';
@@ -479,22 +484,10 @@ const limiteurCompte = rateLimit({
   message: { success: false, message: 'Trop d\'essais de connexion pour ce compte. Réessayez dans une heure, ou utilisez « Mot de passe oublié ».' }
 });
 app.post('/api/auth/login', limiteurConnexion, limiteurCompte);
-// Formulaires des sites vitrines ouverts sans compte (commande, demande, avis) : 20 envois
-// par quart d'heure, par visiteur et par établissement. Avant, 500 fausses commandes
-// pouvaient partir d'un seul téléphone, chacune avec une notification au professionnel.
-const limiteurFormulaires = rateLimit({
-  windowMs: 15 * 60 * 1000,
-  max: isDev ? 1000 : 20,
-  skip: (req) => req.method !== 'POST',
-  keyGenerator: (req) => `formulaire:${cleLimite(req)}:${req.path.toLowerCase()}`,
-  validate: validationLimite,
-  standardHeaders: true,
-  legacyHeaders: false,
-  message: { success: false, message: 'Trop d\'envois. Réessayez dans 15 minutes.' }
-});
-app.use(['/api/pro-public', '/api/commerce-public', '/api/clinic-public'], limiteurFormulaires);
 // Anti-robot (Cloudflare Turnstile) : création de compte et code « mot de passe oublié »
 app.post(['/api/auth/register', '/api/auth/register-quick', '/api/auth/forgot-password/verify'], verifierAntiRobot);
+// Formulaires sans compte (demandes, commandes, avis) : limités contre les robots
+app.post(FORMULAIRES_PUBLICS, limiteTotale, limiteParEtablissement);
 app.use('/api/auth', authRoutes);
 // Badges : gérés depuis l'espace admin (/api/admin/badges), réservés aux admins
 app.use('/api/admin/badges', badgeRoutes);
@@ -512,6 +505,7 @@ app.use('/api/regions', regionRoutes);
 app.use('/api/organizations', organizationRoutes);
 app.use('/api/faith', faithRoutes);
 app.use('/api/friends', friendsRoutes);
+app.use('/api/conversations-pro', conversationsProRoutes); // client ↔ établissement
 app.use('/api/exchange', exchangeRoutes);
 app.use('/api/documents', documentRoutes);
 app.use('/api/defi-educatif', defiEducatifRoutes);
@@ -535,6 +529,7 @@ app.use('/api/state-messages', stateMessagesRoutes);
 app.use('/api/state-products', stateProductsRoutes);
 app.use('/api/user-stories', userStoriesRoutes);
 app.use('/api/professionals', professionalRoutes);
+app.use('/api/liens', liensRoutes); // liens officiels et QR code des établissements
 app.use('/api/invitations-pro', invitationsProRoutes);
 app.use('/api/pro-vitrine',   proVitrineRoutes);
 app.use('/api/pro-members',   proMembersRoutes);
@@ -591,6 +586,8 @@ app.use('/api/location-children', locationChildrenRoutes);
 app.use('/api/withdrawal-requests', withdrawalRequestsRoutes);
 app.use('/api/djomy', djomyPaymentRoutes);
 app.use('/api/moftal-pay', moftalPayRoutes);
+app.use('/api/annonces-pro', annoncesProRoutes); // annonces de Moftal aux professionnels
+app.use('/api/paiement-pro', paiementProRoutes); // payer un établissement depuis son site
 app.use('/api/racines', racinesRoutes);
 app.use('/api/zakat', zakatRoutes);
 app.use('/api/reseaux-admin', reseauxAdminRoutes);

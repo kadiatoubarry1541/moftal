@@ -25,6 +25,7 @@ async function testAdminLogin() {
     console.log('   ✅ Modèles synchronisés\n');
 
     const email = (process.env.ADMIN_EMAIL || '');
+if (!email) { console.error('❌ E-mail absent : lancez le script avec ADMIN_EMAIL=… (jamais écrit dans le code).'); process.exit(1); }
     const password = process.env.ADMIN_PASSWORD || '';
 if (!password) { console.error('❌ Mot de passe absent : lancez le script avec ADMIN_PASSWORD=… (jamais écrit dans le code).'); process.exit(1); }
 

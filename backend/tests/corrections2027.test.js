@@ -35,7 +35,7 @@ test('corrections sur une vraie base', { skip: !process.env.TEST_DB && 'TEST_DB 
   await User.create({ numeroH: LUI, prenom: 'Ali', nomFamille: 'Sow', password: 'x'.repeat(20), genre: 'HOMME', type: 'vivant' });
   const app = express();
   app.use(express.json());
-  for (const [c, f] of [['notif', 'notifications'], ['doc', 'documents'], ['djomy', 'djomyPayment'], ['org', 'organizations']]) app.use(`/${c}`, (await import(`../src/routes/${f}.js`)).default);
+  for (const [c, f] of [['notif', 'notifications'], ['doc', 'documents'], ['djomy', 'djomyPayment'], ['org', 'organizations'], ['ff', 'familyFund']]) app.use(`/${c}`, (await import(`../src/routes/${f}.js`)).default);
   const serveur = app.listen(0);
   t.after(async () => { serveur.close(); await nettoyer(); await sequelize.close(); });
   const poster = async (chemin, corps) => {
@@ -67,6 +67,29 @@ test('corrections sur une vraie base', { skip: !process.env.TEST_DB && 'TEST_DB 
     assert.equal((await essai()).code, 409);
     await p.update({ status: 'failed' });
     assert.notEqual((await essai()).code, 409, 'refusé ou annulé : on peut recommencer');
+  });
+
+  await t.test('commande : pas de deuxième paiement pendant 5 minutes', async () => {
+    const id = '11111111-1111-4111-8111-111111111111';
+    await Payment.create({ txRef: 'C27-2', payerNumeroH: MOI, amount: 1000, purpose: 'paiement_pro', relatedId: id, status: 'pending' });
+    assert.equal((await poster('/djomy/initiate', { paymentMethod: 'OM', payerPhone: '622000000', purpose: 'paiement_pro', relatedId: id })).code, 409);
+  });
+
+  await t.test('compte famille : plus jamais de débit vers un nom écrit à la main', async () => {
+    assert.equal((await poster('/ff/payer', { type: 'paiement_sante', montant: 1000, beneficiaireNom: 'Clinique X' })).code, 410);
+  });
+
+  await t.test('suppression : une commande payée pas terminée est vue, pour le client et pour le pro', async () => {
+    const { preparerPaiementsPro, commandesNonTerminees } = await import('../src/utils/paiementsPro.js');
+    await preparerPaiementsPro();
+    const compteId = '22222222-2222-4222-8222-222222222222';
+    await sequelize.query(`DELETE FROM paiements_pro WHERE payeur = '${LUI}'`);
+    await sequelize.query(`INSERT INTO paiements_pro (tenant_code, pro_account_id, payeur, nom, genre, montant, statut) VALUES ('TEST-C27', '${compteId}', '${LUI}', 'Ali', 'commande', 5000, 'a_rembourser')`);
+    assert.equal(await commandesNonTerminees({ compteId }), 1);
+    assert.equal(await commandesNonTerminees({ numeroH: LUI }), 1);
+    await sequelize.query(`UPDATE paiements_pro SET statut = 'rembourse' WHERE payeur = '${LUI}'`);
+    assert.equal(await commandesNonTerminees({ compteId }), 0);
+    await sequelize.query(`DELETE FROM paiements_pro WHERE payeur = '${LUI}'`);
   });
 });
 

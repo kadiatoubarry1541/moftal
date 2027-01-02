@@ -1,3 +1,4 @@
+import { trHors } from "../../i18n/traduction";
 import React from "react";
 import { COMPONENT_STYLES, combineClasses } from "../../styles/colors";
 
@@ -185,7 +186,7 @@ export const Input: React.FC<InputProps> = ({
               clipRule="evenodd"
             />
           </svg>
-          {error}
+          {trHors(error)}
         </span>
       )}
     </div>
@@ -239,7 +240,7 @@ export const Textarea: React.FC<TextareaProps> = ({
               clipRule="evenodd"
             />
           </svg>
-          {error}
+          {trHors(error)}
         </span>
       )}
     </div>
@@ -306,7 +307,7 @@ export const Select: React.FC<SelectProps> = ({
               clipRule="evenodd"
             />
           </svg>
-          {error}
+          {trHors(error)}
         </span>
       )}
     </div>

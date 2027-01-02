@@ -5,7 +5,7 @@ import { normaliserLogo } from "../utils/logoImage";
 import EnvoiLien from "./EnvoiLien";
 import { lienAppGestion } from "../utils/lienAppGestion";
 import { messageLienApplication } from "../utils/invitationPro";
-import { useTraduction } from "../i18n/traduction";
+import { useTraduction, trHors } from "../i18n/traduction";
 
 // L'admin crée un compte pro avec le minimum (nom, secteur, téléphone ou e-mail).
 // Il envoie le lien de l'application : le pro se connecte avec ce téléphone /
@@ -132,7 +132,7 @@ export default function AdminCreerComptePro({ onClose, onCree }: { onClose: () =
                 </label>
               </div>
             </div>
-            {erreur && <p className="text-sm text-red-700 bg-red-50 rounded-xl px-3 py-2">{erreur}</p>}
+            {erreur && <p className="text-sm text-red-700 bg-red-50 rounded-xl px-3 py-2">{trHors(erreur)}</p>}
             <button onClick={creer} disabled={envoi} className="w-full py-3 rounded-xl bg-teal-600 text-white font-bold text-sm disabled:opacity-60">
               {envoi ? tr("⏳ Création…") : tr("Créer et obtenir le lien de l'application")}
             </button>

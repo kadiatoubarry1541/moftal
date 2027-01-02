@@ -1,4 +1,4 @@
-﻿import { trHors } from "../i18n/traduction";
+﻿import { trHors, localeDate } from "../i18n/traduction";
 import { useState, useEffect } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { config } from "../config/api";
@@ -7,6 +7,7 @@ import LogoEtablissement from "../components/LogoEtablissement";
 import { CouverturePhotoSite, GalerieVitrine } from "../components/PhotosVitrine";
 import { usePhotosSite } from "../utils/photosSite";
 import { useTraduction } from "../i18n/traduction";
+import { useEnteteEtablissement } from "../utils/entetePage";
 import type { EtablissementPublic, DonneesVitrine, ImamVitrine, AnnonceVitrine, PredicationVitrine } from "../types/vitrine";
 import BoutonRetour from "../components/BoutonRetour";
 
@@ -18,7 +19,7 @@ const EMERALD_LIGHT= "#22a722";
 function scrollTo(id: string) {
   document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
 }
-function fmtDate(d: string) { return d ? new Date(d).toLocaleDateString("fr-FR") : ""; }
+function fmtDate(d: string) { return d ? new Date(d).toLocaleDateString(localeDate()) : ""; }
 
 export default function MosqueeVitrine() {
   const { tenantCode } = useParams<{ tenantCode: string }>();
@@ -26,6 +27,7 @@ export default function MosqueeVitrine() {
   const navigate = useNavigate();
   const { tr } = useTraduction();
   const [mosque, setMosque]   = useState<EtablissementPublic | null>(null);
+  useEnteteEtablissement(mosque?.name, mosque?.description);
   const [data, setData]       = useState<DonneesVitrine<{ imams: ImamVitrine[]; announcements: AnnonceVitrine[]; predications: PredicationVitrine[] }> | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError]     = useState<string | null>(null);
@@ -150,12 +152,11 @@ export default function MosqueeVitrine() {
 
       {/* STATS */}
       <section style={{ background: "white", padding: "0 20px 48px" }}>
-        <div className="stats-g" style={{ maxWidth: 1100, margin: "0 auto", display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 20, transform: "translateY(-30px)" }}>
+        <div className="stats-g" style={{ maxWidth: 1100, margin: "0 auto", display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(150px, 1fr))", gap: 20, transform: "translateY(-30px)" }}>
           {[
             { icon: "🕌", val: isImam ? `${stats.imams || 0}` : `${stats.members || 0}`, label: isImam ? "Imams du réseau" : "Fidèles inscrits" },
             { icon: "📢", val: `${(stats.announcements || 0) + (stats.predications || 0) || annList.length}`, label: "Annonces & Prédications" },
             { icon: "🕐", val: "5x", label: "Prières quotidiennes" },
-            { icon: "🤲", val: "Communauté", label: "Fraternité & Unité" },
           ].map((s, i) => (
             <div key={i} style={{ background: "white", borderRadius: 14, padding: "20px 16px", textAlign: "center", boxShadow: "0 8px 32px rgba(0,0,0,0.1)", border: "1px solid #f1f5f9" }}>
               <div style={{ fontSize: 32, marginBottom: 8 }}>{s.icon}</div>

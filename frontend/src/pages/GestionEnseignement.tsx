@@ -1192,7 +1192,7 @@ export default function GestionEnseignement({ mode }: Props) {
                   <div key={i} style={{ background:"white",borderRadius:12,border:"1px solid #e2e8f0",padding:"16px 18px",borderInlineStart:`4px solid ${s.color}`,boxShadow:"0 1px 4px rgba(0,0,0,0.06)",display:"flex",alignItems:"center",gap:12 }}>
                     <div style={{ width:40,height:40,borderRadius:9,background:s.bg,color:s.color,display:"flex",alignItems:"center",justifyContent:"center",flexShrink:0 }}>{s.icon}</div>
                     <div>
-                      <div style={{ fontSize:11,fontWeight:600,color:"#64748b",textTransform:"uppercase",letterSpacing:"0.05em",marginBottom:4 }}>{s.label}</div>
+                      <div style={{ fontSize:11,fontWeight:600,color:"#64748b",textTransform:"uppercase",letterSpacing:"0.05em",marginBottom:4 }}>{tr(s.label)}</div>
                       <div style={{ fontSize:22,fontWeight:800,color:"#0f172a",lineHeight:1 }}>{s.val}</div>
                     </div>
                   </div>
@@ -1576,7 +1576,7 @@ export default function GestionEnseignement({ mode }: Props) {
                   { label:tr("Reste à payer"),  val:fmtMoney(fees.reduce((s,f)=>s+Math.max(0,(+f.montant||0)-payeDe(f)),0)), color:"#dc2626", bg:"#fef2f2" },
                 ].map((c,i)=>(
                   <div key={i} style={{ background:"white",borderRadius:10,border:"1px solid #e2e8f0",padding:"14px 16px",borderInlineStart:`3px solid ${c.color}` }}>
-                    <div style={{ fontSize:11,fontWeight:600,color:"#64748b",textTransform:"uppercase",letterSpacing:"0.05em",marginBottom:6 }}>{c.label}</div>
+                    <div style={{ fontSize:11,fontWeight:600,color:"#64748b",textTransform:"uppercase",letterSpacing:"0.05em",marginBottom:6 }}>{tr(c.label)}</div>
                     <div style={{ fontSize:16,fontWeight:700,color:c.color }}>{c.val}</div>
                   </div>
                 ))}
@@ -1732,7 +1732,7 @@ export default function GestionEnseignement({ mode }: Props) {
                   ].map(c => (
                     <button key={c.titre} onClick={() => loadSection(c.aller)}
                       style={{ textAlign: "start", background: "#f8fafc", border: "1px solid #e2e8f0", borderRadius: 10, padding: "10px 12px", cursor: "pointer" }}>
-                      <div style={{ fontWeight: 800, fontSize: 14, color: "#0f172a" }}>{c.icone} {c.titre}</div>
+                      <div style={{ fontWeight: 800, fontSize: 14, color: "#0f172a" }}>{c.icone} {tr(c.titre)}</div>
                       <div style={{ fontSize: 12, color: "#64748b", marginTop: 2 }}>{c.detail}</div>
                       <div style={{ fontSize: 12, color: V.color, fontWeight: 700, marginTop: 4 }}>{tr("Compléter →")}</div>
                     </button>

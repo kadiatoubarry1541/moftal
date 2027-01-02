@@ -107,7 +107,7 @@ const ListeEnfants = forwardRef<ListeEnfantsHandle, Props>(function ListeEnfants
                 value={nouveauNom}
                 onChange={e => setNouveauNom(e.target.value)}
                 onKeyPress={(e) => { if (e.key === 'Enter') ajouter(); }}
-                placeholder={`Nom d'un(e) ${childLabel.replace(/s$/, '')}`}
+                placeholder={tr("Nom à ajouter")}
                 className="flex-1 min-w-0 border rounded-lg px-3 py-2 text-sm"
               />
               <button
@@ -123,7 +123,7 @@ const ListeEnfants = forwardRef<ListeEnfantsHandle, Props>(function ListeEnfants
           {loading ? (
             <div className="text-center text-sm text-gray-400 py-6">{tr("Chargement...")}</div>
           ) : children.length === 0 ? (
-            <p className="text-center text-gray-400 text-sm py-6">{tr("Aucun")}{childLabel.endsWith('s') ? '' : 'e'} {childLabel}{" "}{tr("pour l'instant")}</p>
+            <p className="text-center text-gray-400 text-sm py-6">{tr("Rien pour le moment.")}</p>
           ) : (
             <div className="space-y-2">
               {children.map(c => (

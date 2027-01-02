@@ -77,10 +77,14 @@ On montre uniquement ce que le modèle montre, rien de plus.
   publications, produits Échanges) : refusé par le serveur (`refusContact`,
   `backend/src/utils/filtreContacts.js`). Un prix (« 600 000 FG ») n'est pas un numéro.
 - Rendez-vous accepté → le client reçoit téléphone + e-mail du pro (notification, e-mail,
-  page « Mes rendez-vous »). Commande Échanges acceptée → l'acheteur reçoit ceux du vendeur.
+  page « Mes rendez-vous »). Commande Échanges : jamais de contacts entre vendeur et acheteur,
+  seule l'administration les a (règle 8).
 - Jamais de lien qui envoie le client vers une autre application de cartes : le guidage
   jusqu'au lieu du rendez-vous se fait dans Moftal.
 
+- Écrire ou appeler un établissement : bouton « Écrire » (`BoutonEcrirePro`), dans la messagerie
+  Moftal (`backend/src/routes/conversationsPro.js`). Le client voit le nom et le logo de
+  l'établissement, jamais le nom de la personne derrière. Abonnement non payé : règle 6.
 - Rappels et messages d'un établissement à ses clients : toujours dans la messagerie Moftal
   (`envoyerRappel`, `frontend/src/utils/rappelMessage.ts` → `backend/src/routes/messageClient.js`),
   jamais par une autre application. Les appels se font dans la discussion Moftal (📞 / 📹).
@@ -105,3 +109,17 @@ On montre uniquement ce que le modèle montre, rien de plus.
   ajouter, et retirer une fiche.
 - Le donateur choisit lui-même une personne et lui donne **directement** : l'argent ne passe ni
   par l'admin ni par Moftal.
+
+## 8. Commandes payées et argent des professionnels
+
+- Une commande payée (site d'un pro ou Échange) **passe par Moftal** : l'argent est gardé, puis versé
+  au pro quand le client confirme par une vidéo de 3 secondes au plus (reçu et satisfait), ou quand
+  l'admin débloque lui-même avec une raison (`backend/src/utils/paiementsPro.js`). Le pro voit quoi
+  préparer, jamais les contacts ni l'adresse du client ; l'admin suit tout (`/admin/commandes`).
+- Un rendez-vous ne se paie pas. Un service (soin, cours…) se paie après, par un client déjà connu.
+- Livraison : 10 000 GNF dans tout Conakry, payés par l'acheteur et gardés par Moftal ; gratuite
+  dès 3 produits, pareils ou différents.
+- Rien n'est pris à l'entrée. Au retrait : frais du service de paiement (écrits par l'admin) + 1 %.
+- Retrait : après 1 mois, minimum 100 000 GNF, un par semaine. Un compte pro ne dépasse pas
+  20 000 000 GNF. Ces chiffres sont dans `backend/src/utils/reglesMoftalPay.js`.
+- Annonces de Moftal aux pros : chaque pro peut répondre, en privé, à l'administration seulement.

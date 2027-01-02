@@ -85,7 +85,8 @@ export function initSocket(httpServer, corsOrigins) {
     }
   }
 
-  // On n'appelle que ses proches : famille, conjoint(e), ami(e) accepté(e).
+  // On n'appelle que ses proches (famille, conjoint(e), ami(e) accepté(e)) et
+  // l'établissement ou le client avec qui une discussion est ouverte.
   // (Avant : n'importe quel inscrit pouvait faire sonner n'importe qui.)
   async function peutAppeler(a, b) {
     if (typeof b !== 'string' || !b || a === b) return false;
@@ -95,7 +96,9 @@ export function initSocket(httpServer, corsOrigins) {
     } catch { /* on regarde encore les amis */ }
     try {
       const { default: Friend } = await import('./models/Friend.js');
-      return !!(await Friend.findOne({ where: { status: 'accepted', userNumeroH: [a, b], friendNumeroH: [a, b] } }));
+      if (await Friend.findOne({ where: { status: 'accepted', userNumeroH: [a, b], friendNumeroH: [a, b] } })) return true;
+      const { appelProPermis } = await import('./services/conversationsPro.js');
+      return await appelProPermis(a, b);
     } catch {
       return false;
     }
@@ -146,14 +149,19 @@ export function initSocket(httpServer, corsOrigins) {
     };
 
     // Appel sortant : l'appelant envoie une offre SDP
-    socket.on('call-offer', ({ to, offer, callType }) => {
-      autorises.delete(to); // nouvel appel : le lien est revérifié
+    socket.on('call-offer', ({ to, offer, callType, conversationPro }) => {
+      // Nouvel appel : le lien est revérifié. Nom fixé par le serveur : un appelant
+      // ne peut pas se faire passer pour un autre (ni pour un établissement).
+      let nomAppelant = `${prenom || ''} ${nomFamille || ''}`.trim() || 'Membre Moftal';
+      autorises.set(to, !conversationPro ? peutAppeler(numeroH, to) : import('./services/conversationsPro.js')
+        .then(({ nomPourAppelPro }) => nomPourAppelPro(conversationPro, numeroH, to, nomAppelant))
+        .then((nom) => { if (nom) nomAppelant = nom; return !!nom; })
+        .catch(() => false));
       siAutorise(to, () => {
         const donnees = {
           id: randomUUID(),
           from: numeroH,
-          // Nom fixé par le serveur : un appelant ne peut pas se faire passer pour un autre
-          callerName: `${prenom || ''} ${nomFamille || ''}`.trim() || 'Membre Moftal',
+          callerName: nomAppelant,
           offer,
           callType: callType === 'video' ? 'video' : 'audio'
         };

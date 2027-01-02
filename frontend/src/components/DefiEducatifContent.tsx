@@ -345,7 +345,7 @@ export default function DefiEducatifContent({ userData }: DefiEducatifContentPro
       }, limite);
       addLog('system', tr("Enregistrement démarré"));
     } catch (error) {
-      addLog('system', `Erreur : ${messageErreurMicro(error)}`);
+      addLog('system', trHors("Erreur : {a}", { a: messageErreurMicro(error) }));
     }
   };
 

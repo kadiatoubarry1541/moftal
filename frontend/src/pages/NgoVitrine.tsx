@@ -1,4 +1,4 @@
-﻿import { trHors } from "../i18n/traduction";
+﻿import { trHors, localeDate } from "../i18n/traduction";
 import { useState, useEffect } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { config } from "../config/api";
@@ -8,6 +8,7 @@ import { CouverturePhotoSite, GalerieVitrine } from "../components/PhotosVitrine
 import { usePhotosSite } from "../utils/photosSite";
 import EcrireAuSite from "../components/EcrireAuSite";
 import { useTraduction } from "../i18n/traduction";
+import { useEnteteEtablissement } from "../utils/entetePage";
 import type { EtablissementPublic, DonneesVitrine, ProjetOngVitrine, AnnonceVitrine } from "../types/vitrine";
 import BoutonRetour from "../components/BoutonRetour";
 
@@ -17,7 +18,7 @@ const ROSE       = "#e11d48";
 const ROSE_DARK  = "#be123c";
 
 function scrollTo(id: string) { document.getElementById(id)?.scrollIntoView({ behavior: "smooth" }); }
-function fmtDate(d: string)   { return d ? new Date(d).toLocaleDateString("fr-FR") : ""; }
+function fmtDate(d: string)   { return d ? new Date(d).toLocaleDateString(localeDate()) : ""; }
 
 export default function NgoVitrine() {
   const { tenantCode } = useParams<{ tenantCode: string }>();
@@ -25,6 +26,7 @@ export default function NgoVitrine() {
   const navigate = useNavigate();
   const { tr } = useTraduction();
   const [ngo, setNgo]         = useState<EtablissementPublic | null>(null);
+  useEnteteEtablissement(ngo?.name, ngo?.description);
   const [data, setData]       = useState<DonneesVitrine<{ projects: ProjetOngVitrine[]; announcements: AnnonceVitrine[] }> | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError]     = useState<string | null>(null);
@@ -144,12 +146,11 @@ export default function NgoVitrine() {
 
       {/* STATS */}
       <section style={{ background: "white", padding: "0 20px 48px" }}>
-        <div className="stats-g" style={{ maxWidth: 1100, margin: "0 auto", display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 20, transform: "translateY(-30px)" }}>
+        <div className="stats-g" style={{ maxWidth: 1100, margin: "0 auto", display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(150px, 1fr))", gap: 20, transform: "translateY(-30px)" }}>
           {[
             { icon: "👥", val: `${stats.members || 0}`, label: "Membres actifs" },
             { icon: "🚀", val: `${stats.projects || 0}`, label: "Projets en cours" },
             { icon: "📢", val: `${stats.announcements || 0}`, label: "Annonces" },
-            { icon: "🌍", val: tr("Impact"), label: "Changement social" },
           ].map((s, i) => (
             <div key={i} style={{ background: "white", borderRadius: 14, padding: "20px 16px", textAlign: "center", boxShadow: "0 8px 32px rgba(0,0,0,0.1)", border: "1px solid #f1f5f9" }}>
               <div style={{ fontSize: 32, marginBottom: 8 }}>{s.icon}</div>

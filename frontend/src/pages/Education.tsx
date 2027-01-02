@@ -1,4 +1,4 @@
-import { trHors } from "../i18n/traduction";
+import { trHors, origine } from "../i18n/traduction";
 import ProfesseurIndependant from '../components/ProfesseurIndependant';
 import { getPhotoUrl } from '../utils/auth';
 import LectureCours, { type ContenuCours } from "../components/LectureCours";
@@ -679,7 +679,7 @@ export default function Education() {
                 </button>
               </form>
               {linkChildMessage && (
-                <p className={`text-sm mb-4 ${linkChildMessage.startsWith('Demande') ? 'text-green-600' : 'text-red-600'}`}>{linkChildMessage}</p>
+                <p className={`text-sm mb-4 ${origine(linkChildMessage).startsWith('Demande') ? 'text-green-600' : 'text-red-600'}`}>{linkChildMessage}</p>
               )}
               {childrenProgress.length === 0 ? (
                 <p className="text-gray-500 italic">{t('education.no_linked_student')}</p>

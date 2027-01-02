@@ -92,3 +92,10 @@ export async function fondsDe(user, { transaction, lock } = {}) {
   }
   return { fund, arbre };
 }
+
+// Vérifie si l'utilisateur est l'un des 3 admins du fonds (gérant1, gérant2 ou conseiller)
+export function estAdmin(fund, numeroH) {
+  return fund.gerant1NumeroH === numeroH
+    || fund.gerant2NumeroH === numeroH
+    || fund.conseillerNumeroH === numeroH;
+}

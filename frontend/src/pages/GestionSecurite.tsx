@@ -1,4 +1,4 @@
-﻿import { trHors } from "../i18n/traduction";
+﻿import { trHors, localeDate } from "../i18n/traduction";
 import { useState, useEffect } from "react";
 import { useTraduction } from "../i18n/traduction";
 import AccesRefuseGestion from "../components/AccesRefuseGestion";
@@ -25,7 +25,7 @@ const BASE = (code: string) => `/api/security-mgmt/${code}`;
 const auth = () => ({ Authorization: `Bearer ${localStorage.getItem("token")}`, "Content-Type": "application/json" });
 
 type Tab = "dashboard" | "agents" | "missions" | "clients" | "announcements" | "settings";
-function fmtDate(d: string) { return d ? new Date(d).toLocaleDateString("fr-FR") : "—"; }
+function fmtDate(d: string) { return d ? new Date(d).toLocaleDateString(localeDate()) : "—"; }
 
 const SLATE = "#475569";
 const SLATE_BG = "#f8fafc";
@@ -165,7 +165,7 @@ export default function GestionSecurite() {
     <div style={{ maxWidth: 900, margin: "0 auto", padding: "24px 16px", fontFamily: "system-ui,sans-serif" }}>
       <DynamicAppManifest
         name={tenant?.name || "Gestion"}
-        description={`Gestion sécurité — ${tenant?.name || ""}`}
+        description={trHors("Gestion sécurité — {a}", { a: tenant?.name || "" })}
         startUrl={`/gestion-securite/${tenantCode}`}
         themeColor={SLATE}
       />
@@ -230,7 +230,7 @@ export default function GestionSecurite() {
             </div>
             <div style={{ flex: 1 }}>
               <div style={{ fontSize: 13, opacity: 0.75, marginBottom: 4 }}>{tr("État opérationnel")}</div>
-              <div style={{ fontSize: 22, fontWeight: 800 }}>{dash.missionsEnCours ?? 0}{" "}{tr("mission")}{(dash.missionsEnCours ?? 0) !== 1 ? "s" : ""}{" "}{tr("en cours")}</div>
+              <div style={{ fontSize: 22, fontWeight: 800 }}>{tr((dash.missionsEnCours ?? 0) > 1 ? "{n} missions en cours" : "{n} mission en cours", { n: dash.missionsEnCours ?? 0 })}</div>
               <div style={{ fontSize: 12, opacity: 0.7, marginTop: 4 }}>{tr("{a} agent(s) déployé(s) · {c} client(s) protégé(s)", { a: dash.totalAgents ?? 0, c: dash.totalClients ?? 0 })}</div>
             </div>
           </div>

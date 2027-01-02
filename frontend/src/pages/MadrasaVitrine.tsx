@@ -8,6 +8,7 @@ import GaleriePhotosSite from "../components/ecole/GaleriePhotosSite";
 import { usePhotosSite } from "../utils/photosSite";
 import { getPhotoUrl } from "../utils/auth";
 import { useTraduction } from "../i18n/traduction";
+import { useEnteteEtablissement } from "../utils/entetePage";
 import type { EtablissementPublic, DonneesVitrine, EnseignantVitrine, ClasseVitrine } from "../types/vitrine";
 import BoutonRetour from "../components/BoutonRetour";
 
@@ -35,6 +36,7 @@ export default function MadrasaVitrine() {
   const navigate = useNavigate();
   const { tr } = useTraduction();
   const [madrasa, setMadrasa] = useState<EtablissementPublic | null>(null);
+  useEnteteEtablissement(madrasa?.name, madrasa?.description);
   const [data, setData]       = useState<DonneesVitrine<{ staff: EnseignantVitrine[]; halaqas: ClasseVitrine[]; matieres: string[] }> | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError]     = useState<string | null>(null);
@@ -167,12 +169,11 @@ export default function MadrasaVitrine() {
 
       {/* STATS */}
       <section style={{ background: "white", padding: "0 20px 48px" }}>
-        <div className="stats-g" style={{ maxWidth: 1100, margin: "0 auto", display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 20, transform: "translateY(-30px)" }}>
+        <div className="stats-g" style={{ maxWidth: 1100, margin: "0 auto", display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(150px, 1fr))", gap: 20, transform: "translateY(-30px)" }}>
           {[
             { icon: "👨‍🏫", val: `${stats.staff || 0}`, label: "Enseignants islamiques" },
             { icon: "🎒", val: `${stats.students || 0}`, label: "Étudiants" },
             { icon: "📖", val: `${stats.halaqas || 0}`, label: "Halaqas (cercles)" },
-            { icon: "📿", val: "Sunnah", label: "Méthode d'enseignement" },
           ].map((s, i) => (
             <div key={i} style={{ background: "white", borderRadius: 14, padding: "20px 16px", textAlign: "center", boxShadow: "0 8px 32px rgba(0,0,0,0.1)", border: "1px solid #f1f5f9" }}>
               <div style={{ fontSize: 32, marginBottom: 8 }}>{s.icon}</div>

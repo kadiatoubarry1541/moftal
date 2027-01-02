@@ -77,7 +77,7 @@ export default function AdminResponsables() {
           </button>
         ))}
       </div>
-      {message && <p className="text-sm bg-blue-50 text-blue-800 rounded-lg px-3 py-2">{message}</p>}
+      {message && <p className="text-sm bg-blue-50 text-blue-800 rounded-lg px-3 py-2">{trHors(message)}</p>}
       {chargement ? <p className="text-sm text-gray-500">{tr("Chargement…")}</p> : demandes.length === 0 ? (
         <p className="text-sm text-gray-500 bg-white rounded-xl border p-6 text-center">{tr("Aucune demande.")}</p>
       ) : (

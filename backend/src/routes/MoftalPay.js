@@ -1,3 +1,4 @@
+import { resteAvantPlafond, MESSAGE_PLAFOND } from '../utils/reglesMoftalPay.js';
 import express from 'express';
 import { authenticate } from '../middleware/auth.js';
 import ProfessionalWallet from '../models/ProfessionalWallet.js';
@@ -6,7 +7,7 @@ import FamilyFundTransaction from '../models/FamilyFundTransaction.js';
 import { Op } from 'sequelize';
 import { sequelize } from '../../config/database.js';
 import { attraperErreursAsync } from '../utils/routerAsync.js';
-import { fondsDe } from '../utils/fondsFamille.js';
+import { fondsDe, estAdmin as estResponsable } from '../utils/fondsFamille.js';
 import { compteMoftalPayPro, comptesMoftalPayPro, formuleAvecMoftalPay } from '../utils/compteMoftalPayPro.js';
 
 // Commission prélevée par la plateforme sur chaque dépôt externe (via Djomy)
@@ -136,13 +137,17 @@ router.post('/paiement-interne', authenticate, async (req, res) => {
       return res.status(400).json({ success: false, message: `${proAccount.name} ne reçoit pas les paiements Moftal Pay. Aucun débit effectué.` });
     }
 
+    if (montant > await resteAvantPlafond(proAccount.id)) {
+      return res.status(400).json({ success: false, message: `${MESSAGE_PLAFOND} Aucun débit effectué.` });
+    }
+
     // Débit de la famille et crédit du pro : tout ou rien, comptes verrouillés
     const resultat = await sequelize.transaction(async (transaction) => {
       // Compte de l'arbre familial de la personne (jamais celui d'un homonyme)
       const { fund } = await fondsDe(req.user, { transaction, lock: true });
       if (!fund) return { statut: 404, message: 'Compte famille introuvable.' };
-      if (fund.gerant1NumeroH !== numeroH && fund.gerant2NumeroH !== numeroH) {
-        return { statut: 403, message: 'Seuls les gérants peuvent effectuer ce paiement.' };
+      if (!estResponsable(fund, numeroH)) {
+        return { statut: 403, message: 'Seuls les responsables du compte famille peuvent effectuer ce paiement.' };
       }
       const soldeActuel = Number(fund[soldeChamp]);
       if (soldeActuel < montant) {
@@ -155,6 +160,7 @@ router.post('/paiement-interne', authenticate, async (req, res) => {
 
       await FamilyFundTransaction.create({
         fundId: fund.id, acteurNumeroH: numeroH,
+        acteurNom: `${req.user.prenom || ''} ${req.user.nomFamille || ''}`.trim(),
         type: typeTransaction, montant,
         beneficiaireNom: proAccountId,
         description: description || `Paiement interne Moftal Pay → Pro ${proAccountId}`,

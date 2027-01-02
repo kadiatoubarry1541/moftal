@@ -1,4 +1,4 @@
-import { trHors } from "../i18n/traduction";
+import { trHors, localeDate } from "../i18n/traduction";
 import MediasPublics from "./MediasPublics";
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
@@ -6,10 +6,12 @@ import { config } from "../config/api";
 import ProPublicationsWidget from "./ProPublicationsWidget";
 import LogoEtablissement from "./LogoEtablissement";
 import EcrireAuSite from "./EcrireAuSite";
+import { PayerCommande } from "./PayerEtablissement";
 import { CouverturePhotoSite, GalerieVitrine } from "./PhotosVitrine";
 import { usePhotosSite } from "../utils/photosSite";
 import { getPhotoUrl } from "../utils/auth";
 import { useTraduction } from "../i18n/traduction";
+import { useEnteteEtablissement } from "../utils/entetePage";
 import type { AnnonceVitrine, ArticleVitrine, DonneesVitrine, EtablissementPublic } from "../types/vitrine";
 import BoutonRetour from "./BoutonRetour";
 
@@ -46,6 +48,7 @@ export default function VitrineSimple({ tenantCode, modele: m }: { tenantCode: s
   const navigate = useNavigate();
   const { tr } = useTraduction();
   const [pro, setPro] = useState<EtablissementPublic | null>(null);
+  useEnteteEtablissement(pro?.name, pro?.description);
   const [data, setData] = useState<DonneesVitrine<{ products: ArticleVitrine[]; services: ArticleVitrine[]; works: ArticleVitrine[]; announcements: AnnonceVitrine[] }> | null>(null);
   const [chargement, setChargement] = useState(true);
   const [erreur, setErreur] = useState<string | null>(null);
@@ -215,11 +218,15 @@ export default function VitrineSimple({ tenantCode, modele: m }: { tenantCode: s
                           {prix > 0 && <div style={{ fontWeight: 800, fontSize: 17, color: m.couleur }}>{fmtMoney(prix)}{a.unite ? <span style={{ fontSize: 12, color: "#94a3b8", fontWeight: 600 }}> / {a.unite}</span> : null}</div>}
                           {+a.prix_gros > 0 && <div style={{ fontSize: 12, color: "#64748b" }}>{tr("Gros : {prix}", { prix: fmtMoney(+a.prix_gros) })}</div>}
                         </div>
+                        <PayerCommande tenantCode={tenantCode} nomEtablissement={pro.name} couleur={m.couleur} total={prix} nomArticle={nom}
+                          articles={[{ id: a.id, quantite: 1 }]}
+                          style={{ background: m.couleur, color: "white", border: "none", borderRadius: 10, padding: "8px 12px", fontWeight: 700, fontSize: 13, cursor: "pointer" }}>
                         <EcrireAuSite tenantCode={tenantCode} nomEtablissement={pro.name} couleur={m.couleur} objet={m.objetDemande}
                           messageInitial={tr("Bonjour, je suis intéressé(e) par : {article}.", { article: `${nom}${prix > 0 ? ` (${fmtMoney(prix)})` : ""}` })}
                           style={{ background: `${m.couleur}14`, color: m.couleurFoncee, border: "none", borderRadius: 10, padding: "8px 12px", fontWeight: 700, fontSize: 13, cursor: "pointer" }}>
                           {tr(m.boutonArticle)}
                         </EcrireAuSite>
+                        </PayerCommande>
                       </div>
                     </div>
                   </div>
@@ -243,7 +250,7 @@ export default function VitrineSimple({ tenantCode, modele: m }: { tenantCode: s
                 <div key={i} style={{ background: "white", border: "1px solid #e2e8f0", borderInlineStart: `4px solid ${m.couleur}`, borderRadius: 12, padding: "14px 18px" }}>
                   <div style={{ fontWeight: 700, fontSize: 15 }}>{a.titre}</div>
                   {a.contenu && <div style={{ fontSize: 14, color: "#475569", marginTop: 4, lineHeight: 1.5 }}>{a.contenu}</div>}
-                  {a.created_at && <div style={{ fontSize: 11, color: "#94a3b8", marginTop: 6 }}>{new Date(a.created_at).toLocaleDateString("fr-FR")}</div>}
+                  {a.created_at && <div style={{ fontSize: 11, color: "#94a3b8", marginTop: 6 }}>{new Date(a.created_at).toLocaleDateString(localeDate())}</div>}
                 </div>
               ))}
             </div>

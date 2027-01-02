@@ -1,4 +1,4 @@
-﻿import { trHors } from "../i18n/traduction";
+﻿import { trHors, localeDate } from "../i18n/traduction";
 import { useState, useEffect } from "react";
 import BoutonRetour from "../components/BoutonRetour";
 import { useNavigate, useParams } from "react-router-dom";
@@ -8,7 +8,7 @@ import { getSessionUser } from "../utils/auth";
 
 const API = (config.API_BASE_URL || "").replace(/\/api\/?$/, "") || "http://localhost:5002";
 const auth = () => ({ Authorization: `Bearer ${localStorage.getItem("token")}`, "Content-Type": "application/json" });
-const fmtDate = (d: string) => d ? new Date(d).toLocaleDateString("fr-FR") : "—";
+const fmtDate = (d: string) => d ? new Date(d).toLocaleDateString(localeDate()) : "—";
 
 // ── Configuration par type de professionnel ─────────────────────────────────
 

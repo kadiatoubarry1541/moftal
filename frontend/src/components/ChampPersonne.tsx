@@ -92,7 +92,7 @@ export default function ChampPersonne({ value, onChange, onPasDeCompte, classNam
           </div>
         </div>
       )}
-      {etat === "introuvable" && <p className="text-xs text-red-600 mt-1.5">{message}</p>}
+      {etat === "introuvable" && <p className="text-xs text-red-600 mt-1.5">{trHors(message)}</p>}
       {onPasDeCompte && (
         <button type="button" onClick={onPasDeCompte} className="mt-2 text-sm font-semibold text-emerald-700 underline text-left">
           {tr("👶 Cette personne n'a pas de compte (enfant) ? Ajoutez-la ici")}

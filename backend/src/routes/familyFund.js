@@ -5,18 +5,11 @@ import FamilyFundTransaction from '../models/FamilyFundTransaction.js';
 import User from '../models/User.js';
 import { Op } from 'sequelize';
 import { sequelize } from '../config/database.js';
-import { fondsDe, nbMembresArbre, estMembreArbre, membresReconnus } from '../utils/fondsFamille.js';
+import { estAdmin, fondsDe, nbMembresArbre, estMembreArbre, membresReconnus } from '../utils/fondsFamille.js';
 
 // Tenant fournisseur dédié à l'admin pour la vente de riz aux familles
 // (géré via /gestion-fournisseur/RIZ-MOFTAL-ADMIN, accessible au master admin)
 export const RIZ_TENANT_CODE = 'RIZ-MOFTAL-ADMIN';
-
-// Vérifie si l'utilisateur est l'un des 3 admins du fonds (gérant1, gérant2 ou conseiller)
-function estAdmin(fund, numeroH) {
-  return fund.gerant1NumeroH === numeroH
-    || fund.gerant2NumeroH === numeroH
-    || fund.conseillerNumeroH === numeroH;
-}
 
 // Détecte le Patriarche = le plus âgé membre vivant de l'arbre (dateNaissance la plus ancienne)
 async function detecterPatriarche(arbre) {
@@ -231,79 +224,13 @@ router.post('/creer', async (req, res) => {
 // Le crédit du compte est effectué par handlePostPayment (payment.js) une fois
 // le paiement confirmé — voir /api/family-fund/mon-compte pour lire le solde à jour.
 
-// ─────────────────────────────────────────────
-// POST /api/family-fund/payer
-// Effectue un paiement depuis le compte famille
-// type: 'paiement_sante' | 'paiement_nourriture' | 'urgence' | 'projet'
-// ─────────────────────────────────────────────
-router.post('/payer', async (req, res) => {
-  try {
-    const { type, beneficiaireNom, beneficiaireContact, description } = req.body;
-    const { numeroH } = req.user;
-    // Montant converti en nombre entier : une valeur texte (« 1000 ») était collée
-    // au total au lieu d'y être ajoutée
-    const montant = Number(req.body?.montant);
-
-    const typesValides = ['paiement_sante', 'paiement_nourriture', 'urgence', 'projet'];
-    if (!typesValides.includes(type)) {
-      return res.status(400).json({ success: false, message: 'Type de paiement invalide.' });
-    }
-    if (!Number.isInteger(montant) || montant <= 0) {
-      return res.status(400).json({ success: false, message: 'Montant invalide.' });
-    }
-
-    const soldeMap = {
-      paiement_sante:      'solde_sante',
-      paiement_nourriture: 'solde_nourriture',
-      urgence:             'solde_urgence',
-      projet:              'solde_projet'
-    };
-    const champSolde = soldeMap[type];
-
-    // Compte verrouillé pendant le débit : deux paiements en même temps ne
-    // dépensent jamais deux fois le même argent
-    const resultat = await sequelize.transaction(async (transaction) => {
-      const { fund } = await fondsDe(req.user, { transaction, lock: true });
-      if (!fund) return { statut: 404, message: 'Compte famille introuvable.' };
-      // Seuls les 3 admins peuvent payer : gérant1, gérant2 ou conseiller
-      if (!estAdmin(fund, numeroH)) {
-        return { statut: 403, message: 'Seuls les 2 gérants élus ou le Conseiller (doyen de l\'arbre) peuvent effectuer des paiements.' };
-      }
-      const soldeActuel = Number(fund[champSolde]);
-      if (soldeActuel < montant) {
-        return { statut: 400, message: `Solde insuffisant. Disponible : ${soldeActuel.toLocaleString()} GNF` };
-      }
-      await fund.update({
-        [champSolde]:    soldeActuel - montant,
-        total_depense:   Number(fund.total_depense) + montant,
-      }, { transaction });
-      await FamilyFundTransaction.create({
-        fundId:            fund.id,
-        acteurNumeroH:     numeroH,
-        acteurNom:         req.user.prenom || '',
-        type,
-        montant,
-        beneficiaireNom:   beneficiaireNom || null,
-        beneficiaireContact: beneficiaireContact || null,
-        description:       description || null,
-        statut:            'confirme'
-      }, { transaction });
-      return { statut: 200, nouveauSolde: soldeActuel - montant };
-    });
-    if (resultat.statut !== 200) {
-      return res.status(resultat.statut).json({ success: false, message: resultat.message });
-    }
-
-    res.json({
-      success: true,
-      message: `Paiement de ${montant.toLocaleString()} GNF effectué vers ${beneficiaireNom || 'le bénéficiaire'}.`,
-      nouveauSolde: resultat.nouveauSolde
-    });
-  } catch (err) {
-    console.error('family-fund/payer:', err);
-    res.status(500).json({ success: false, message: 'Erreur serveur.' });
-  }
-});
+// L'ancien paiement vers un nom écrit à la main retirait l'argent de la famille et
+// donnait un reçu, mais personne ne recevait rien. On paie maintenant un établissement
+// inscrit, crédité aussitôt : /api/moftal-pay/paiement-interne (page Compte Famille).
+router.post('/payer', (_req, res) => res.status(410).json({
+  success: false,
+  message: 'Choisissez la clinique dans « Compte Famille » : elle reçoit l\'argent tout de suite. Aucun débit effectué.'
+}));
 
 // ─────────────────────────────────────────────
 // GET /api/family-fund/riz-info

@@ -1,4 +1,4 @@
-import { useTraduction } from "../i18n/traduction";
+import { useTraduction, trHors } from "../i18n/traduction";
 import { useEffect, useRef, useState } from 'react'
 import { creerEnregistreurAudio, fichierAudio, messageErreurMicro } from '../utils/enregistrementAudio'
 import { DUREE_MAX_VOCAL_MESSAGE } from '../utils/dureesMedias'
@@ -154,7 +154,7 @@ export default function MicroVocal({ onEnvoyer, desactive, couleur = '#16a34a', 
 
       {erreur && (
         <div className="absolute bottom-full left-0 right-0 mb-2 z-30 flex items-start gap-2 rounded-xl bg-red-50 border border-red-200 px-3 py-2 text-xs text-red-700 shadow">
-          <span className="flex-1">{erreur}</span>
+          <span className="flex-1">{trHors(erreur)}</span>
           <button type="button" onClick={() => setErreur(null)} aria-label={tr("Fermer")} className="no-touch-target shrink-0 font-bold">✕</button>
         </div>
       )}

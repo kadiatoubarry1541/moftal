@@ -118,7 +118,7 @@ export default function GaleriePersonnelle({ onClose }: { onClose: () => void })
           <p className="p-8 text-center text-emerald-600">{tr("Chargement de votre galerie…")}</p>
         ) : erreur ? (
           <div className="p-8 text-center">
-            <p className="text-red-600 text-sm mb-3">{erreur}</p>
+            <p className="text-red-600 text-sm mb-3">{trHors(erreur)}</p>
             <button type="button" onClick={charger} className="px-4 py-2 rounded-lg bg-emerald-600 text-white text-sm font-semibold">{tr("Réessayer")}</button>
           </div>
         ) : (

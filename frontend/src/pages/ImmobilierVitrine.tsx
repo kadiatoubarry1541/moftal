@@ -9,6 +9,7 @@ import { CouverturePhotoSite, GalerieVitrine } from "../components/PhotosVitrine
 import { usePhotosSite } from "../utils/photosSite";
 import EcrireAuSite from "../components/EcrireAuSite";
 import { useTraduction, trHors } from "../i18n/traduction";
+import { useEnteteEtablissement } from "../utils/entetePage";
 import type { EtablissementPublic, DonneesVitrine, BienVitrine } from "../types/vitrine";
 import BoutonRetour from "../components/BoutonRetour";
 
@@ -34,6 +35,7 @@ export default function ImmobilierVitrine() {
   const navigate = useNavigate();
   const { tr } = useTraduction();
   const [agency, setAgency]   = useState<EtablissementPublic | null>(null);
+  useEnteteEtablissement(agency?.name, agency?.description);
   const [data, setData]       = useState<DonneesVitrine<{ properties: BienVitrine[] }> | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError]     = useState<string | null>(null);

@@ -1,11 +1,9 @@
-﻿import { trHors } from "../i18n/traduction";
+﻿import { trHors, localeDate } from "../i18n/traduction";
 import { useEffect, useState } from "react";
 import { useTraduction } from "../i18n/traduction";
 import BoutonRetour from "../components/BoutonRetour";
 import { useNavigate } from "react-router-dom";
-import { ReçuTransaction } from "../components/ReçuTransaction";
 import type { CompteFamille } from '../types/compteFamille';
-import type { DonneesReçu } from '../components/ReçuTransaction';
 import LogoArbreFamille from "../components/LogoArbreFamille";
 
 interface UserData {
@@ -37,13 +35,6 @@ export default function Probleme() {
   // Moftal Pay — paiement santé depuis problème familial
   const API = import.meta.env.VITE_API_URL || 'http://localhost:5002';
   const [fundCompte, setFundCompte] = useState<CompteFamille | null>(null);
-  const [showMoftalPay, setShowMoftalPay] = useState(false);
-  const [moftalMontant, setMoftalMontant] = useState('');
-  const [moftalBenef, setMoftalBenef] = useState('');
-  const [moftalContact, setMoftalContact] = useState('');
-  const [moftalRaison, setMoftalRaison] = useState('');
-  const [moftalLoading, setMoftalLoading] = useState(false);
-  const [moftalReçu, setMoftalReçu] = useState<DonneesReçu | null>(null);
   // Numéro de sang de la famille = code de l'arbre (F<famille>S<sang>, ex. F2S1).
   // Jamais le NuméroH d'une personne.
   const [arbreCode, setArbreCode] = useState<{ familyCode: string | null; activationRequise: boolean; nbMembres: number } | null>(null);
@@ -105,48 +96,6 @@ export default function Probleme() {
       })
       .catch(() => setArbreCode({ familyCode: null, activationRequise: false, nbMembres: 0 }));
   }, [userData, API]);
-
-  const payerSante = async () => {
-    const montant = parseInt(moftalMontant);
-    if (!montant || montant < 100) return alert(tr("Montant invalide"));
-    if (!moftalBenef) return alert(tr("Indiquez le bénéficiaire (clinique ou médecin)"));
-    if (!fundCompte?.estAdmin) return alert(tr("Seuls les administrateurs du compte peuvent effectuer des paiements."));
-    setMoftalLoading(true);
-    try {
-      const token = localStorage.getItem("token");
-      const r = await fetch(`${API}/api/family-fund/payer`, {
-        method: "POST",
-        headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
-        body: JSON.stringify({
-          type: "paiement_sante",
-          montant,
-          beneficiaireNom: moftalBenef,
-          beneficiaireContact: moftalContact,
-          description: moftalRaison || "Problème de santé familial",
-        }),
-      });
-      const d = await r.json();
-      if (d.success) {
-        setMoftalReçu({
-          id: Date.now().toString(),
-          type: "paiement_sante",
-          montant,
-          date: new Date().toISOString(),
-          acteurNom: `${userData?.prenom || ""} ${userData?.nomFamille || ""}`.trim(),
-          beneficiaireNom: moftalBenef,
-          beneficiaireContact: moftalContact,
-          description: moftalRaison || "Problème de santé familial",
-          nomFamille: fundCompte?.nomFamille,
-        });
-        setMoftalMontant(""); setMoftalBenef(""); setMoftalContact(""); setMoftalRaison("");
-        setShowMoftalPay(false);
-      } else {
-        alert(d.message);
-      }
-    } finally {
-      setMoftalLoading(false);
-    }
-  };
 
   useEffect(() => {
     const loadMedia = async () => {
@@ -279,36 +228,12 @@ export default function Probleme() {
               {fundCompte.estAdmin && (
                 <>
                   <button
-                    onClick={() => setShowMoftalPay(v => !v)}
+                    onClick={() => navigate('/compte-famille?payer=clinique')}
                     className="w-full py-2.5 rounded-xl text-white font-bold text-sm mb-3"
                     style={{ background: 'linear-gradient(135deg,#1a8f1a,#156315)' }}
                   >
-                    {showMoftalPay ? tr("✕ Annuler") : tr("🏥 Payer une clinique ou médecin")}
+                    {tr("🏥 Payer une clinique ou médecin")}
                   </button>
-
-                  {showMoftalPay && (
-                    <div className="space-y-3 bg-white rounded-xl p-4 border border-emerald-100">
-                      <p className="text-xs text-emerald-700 font-semibold">{tr("Paiement depuis la caisse santé de la famille")}</p>
-                      <input type="number" value={moftalMontant} onChange={e => setMoftalMontant(e.target.value)}
-                        placeholder={tr("Montant en GNF")} min="100"
-                        className="w-full rounded-xl border border-gray-200 px-4 py-2.5 text-sm outline-none" />
-                      <input type="text" value={moftalBenef} onChange={e => setMoftalBenef(e.target.value)}
-                        placeholder={tr("Clinique / médecin (bénéficiaire)")}
-                        className="w-full rounded-xl border border-gray-200 px-4 py-2.5 text-sm outline-none" />
-                      <input type="text" value={moftalContact} onChange={e => setMoftalContact(e.target.value)}
-                        placeholder={tr("Numéro Orange Money ou MTN MoMo du bénéficiaire")}
-                        className="w-full rounded-xl border border-gray-200 px-4 py-2.5 text-sm outline-none" />
-                      <textarea value={moftalRaison} onChange={e => setMoftalRaison(e.target.value)}
-                        placeholder={tr("Raison (ex: hospitalisation de Mamadou, 3 jours en clinique...)")}
-                        rows={2}
-                        className="w-full rounded-xl border border-gray-200 px-4 py-2.5 text-sm outline-none resize-none" />
-                      <button onClick={payerSante} disabled={moftalLoading}
-                        className="w-full py-3 rounded-xl text-white font-bold text-sm disabled:opacity-50"
-                        style={{ background: 'linear-gradient(135deg,#1a8f1a,#156315)' }}>
-                        {moftalLoading ? tr("Traitement...") : tr("✅ Confirmer le paiement santé")}
-                      </button>
-                    </div>
-                  )}
                 </>
               )}
             </>
@@ -415,7 +340,7 @@ export default function Probleme() {
                     <p className="font-semibold text-gray-900 mb-1">{m.authorName}</p>
                     {m.description && <p className="mb-1">{m.description}</p>}
                     <p className="text-xs text-gray-500">
-                      {tr("Partagé le")}{" "}{new Date(m.created_at).toLocaleString("fr-FR")}
+                      {tr("Partagé le")}{" "}{new Date(m.created_at).toLocaleString(localeDate())}
                     </p>
                   </div>
                 </div>
@@ -486,20 +411,6 @@ export default function Probleme() {
         )}
 
         {/* Reçu Moftal Pay */}
-        {moftalReçu && (
-          <ReçuTransaction
-            id={moftalReçu.id}
-            type={moftalReçu.type}
-            montant={moftalReçu.montant}
-            date={moftalReçu.date}
-            acteurNom={moftalReçu.acteurNom}
-            beneficiaireNom={moftalReçu.beneficiaireNom}
-            beneficiaireContact={moftalReçu.beneficiaireContact}
-            description={moftalReçu.description}
-            nomFamille={moftalReçu.nomFamille}
-            onClose={() => setMoftalReçu(null)}
-          />
-        )}
       </div>
     </div>
   );

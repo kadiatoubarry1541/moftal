@@ -19,6 +19,7 @@ import Notification from '../models/Notification.js';
 import Professor from '../models/Professor.js';
 import { GRACE_MOIS_VISIBILITE } from '../middleware/gestionAccessGuard.js';
 import { sequelize } from '../config/database.js';
+import { rappelerRendezVous } from './rappelsRendezVous.js';
 import {
   sendSubscriptionExpiringSoonEmail,
   sendSubscriptionCutoffWarningEmail,
@@ -72,6 +73,7 @@ export async function runSubscriptionCheck() {
     const premiereFois = await premiereFoisAujourdhui();
     jourDejaTraite = jour;
     if (!premiereFois) return;
+    await rappelerRendezVous().catch((e) => console.error('Rappels de rendez-vous :', e.message));
   } catch (err) {
     console.error('❌ [SubscriptionChecker] Registre du jour :', err.message);
     return;

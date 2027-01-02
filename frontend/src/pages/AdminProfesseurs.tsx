@@ -1,4 +1,4 @@
-import { trHors } from "../i18n/traduction";
+import { trHors, localeDate } from "../i18n/traduction";
 import { useTraduction } from "../i18n/traduction";
 import { useCallback, useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
@@ -40,7 +40,7 @@ export default function AdminProfesseurs() {
     setEnCours(p.id);
     try {
       const d = await appeler(`/${p.id}`, "PUT", { decision, reason });
-      setMessage({ ok: true, texte: d.message });
+      setMessage({ ok: true, texte: trHors(d.message) });
       await charger();
     } catch (e) { setMessage({ ok: false, texte: (e as Error).message }); }
     setEnCours("");
@@ -75,11 +75,11 @@ export default function AdminProfesseurs() {
                   <p className="text-sm text-purple-700 break-words">{p.specialty}</p>
                 </div>
               </div>
-              <p className="text-sm text-gray-600">{[p.city, p.experience ? `${p.experience} ans d'expérience` : "", Number(p.hourlyRate) > 0 ? `${Number(p.hourlyRate).toLocaleString("fr-FR")} GNF / h` : ""].filter(Boolean).join(" · ")}</p>
+              <p className="text-sm text-gray-600">{[p.city, p.experience ? trHors("{a} ans d'expérience", { a: p.experience }) : "", Number(p.hourlyRate) > 0 ? `${Number(p.hourlyRate).toLocaleString("fr-FR")} GNF / h` : ""].filter(Boolean).join(" · ")}</p>
               {!!p.qualifications?.length && <p className="text-sm text-gray-700">{tr("Diplômes :")}{" "}{p.qualifications.join(", ")}</p>}
               {p.bio && <p className="text-sm text-gray-700 whitespace-pre-wrap break-words">{p.bio}</p>}
               <p className="text-xs text-gray-500 break-words">{[p.phone, p.email, p.numeroH].filter(Boolean).join(" · ")}</p>
-              {p.statut === "approved" && p.finLe && <p className={`text-xs font-medium ${p.aJour ? "text-green-700" : "text-amber-700"}`}>{p.aJour ? tr("Gratuit ou payé jusqu'au") : tr("Abonnement terminé le")} {new Date(p.finLe).toLocaleDateString("fr-FR")}</p>}
+              {p.statut === "approved" && p.finLe && <p className={`text-xs font-medium ${p.aJour ? "text-green-700" : "text-amber-700"}`}>{p.aJour ? tr("Gratuit ou payé jusqu'au") : tr("Abonnement terminé le")} {new Date(p.finLe).toLocaleDateString(localeDate())}</p>}
               {p.statut === "rejected" && p.decisionReason && <p className="text-sm text-red-700">{tr("Motif :")}{" "}{p.decisionReason}</p>}
               <div className="flex flex-wrap gap-2 pt-1">
                 {p.statut !== "approved" && <button disabled={enCours === p.id} onClick={() => decider(p, "approved")} className="bg-green-600 hover:bg-green-700 text-white font-semibold px-4 py-2 rounded-lg disabled:opacity-50">{tr("Approuver")}</button>}

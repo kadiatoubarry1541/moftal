@@ -1,4 +1,4 @@
-import { trHors } from "../i18n/traduction";
+import { trHors, localeDate } from "../i18n/traduction";
 import { useTraduction } from "../i18n/traduction";
 import BoutonRetour from '../components/BoutonRetour';
 import PublicationsRegion from "../components/PublicationsRegion";
@@ -810,7 +810,7 @@ export default function HauteGuinee() {
                           />
                   )}
                         <p className={`text-xs mt-1 ${isMyMessage ? 'text-green-100' : 'text-gray-500'}`}>
-                          {new Date(msg.createdAt).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}
+                          {new Date(msg.createdAt).toLocaleTimeString(localeDate(), { hour: '2-digit', minute: '2-digit' })}
                         </p>
                             </div>
                           </div>
