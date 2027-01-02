@@ -1,5 +1,6 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { config } from "../config/api";
+import { getSessionUser, isAdmin, isMasterAdmin } from "../utils/auth";
 import { localeDate, trHors, useTraduction } from "../i18n/traduction";
 
 // Avis vérifiés : écrits seulement par de vrais clients, après un rendez-vous
@@ -7,13 +8,51 @@ import { localeDate, trHors, useTraduction } from "../i18n/traduction";
 const API = `${config.API_BASE_URL}/avis`;
 const entetes = () => ({ Authorization: `Bearer ${localStorage.getItem("token") || ""}`, "Content-Type": "application/json" });
 
-interface Avis { id: number; auteur: string | null; source: string; note: number; commentaire: string | null; created_at: string }
+export interface Avis { id: number; auteur: string | null; source: string; note: number; commentaire: string | null; created_at: string }
 
 const Etoiles = ({ note, taille = 16 }: { note: number; taille?: number }) => (
   <span role="img" aria-label={`${note}/5`} style={{ fontSize: taille, letterSpacing: 1, color: "#f59e0b", whiteSpace: "nowrap" }}>
     {"★".repeat(Math.round(note))}<span style={{ color: "#d1d5db" }}>{"★".repeat(5 - Math.round(note))}</span>
   </span>
 );
+
+/** Un avis ; l'administration voit en plus le bouton pour le retirer. */
+export function CarteAvis({ a, titre, onRetire }: { a: Avis; titre?: string | null; onRetire: () => void }) {
+  const { tr } = useTraduction();
+  const [envoi, setEnvoi] = useState(false);
+  const [erreur, setErreur] = useState("");
+  const moi = getSessionUser();
+  const admin = !!moi && !!localStorage.getItem("token") && (isAdmin(moi) || isMasterAdmin(moi));
+  const retirer = async () => {
+    if (!window.confirm(tr("Retirer cet avis ? Il disparaît du site et ne compte plus dans la note. Son auteur ne pourra pas le republier."))) return;
+    setEnvoi(true); setErreur("");
+    try {
+      const r = await fetch(`${API}/${a.id}`, { method: "DELETE", headers: entetes() });
+      const d = await r.json().catch(() => ({}));
+      if (!r.ok || !d.success) { setErreur(trHors(d.message || "L'avis n'a pas été retiré. Réessayez.")); return; }
+      onRetire();
+    } catch { setErreur(tr("L'avis n'a pas été retiré. Réessayez.")); }
+    finally { setEnvoi(false); }
+  };
+  return (
+    <div style={{ background: "white", color: "#0f172a", border: "1px solid #e2e8f0", borderRadius: 12, padding: "12px 14px", textAlign: "start" }}>
+      {titre && <p style={{ margin: "0 0 4px", fontSize: 14, fontWeight: 800, color: "#15803d" }}>{titre}</p>}
+      <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", gap: "2px 10px", fontSize: 14 }}>
+        <strong>{a.auteur || tr("Client")}</strong><Etoiles note={a.note} />
+      </div>
+      {a.commentaire && <p style={{ margin: "6px 0 0", fontSize: 14, color: "#334155", whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}>{a.commentaire}</p>}
+      <p style={{ margin: "6px 0 0", fontSize: 12, color: "#64748b" }}>
+        ✓ {a.source === "rendez_vous" ? tr("Rendez-vous vérifié") : tr("Achat vérifié")} · {new Date(a.created_at).toLocaleDateString(localeDate())}
+      </p>
+      {admin && (
+        <button type="button" onClick={retirer} disabled={envoi} style={{ marginTop: 10, minHeight: 44, padding: "8px 16px", borderRadius: 10, border: "1px solid #fca5a5", background: "#fef2f2", color: "#b91c1c", fontWeight: 700, fontSize: 14, cursor: "pointer", opacity: envoi ? 0.6 : 1 }}>
+          🗑️ {envoi ? tr("Envoi…") : tr("Retirer cet avis")}
+        </button>
+      )}
+      {erreur && <p role="alert" style={{ margin: "6px 0 0", fontSize: 14, color: "#dc2626" }}>{erreur}</p>}
+    </div>
+  );
+}
 
 /** Les avis d'un établissement (son site ou sa fiche). Sans avis, rien ne s'affiche. */
 export default function AvisVerifies({ tenantCode, proId }: { tenantCode?: string; proId?: string }) {
@@ -22,10 +61,11 @@ export default function AvisVerifies({ tenantCode, proId }: { tenantCode?: strin
   const [tout, setTout] = useState(false);
   const adresse = proId ? `pro/${proId}` : tenantCode ? `site/${encodeURIComponent(tenantCode)}` : "";
 
-  useEffect(() => {
+  const charger = useCallback(() => {
     if (!adresse) return;
     fetch(`${API}/${adresse}`).then(r => r.json()).then(r => { if (r.success) setD(r); }).catch(() => {});
   }, [adresse]);
+  useEffect(charger, [charger]);
 
   if (!d?.total) return null;
   const visibles = tout ? d.avis : d.avis.slice(0, 3);
@@ -37,17 +77,7 @@ export default function AvisVerifies({ tenantCode, proId }: { tenantCode?: strin
           <Etoiles note={d.moyenne} taille={18} /> <strong>{d.moyenne.toLocaleString(localeDate())}/5</strong> · {tr("{n} avis de vrais clients", { n: d.total })}
         </p>
         <div style={{ display: "grid", gap: 10 }}>
-          {visibles.map(a => (
-            <div key={a.id} style={{ border: "1px solid #e2e8f0", borderRadius: 12, padding: "12px 14px" }}>
-              <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", gap: "2px 10px", fontSize: 14 }}>
-                <strong>{a.auteur || tr("Client")}</strong><Etoiles note={a.note} />
-              </div>
-              {a.commentaire && <p style={{ margin: "6px 0 0", fontSize: 14, color: "#334155", whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}>{a.commentaire}</p>}
-              <p style={{ margin: "6px 0 0", fontSize: 12, color: "#64748b" }}>
-                ✓ {a.source === "rendez_vous" ? tr("Rendez-vous vérifié") : tr("Achat vérifié")} · {new Date(a.created_at).toLocaleDateString(localeDate())}
-              </p>
-            </div>
-          ))}
+          {visibles.map(a => <CarteAvis key={a.id} a={a} onRetire={charger} />)}
         </div>
         {d.avis.length > 3 && (
           <button type="button" onClick={() => setTout(v => !v)} style={{ marginTop: 12, background: "none", border: "none", color: "#15803d", fontWeight: 700, fontSize: 14, cursor: "pointer", padding: "8px 0" }}>
