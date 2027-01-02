@@ -16,7 +16,7 @@ test('payer un établissement depuis son site', { skip: !process.env.TEST_DB && 
   const { sequelize } = await import('../src/config/database.js');
   const M = async (n) => (await import(`../src/models/${n}.js`)).default;
   const [User, Compte, Wallet, Payment, Rdv] = await Promise.all(['User', 'ProfessionalAccount', 'ProfessionalWallet', 'Payment', 'Appointment'].map(M));
-  for (const m of [User, Compte, Wallet, Payment, Rdv, await M('Notification')]) await m.sync();
+  for (const m of [User, Compte, Wallet, Payment, Rdv, await M('Notification'), await M('ExchangeProduct')]) await m.sync();
   const { initAllTables, creerTablesManquantesSecondaires } = await import('../src/db/miseAJourBase.js');
   await creerTablesManquantesSecondaires();
   await initAllTables();

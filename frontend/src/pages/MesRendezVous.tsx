@@ -4,6 +4,7 @@ import LogoEtablissement from "../components/LogoEtablissement";
 import LieuRendezVous, { type PositionPro } from "../components/LieuRendezVous";
 import { useTraduction, trHors } from "../i18n/traduction";
 import { DonnerAvis } from "../components/AvisVerifies";
+import { API_RDV } from "../utils/creneaux";
 import { useMesAvis } from "../utils/mesAvis";
 
 const API_BASE = import.meta.env.VITE_API_URL || "http://localhost:5002";
@@ -51,6 +52,18 @@ export default function MesRendezVous() {
   const [chargement, setChargement] = useState(true);
   const [erreur, setErreur] = useState("");
   const mesAvis = useMesAvis();
+  const [annulation, setAnnulation] = useState<string | null>(null);
+  const annuler = async (rdv: RendezVous) => {
+    if (!window.confirm(tr("Annuler ce rendez-vous ? Le professionnel sera prévenu."))) return;
+    setAnnulation(rdv.id);
+    try {
+      const r = await fetch(`${API_RDV}/annuler/${rdv.id}`, { method: "POST", headers: { Authorization: `Bearer ${localStorage.getItem("token")}` } });
+      const d = await r.json().catch(() => ({}));
+      if (!r.ok || !d.success) { alert(trHors(d.message || "Le rendez-vous n'a pas été annulé. Réessayez.")); return; }
+      setListe(l => l.map(x => (x.id === rdv.id ? { ...x, status: "cancelled", responseMessage: null } : x)));
+    } catch { alert(tr("Le rendez-vous n'a pas été annulé. Réessayez.")); }
+    finally { setAnnulation(null); }
+  };
   const [lieuOuvert, setLieuOuvert] = useState<string | null>(null);
 
   useEffect(() => {
@@ -60,7 +73,11 @@ export default function MesRendezVous() {
       .then(async (r) => {
         const d = await r.json().catch(() => ({}));
         if (!r.ok || !d.success) throw new Error(d.message || "");
-        setListe(d.appointments || []);
+        // Annulé (par le client ou le pro) : gardé « refusé » en base, affiché « annulé »
+        setListe((d.appointments || []).map((x: RendezVous) => {
+          const parMoi = x.responseMessage === "Annulé par le client";
+          return x.status === "rejected" && (parMoi || x.responseMessage?.startsWith("Rendez-vous annulé")) ? { ...x, status: "cancelled", responseMessage: parMoi ? null : x.responseMessage } : x;
+        }));
       })
       .catch(() => setErreur(tr("Vos rendez-vous n'ont pas pu être chargés. Réessayez.")))
       .finally(() => setChargement(false));
@@ -158,6 +175,11 @@ export default function MesRendezVous() {
                   {/* Le jour du rendez-vous est arrivé : le client peut donner son avis */}
                   {accepte && (!rdv.appointmentDate || rdv.appointmentDate.slice(0, 10) <= new Date().toISOString().slice(0, 10)) && (
                     <DonnerAvis source="rendez_vous" sourceId={rdv.id} mes={mesAvis} />
+                  )}
+                  {["pending", "accepted"].includes(rdv.status) && (!rdv.appointmentDate || rdv.appointmentDate.slice(0, 10) >= new Date().toISOString().slice(0, 10)) && (
+                    <button type="button" disabled={annulation === rdv.id} onClick={() => annuler(rdv)} className="mt-3 w-full min-h-[44px] rounded-lg border border-red-300 text-red-700 dark:text-red-300 text-sm font-semibold disabled:opacity-60">
+                      {annulation === rdv.id ? tr("Envoi…") : tr("Annuler ce rendez-vous")}
+                    </button>
                   )}
                   {rdv.status === "pending" && (
                     <p className="mt-3 text-xs text-gray-500">{tr("Les contacts du professionnel s'afficheront ici dès qu'il aura accepté.")}</p>

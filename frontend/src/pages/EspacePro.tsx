@@ -5,6 +5,7 @@ import { TYPE_LABELS, nomSecteur } from "../utils/typesPro";
 import { useTraduction } from "../i18n/traduction";
 import { useState, useEffect, useRef, useCallback } from "react";
 import BoutonRetour from "../components/BoutonRetour";
+import ReglagesCreneaux from "../components/ReglagesCreneaux";
 import PositionEtablissement from "../components/PositionEtablissement";
 import { useNavigate, useParams } from "react-router-dom";
 import PaymentModal from "../components/PaymentModal";
@@ -1112,7 +1113,8 @@ export default function EspacePro() {
     }
   };
 
-  /* ---- Refuser ---- */
+  /* ---- Refuser, ou annuler un rendez-vous déjà accepté ---- */
+  const annuleAccepte = appointments.some((a) => a.id === rejectId && a.status === "accepted");
   const handleReject = async () => {
     if (!rejectId || !account) return;
     setActionLoading(rejectId);
@@ -1120,7 +1122,7 @@ export default function EspacePro() {
       const res  = await fetch(`${API}/api/appointments/reject/${rejectId}`, {
         method: "POST",
         headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
-        body: JSON.stringify({ responseMessage: rejectReason.trim() || "Rendez-vous refusé" }),
+        body: JSON.stringify({ responseMessage: annuleAccepte ? ["Rendez-vous annulé", rejectReason.trim()].filter(Boolean).join(" : ") : rejectReason.trim() || "Rendez-vous refusé" }),
       });
       const data = await res.json();
       if (data.success) {
@@ -1354,7 +1356,9 @@ export default function EspacePro() {
   // membres, retrait, paramètres, profil et vitrine.
   const dansAppGestion = window.location.hostname.startsWith("gestions.");
   const estProprietaireCompte = !!currentUser && currentUser.numeroH === account.ownerNumeroH;
-  if (!dansAppGestion && estProprietaireCompte && account.status === "approved" && hasGestionInterne && account.planType !== "visibility") {
+  // ?rdv=1 : bouton « Demandes de rendez-vous » de la gestion ou notification → la page complète
+  const pourSesRendezVous = new URLSearchParams(window.location.search).get("rdv") === "1";
+  if (!dansAppGestion && !pourSesRendezVous && estProprietaireCompte && account.status === "approved" && hasGestionInterne && account.planType !== "visibility") {
     return <AccueilAppGestion account={account} couleur={SERVICE_MANIFEST_COLOR[serviceKey] || "#1a8f1a"} />;
   }
 
@@ -1760,7 +1764,7 @@ export default function EspacePro() {
                       </p>
                       {apt.responseMessage && (
                         <p className="text-xs text-gray-400 dark:text-gray-500 mt-0.5 truncate italic">
-                          {tr("Réponse :")}{" "}{apt.responseMessage}
+                          {apt.responseMessage === "Annulé par le client" ? tr("Annulé par le client") : <>{tr("Réponse :")}{" "}{apt.responseMessage}</>}
                         </p>
                       )}
                     </div>
@@ -1771,11 +1775,16 @@ export default function EspacePro() {
                           ? "bg-green-100 text-green-700 dark:bg-green-900/40 dark:text-green-300"
                           : "bg-red-100 text-red-700 dark:bg-red-900/40 dark:text-red-300"
                       }`}>
-                        {apt.status === "accepted" ? tr("Accepté") : tr("Refusé")}
+                        {apt.status === "accepted" ? tr("Accepté") : /^(Annulé par le client|Rendez-vous annulé)/.test(apt.responseMessage || "") ? tr("Annulé") : tr("Refusé")}
                       </span>
                       <span className="text-xs text-gray-400 dark:text-gray-500">
                         {new Date(apt.created_at).toLocaleDateString(localeDate())}
                       </span>
+                      {apt.status === "accepted" && (!apt.appointmentDate || apt.appointmentDate.slice(0, 10) >= new Date().toISOString().slice(0, 10)) && (
+                        <button onClick={() => { setRejectId(apt.id); setRejectReason(""); }} className="min-h-[40px] px-2 text-xs font-semibold text-red-700 dark:text-red-300 underline">
+                          {tr("Annuler")}
+                        </button>
+                      )}
                     </div>
                   </div>
                 ))}
@@ -2649,6 +2658,7 @@ export default function EspacePro() {
               compte={account}
               onEnregistre={(c) => setAccount(prev => prev ? { ...prev, latitude: c.latitude, longitude: c.longitude, repere: c.repere, photoFacade: c.photoFacade, positionAVerifier: c.positionAVerifier } : prev)}
             />
+            <ReglagesCreneaux key={account.id} proId={account.id} bouton={svc.btnPrimary} />
             {/* Essai gratuit — affiché ici pour ne pas surcharger la page */}
             {account.isTrial && account.subscriptionStatus === "active" && account.subscriptionValidUntil && (() => {
             const expiry = new Date(account.subscriptionValidUntil);
@@ -2834,8 +2844,8 @@ export default function EspacePro() {
                 ❌
               </div>
               <div>
-                <h3 className="text-base font-bold text-gray-900 dark:text-gray-100">{tr("Refuser la demande")}</h3>
-                <p className="text-xs text-gray-500 dark:text-gray-400">{tr("Indiquez une raison au patient (optionnel)")}</p>
+                <h3 className="text-base font-bold text-gray-900 dark:text-gray-100">{annuleAccepte ? tr("Annuler ce rendez-vous") : tr("Refuser la demande")}</h3>
+                <p className="text-xs text-gray-500 dark:text-gray-400">{tr("Indiquez une raison au client (optionnel)")}</p>
               </div>
             </div>
 
@@ -2852,14 +2862,14 @@ export default function EspacePro() {
                 onClick={() => { setRejectId(null); setRejectReason(""); }}
                 className="flex-1 min-h-[44px] px-4 py-2 bg-gray-100 dark:bg-gray-700 hover:bg-gray-200 dark:hover:bg-gray-600 text-gray-700 dark:text-gray-300 font-medium rounded-xl transition-colors"
               >
-                {tr("Annuler")}
+                {annuleAccepte ? tr("Retour") : tr("Annuler")}
               </button>
               <button
                 onClick={handleReject}
                 disabled={actionLoading === rejectId}
                 className="flex-1 min-h-[44px] px-4 py-2 bg-red-600 hover:bg-red-700 disabled:opacity-50 text-white font-semibold rounded-xl transition-colors"
               >
-                {actionLoading === rejectId ? tr("⏳ Envoi...") : tr("❌ Confirmer le refus")}
+                {actionLoading === rejectId ? tr("⏳ Envoi...") : annuleAccepte ? tr("❌ Confirmer l'annulation") : tr("❌ Confirmer le refus")}
               </button>
             </div>
           </div>
