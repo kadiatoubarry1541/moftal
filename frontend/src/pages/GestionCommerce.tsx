@@ -1,4 +1,5 @@
-﻿import { trHors, localeDate } from "../i18n/traduction";
+﻿import VenteMoftal, { estVenteMoftal } from "../components/VenteMoftal";
+import { trHors, localeDate } from "../i18n/traduction";
 import { envoyerRappel } from "../utils/rappelMessage";
 import { useTraduction } from "../i18n/traduction";
 import MediasArticle from "../components/MediasArticle";
@@ -721,6 +722,7 @@ export default function GestionCommerce() {
                 <div>
                   <div style={{ fontWeight: 700, fontSize: 14 }}>{s.client_nom || "Client"} {s.annulee && <span style={{ fontSize: 11, color: "#ef4444", fontWeight: 600 }}>{tr("· Annulée")}</span>}</div>
                   <div style={{ fontSize: 11, color: "#94a3b8" }}>{fmtDate(s.date_vente)} · {libelle(tr, s.type_paiement)}</div>
+                  {estVenteMoftal(s) && <VenteMoftal notes={s.notes} />}
                 </div>
                 <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
                   <div style={{ textAlign: "right" }}>
@@ -728,7 +730,7 @@ export default function GestionCommerce() {
                     {s.est_credit && !s.annulee && <div style={{ fontSize: 11, color: "#ef4444" }}>{tr("Crédit")}</div>}
                   </div>
                   <button onClick={() => printSaleReceipt(s)} title={tr("Imprimer le reçu")} style={{ padding: "6px 10px", background: COLOR_BG, color: COLOR, border: "none", borderRadius: 6, cursor: "pointer", fontSize: 12 }}>🖨️</button>
-                  {!s.annulee && (
+                  {!s.annulee && !estVenteMoftal(s) && (
                     <button onClick={() => cancelSale(s.id)} title={tr("Annuler la vente")} style={{ padding: "6px 10px", background: "#fee2e2", color: "#dc2626", border: "none", borderRadius: 6, cursor: "pointer", fontSize: 12 }}>{tr("Annuler")}</button>
                   )}
                 </div>

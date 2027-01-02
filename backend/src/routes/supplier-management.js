@@ -1,4 +1,5 @@
 import express from 'express';
+import { garderVenteMoftal, commandeDeLaFiche, VENTE_MOFTAL } from '../services/versGestion.js';
 import { suivreProduitsDansEchange } from '../services/syncEchange.js';
 import { authenticate } from '../middleware/auth.js';
 import { sequelize } from '../config/database.js';
@@ -129,10 +130,10 @@ router.post('/:tenantCode/orders', authenticate, verifyTenant, async (req, res) 
     res.json({ success: true });
   } catch (e) { res.status(500).json({ success: false, message: e.message }); }
 });
-router.patch('/:tenantCode/orders/:id/statut', authenticate, verifyTenant, async (req, res) => {
+router.patch('/:tenantCode/orders/:id/statut', authenticate, verifyTenant, garderVenteMoftal('supplier_orders'), async (req, res) => {
   try { await sequelize.query(`UPDATE supplier_orders SET statut=:statut WHERE id=:id AND tenant_code=:code`, { replacements: { statut: req.body.statut, id: req.params.id, code: req.params.tenantCode }, type: sequelize.QueryTypes.UPDATE }); res.json({ success: true }); } catch (e) { res.status(500).json({ success: false, message: e.message }); }
 });
-router.delete('/:tenantCode/orders/:id', authenticate, verifyTenant, async (req, res) => {
+router.delete('/:tenantCode/orders/:id', authenticate, verifyTenant, garderVenteMoftal('supplier_orders'), async (req, res) => {
   try { await sequelize.query(`DELETE FROM supplier_orders WHERE id=:id AND tenant_code=:code`, { replacements: { id: req.params.id, code: req.params.tenantCode }, type: sequelize.QueryTypes.DELETE }); res.json({ success: true }); } catch (e) { res.status(500).json({ success: false, message: e.message }); }
 });
 
@@ -157,7 +158,8 @@ router.delete('/:tenantCode/announcements/:id', authenticate, verifyTenant, asyn
 ajouterRoutesModifier(router, [authenticate, verifyTenant], {
   'products': { table: 'supplier_products', colonnes: ['nom', 'categorie', 'prix_gros', 'prix_detail', 'stock', 'unite'] },
   'clients': { table: 'supplier_clients', colonnes: ['nom', 'telephone', 'adresse', 'type_client'] },
-  'orders': { table: 'supplier_orders', colonnes: ['client_nom', 'client_id', 'montant_total', 'statut', 'date_commande', 'notes'] },
+  'orders': { table: 'supplier_orders', colonnes: ['client_nom', 'client_id', 'montant_total', 'statut', 'date_commande', 'notes'],
+    verifier: async ({ id, code }) => ((await commandeDeLaFiche('supplier_orders', id, code)) ? VENTE_MOFTAL : null) },
   'announcements': { table: 'supplier_announcements', colonnes: ['titre', 'contenu', 'type'] },
 });
 

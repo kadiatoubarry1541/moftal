@@ -20,6 +20,9 @@ export async function toutOuRien(sequelize, faire) {
   return resultat;
 }
 
+/** Hors de l'opération commune : création d'une table, qui ne doit pas disparaître si l'opération échoue. */
+export const horsOperation = (faire) => enCours.exit(faire);
+
 /** Fait `action` quand tout est enregistré (tout de suite s'il n'y a pas d'opération commune). */
 export function apresEnregistrement(action) {
   const store = enCours.getStore();

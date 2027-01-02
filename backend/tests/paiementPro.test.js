@@ -29,7 +29,7 @@ test('payer un établissement depuis son site', { skip: !process.env.TEST_DB && 
   app.use('/p', (await import('../src/routes/paiementPro.js')).default);
   const serveur = app.listen(0);
   const nettoyer = async () => {
-    for (const q of ["paiements_pro WHERE tenant_code LIKE 'TEST-PP-%'", "commerce_products WHERE tenant_code LIKE 'TEST-PP-%'", "resto_dishes WHERE tenant_code LIKE 'TEST-PP-%'", "resto_orders WHERE tenant_code LIKE 'TEST-PP-%'",
+    for (const q of ["paiements_pro WHERE tenant_code LIKE 'TEST-PP-%'", "commerce_products WHERE tenant_code LIKE 'TEST-PP-%'", "resto_dishes WHERE tenant_code LIKE 'TEST-PP-%'", "resto_orders WHERE tenant_code LIKE 'TEST-PP-%'", "gestion_liens WHERE tenant_code LIKE 'TEST-PP-%'", "commerce_sales WHERE tenant_code LIKE 'TEST-PP-%'", "supplier_orders WHERE tenant_code LIKE 'TEST-PP-%'", "supplier_products WHERE tenant_code LIKE 'TEST-PP-%'", "producer_orders WHERE tenant_code LIKE 'TEST-PP-%'", "producer_products WHERE tenant_code LIKE 'TEST-PP-%'", "retailer_sale_items WHERE tenant_code LIKE 'TEST-PP-%'", "retailer_sales WHERE tenant_code LIKE 'TEST-PP-%'", "retailer_products WHERE tenant_code LIKE 'TEST-PP-%'",
       "payments WHERE \"payerNumeroH\" LIKE 'TEST-PP-%'"]) await sequelize.query(`DELETE FROM ${q}`).catch(() => {});
     await Payment.destroy({ where: { payerNumeroH: 'TEST-PP-CLIENT' } });
     await Wallet.destroy({ where: { ownerNumeroH: 'TEST-PP-PRO' } });
@@ -99,6 +99,18 @@ test('payer un établissement depuis son site', { skip: !process.env.TEST_DB && 
   const s = await appel('CLI', { ...tel, montant: 20000, motif: 'Consultation' });
   assert.equal(await paiements.debloquerPaiement(await payer(s.id, 'TEST-PP-D')), true);
   assert.equal(await solde('CLI'), 20000);
+
+  // La vente s'écrit toute seule dans la gestion, et le pro ne peut pas l'annuler à la main
+  const ventes = () => sequelize.query("SELECT id, total, montant_recu, type_paiement, annulee, items FROM commerce_sales WHERE tenant_code = 'TEST-PP-COM' ORDER BY id", { type: sequelize.QueryTypes.SELECT });
+  const v1 = await ventes();
+  assert.deepEqual(v1.map((v) => [Number(v.total), Number(v.montant_recu), v.type_paiement]).sort((x, y) => x[0] - y[0]), [[50000, 50000, 'moftal_pay'], [100000, 100000, 'moftal_pay']]);
+  assert.equal(v1[0].items[0].product_id, riz.id);
+  app.use('/g', (await import('../src/routes/commerce-management.js')).default);
+  const gestion = async (chemin, method = 'GET') => { const r = await fetch(`http://127.0.0.1:${serveur.address().port}/g/TEST-PP-${chemin}`, { method }); return { statut: r.status, ...(await r.json()) }; };
+  moi = { numeroH: 'TEST-PP-PRO', role: 'user' };
+  assert.equal((await gestion(`COM/sales/${v1[0].id}`, 'DELETE')).statut, 409);
+  assert.equal((await gestion('COM/rapport')).totalRecettes, 150000);
+  moi = { numeroH: 'TEST-PP-CLIENT', role: 'user', prenom: 'Awa', nomFamille: 'Bah' };
 
   // Restaurant : la commande payée arrive en cuisine
   const m = await appel('RES', { ...tel, articles: [{ id: plat.id, quantite: 2 }] });
@@ -175,6 +187,56 @@ test('payer un établissement depuis son site', { skip: !process.env.TEST_DB && 
   assert.equal(await admin(c2.id, 'livree'), 409);
   assert.equal(await admin(c2.id, 'remboursee'), 200);
   assert.equal(await solde('COM'), 150000);
+  // La vente refusée est annulée dans la gestion ; celle annulée par Moftal aussi ; les autres restent
+  assert.equal((await ventes()).filter((v) => v.annulee).length, 2);
+
+  // Producteur, fournisseur, vendeur, restaurant : la fiche suit la commande jusqu'au bout
+  await sequelize.query("UPDATE resto_dishes SET disponible = true WHERE tenant_code = 'TEST-PP-RES'");
+  const metiers = { PRO: ['producer', 'producer_products', 'prix_unitaire', 'producer_orders', ['en_attente', 'pret', 'livre']], FOU: ['supplier', 'supplier_products', 'prix_detail', 'supplier_orders', ['en_attente', 'en_cours', 'livree']], VEN: ['vendor', 'retailer_products', 'prix_vente', 'retailer_sales', [undefined, undefined, undefined]], RES: ['restaurant', null, null, 'resto_orders', ['nouvelle', 'pret', 'servi']] };
+  for (const [c, [type, table, prix, fiches, [avantF, preteF, finF]]] of Object.entries(metiers)) {
+    let article = plat.id;
+    if (table) {
+      comptes[c] = await Compte.create({ type, name: `Test ${c}`, ownerNumeroH: 'TEST-PP-PRO', status: 'approved', isActive: true, tenant_code: `TEST-PP-${c}`, planType: 'full', subscriptionStatus: 'active', subscriptionValidUntil: new Date(Date.now() + 864e5) });
+      await sequelize.query("INSERT INTO management_tenants (tenant_code, type, name, owner_numero_h, is_active) VALUES (:c, :type, :c, 'TEST-PP-PRO', true)", { replacements: { c: `TEST-PP-${c}`, type } });
+      [[{ id: article }]] = await sequelize.query(`INSERT INTO ${table} (tenant_code, nom, ${prix}, stock, is_active) VALUES (:c, 'Mil', 20000, 9, true) RETURNING id`, { replacements: { c: `TEST-PP-${c}` } });
+    }
+    const derniere = async () => (await sequelize.query(`SELECT * FROM ${fiches} WHERE tenant_code = :c ORDER BY id DESC LIMIT 1`, { replacements: { c: `TEST-PP-${c}` }, type: sequelize.QueryTypes.SELECT }))[0];
+    const restant = async () => table && Number((await sequelize.query(`SELECT stock FROM ${table} WHERE id = :article`, { replacements: { article }, type: sequelize.QueryTypes.SELECT }))[0].stock);
+    moi = client;
+    const o = await appel(c, { ...tel, articles: [{ id: article, quantite: 2 }], mode: 'livraison', adresse: 'Dixinn' });
+    assert.equal(o.fraisLivraison, 10000);
+    assert.equal(await paiements.debloquerPaiement(await payer(o.id, `TEST-PP-${c}1`)), true);
+    const f = await derniere();
+    assert.equal(Number(f.montant_total ?? f.total), o.montant - 10000); // la livraison reste à Moftal
+    assert.equal(f.statut, avantF);
+    if (table) assert.equal(await restant(), 7);
+    moi = pro; assert.equal((await appel(`${c}/recus/${o.id}/prete`, {})).statut, 200);
+    assert.equal((await derniere()).statut, preteF);
+    assert.equal(await admin(o.id, 'recuperee'), 200);
+    assert.equal((await derniere()).statut, finF);
+    if (table) assert.equal(await restant(), 7); // jamais sorti deux fois
+    moi = client;
+    const o2 = await appel(c, { ...tel, articles: [{ id: article, quantite: 1 }] });
+    assert.equal(await paiements.debloquerPaiement(await payer(o2.id, `TEST-PP-${c}2`)), true);
+    const f2 = await derniere();
+    assert.equal(await admin(o2.id, 'annuler', { raison: 'x' }), 200);
+    if (table) assert.equal(await restant(), 7);
+    if (fiches === 'retailer_sales') assert.equal((await derniere()).id, f.id); else assert.match((await derniere()).statut, /^annule/);
+    assert.notEqual(f2.id, f.id);
+  }
+
+  // « Prêt » dit depuis la gestion du producteur prévient aussi Moftal ; « livré » à la main est refusé
+  app.use('/gp', (await import('../src/routes/producer-management.js')).default);
+  moi = client;
+  const [[mil]] = await sequelize.query("SELECT id FROM producer_products WHERE tenant_code = 'TEST-PP-PRO'");
+  const o3 = await appel('PRO', { ...tel, articles: [{ id: mil.id, quantite: 1 }] });
+  await paiements.debloquerPaiement(await payer(o3.id, 'TEST-PP-PRO3'));
+  moi = pro;
+  const [[f3]] = await sequelize.query("SELECT id FROM producer_orders WHERE tenant_code = 'TEST-PP-PRO' ORDER BY id DESC LIMIT 1");
+  const dire = async (statut) => (await fetch(`http://127.0.0.1:${serveur.address().port}/gp/TEST-PP-PRO/orders/${f3.id}`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ statut }) })).status;
+  assert.deepEqual([await dire('livre'), await dire('en_production'), await dire('pret'), await dire('annule')], [409, 200, 200, 409]);
+  const [[s3]] = await sequelize.query('SELECT statut FROM paiements_pro WHERE id = :id', { replacements: { id: o3.id } });
+  assert.equal(s3.statut, 'prete');
 
   // 5 essais de code, puis même le bon est refusé
   const l2 = await preparer({ articles: [{ id: riz.id, quantite: 1 }] }, 'TEST-PP-G');
