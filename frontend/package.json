@@ -28,7 +28,7 @@
     "socket.io-client": "^4.8.4"
   },
   "devDependencies": {
-    "@csstools/postcss-cascade-layers": "^5.0.2",
+    "@csstools/postcss-cascade-layers": "^6.0.2",
     "@csstools/postcss-is-pseudo-class": "^6.0.3",
     "@csstools/postcss-oklab-function": "^4.0.12",
     "@eslint/js": "^9.33.0",
