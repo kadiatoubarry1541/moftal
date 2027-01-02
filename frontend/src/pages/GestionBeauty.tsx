@@ -1,4 +1,4 @@
-﻿import { trHors } from "../i18n/traduction";
+﻿import { trHors, localeDate } from "../i18n/traduction";
 import { useState, useEffect } from "react";
 import { useTraduction } from "../i18n/traduction";
 import AccesRefuseGestion from "../components/AccesRefuseGestion";
@@ -30,7 +30,7 @@ const BASE = (code: string) => `/api/beauty-mgmt/${code}`;
 const auth = () => ({ Authorization: `Bearer ${localStorage.getItem("token")}`, "Content-Type": "application/json" });
 
 type Tab = "dashboard" | "services" | "bookings" | "staff" | "clients" | "announcements" | "settings";
-function fmtDate(d: string) { return d ? new Date(d).toLocaleDateString("fr-FR") : "—"; }
+function fmtDate(d: string) { return d ? new Date(d).toLocaleDateString(localeDate()) : "—"; }
 function fmtMoney(n: number) { return (Number(n) || 0).toLocaleString("fr-FR") + " GNF"; }
 
 const COLOR     = "#db2777";
@@ -203,7 +203,7 @@ export default function GestionBeauty() {
   if (error) return <AccesRefuseGestion message={error} couleur={COLOR} emoji="💈" />;
 
   const TABS: { id: Tab; label: string; emoji: string }[] = [
-    { id: "dashboard",     label: "Dashboard",   emoji: "📊" },
+    { id: "dashboard",     label: "Tableau de bord",   emoji: "📊" },
     { id: "services",      label: "Services",    emoji: "✂️" },
     { id: "bookings",      label: "Rendez-vous", emoji: "📅" },
     { id: "staff",         label: "Personnel",   emoji: "👩‍🦱" },
@@ -219,7 +219,7 @@ export default function GestionBeauty() {
     <div style={{ maxWidth: 1100, margin: "0 auto", padding: "16px", fontFamily: "system-ui,sans-serif" }}>
       <DynamicAppManifest
         name={tenant?.name || "Gestion"}
-        description={`Gestion beauté — ${tenant?.name || ""}`}
+        description={trHors("Gestion beauté — {a}", { a: tenant?.name || "" })}
         startUrl={`/gestion-beauty/${tenantCode}`}
         themeColor={COLOR}
       />

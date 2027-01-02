@@ -1370,7 +1370,7 @@ router.post('/chat', authenticate, async function(req, res) {
             success: false,
             code: 'MESSAGE_TROP_LONG',
             message: 'Sans abonnement, vos questions sont limitées à 700 caractères. Abonnez-vous pour un accès illimité.',
-            lienPaiement: '/ia-education'
+            lienPaiement: '/professeur-ia'
           });
         }
 
@@ -1385,7 +1385,7 @@ router.post('/chat', authenticate, async function(req, res) {
             success: false,
             code: 'QUOTA_GRATUIT_ATTEINT',
             message: 'Vous avez utilisé vos 3 questions gratuites aujourd\'hui. Revenez demain ou abonnez-vous pour un accès illimité.',
-            lienPaiement: '/ia-education'
+            lienPaiement: '/professeur-ia'
           });
         }
       }

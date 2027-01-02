@@ -6,7 +6,7 @@ import ErreurChargement from '../components/ErreurChargement';
 import { ActivityIcon } from '../components/ActivityIconBadge';
 import { getSessionUser, isAdmin, type UserData } from '../utils/auth';
 import { ACTIVITY_ICONS, isActivityBlocked } from '../utils/activityIcons';
-import { useTraduction } from '../i18n/traduction';
+import { useTraduction, trHors } from '../i18n/traduction';
 import BoutonRetour from '../components/BoutonRetour';
 
 const API = config.API_BASE_URL || 'http://localhost:5002/api';
@@ -180,9 +180,9 @@ export default function Activite({ embedded = false }: { embedded?: boolean } = 
             <input maxLength={300} value={form.description} onChange={e => setForm({ ...form, description: e.target.value })}
               placeholder={tr('À quoi il sert (facultatif)')} aria-label={tr('À quoi il sert (facultatif)')} className={champ} />
             <select value={metierChoisi} onChange={e => setForm({ ...form, metier: e.target.value })} aria-label={tr('Métier concerné')} className={champ}>
-              {metiersPossibles.map(m => <option key={m} value={m}>{m}</option>)}
+              {metiersPossibles.map(m => <option key={m} value={m}>{tr(m)}</option>)}
             </select>
-            {message && <p role="alert" className="text-sm text-red-700">{message}</p>}
+            {message && <p role="alert" className="text-sm text-red-700">{trHors(message)}</p>}
             <button type="submit" disabled={envoi} className="w-full py-2 bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold rounded-lg disabled:opacity-50">
               {envoi ? tr('Chargement...') : tr('Partager un outil')}
             </button>

@@ -1,4 +1,4 @@
-﻿import { trHors } from "../i18n/traduction";
+﻿import { trHors, localeDate } from "../i18n/traduction";
 import { useState, useEffect } from "react";
 import { useTraduction } from "../i18n/traduction";
 import AccesRefuseGestion from "../components/AccesRefuseGestion";
@@ -29,7 +29,7 @@ const BASE = (code: string) => `/api/artisan-mgmt/${code}`;
 const auth = () => ({ Authorization: `Bearer ${localStorage.getItem("token")}`, "Content-Type": "application/json" });
 
 type Tab = "dashboard" | "interventions" | "services" | "clients" | "announcements" | "settings";
-function fmtDate(d: string) { return d ? new Date(d).toLocaleDateString("fr-FR") : "—"; }
+function fmtDate(d: string) { return d ? new Date(d).toLocaleDateString(localeDate()) : "—"; }
 function fmtMoney(n: number) { return (Number(n) || 0).toLocaleString("fr-FR") + " GNF"; }
 
 const COLOR     = "#d97706";
@@ -211,7 +211,7 @@ export default function GestionArtisan() {
   if (error) return <AccesRefuseGestion message={error} couleur={COLOR} emoji="🔧" />;
 
   const TABS: { id: Tab; label: string; emoji: string }[] = [
-    { id: "dashboard",     label: "Dashboard",      emoji: "📊" },
+    { id: "dashboard",     label: "Tableau de bord",      emoji: "📊" },
     { id: "interventions", label: "Interventions",  emoji: "🔧" },
     { id: "services",      label: "Services",       emoji: "⚙️" },
     { id: "clients",       label: "Clients",        emoji: "👤" },
@@ -226,7 +226,7 @@ export default function GestionArtisan() {
     <div style={{ maxWidth: 1100, margin: "0 auto", padding: "16px", fontFamily: "system-ui,sans-serif" }}>
       <DynamicAppManifest
         name={tenant?.name || "Gestion"}
-        description={`Gestion artisan — ${tenant?.name || ""}`}
+        description={trHors("Gestion artisan — {a}", { a: tenant?.name || "" })}
         startUrl={`/gestion-artisan/${tenantCode}`}
         themeColor={COLOR}
       />

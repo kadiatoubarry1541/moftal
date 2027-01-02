@@ -1,4 +1,5 @@
-import { trHors } from "../i18n/traduction";
+import { trHors, localeDate } from "../i18n/traduction";
+import AvisVerifies from "./AvisVerifies";
 import MediasPublics from "./MediasPublics";
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
@@ -6,10 +7,12 @@ import { config } from "../config/api";
 import ProPublicationsWidget from "./ProPublicationsWidget";
 import LogoEtablissement from "./LogoEtablissement";
 import EcrireAuSite from "./EcrireAuSite";
+import { PayerCommande } from "./PayerEtablissement";
 import { CouverturePhotoSite, GalerieVitrine } from "./PhotosVitrine";
 import { usePhotosSite } from "../utils/photosSite";
 import { getPhotoUrl } from "../utils/auth";
 import { useTraduction } from "../i18n/traduction";
+import { useEnteteEtablissement } from "../utils/entetePage";
 import type { AnnonceVitrine, ArticleVitrine, DonneesVitrine, EtablissementPublic } from "../types/vitrine";
 import BoutonRetour from "./BoutonRetour";
 
@@ -46,6 +49,7 @@ export default function VitrineSimple({ tenantCode, modele: m }: { tenantCode: s
   const navigate = useNavigate();
   const { tr } = useTraduction();
   const [pro, setPro] = useState<EtablissementPublic | null>(null);
+  useEnteteEtablissement(pro?.name, pro?.description);
   const [data, setData] = useState<DonneesVitrine<{ products: ArticleVitrine[]; services: ArticleVitrine[]; works: ArticleVitrine[]; announcements: AnnonceVitrine[] }> | null>(null);
   const [chargement, setChargement] = useState(true);
   const [erreur, setErreur] = useState<string | null>(null);
@@ -106,7 +110,7 @@ export default function VitrineSimple({ tenantCode, modele: m }: { tenantCode: s
         @keyframes fadeUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
         .vs-carte{transition:transform .2s, box-shadow .2s} .vs-carte:hover{transform:translateY(-3px);box-shadow:0 12px 28px rgba(15,23,42,.10)}
         .vs-desc{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
-        @media(max-width:640px){.vs-titre{font-size:26px !important}.vs-chiffres{grid-template-columns:repeat(3,1fr) !important}.vs-nom-barre{max-width:150px}}
+        @media(max-width:640px){.vs-titre{font-size:26px !important}.vs-nom-barre{max-width:150px}}
       `}</style>
 
       {/* BARRE DU HAUT */}
@@ -158,9 +162,9 @@ export default function VitrineSimple({ tenantCode, modele: m }: { tenantCode: s
 
       {/* CHIFFRES */}
       <section style={{ padding: "0 16px" }}>
-        <div className="vs-chiffres" style={{ maxWidth: 900, margin: "0 auto", display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 12 }}>
-          {m.chiffres(data?.stats || {}, articles, categories).map(c => (
-            <div key={c.libelle} style={{ background: "white", borderRadius: 14, padding: "16px 10px", textAlign: "center", border: "1px solid #f1f5f9", boxShadow: "0 4px 16px rgba(15,23,42,.06)" }}>
+        <div className="vs-chiffres" style={{ maxWidth: 900, margin: "0 auto", display: "flex", flexWrap: "wrap", justifyContent: "center", gap: 12 }}>
+          {m.chiffres(data?.stats || {}, articles, categories).filter(c => String(c.valeur) !== "0").map(c => (
+            <div key={c.libelle} style={{ flex: "1 1 90px", maxWidth: 280, boxSizing: "border-box", background: "white", borderRadius: 14, padding: "16px 10px", textAlign: "center", border: "1px solid #f1f5f9", boxShadow: "0 4px 16px rgba(15,23,42,.06)" }}>
               <div style={{ fontSize: 26 }}>{c.icone}</div>
               <div style={{ fontSize: 22, fontWeight: 800, color: m.couleur, margin: "4px 0 2px" }}>{c.valeur}</div>
               <div style={{ fontSize: 12, color: "#64748b", fontWeight: 600 }}>{tr(c.libelle)}</div>
@@ -215,11 +219,15 @@ export default function VitrineSimple({ tenantCode, modele: m }: { tenantCode: s
                           {prix > 0 && <div style={{ fontWeight: 800, fontSize: 17, color: m.couleur }}>{fmtMoney(prix)}{a.unite ? <span style={{ fontSize: 12, color: "#94a3b8", fontWeight: 600 }}> / {a.unite}</span> : null}</div>}
                           {+a.prix_gros > 0 && <div style={{ fontSize: 12, color: "#64748b" }}>{tr("Gros : {prix}", { prix: fmtMoney(+a.prix_gros) })}</div>}
                         </div>
+                        <PayerCommande tenantCode={tenantCode} nomEtablissement={pro.name} couleur={m.couleur} total={prix} nomArticle={nom}
+                          articles={[{ id: a.id, quantite: 1 }]}
+                          style={{ background: m.couleur, color: "white", border: "none", borderRadius: 10, padding: "8px 12px", fontWeight: 700, fontSize: 13, cursor: "pointer" }}>
                         <EcrireAuSite tenantCode={tenantCode} nomEtablissement={pro.name} couleur={m.couleur} objet={m.objetDemande}
                           messageInitial={tr("Bonjour, je suis intéressé(e) par : {article}.", { article: `${nom}${prix > 0 ? ` (${fmtMoney(prix)})` : ""}` })}
                           style={{ background: `${m.couleur}14`, color: m.couleurFoncee, border: "none", borderRadius: 10, padding: "8px 12px", fontWeight: 700, fontSize: 13, cursor: "pointer" }}>
                           {tr(m.boutonArticle)}
                         </EcrireAuSite>
+                        </PayerCommande>
                       </div>
                     </div>
                   </div>
@@ -243,7 +251,7 @@ export default function VitrineSimple({ tenantCode, modele: m }: { tenantCode: s
                 <div key={i} style={{ background: "white", border: "1px solid #e2e8f0", borderInlineStart: `4px solid ${m.couleur}`, borderRadius: 12, padding: "14px 18px" }}>
                   <div style={{ fontWeight: 700, fontSize: 15 }}>{a.titre}</div>
                   {a.contenu && <div style={{ fontSize: 14, color: "#475569", marginTop: 4, lineHeight: 1.5 }}>{a.contenu}</div>}
-                  {a.created_at && <div style={{ fontSize: 11, color: "#94a3b8", marginTop: 6 }}>{new Date(a.created_at).toLocaleDateString("fr-FR")}</div>}
+                  {a.created_at && <div style={{ fontSize: 11, color: "#94a3b8", marginTop: 6 }}>{new Date(a.created_at).toLocaleDateString(localeDate())}</div>}
                 </div>
               ))}
             </div>
@@ -260,13 +268,13 @@ export default function VitrineSimple({ tenantCode, modele: m }: { tenantCode: s
               { icone: "📞", libelle: "Téléphone", valeur: pro.phone, lien: pro.phone && `tel:${pro.phone}` },
               { icone: "✉️", libelle: "E-mail", valeur: pro.email, lien: pro.email && `mailto:${pro.email}` },
               { icone: "📍", libelle: "Adresse", valeur: pro.address || pro.city },
-            ].filter(c => c.valeur).map(c => (
-              <a key={c.libelle} href={c.lien || undefined} style={{ display: "block", padding: "20px 14px", border: "1px solid #e2e8f0", borderRadius: 14, background: "#f8fafc", color: "#0f172a", textDecoration: "none" }}>
+            ].filter(c => c.valeur).map(c => { const Carte = c.lien ? "a" : "div"; return (
+              <Carte key={c.libelle} {...(c.lien ? { href: c.lien } : {})} style={{ display: "block", padding: "20px 14px", border: "1px solid #e2e8f0", borderRadius: 14, background: "#f8fafc", color: "#0f172a", textDecoration: "none" }}>
                 <div style={{ fontSize: 30, marginBottom: 6 }}>{c.icone}</div>
                 <div style={{ fontSize: 11, fontWeight: 700, color: "#94a3b8", textTransform: "uppercase", letterSpacing: ".06em" }}>{tr(c.libelle)}</div>
                 <div style={{ fontSize: 14, fontWeight: 600, marginTop: 4, wordBreak: "break-word" }}>{c.valeur}</div>
-              </a>
-            ))}
+              </Carte>
+            ); })}
           </div>
           <EcrireAuSite tenantCode={tenantCode} nomEtablissement={pro.name} couleur={m.couleur} objet={m.objetDemande} style={{ ...boutonPlein, padding: "14px 36px" }}>
             {tr(m.boutonContact)}
@@ -275,6 +283,8 @@ export default function VitrineSimple({ tenantCode, modele: m }: { tenantCode: s
       </section>
 
       <ProPublicationsWidget tenantCode={tenantCode} accentColor={m.couleur} accentDark={m.couleurFoncee} />
+
+      <AvisVerifies tenantCode={tenantCode} />
 
       <footer style={{ background: "#f8fafc", borderTop: "1px solid #e2e8f0", color: "#64748b", padding: "28px 16px", textAlign: "center" }}>
         <div style={{ fontWeight: 700, fontSize: 15, color: "#0f172a", marginBottom: 4 }}>{pro.name}</div>

@@ -49,6 +49,9 @@ import stateMessagesRoutes from './routes/stateMessages.js';
 import stateProductsRoutes from './routes/stateProducts.js';
 import userStoriesRoutes from './routes/userStories.js';
 import professionalRoutes from './routes/professionals.js';
+import liensRoutes from './routes/liens.js';
+import paiementProRoutes from './routes/paiementPro.js';
+import annoncesProRoutes from './routes/annoncesPro.js';
 import invitationsProRoutes from './routes/invitationsPro.js';
 import proVitrineRoutes from './routes/pro-vitrine.js';
 import proMembersRoutes from './routes/pro-members.js';
@@ -83,6 +86,7 @@ import transportMgmtRoutes  from './routes/transport-management.js';
 import imamNetworkRoutes from './routes/imam-network.js';
 import proNetworkRoutes from './routes/professional-network.js';
 import appointmentRoutes from './routes/appointments.js';
+import avisRoutes from './routes/avis.js';
 import itineraireRoutes from './routes/itineraire.js';
 import geoRoutes from './routes/geo.js';
 import notificationRoutes from './routes/notifications.js';
@@ -105,6 +109,7 @@ import sitemapRoutes from './routes/sitemap.js';
 import messageClientRoutes from './routes/messageClient.js';
 import { suivreErreursSql } from './utils/causeErreurSql.js';
 import { gestionStricte } from './middleware/gestionStricte.js';
+import { FORMULAIRES_PUBLICS, limiteParEtablissement, limiteTotale } from './middleware/limiteFormulaires.js';
 import { idempotence } from './middleware/idempotence.js';
 import { echecsSynchro } from './middleware/echecsSynchro.js';
 import quotasRoutes from './routes/quotas.js';
@@ -348,7 +353,11 @@ const limiter = rateLimit({
   validate: validationLimite,
   // Les logos des listes ont leur propre limite (routes/professionals.js)
   skip: (req) => /^\/api\/professionals\/logo(-gestion)?\//.test(req.originalUrl),
-  max: isDev ? 10000 : 500, // en dev: illimité pour tests, en prod: 500 par 15min
+  // Un membre actif ouvre des dizaines de listes ; un visiteur partage souvent son
+  // adresse avec beaucoup d'autres personnes (même opérateur mobile). À 500, tout le
+  // site se vidait après un moment d'utilisation normale. Les limites de connexion
+  // et d'envoi, plus strictes, restent dans leurs propres routes.
+  max: (req) => (isDev ? 10000 : cleLimite(req).startsWith('membre:') ? 3000 : 1500),
   standardHeaders: true,
   legacyHeaders: false,
   message: {
@@ -483,6 +492,8 @@ const limiteurCompte = rateLimit({
 app.post('/api/auth/login', limiteurConnexion, limiteurCompte);
 // Anti-robot (Cloudflare Turnstile) : création de compte et code « mot de passe oublié »
 app.post(['/api/auth/register', '/api/auth/register-quick', '/api/auth/forgot-password/verify'], verifierAntiRobot);
+// Formulaires sans compte (demandes, commandes, avis) : limités contre les robots
+app.post(FORMULAIRES_PUBLICS, limiteTotale, limiteParEtablissement);
 app.use('/api/auth', authRoutes);
 // Badges : gérés depuis l'espace admin (/api/admin/badges), réservés aux admins
 app.use('/api/admin/badges', badgeRoutes);
@@ -525,6 +536,7 @@ app.use('/api/state-messages', stateMessagesRoutes);
 app.use('/api/state-products', stateProductsRoutes);
 app.use('/api/user-stories', userStoriesRoutes);
 app.use('/api/professionals', professionalRoutes);
+app.use('/api/liens', liensRoutes); // liens officiels et QR code des établissements
 app.use('/api/invitations-pro', invitationsProRoutes);
 app.use('/api/pro-vitrine',   proVitrineRoutes);
 app.use('/api/pro-members',   proMembersRoutes);
@@ -560,6 +572,7 @@ app.use('/api/transport-mgmt',   transportMgmtRoutes);
 app.use('/api/imam-network',     imamNetworkRoutes);
 app.use('/api/pro-network',   proNetworkRoutes);
 app.use('/api/appointments', appointmentRoutes);
+app.use('/api/avis', avisRoutes); // avis vérifiés (après un vrai rendez-vous ou achat)
 app.use('/api/itineraire', itineraireRoutes);
 app.use('/api/geo', geoRoutes);
 app.use('/api/notifications', notificationRoutes);
@@ -581,6 +594,8 @@ app.use('/api/location-children', locationChildrenRoutes);
 app.use('/api/withdrawal-requests', withdrawalRequestsRoutes);
 app.use('/api/djomy', djomyPaymentRoutes);
 app.use('/api/moftal-pay', moftalPayRoutes);
+app.use('/api/annonces-pro', annoncesProRoutes); // annonces de Moftal aux professionnels
+app.use('/api/paiement-pro', paiementProRoutes); // payer un établissement depuis son site
 app.use('/api/racines', racinesRoutes);
 app.use('/api/zakat', zakatRoutes);
 app.use('/api/reseaux-admin', reseauxAdminRoutes);

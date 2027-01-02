@@ -1,4 +1,4 @@
-import { trHors } from "../i18n/traduction";
+import { trHors, localeDate } from "../i18n/traduction";
 import { useTraduction } from "../i18n/traduction";
 import BoutonRetour from '../components/BoutonRetour';
 import { useState, useEffect } from 'react';
@@ -715,7 +715,7 @@ export default function MesCours() {
                 <h3 className="font-semibold text-gray-900 mb-2 text-center">{cert.title}</h3>
                 <p className="text-gray-700 text-sm mb-4 text-center">{cert.description}</p>
                 <div className="text-center text-sm text-gray-600">
-                  <p>{tr("Obtenu le")}{" "}{new Date(cert.receivedDate).toLocaleDateString('fr-FR')}</p>
+                  <p>{tr("Obtenu le")}{" "}{new Date(cert.receivedDate).toLocaleDateString(localeDate())}</p>
                   <p className="mt-2">{tr("Par")}{" "}{cert.issuedBy}</p>
                 </div>
                 <button

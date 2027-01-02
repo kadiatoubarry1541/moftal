@@ -1,4 +1,4 @@
-﻿import { trHors } from "../i18n/traduction";
+﻿import { trHors, localeDate } from "../i18n/traduction";
 import { Fragment, useState, useEffect, useCallback } from "react";
 import { useTraduction } from "../i18n/traduction";
 import AccesRefuseGestion from "../components/AccesRefuseGestion";
@@ -60,7 +60,7 @@ const ROLE_COLORS: Record<string, { bg: string; color: string }> = {
   "Autre":        { bg: "#f1f5f9", color: "#475569" },
 };
 
-function fmtDate(d: string) { return d ? new Date(d).toLocaleDateString("fr-FR") : "—"; }
+function fmtDate(d: string) { return d ? new Date(d).toLocaleDateString(localeDate()) : "—"; }
 function fmtMoney(n: Montant) { return (Number(n) || 0).toLocaleString("fr-FR") + " GNF"; }
 function downloadCsv(filename: string, rows: (string | number)[][]) {
   const csv = rows.map(r => r.map(c => `"${String(c ?? "").replace(/"/g, '""')}"`).join(";")).join("\n");
@@ -290,7 +290,7 @@ export default function GestionClinique() {
     if (!file) return;
     normaliserLogo(file)
       .then(logo => setSettingsForm((f) => ({ ...f, logo_url: logo })))
-      .catch(err => alert(err.message));
+      .catch(err => alert(trHors(err.message)));
   };
 
   const handleSettingsSave = async () => {
@@ -582,7 +582,7 @@ export default function GestionClinique() {
         {/* Application installable : icône + nom de la clinique, accès direct à cet espace */}
         <DynamicAppManifest
           name={tenant.name}
-          description={`Gestion clinique — ${tenant.name}`}
+          description={trHors("Gestion clinique — {a}", { a: tenant.name })}
           iconUrl={settingsForm.logo_url || tenant.logo_url}
           startUrl={`/gestion-clinique/${tenantCode}`}
           themeColor={TEAL}
@@ -602,7 +602,7 @@ export default function GestionClinique() {
             )}
             <div style={{ minWidth: 0 }}>
               <h1 className="clinic-header-title" style={{ margin: 0, fontSize: 17, fontWeight: 700, color: "#0f172a", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{tr(currentNav.label)}</h1>
-              <p className="clinic-header-sub" style={{ margin: 0, marginTop: 2, fontSize: 12, color: "#94a3b8" }}>{tenant.name} · {new Date().toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" })}</p>
+              <p className="clinic-header-sub" style={{ margin: 0, marginTop: 2, fontSize: 12, color: "#94a3b8" }}>{tenant.name} · {new Date().toLocaleDateString(localeDate(), { weekday: "long", day: "numeric", month: "long" })}</p>
             </div>
           </div>
           <div className="clinic-header-actions" style={{ display: "flex", alignItems: "center", gap: 8, flexShrink: 0 }}>
@@ -654,7 +654,7 @@ export default function GestionClinique() {
                   const d = await get("/patients");
                   const list = d.success ? d.patients : [];
                   downloadCsv(`rapport_${tenant?.name || "clinique"}_${new Date().toISOString().slice(0,10)}.csv`, [
-                    ["Rapport", tenant?.name, new Date().toLocaleDateString("fr-FR")],
+                    ["Rapport", tenant?.name, new Date().toLocaleDateString(localeDate())],
                     [],
                     ["Statistiques"],
                     ["Patients", stats?.patients ?? 0], ["Personnel actif", stats?.staff ?? 0],
@@ -710,7 +710,7 @@ export default function GestionClinique() {
               )}
 
               {/* Stats grid - row 1 */}
-              <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 14 }}>
+              <div className="clinic-chiffres" style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 14 }}>
                 {[
                   { label: "Patients total",     val: stats?.patients ?? "—",           color: TEAL,      bg: "#f0fdfa", icon: "M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" },
                   { label: "Patients aujourd'hui",val: stats?.patientsToday ?? "—",      color: "#0369a1", bg: "#eff6ff", icon: "M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z" },
@@ -729,7 +729,7 @@ export default function GestionClinique() {
               </div>
 
               {/* Stats grid - row 2 */}
-              <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 14 }}>
+              <div className="clinic-chiffres" style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 14 }}>
                 {[
                   { label: "RDV aujourd'hui",   val: stats?.appointmentsToday ?? "—",  color: "#d97706", bg: "#fffbeb", icon: "M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" },
                   { label: "RDV en attente",    val: stats?.appointmentsPending ?? "—",color: "#6366f1", bg: "#eef2ff", icon: "M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" },
@@ -1184,9 +1184,9 @@ export default function GestionClinique() {
                         <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: 8, flexWrap: "wrap" }}>
                           <div>
                             <div style={{ fontWeight: 700, color: "#0f172a", fontSize: 15 }}>{a.p_prenom} {a.p_nom} {a.bed_numero && <span style={{ fontWeight: 500, color: "#64748b", fontSize: 12 }}>{tr("· Chambre/Lit")}{" "}{a.bed_numero}</span>}</div>
-                            <div style={{ fontSize: 12, color: "#64748b", marginTop: 2 }}>{tr("Admis le")}{" "}{new Date(a.date_admission).toLocaleString("fr-FR")} {a.s_nom ? `· Dr. ${a.s_nom}` : ""}</div>
+                            <div style={{ fontSize: 12, color: "#64748b", marginTop: 2 }}>{tr("Admis le")}{" "}{new Date(a.date_admission).toLocaleString(localeDate())} {a.s_nom ? `· Dr. ${a.s_nom}` : ""}</div>
                             {a.motif_admission && <p style={{ fontSize: 13, color: "#475569", marginTop: 6 }}>{a.motif_admission}</p>}
-                            {a.date_sortie && <div style={{ fontSize: 12, color: "#94a3b8", marginTop: 4 }}>{tr("Sorti le")}{" "}{new Date(a.date_sortie).toLocaleString("fr-FR")}</div>}
+                            {a.date_sortie && <div style={{ fontSize: 12, color: "#94a3b8", marginTop: 4 }}>{tr("Sorti le")}{" "}{new Date(a.date_sortie).toLocaleString(localeDate())}</div>}
                           </div>
                           {enCours ? (
                             <button onClick={async () => {
@@ -1255,7 +1255,7 @@ export default function GestionClinique() {
                       <div>
                         <div style={{ color: "#f59e0b", fontSize: 15, marginBottom: 4 }}>{"★".repeat(r.note)}{"☆".repeat(5 - r.note)}</div>
                         <div style={{ fontWeight: 700, color: "#0f172a", fontSize: 14 }}>{r.nom_patient || "Patient anonyme"}</div>
-                        <div style={{ fontSize: 11, color: "#94a3b8" }}>{new Date(r.created_at).toLocaleDateString("fr-FR")}</div>
+                        <div style={{ fontSize: 11, color: "#94a3b8" }}>{new Date(r.created_at).toLocaleDateString(localeDate())}</div>
                         {r.commentaire && <p style={{ fontSize: 13, color: "#475569", marginTop: 8 }}>{r.commentaire}</p>}
                       </div>
                       <div style={{ display: "flex", gap: 6, flexShrink: 0 }}>
@@ -1275,7 +1275,7 @@ export default function GestionClinique() {
           {/* ── PAIEMENTS ── */}
           {section === "payments" && (
             <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
-              <div style={{ display: "grid", gridTemplateColumns: "repeat(3,1fr)", gap: 12 }}>
+              <div className="clinic-chiffres" style={{ display: "grid", gridTemplateColumns: "repeat(3,1fr)", gap: 12 }}>
                 {[
                   { label: "Total encaissé",  val: fmtMoney(payments.reduce((s, p) => s + +p.montant, 0)),  color: TEAL,      bg: "#f0fdfa" },
                   { label: "Ce mois",         val: fmtMoney(payments.filter(p => { const d = new Date(p.date_paiement), m = new Date(); return d.getMonth() === m.getMonth() && d.getFullYear() === m.getFullYear(); }).reduce((s, p) => s + +p.montant, 0)), color: "#0369a1", bg: "#eff6ff" },
@@ -1334,7 +1334,7 @@ export default function GestionClinique() {
           {/* ── FACTURES ── */}
           {section === "factures" && (
             <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
-              <div style={{ display: "grid", gridTemplateColumns: "repeat(3,1fr)", gap: 12 }}>
+              <div className="clinic-chiffres" style={{ display: "grid", gridTemplateColumns: "repeat(3,1fr)", gap: 12 }}>
                 {[
                   { label: "Total facturé",    val: fmtMoney(invoices.reduce((s, f) => s + +f.total, 0)),                         color: TEAL,      bg: "#f0fdfa" },
                   { label: "Payées",           val: invoices.filter(f => f.statut === "paye").length,                             color: "#1a8f1a", bg: "#f0fdf0" },
@@ -1439,7 +1439,7 @@ export default function GestionClinique() {
             <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
 
               {/* Stats pharmacie */}
-              <div style={{ display: "grid", gridTemplateColumns: "repeat(5,1fr)", gap: 12 }}>
+              <div className="clinic-chiffres" style={{ display: "grid", gridTemplateColumns: "repeat(5,1fr)", gap: 12 }}>
                 {[
                   { label: "Ordonnances en attente", val: pharmacyStats?.pending ?? "—",       color: "#d97706", bg: "#fffbeb", urgent: (pharmacyStats?.pending||0) > 0 },
                   { label: "Dispensées aujourd'hui", val: pharmacyStats?.dispensedToday ?? "—", color: TEAL,      bg: "#f0fdfa" },
@@ -1690,7 +1690,7 @@ export default function GestionClinique() {
                               </div>
                             </td>
                             <td style={{ padding: "11px 14px", color: "#64748b", whiteSpace: "nowrap" }}>
-                              {new Date(h.dispense_at).toLocaleDateString("fr-FR")} {new Date(h.dispense_at).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" })}
+                              {new Date(h.dispense_at).toLocaleDateString(localeDate())} {new Date(h.dispense_at).toLocaleTimeString(localeDate(), { hour: "2-digit", minute: "2-digit" })}
                             </td>
                           </tr>
                         );
@@ -1989,7 +1989,7 @@ export default function GestionClinique() {
                 <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
                   <div style={{ gridColumn: "1/-1" }}><label style={labelStyle}>{tr("Nom du médicament *")}</label><input className={inp} style={{ ...inpStyle, marginTop: 4 }} value={form.nom || ""} onChange={e => setForm((f)=>({...f,nom:e.target.value}))} placeholder={tr("Ex: Paracétamol, Amoxicilline...")} /></div>
                   <div><label style={labelStyle}>{tr("Forme")}</label><select className={inp} style={{ ...inpStyle, marginTop: 4 }} value={form.forme || "comprimé"} onChange={e => setForm((f)=>({...f,forme:e.target.value}))}>
-                    {["comprimé","sirop","injection","crème","pommade","gélule","suppositoire","gouttes","spray","patch","autre"].map(f => <option key={f}>{f}</option>)}
+                    {["comprimé","sirop","injection","crème","pommade","gélule","suppositoire","gouttes","spray","patch","autre"].map(f => <option key={f} value={f}>{tr(f)}</option>)}
                   </select></div>
                   <div><label style={labelStyle}>{tr("Dosage")}</label><input className={inp} style={{ ...inpStyle, marginTop: 4 }} value={form.dosage || ""} onChange={e => setForm((f)=>({...f,dosage:e.target.value}))} placeholder="Ex: 500mg, 1g..." /></div>
                   <div><label style={labelStyle}>{tr("Quantité en stock")}</label><input type="number" min={0} className={inp} style={{ ...inpStyle, marginTop: 4 }} value={form.quantite ?? 0} onChange={e => setForm((f)=>({...f,quantite:+e.target.value}))} /></div>

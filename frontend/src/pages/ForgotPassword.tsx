@@ -123,7 +123,7 @@ export function ForgotPassword() {
               {tr("Saisissez votre NuméroH, votre numéro de téléphone ou votre email pour retrouver votre compte.")}
             </p>
             <div className="text-xs text-amber-900 bg-amber-50 border border-amber-200 rounded-xl px-3 py-2">
-              {tr("⚠️ Le code est envoyé à l'")}<strong>{tr("email")}</strong>{" "}{tr("du compte : sans email, le compte ne peut pas être récupéré.")}
+              {tr("⚠️ Le code est envoyé à l'e-mail du compte : sans e-mail, le compte ne peut pas être récupéré.")}
             </div>
 
             <div className="field">
@@ -151,7 +151,7 @@ export function ForgotPassword() {
               />
               <span className="text-xs text-gray-400">{tr("Visible dans votre arbre généalogique (disponible dès 10 membres)")}</span>
             </div>
-            {error && <div className="error">{error}</div>}
+            {error && <div className="error">{trHors(error)}</div>}
             <div className="actions">
               <button
                 type="button"
@@ -191,7 +191,7 @@ export function ForgotPassword() {
                 style={{ letterSpacing: '0.3em', fontSize: '1.5rem', textAlign: 'center' }}
               />
             </div>
-            {error && <div className="error">{error}</div>}
+            {error && <div className="error">{trHors(error)}</div>}
             <div className="actions">
               <button
                 type="button"
@@ -235,7 +235,7 @@ export function ForgotPassword() {
                 placeholder="••••••••"
               />
             </div>
-            {error && <div className="error">{error}</div>}
+            {error && <div className="error">{trHors(error)}</div>}
             <div className="actions">
               <button
                 type="button"

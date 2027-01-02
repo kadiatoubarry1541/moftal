@@ -37,6 +37,20 @@ export default function Reseau() {
         {tr("puis cliquez sur")} <strong>{tr("« Prendre rendez-vous »")}</strong> {tr("pour les contacter.")}
       </p>
 
+      {/* Réseau des imams : invocations et messages du vendredi */}
+      <button
+        type="button"
+        onClick={() => navigate('/reseau-imam')}
+        className="mb-6 w-full text-left bg-white rounded-xl border-l-4 border-purple-500 shadow-sm hover:shadow-md transition-all p-4 flex items-center gap-4"
+      >
+        <span className="text-3xl shrink-0" aria-hidden="true">🕌</span>
+        <span className="flex-1 min-w-0">
+          <span className="block text-base font-bold text-gray-900">{tr("Réseau des imams")}</span>
+          <span className="block text-xs text-gray-500 mt-0.5">{tr("Les mosquées, les fidèles et le message du vendredi")}</span>
+        </span>
+        <span className="text-gray-400 text-xl shrink-0" aria-hidden="true">›</span>
+      </button>
+
       <ProSection
         type="reseau"
         title={tr("Réseau")}

@@ -1,4 +1,4 @@
-﻿import { trHors } from "../i18n/traduction";
+﻿import { trHors, localeDate } from "../i18n/traduction";
 import { useState, useEffect } from "react";
 import { useTraduction } from "../i18n/traduction";
 import { useNavigate } from "react-router-dom";
@@ -653,7 +653,7 @@ export default function Developpement() {
                             <span className="text-xl">{dom ? dom.emoji : "🌍"}</span>
                             <div>
                               <div className="font-semibold text-slate-800 text-sm">{don.domaineLabel || don.recipientName}</div>
-                              <div className="text-xs text-slate-500">{new Date(don.createdAt).toLocaleDateString("fr-FR")}</div>
+                              <div className="text-xs text-slate-500">{new Date(don.createdAt).toLocaleDateString(localeDate())}</div>
                             </div>
                           </div>
                           <div className="text-right">

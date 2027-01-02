@@ -1,4 +1,4 @@
-﻿import { trHors } from "../i18n/traduction";
+﻿import { trHors, localeDate } from "../i18n/traduction";
 import { useState, useEffect } from "react";
 import { useTraduction } from "../i18n/traduction";
 import AccesRefuseGestion from "../components/AccesRefuseGestion";
@@ -26,7 +26,7 @@ const auth = () => ({ Authorization: `Bearer ${localStorage.getItem("token")}`, 
 
 type Tab = "dashboard" | "members" | "projects" | "donations" | "announcements" | "settings";
 
-function fmtDate(d: string) { return d ? new Date(d).toLocaleDateString("fr-FR") : "—"; }
+function fmtDate(d: string) { return d ? new Date(d).toLocaleDateString(localeDate()) : "—"; }
 function fmtMoney(n: number) { return (Number(n) || 0).toLocaleString("fr-FR") + " GNF"; }
 
 const ROSE = "#e11d48";
@@ -215,7 +215,7 @@ export default function GestionNgo() {
     <div style={{ maxWidth: 960, margin: "0 auto", padding: "0 0 60px" }}>
       <DynamicAppManifest
         name={tenant?.name || "Gestion"}
-        description={`Gestion ONG — ${tenant?.name || ""}`}
+        description={trHors("Gestion ONG — {a}", { a: tenant?.name || "" })}
         startUrl={`/gestion-ngo/${tenantCode}`}
         themeColor={ROSE}
       />
@@ -319,7 +319,7 @@ export default function GestionNgo() {
                       </div>
                       <div style={{ flex: 1 }}>
                         <div style={{ fontWeight: 600, color: "#0f172a", fontSize: 13 }}>{p.titre}</div>
-                        <div style={{ fontSize: 11, color: "#64748b" }}>{tr("Début :")}{" "}{fmtDate(p.date_debut)}{+p.budget > 0 ? ` · Budget : ${fmtMoney(+p.budget)}` : ""}</div>
+                        <div style={{ fontSize: 11, color: "#64748b" }}>{tr("Début :")}{" "}{fmtDate(p.date_debut)}{+p.budget > 0 ? ` ${trHors("· Budget : {a}", { a: fmtMoney(+p.budget) })}` : ""}</div>
                       </div>
                       <span style={{ padding: "3px 10px", background: sc.bg, color: sc.color, borderRadius: 20, fontSize: 11, fontWeight: 600, flexShrink: 0 }}>{tr(sc.label)}</span>
                     </div>

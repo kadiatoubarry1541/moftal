@@ -1,4 +1,4 @@
-﻿import { trHors } from "../i18n/traduction";
+﻿import { trHors, localeDate } from "../i18n/traduction";
 import { useState, useEffect } from "react";
 import { useTraduction } from "../i18n/traduction";
 import AccesRefuseGestion from "../components/AccesRefuseGestion";
@@ -30,7 +30,7 @@ const auth = () => ({ Authorization: `Bearer ${localStorage.getItem("token")}`, 
 
 type Tab = "dashboard" | "products" | "sales" | "clients" | "expenses" | "settings";
 function fmtMoney(n: number) { return (Number(n) || 0).toLocaleString("fr-FR") + " GNF"; }
-function fmtDate(d: string) { return d ? new Date(d).toLocaleDateString("fr-FR") : "—"; }
+function fmtDate(d: string) { return d ? new Date(d).toLocaleDateString(localeDate()) : "—"; }
 
 const COLOR     = "#0891b2";
 const COLOR_BG  = "#ecfeff";
@@ -191,7 +191,7 @@ export default function GestionVendeur() {
   if (error) return <AccesRefuseGestion message={error} couleur={COLOR} emoji="🛒" />;
 
   const TABS: { id: Tab; label: string; emoji: string }[] = [
-    { id: "dashboard", label: "Dashboard",  emoji: "📊" },
+    { id: "dashboard", label: "Tableau de bord",  emoji: "📊" },
     { id: "products",  label: "Produits",   emoji: "🛒" },
     { id: "sales",     label: "Ventes",     emoji: "💰" },
     { id: "clients",   label: "Clients",    emoji: "👤" },
@@ -206,7 +206,7 @@ export default function GestionVendeur() {
     <div style={{ maxWidth: 1100, margin: "0 auto", padding: "16px", fontFamily: "system-ui,sans-serif" }}>
       <DynamicAppManifest
         name={tenant?.name || "Gestion"}
-        description={`Gestion vendeur — ${tenant?.name || ""}`}
+        description={trHors("Gestion vendeur — {a}", { a: tenant?.name || "" })}
         startUrl={`/gestion-vendeur/${tenantCode}`}
         themeColor={COLOR}
       />

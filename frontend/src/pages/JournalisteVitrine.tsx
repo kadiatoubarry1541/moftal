@@ -1,4 +1,5 @@
-﻿import { trHors } from "../i18n/traduction";
+﻿import { trHors, localeDate } from "../i18n/traduction";
+import AvisVerifies from "../components/AvisVerifies";
 import { useState, useEffect } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { config } from "../config/api";
@@ -7,6 +8,7 @@ import LogoEtablissement from "../components/LogoEtablissement";
 import { CouverturePhotoSite, GalerieVitrine } from "../components/PhotosVitrine";
 import { usePhotosSite } from "../utils/photosSite";
 import { useTraduction } from "../i18n/traduction";
+import { useEnteteEtablissement } from "../utils/entetePage";
 import type { EtablissementPublic, DonneesVitrine, ArticlePresseVitrine, JournalisteVitrine } from "../types/vitrine";
 import BoutonRetour from "../components/BoutonRetour";
 
@@ -16,7 +18,7 @@ const SLATE      = "#475569";
 const SLATE_DARK = "#1e293b";
 
 function scrollTo(id: string) { document.getElementById(id)?.scrollIntoView({ behavior: "smooth" }); }
-function fmtDate(d: string)   { return d ? new Date(d).toLocaleDateString("fr-FR") : ""; }
+function fmtDate(d: string)   { return d ? new Date(d).toLocaleDateString(localeDate()) : ""; }
 
 const CAT_COLORS: Record<string, string> = {
   "Politique": "#ef4444", "Économie": "#f59e0b", "Société": "#8b5cf6",
@@ -30,6 +32,7 @@ export default function JournalisteVitrine() {
   const navigate = useNavigate();
   const { tr } = useTraduction();
   const [media, setMedia]     = useState<EtablissementPublic | null>(null);
+  useEnteteEtablissement(media?.name, media?.description);
   const [data, setData]       = useState<DonneesVitrine<{ articles: ArticlePresseVitrine[]; reporters: JournalisteVitrine[] }> | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError]     = useState<string | null>(null);
@@ -150,14 +153,14 @@ export default function JournalisteVitrine() {
 
       {/* STATS */}
       <section style={{ background: "white", padding: "0 20px 48px" }}>
-        <div className="stats-g" style={{ maxWidth: 1100, margin: "0 auto", display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 20, transform: "translateY(-30px)" }}>
+        <div className="stats-g" style={{ maxWidth: 1100, margin: "0 auto", display: "flex", flexWrap: "wrap", justifyContent: "center", gap: 20, transform: "translateY(-30px)" }}>
           {[
             { icon: "📝", val: `${stats.articles || 0}`, label: "Articles publiés" },
             { icon: "👤", val: `${stats.reporters || 0}`, label: "Journalistes" },
             { icon: "👥", val: `${stats.subscribers || 0}`, label: "Abonnés" },
             { icon: "📡", val: "Live", label: "Info en temps réel" },
-          ].map((s, i) => (
-            <div key={i} style={{ background: "white", borderRadius: 14, padding: "20px 16px", textAlign: "center", boxShadow: "0 8px 32px rgba(0,0,0,0.1)", border: "1px solid #f1f5f9" }}>
+          ].filter(s => String(s.val) !== "0").map((s, i) => (
+            <div key={i} style={{ flex: "1 1 140px", maxWidth: 260, boxSizing: "border-box", background: "white", borderRadius: 14, padding: "20px 16px", textAlign: "center", boxShadow: "0 8px 32px rgba(0,0,0,0.1)", border: "1px solid #f1f5f9" }}>
               <div style={{ fontSize: 32, marginBottom: 8 }}>{s.icon}</div>
               <div style={{ fontSize: 22, fontWeight: 800, color: SLATE_DARK, marginBottom: 4 }}>{tr(s.val)}</div>
               <div style={{ fontSize: 12, color: "#64748b", fontWeight: 500 }}>{tr(s.label)}</div>
@@ -264,6 +267,8 @@ export default function JournalisteVitrine() {
       <ProPublicationsWidget tenantCode={tenantCode!} accentColor="#475569" accentDark="#1e293b" />
 
       {/* FOOTER */}
+      <AvisVerifies tenantCode={tenantCode} />
+
       <footer style={{ background: "#f8fafc", borderTop: "1px solid #e2e8f0", color: "#64748b", padding: "32px 20px", textAlign: "center" }}>
         <div style={{ fontWeight: 800, fontSize: 18, color: "#0f172a", marginBottom: 8, fontFamily: "'Georgia', serif" }}>{media.name}</div>
         <p style={{ fontSize: 12, margin: "0 0 8px" }}>{tr("Presse & Information")}</p>

@@ -7,7 +7,7 @@
 import { uneSeuleFois } from '../utils/uneSeuleFois.js';
 import { sortirDuStock } from '../utils/articlesVente.js';
 import express from 'express';
-import { suivreProduitsDansEchange } from '../services/syncEchange.js';
+import { suivreProduitsDansEchange, suivreStockDansEchange } from '../services/syncEchange.js';
 import { authenticate } from '../middleware/auth.js';
 import { sequelize } from '../config/database.js';
 import { enforceGestionAccess } from '../middleware/gestionAccessGuard.js';
@@ -19,6 +19,7 @@ import { ajouterRouteParametres } from '../utils/routeParametres.js';
 const router = express.Router();
 // Produits ajoutés ici → visibles aussi dans la page Échange
 router.use('/:tenantCode/products', suivreProduitsDansEchange('producer_products'));
+router.use(['/:tenantCode/orders', '/:tenantCode/lots'], suivreStockDansEchange('producer_products'));
 
 // Employés autorisés par le propriétaire (voir utils/accesEmployes.js)
 const verifyTenant = avecAccesEmployes(verifyTenantProprietaire);
@@ -178,37 +179,42 @@ router.post('/:tenantCode/orders', authenticate, verifyTenant, async (req, res) 
   } catch (e) { res.status(500).json({ success: false, message: e.message }); }
 });
 
+/** Change le statut d'une commande et le stock avec ; faux si elle n'existe pas. */
+export async function changerStatutCommande(code, id, statut) {
+  // Quantité vraiment sortie du stock à la livraison (vide sur les anciennes commandes)
+  await uneSeuleFois('producer-management:sorti', () => sequelize.query('ALTER TABLE producer_orders ADD COLUMN IF NOT EXISTS sorti NUMERIC(12,2)'));
+  const rep = { id, code, statut };
+  let q = `UPDATE producer_orders SET statut=:statut`;
+  if (statut === 'livre') q += ",date_livraison=CASE WHEN statut='livre' THEN COALESCE(date_livraison,NOW()) ELSE NOW() END";
+  q += ` WHERE id=:id AND tenant_code=:code`;
+  // Commande livrée : la quantité sort du stock, une seule fois, avec le changement de statut
+  return sequelize.transaction(async (t) => {
+    const [avant] = await sequelize.query(
+      `SELECT statut, product_id, quantite, sorti FROM producer_orders WHERE id=:id AND tenant_code=:code FOR UPDATE`,
+      { replacements: { id, code }, type: sequelize.QueryTypes.SELECT, transaction: t }
+    );
+    if (!avant) return false;
+    await sequelize.query(q, { replacements: rep, transaction: t });
+    if (statut === 'livre' && avant.statut !== 'livre' && avant.product_id) {
+      const sorti = await sortirDuStock('producer_products', { id: avant.product_id, code, quantite: avant.quantite }, t);
+      await sequelize.query(`UPDATE producer_orders SET sorti=:sorti WHERE id=:id AND tenant_code=:code`, { replacements: { sorti, id, code }, transaction: t });
+    }
+    // Livraison annulée ou remise en attente : la quantité sortie revient au stock
+    if (statut !== 'livre' && avant.statut === 'livre' && avant.product_id) {
+      await sequelize.query(
+        `UPDATE producer_products SET stock=stock+:qte WHERE id=:pid AND tenant_code=:code`,
+        { replacements: { qte: +(avant.sorti ?? avant.quantite) || 0, pid: avant.product_id, code }, transaction: t }
+      );
+    }
+    return true;
+  });
+}
+
 router.patch('/:tenantCode/orders/:id', authenticate, verifyTenant, async (req, res) => {
   try {
     const { statut } = req.body;
     if (!statut) return res.status(400).json({ success: false, message: 'Statut requis.' });
-    // Quantité vraiment sortie du stock à la livraison (vide sur les anciennes commandes)
-    await uneSeuleFois('producer-management:sorti', () => sequelize.query('ALTER TABLE producer_orders ADD COLUMN IF NOT EXISTS sorti NUMERIC(12,2)'));
-    const rep = { id: req.params.id, code: req.params.tenantCode, statut };
-    let q = `UPDATE producer_orders SET statut=:statut`;
-    if (statut === 'livre') q += ",date_livraison=CASE WHEN statut='livre' THEN COALESCE(date_livraison,NOW()) ELSE NOW() END";
-    q += ` WHERE id=:id AND tenant_code=:code`;
-    // Commande livrée : la quantité sort du stock, une seule fois, avec le changement de statut
-    const trouvee = await sequelize.transaction(async (t) => {
-      const [avant] = await sequelize.query(
-        `SELECT statut, product_id, quantite, sorti FROM producer_orders WHERE id=:id AND tenant_code=:code FOR UPDATE`,
-        { replacements: { id: req.params.id, code: req.params.tenantCode }, type: sequelize.QueryTypes.SELECT, transaction: t }
-      );
-      if (!avant) return false;
-      await sequelize.query(q, { replacements: rep, transaction: t });
-      if (statut === 'livre' && avant.statut !== 'livre' && avant.product_id) {
-        const sorti = await sortirDuStock('producer_products', { id: avant.product_id, code: req.params.tenantCode, quantite: avant.quantite }, t);
-        await sequelize.query(`UPDATE producer_orders SET sorti=:sorti WHERE id=:id AND tenant_code=:code`, { replacements: { sorti, id: req.params.id, code: req.params.tenantCode }, transaction: t });
-      }
-      // Livraison annulée ou remise en attente : la quantité sortie revient au stock
-      if (statut !== 'livre' && avant.statut === 'livre' && avant.product_id) {
-        await sequelize.query(
-          `UPDATE producer_products SET stock=stock+:qte WHERE id=:pid AND tenant_code=:code`,
-          { replacements: { qte: +(avant.sorti ?? avant.quantite) || 0, pid: avant.product_id, code: req.params.tenantCode }, transaction: t }
-        );
-      }
-      return true;
-    });
+    const trouvee = await changerStatutCommande(req.params.tenantCode, req.params.id, statut);
     if (!trouvee) return res.status(404).json({ success: false, message: 'Commande introuvable.' });
     res.json({ success: true });
   } catch (e) { res.status(500).json({ success: false, message: e.message }); }

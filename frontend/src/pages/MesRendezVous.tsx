@@ -2,7 +2,9 @@ import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import LogoEtablissement from "../components/LogoEtablissement";
 import LieuRendezVous, { type PositionPro } from "../components/LieuRendezVous";
-import { useTraduction } from "../i18n/traduction";
+import { useTraduction, trHors } from "../i18n/traduction";
+import { DonnerAvis } from "../components/AvisVerifies";
+import { useMesAvis } from "../utils/mesAvis";
 
 const API_BASE = import.meta.env.VITE_API_URL || "http://localhost:5002";
 
@@ -48,6 +50,7 @@ export default function MesRendezVous() {
   const [liste, setListe] = useState<RendezVous[]>([]);
   const [chargement, setChargement] = useState(true);
   const [erreur, setErreur] = useState("");
+  const mesAvis = useMesAvis();
   const [lieuOuvert, setLieuOuvert] = useState<string | null>(null);
 
   useEffect(() => {
@@ -76,11 +79,12 @@ export default function MesRendezVous() {
           </button>
           <h1 className="text-xl font-bold text-gray-900 dark:text-gray-100">📅 {tr("Mes rendez-vous")}</h1>
         </div>
+        <button onClick={() => navigate("/mes-achats")} className="mb-4 w-full py-3 rounded-xl border border-green-700 text-green-800 dark:text-green-300 font-bold text-sm">🛍️ {tr("Mes achats")}</button>
 
         {chargement ? (
           <p className="text-center text-gray-500 py-12">{tr("Chargement…")}</p>
         ) : erreur ? (
-          <p className="text-center text-red-600 py-12">{erreur}</p>
+          <p className="text-center text-red-600 py-12">{trHors(erreur)}</p>
         ) : liste.length === 0 ? (
           <div className="text-center py-12">
             <p className="text-gray-500 mb-4">{tr("Vous n'avez encore demandé aucun rendez-vous.")}</p>
@@ -150,6 +154,10 @@ export default function MesRendezVous() {
                       </button>
                       {lieuOuvert === rdv.id && <LieuRendezVous rdvId={rdv.id} nom={pro.name} position={pro.position} />}
                     </div>
+                  )}
+                  {/* Le jour du rendez-vous est arrivé : le client peut donner son avis */}
+                  {accepte && (!rdv.appointmentDate || rdv.appointmentDate.slice(0, 10) <= new Date().toISOString().slice(0, 10)) && (
+                    <DonnerAvis source="rendez_vous" sourceId={rdv.id} mes={mesAvis} />
                   )}
                   {rdv.status === "pending" && (
                     <p className="mt-3 text-xs text-gray-500">{tr("Les contacts du professionnel s'afficheront ici dès qu'il aura accepté.")}</p>

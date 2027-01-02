@@ -1,4 +1,4 @@
-import { trHors } from "../i18n/traduction";
+import { trHors, origine } from "../i18n/traduction";
 import { useTraduction } from "../i18n/traduction";
 import { useRef, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
@@ -236,9 +236,9 @@ export default function InscriptionPro() {
       .then(logo => {
         if (seq !== logoPickerSeq.current) return;
         setForm(f => ({ ...f, mediaUrl: logo }));
-        setError(e => (e.includes("logo") ? "" : e));
+        setError(e => (/logo/.test(origine(e)) ? "" : e));
       })
-      .catch(err => { if (seq === logoPickerSeq.current) setError(err.message); });
+      .catch(err => { if (seq === logoPickerSeq.current) setError(trHors(err.message)); });
   };
 
   // Types Échanges qui nécessitent un sous-secteur
@@ -519,7 +519,7 @@ export default function InscriptionPro() {
             </div>
           )}
 
-          {error && <div className="mb-4 p-3 bg-red-50 dark:bg-red-900/30 text-red-700 dark:text-red-300 rounded-lg text-sm">{error}</div>}
+          {error && <div className="mb-4 p-3 bg-red-50 dark:bg-red-900/30 text-red-700 dark:text-red-300 rounded-lg text-sm">{trHors(error)}</div>}
 
           {/* ── Champs communs ── */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -577,7 +577,7 @@ export default function InscriptionPro() {
                     // Converti en PNG 512 px : aperçu garanti, et icône d'app valable sur tous les téléphones
                     normaliserLogo(file)
                       .then(logo => setForm(f => ({ ...f, mediaUrl: logo })))
-                      .catch(err => { setForm(f => ({ ...f, mediaUrl: "" })); setError(err.message); });
+                      .catch(err => { setForm(f => ({ ...f, mediaUrl: "" })); setError(trHors(err.message)); });
                   }}
                   className="flex-1 min-h-[44px] px-4 py-2.5 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 file:mr-3 file:py-2 file:px-4 file:rounded file:border-0 file:bg-orange-50 file:text-orange-700"
                 />
@@ -594,8 +594,8 @@ export default function InscriptionPro() {
                   </button>
                 )}
               </div>
-              {!form.mediaUrl && error.includes("logo") && (
-                <p className="mt-1.5 text-sm font-semibold text-red-600">{error}</p>
+              {!form.mediaUrl && /logo/.test(origine(error)) && (
+                <p className="mt-1.5 text-sm font-semibold text-red-600">{trHors(error)}</p>
               )}
               {!form.mediaUrl && (
                 <p className="mt-1.5 text-xs text-gray-400">

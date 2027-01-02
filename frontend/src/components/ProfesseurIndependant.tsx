@@ -1,4 +1,4 @@
-import { trHors } from "../i18n/traduction";
+import { trHors, localeDate } from "../i18n/traduction";
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { config } from "../config/api";
 import { useTraduction } from "../i18n/traduction";
@@ -70,7 +70,7 @@ export default function ProfesseurIndependant({ onChange }: { onChange: () => vo
     setEnvoi(true); setMessage(null);
     try {
       const d = await action();
-      setMessage({ ok: true, texte: d.message || "" });
+      setMessage({ ok: true, texte: trHors(d.message) || "" });
       setOuvert(false);
       await charger(); onChange();
     } catch (e) { setMessage({ ok: false, texte: (e as Error).message }); }
@@ -180,7 +180,7 @@ export default function ProfesseurIndependant({ onChange }: { onChange: () => vo
           <h4 className="font-semibold text-gray-900">📩 {tr("Demandes reçues")} ({enAttente.length})</h4>
           {enAttente.map((d) => (
             <article key={d.id} className="border border-gray-200 rounded-lg p-4">
-              <p className="font-medium text-gray-900">{d.studentName} <span className="text-xs text-gray-500">{new Date(d.requestedAt).toLocaleDateString("fr-FR")}</span></p>
+              <p className="font-medium text-gray-900">{d.studentName} <span className="text-xs text-gray-500">{new Date(d.requestedAt).toLocaleDateString(localeDate())}</span></p>
               <p className="text-sm text-gray-700 whitespace-pre-wrap break-words my-2">{d.message}</p>
               <div className="flex gap-2">
                 <button disabled={envoi} onClick={() => agir(() => appeler(`professor-requests/${d.id}`, "PUT", { status: "approved" }))} className="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-lg disabled:opacity-50">{tr("Accepter")}</button>

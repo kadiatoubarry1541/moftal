@@ -1,4 +1,4 @@
-﻿import { trHors } from "../i18n/traduction";
+﻿import { trHors, localeDate } from "../i18n/traduction";
 import { useState, useEffect } from "react";
 import { useTraduction } from "../i18n/traduction";
 import AccesRefuseGestion from "../components/AccesRefuseGestion";
@@ -24,7 +24,7 @@ const BASE = (code: string) => `${config.API_BASE_URL}/scientist-mgmt/${code}`;
 const auth = () => ({ Authorization: `Bearer ${localStorage.getItem("token")}`, "Content-Type": "application/json" });
 
 type Tab = "dashboard" | "members" | "publications" | "projects" | "announcements" | "settings";
-function fmtDate(d: string) { return d ? new Date(d).toLocaleDateString("fr-FR") : "—"; }
+function fmtDate(d: string) { return d ? new Date(d).toLocaleDateString(localeDate()) : "—"; }
 
 const INDIGO = "#4338ca";
 const INDIGO_BG = "#eef2ff";
@@ -156,7 +156,7 @@ export default function GestionScientifique() {
     <div style={{ maxWidth:960, margin:"0 auto", padding:"0 0 60px" }}>
       <DynamicAppManifest
         name={tenant?.name || "Gestion"}
-        description={`Gestion scientifique — ${tenant?.name || ""}`}
+        description={trHors("Gestion scientifique — {a}", { a: tenant?.name || "" })}
         startUrl={`/gestion-scientifique/${tenantCode}`}
         themeColor={INDIGO}
       />
@@ -442,6 +442,7 @@ export default function GestionScientifique() {
                     <div><div style={{ fontWeight:700, color:"#0f172a", fontSize:15 }}>{a.titre}</div><div style={{ fontSize:11, color:"#94a3b8" }}>{fmtDate(a.created_at)}</div></div>
                     <div style={{ display: "flex", flexWrap: "wrap", gap:8 }}>
                       <span style={{ padding:"2px 10px", background:INDIGO_BG, color:INDIGO, borderRadius:20, fontSize:11, fontWeight:600 }}>{libelle(tr, a.type)}</span>
+                      {peutGerer && <button onClick={() => setEdition({ titre: "Modifier", url: `${BASE(tenantCode!)}/announcements/${a.id}`, item: a, colonnes: ["titre", "contenu", "type"], onSaved: loadAnnouncements })} style={{ background:"white", color:"#475569", border:"1px solid #e2e8f0", borderRadius:6, padding:"4px 10px", cursor:"pointer", fontSize:12 }}>✏️ {tr("Modifier")}</button>}
                       {peutGerer && <button onClick={() => deleteAnn(a.id)} style={{ background:"#fee2e2", color:"#dc2626", border:"none", borderRadius:6, padding:"4px 10px", cursor:"pointer", fontSize:12 }}>{tr("Suppr.")}</button>}
                     </div>
                   </div>

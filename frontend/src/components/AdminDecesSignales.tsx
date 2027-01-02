@@ -1,4 +1,4 @@
-import { trHors } from "../i18n/traduction";
+import { trHors, localeDate } from "../i18n/traduction";
 import { useTraduction } from "../i18n/traduction";
 import { useCallback, useEffect, useState } from "react";
 import { config } from "../config/api";
@@ -106,7 +106,7 @@ export default function AdminDecesSignales() {
           </button>
         ))}
       </div>
-      {message && <div className="p-3 rounded-lg bg-gray-50 border border-gray-200 text-sm">{message}</div>}
+      {message && <div className="p-3 rounded-lg bg-gray-50 border border-gray-200 text-sm">{trHors(message)}</div>}
 
       {chargement ? (
         <div className="text-center py-12 text-gray-500">{tr("Chargement…")}</div>
@@ -122,13 +122,13 @@ export default function AdminDecesSignales() {
                   <div className="font-bold text-gray-900">{nom(s.membre)}</div>
                   <div className="text-xs text-gray-500 break-all">{s.membre.numeroH}</div>
                   <div className="text-sm text-gray-700 mt-1">
-                    {tr("Signalé par")}{" "}<strong>{nom(s.reporter)}</strong> le {new Date(s.createdAt).toLocaleDateString("fr-FR")}
+                    {tr("Signalé par")}{" "}<strong>{nom(s.reporter)}</strong> le {new Date(s.createdAt).toLocaleDateString(localeDate())}
                   </div>
                   <div className="text-sm text-gray-600">
                     {s.dateDeces
-                      ? `${tr("Date du décès :")} ${new Date(s.dateDeces).toLocaleDateString("fr-FR")}`
+                      ? `${tr("Date du décès :")} ${new Date(s.dateDeces).toLocaleDateString(localeDate())}`
                       : s.anneeDeces ? `${tr("Année du décès :")} ${s.anneeDeces}` : tr("Date du décès non précisée")}
-                    {s.causeDeces ? ` — cause : ${s.causeDeces}` : ""}
+                    {s.causeDeces ? ` ${trHors("— cause : {a}", { a: s.causeDeces })}` : ""}
                   </div>
                   {s.status === "confirmed" && s.numeroHD && (
                     <div className="text-xs text-gray-500 mt-1">{tr("Fiche du défunt :")}{" "}{s.numeroHD}</div>

@@ -1,7 +1,7 @@
 // Réseau « Mes confrères » : mise en relation d'un établissement avec un autre
 // (clinique ↔ médecin, boutique ↔ grossiste…), ouvert à toutes les formules.
 //
-// Protection des données (règle 8 de CLAUDE.md) :
+// Protection des données (règle 9 de CLAUDE.md) :
 //  - seuls les établissements approuvés par l'admin y entrent ;
 //  - un confrère ne voit que le nom, le logo, le métier et la ville : jamais le
 //    téléphone, l'e-mail, l'adresse, le nom de la personne, ni aucune donnée de gestion ;

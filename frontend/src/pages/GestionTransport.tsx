@@ -17,7 +17,7 @@ import { filtrer } from "../utils/filtrer";
 import { BoutonRapport } from "../components/RapportMois";
 import { envoyerRappel, gnfTexte } from "../utils/rappelMessage";
 import { cheminConnexion } from "../utils/connexionRetour";
-import { useTraduction, trHors } from "../i18n/traduction";
+import { useTraduction, trHors, localeDate } from "../i18n/traduction";
 import type { EtablissementGestion } from "../types/pro";
 import type { TableauTransport, TransportAnnouncement, TransportBooking, TransportDelivery, TransportDriver, TransportTrip, TransportVehicle } from "../types/gestion-transport";
 
@@ -68,12 +68,16 @@ export default function GestionTransport() {
   const [livForm, setLivForm] = useState({ client_nom: "", client_telephone: "", adresse_collecte: "", adresse_livraison: "", description: "", poids: "", montant: "", driver_id: "", vehicle_id: "", notes: "" });
   const [aForm, setAForm] = useState({ titre: "", contenu: "", type: "general" });
 
+  // « 2027-01-03 » → « 03/01/2027 », sans décalage de fuseau
+  const jour = (d?: string | null) => (d ? d.slice(0, 10).split("-").reverse().join("/") : "");
   const flash = (m: string) => { setMsg(m); setTimeout(() => setMsg(""), 3500); };
   // Le message reste en français dans l'état (le test « Erreur » en dépend) ; on le traduit à l'affichage.
   const msgAffiche = (m: string) => m.startsWith("Erreur : ") ? tr("Erreur : {message}", { message: tr(m.slice(9)) }) : tr(m);
 
-  const loadAll = useCallback(async () => {
-    setLoading(true);
+  // Plein écran de chargement à l'ouverture seulement : après une action, la liste
+  // se met à jour sans faire disparaître la page.
+  const loadAll = useCallback(async (ouverture = false) => {
+    if (ouverture) setLoading(true);
     const [info, d, v, dr, trj, bk, liv, an] = await Promise.all([
       api(`/${code}/info`),
       api(`/${code}/dashboard`),
@@ -100,12 +104,12 @@ export default function GestionTransport() {
 
   useEffect(() => {
     if (!token()) { navigate(cheminConnexion(), { replace: true }); return; }
-    loadAll();
+    loadAll(true);
   }, [loadAll, navigate]);
 
   // VEHICLES
   const addVehicle = async () => {
-    if (!vForm.immatriculation) return flash(trHors("Immatriculation requise"));
+    if (!vForm.immatriculation) return flash("Erreur : Immatriculation requise");
     const r = await api(`/${code}/vehicles`, { method: "POST", body: JSON.stringify(vForm) });
     if (r.success) { flash(trHors("Véhicule ajouté ✓")); setVForm({ immatriculation: "", type_vehicule: "voiture", marque: "", capacite: "4", driver_id: "", description: "" }); loadAll(); }
     else flash("Erreur : " + r.message);
@@ -115,7 +119,7 @@ export default function GestionTransport() {
 
   // DRIVERS
   const addDriver = async () => {
-    if (!dForm.nom) return flash(trHors("Nom requis"));
+    if (!dForm.nom) return flash("Erreur : Nom requis");
     const r = await api(`/${code}/drivers`, { method: "POST", body: JSON.stringify(dForm) });
     if (r.success) { flash(trHors("Chauffeur ajouté ✓")); setDForm({ nom: "", prenom: "", telephone: "", permis: "", type_permis: "B", salaire: "", notes: "" }); loadAll(); }
     else flash("Erreur : " + r.message);
@@ -125,7 +129,7 @@ export default function GestionTransport() {
 
   // TRIPS
   const addTrip = async () => {
-    if (!tForm.lieu_depart || !tForm.lieu_arrivee || !tForm.date_depart) return flash(trHors("Départ, arrivée et date requis"));
+    if (!tForm.lieu_depart || !tForm.lieu_arrivee || !tForm.date_depart) return flash("Erreur : Départ, arrivée et date requis");
     const r = await api(`/${code}/trips`, { method: "POST", body: JSON.stringify(tForm) });
     if (r.success) { flash(trHors("Trajet ajouté ✓")); setTForm({ lieu_depart: "", lieu_arrivee: "", date_depart: "", heure_depart: "", prix: "", places_total: "4", driver_id: "", vehicle_id: "", notes: "" }); loadAll(); }
     else flash("Erreur : " + r.message);
@@ -135,7 +139,7 @@ export default function GestionTransport() {
 
   // BOOKINGS
   const addBooking = async () => {
-    if (!bForm.client_nom) return flash(trHors("Nom client requis"));
+    if (!bForm.client_nom) return flash("Erreur : Nom client requis");
     const r = await api(`/${code}/bookings`, { method: "POST", body: JSON.stringify(bForm) });
     if (r.success) { flash(trHors("Réservation ajoutée ✓")); setBForm({ trip_id: "", client_nom: "", client_telephone: "", places: "1", montant: "", notes: "" }); loadAll(); }
     else flash("Erreur : " + r.message);
@@ -144,7 +148,7 @@ export default function GestionTransport() {
 
   // DELIVERIES
   const addDelivery = async () => {
-    if (!livForm.client_nom || !livForm.adresse_collecte || !livForm.adresse_livraison) return flash(trHors("Nom client, adresse collecte et livraison requis"));
+    if (!livForm.client_nom || !livForm.adresse_collecte || !livForm.adresse_livraison) return flash("Erreur : Nom client, adresse collecte et livraison requis");
     const r = await api(`/${code}/deliveries`, { method: "POST", body: JSON.stringify(livForm) });
     if (r.success) { flash(trHors("Livraison créée ✓")); setLivForm({ client_nom: "", client_telephone: "", adresse_collecte: "", adresse_livraison: "", description: "", poids: "", montant: "", driver_id: "", vehicle_id: "", notes: "" }); loadAll(); }
     else flash("Erreur : " + r.message);
@@ -154,12 +158,12 @@ export default function GestionTransport() {
 
   // ANNOUNCEMENTS
   const addAnnouncement = async () => {
-    if (!aForm.titre || !aForm.contenu) return flash(trHors("Titre et contenu requis"));
+    if (!aForm.titre || !aForm.contenu) return flash("Erreur : Titre et contenu requis");
     const r = await api(`/${code}/announcements`, { method: "POST", body: JSON.stringify(aForm) });
     if (r.success) { flash(trHors("Annonce publiée ✓")); setAForm({ titre: "", contenu: "", type: "general" }); loadAll(); }
     else flash("Erreur : " + r.message);
   };
-  const deleteAnnouncement = async (id: number) => { const r = await api(`/${code}/announcements/${id}`, { method: "DELETE" }); if (r.success === false) flash("Erreur : " + (r.message || "rien n'a été enregistré")); loadAll(); };
+  const deleteAnnouncement = async (id: number) => { if (!confirm(tr("Supprimer cette annonce ?"))) return; const r = await api(`/${code}/announcements/${id}`, { method: "DELETE" }); if (r.success === false) flash("Erreur : " + (r.message || "rien n'a été enregistré")); loadAll(); };
 
   const tabs: { key: Tab; label: string; icon: string }[] = [
     { key: "dashboard",     label: "Tableau de bord", icon: "📊" },
@@ -265,7 +269,7 @@ export default function GestionTransport() {
                   <div key={t.id} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "10px 0", borderBottom: "1px solid #f1f5f9" }}>
                     <div>
                       <div style={{ fontWeight: 600, fontSize: 14 }}>{t.lieu_depart} → {t.lieu_arrivee}</div>
-                      <div style={{ fontSize: 12, color: "#64748b" }}>{t.date_depart?.slice(0, 10)} · {t.chauffeur_nom || tr("Sans chauffeur")}</div>
+                      <div style={{ fontSize: 12, color: "#64748b" }}>{jour(t.date_depart)} · {t.chauffeur_nom || tr("Sans chauffeur")}</div>
                     </div>
                     {badge(t.statut)}
                   </div>
@@ -402,7 +406,7 @@ export default function GestionTransport() {
                   <div>
                     <div style={{ fontWeight: 700, fontSize: 15 }}>📍 {t.lieu_depart} → {t.lieu_arrivee}</div>
                     <div style={{ fontSize: 12, color: "#64748b", marginTop: 4 }}>
-                      {t.date_depart?.slice(0, 10)} {t.heure_depart ? tr("à {heure}", { heure: t.heure_depart }) : ""} · {tr("{restantes}/{total} places", { restantes: t.places_restantes, total: t.places_total })} · {t.prix ? t.prix.toLocaleString() + " GNF" : tr("Gratuit")}
+                      {jour(t.date_depart)} {t.heure_depart ? tr("à {heure}", { heure: t.heure_depart.slice(0, 5) }) : ""} · {tr("{restantes}/{total} places", { restantes: t.places_restantes, total: t.places_total })} · {t.prix ? t.prix.toLocaleString() + " GNF" : tr("Gratuit")}
                     </div>
                     {(t.chauffeur_nom || t.vehicule_immat) && (
                       <div style={{ fontSize: 12, color: "#475569", marginTop: 2 }}>
@@ -431,7 +435,7 @@ export default function GestionTransport() {
               <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
                 <select style={inp} value={bForm.trip_id} onChange={e => setBForm(p => ({ ...p, trip_id: e.target.value }))}>
                   <option value="">{tr("— Trajet (optionnel) —")}</option>
-                  {trips.filter(t => t.statut === "prevu").map(t => <option key={t.id} value={t.id}>{t.lieu_depart} → {t.lieu_arrivee} ({t.date_depart?.slice(0, 10)})</option>)}
+                  {trips.filter(t => t.statut === "prevu").map(t => <option key={t.id} value={t.id}>{t.lieu_depart} → {t.lieu_arrivee} ({jour(t.date_depart)})</option>)}
                 </select>
                 <input style={inp} placeholder={tr("Nom du client *")} value={bForm.client_nom} onChange={e => setBForm(p => ({ ...p, client_nom: e.target.value }))} />
                 <input style={inp} placeholder={tr("Téléphone")} value={bForm.client_telephone} onChange={e => setBForm(p => ({ ...p, client_telephone: e.target.value }))} />
@@ -460,12 +464,12 @@ export default function GestionTransport() {
                         </select>
                       </td>
                       <td style={{ padding: "10px 14px", fontSize: 11, color: "#94a3b8" }}>
-                        {b.created_at?.slice(0, 10)}
+                        {jour(b.created_at)}
                         {b.statut !== "annule" && <button onClick={() => { const vars = { nom: b.client_nom || "", etablissement: tenant?.name || tr("votre transporteur"), trajet: b.lieu_depart ? ` ${b.lieu_depart} → ${b.lieu_arrivee}` : "", places: b.places || 1, montant: +b.montant ? `, ${gnfTexte(b.montant)}` : "" }; envoyerRappel(tenantCode, b.client_telephone, b.date_depart ? tr("Bonjour {nom}, {etablissement} vous rappelle votre voyage{trajet} le {date} ({places} place(s){montant}). Bon voyage !", { ...vars, date: new Date(b.date_depart).toLocaleString("fr-FR", { day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" }) }) : tr("Bonjour {nom}, {etablissement} vous rappelle votre voyage{trajet} ({places} place(s){montant}). Bon voyage !", vars)); }} style={{ display: "block", marginTop: 4, fontSize: 11, border: "1px solid #bbf7d0", background: "#f0fdf4", color: "#15803d", borderRadius: 6, padding: "3px 8px", cursor: "pointer", fontWeight: 600 }}>📲 {tr("Rappel")}</button>}
                         <button onClick={() => imprimerRecu({
                           titre: tr("Billet de voyage"), numero: b.id, date: b.created_at, etablissement: tenant || {}, couleur: BLUE,
                           client: b.client_nom, clientTelephone: b.client_telephone,
-                          details: [...(b.lieu_depart ? [{ label: tr("Trajet"), valeur: `${b.lieu_depart} → ${b.lieu_arrivee}` }] : []), ...(b.date_depart ? [{ label: tr("Départ"), valeur: new Date(b.date_depart).toLocaleString("fr-FR") }] : [])],
+                          details: [...(b.lieu_depart ? [{ label: tr("Trajet"), valeur: `${b.lieu_depart} → ${b.lieu_arrivee}` }] : []), ...(b.date_depart ? [{ label: tr("Départ"), valeur: new Date(b.date_depart).toLocaleString(localeDate()) }] : [])],
                           lignes: [{ libelle: tr("Place(s)"), quantite: b.places, prixUnitaire: b.places ? Math.round((+b.montant || 0) / +b.places) : undefined, montant: +b.montant || 0 }],
                           total: +b.montant || 0, note: b.notes,
                         })} style={{ display: "block", marginTop: 4, fontSize: 11, border: "1px solid #e2e8f0", background: "#f8fafc", borderRadius: 6, padding: "3px 8px", cursor: "pointer", fontWeight: 600 }}>🖨 {tr("Billet")}</button>
@@ -550,7 +554,7 @@ export default function GestionTransport() {
                       <ActionsFiche url={`${config.API_BASE_URL}/transport-mgmt/${code}/deliveries/${liv.id}`} fiche={liv} colonnes={["client_nom", "client_telephone", "adresse_collecte", "adresse_livraison", "description", "poids", "montant", "notes"]} couleur={BLUE} apres={() => { loadAll(); }} /> <button style={btnSm("#ef4444")} onClick={() => deleteDelivery(liv.id)}>{tr("Suppr.")}</button>
                     </div>
                   </div>
-                  <div style={{ fontSize: 11, color: "#94a3b8", marginTop: 6 }}>{liv.created_at?.slice(0, 10)}</div>
+                  <div style={{ fontSize: 11, color: "#94a3b8", marginTop: 6 }}>{jour(liv.created_at)}</div>
                 </div>
               ))}
             </div>
@@ -584,7 +588,7 @@ export default function GestionTransport() {
                     <ActionsFiche url={`${config.API_BASE_URL}/transport-mgmt/${code}/announcements/${a.id}`} fiche={a} colonnes={["titre", "contenu", "type"]} choix={{ type: ["general", "trajet", "livraison", "promo", "urgent"] }} couleur={BLUE} apres={() => { loadAll(); }} /> <button style={btnSm("#ef4444")} onClick={() => deleteAnnouncement(a.id)}>{tr("Suppr.")}</button>
                   </div>
                   <p style={{ margin: "8px 0 4px", fontSize: 13, color: "#475569" }}>{a.contenu}</p>
-                  <div style={{ fontSize: 11, color: "#94a3b8" }}>{a.created_at?.slice(0, 10)}</div>
+                  <div style={{ fontSize: 11, color: "#94a3b8" }}>{jour(a.created_at)}</div>
                 </div>
               ))}
             </div>

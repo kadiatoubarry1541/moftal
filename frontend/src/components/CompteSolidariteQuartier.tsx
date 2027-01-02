@@ -1,4 +1,4 @@
-import { trHors } from "../i18n/traduction";
+import { trHors, localeDate } from "../i18n/traduction";
 import PresenterPersonne from "./PresenterPersonne";
 import { useTraduction } from "../i18n/traduction";
 import { useState, useEffect, useCallback, forwardRef, useImperativeHandle } from 'react';
@@ -232,7 +232,7 @@ const CompteSolidariteQuartier = forwardRef<CompteSolidariteQuartierHandle, Prop
             </div>
 
             <div className="p-4 space-y-4">
-              {erreur && <div className="bg-red-50 text-red-700 text-sm p-2 rounded-lg">{erreur}</div>}
+              {erreur && <div className="bg-red-50 text-red-700 text-sm p-2 rounded-lg">{trHors(erreur)}</div>}
               {loading && !compte && existe === null && <div className="text-center text-sm text-gray-400 py-6">{tr("Chargement...")}</div>}
 
               {existe === false && (
@@ -256,7 +256,7 @@ const CompteSolidariteQuartier = forwardRef<CompteSolidariteQuartierHandle, Prop
                             : tr("Désigne 2 ou 3 chefs (numéro H). 2 confirmations seront requises pour chaque paiement.")}
                         </p>
                         <input value={chef1} onChange={e => setChef1(e.target.value)} placeholder={tr("Numéro H — Chef 1")} className="w-full border rounded-lg px-3 py-2 text-sm" />
-                        <input value={chef2} onChange={e => setChef2(e.target.value)} placeholder={`Numéro H — Chef 2${estAdminPrincipal ? ' (optionnel)' : ''}`} className="w-full border rounded-lg px-3 py-2 text-sm" />
+                        <input value={chef2} onChange={e => setChef2(e.target.value)} placeholder={trHors("Numéro H — Chef 2{a}", { a: estAdminPrincipal ? ' (optionnel)' : '' })} className="w-full border rounded-lg px-3 py-2 text-sm" />
                         <input value={chef3} onChange={e => setChef3(e.target.value)} placeholder={tr("Numéro H — Chef 3 (optionnel)")} className="w-full border rounded-lg px-3 py-2 text-sm" />
                         <button onClick={creerCompte} disabled={loading} className="w-full py-2 rounded-full bg-cyan-700 text-white text-sm font-bold disabled:opacity-50">
                           {tr("Confirmer la création")}
@@ -344,7 +344,7 @@ const CompteSolidariteQuartier = forwardRef<CompteSolidariteQuartierHandle, Prop
                       <p className="text-xs font-bold text-gray-600">{tr("🧾 Mes dépôts")}</p>
                       {mesDepots.map(m => (
                         <div key={m.id} className="flex items-center justify-between text-sm bg-white rounded-lg px-3 py-2 border">
-                          <span className="text-gray-500 text-xs">{new Date(m.date).toLocaleDateString('fr-FR', { day: '2-digit', month: 'short', year: 'numeric' })}</span>
+                          <span className="text-gray-500 text-xs">{new Date(m.date).toLocaleDateString(localeDate(), { day: '2-digit', month: 'short', year: 'numeric' })}</span>
                           <span className="font-bold text-green-700">+{fmt(m.montant)} GNF</span>
                         </div>
                       ))}

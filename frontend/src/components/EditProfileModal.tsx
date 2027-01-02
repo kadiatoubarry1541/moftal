@@ -496,7 +496,7 @@ export default function EditProfileModal({
 
       if (champsIgnores.length) {
         // Le reste est enregistré, mais on ne cache pas ce qui ne l'a pas été
-        setAvertissement(`Non enregistré pour l'instant : ${champsIgnores.join(", ")}.`);
+        setAvertissement(trHors("Non enregistré pour l'instant : {a}.", { a: champsIgnores.map((x) => trHors(x)).join(", ") }));
       }
       terminer(Boolean(completedUser), numeroH);
     } catch (err) {
@@ -508,7 +508,7 @@ export default function EditProfileModal({
           telephone: completedUser.tel1 ?? completedUser.telephone };
         onUpdate(profil);
         window.dispatchEvent(new Event("session-updated"));
-        setAvertissement(`${trHors(msg || "Un élément n'a pas pu être enregistré.")} Vous pourrez le refaire depuis votre profil.`);
+        setAvertissement(trHors("{a} Vous pourrez le refaire depuis votre profil.", { a: trHors(msg || "Un élément n'a pas pu être enregistré.") }));
         terminer(true, completedUser.numeroH || numeroH);
         return;
       }
@@ -527,7 +527,7 @@ export default function EditProfileModal({
   function terminer(nouveauNumeroH: boolean, numero?: string) {
     setError(null);
     setSuccess(nouveauNumeroH && numero
-      ? `Félicitations, votre profil est à jour ! Votre NuméroH : ${numero}`
+      ? trHors("Félicitations, votre profil est à jour ! Votre NuméroH : {a}", { a: numero })
       : trHors("Félicitations, votre profil est à jour !"));
     modalRef.current?.scrollTo({ top: 0, behavior: "smooth" });
     // Après chaque enregistrement réussi : le message vert, puis on sort vers l'accueil
@@ -561,7 +561,7 @@ export default function EditProfileModal({
 
         {error && (
           <div className="mb-4 p-3 bg-red-100 border border-red-400 text-red-700 rounded-lg">
-            {error}
+            {trHors(error)}
           </div>
         )}
 
@@ -825,7 +825,7 @@ export default function EditProfileModal({
                   >
                     <option value="">{tr("— Choisir un pays —")}</option>
                     {countries.map((c) => (
-                      <option key={`${c.continentCode}_${c.code}`} value={`${c.continentCode}_${c.code}`}>{c.name}</option>
+                      <option key={`${c.continentCode}_${c.code}`} value={`${c.continentCode}_${c.code}`}>{tr(c.name)}</option>
                     ))}
                   </select>
                 </div>

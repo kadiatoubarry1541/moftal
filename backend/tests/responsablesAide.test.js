@@ -29,7 +29,8 @@ test('personnes à aider présentées par les responsables', { skip: !process.en
   const appel = async (qui, m, u, b) => { moi = qui; return (await fetch(`http://localhost:${srv.address().port}/zakat${u}`, { method: m, headers: { 'Content-Type': 'application/json' }, body: b && JSON.stringify(b) })).json(); };
   const sql = (q) => sequelize.query(q);
   const nettoyer = async () => {
-    await sql("DELETE FROM zakat_poor_people WHERE nom_famille = 'Aidetest'");
+    // La route prépare cette table au démarrage : elle peut ne pas exister encore
+    await sql("DELETE FROM zakat_poor_people WHERE nom_famille = 'Aidetest'").catch(() => {});
     await sql("DELETE FROM imam_network_profiles WHERE numero_h LIKE 'AIDE-%'");
     await sql("DELETE FROM mosque_imams WHERE tenant_code = 'MSQ-AIDE'");
     await sql("DELETE FROM management_tenants WHERE tenant_code = 'MSQ-AIDE'");

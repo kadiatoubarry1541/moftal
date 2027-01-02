@@ -83,8 +83,11 @@ const PROVISIONAL_PRO_SPACE_ROUTES = [
   /^\/api\/upload\/?(\?|$)/,             // envoi d'une photo / vidéo depuis la gestion
   /^\/api\/message-client\//,          // rappels aux clients, dans la messagerie Moftal
   /^\/api\/confreres\//,               // réseau « Mes confrères »
-  /^\/api\/conversations-pro\//,       // répondre à ses clients et à ses confrères
   /^\/api\/installations/,              // app de la gestion déjà installée sur cet appareil ?
+  /^\/api\/conversations-pro\/messages/, // répondre à ses clients, au nom de l'établissement
+  /^\/api\/exchange\/(orders|products|[a-z]+\/products)(\/(?!.*commander)|\?|$)/, // ses produits et les commandes reçues
+  /^\/api\/push\//,                     // notifications de l'établissement sur son téléphone
+  /^\/api\/publicites\/soumettre/,       // publicité de son établissement
 ];
 
 async function ownsApprovedProAccount(numeroH) {
@@ -200,6 +203,11 @@ export const authenticate = async (req, res, next) => {
       // identifiant provisoire.
       if (isProvisionalNumeroH(user.numeroH) && req.method !== 'GET'
           && !PROVISIONAL_ALLOWED_PATHS.some((p) => (req.originalUrl || '').startsWith(p))
+          // Liens d'un établissement : la route vérifie elle-même qui a le droit
+          && !/^\/api\/(liens|paiement-pro|annonces-pro)\//.test(req.originalUrl || '')
+          // Payer un établissement depuis son site : un client inscrit avec son seul téléphone aussi
+          && !(/^\/api\/djomy\/(initiate|gateway)/.test(req.originalUrl || '') && req.body?.purpose === 'paiement_pro')
+          && !/^\/api\/djomy\/status\//.test(req.originalUrl || '')
           && !(PROVISIONAL_PRO_SPACE_ROUTES.some((r) => r.test(req.originalUrl || ''))
                && await ownsApprovedProAccount(user.numeroH))
           // Employé ajouté par le propriétaire : il travaille dans cette gestion

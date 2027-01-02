@@ -72,7 +72,7 @@ export default function AdminDroitsEchange({ pro, droits, onClose, onSaved }: {
           {choix.length > 0 && <>{" "}{tr("Total Échange :")}{" "}<strong>{gnf(total)}{tr("/mois")}</strong>.</>}{" "}{tr("La personne pourra publier dès le paiement d'un secteur.")}
           <span className="block text-gray-500 mt-1">{tr("Tarifs Afrique ; le double hors d'Afrique.")}</span>
         </p>
-        {erreur && <p className="text-sm text-red-700 bg-red-50 rounded-lg px-3 py-2 mt-3">{erreur}</p>}
+        {erreur && <p className="text-sm text-red-700 bg-red-50 rounded-lg px-3 py-2 mt-3">{trHors(erreur)}</p>}
         <div className="flex flex-wrap gap-2 mt-5">
           <button type="button" disabled={envoi} onClick={enregistrer}
             className="flex-1 py-2.5 bg-emerald-600 hover:bg-emerald-700 disabled:opacity-60 text-white text-sm font-bold rounded-xl">

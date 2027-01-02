@@ -29,6 +29,7 @@ import {
 } from '../utils/sectorAdmin.js';
 import path from 'path';
 import { fileURLToPath } from 'url';
+import { assurerLiens } from '../utils/liensEtablissement.js';
 import { fillTenantsFromAccounts } from '../utils/tenantSync.js';
 import { mesAccesEmploye } from '../utils/accesEmployes.js';
 import { SECTEURS_ECHANGE, tousLesDroits, enregistrerDroits } from '../utils/droitsEchange.js';
@@ -180,6 +181,8 @@ export async function finalizeApproval(account, approverUserId) {
 
   // Logo (et contacts) choisis à l'inscription → gestion interne et site client
   if (tenantCode) await fillTenantsFromAccounts(tenantCode).catch(() => {});
+  // Ses liens (site, QR code, gestion) sont prêts dès la validation
+  if (tenantCode) await assurerLiens(tenantCode).catch((e) => console.error('liens:', e.message));
 
   return account;
 }
@@ -1429,7 +1432,7 @@ router.put('/admin/:id/droits-echange', authenticate, requireAdmin, async (req, 
       secteurs, req.user?.numeroH || req.userId
     );
     if (ouverts.length) {
-      const LIBELLES = { primaire: 'Alimentation', secondaire: 'Mode & Beauté', tertiaire: 'Maison & Construction', quaternaire: 'Technologie & Véhicules', nourriture: 'Restaurants' };
+      const LIBELLES = { primaire: 'Alimentation', secondaire: 'Mode & Beauté', tertiaire: 'Maison & Construction', quaternaire: 'Technologie & Véhicules', nourriture: 'Plats & repas' };
       const detail = ouverts.map((s) => `${LIBELLES[s]} (${Number(PRIX_VENDEUR_ECHANGE[s]).toLocaleString('fr-FR')} GNF/mois)`).join(', ');
       await notifier(account.ownerNumeroH, 'echange_droit',
         `🛒 Vous pouvez publier dans la page Échange : ${detail}, après l'essai. C'est gratuit pendant 3 mois : vous pouvez commencer à publier tout de suite.`);

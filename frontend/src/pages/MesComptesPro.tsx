@@ -207,6 +207,20 @@ export default function MesComptesPro() {
         {/* Commandes reçues sur l'Échange (ce que la personne a publié) */}
         <CommandesRecues />
 
+        {/* Guide de l'entrepreneur */}
+        <button
+          type="button"
+          onClick={() => navigate("/guide-entrepreneur")}
+          className="mb-4 w-full text-left bg-white dark:bg-gray-800 rounded-2xl shadow-sm ring-1 ring-gray-200 dark:ring-gray-700 p-4 flex items-center gap-3"
+        >
+          <span className="text-2xl shrink-0" aria-hidden="true">💡</span>
+          <span className="flex-1 min-w-0">
+            <span className="block font-bold text-gray-900 dark:text-gray-100">{tr("Guide de l'entrepreneur")}</span>
+            <span className="block text-xs text-gray-500 dark:text-gray-400">{tr("Conseils pour lancer et faire grandir votre activité")}</span>
+          </span>
+          <span className="text-gray-400 text-xl shrink-0" aria-hidden="true">›</span>
+        </button>
+
         {/* Contenu */}
         {loading ? (
           <div className="flex justify-center items-center py-16 gap-3">

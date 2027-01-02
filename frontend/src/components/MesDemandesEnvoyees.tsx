@@ -12,7 +12,7 @@ const LIBELLES: Record<string, string> = {
   'grand-pere': 'grand-père', 'grand-mere': 'grand-mère', oncle: 'oncle', tante: 'tante', cousin: 'cousin',
   cousine: 'cousine', neveu: 'neveu', niece: 'nièce', 'petit-fils': 'petit-fils', 'petite-fille': 'petite-fille'
 }
-const cote = (c?: string | null) => (c === 'pere' ? ' (côté père)' : c === 'mere' ? ' (côté mère)' : '')
+const cote = (c?: string | null) => (c === 'pere' ? ` (${trHors('côté père')})` : c === 'mere' ? ` (${trHors('côté mère')})` : '')
 const nom = (p: Personne | null) => (p ? `${p.prenom || ''} ${p.nomFamille || ''}`.trim() || getNumeroHForDisplay(p.numeroH, false) : 'Une personne')
 
 // Ce que j'ai envoyé et qui attend une réponse (père / mère, frère / sœur, famille
@@ -50,11 +50,11 @@ export default function MesDemandesEnvoyees() {
           cle: `s-${d.id}`, titre: d.target?.genre === 'FEMME' ? trHors('Votre sœur') : trHors('Votre frère'), personne: d.target,
           annuler: del(`/api/sibling/link/${d.id}`) })),
         ...(elargie.demandes || []).map((d: { id: string; relation: string; cote?: string | null; personne: Personne | null }) => ({
-          cle: `e-${d.id}`, titre: `Votre ${LIBELLES[d.relation] || d.relation}${cote(d.cote)}`, personne: d.personne,
+          cle: `e-${d.id}`, titre: trHors("Votre {a}{b}", { a: trHors(LIBELLES[d.relation] || d.relation), b: cote(d.cote) }), personne: d.personne,
           annuler: del(`/api/famille-elargie/${d.id}`) })),
       ])
       setLiens((mesLiens.liens || []).map((l: { id: string; relation: string; cote?: string | null; personne: Personne | null }) => ({
-        cle: `l-${l.id}`, titre: `Votre ${LIBELLES[l.relation] || l.relation}${cote(l.cote)}`, personne: l.personne,
+        cle: `l-${l.id}`, titre: trHors("Votre {a}{b}", { a: trHors(LIBELLES[l.relation] || l.relation), b: cote(l.cote) }), personne: l.personne,
         annuler: del(`/api/famille-elargie/${l.id}`) })))
       setErreur('')
     } catch {
@@ -78,7 +78,7 @@ export default function MesDemandesEnvoyees() {
     }
   }
 
-  if (erreur) return <p className="text-sm text-red-600 mb-4">{erreur}</p>
+  if (erreur) return <p className="text-sm text-red-600 mb-4">{trHors(erreur)}</p>
   if (envoyees.length === 0 && liens.length === 0) return null
   const liste = (lignes: Ligne[], bouton: string, question: (l: Ligne) => string) => (
     <div className="space-y-2">
@@ -101,13 +101,13 @@ export default function MesDemandesEnvoyees() {
       {envoyees.length > 0 && (
         <div>
           <h3 className="text-sm font-bold text-slate-700 mb-2">{tr("⏳ Mes demandes en attente de réponse")}</h3>
-          {liste(envoyees, 'Annuler', (l) => `Annuler la demande envoyée à ${nom(l.personne)} ?`)}
+          {liste(envoyees, 'Annuler', (l) => trHors("Annuler la demande envoyée à {a} ?", { a: nom(l.personne) }))}
         </div>
       )}
       {liens.length > 0 && (
         <div>
           <h3 className="text-sm font-bold text-slate-700 mb-2">{tr("🌳 Ma famille élargie confirmée")}</h3>
-          {liste(liens, 'Retirer', (l) => `Retirer ${nom(l.personne)} de votre famille élargie ?`)}
+          {liste(liens, 'Retirer', (l) => trHors("Retirer {a} de votre famille élargie ?", { a: nom(l.personne) }))}
         </div>
       )}
     </div>

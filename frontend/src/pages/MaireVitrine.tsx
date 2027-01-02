@@ -1,3 +1,4 @@
+import AvisVerifies from "../components/AvisVerifies";
 import { trHors } from "../i18n/traduction";
 import { useState, useEffect } from "react";
 import { useParams, useNavigate } from "react-router-dom";
@@ -7,6 +8,7 @@ import LogoEtablissement from "../components/LogoEtablissement";
 import { CouverturePhotoSite, GalerieVitrine } from "../components/PhotosVitrine";
 import { usePhotosSite } from "../utils/photosSite";
 import { useTraduction } from "../i18n/traduction";
+import { useEnteteEtablissement } from "../utils/entetePage";
 import type { EtablissementPublic, StatsMairieVitrine } from "../types/vitrine";
 import type { AgentMairie } from "../types/mairie";
 import BoutonRetour from "../components/BoutonRetour";
@@ -36,6 +38,7 @@ export default function MaireVitrine() {
   const { tr } = useTraduction();
 
   const [mairie, setMairie]   = useState<EtablissementPublic | null>(null);
+  useEnteteEtablissement(mairie?.name, mairie?.description);
   const [agents, setAgents]   = useState<AgentMairie[]>([]);
   const [stats, setStats]     = useState<StatsMairieVitrine>({});
   const [loading, setLoading] = useState(true);
@@ -202,14 +205,14 @@ export default function MaireVitrine() {
 
       {/* ── STATS ── */}
       <section style={{ background: "white", padding: "0 20px 48px" }}>
-        <div className="stats-grid" style={{ maxWidth: 1100, margin: "0 auto", display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 20, transform: "translateY(-30px)" }}>
+        <div className="stats-grid" style={{ maxWidth: 1100, margin: "0 auto", display: "flex", flexWrap: "wrap", justifyContent: "center", gap: 20, transform: "translateY(-30px)" }}>
           {[
             { icon: "💍", val: stats.mariages  || 0, label: "Mariages ce mois" },
             { icon: "👶", val: stats.naissances || 0, label: "Naissances ce mois" },
             { icon: "📋", val: stats.residences || 0, label: "Résidences délivrées" },
             { icon: "👔", val: stats.agents     || 0, label: "Agents en service" },
-          ].map((s, i) => (
-            <div key={i} style={{ background: "white", borderRadius: 14, padding: "20px 16px", textAlign: "center", boxShadow: "0 8px 32px rgba(0,0,0,0.1)", border: "1px solid #f1f5f9" }}>
+          ].filter(s => String(s.val) !== "0").map((s, i) => (
+            <div key={i} style={{ flex: "1 1 140px", maxWidth: 260, boxSizing: "border-box", background: "white", borderRadius: 14, padding: "20px 16px", textAlign: "center", boxShadow: "0 8px 32px rgba(0,0,0,0.1)", border: "1px solid #f1f5f9" }}>
               <div style={{ fontSize: 32, marginBottom: 8 }}>{s.icon}</div>
               <div style={{ fontSize: 26, fontWeight: 800, color: BLUE, marginBottom: 4 }}>{s.val}</div>
               <div style={{ fontSize: 12, color: "#64748b", fontWeight: 500 }}>{tr(s.label)}</div>
@@ -317,26 +320,6 @@ export default function MaireVitrine() {
         </section>
       )}
 
-      {/* ── POURQUOI NOUS ── */}
-      <section style={{ background: "#f8fafc", padding: "60px 20px", color: "#0f172a" }}>
-        <div style={{ maxWidth: 1100, margin: "0 auto", textAlign: "center" }}>
-          <h2 style={{ fontSize: 30, fontWeight: 800, marginBottom: 12, color: "#0f172a" }}>{tr("Pourquoi passer par notre mairie ?")}</h2>
-          <p style={{ fontSize: 15, color: "#334155", marginBottom: 48, maxWidth: 500, margin: "0 auto 48px" }}>{tr("Une administration moderne, transparente et efficace au service de vos droits civiques.")}</p>
-          <div className="why-grid" style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 24, maxWidth: 900, margin: "0 auto" }}>
-            {[
-              { icon: "⚡", title: "Traitement rapide",      desc: "Vos dossiers sont traités dans les meilleurs délais. Nous respectons les délais légaux et souvent les dépassons." },
-              { icon: "🔒", title: "Sécurité & Officialité", desc: "Tous nos actes sont officiellement signés, tamponnés et enregistrés dans les registres nationaux." },
-              { icon: "🤝", title: "Accompagnement",         desc: "Nos agents vous guident dans chaque étape de vos démarches, avec respect et professionnalisme." },
-            ].map((item, i) => (
-              <div key={i} style={{ background: "white", borderRadius: 16, padding: "28px 24px", border: "1px solid #e2e8f0" }}>
-                <div style={{ fontSize: 36, marginBottom: 12 }}>{item.icon}</div>
-                <h3 style={{ fontSize: 16, fontWeight: 700, marginBottom: 8, color: "#0f172a" }}>{tr(item.title)}</h3>
-                <p style={{ fontSize: 13, color: "#334155", lineHeight: 1.6, margin: 0 }}>{tr(item.desc)}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
 
       {/* ── DOCUMENTS NÉCESSAIRES ── */}
       <section style={{ background: "white", padding: "60px 20px" }}>
@@ -410,6 +393,8 @@ export default function MaireVitrine() {
       <ProPublicationsWidget tenantCode={tenantCode!} accentColor="#1d4ed8" accentDark="#1e3a8a" />
 
       {/* ── FOOTER ── */}
+      <AvisVerifies tenantCode={tenantCode} />
+
       <footer style={{ background: "#f8fafc", color: "#64748b", borderTop: "1px solid #e2e8f0", padding: "32px 20px", textAlign: "center" }}>
         <div style={{ maxWidth: 1100, margin: "0 auto" }}>
           <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 10, marginBottom: 12 }}>

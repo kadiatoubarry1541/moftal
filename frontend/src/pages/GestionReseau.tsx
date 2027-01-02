@@ -17,7 +17,7 @@ import BarreRecherche from "../components/BarreRecherche";
 import { filtrer } from "../utils/filtrer";
 import { BoutonRapport } from "../components/RapportMois";
 import { cheminConnexion } from "../utils/connexionRetour";
-import { useTraduction } from "../i18n/traduction";
+import { useTraduction, localeDate } from "../i18n/traduction";
 import type { EtablissementGestion } from "../types/pro";
 import type { ReseauCotisation, ReseauProjet, TableauReseau, ReseauAnnouncement, ReseauMember } from "../types/gestion-reseau";
 import { ParPage } from "../components/ParPage";
@@ -27,7 +27,7 @@ const auth = () => ({ Authorization: `Bearer ${localStorage.getItem("token")}`, 
 
 type Tab = "dashboard" | "membres" | "projets" | "cotisations" | "annonces" | "settings";
 
-function fmtDate(d: string) { return d ? new Date(d).toLocaleDateString("fr-FR") : "—"; }
+function fmtDate(d: string) { return d ? new Date(d).toLocaleDateString(localeDate()) : "—"; }
 function fmtMoney(n: number) { return (Number(n) || 0).toLocaleString("fr-FR") + " GNF"; }
 
 const BLUE = "#2563eb";
@@ -180,7 +180,7 @@ export default function GestionReseau() {
   const isAdminViewing = isAdmin(user) && tenant?.owner_numero_h !== "ADMIN-G7" && user?.numeroH !== tenant?.owner_numero_h;
 
   const TABS: { id: Tab; label: string; icon: string }[] = [
-    { id: "dashboard",   label: "Dashboard",    icon: "📊" },
+    { id: "dashboard",   label: "Tableau de bord",    icon: "📊" },
     { id: "membres",     label: "Membres",       icon: "👥" },
     { id: "projets",     label: "Projets",       icon: "📋" },
     { id: "cotisations", label: "Cotisations",   icon: "💰" },

@@ -1,4 +1,4 @@
-import { trHors } from "../i18n/traduction";
+import { trHors, localeDate, origine } from "../i18n/traduction";
 import { useState, useEffect } from 'react';
 import { useTraduction } from '../i18n/traduction';
 import type { CompteFamilleAdmin, TotauxFamilles, TransactionFamille } from "../types/compteFamille";
@@ -164,7 +164,7 @@ export function AdminCompteFamille({ token, apiBase }: Props) {
                 { label: '🤝', val: c.soldes.projet, pct: '15%' },
               ].map((s, i) => (
                 <div key={i} className="p-2 text-center border-r border-gray-50 last:border-0">
-                  <div className="text-sm">{s.label}</div>
+                  <div className="text-sm">{tr(s.label)}</div>
                   <div className="text-xs text-gray-400">{s.pct}</div>
                   <div className="text-xs font-bold text-gray-700">{s.val.toLocaleString()}</div>
                 </div>
@@ -196,7 +196,7 @@ export function AdminCompteFamille({ token, apiBase }: Props) {
                   </button>
                 </div>
                 {testMsg && (
-                  <p className={`text-xs mt-2 font-semibold ${testMsg.includes('TEST') || testMsg.includes('crédités') ? 'text-green-700' : 'text-red-600'}`}>
+                  <p className={`text-xs mt-2 font-semibold ${/TEST|crédités/.test(origine(testMsg)) ? 'text-green-700' : 'text-red-600'}`}>
                     {tr(testMsg)}
                   </p>
                 )}
@@ -227,7 +227,7 @@ export function AdminCompteFamille({ token, apiBase }: Props) {
                           {t.beneficiaireNom && <p className="text-xs text-gray-400">→ {t.beneficiaireNom}</p>}
                           {t.description && <p className="text-xs text-gray-300 italic">{t.description}</p>}
                           <p className="text-xs text-gray-300">
-                            {new Date(t.date).toLocaleDateString('fr-GN', { day: '2-digit', month: 'short', year: 'numeric' })}
+                            {new Date(t.date).toLocaleDateString(localeDate(), { day: '2-digit', month: 'short', year: 'numeric' })}
                           </p>
                         </div>
                       </div>

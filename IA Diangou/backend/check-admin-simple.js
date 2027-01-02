@@ -11,7 +11,7 @@ import('./config/database.js').then(async ({ sequelize }) => {
     
     console.log('Recherche de l\'utilisateur...');
     const user = await User.findOne({ 
-      where: { email: 'kadiatou1541.kb@gmail.com' }
+      where: { email: (process.env.ADMIN_EMAIL || '') }
     });
 
     if (user) {

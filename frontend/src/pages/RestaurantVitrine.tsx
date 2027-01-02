@@ -1,3 +1,4 @@
+import AvisVerifies from "../components/AvisVerifies";
 import { trHors } from "../i18n/traduction";
 import MediasPublics from "../components/MediasPublics";
 import { useState, useEffect, useMemo } from "react";
@@ -7,8 +8,11 @@ import { getPhotoUrl } from "../utils/auth";
 import ProPublicationsWidget from "../components/ProPublicationsWidget";
 import LogoEtablissement from "../components/LogoEtablissement";
 import { CouverturePhotoSite, GalerieVitrine } from "../components/PhotosVitrine";
+import { PayerCommande } from "../components/PayerEtablissement";
+import { lirePanier, ecrirePanier } from "../utils/panierSite";
 import { usePhotosSite } from "../utils/photosSite";
 import { useTraduction } from "../i18n/traduction";
+import { useEnteteEtablissement } from "../utils/entetePage";
 import type { EtablissementPublic, DonneesVitrine, PlatVitrine } from "../types/vitrine";
 import BoutonRetour from "../components/BoutonRetour";
 
@@ -32,13 +36,15 @@ export default function RestaurantVitrine() {
   const navigate = useNavigate();
   const { tr } = useTraduction();
   const [resto, setResto]      = useState<EtablissementPublic | null>(null);
+  useEnteteEtablissement(resto?.name, resto?.description);
   const [data, setData]        = useState<DonneesVitrine<{ dishes: PlatVitrine[] }> | null>(null);
   const [loading, setLoading]  = useState(true);
   const [error, setError]      = useState<string | null>(null);
   const [activeCat, setActiveCat] = useState("Tous");
   const [search, setSearch]    = useState("");
   // Commande en ligne : envoyée directement au restaurant (sa gestion), jamais ailleurs
-  const [panier, setPanier]    = useState<Record<number, number>>({});
+  const [panier, setPanier]    = useState<Record<number, number>>(() => lirePanier(tenantCode, {}));
+  useEffect(() => { ecrirePanier(tenantCode, panier); }, [tenantCode, panier]);
   const [commandeOuverte, setCommandeOuverte] = useState(false);
   const [client, setClient]    = useState({ nom: "", telephone: "", type_service: "emporter", adresse: "", notes: "" });
   const [envoi, setEnvoi]      = useState(false);
@@ -208,17 +214,17 @@ export default function RestaurantVitrine() {
 
       {/* STATS */}
       <section style={{ background: "white", padding: "0 20px 48px" }}>
-        <div className="stats-g" style={{ maxWidth: 1100, margin: "0 auto", display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 20, transform: "translateY(-30px)" }}>
+        <div className="stats-g" style={{ maxWidth: 1100, margin: "0 auto", display: "flex", flexWrap: "wrap", justifyContent: "center", gap: 20, transform: "translateY(-30px)" }}>
           {[
             { icon: "🍽️", val: `${stats.dishes || 0}`, label: tr("Plats au menu") },
             { icon: "🪑", val: `${stats.tables || 0}`, label: tr("Tables disponibles") },
             { icon: "👨‍🍳", val: `${stats.staff || 0}`, label: tr("Équipe de cuisine") },
             { icon: "⭐", val: tr("Saveur"), label: tr("Notre signature") },
-          ].map((s, i) => (
-            <div key={i} style={{ background: "white", borderRadius: 14, padding: "20px 16px", textAlign: "center", boxShadow: "0 8px 32px rgba(0,0,0,0.1)", border: "1px solid #f1f5f9" }}>
+          ].filter(s => String(s.val) !== "0").map((s, i) => (
+            <div key={i} style={{ flex: "1 1 140px", maxWidth: 260, boxSizing: "border-box", background: "white", borderRadius: 14, padding: "20px 16px", textAlign: "center", boxShadow: "0 8px 32px rgba(0,0,0,0.1)", border: "1px solid #f1f5f9" }}>
               <div style={{ fontSize: 32, marginBottom: 8 }}>{s.icon}</div>
               <div style={{ fontSize: 22, fontWeight: 800, color: RED, marginBottom: 4 }}>{s.val}</div>
-              <div style={{ fontSize: 12, color: "#64748b", fontWeight: 500 }}>{s.label}</div>
+              <div style={{ fontSize: 12, color: "#64748b", fontWeight: 500 }}>{tr(s.label)}</div>
             </div>
           ))}
         </div>
@@ -401,16 +407,25 @@ export default function RestaurantVitrine() {
               </div>
 
               {erreurCommande && <p style={{ color: "#b91c1c", fontSize: 13, fontWeight: 600, margin: "12px 0 0" }}>{erreurCommande}</p>}
+              {/* On paie pour valider ; sur place, on paie au restaurant */}
+              <PayerCommande tenantCode={client.type_service === "sur_place" ? "" : tenantCode!} nomEtablissement={resto.name} couleur={RED} total={totalPanier}
+                articles={lignesPanier.map(l => ({ id: l.id, quantite: l.quantite }))}
+                client={{ nom: client.nom, telephone: client.telephone, adresse: client.adresse, motif: client.notes, mode: client.type_service }}
+                onPaye={() => setPanier({})}
+                style={{ width: "100%", marginTop: 14, padding: 14, background: RED, color: "white", border: "none", borderRadius: 12, fontWeight: 800, fontSize: 15, cursor: "pointer" }}>
               <button onClick={envoyerCommande} disabled={envoi || lignesPanier.length === 0}
                 style={{ width: "100%", marginTop: 14, padding: 14, background: RED, color: "white", border: "none", borderRadius: 12, fontWeight: 800, fontSize: 15, cursor: "pointer", opacity: envoi || lignesPanier.length === 0 ? 0.6 : 1 }}>
                 {envoi ? tr("⏳ Envoi…") : tr("Envoyer la commande au restaurant")}
               </button>
+              </PayerCommande>
             </>)}
           </div>
         </div>
       )}
 
       {/* FOOTER */}
+      <AvisVerifies tenantCode={tenantCode} />
+
       <footer style={{ background: "#f8fafc", borderTop: "1px solid #e2e8f0", color: "#64748b", padding: "32px 20px", textAlign: "center" }}>
         <div style={{ fontWeight: 700, fontSize: 16, color: "#0f172a", marginBottom: 8 }}>{resto.name}</div>
         <p style={{ fontSize: 12, margin: "0 0 8px" }}>{tr("Restaurant")}</p>

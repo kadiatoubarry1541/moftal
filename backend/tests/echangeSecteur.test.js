@@ -7,7 +7,7 @@ test('échanges : changer le secteur d’une publication (admin seulement)', { s
   const vendeur = { numeroH: 'TEST-ECH-VENDEUR', role: 'user' };
   let moi = vendeur;
   mock.module(new URL('../src/middleware/auth.js', import.meta.url).href, {
-    namedExports: { authenticate: (req, _res, next) => { req.user = moi; req.userId = moi.numeroH; next(); } },
+    namedExports: { MASTER_ADMIN_NUMEROS: [], authenticate: (req, _res, next) => { req.user = moi; req.userId = moi.numeroH; next(); } },
   });
   const { default: router } = await import('../src/routes/exchange.js');
   const { default: User } = await import('../src/models/User.js');

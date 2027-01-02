@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useTraduction } from "../i18n/traduction";
+import { useTraduction, trHors } from "../i18n/traduction";
 
 const API = (import.meta.env.VITE_API_URL || "http://localhost:5002").replace(/\/api\/?$/, "");
 const entetes = () => ({ "Content-Type": "application/json", Authorization: `Bearer ${localStorage.getItem("token") || ""}` });
@@ -105,7 +105,7 @@ export default function HistoireTribu({ ethnie, estAdmin }: { ethnie: string | n
             {tr("Écrite par les membres de la tribu, publiée après validation.")}
           </p>
 
-          {erreur && <p style={{ color: "#b91c1c", fontSize: 14 }}>{erreur}</p>}
+          {erreur && <p style={{ color: "#b91c1c", fontSize: 14 }}>{trHors(erreur)}</p>}
 
           {!erreur && histoires.length === 0 && (
             <p style={{ fontSize: 14, color: "#64748b", margin: "0 0 12px" }}>{tr("Aucune histoire pour le moment. Tu peux écrire la première.")}</p>
@@ -130,7 +130,7 @@ export default function HistoireTribu({ ethnie, estAdmin }: { ethnie: string | n
             </div>
           ))}
 
-          {message && <p style={{ fontSize: 14, color: "#166534", background: "#f0fdf4", borderRadius: 10, padding: "8px 12px" }}>{message}</p>}
+          {message && <p style={{ fontSize: 14, color: "#166534", background: "#f0fdf4", borderRadius: 10, padding: "8px 12px" }}>{trHors(message)}</p>}
 
           {form ? (
             <div style={{ marginTop: 10, display: "flex", flexDirection: "column", gap: 8 }}>

@@ -551,7 +551,7 @@ export function WrittenRegistration() {
                   >
                     <option value="">{tr("— Choisir un pays —")}</option>
                     {countries.map((c) => (
-                      <option key={`${c.continentCode}_${c.code}`} value={`${c.continentCode}_${c.code}`}>{c.name}</option>
+                      <option key={`${c.continentCode}_${c.code}`} value={`${c.continentCode}_${c.code}`}>{tr(c.name)}</option>
                     ))}
                   </select>
                 </div>

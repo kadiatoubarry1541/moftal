@@ -27,6 +27,9 @@ test('gestions internes sur une vraie base', { skip: !process.env.TEST_DB && 'TE
   for (const f of (await readdir(modeles)).filter((x) => x.endsWith('.js'))) await import(new URL(f, modeles).href);
   const { sequelize } = await import('../src/config/database.js');
   const { initAllTables, creerTablesManquantesSecondaires } = await import('../src/db/miseAJourBase.js');
+  // Les comptes existent toujours avant les gestions : ce test marche aussi tout seul
+  await (await import('../src/models/User.js')).default.sync();
+  await (await import('../src/models/ProfessionalAccount.js')).default.sync();
   await creerTablesManquantesSecondaires();
   await initAllTables();
   // Un autre test a pu créer cette table avec seulement quelques colonnes

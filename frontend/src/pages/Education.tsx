@@ -1,4 +1,4 @@
-import { trHors } from "../i18n/traduction";
+import { trHors, useTraduction, origine } from "../i18n/traduction";
 import ProfesseurIndependant from '../components/ProfesseurIndependant';
 import { getPhotoUrl } from '../utils/auth';
 import LectureCours, { type ContenuCours } from "../components/LectureCours";
@@ -149,6 +149,7 @@ export default function Education() {
     mediaFile: null as File | null
   });
   const navigate = useNavigate();
+  const { tr } = useTraduction();
   const integre = useServicesIntegre();
 
   const [professorRequestForm, setProfessorRequestForm] = useState({
@@ -645,6 +646,34 @@ export default function Education() {
               </div>
             </div>
 
+            {/* Formations : s'inscrire ou publier la sienne */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <button
+                type="button"
+                onClick={() => navigate('/inscription-formation')}
+                className=" w-full text-left bg-white rounded-xl border-l-4 border-purple-500 shadow-sm hover:shadow-md transition-all p-5 flex items-center gap-4"
+              >
+                <span className="text-3xl flex-shrink-0" aria-hidden="true">📚</span>
+                <span className="flex-1 min-w-0">
+                  <span className="block text-base font-bold text-gray-900 leading-snug">{tr("S'inscrire à une Formation")}</span>
+                  <span className="block text-xs text-gray-500 mt-0.5">{tr("Choisissez une formation et envoyez votre demande d'inscription")}</span>
+                </span>
+                <span className="text-gray-400 text-xl flex-shrink-0" aria-hidden="true">›</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => navigate('/publier-formation')}
+                className=" w-full text-left bg-white rounded-xl border-l-4 border-emerald-600 shadow-sm hover:shadow-md transition-all p-5 flex items-center gap-4"
+              >
+                <span className="text-3xl flex-shrink-0" aria-hidden="true">📣</span>
+                <span className="flex-1 min-w-0">
+                  <span className="block text-base font-bold text-gray-900 leading-snug">{tr("Publier une formation")}</span>
+                  <span className="block text-xs text-gray-500 mt-0.5">{tr("Faites connaître votre formation aux familles")}</span>
+                </span>
+                <span className="text-gray-400 text-xl flex-shrink-0" aria-hidden="true">›</span>
+              </button>
+            </div>
+
             {/* Statut professeur si déjà inscrit */}
             {myProfessorProfile && (
               <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
@@ -679,7 +708,7 @@ export default function Education() {
                 </button>
               </form>
               {linkChildMessage && (
-                <p className={`text-sm mb-4 ${linkChildMessage.startsWith('Demande') ? 'text-green-600' : 'text-red-600'}`}>{linkChildMessage}</p>
+                <p className={`text-sm mb-4 ${origine(linkChildMessage).startsWith('Demande') ? 'text-green-600' : 'text-red-600'}`}>{linkChildMessage}</p>
               )}
               {childrenProgress.length === 0 ? (
                 <p className="text-gray-500 italic">{t('education.no_linked_student')}</p>

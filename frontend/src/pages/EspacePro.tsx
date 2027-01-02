@@ -1,4 +1,5 @@
-﻿import { trHors } from "../i18n/traduction";
+import ReglesRetrait from "../components/ReglesRetrait";
+import { trHors, localeDate } from "../i18n/traduction";
 import { apercuFichier, apercuPhoto } from "../utils/apercuFichier";
 import { TYPE_LABELS, nomSecteur } from "../utils/typesPro";
 import { useTraduction } from "../i18n/traduction";
@@ -1038,7 +1039,7 @@ export default function EspacePro() {
   const soumettreRetrait = async () => {
     if (!account) return;
     const montant = parseInt(retraitMontant);
-    if (!montant || montant < 1_000_000) return setRetraitMsg(trHors('Montant minimum : 1 000 000 GNF'));
+    if (!montant || montant < 100_000) return setRetraitMsg(trHors('Montant minimum : 100 000 GNF'));
     if (!retraitCoord) return setRetraitMsg(trHors('Indiquez vos coordonnées de paiement (Orange Money...)'));
     setRetraitLoading(true);
     setRetraitMsg('');
@@ -1055,11 +1056,11 @@ export default function EspacePro() {
       });
       const d = await r.json();
       if (d.success) {
-        setRetraitMsg('✅ ' + d.message);
+        setRetraitMsg('✅ ' + trHors(d.message));
         setRetraitMontant(''); setRetraitMotif(''); setRetraitCoord('');
         loadMesDemandes();
       } else {
-        setRetraitMsg('❌ ' + d.message);
+        setRetraitMsg('❌ ' + trHors(d.message));
       }
     } finally { setRetraitLoading(false); }
   };
@@ -1094,6 +1095,7 @@ export default function EspacePro() {
       if (res.ok && data.success) {
         if (account) await loadAppointments(account.id);
         setTab("history");
+        if (data.dansGestion === false) alert(tr("C'est bien enregistré, mais la fiche n'a pas pu être créée dans votre gestion. Ajoutez-la à la main."));
         if (data.positionManquante) {
           alert(tr("Rendez-vous accepté.\n\n📍 Votre client ne peut pas encore être guidé jusqu'à vous : indiquez la position de votre établissement dans « Paramètres » (bouton « Je suis dans mon établissement »)."));
         }
@@ -1626,7 +1628,7 @@ export default function EspacePro() {
                             </span>
                           </div>
                           <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">
-                            ID: {apt.patientNumeroH}{" "}{tr("· Reçu le")}{" "}{new Date(apt.created_at).toLocaleDateString("fr-FR")}
+                            ID: {apt.patientNumeroH}{" "}{tr("· Reçu le")}{" "}{new Date(apt.created_at).toLocaleDateString(localeDate())}
                           </p>
                         </div>
                       </div>
@@ -1639,7 +1641,7 @@ export default function EspacePro() {
                               <p className="text-xs text-gray-500 dark:text-gray-400 font-medium mb-0.5">{tr("📅 Date")}</p>
                               <p className="font-semibold text-gray-900 dark:text-gray-100">
                                 {apt.appointmentDate
-                                  ? new Date(apt.appointmentDate).toLocaleDateString("fr-FR")
+                                  ? new Date(apt.appointmentDate).toLocaleDateString(localeDate())
                                   : "—"}
                               </p>
                             </div>
@@ -1764,7 +1766,7 @@ export default function EspacePro() {
                       <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">
                         {apt.type === "video"
                           ? tr("📹 Rendez-vous vidéo")
-                          : `📅 ${apt.appointmentDate ? new Date(apt.appointmentDate).toLocaleDateString("fr-FR") : ""} ${apt.appointmentTime || ""}`}
+                          : `📅 ${apt.appointmentDate ? new Date(apt.appointmentDate).toLocaleDateString(localeDate()) : ""} ${apt.appointmentTime || ""}`}
                         {apt.service ? ` · ${apt.service}` : ""}
                       </p>
                       {apt.responseMessage && (
@@ -1783,7 +1785,7 @@ export default function EspacePro() {
                         {apt.status === "accepted" ? tr("Accepté") : tr("Refusé")}
                       </span>
                       <span className="text-xs text-gray-400 dark:text-gray-500">
-                        {new Date(apt.created_at).toLocaleDateString("fr-FR")}
+                        {new Date(apt.created_at).toLocaleDateString(localeDate())}
                       </span>
                     </div>
                   </div>
@@ -2050,6 +2052,8 @@ export default function EspacePro() {
                   {tr("⚠️ Tout retrait doit être approuvé par l'administrateur de la plateforme. Vous recevrez un reçu officiel avec le logo de votre établissement lors de la validation.")}
                 </div>
 
+                <ReglesRetrait montant={Number(retraitMontant)} />
+
                 {account?.photo && (
                   <div className="flex items-center gap-3 p-3 bg-gray-50 rounded-xl border border-gray-100">
                     <img src={account.photo} alt={account.name} className="w-12 h-12 rounded-xl object-cover border border-gray-200" onError={e => { (e.currentTarget as HTMLImageElement).style.visibility = "hidden"; }} />
@@ -2064,8 +2068,8 @@ export default function EspacePro() {
                   type="number"
                   value={retraitMontant}
                   onChange={e => setRetraitMontant(e.target.value)}
-                  placeholder={tr("Montant à retirer en GNF (min 1 000 000)")}
-                  min="1000000"
+                  placeholder={tr("Montant à retirer en GNF (min 100 000)")}
+                  min="100000"
                   className="w-full rounded-xl border border-gray-200 px-4 py-2.5 text-sm outline-none focus:border-blue-400"
                 />
                 <input
@@ -2133,7 +2137,7 @@ export default function EspacePro() {
                             <p className="text-xs text-green-600 mt-1">{tr("Validé par")}{" "}{d.valideParNom}</p>
                           )}
                           <p className="text-xs text-gray-300 mt-1">
-                            {new Date(d.creeLe).toLocaleDateString('fr-GN', { day: '2-digit', month: 'short', year: 'numeric' })}
+                            {new Date(d.creeLe).toLocaleDateString(localeDate(), { day: '2-digit', month: 'short', year: 'numeric' })}
                           </p>
                         </div>
                         {d.statut === 'valide' && (
@@ -2614,7 +2618,7 @@ export default function EspacePro() {
                             <p className="font-bold text-gray-900 dark:text-gray-100 text-sm truncate">{pub.titre}</p>
                             {pub.contenu && <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5 line-clamp-2">{pub.contenu}</p>}
                             {pub.prix && <p className="text-sm font-semibold text-emerald-600 dark:text-emerald-400 mt-1">💰 {pub.prix}</p>}
-                            <p className="text-xs text-gray-400 mt-1">{new Date(pub.createdAt || pub.created_at).toLocaleDateString('fr-FR')}</p>
+                            <p className="text-xs text-gray-400 mt-1">{new Date(pub.createdAt || pub.created_at).toLocaleDateString(localeDate())}</p>
                           </div>
                           {pub.video && (
                             <video src={pub.video} className="w-20 h-16 object-cover rounded-xl flex-shrink-0 border border-purple-200 dark:border-purple-700" muted playsInline preload="metadata" />
@@ -2674,8 +2678,8 @@ export default function EspacePro() {
                       {isUrgent
                         ? tr("Contactez l'administrateur pour continuer sans interruption.")
                         : hasGestionInterne
-                        ? tr("Visibilité, rendez-vous et gestion interne inclus jusqu'au {date}.", { date: expiry.toLocaleDateString("fr-FR") })
-                        : tr("Visibilité et rendez-vous inclus jusqu'au {date}.", { date: expiry.toLocaleDateString("fr-FR") })}
+                        ? tr("Visibilité, rendez-vous et gestion interne inclus jusqu'au {date}.", { date: expiry.toLocaleDateString(localeDate()) })
+                        : tr("Visibilité et rendez-vous inclus jusqu'au {date}.", { date: expiry.toLocaleDateString(localeDate()) })}
                     </span>
                   </div>
                 </div>

@@ -1,7 +1,7 @@
 import { refusArticles, sortirDuStock } from '../utils/articlesVente.js';
 import { uneSeuleFois } from '../utils/uneSeuleFois.js';
 import express from 'express';
-import { suivreProduitsDansEchange } from '../services/syncEchange.js';
+import { suivreProduitsDansEchange, suivreStockDansEchange } from '../services/syncEchange.js';
 import { syncAccountFromTenant } from '../utils/tenantSync.js';
 import { authenticate } from '../middleware/auth.js';
 import { sequelize } from '../config/database.js';
@@ -15,6 +15,7 @@ import { enregistrerParametres } from '../utils/routeParametres.js';
 const router = express.Router();
 // Produits ajoutés ici → visibles aussi dans la page Échange
 router.use('/:tenantCode/products', suivreProduitsDansEchange('commerce_products'));
+router.use(['/:tenantCode/sales', '/:tenantCode/purchases'], suivreStockDansEchange('commerce_products'));
 
 // Employés autorisés par le propriétaire (voir utils/accesEmployes.js)
 const verifyTenant = avecAccesEmployes(verifyTenantProprietaire);
@@ -144,7 +145,7 @@ async function ensureSuppliersTables() {
 const ouNul = (v) => (v === undefined || v === '' ? null : v);
 
 // Avec une transaction, une erreur fait tout annuler (rien de perdu en silence).
-async function logStockMovement(code, productId, delta, reason, transaction) {
+export async function logStockMovement(code, productId, delta, reason, transaction) {
   if (!delta) return;
   const q = sequelize.query(
     `INSERT INTO commerce_stock_movements (tenant_code, product_id, delta, reason) VALUES (:code,:pid,:delta,:reason)`,

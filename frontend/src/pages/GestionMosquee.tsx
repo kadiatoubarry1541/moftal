@@ -17,7 +17,7 @@ import BarreRecherche from "../components/BarreRecherche";
 import { filtrer } from "../utils/filtrer";
 import { BoutonRapport } from "../components/RapportMois";
 import { cheminConnexion } from "../utils/connexionRetour";
-import { useTraduction } from "../i18n/traduction";
+import { useTraduction, localeDate } from "../i18n/traduction";
 import type { EtablissementGestion } from "../types/pro";
 import type { MosqueeAnnouncement, MosqueeDonation, MosqueeImam, MosqueeMember, MosqueePartenaire, MosqueePredication, TableauMosquee, MosqueeQuranStudent } from "../types/gestion-mosque";
 import { ParPage } from "../components/ParPage";
@@ -28,7 +28,7 @@ const auth = () => ({ Authorization: `Bearer ${localStorage.getItem("token")}`, 
 type Tab = "dashboard" | "imams" | "members" | "predications" | "partenaires" | "announcements" | "donations" | "quran" | "settings";
 
 function fmtMoney(n: number) { return (Number(n) || 0).toLocaleString("fr-FR") + " GNF"; }
-function fmtDate(d: string) { return d ? new Date(d).toLocaleDateString("fr-FR") : "—"; }
+function fmtDate(d: string) { return d ? new Date(d).toLocaleDateString(localeDate()) : "—"; }
 
 const GREEN = "#1a8f1a";
 const GREEN_BG = "#f0fdf0";
@@ -247,7 +247,7 @@ export default function GestionMosquee() {
   if (error) return <AccesRefuseGestion message={error} couleur={GREEN} emoji="🕌" />;
 
   const TABS: { id: Tab; label: string; icon: string }[] = [
-    { id: "dashboard",    label: "Dashboard",           icon: "📊" },
+    { id: "dashboard",    label: "Tableau de bord",           icon: "📊" },
     { id: "imams",        label: "Imams",                icon: "🕌" },
     { id: "members",      label: "Fidèles",              icon: "👥" },
     { id: "predications", label: "Prédications",         icon: "📜" },

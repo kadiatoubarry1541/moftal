@@ -162,7 +162,7 @@ router.get('/:tenantCode/patients', authenticate, verifyTenant, async (req, res)
 // Numéro de patient : suit le plus grand numéro déjà donné (jamais le nombre de
 // patients, qui redonnerait un numéro existant après une suppression). Le verrou
 // empêche deux enregistrements simultanés de prendre le même numéro.
-async function prochainMatricule(code, transaction) {
+export async function prochainMatricule(code, transaction) {
   await sequelize.query(`SELECT pg_advisory_xact_lock(hashtext('clinic_patients:' || :code))`, { replacements: { code }, transaction });
   const prefixe = `PAT-${code.slice(-4)}-`;
   const [row] = await sequelize.query(
