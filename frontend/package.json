@@ -30,7 +30,7 @@
   "devDependencies": {
     "@csstools/postcss-cascade-layers": "^5.0.2",
     "@csstools/postcss-is-pseudo-class": "^6.0.3",
-    "@csstools/postcss-oklab-function": "^4.0.12",
+    "@csstools/postcss-oklab-function": "^5.0.17",
     "@eslint/js": "^9.33.0",
     "@tailwindcss/postcss": "^4.3.5",
     "@types/node": "^26.6.12",
