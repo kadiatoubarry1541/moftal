@@ -7,6 +7,7 @@ function getNotifUrl(type) {
     case 'appointment_rejected': return '/mes-rendez-vous';
     case 'confrere':
     case 'new_appointment':
+    case 'appointment_cancelled':
     case 'account_approved':
     case 'account_rejected': return '/mes-comptes-pro';
     case 'friend_request': return '/famille/mes-amours?tab=requests';

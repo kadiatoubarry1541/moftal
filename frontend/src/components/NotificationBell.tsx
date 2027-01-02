@@ -25,6 +25,7 @@ interface Notification {
 const TYPE_ICONS: Record<string, string> = {
   appointment_accepted: "✅",
   appointment_rejected: "❌",
+  appointment_cancelled: "❌",
   account_approved: "🎉",
   account_rejected: "🚫",
   new_appointment: "📅",
@@ -49,6 +50,7 @@ function getNavigationPath(type: string): string | null {
     case "appointment_accepted":
     case "appointment_rejected": return "/mes-rendez-vous";
     case "new_appointment":
+    case "appointment_cancelled":
     case "account_approved":
     case "account_rejected": return "/mes-comptes-pro";
     case "friend_request": return "/famille/mes-amours?tab=requests";

@@ -78,7 +78,7 @@ Dans chacune : ouverture en moins de 0,3 seconde sur ma machine de test (plus lo
 | **Immobilier** | Biens, demandes, locataires, loyers, maintenance, rappels, reçus | Liste automatique des loyers en retard | Espace du locataire avec ses quittances |
 | **Restaurant** | Menu, tables, commandes (y compris celles passées sur son site), équipe, reçus ; un plat demande une photo | **Réservation de table en ligne** | Écran pour la cuisine |
 | **Transport** | Véhicules, chauffeurs, trajets, réservations, livraisons, billets, rappels | **Réservation de place en ligne par le voyageur** | Suivi du colis, alerte visite technique et assurance |
-| **Beauté** | Services, rendez-vous, personnel, clients, rappels, reçus | Créneaux libres visibles par le client | Fidélité, photos avant / après |
+| **Beauté** | Services, rendez-vous, créneaux libres, personnel, clients, rappels, reçus | — | Fidélité, photos avant / après |
 | **Artisan** | Interventions, services, clients, reçus | **Devis accepté en ligne**, rappels aux clients | Photos du chantier partagées avec le client |
 | **Juridique** | Dossiers, rendez-vous, clients, prestations, équipe, échéances de la semaine, rappels, reçus | Notification envoyée avant chaque échéance | Coffre de documents partagé avec le client |
 | **Sécurité** | Agents, missions, clients | **Factures, planning des gardes** | Pointage de l'agent sur place |
@@ -113,12 +113,17 @@ Dans chacune : ouverture en moins de 0,3 seconde sur ma machine de test (plus lo
 | 9 | **Carte de fidélité** | Clients réguliers | Récompense | Petit |
 | 10 | **Réseau entre pros** : un commerce commande à un fournisseur, un restaurant à un producteur | Nouveaux acheteurs | Produits mieux suivis | Grand |
 
-**Ajouté après votre accord : 1, 2 et 5.**
+**Ajouté après votre accord : 1, 2, 4 et 5.**
 
 - **1 et 2.** Dès que le pro accepte, la fiche se crée dans sa gestion, une seule fois :
   - rendez-vous : clinique, beauté, juridique, artisan (interventions), immobilier (demandes) ; entreprise et sécurité : la fiche du client ;
   - commandes d'Échanges à régler avec Moftal : fournisseur et producteur (à l'acceptation), commerce et vendeur (la vente et le stock quand Moftal confirme la livraison). Elles sont au nom de « Client Moftal » : ni nom, ni téléphone, ni adresse du client (règle 8), donc pas de fiche client ;
   - commandes payées en ligne : elles arrivent déjà dans la gestion, avec les paiements reçus.
+- **4.** Le pro règle « Mes heures libres » (dans l'Espace Pro de sa gestion, ou dans Paramètres) : jours et heures, durée d'un rendez-vous, clients en même temps, jours d'absence. Tant qu'il ne l'active pas, rien ne change pour ses clients.
+  - Le client choisit une heure libre des 30 prochains jours, au moins une heure à l'avance : le rendez-vous est confirmé tout de suite. Il peut aussi proposer une autre heure ; c'est alors une demande, comme avant.
+  - Les rendez-vous déjà écrits dans la gestion (clinique, beauté, juridique, artisan) occupent l'heure. Deux clients ne peuvent pas prendre la même. Un client a au plus 3 rendez-vous à venir chez le même pro.
+  - Le client et le pro peuvent annuler : l'autre est prévenu et l'heure redevient libre.
+  - Limite : les heures sont celles de l'établissement entier, pas de chaque employé ou médecin.
 - **5.** Un client peut noter après un rendez-vous accepté dont le jour est arrivé, une commande livrée, ou un achat payé qu'il a confirmé. Un seul avis à chaque fois. Le pro ne peut pas retirer un avis ; l'admin le peut, sur l'avis lui-même ou dans Admin → Outils → Avis clients.
 - **Limites.** Le rendez-vous ne donne pas le téléphone du client au pro. La clinique retrouve un dossier par le compte Moftal seulement : un patient déjà saisi à la main sans son numéro aura un second dossier. Chez le fournisseur, le stock ne baisse pas tout seul. Les autres métiers (école, transport, restaurant…) ne reçoivent pas encore les rendez-vous de Services dans leur gestion. Une commande dans une autre monnaie que le franc guinéen n'entre pas dans la gestion.
 

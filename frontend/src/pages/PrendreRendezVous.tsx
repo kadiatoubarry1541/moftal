@@ -1,10 +1,12 @@
 import { estLienMessagerie } from "../utils/lienMessagerie";
-import { useState, useEffect, useRef } from "react";
+import { useCallback, useState, useEffect, useRef } from "react";
 import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 import LogoEtablissement from "../components/LogoEtablissement";
 import { useTraduction, trHors } from "../i18n/traduction";
 import { avecLibellesServices } from "../utils/libellesServices";
 import AvisVerifies from "../components/AvisVerifies";
+import ChoixCreneau from "../components/ChoixCreneau";
+import { API_RDV, nomDuJour, type JourLibre } from "../utils/creneaux";
 import BoutonRetour from "../components/BoutonRetour";
 import BoutonEcrirePro from "../components/BoutonEcrirePro";
 import { connexionPourPro, ecrireAuPro } from "../utils/ecrirePro";
@@ -67,6 +69,15 @@ export default function PrendreRendezVous() {
   const [time, setTime] = useState("");
   const [service, setService] = useState("");
 
+  // Heures libres du pro (null : il n'en publie pas, ou pas encore connu)
+  const [jours, setJours] = useState<JourLibre[] | null>(null);
+  const [autreHeure, setAutreHeure] = useState(false);
+  const [confirme, setConfirme] = useState(false);
+  const direct = !!jours && !autreHeure;
+  const chargerCreneaux = useCallback(() => fetch(`${API_RDV}/creneaux/${id}`).then(r => r.json())
+    .then(d => { if (d.success) setJours(d.actif ? d.jours : null); }).catch(() => {}), [id]);
+  useEffect(() => { chargerCreneaux(); }, [chargerCreneaux]);
+
   // Vidéo — file input (compatible tous appareils)
   const captureRef = useRef<HTMLInputElement>(null);
   const galleryRef = useRef<HTMLInputElement>(null);
@@ -103,7 +114,7 @@ export default function PrendreRendezVous() {
   // === Envoi rendez-vous écrit ===
   const handleSubmitWritten = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!date || !time || !service) { setError(tr("Tous les champs sont requis")); return; }
+    if (!date || !time || !service) { setError(direct && !time ? tr("Choisissez une heure.") : tr("Tous les champs sont requis")); return; }
     setSending(true);
     setError("");
     try {
@@ -115,12 +126,17 @@ export default function PrendreRendezVous() {
           type: "written",
           appointmentDate: date,
           appointmentTime: time,
-          service
+          service,
+          creneau: direct
         })
       });
       const data = await res.json();
-      if (data.success) setMode("done");
-      else setError(tr(data.message || "Erreur"));
+      if (data.success) { setConfirme(!!data.confirme); setMode("done"); }
+      else {
+        setError(tr(data.message || "Erreur"));
+        // L'heure vient d'être prise : on remontre les heures encore libres
+        if (direct && res.status === 409) { setTime(""); await chargerCreneaux(); }
+      }
     } catch { setError(tr("Erreur de connexion")); }
     finally { setSending(false); }
   };
@@ -186,11 +202,16 @@ export default function PrendreRendezVous() {
     return (
       <div className="min-h-screen bg-gray-50 dark:bg-gray-900 flex items-center justify-center p-4">
         <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-lg p-8 max-w-md w-full text-center">
-          <div className="text-6xl mb-4">📨</div>
-          <h2 className="text-2xl font-bold text-gray-900 dark:text-gray-100 mb-2">{tr("Rendez-vous envoyé !")}</h2>
+          <div className="text-6xl mb-4">{confirme ? "✅" : "📨"}</div>
+          <h2 className="text-2xl font-bold text-gray-900 dark:text-gray-100 mb-2">{confirme ? tr("Rendez-vous confirmé !") : tr("Rendez-vous envoyé !")}</h2>
           <p className="text-gray-600 dark:text-gray-400 mb-6">
-            {tr("Votre demande a été envoyée à")} <strong>{account.name}</strong>.
-            {tr("Vous recevrez une notification quand elle sera acceptée, avec les contacts du professionnel.")}
+            {confirme ? (<>
+              <strong>{account.name}</strong><br />{nomDuJour(date)} — <strong>{time}</strong><br />
+              {tr("Les contacts du professionnel sont dans « Mes rendez-vous ». Vous pouvez aussi y annuler.")}
+            </>) : (<>
+              {tr("Votre demande a été envoyée à")} <strong>{account.name}</strong>.{" "}
+              {tr("Vous recevrez une notification quand elle sera acceptée, avec les contacts du professionnel.")}
+            </>)}
           </p>
           <button onClick={() => navigate("/mes-rendez-vous")} className="w-full min-h-[44px] px-6 py-3 bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-lg transition-colors mb-2">
             {tr("📅 Mes rendez-vous")}
@@ -313,9 +334,9 @@ export default function PrendreRendezVous() {
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <button onClick={() => setMode("written")}
                 className="bg-white dark:bg-gray-800 rounded-xl shadow-md hover:shadow-lg ring-1 ring-gray-200 dark:ring-gray-700 p-6 text-left transition-all hover:scale-[1.02]">
-                <div className="text-4xl mb-3">📝</div>
-                <h3 className="text-lg font-bold text-gray-900 dark:text-gray-100 mb-1">{tr("Par écrit")}</h3>
-                <p className="text-sm text-gray-500">{tr("Remplissez le jour, l'heure et le service souhaité")}</p>
+                <div className="text-4xl mb-3">{jours ? "🕒" : "📝"}</div>
+                <h3 className="text-lg font-bold text-gray-900 dark:text-gray-100 mb-1">{jours ? tr("Choisir une heure libre") : tr("Par écrit")}</h3>
+                <p className="text-sm text-gray-500">{jours ? tr("Votre rendez-vous est confirmé tout de suite") : tr("Remplissez le jour, l'heure et le service souhaité")}</p>
               </button>
               <button onClick={() => setMode("video")}
                 className="bg-white dark:bg-gray-800 rounded-xl shadow-md hover:shadow-lg ring-1 ring-gray-200 dark:ring-gray-700 p-6 text-left transition-all hover:scale-[1.02]">
@@ -330,8 +351,10 @@ export default function PrendreRendezVous() {
         {/* Formulaire écrit */}
         {mode === "written" && (
           <form onSubmit={handleSubmitWritten} className="bg-white dark:bg-gray-800 rounded-2xl shadow-md ring-1 ring-gray-200 dark:ring-gray-700 p-6">
-            <h2 className="text-lg font-bold text-gray-900 dark:text-gray-100 mb-4">{tr("📝 Rendez-vous par écrit")}</h2>
+            <h2 className="text-lg font-bold text-gray-900 dark:text-gray-100 mb-4">{direct ? tr("🕒 Choisissez votre heure") : tr("📝 Rendez-vous par écrit")}</h2>
             <div className="space-y-4">
+              {direct && <ChoixCreneau jours={jours} jour={date} heure={time} onChoix={(j, h) => { setDate(j); setTime(h); setError(""); }} />}
+              {!direct && (<>
               <div>
                 <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">{tr("Jour *")}</label>
                 <input type="date" required min={new Date().toISOString().slice(0, 10)} value={date} onChange={e => setDate(e.target.value)}
@@ -342,6 +365,12 @@ export default function PrendreRendezVous() {
                 <input type="time" required value={time} onChange={e => setTime(e.target.value)}
                   className="w-full min-h-[44px] px-4 py-2.5 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 focus:ring-2 focus:ring-blue-500" />
               </div>
+              </>)}
+              {jours && (
+                <button type="button" onClick={() => { setAutreHeure(v => !v); setDate(""); setTime(""); setError(""); }} className="min-h-[44px] text-sm font-semibold text-blue-700 dark:text-blue-300 underline">
+                  {autreHeure ? tr("Revenir aux heures libres") : tr("Aucune heure ne me convient : proposer une autre heure")}
+                </button>
+              )}
               <div>
                 <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">{tr("Service recherché *")}</label>
                 {account.services && account.services.length > 0 ? (
@@ -360,7 +389,7 @@ export default function PrendreRendezVous() {
             </div>
             <button type="submit" disabled={sending}
               className="mt-6 w-full min-h-[44px] px-6 py-3 bg-blue-600 hover:bg-blue-700 disabled:bg-blue-400 text-white font-semibold rounded-lg transition-colors">
-              {sending ? tr("Envoi en cours...") : tr("Envoyer ma demande")}
+              {sending ? tr("Envoi en cours...") : direct ? tr("Confirmer mon rendez-vous") : tr("Envoyer ma demande")}
             </button>
           </form>
         )}
