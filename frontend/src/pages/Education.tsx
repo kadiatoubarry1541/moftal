@@ -5,7 +5,7 @@ import LectureCours, { type ContenuCours } from "../components/LectureCours";
 import { imprimerCertificat, type Certificat } from "../utils/certificat";
 import BoutonRetour from '../components/BoutonRetour';
 import { useState, useEffect, useMemo } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useLocation } from 'react-router-dom';
 import DefiEducatifContent from '../components/DefiEducatifContent';
 import { config } from '../config/api';
 import ProSection from '../components/ProSection';
@@ -114,6 +114,9 @@ export default function Education() {
   const [selectedCourse, setSelectedCourse] = useState<Course | null>(null);
   const [activeTab, setActiveTab] = useState<'ecoles' | 'inscription-suivi' | 'profs-disponibles' | 'defi-educatif'>(() =>
     new URLSearchParams(window.location.search).get('onglet') === 'professeurs' ? 'profs-disponibles' : 'ecoles');
+  // Invitation à un défi reçue par notification : /education?defi=12
+  const defiInvite = new URLSearchParams(useLocation().search).get('defi')?.replace(/\D/g, '') || '';
+  useEffect(() => { if (defiInvite) setActiveTab('defi-educatif'); }, [defiInvite]);
   const [rawProfessors, setRawProfessors] = useState<Professor[]>([]);
   const [, setRawSchoolsList] = useState<School[]>([]);
   const [userGeo, setUserGeo] = useState<UserGeoContext>(getUserGeoContext());
@@ -1308,7 +1311,7 @@ export default function Education() {
 
 
         {activeTab === 'defi-educatif' && (
-          <DefiEducatifContent userData={userData} />
+          <DefiEducatifContent key={defiInvite} userData={userData} defiInvite={defiInvite} />
         )}
       </div>
 

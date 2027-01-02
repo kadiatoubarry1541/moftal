@@ -141,6 +141,17 @@ test('réseaux validés et points comptés une fois', { skip: !process.env.TEST_
   assert.equal((await api('TR-2', 'POST', `${d}/validate-answer`, { answerId: r1, validation: 'correct' })).code, 403); // on ne se juge pas soi-même
   assert.equal((await api('TR-1', 'POST', `${d}/validate-answer`, { answerId: r1, validation: 'correct' })).allAnswersValidated, true);
   assert.equal(await tour(), 'TR-2');
+  // Inviter : une vraie notification, jamais un ajout d'office
+  const inviter = async (moi, numeroH) => (await api(moi, 'POST', `${d}/inviter`, { numeroH })).code;
+  assert.equal(await inviter('TR-F', 'TR-3'), 403); // pas dans le défi
+  assert.equal(await inviter('TR-1', 'INCONNU 9'), 404);
+  assert.equal(await inviter('TR-1', 'TR-2'), 400); // déjà joueur
+  assert.equal(await inviter('TR-1', 'TR-3'), 200);
+  assert.equal(await inviter('TR-1', 'TR-3'), 400); // déjà invité
+  const invitation = await M.Notification.findAll({ where: { recipientNumeroH: 'TR-3', type: 'defi_invitation' } });
+  assert.equal(invitation.length, 1);
+  assert.ok(invitation[0].message.includes(`défi n° ${partie.id}.`)); // lu par la cloche
+  assert.equal(await M.GamePlayer.count({ where: { gameId: partie.id } }), 2);
   // Refuser de répondre termine aussi la question
   const q2 = (await poser('TR-2')).question.id;
   assert.equal((await api('TR-1', 'POST', `${d}/answers`, { questionId: q2, isVoluntaryRefusal: true })).code, 200);

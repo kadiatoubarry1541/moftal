@@ -8,6 +8,8 @@ import { sequelize } from '../config/database.js';
 import { initGameModels } from '../models/initGameModels.js';
 import { uploadToR2 } from '../services/r2Storage.js';
 import { uploadToIDrive } from '../services/idriveStorage.js';
+import Notification from '../models/Notification.js';
+import { notifierUtilisateur } from '../utils/notificationsEtablissement.js';
 
 // Upload en mémoire pour les médias — jamais sur le disque du serveur
 // (effacé à chaque redémarrage/redéploiement), envoyé ensuite vers le cloud.
@@ -292,6 +294,43 @@ router.post('/games/:id/join', async (req, res) => {
       message: 'Erreur serveur lors de l\'ajout du joueur'
     });
   }
+});
+
+// @route   POST /api/defi-educatif/games/:id/inviter
+// @desc    Inviter une personne : elle reçoit une notification et entre elle-même dans le défi
+//          (ajoutée d'office, elle bloquerait la partie en ne répondant pas)
+// @access  Participants du défi
+router.post('/games/:id/inviter', async (req, res) => {
+  const { id } = req.params;
+  const moi = req.user.numeroH;
+  const refus = (code, message) => res.status(code).json({ success: false, message });
+
+  const game = await Game.findByPk(id);
+  if (!game) return refus(404, 'Jeu non trouvé');
+  const participe = [game.createdBy, game.juryNumeroH].includes(moi)
+    || !!(await GamePlayer.findOne({ where: { gameId: id, numeroH: moi, isActive: true } }));
+  if (!participe) return refus(403, 'Réservé aux participants de ce défi.');
+  if (game.status === 'finished') return refus(400, 'Ce défi est terminé.');
+
+  const invite = await User.findByNumeroH(String(req.body?.numeroH ?? ''));
+  if (!invite) return refus(404, 'Aucun compte avec ce NuméroH.');
+  if (await GamePlayer.findOne({ where: { gameId: id, numeroH: invite.numeroH } })) {
+    return refus(400, 'Cette personne est déjà dans le défi.');
+  }
+
+  // Le numéro du défi est lu dans ce message par la cloche (« défi n° 12 »)
+  const nom = [req.user.prenom, req.user.nomFamille].filter(Boolean).join(' ') || moi;
+  const message = `${nom} vous invite au défi n° ${game.id}. Ouvrez-le pour le rejoindre.`;
+  const dejaInvite = await Notification.count({
+    where: { recipientNumeroH: invite.numeroH, type: 'defi_invitation', message, isRead: false, isActive: true }
+  });
+  if (dejaInvite) return refus(400, 'Cette personne a déjà reçu votre invitation.');
+
+  const envoyee = await notifierUtilisateur(invite.numeroH, 'defi_invitation', message, {
+    titre: '🏆 Invitation à un défi', url: `/education?defi=${game.id}`
+  });
+  if (!envoyee) return refus(500, "L'invitation n'a pas été envoyée. Réessayez.");
+  res.json({ success: true, message: 'Invitation envoyée.' });
 });
 
 // @route   POST /api/defi-educatif/games/:id/start

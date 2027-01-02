@@ -101,9 +101,11 @@ interface GameTransaction {
 
 interface DefiEducatifContentProps {
   userData: UserData | null;
+  /** Numéro du défi reçu par invitation : il ne reste qu'à appuyer sur « Rejoindre ». */
+  defiInvite?: string;
 }
 
-export default function DefiEducatifContent({ userData }: DefiEducatifContentProps) {
+export default function DefiEducatifContent({ userData, defiInvite = '' }: DefiEducatifContentProps) {
   const { tr } = useTraduction()
   const [game, setGame] = useState<Game | null>(null);
   const [currentView, setCurrentView] = useState<'menu' | 'player' | 'jury'>('menu');
@@ -112,7 +114,7 @@ export default function DefiEducatifContent({ userData }: DefiEducatifContentPro
   const [newQuestion, setNewQuestion] = useState({ content: '', type: 'text' as 'text' | 'audio' | 'video' });
   const [newAnswer, setNewAnswer] = useState({ content: '', type: 'text' as 'text' | 'audio' | 'video' });
   const [rechargeAmount, setRechargeAmount] = useState('');
-  const [gameIdInput, setGameIdInput] = useState('');
+  const [gameIdInput, setGameIdInput] = useState(defiInvite);
   const [questionMode, setQuestionMode] = useState<'text' | 'audio' | 'video'>('text');
   const [responseMode, setResponseMode] = useState<'text' | 'audio' | 'video'>('text');
   const [transactionLog, setTransactionLog] = useState<Array<{sender: string, message: string, time: string}>>([]);
@@ -222,7 +224,7 @@ export default function DefiEducatifContent({ userData }: DefiEducatifContentPro
     setTransactionLog(prev => [{ sender, message, time: timeString }, ...prev]);
   };
 
-  // Ajouter un invité/joueur
+  // Inviter une personne : elle reçoit une notification et rejoint elle-même
   const addGuest = async () => {
     if (!game || !guestNumeroH.trim()) return;
     try {
@@ -235,17 +237,15 @@ export default function DefiEducatifContent({ userData }: DefiEducatifContentPro
       
       if (token) headers['Authorization'] = `Bearer ${token}`;
 
-      // Ajout d'un invité : toujours sur le serveur
-      const response = await fetch(`${API_BASE_URL}/defi-educatif/games/${game.id}/join`, {
+      const response = await fetch(`${API_BASE_URL}/defi-educatif/games/${game.id}/inviter`, {
         method: 'POST',
         headers,
         body: JSON.stringify({ numeroH: guestNumeroH.trim() })
       });
 
       if (response.ok) {
-        await loadGame(game.id);
-        addLog('system', tr("Un invité a rejoint le jeu : {nom}", { nom: guestNumeroH.trim() }));
         setGuestNumeroH('');
+        alert(tr("Invitation envoyée. Cette personne apparaîtra ici dès qu'elle aura rejoint le défi."));
       } else {
         const d = await response.json().catch(() => ({}));
         alert(trHors(d.message || "L'action n'a pas été enregistrée. Réessayez."));
@@ -706,6 +706,11 @@ export default function DefiEducatifContent({ userData }: DefiEducatifContentPro
                 >
                   {loading ? tr("⏳ Création en cours...") : tr("📚 Lancer un défi maintenant")}
                 </button>
+                {defiInvite && (
+                  <p role="status" className="mt-4 text-yellow-300 font-semibold">
+                    {tr("🏆 Vous êtes invité au défi n° {n}. Appuyez sur « Rejoindre ».", { n: defiInvite })}
+                  </p>
+                )}
                 <div className="mt-3 flex gap-2">
                   <input
                     type="number"
