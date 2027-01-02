@@ -10,11 +10,19 @@ export const RETRAIT_DELAI_JOURS = 7;       // un retrait validé par semaine
 export const COMMISSION_PCT = 1;            // prise au retrait, en plus des frais de paiement
 
 // Livraison dans tout Conakry, quelle que soit la distance : payée par l'acheteur,
-// gardée par Moftal. Offerte dès 3 produits (pareils ou différents).
+// gardée par Moftal. Offerte dès 3 produits (pareils ou différents), si les produits
+// atteignent le montant minimum écrit par l'admin (0 = pas de minimum).
 export const LIVRAISON_PRIX = 10_000;
 export const LIVRAISON_OFFERTE_DES = 3;
-export const fraisLivraison = (mode, articles) => (mode !== 'livraison'
-  || articles.reduce((n, a) => n + Number(a.quantite), 0) >= LIVRAISON_OFFERTE_DES ? 0 : LIVRAISON_PRIX);
+export const LIVRAISON_MIN_MAX = 5_000_000; // garde-fou contre une faute de frappe
+export function fraisLivraison(mode, articles, total, minimum) {
+  if (mode !== 'livraison') return 0;
+  const produits = articles.reduce((n, a) => n + Number(a.quantite), 0);
+  return produits >= LIVRAISON_OFFERTE_DES && total >= minimum ? 0 : LIVRAISON_PRIX;
+}
+
+// Commande livrée, client silencieux et sans problème signalé : le pro est payé après ce délai
+export const VALIDATION_AUTO_JOURS = 3;
 
 const SELECT = sequelize.QueryTypes.SELECT;
 let tables = null;
@@ -27,18 +35,23 @@ const preparer = () => (tables ||= sequelize.query(`
   );
 `).catch((e) => { tables = null; throw e; }));
 
-/** Frais du service de paiement, en %, écrits par l'admin d'après son contrat. null = pas encore écrits. */
-export async function lireFraisPaiement() {
+async function lireReglage(cle) {
   await preparer();
-  const [r] = await sequelize.query("SELECT valeur FROM moftal_pay_reglages WHERE cle = 'frais_paiement_pct'", { type: SELECT });
+  const [r] = await sequelize.query('SELECT valeur FROM moftal_pay_reglages WHERE cle = :cle', { replacements: { cle }, type: SELECT });
   return r ? Number(r.valeur) : null;
 }
-export async function ecrireFraisPaiement(pct, par) {
+async function ecrireReglage(cle, valeur, par) {
   await preparer();
   await sequelize.query(
-    `INSERT INTO moftal_pay_reglages (cle, valeur, par) VALUES ('frais_paiement_pct', :pct, :par)
-     ON CONFLICT (cle) DO UPDATE SET valeur = :pct, par = :par, updated_at = NOW()`, { replacements: { pct, par } });
+    `INSERT INTO moftal_pay_reglages (cle, valeur, par) VALUES (:cle, :valeur, :par)
+     ON CONFLICT (cle) DO UPDATE SET valeur = :valeur, par = :par, updated_at = NOW()`, { replacements: { cle, valeur, par } });
 }
+/** Frais du service de paiement, en %, écrits par l'admin d'après son contrat. null = pas encore écrits. */
+export const lireFraisPaiement = () => lireReglage('frais_paiement_pct');
+export const ecrireFraisPaiement = (pct, par) => ecrireReglage('frais_paiement_pct', pct, par);
+/** Montant minimum des produits pour la livraison offerte, écrit par l'admin. 0 = pas de minimum. */
+export const lireMinimumLivraison = async () => (await lireReglage('livraison_offerte_min')) ?? 0;
+export const ecrireMinimumLivraison = (montant, par) => ecrireReglage('livraison_offerte_min', montant, par);
 
 /** Ce que le pro reçoit : montant − frais de paiement − 1 %. Arrondi au franc supérieur : Moftal ne perd jamais. */
 export function calculerRetrait(montant, fraisPct) {

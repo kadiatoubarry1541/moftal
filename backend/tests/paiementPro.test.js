@@ -245,6 +245,40 @@ test('payer un établissement depuis son site', { skip: !process.env.TEST_DB && 
   for (let i = 0; i < 5; i += 1) await appel(`COM/recus/${l2}/remise`, { code: 'faux' });
   assert.equal((await appel(`COM/recus/${l2}/remise`, { code: bon })).statut, 409);
 
+  {
+  const outils = await import('../src/utils/paiementsPro.js');
+  const [[{ stock: gardeStock }]] = await sequelize.query('SELECT stock FROM commerce_products WHERE id = :id', { replacements: { id: riz.id } });
+  await sequelize.query('UPDATE commerce_products SET stock = 50 WHERE id = :id', { replacements: { id: riz.id } });
+  // Minimum pour la livraison offerte : écrit par l'admin seulement ; vide = 3 produits suffisent
+  const regler = async (qui, minimum) => { moi = qui; return fetch(`http://127.0.0.1:${serveur.address().port}/p/admin/livraison`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ minimum }) }).then((x) => x.status); };
+  const fraisPour3 = async () => { moi = client; return (await appel('COM', { ...tel, mode: 'livraison', adresse: 'Ratoma', articles: [{ id: riz.id, quantite: 3 }] })).fraisLivraison; };
+  assert.equal(await regler(client, '200000'), 403);
+  for (const faux of ['', '-5', 'abc', '99999999']) assert.equal(await regler(chef, faux), 400);
+  assert.equal(await regler(chef, '150 001'), 200);
+  assert.equal(await fraisPour3(), 10000);
+  assert.equal(await regler(chef, '150000'), 200);
+  assert.equal(await fraisPour3(), 0);
+  assert.equal(await regler(chef, '0'), 200);
+
+  // 3 jours sans réponse : payé une seule fois ; jamais avant, ni quand un problème est signalé
+  const soldeAvant = await solde('COM');
+  const livrer = async (ref) => { const id = await preparer({ articles: [{ id: riz.id, quantite: 1 }], mode: 'livraison', adresse: 'Kaloum' }, ref); assert.equal(await admin(id, 'livree'), 200); return id; };
+  const silence = await livrer('TEST-PP-S1'), litige = await livrer('TEST-PP-S2'), recente = await livrer('TEST-PP-S3');
+  const enRoute = await preparer({ articles: [{ id: riz.id, quantite: 1 }], mode: 'livraison', adresse: 'Kaloum' }, 'TEST-PP-S4');
+  await sequelize.query("UPDATE paiements_pro SET livre_le = NOW() - INTERVAL '73 hours' WHERE id IN (:ids)", { replacements: { ids: [silence, litige] } });
+  await sequelize.query("UPDATE paiements_pro SET livre_le = NOW() - INTERVAL '71 hours' WHERE id = :recente", { replacements: { recente } });
+  assert.equal(await outils.signalerProbleme(litige, 'Produit cassé'), true);
+  const payees = await Promise.all([outils.payerCommandesSansReponse(), outils.payerCommandesSansReponse()]);
+  assert.equal(payees[0] + payees[1], 1);
+  assert.equal(await solde('COM'), soldeAvant + 50000);
+  const etats = await sequelize.query('SELECT id, statut, debloque_par FROM paiements_pro WHERE id IN (:ids)', { replacements: { ids: [silence, litige, recente, enRoute] }, type: sequelize.QueryTypes.SELECT });
+  const etat = (id) => etats.find((x) => x.id === id);
+  assert.deepEqual([silence, litige, recente, enRoute].map((id) => etat(id).statut), ['validee', 'livree', 'livree', 'paye']);
+  assert.equal(etat(silence).debloque_par, 'auto');
+  for (const id of [litige, recente, enRoute]) assert.equal(await admin(id, 'annuler', { raison: 'fin du test' }), 200);
+  await sequelize.query('UPDATE commerce_products SET stock = :s WHERE id = :id', { replacements: { id: riz.id, s: gardeStock } });
+  }
+
   // Échange : le vendeur sans établissement est payé sur son compte, par le même chemin
   const vendeur = { numeroH: 'TEST-PP-VEND', role: 'user' };
   await Compte.destroy({ where: { ownerNumeroH: vendeur.numeroH } });

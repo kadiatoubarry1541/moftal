@@ -5,7 +5,7 @@ import { config } from "../config/api";
 import { useTraduction, trHors } from "../i18n/traduction";
 import { getSessionUser, type UserData } from "../utils/auth";
 import { cheminConnexion } from "../utils/connexionRetour";
-import { useOptionsPaiement, type OptionsPaiement } from "../utils/optionsPaiement";
+import { livraisonOfferte, useOptionsPaiement, type OptionsPaiement } from "../utils/optionsPaiement";
 import PaymentModal from "./PaymentModal";
 
 // Payer un établissement depuis son site. Le serveur fixe le montant d'une commande
@@ -36,7 +36,7 @@ export function FenetrePaiement({ chemin, livraison, nomEtablissement, couleur, 
   const produits = seul ? quantite : (articles || []).reduce((n, a) => n + a.quantite, 0);
   const sousTotal = seul ? total * quantite : total;
   // Même règle que le serveur, qui fixe le vrai montant
-  const fraisLivraison = form.mode !== "livraison" || produits >= livraison.offerteDes ? 0 : livraison.prix;
+  const fraisLivraison = form.mode !== "livraison" || livraisonOfferte(livraison, produits, sousTotal) ? 0 : livraison.prix;
   const changer = (c: Partial<typeof form>) => setForm(f => ({ ...f, ...c }));
 
   const continuer = async () => {
@@ -113,10 +113,12 @@ export function FenetrePaiement({ chemin, livraison, nomEtablissement, couleur, 
             <div style={{ display: "flex", justifyContent: "space-between" }}><span>{tr("Produits")} ({produits})</span><span>{gnf(sousTotal)}</span></div>
             {form.mode === "livraison" && (<>
               <div style={{ display: "flex", justifyContent: "space-between" }}><span>{tr("Livraison (tout Conakry)")}</span><b style={{ color: fraisLivraison ? "#0f172a" : "#166534" }}>{fraisLivraison ? gnf(fraisLivraison) : tr("Gratuite")}</b></div>
-              {fraisLivraison > 0 && <div style={{ color: "#166534", fontSize: 13 }}>🚚 {tr("Livraison gratuite dès {n} produits.", { n: livraison.offerteDes })}</div>}
+              {fraisLivraison > 0 && <div style={{ color: "#166534", fontSize: 13 }}>🚚 {livraison.minimum > 0
+                ? tr("Livraison gratuite dès {n} produits et {montant} d'achats.", { n: livraison.offerteDes, montant: gnf(livraison.minimum) })
+                : tr("Livraison gratuite dès {n} produits.", { n: livraison.offerteDes })}</div>}
             </>)}
             <div style={{ display: "flex", justifyContent: "space-between", fontWeight: 800, fontSize: 17 }}><span>{tr("Total")}</span><span style={{ color: couleur }}>{gnf(sousTotal + fraisLivraison)}</span></div>
-            <div style={{ color: "#475569", fontSize: 12 }}>🔒 {tr("Moftal garde votre argent. Le vendeur est payé seulement quand vous confirmez avoir reçu la commande.")}</div>
+            <div style={{ color: "#475569", fontSize: 12 }}>🔒 {tr("Moftal garde votre argent. Le vendeur est payé quand vous confirmez, ou 3 jours après la livraison si vous ne signalez aucun problème.")}</div>
           </div>
         )}
         {erreur && <p role="alert" style={{ color: "#b91c1c", fontSize: 14, fontWeight: 600, margin: "12px 0 0" }}>{trHors(erreur)}</p>}
