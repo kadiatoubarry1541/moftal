@@ -101,9 +101,11 @@ interface GameTransaction {
 
 interface DefiEducatifContentProps {
   userData: UserData | null;
+  /** Numéro du défi reçu par invitation : il ne reste qu'à appuyer sur « Rejoindre ». */
+  defiInvite?: string;
 }
 
-export default function DefiEducatifContent({ userData }: DefiEducatifContentProps) {
+export default function DefiEducatifContent({ userData, defiInvite = '' }: DefiEducatifContentProps) {
   const { tr } = useTraduction()
   const [game, setGame] = useState<Game | null>(null);
   const [currentView, setCurrentView] = useState<'menu' | 'player' | 'jury'>('menu');
@@ -112,7 +114,7 @@ export default function DefiEducatifContent({ userData }: DefiEducatifContentPro
   const [newQuestion, setNewQuestion] = useState({ content: '', type: 'text' as 'text' | 'audio' | 'video' });
   const [newAnswer, setNewAnswer] = useState({ content: '', type: 'text' as 'text' | 'audio' | 'video' });
   const [rechargeAmount, setRechargeAmount] = useState('');
-  const [gameIdInput, setGameIdInput] = useState('');
+  const [gameIdInput, setGameIdInput] = useState(defiInvite);
   const [questionMode, setQuestionMode] = useState<'text' | 'audio' | 'video'>('text');
   const [responseMode, setResponseMode] = useState<'text' | 'audio' | 'video'>('text');
   const [transactionLog, setTransactionLog] = useState<Array<{sender: string, message: string, time: string}>>([]);
@@ -222,7 +224,7 @@ export default function DefiEducatifContent({ userData }: DefiEducatifContentPro
     setTransactionLog(prev => [{ sender, message, time: timeString }, ...prev]);
   };
 
-  // Ajouter un invité/joueur
+  // Inviter une personne : elle reçoit une notification et rejoint elle-même
   const addGuest = async () => {
     if (!game || !guestNumeroH.trim()) return;
     try {
@@ -235,17 +237,15 @@ export default function DefiEducatifContent({ userData }: DefiEducatifContentPro
       
       if (token) headers['Authorization'] = `Bearer ${token}`;
 
-      // Ajout d'un invité : toujours sur le serveur
-      const response = await fetch(`${API_BASE_URL}/defi-educatif/games/${game.id}/join`, {
+      const response = await fetch(`${API_BASE_URL}/defi-educatif/games/${game.id}/inviter`, {
         method: 'POST',
         headers,
         body: JSON.stringify({ numeroH: guestNumeroH.trim() })
       });
 
       if (response.ok) {
-        await loadGame(game.id);
-        addLog('system', tr("Un invité a rejoint le jeu : {nom}", { nom: guestNumeroH.trim() }));
         setGuestNumeroH('');
+        alert(tr("Invitation envoyée. Cette personne apparaîtra ici dès qu'elle aura rejoint le défi."));
       } else {
         const d = await response.json().catch(() => ({}));
         alert(trHors(d.message || "L'action n'a pas été enregistrée. Réessayez."));
@@ -279,6 +279,8 @@ export default function DefiEducatifContent({ userData }: DefiEducatifContentPro
         setCurrentView('player');
       } else {
         const d = await response.json().catch(() => ({}));
+        // Déjà inscrit (page fermée puis rouverte) : on retrouve son défi
+        if (d.dejaDansLeJeu) { await loadGame(gameId); setCurrentView('player'); return; }
         alert(trHors(d.message || "L'action n'a pas été enregistrée. Réessayez."));
       }
     } catch {
@@ -563,6 +565,28 @@ export default function DefiEducatifContent({ userData }: DefiEducatifContentPro
     }
   };
 
+  // Démarrer le défi (créateur ou jury, dès 2 joueurs)
+  const startGame = async () => {
+    if (!game) return;
+    try {
+      setLoading(true);
+      const token = getToken();
+      const response = await fetch(`${API_BASE_URL}/defi-educatif/games/${game.id}/start`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) },
+      });
+      if (!response.ok) {
+        const d = await response.json().catch(() => ({}));
+        alert(trHors(d.message || "L'action n'a pas été enregistrée. Réessayez."));
+      }
+      await loadGame(game.id);
+    } catch {
+      alert(tr("Connexion impossible : l'action n'a pas été enregistrée. Réessayez."));
+    } finally {
+      setLoading(false);
+    }
+  };
+
   // Recharger les points
   const rechargeDeposit = async () => {
     if (!game || !rechargeAmount) return;
@@ -629,10 +653,10 @@ export default function DefiEducatifContent({ userData }: DefiEducatifContentPro
     return game.currentPlayerTurn === userData.numeroH;
   };
 
-  // Vérifier si l'utilisateur est le jury
-  const isJury = () => {
+  // Qui juge les réponses : le jury ou, sans jury, celui qui a posé la question
+  const peutJuger = () => {
     if (!game || !userData) return false;
-    return game.juryNumeroH === userData.numeroH;
+    return (game.juryNumeroH || getCurrentQuestion()?.askedBy) === userData.numeroH;
   };
 
   // Vérifier si le joueur a déjà répondu à la question
@@ -682,6 +706,11 @@ export default function DefiEducatifContent({ userData }: DefiEducatifContentPro
                 >
                   {loading ? tr("⏳ Création en cours...") : tr("📚 Lancer un défi maintenant")}
                 </button>
+                {defiInvite && (
+                  <p role="status" className="mt-4 text-yellow-300 font-semibold">
+                    {tr("🏆 Vous êtes invité au défi n° {n}. Appuyez sur « {bouton} ».", { n: defiInvite, bouton: tr("Rejoindre") })}
+                  </p>
+                )}
                 <div className="mt-3 flex gap-2">
                   <input
                     type="number"
@@ -807,6 +836,30 @@ export default function DefiEducatifContent({ userData }: DefiEducatifContentPro
               </div>
             )}
           </div>
+
+          {/* Avant le début : le créateur (ou le jury) lance le défi */}
+          {game.status === 'waiting' && (
+            <div className="bg-white/10 backdrop-blur-lg rounded-xl p-6 border border-yellow-400/50 text-center">
+              {[game.createdBy, game.juryNumeroH].includes(userData?.numeroH ?? '') ? (
+                <>
+                  <p className="text-white/80 mb-4">
+                    {allPlayers.length < 2
+                      ? tr("Donnez l'ID du défi à un autre joueur. Dès qu'il vous rejoint, vous pouvez démarrer.")
+                      : tr("Tout est prêt : vous pouvez démarrer.")}
+                  </p>
+                  <button
+                    onClick={startGame}
+                    disabled={loading || allPlayers.length < 2}
+                    className="w-full min-h-[44px] bg-green-600 hover:bg-green-700 disabled:bg-gray-500 disabled:cursor-not-allowed text-white py-3 rounded-lg font-semibold transition-colors"
+                  >
+                    ▶️ {tr("Démarrer le défi")}
+                  </button>
+                </>
+              ) : (
+                <p className="text-white/80">{tr("Le créateur du défi va bientôt démarrer.")}</p>
+              )}
+            </div>
+          )}
 
           {/* Panneau de question */}
           {isMyTurn() && !currentQuestion && (
@@ -966,7 +1019,7 @@ export default function DefiEducatifContent({ userData }: DefiEducatifContentPro
           )}
 
           {/* Panneau de réponse */}
-          {currentQuestion && !hasAnswered(currentQuestion.id) && (
+          {currentQuestion && currentQuestion.askedBy !== userData?.numeroH && !hasAnswered(currentQuestion.id) && (
             <div className="bg-white/10 backdrop-blur-lg rounded-xl p-6 border border-white/20">
               <div className="flex items-center gap-3 mb-4">
                 <i className="fas fa-user-circle text-2xl text-white"></i>
@@ -1131,7 +1184,7 @@ export default function DefiEducatifContent({ userData }: DefiEducatifContentPro
           )}
 
           {/* Section Validation (Jury) */}
-          {isJury() && (
+          {peutJuger() && (
             <div className="bg-white/10 backdrop-blur-lg rounded-xl p-6 border border-white/20">
               <div className="flex items-center gap-3 mb-4">
                 <i className="fas fa-check-circle text-2xl text-yellow-400"></i>
@@ -1226,10 +1279,10 @@ export default function DefiEducatifContent({ userData }: DefiEducatifContentPro
           {/* Barre de statut */}
           <div className="bg-white/10 backdrop-blur-lg rounded-xl p-4 border border-white/20 flex justify-between items-center">
             <div className="text-white">
-              <strong>{tr("Statut :")}</strong> <span>{game.status === 'waiting' ? tr("En attente d'une question") : game.status === 'active' ? tr("Jeu actif") : game.status}</span>
+              <strong>{tr("Statut :")}</strong> <span>{game.status === 'waiting' ? tr("Pas encore commencé") : game.status === 'active' ? tr("Jeu actif") : game.status}</span>
             </div>
             <div className="bg-yellow-400 text-gray-900 px-4 py-2 rounded-full font-semibold">
-              {tr("Tour actuel :")}{" "}{game.currentPlayerTurn || 'En attente'}
+              {tr("Tour actuel :")}{" "}{game.currentPlayerTurn || tr('En attente')}
             </div>
           </div>
 

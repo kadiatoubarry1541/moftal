@@ -57,6 +57,7 @@ export const ROUTES = [
   '/famille/parents',
   '/famille/femmes',
   '/famille/mari',
+  '/couple',
   '/famille/enfants',
   '/famille/moi',
   '/famille/arbre',
