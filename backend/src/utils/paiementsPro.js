@@ -17,7 +17,7 @@ import { formuleAvecMoftalPay } from './compteMoftalPayPro.js';
 import { SECTEURS } from './liensEtablissement.js';
 import { estMembreEcoleDeLaGestion } from './accesEmployes.js';
 import { abonnementAJour } from '../middleware/gestionAccessGuard.js';
-import { PLAFOND_COMPTE } from './reglesMoftalPay.js';
+import { PLAFOND_COMPTE, VALIDATION_AUTO_JOURS } from './reglesMoftalPay.js';
 import { preparerVenteMoftal, venteMoftalVersGestion, suivreVenteMoftal } from '../services/versGestion.js';
 import { toutOuRien, apresEnregistrement } from './transactionCommune.js';
 import { notifierMembreEtablissement, notifierUtilisateur } from './notificationsEtablissement.js';
@@ -324,14 +324,20 @@ export async function commandeRecuperee(id) {
 export async function commandeLivree(id) {
   const r = await changerStatut(id, ['paye', 'prete', 'recuperee'], 'livree');
   if (!r) return false;
-  await prevenirClient(r, '🎥 Confirmez votre commande', `Votre commande ${numeroCommande(r)} est livrée. Faites une vidéo de 3 secondes pour dire que vous l'avez reçue et que vous êtes satisfait.`);
-  await prevenirPro(r, await compteDe(r), '📦 Commande remise', `Commande ${numeroCommande(r)} remise au client. Votre argent arrive dès qu'il confirme.`);
+  await prevenirClient(r, '🎥 Confirmez votre commande', `Votre commande ${numeroCommande(r)} est livrée. Faites une vidéo de 3 secondes pour dire que vous l'avez reçue et que vous êtes satisfait. Un problème ? Signalez-le dans « Mes achats » : sans réponse après ${VALIDATION_AUTO_JOURS} jours, le vendeur est payé.`);
+  await prevenirPro(r, await compteDe(r), '📦 Commande remise', `Commande ${numeroCommande(r)} remise au client. Votre argent arrive dès qu'il confirme, ou après ${VALIDATION_AUTO_JOURS} jours s'il ne signale aucun problème.`);
   return true;
 }
 
-/** Le pro est payé, une seule fois : vidéo du client, ou décision de l'admin (`par` + raison). */
+// « debloque_par » d'une commande payée sans réponse du client
+const AUTO = 'auto';
+const SANS_REPONSE = `id = :id AND statut = 'livree' AND probleme IS NULL AND livre_le <= NOW() - INTERVAL '${VALIDATION_AUTO_JOURS} days'`;
+
+/** Le pro est payé, une seule fois : vidéo du client, décision de l'admin (`par` + raison), ou délai passé. */
 async function payerLePro(id, depuis, { video = null, par = null, raison = null }) {
   return toutOuRien(sequelize, async () => {
+    // Délai passé : revérifié ligne verrouillée, un problème signalé au même instant garde l'argent
+    if (par === AUTO && !(await sequelize.query(`SELECT id FROM paiements_pro WHERE ${SANS_REPONSE} FOR UPDATE`, { replacements: { id }, type: SELECT })).length) return false;
     const r = await changerStatut(id, depuis, 'validee', raison);
     if (!r) return false;
     const compte = await compteDe(r);
@@ -339,8 +345,8 @@ async function payerLePro(id, depuis, { video = null, par = null, raison = null 
     await verserAuPro(r, compte);
     await sequelize.query('UPDATE paiements_pro SET video = COALESCE(:video, video), debloque_par = :par, probleme = NULL WHERE id = :id', { replacements: { id, video, par } });
     apresEnregistrement(async () => {
-      await prevenirPro(r, compte, '💰 Paiement reçu', `${par ? 'Moftal' : 'Le client'} a confirmé la commande ${numeroCommande(r)} : ${gnf(partDuPro(r))} ajoutés à votre Moftal Pay.`);
-      await prevenirClient(r, '✅ Commande confirmée', `Commande ${numeroCommande(r)} confirmée. Merci !`);
+      await prevenirPro(r, compte, '💰 Paiement reçu', `${par === AUTO ? `Le client n'a signalé aucun problème en ${VALIDATION_AUTO_JOURS} jours pour` : `${par ? 'Moftal' : 'Le client'} a confirmé`} la commande ${numeroCommande(r)} : ${gnf(partDuPro(r))} ajoutés à votre Moftal Pay.`);
+      await prevenirClient(r, '✅ Commande confirmée', par === AUTO ? `Sans réponse de votre part en ${VALIDATION_AUTO_JOURS} jours, la commande ${numeroCommande(r)} est terminée et le vendeur est payé.` : `Commande ${numeroCommande(r)} confirmée. Merci !`);
     });
     return true;
   });
@@ -352,6 +358,20 @@ export async function validerParClient(id, video) {
   return payerLePro(id, p?.mode_service === 'livraison' ? ['recuperee', 'livree'] : EN_COURS, { video });
 }
 export const debloquerParAdmin = (id, par, raison) => payerLePro(id, ['livree'], { par, raison });
+
+/** Une fois par jour : paie les pros dont le client n'a rien répondu et n'a signalé aucun problème. */
+export async function payerCommandesSansReponse() {
+  await preparerPaiementsPro();
+  const attente = await sequelize.query(
+    `SELECT id FROM paiements_pro WHERE genre = 'commande' AND ${SANS_REPONSE.replace('id = :id AND ', '')} ORDER BY livre_le`, { type: SELECT });
+  let payees = 0;
+  for (const { id } of attente) {
+    try { if (await payerLePro(id, ['livree'], { par: AUTO })) payees++; }
+    catch (e) { console.error(`Paiement automatique de la commande ${id} :`, e.message); } // les autres continuent ; réessayée demain
+  }
+  if (payees) await prevenirAdmins(`${payees} commande(s) payée(s) aux professionnels : aucun problème signalé en ${VALIDATION_AUTO_JOURS} jours.`, '⏱️ Paiements automatiques');
+  return payees;
+}
 
 /** Le client signale un problème : l'argent reste gardé, l'admin décide. */
 export async function signalerProbleme(id, probleme) {

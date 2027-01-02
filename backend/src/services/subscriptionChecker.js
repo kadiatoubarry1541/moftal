@@ -74,6 +74,8 @@ export async function runSubscriptionCheck() {
     jourDejaTraite = jour;
     if (!premiereFois) return;
     await rappelerRendezVous().catch((e) => console.error('Rappels de rendez-vous :', e.message));
+    // Chargé ici : un souci côté paiements n'empêche jamais la vérification des abonnements
+    await import('../utils/paiementsPro.js').then((m) => m.payerCommandesSansReponse()).catch((e) => console.error('Paiements automatiques :', e.message));
   } catch (err) {
     console.error('❌ [SubscriptionChecker] Registre du jour :', err.message);
     return;

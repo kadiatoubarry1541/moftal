@@ -12,7 +12,7 @@ import {
   commandePrete, commandeRecuperee, commandeLivree, remettreAvecCode, commandeARembourser, commandeRemboursee,
   compteDuProduit, codeDuCompte, partDuPro, validerParClient, debloquerParAdmin, signalerProbleme,
 } from '../utils/paiementsPro.js';
-import { resteAvantPlafond, MESSAGE_PLAFOND, fraisLivraison, LIVRAISON_PRIX, LIVRAISON_OFFERTE_DES } from '../utils/reglesMoftalPay.js';
+import { resteAvantPlafond, MESSAGE_PLAFOND, fraisLivraison, LIVRAISON_PRIX, LIVRAISON_OFFERTE_DES, LIVRAISON_MIN_MAX, lireMinimumLivraison, ecrireMinimumLivraison } from '../utils/reglesMoftalPay.js';
 import { modePaiementDjomy } from './djomyPayment.js';
 import { preparerColonnesCommandeSite } from './pro-public.js';
 
@@ -93,6 +93,17 @@ router.get('/admin/commandes', admin, async (_req, res) => {
     res.json({ success: true, commandes: commandes.map((p) => ({ ...p, numero: numeroCommande(p), montant: Number(p.montant), frais_livraison: Number(p.frais_livraison) })) });
   } catch (e) { erreur(res, e); }
 });
+// Montant minimum pour la livraison offerte ; 0 = seulement le nombre de produits
+router.post('/admin/livraison', admin, async (req, res) => {
+  try {
+    const minimum = Number(String(req.body?.minimum ?? '').replace(/\s/g, '') || NaN);
+    if (!Number.isInteger(minimum) || minimum < 0 || minimum > LIVRAISON_MIN_MAX) {
+      return res.status(400).json({ success: false, message: `Écrivez un montant entre 0 et ${LIVRAISON_MIN_MAX.toLocaleString('fr-FR')} GNF.` });
+    }
+    await ecrireMinimumLivraison(minimum, req.user.numeroH);
+    res.json({ success: true, livraison: await regleLivraison() });
+  } catch (e) { erreur(res, e); }
+});
 router.post('/admin/commandes/:id/:action', admin, async (req, res) => {
   try {
     const { id, action } = req.params;
@@ -114,7 +125,10 @@ router.post('/admin/commandes/:id/:action', admin, async (req, res) => {
 });
 
 // Règle de livraison, affichée avant de payer (calculée ici, jamais par l'écran)
-const LIVRAISON = { prix: LIVRAISON_PRIX, offerteDes: LIVRAISON_OFFERTE_DES };
+const regleLivraison = async () => ({ prix: LIVRAISON_PRIX, offerteDes: LIVRAISON_OFFERTE_DES, minimum: await lireMinimumLivraison() });
+router.get('/regles/livraison', async (_req, res) => {
+  try { res.json({ success: true, livraison: await regleLivraison() }); } catch (e) { erreur(res, e); }
+});
 const lireProduit = async (id) => (UUID.test(id) ? (await sequelize.query(
   'SELECT id, title, price, currency, category, numero_h, to_jsonb(e)->>\'source_gestion\' AS source_gestion FROM exchange_products e WHERE id = :id AND is_active = true', { replacements: { id }, type: SELECT }))[0] : null);
 
@@ -122,7 +136,7 @@ const lireProduit = async (id) => (UUID.test(id) ? (await sequelize.query(
 router.get('/echange/:produit/options', async (req, res) => {
   try {
     const compte = paiementEnLigne() ? await compteDuProduit(await lireProduit(req.params.produit)) : null;
-    res.json({ success: true, genre: compte ? 'commande' : null, livraison: LIVRAISON });
+    res.json({ success: true, genre: compte ? 'commande' : null, livraison: await regleLivraison() });
   } catch (e) { erreur(res, e); }
 });
 router.post('/echange/:produit', authenticate, async (req, res) => {
@@ -138,7 +152,7 @@ router.post('/echange/:produit', authenticate, async (req, res) => {
 router.get('/:tenantCode/options', async (req, res) => {
   try {
     const r = paiementEnLigne() ? await compteQuiRecoit(req.params.tenantCode) : null;
-    res.json({ success: true, genre: r?.genre || null, livraison: LIVRAISON });
+    res.json({ success: true, genre: r?.genre || null, livraison: await regleLivraison() });
   } catch (e) { erreur(res, e); }
 });
 
@@ -168,7 +182,7 @@ async function preparerPaiement(req, res, compte, genre, demandes) {
     fiche.mode = req.body?.mode === 'livraison' ? 'livraison' : 'emporter';
     fiche.adresse = texte(req.body?.adresse, 500) || null;
     if (fiche.mode === 'livraison' && !fiche.adresse) return non(400, 'L\'adresse de livraison est obligatoire.');
-    fiche.frais = fraisLivraison(fiche.mode, c.articles);
+    fiche.frais = fraisLivraison(fiche.mode, c.articles, c.total, await lireMinimumLivraison());
     montant = c.total + fiche.frais;
   } else {
     if (!(await estDejaClient(compte, moi))) {

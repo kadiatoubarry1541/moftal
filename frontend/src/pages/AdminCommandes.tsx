@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { useTraduction } from "../i18n/traduction";
+import ReglageLivraison from "../components/ReglageLivraison";
 import BoutonRetour from "../components/BoutonRetour";
 import CarteCommande from "../components/CarteCommande";
 import { appelCommandes, type CommandePayee, type StatutCommande } from "../utils/commandesMoftal";
@@ -45,7 +46,8 @@ export default function AdminCommandes() {
     <div className="max-w-3xl mx-auto px-4 py-5">
       <BoutonRetour />
       <h1 className="text-2xl font-extrabold mt-4 text-gray-900 dark:text-white">📦 {tr("Commandes")}</h1>
-      <p className="text-sm text-gray-600 dark:text-gray-300 mb-4">{tr("L'argent du client est gardé par Moftal. Le professionnel est payé quand le client confirme par une courte vidéo.")}</p>
+      <p className="text-sm text-gray-600 dark:text-gray-300 mb-4">{tr("L'argent du client est gardé par Moftal. Le professionnel est payé quand le client confirme par une courte vidéo, ou après 3 jours sans problème signalé.")}</p>
+      <ReglageLivraison />
       <div className="flex gap-2 flex-wrap mb-4">
         {FILTRES.map(f => (
           <button key={f.cle} onClick={() => setFiltre(f.cle)} className={`px-4 py-2 rounded-full text-sm font-bold ${filtre === f.cle ? "bg-green-700 text-white" : "bg-white text-gray-700 border border-gray-300"}`}>{tr(f.texte)} ({dans(f.cle).length})</button>
@@ -59,7 +61,7 @@ export default function AdminCommandes() {
           <CarteCommande key={c.id} c={c}>
             {c.genre === "service" ? <div><b>{c.nom}</b> → <b>{c.etablissement}</b></div> : (<>
             {c.video && <video src={c.video} controls playsInline preload="metadata" style={{ width: "100%", maxHeight: 260, background: "black", borderRadius: 12, marginTop: 6 }} />}
-            {c.debloque_par && <div>🔓 {tr("Payé sans vidéo, par décision de l'administration.")}</div>}
+            {c.debloque_par && <div>{c.debloque_par === "auto" ? <>⏱️ {tr("Payé automatiquement : aucun problème signalé en 3 jours.")}</> : <>🔓 {tr("Payé sans vidéo, par décision de l'administration.")}</>}</div>}
             <div style={{ marginTop: 6 }}><b>{tr("Chercher chez")}</b> : {c.etablissement} {[c.pro_adresse, c.pro_ville].filter(Boolean).join(", ")} {c.pro_telephone && <a className="text-blue-700" href={`tel:${c.pro_telephone}`}>📞 {c.pro_telephone}</a>}</div>
             <div><b>{c.mode_service === "livraison" ? tr("Livrer à") : tr("Le client vient chercher")}</b> : {c.nom} {c.adresse && `— ${c.adresse}`} {c.telephone && <a className="text-blue-700" href={`tel:${c.telephone}`}>📞 {c.telephone}</a>}</div>
             <div className="flex gap-2 flex-wrap mt-2">
